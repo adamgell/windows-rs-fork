@@ -203,3 +203,224 @@ the `input/*.rdl` fixtures) and `test_clang` (header → RDL goldens under
 `expected/*.rdl`), plus the `rdl_roundtrip` tool. Downstream, `test_bindgen`
 covers the `.winmd` → Rust step that consumes this crate's output. Run
 `cargo test -p test_rdl` and `cargo test -p test_clang`.
+
+---
+
+## Future work — replacing win32metadata
+
+The long-term goal for `windows-rdl` mirrors what [`windows-reactor`](windows-reactor.md)
+is to WinUI/Reactor C# and what [`windows-canvas`](windows-canvas.md) is to Win2D:
+a self-contained, idiomatic-Rust alternative to a large external dependency. Here
+that dependency is Microsoft's [**win32metadata**](https://github.com/microsoft/win32metadata)
+project (and its sibling [**wdkmetadata**](https://github.com/microsoft/wdkmetadata)),
+which produces the `Windows.Win32.winmd` and `Windows.Wdk.winmd` files that drive
+nearly all Win32/WDK code generation in this repository. Those two `.winmd` files
+currently live, pre-built, in `crates/libs/bindgen/default` and are treated as an
+opaque upstream input. The aim is to regenerate them ourselves, from the Windows SDK
+and WDK headers, using `windows-rdl` — and eventually retire the dependency.
+
+### Design principle: faithful, source-expressed metadata
+
+The intended design departs deliberately from win32metadata's. win32metadata aims
+to be *higher level* than the headers: it synthesizes friendly constructs (loose
+constants promoted to enums, handle lifetimes, struct-size fields) and encodes them
+with a large vocabulary of custom attributes, backed by an enormous body of
+hand-curated configuration — in the WinSDK generation folder alone, `libMappings.rsp`
+(~27k lines), `supportedOS.rsp` (~17k lines), `documentationMappings.rsp` (~90k lines),
+`enums.json` (~37k lines, loose constants → enums), `requiredNamespacesForNames.rsp`,
+`WithSetLastError.rsp`, `autoTypes.json`, and the `manual/` overrides.
+
+We do **not** want to reproduce that curation in Rust, and we do **not** want the
+higher-level reinterpretation. The goal is metadata that is *faithful to the
+original source* — emitting only what is **directly expressed in the source
+language**:
+
+- **SAL annotations** — `_In_`/`_Out_`/`_Inout_`/`_opt_` (direction, optionality),
+  `_In_reads_(n)`/`_Out_writes_(n)`/`_..._bytes_(n)` (array and buffer sizing),
+  `_Reserved_`, `_COM_Outptr_`, `_Ret_*`, `_Analysis_noreturn_`, the `_z_` string
+  forms.
+- **`__declspec`** — `uuid(...)` (GUIDs), `noreturn`, `align(n)`, `dllimport`,
+  `deprecated`.
+- **C/C++ language constructs** — `const`, `enum class` (scoped enums), `#pragma pack`
+  / declared alignment, unions, bitfield widths (`int x : 3`), `typedef`, function
+  calling conventions (`__stdcall`/`__cdecl`).
+- **Header signal macros** — `DEFINE_ENUM_FLAG_OPERATORS(E)` marks a flags enum;
+  this is a genuine, faithful source signal (not a guess).
+- **IDL attributes** (for COM) — `[in]`/`[out]`/`[retval]`/`[size_is]`/`[length_is]`/
+  `[unique]`/`[iid_is]`/`[propget]`/`[propput]`. IDL is the *authored* source of truth
+  for COM and is richer than the MIDL-generated headers we scrape today.
+
+Anything that is **not** in the source — handle disposal functions, handle
+convertibility, struct-size auto-fill, "can return multiple success values",
+documentation URLs, OS-version availability, `SetLastError` behaviour, loose-constant
+→ enum promotion — is **out of scope for the metadata**. Where such ergonomics are
+genuinely valuable (e.g. RAII handle wrappers), they belong in the hand-written
+projection layer (the `windows` crate), not smuggled into the metadata as synthetic
+attributes.
+
+### Evidence: our own consumer needs very little
+
+The strongest validation of this direction comes from the only consumer that matters
+here — [`windows-bindgen`](windows-bindgen.md). A survey of every attribute bindgen
+actually reads shows it depends on a *small* set, and almost all of it is
+source-expressed:
+
+| Attribute bindgen reads | Source it comes from | Verdict |
+| --- | --- | --- |
+| param `In`/`Out`/`Optional` flags | SAL `_In_`/`_Out_`/`_opt_`, IDL `[in]`/`[out]` | **keep** (faithful) |
+| `NativeArrayInfo` | SAL `_reads_`/`_writes_`, IDL `[size_is]` | **keep** (faithful) |
+| `MemorySize` | SAL `_..._bytes_` | **keep** (faithful) |
+| `Const` | C `const` | **keep** (faithful) |
+| `RetVal` | IDL `[retval]` | **keep** (faithful) |
+| `Reserved` | SAL `_Reserved_` | **keep** (faithful) |
+| `ComOutPtr` | SAL `_COM_Outptr_` | **keep** (faithful) |
+| `DoesNotReturn` | `__declspec(noreturn)`, `_Analysis_noreturn_` | **keep** (faithful) |
+| `ScopedEnum` | C++ `enum class` | **keep** (faithful) |
+| `Flags` | `DEFINE_ENUM_FLAG_OPERATORS` | **keep** (derive from macro) |
+| `SupportedArchitecture` | scrape per-arch + `merge()` | **keep** (already works) |
+| `RAIIFree` | curated table | **drop** (synthetic) |
+| `AlsoUsableFor` | curated table | **drop** (synthetic) |
+| `InvalidHandleValue` | curated table | **drop** (synthetic) |
+| `CanReturnMultipleSuccessValues` | curated table | **drop** (synthetic) |
+
+So the editorial attributes bindgen still reads reduce to a handful of handle/HRESULT
+embellishments — `RAIIFree`, `AlsoUsableFor`, `InvalidHandleValue`,
+`CanReturnMultipleSuccessValues`. These are exactly the synthetic constructs we are
+choosing not to emit. **Consequence:** bindgen must be adjusted so it no longer
+*requires* them. Concretely, handle detection is already structural (a single-field
+struct named `Value` of primitive type — no `NativeTypedef` attribute needed), so the
+typedef shape survives; what changes is that the RAII close-function, handle
+convertibility, and invalid-value plumbing move to the hand-written projection layer
+or are dropped. This is a bounded, well-understood bindgen change, not new metadata
+config.
+
+Equally important is what bindgen **does not** read at all: `StructSizeField`,
+`AssociatedEnum`, `AssociatedConstant`, `Documentation`, `SupportedOSPlatform`,
+`NativeBitfield`, `MetadataTypedef`. Bitfields, for example, are consumed purely as
+their `_bitfieldN` backing fields; we therefore only need to emit the backing field
+(faithful to the struct's actual layout), not a `NativeBitfield` descriptor. Every one
+of these can simply be omitted.
+
+### What we already have
+
+- **RDL ↔ winmd round-trip** with generic custom-attribute support: any
+  `#[Namespace::Name(args)]` attribute survives the round-trip, so the reader/writer
+  are not the bottleneck — the question is only *which* attributes the scraper emits.
+- **`clang` header scraper** for structs, unions, nested types, enums, typedefs, COM
+  interfaces, callbacks, GUIDs, and `#define` constants (token parser plus a libclang
+  enum-evaluation fallback for arithmetic / cross-macro expressions).
+- **SAL → direction**: `_In_`/`_Out_`/`_Inout_`/`_opt_` and MIDL `/* [in] */` comments
+  already lower to `#[in]`/`#[out]`/`#[opt]`/`#[retval]`.
+- **Cross-arch merge** via `metadata::merge().arch_input(...)`, emitting
+  `SupportedArchitectureAttribute` only where a type is arch-specific.
+- Focused tests (`test_rdl`, `test_clang`) and the `rdl_roundtrip` tool.
+
+### Gaps to close — ordered for a faithful bootstrap
+
+These are scoped to the source-expressed model above; the large editorial subsystems
+of win32metadata are intentionally absent.
+
+#### 1. Capture SAL *arguments*, not just the macro name *(highest leverage)*
+
+The scraper currently records only the boolean direction of a SAL annotation and
+discards its arguments. The quantitative data is the whole point: `_In_reads_(count)`
+carries the array length, `_..._bytes_(n)` the buffer size. Parse the SAL argument
+expressions and lower them to `NativeArrayInfo` (`CountParamIndex` / `CountConst` /
+`CountFieldName`) and `MemorySize` (`BytesParamIndex`), resolving parameter-name and
+struct-field references to indices. These two attributes are load-bearing for bindgen
+(they drive slice parameters and suppress spurious `RetVal`), and both are fully
+source-expressed.
+
+#### 2. The remaining directly-expressed attributes *(high)*
+
+Each is a small, independent addition with a clear source trigger:
+
+- `DoesNotReturn` ← `__declspec(noreturn)` / `_Analysis_noreturn_`.
+- `ComOutPtr` ← `_COM_Outptr_` (and `_opt_` variants).
+- `Reserved` ← `_Reserved_`.
+- `Const` ← C `const` on fields/params.
+- `ScopedEnum` ← C++ `enum class`.
+- `Flags` ← `DEFINE_ENUM_FLAG_OPERATORS(E)`.
+- Calling convention ← `__stdcall` / `__cdecl` on the function type.
+
+#### 3. Struct layout fidelity *(high)*
+
+Layout must match the source exactly: `#pragma pack` / declared alignment, bitfield
+backing fields, nested anonymous unions, and flexible array members. See
+[#3761](https://github.com/microsoft/windows-rs/issues/3761) (`CONTEXT` alignment) for
+a concrete fidelity-bug class to guard against with tests.
+
+#### 4. DLL mapping from import libraries *(high)*
+
+The exporting DLL for a function is **not** in the header — but it *is* faithfully
+recorded in the SDK import libraries (`kernel32.lib`, …). Derive the function → DLL
+mapping by reading the import-lib archive members (the same source win32metadata's
+`libMappings.rsp` is generated from), rather than maintaining a curated list. This is
+the one piece of non-header truth we still need, and it has a real source of truth.
+
+#### 5. Namespace assignment from header layout *(medium-high)*
+
+Win32 headers have no namespace concept, so some mapping is unavoidable — but it can
+be *coarse and mechanical*: a small header → namespace table (e.g. `winuser.h` →
+`Windows.Win32.UI.WindowsAndMessaging`), driving partitioning by header rather than
+win32metadata's per-*symbol* `requiredNamespacesForNames` overrides. Issues
+[#4300](https://github.com/microsoft/windows-rs/issues/4300) and
+[#4194](https://github.com/microsoft/windows-rs/issues/4194) track the orchestration
+shape: a manifest plus a driver tool that scrapes each header set, compiles per-namespace
+`.winmd`s, and merges them — using a previously built (or the upstream) `Windows.Win32.winmd`
+as `--reference` so cross-namespace types resolve.
+
+#### 6. IDL as the COM source of truth *(medium, strategic)*
+
+COM interfaces are authored in `.idl`, which carries `[in]`/`[out]`/`[retval]`/
+`[size_is]`/`[unique]`/`[iid_is]`/`[propget]`/`[propput]` *directly* — richer and more
+faithful than the MIDL-generated headers we scrape today (where these survive only as
+fragile block comments). Evaluate parsing IDL directly (or `midl`'s output) for COM,
+while keeping the header path for flat C APIs. This is a fork worth a focused study
+before committing.
+
+#### 7. Language/round-trip prerequisites *(medium)*
+
+Real headers won't round-trip cleanly until RDL can express: overloads and
+arch-specific duplicate symbols ([#4186](https://github.com/microsoft/windows-rs/issues/4186)),
+the `#[overload(NAME)]` form ([#4166](https://github.com/microsoft/windows-rs/issues/4166)),
+and nested-type reconstruction ([#4167](https://github.com/microsoft/windows-rs/issues/4167)).
+Separately, make libclang optional so the reader/writer build without it
+([#4195](https://github.com/microsoft/windows-rs/issues/4195)).
+
+### Bootstrap strategy: a vertical slice first, not orchestration first
+
+Do **not** start with full namespace orchestration. The fastest way to surface real
+gaps is an end-to-end *vertical slice*:
+
+1. Pick one small, self-contained namespace (or a single header).
+2. Scrape it with `clang()`, compile to `.winmd` with `reader()`, passing the upstream
+   `Windows.Win32.winmd` as `--reference` so cross-namespace types resolve.
+3. Run `windows-bindgen` over the result and **compile the generated bindings**,
+   comparing against the corresponding module in the `windows` crate.
+
+Because we are *intentionally* diverging from win32metadata's higher-level output, the
+acceptance gate is **not** a byte-diff against the upstream `.winmd`. It is: *does
+`windows-bindgen` produce bindings that compile and pass the existing tests?* The
+upstream `.winmd` is a useful reference for spotting omissions, but parity with it is a
+non-goal where it encodes synthetic attributes. A separate, still-valuable check is a
+self-hosting round-trip — run `writer()` over the upstream `.winmd`, recompile the RDL
+with `reader()`, and confirm stability — which isolates reader/writer fidelity from
+scraper gaps.
+
+Once one slice compiles cleanly, generalize: more namespaces, then the fan-out/merge
+orchestration (§5), progressively replacing the upstream `--reference` with our own
+output until `crates/libs/bindgen/default` is produced entirely in-house.
+
+### Suggested sequencing
+
+1. SAL argument capture → `NativeArrayInfo`/`MemorySize` (§1) and the remaining
+   directly-expressed attributes (§2) — the highest-value, source-faithful parsing
+   work, validated on a single vertical slice.
+2. Struct layout fidelity (§3) and DLL-from-import-libs (§4), so a whole namespace can
+   be emitted faithfully.
+3. The bindgen adjustment to stop requiring synthetic handle/HRESULT attributes (move
+   RAII handle ergonomics to the projection layer).
+4. Namespace orchestration and fan-out/merge (§5).
+5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
+   they gate broader coverage.
