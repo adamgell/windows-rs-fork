@@ -522,6 +522,12 @@ impl Type {
         self.0.kind
     }
 
+    /// The type's spelling, e.g. `void (int) __attribute__((noreturn))` for a
+    /// `__declspec(noreturn)` function type.
+    pub fn spelling(&self) -> String {
+        to_string(unsafe { clang_getTypeSpelling(self.0) })
+    }
+
     pub fn ty(&self) -> Cursor {
         Cursor(unsafe { clang_getTypeDeclaration(self.0) })
     }

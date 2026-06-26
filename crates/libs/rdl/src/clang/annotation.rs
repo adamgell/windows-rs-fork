@@ -23,6 +23,10 @@ pub struct ParamAnnotation {
     pub optional: bool,
     /// The parameter is a retval (`[retval]` MIDL comment annotation).
     pub retval: bool,
+    /// The parameter is reserved and must be zero/null (`_Reserved_`) → `Reserved`.
+    pub reserved: bool,
+    /// The parameter is a COM out-pointer (`_COM_Outptr_` and variants) → `ComOutPtr`.
+    pub com_out_ptr: bool,
     /// Buffer/array size reference captured from a SAL `_*_reads_`/`_*_writes_`/
     /// `_*_updates_` macro argument, before parameter-name → index resolution.
     pub size: Option<SalSize>,
@@ -38,6 +42,8 @@ impl ParamAnnotation {
             || self.out_param
             || self.optional
             || self.retval
+            || self.reserved
+            || self.com_out_ptr
             || self.size.is_some()
             || self.array.is_some()
     }
@@ -391,6 +397,7 @@ fn apply_sal_string(sal: &str, annotation: &mut ParamAnnotation) {
         | "_Out_writes_bytes_all_"
         | "_Outptr_"
         | "_COM_Outptr_"
+        | "_COM_Outptr_result_maybenull_"
         | "_Outptr_result_z_"
         | "_Outptr_result_buffer_"
         | "_Outptr_result_bytebuffer_" => {
@@ -403,6 +410,7 @@ fn apply_sal_string(sal: &str, annotation: &mut ParamAnnotation) {
         | "_Out_writes_bytes_opt_"
         | "_Outptr_opt_"
         | "_COM_Outptr_opt_"
+        | "_COM_Outptr_opt_result_maybenull_"
         | "_Outptr_opt_result_z_"
         | "_Outptr_result_maybenull_"
         | "_Outptr_opt_result_maybenull_" => {
@@ -428,6 +436,16 @@ fn apply_sal_string(sal: &str, annotation: &mut ParamAnnotation) {
         }
 
         _ => {}
+    }
+
+    // Orthogonal markers, independent of direction.  `_Reserved_` asserts no
+    // direction (faithful: the type-inferred default applies); every `_COM_Outptr_`
+    // variant additionally marks the parameter as a COM out-pointer.
+    if sal == "_Reserved_" {
+        annotation.reserved = true;
+    }
+    if sal.starts_with("_COM_Outptr_") {
+        annotation.com_out_ptr = true;
     }
 }
 
@@ -462,10 +480,19 @@ pub fn param_attrs_for_annotation(
 
     let mut attrs = vec![];
 
-    // The buffer/array size attribute is emitted before the direction attributes,
-    // matching the writer's ordering so the clang → RDL → winmd → RDL roundtrip is stable.
+    // Custom Foundation.Metadata attributes are emitted before the direction
+    // attributes, matching the writer's ordering so the clang → RDL → winmd → RDL
+    // roundtrip is stable.
     if let Some(array) = &annotation.array {
         attrs.push(array_info_attr(array));
+    }
+
+    if annotation.reserved {
+        attrs.push(metadata_marker_attr("Reserved"));
+    }
+
+    if annotation.com_out_ptr {
+        attrs.push(metadata_marker_attr("ComOutPtr"));
     }
 
     // Emit #[r#in] only when it is needed to override the default direction:
@@ -493,14 +520,48 @@ pub fn param_attrs_for_annotation(
     attrs
 }
 
-/// Build the `#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(...)]` or
-/// `MemorySize(...)` attribute token stream for a resolved [`ArrayInfo`].
-fn array_info_attr(info: &ArrayInfo) -> TokenStream {
+/// Build the `Windows::Win32::Foundation::Metadata::` path prefix token stream.
+fn metadata_attr_path() -> TokenStream {
     let mut path = TokenStream::new();
     for part in "Windows.Win32.Foundation.Metadata".split('.') {
         let ident = write_ident(part);
         path = quote! { #path #ident :: };
     }
+    path
+}
+
+/// Build a no-argument `#[Windows::Win32::Foundation::Metadata::<name>]` marker attribute.
+fn metadata_marker_attr(name: &str) -> TokenStream {
+    let path = metadata_attr_path();
+    let name = write_ident(name);
+    quote! { #[#path #name] }
+}
+
+/// Detect whether a function declaration is marked no-return.
+///
+/// Recognises `__declspec(noreturn)` / `[[noreturn]]` — which fold into the function
+/// type spelling (`void (int) __attribute__((noreturn))`) — and the
+/// `_Analysis_noreturn_` SAL annotation, which appears as an `AnnotateAttr` child.
+/// Both lower to the `DoesNotReturn` attribute, which bindgen renders as `-> !`.
+pub fn detect_does_not_return(cursor: &Cursor) -> bool {
+    if cursor.ty().spelling().contains("noreturn") {
+        return true;
+    }
+    cursor
+        .children()
+        .iter()
+        .any(|c| c.kind() == CXCursor_AnnotateAttr && c.name() == "_Analysis_noreturn_")
+}
+
+/// Build the `#[Windows::Win32::Foundation::Metadata::DoesNotReturn]` marker attribute.
+pub fn does_not_return_attr() -> TokenStream {
+    metadata_marker_attr("DoesNotReturn")
+}
+
+/// Build the `#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(...)]` or
+/// `MemorySize(...)` attribute token stream for a resolved [`ArrayInfo`].
+fn array_info_attr(info: &ArrayInfo) -> TokenStream {
+    let path = metadata_attr_path();
 
     let (name, field, lit) = match info {
         ArrayInfo::CountParamIndex(i) => (

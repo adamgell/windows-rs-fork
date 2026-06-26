@@ -354,13 +354,26 @@ land. IDL `[size_is]`/`[length_is]` is covered by gap §6.
 
 Each is a small, independent addition with a clear source trigger:
 
-- `DoesNotReturn` ← `__declspec(noreturn)` / `_Analysis_noreturn_`.
-- `ComOutPtr` ← `_COM_Outptr_` (and `_opt_` variants).
-- `Reserved` ← `_Reserved_`.
-- `Const` ← C `const` on fields/params.
-- `ScopedEnum` ← C++ `enum class`.
-- `Flags` ← `DEFINE_ENUM_FLAG_OPERATORS(E)`.
+- `ComOutPtr` ← `_COM_Outptr_` (and `_opt_`/`_result_maybenull_` variants) — **done**.
+  Emitted as a marker on the parameter; bindgen reads it at `cpp_method.rs` to refine
+  COM out-pointer handling.
+- `Reserved` ← `_Reserved_` — **done**. Emitted as a marker; bindgen reads it at
+  `param.rs` to force the reserved default. Asserts no direction (type-inferred).
+- `DoesNotReturn` ← `__declspec(noreturn)` / `_Analysis_noreturn_` — **done** (free
+  functions). `__declspec(noreturn)` / `[[noreturn]]` fold into the function type
+  spelling; `_Analysis_noreturn_` appears as an annotate child. `detect_does_not_return`
+  in `annotation.rs` handles both; `fn.rs` emits the marker before `#[library]`. bindgen
+  lowers it to `-> !`. COM-method-level no-return is not yet wired (vanishingly rare in
+  Win32), and would need the same emission on the `interface.rs` method writer.
+- `Const` ← C `const` on fields/params. bindgen reads `ConstAttribute` at
+  `tables/field.rs` and `tables/method_def.rs`.
+- `ScopedEnum` ← C++ `enum class`. bindgen reads it at `cpp_enum.rs`.
+- `Flags` ← `DEFINE_ENUM_FLAG_OPERATORS(E)`. bindgen reads it at `cpp_enum.rs`.
 - Calling convention ← `__stdcall` / `__cdecl` on the function type.
+
+The two SAL-on-parameter markers (`ComOutPtr`, `Reserved`) landed with the SAL
+argument work since they share the `annotation.rs` machinery; the rest live on other
+cursors (enums, function declarations, fields) and are independent follow-ups.
 
 #### 3. Struct layout fidelity *(high)*
 

@@ -15,6 +15,7 @@
 #define _In_reads_bytes_(c) __attribute__((annotate("_In_reads_bytes_(" #c ")")))
 #define _Out_writes_bytes_(c) __attribute__((annotate("_Out_writes_bytes_(" #c ")")))
 #define _Inout_updates_(c) __attribute__((annotate("_Inout_updates_(" #c ")")))
+#define _Reserved_ __attribute__((annotate("_Reserved_")))
 
 typedef unsigned long DWORD;
 typedef void* HANDLE;
@@ -61,4 +62,7 @@ extern "C" {
 
     // Complex size expression is not representable -> no size attribute.
     BOOL ReadScaled(_In_reads_bytes_(cb * 2) const void* buffer, DWORD cb);
+
+    // _Reserved_ by value -> Reserved marker, In default (no direction attribute).
+    BOOL DoWork(_In_ HANDLE object, _Reserved_ DWORD reserved);
 }

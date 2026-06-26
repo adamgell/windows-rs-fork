@@ -8,6 +8,8 @@ pub struct Fn {
     pub return_type: metadata::Type,
     pub extern_c: bool,
     pub is_variadic: bool,
+    /// True when the function is `__declspec(noreturn)` / `_Analysis_noreturn_`.
+    pub does_not_return: bool,
 }
 
 impl Fn {
@@ -16,6 +18,7 @@ impl Fn {
         let return_type = cursor.result_type().to_type(parser);
 
         let is_variadic = cursor.ty().is_variadic();
+        let does_not_return = detect_does_not_return(&cursor);
 
         // Tokenise the function extent once for MIDL comment scanning.
         // SAL annotations (via cursor children) take priority; the MIDL scan is
@@ -58,6 +61,7 @@ impl Fn {
             return_type,
             extern_c,
             is_variadic,
+            does_not_return,
         })
     }
 
@@ -94,7 +98,14 @@ impl Fn {
             quote! {}
         };
 
+        let does_not_return = if self.does_not_return {
+            does_not_return_attr()
+        } else {
+            quote! {}
+        };
+
         Ok(quote! {
+            #does_not_return
             #[library(#library)]
             extern #abi fn #name(#(#params),*) #return_type;
         })
