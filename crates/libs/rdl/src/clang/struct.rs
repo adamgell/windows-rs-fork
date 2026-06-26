@@ -36,6 +36,16 @@ impl Struct {
         let struct_align_bytes = cursor.ty().align_of();
         let mut max_field_align_bytes: i64 = 0;
 
+        // Bit-field coalescing state.  The winmd format has no notion of a
+        // bit-field, so consecutive bit-fields are merged into backing integer
+        // fields (named `_bitfield` / `_bitfield1` / `_bitfield2` …) exactly as
+        // the field sequence packs them into storage units.  `unit_size` is the
+        // byte size of the storage unit currently being filled (0 when none is
+        // open) and `remaining_bits` how many bits are still free in it.
+        let mut bitfield_indices: Vec<usize> = vec![];
+        let mut unit_size: i64 = 0;
+        let mut remaining_bits: i64 = 0;
+
         for child in cursor.children() {
             if child.kind() != CXCursor_FieldDecl {
                 continue;
@@ -46,9 +56,52 @@ impl Struct {
                 max_field_align_bytes = field_align;
             }
 
+            if child.is_bit_field() {
+                let width = child.bit_field_width() as i64;
+                if width <= 0 {
+                    // A zero-width bit-field (`int : 0`) carries no member; it
+                    // only forces the following field onto a fresh storage unit.
+                    unit_size = 0;
+                    remaining_bits = 0;
+                    continue;
+                }
+
+                let size = child.ty().size_of();
+                if size != unit_size || width > remaining_bits {
+                    // Open a new storage unit, backed by the bit-field's own
+                    // (possibly signed) declared type.
+                    let ty = child.ty().to_type(parser);
+                    bitfield_indices.push(fields.len());
+                    fields.push(Field {
+                        name: String::new(),
+                        ty,
+                    });
+                    unit_size = size;
+                    remaining_bits = size * 8 - width;
+                } else {
+                    remaining_bits -= width;
+                }
+                continue;
+            }
+
+            // A regular member closes any open bit-field storage unit.
+            unit_size = 0;
+            remaining_bits = 0;
+
             let name = child.name();
             let ty = child.ty().to_type(parser);
             fields.push(Field { name, ty });
+        }
+
+        // Name the backing fields now that the total count is known: a lone
+        // backing field is `_bitfield`; multiple are `_bitfield1`, `_bitfield2`,
+        // … numbered in declaration order across the whole type.
+        if bitfield_indices.len() == 1 {
+            fields[bitfield_indices[0]].name = "_bitfield".to_string();
+        } else {
+            for (n, &index) in bitfield_indices.iter().enumerate() {
+                fields[index].name = format!("_bitfield{}", n + 1);
+            }
         }
 
         // Only emit packing when the struct's alignment is positive (valid) and

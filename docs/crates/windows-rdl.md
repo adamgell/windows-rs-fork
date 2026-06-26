@@ -408,6 +408,42 @@ backing fields, nested anonymous unions, and flexible array members. See
 [#3761](https://github.com/microsoft/windows-rs/issues/3761) (`CONTEXT` alignment) for
 a concrete fidelity-bug class to guard against with tests.
 
+**Done so far:**
+
+- *Packing* — `#[packed(N)]` is emitted when the struct's reported alignment is
+  strictly less than its largest field's natural alignment (`#pragma pack(N)`),
+  via `clang_Type_getAlignOf`.
+- *Nested anonymous struct/union* — promoted to flat helper types (`Outer_0`,
+  `Outer_1`, …) matching the bindgen naming scheme.
+- *Bitfield coalescing* — the winmd format has no bit-field concept, so
+  consecutive bit-fields are merged into backing integer fields by a
+  bit-accumulation pass in `clang/struct.rs`: a new backing field opens when the
+  next field's width exceeds the bits left in the current storage unit, or its
+  declared type size changes; a zero-width bit-field (`int : 0`) flushes the
+  unit; anonymous padding bit-fields consume bits but emit no member; a regular
+  member closes the run. The backing field keeps the bit-field's own (possibly
+  signed) declared type (`int:4` → `i32`, `UCHAR:1` → `u8`). Naming matches the
+  shipped output: a lone backing field is `_bitfield`, multiple are
+  `_bitfield1`, `_bitfield2`, … numbered globally in declaration order. This is
+  the *coalesce-only* representation — deliberately **not** emitting a
+  `NativeBitfield`-style per-member attribute, since bindgen does not consume one
+  and the shipped metadata carries none. Covered by `bitfields.h`
+  (single/multi-unit, signed, size-change boundary, zero-width, padding, union
+  overlap, packed).
+- *Flexible array members* — a trailing unsized array (`T field[];`,
+  `CXType_IncompleteArray`) is captured faithfully as a zero-length fixed array
+  (`[T; 0]`) instead of panicking or guessing a placeholder length, with no
+  synthetic `FlexibleArray` marker. Covered by `flexible_array.h`.
+
+**Remaining gap — forced over-alignment.** `__declspec(align(N))` / `alignas(N)`
+that raises a type's alignment *above* its natural field alignment (the `CONTEXT`
+/ #3761 class) is not yet represented. bindgen reconstructs `align()` from field
+types and has no forced-alignment input, and the RDL grammar exposes only
+`#[packed(N)]` (lowering alignment), so there is currently no consuming path for
+*increased* alignment. win32metadata shares this limitation. Closing it needs a
+new alignment attribute end-to-end (RDL grammar + reader/writer + a winmd
+encoding + bindgen `repr(align(N))`); tracked as the next §3 item.
+
 #### 4. DLL mapping from import libraries *(high)*
 
 The exporting DLL for a function is **not** in the header — but it *is* faithfully

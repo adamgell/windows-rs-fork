@@ -478,6 +478,19 @@ impl Cursor {
         Type(unsafe { clang_getCursorType(self.0) })
     }
 
+    /// True when this field declaration is a bit-field (e.g. `int x : 4`).
+    pub fn is_bit_field(&self) -> bool {
+        unsafe { clang_Cursor_isBitField(self.0) != 0 }
+    }
+
+    /// The declared width in bits of a bit-field field declaration, or `-1`
+    /// when the cursor is not a bit-field.  A zero-width bit-field (`int : 0`)
+    /// reports `0` and is used purely to force the next field onto a fresh
+    /// storage unit.
+    pub fn bit_field_width(&self) -> i32 {
+        unsafe { clang_getFieldDeclBitWidth(self.0) }
+    }
+
     pub fn typedef_underlying_type(&self) -> Type {
         Type(unsafe { clang_getTypedefDeclUnderlyingType(self.0) })
     }
@@ -589,6 +602,13 @@ impl Type {
     /// determined (e.g. the type is incomplete or invalid).
     pub fn align_of(&self) -> i64 {
         unsafe { clang_Type_getAlignOf(self.0) }
+    }
+
+    /// Returns the size of this type in **bytes**, as reported by
+    /// `clang_Type_getSizeOf`.  Returns a negative value (one of the
+    /// `CXTypeLayoutError_*` constants) when the size cannot be determined.
+    pub fn size_of(&self) -> i64 {
+        unsafe { clang_Type_getSizeOf(self.0) }
     }
 
     /// Returns `true` if this is a variadic function type (has a trailing `...`
@@ -731,6 +751,13 @@ impl Type {
                 let element = self.array_element_type().to_type(parser);
                 let size = self.array_size();
                 metadata::Type::ArrayFixed(Box::new(element), size)
+            }
+            CXType_IncompleteArray => {
+                // A flexible array member (`Type field[];`) is an unsized
+                // trailing array.  Represent it faithfully as a zero-length
+                // fixed array rather than guessing a placeholder length.
+                let element = self.array_element_type().to_type(parser);
+                metadata::Type::ArrayFixed(Box::new(element), 0)
             }
             rest => panic!("{rest:?}"),
         }
