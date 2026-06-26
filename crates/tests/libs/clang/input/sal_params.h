@@ -10,8 +10,11 @@
 #define _Out_opt_ __attribute__((annotate("_Out_opt_")))
 #define _Inout_ __attribute__((annotate("_Inout_")))
 #define _Inout_opt_ __attribute__((annotate("_Inout_opt_")))
-#define _In_reads_(c) __attribute__((annotate("_In_reads_")))
-#define _Out_writes_(c) __attribute__((annotate("_Out_writes_")))
+#define _In_reads_(c) __attribute__((annotate("_In_reads_(" #c ")")))
+#define _Out_writes_(c) __attribute__((annotate("_Out_writes_(" #c ")")))
+#define _In_reads_bytes_(c) __attribute__((annotate("_In_reads_bytes_(" #c ")")))
+#define _Out_writes_bytes_(c) __attribute__((annotate("_Out_writes_bytes_(" #c ")")))
+#define _Inout_updates_(c) __attribute__((annotate("_Inout_updates_(" #c ")")))
 
 typedef unsigned long DWORD;
 typedef void* HANDLE;
@@ -40,7 +43,22 @@ extern "C" {
     // _Inout_opt_ -> #[r#in] #[out] #[opt].
     BOOL UpdateOptional(_Inout_opt_ DWORD* value);
 
-    // Buffer-size SAL macros collapse to plain In/Out.
+    // Element-count buffer: the count parameter resolves to a 0-based index
+    // -> NativeArrayInfo(CountParamIndex = 1).
     BOOL ReadBuffer(_In_reads_(size) const void* buffer, DWORD size);
     BOOL WriteBuffer(_Out_writes_(size) void* buffer, DWORD size);
+
+    // Byte-count buffer: the byte-count parameter resolves to a 0-based index
+    // -> MemorySize(BytesParamIndex = 1).
+    BOOL ReadBytes(_In_reads_bytes_(cb) const void* buffer, DWORD cb);
+    BOOL WriteBytes(_Out_writes_bytes_(cb) void* buffer, DWORD cb);
+
+    // Fixed element count -> NativeArrayInfo(CountConst = 16).
+    BOOL FillFixed(_Out_writes_(16) DWORD* buffer);
+
+    // _Inout_updates_ count parameter -> #[r#in] #[out] + NativeArrayInfo(CountParamIndex = 1).
+    BOOL UpdateBuffer(_Inout_updates_(count) DWORD* buffer, DWORD count);
+
+    // Complex size expression is not representable -> no size attribute.
+    BOOL ReadScaled(_In_reads_bytes_(cb * 2) const void* buffer, DWORD cb);
 }

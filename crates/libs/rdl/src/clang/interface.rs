@@ -104,6 +104,8 @@ impl Interface {
                 });
             }
 
+            resolve_param_array_info(&mut params);
+
             methods.push(InterfaceMethod {
                 name: method_name,
                 params,

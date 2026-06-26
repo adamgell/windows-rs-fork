@@ -49,6 +49,8 @@ impl Fn {
             });
         }
 
+        resolve_param_array_info(&mut params);
+
         Ok(Self {
             name,
             library: parser.library.to_string(),

@@ -23,13 +23,57 @@ pub struct ParamAnnotation {
     pub optional: bool,
     /// The parameter is a retval (`[retval]` MIDL comment annotation).
     pub retval: bool,
+    /// Buffer/array size reference captured from a SAL `_*_reads_`/`_*_writes_`/
+    /// `_*_updates_` macro argument, before parameter-name → index resolution.
+    pub size: Option<SalSize>,
+    /// Resolved array/size attribute, emitted before the direction attributes by
+    /// [`param_attrs_for_annotation`].  Populated by [`resolve_param_array_info`].
+    pub array: Option<ArrayInfo>,
 }
 
 impl ParamAnnotation {
     /// Returns `true` if any annotation was detected.
     pub fn is_annotated(&self) -> bool {
-        self.in_param || self.out_param || self.optional || self.retval
+        self.in_param
+            || self.out_param
+            || self.optional
+            || self.retval
+            || self.size.is_some()
+            || self.array.is_some()
     }
+}
+
+/// A buffer/array size argument captured from a SAL count/byte macro, before
+/// parameter-name → index resolution.
+#[derive(Debug, Clone)]
+pub enum SalSizeArg {
+    /// An integer-literal element count or byte count (`_Out_writes_(8)`).
+    Const(i32),
+    /// A bare identifier — a parameter name (later resolved to a 0-based index) or,
+    /// for struct fields, a sibling field name (`_In_reads_(count)`).
+    Name(String),
+}
+
+/// Raw buffer-size information captured from a SAL `_*_reads_`/`_*_writes_`/
+/// `_*_updates_` macro.
+#[derive(Debug, Clone)]
+pub struct SalSize {
+    /// `true` for `*_bytes_*` macros (→ `MemorySize`); `false` for element-count
+    /// macros (→ `NativeArrayInfo`).
+    pub bytes: bool,
+    /// The (first) size argument expression.
+    pub arg: SalSizeArg,
+}
+
+/// A resolved array/size attribute ready to emit as RDL.
+#[derive(Debug, Clone)]
+pub enum ArrayInfo {
+    /// `NativeArrayInfo(CountParamIndex = N)` — element count given by another parameter.
+    CountParamIndex(i16),
+    /// `NativeArrayInfo(CountConst = N)` — fixed element count.
+    CountConst(i32),
+    /// `MemorySize(BytesParamIndex = N)` — byte count given by another parameter.
+    BytesParamIndex(i16),
 }
 
 /// Method-level MIDL attributes extracted from block comments in a method declaration.
@@ -90,8 +134,15 @@ pub fn extract_param_annotation(cursor: &Cursor, tu: &TranslationUnit) -> ParamA
     for child in cursor.children() {
         match child.kind() {
             CXCursor_AnnotateAttr => {
-                // __attribute__((annotate("_In_"))) and similar portable stubs.
-                apply_sal_string(&child.name(), &mut annotation);
+                // __attribute__((annotate("_In_"))) and similar portable stubs.  The
+                // spelling carries the SAL argument expression verbatim, e.g.
+                // `_In_reads_(count)`, so split the name from its argument list.
+                let spelling = child.name();
+                let (name, arg) = split_sal_annotation(&spelling);
+                apply_sal_string(name, &mut annotation);
+                if annotation.size.is_none() {
+                    annotation.size = capture_sal_size(name, arg);
+                }
             }
             CXCursor_UnexposedAttr => {
                 // __declspec(SAL_*) attributes produced by the real Windows SDK
@@ -108,6 +159,112 @@ pub fn extract_param_annotation(cursor: &Cursor, tu: &TranslationUnit) -> ParamA
     }
 
     annotation
+}
+
+/// Split a SAL annotation spelling into its macro name and optional argument list.
+///
+/// `"_In_reads_(count)"` → `("_In_reads_", Some("count"))`, `"_In_"` → `("_In_", None)`.
+fn split_sal_annotation(s: &str) -> (&str, Option<&str>) {
+    match s.find('(') {
+        Some(open) if s.ends_with(')') => (&s[..open], Some(&s[open + 1..s.len() - 1])),
+        _ => (s, None),
+    }
+}
+
+/// Capture buffer-size information from a SAL macro name and argument.
+///
+/// Returns `None` for non-sizing macros, for a missing argument, and for argument
+/// expressions that are not a simple integer literal or identifier (e.g. `cb * 2`).
+/// Faithful metadata only asserts a size when the source expresses it unambiguously.
+fn capture_sal_size(name: &str, arg: Option<&str>) -> Option<SalSize> {
+    let bytes = sal_size_kind(name)?;
+    // `_*_to_`/`_*_part_` variants take two arguments; the buffer extent is the first.
+    let first = arg?.split(',').next()?.trim();
+    Some(SalSize {
+        bytes,
+        arg: parse_size_arg(first)?,
+    })
+}
+
+/// Classify a SAL macro name as a buffer-size annotation.
+///
+/// Returns `Some(true)` for byte-sized buffers (`*_bytes_*` → `MemorySize`),
+/// `Some(false)` for element-count buffers (`*_reads_`/`*_writes_`/`*_updates_` →
+/// `NativeArrayInfo`), and `None` for non-sizing macros.
+fn sal_size_kind(name: &str) -> Option<bool> {
+    let is_size =
+        name.contains("_reads_") || name.contains("_writes_") || name.contains("_updates_");
+    is_size.then(|| name.contains("_bytes"))
+}
+
+/// Parse a single SAL size argument into a [`SalSizeArg`].
+///
+/// Accepts a decimal/hex integer literal (→ `Const`) or a bare C identifier
+/// (→ `Name`).  Anything else (arithmetic, casts, member access, …) returns `None`.
+fn parse_size_arg(s: &str) -> Option<SalSizeArg> {
+    let s = s.trim();
+    if let Some(n) = parse_int_literal(s) {
+        Some(SalSizeArg::Const(n))
+    } else if is_c_identifier(s) {
+        Some(SalSizeArg::Name(s.to_string()))
+    } else {
+        None
+    }
+}
+
+/// Parse a C integer literal (decimal or `0x` hex, with optional `u`/`l` suffix).
+fn parse_int_literal(s: &str) -> Option<i32> {
+    let t = s.trim_end_matches(['u', 'U', 'l', 'L']);
+    if let Some(hex) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
+        i32::from_str_radix(hex, 16).ok()
+    } else {
+        t.parse::<i32>().ok()
+    }
+}
+
+/// Returns `true` when `s` is a single bare C identifier.
+fn is_c_identifier(s: &str) -> bool {
+    let mut chars = s.chars();
+    match chars.next() {
+        Some(c) if c == '_' || c.is_ascii_alphabetic() => {}
+        _ => return false,
+    }
+    chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
+}
+
+/// Resolve each parameter's captured [`SalSize`] into an emittable [`ArrayInfo`].
+///
+/// Parameter-name size references are resolved to 0-based parameter indices in
+/// declaration order; integer-literal counts become `CountConst`.  References that
+/// name no parameter — and constant byte counts, which have no bindgen sink — are
+/// dropped, keeping the metadata faithful to what resolves unambiguously.
+pub fn resolve_param_array_info(params: &mut [Param]) {
+    let index_of: HashMap<&str, i16> = params
+        .iter()
+        .enumerate()
+        .map(|(i, p)| (p.name.as_str(), i as i16))
+        .collect();
+
+    let resolved: Vec<Option<ArrayInfo>> = params
+        .iter()
+        .map(|p| {
+            p.annotation.size.as_ref().and_then(|size| match &size.arg {
+                SalSizeArg::Const(n) if !size.bytes => Some(ArrayInfo::CountConst(*n)),
+                SalSizeArg::Const(_) => None,
+                SalSizeArg::Name(name) => index_of.get(name.as_str()).map(|&idx| {
+                    if size.bytes {
+                        ArrayInfo::BytesParamIndex(idx)
+                    } else {
+                        ArrayInfo::CountParamIndex(idx)
+                    }
+                }),
+            })
+        })
+        .collect();
+
+    for (p, info) in params.iter_mut().zip(resolved) {
+        p.annotation.array = info;
+    }
 }
 
 /// Scan the token stream of a method or function for MIDL block-comment parameter
@@ -303,10 +460,17 @@ pub fn param_attrs_for_annotation(
     // effective_in: treat as In when explicitly in or when not explicitly out
     let effective_in = in_param || !out_param;
 
+    let mut attrs = vec![];
+
+    // The buffer/array size attribute is emitted before the direction attributes,
+    // matching the writer's ordering so the clang → RDL → winmd → RDL roundtrip is stable.
+    if let Some(array) = &annotation.array {
+        attrs.push(array_info_attr(array));
+    }
+
     // Emit #[r#in] only when it is needed to override the default direction:
     //   - always when the param is both In and Out
     //   - when In but the type is mutable (default would otherwise be Out)
-    let mut attrs = vec![];
     if effective_in && (out_param || is_mutable) {
         attrs.push(quote! { #[r#in] });
     }
@@ -327,4 +491,30 @@ pub fn param_attrs_for_annotation(
     }
 
     attrs
+}
+
+/// Build the `#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(...)]` or
+/// `MemorySize(...)` attribute token stream for a resolved [`ArrayInfo`].
+fn array_info_attr(info: &ArrayInfo) -> TokenStream {
+    let mut path = TokenStream::new();
+    for part in "Windows.Win32.Foundation.Metadata".split('.') {
+        let ident = write_ident(part);
+        path = quote! { #path #ident :: };
+    }
+
+    let (name, field, lit) = match info {
+        ArrayInfo::CountParamIndex(i) => (
+            "NativeArrayInfo",
+            "CountParamIndex",
+            Literal::i16_unsuffixed(*i),
+        ),
+        ArrayInfo::CountConst(n) => ("NativeArrayInfo", "CountConst", Literal::i32_unsuffixed(*n)),
+        ArrayInfo::BytesParamIndex(i) => {
+            ("MemorySize", "BytesParamIndex", Literal::i16_unsuffixed(*i))
+        }
+    };
+
+    let name = write_ident(name);
+    let field = write_ident(field);
+    quote! { #[#path #name(#field = #lit)] }
 }

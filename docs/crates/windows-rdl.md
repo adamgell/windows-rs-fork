@@ -320,16 +320,35 @@ of these can simply be omitted.
 These are scoped to the source-expressed model above; the large editorial subsystems
 of win32metadata are intentionally absent.
 
-#### 1. Capture SAL *arguments*, not just the macro name *(highest leverage)*
+#### 1. Capture SAL *arguments*, not just the macro name — *implemented for function/method params*
 
-The scraper currently records only the boolean direction of a SAL annotation and
-discards its arguments. The quantitative data is the whole point: `_In_reads_(count)`
-carries the array length, `_..._bytes_(n)` the buffer size. Parse the SAL argument
-expressions and lower them to `NativeArrayInfo` (`CountParamIndex` / `CountConst` /
-`CountFieldName`) and `MemorySize` (`BytesParamIndex`), resolving parameter-name and
-struct-field references to indices. These two attributes are load-bearing for bindgen
-(they drive slice parameters and suppress spurious `RetVal`), and both are fully
-source-expressed.
+The scraper originally recorded only the boolean direction of a SAL annotation and
+discarded its arguments. The quantitative data is the whole point: `_In_reads_(count)`
+carries the array length, `_..._bytes_(n)` the buffer size.
+
+**Done (function and COM-method parameters).** The portable `annotate` SAL stubs now
+preserve the argument expression verbatim (e.g. `annotate("_In_reads_(count)")`).
+`clang/annotation.rs` splits the macro name from its argument, classifies the macro
+family (`_reads_`/`_writes_`/`_updates_`, with a `_bytes` variant flag), and captures
+the first argument as either an integer literal or a bare identifier. After a function
+or method's parameters are collected, `resolve_param_array_info` maps identifier
+references to 0-based parameter indices and lowers them to:
+
+- `NativeArrayInfo(CountParamIndex = N)` — element count from another parameter,
+- `NativeArrayInfo(CountConst = N)` — fixed element count,
+- `MemorySize(BytesParamIndex = N)` — byte count from another parameter.
+
+Faithful by construction: complex expressions (e.g. `cb * 2`), unresolved names, and
+constant byte counts (no bindgen sink) emit nothing rather than guessing. The size
+attribute is emitted before the direction attributes so the
+clang → RDL → winmd → RDL round-trip is stable. Covered by the `sal_params` fixture in
+`test_clang` (count param-index, byte param-index, const count, `_Inout_updates_`,
+and the unrepresentable-expression case).
+
+**Remaining.** Struct-field array sizing — `_Field_size_`/`_Field_size_bytes_` →
+`NativeArrayInfo(CountFieldName = "field")` — is not yet wired up: `clang/field.rs`
+carries no annotation, so struct fields need the same capture path before this can
+land. IDL `[size_is]`/`[length_is]` is covered by gap §6.
 
 #### 2. The remaining directly-expressed attributes *(high)*
 
@@ -414,9 +433,9 @@ output until `crates/libs/bindgen/default` is produced entirely in-house.
 
 ### Suggested sequencing
 
-1. SAL argument capture → `NativeArrayInfo`/`MemorySize` (§1) and the remaining
-   directly-expressed attributes (§2) — the highest-value, source-faithful parsing
-   work, validated on a single vertical slice.
+1. SAL argument capture → `NativeArrayInfo`/`MemorySize` (§1) — **done for function/method
+   params**; struct-field `_Field_size_` and the remaining directly-expressed attributes
+   (§2) are the next source-faithful parsing work, validated on a single vertical slice.
 2. Struct layout fidelity (§3) and DLL-from-import-libs (§4), so a whole namespace can
    be emitted faithfully.
 3. The bindgen adjustment to stop requiring synthetic handle/HRESULT attributes (move
