@@ -48,6 +48,11 @@ pub struct Parser<'a> {
     /// IID variables: maps interface name → UUID string (e.g. `"IFoo"` → `"23170f69-40c1-278a-0000-000300010000"`).
     /// Populated from `extern "C" const GUID IID_XXX = { ... };` variable declarations.
     pub iid_vars: HashMap<String, String>,
+    /// Object-like macro definitions, mapping each macro name to the spellings of
+    /// its replacement-list tokens.  Used to resolve calling-convention macros
+    /// (e.g. `WINAPI` → `__stdcall`) back to the underlying compiler keyword,
+    /// transitively, regardless of which header defined them.
+    pub macro_defs: HashMap<String, Vec<String>>,
 }
 
 impl<'a> Parser<'a> {
@@ -68,6 +73,7 @@ impl<'a> Parser<'a> {
             pending_macros: vec![],
             flag_enums: HashSet::new(),
             iid_vars: HashMap::new(),
+            macro_defs: collect_macro_defs(tu),
         }
     }
 
@@ -754,6 +760,41 @@ fn assign_nested_child_names(
 /// Both paths are normalized to forward slashes before comparison, so this
 /// works on both Windows and POSIX.  `filter("api1.h")` matches
 /// `/path/to/api1.h` but not `/path/to/myapi1.h`.
+/// Collect every object-like macro definition in the translation unit, mapping
+/// each macro name to the spellings of its replacement-list tokens.
+///
+/// Used to resolve calling-convention macros (`WINAPI`, `CALLBACK`,
+/// `STDMETHODCALLTYPE`, ...) back to the underlying `__stdcall` / `__cdecl` /
+/// `__fastcall` keyword, transitively and regardless of which (possibly system)
+/// header defined them. Only short replacement lists are retained, since
+/// convention macros expand to a single token; this keeps the map small.
+fn collect_macro_defs(tu: &TranslationUnit) -> HashMap<String, Vec<String>> {
+    let mut defs = HashMap::new();
+
+    for child in tu.cursor().children() {
+        if child.kind() != CXCursor_MacroDefinition
+            || child.is_macro_function_like()
+            || child.is_macro_builtin()
+        {
+            continue;
+        }
+
+        let name = child.name();
+        if name.is_empty() {
+            continue;
+        }
+
+        let tokens = tu.tokenize(child.extent());
+        // The first token is the macro name; the rest is the replacement list.
+        let body: Vec<String> = tokens.into_iter().skip(1).map(|(_, s)| s).collect();
+        if !body.is_empty() && body.len() <= 4 {
+            defs.insert(name, body);
+        }
+    }
+
+    defs
+}
+
 fn matches_filter(file: &str, filter: &str) -> bool {
     if filter.is_empty() {
         return false;

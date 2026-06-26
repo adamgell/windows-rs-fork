@@ -365,15 +365,41 @@ Each is a small, independent addition with a clear source trigger:
   in `annotation.rs` handles both; `fn.rs` emits the marker before `#[library]`. bindgen
   lowers it to `-> !`. COM-method-level no-return is not yet wired (vanishingly rare in
   Win32), and would need the same emission on the `interface.rs` method writer.
-- `Const` ← C `const` on fields/params. bindgen reads `ConstAttribute` at
-  `tables/field.rs` and `tables/method_def.rs`.
-- `ScopedEnum` ← C++ `enum class`. bindgen reads it at `cpp_enum.rs`.
-- `Flags` ← `DEFINE_ENUM_FLAG_OPERATORS(E)`. bindgen reads it at `cpp_enum.rs`.
-- Calling convention ← `__stdcall` / `__cdecl` on the function type.
+- `ScopedEnum` ← C++ `enum class` — **done**. Detected via `clang_EnumDecl_isScoped`
+  (`cx.rs::is_scoped_enum`); `enum.rs` emits the marker after `#[flags]`, matching the
+  writer's ordering. bindgen reads it at `cpp_enum.rs` to scope the enum's constants.
+- `Flags` ← `DEFINE_ENUM_FLAG_OPERATORS(E)` — **already implemented** (pre-existing).
+  Detected as a `CXCursor_MacroExpansion` in `mod.rs`, recorded in `flag_enums` /
+  `collector.mark_flags`, emitted as `#[flags]` (→ `System.FlagsAttribute`). bindgen
+  reads it at `cpp_enum.rs`.
+- `Const` ← C `const` — **done, structurally (no synthetic attribute)**. Pointer-to-const
+  and reference-to-const are captured in the type itself: `clang/cx.rs::to_type` emits
+  `PtrConst` / `RefConst`, which the metadata writer lowers to the `IsConst` modreq in the
+  signature blob (`metadata/.../writer/file/mod.rs`) and bindgen reads back via
+  `reader/blob.rs`. So `const WCHAR*` round-trips to `*const WCHAR` end-to-end with no
+  `ConstAttribute` — emitting that marker would be exactly the higher-level duct-tape we
+  avoid. (win32metadata needs `[Const]` only because its C# projection cannot express
+  const pointers; we can.) Covered by the `const_ptr` fixture (const field, const return,
+  `const T**`) and the pre-existing `fn_params` fixture (`const void*`, `LPCSTR`).
+- Calling convention ← `__stdcall` / `__cdecl` / `__fastcall` — **done** for free functions.
+  On a 64-bit target clang erases the convention from both the function type and its
+  spelling (one x64 convention), so it is recovered from the declaration's *source tokens*:
+  the convention token directly precedes the function name (anchoring there ignores a
+  callback parameter's own convention), and macros (`WINAPI`, `CALLBACK`,
+  `STDMETHODCALLTYPE`, ...) are resolved transitively to the underlying keyword via a
+  translation-unit macro-definition map (`clang/mod.rs::collect_macro_defs`). `fn.rs` maps
+  `__stdcall`→`extern "system"` (`CallConvPlatformapi`, the arch-neutral Win32 default),
+  `__cdecl`→`extern "C"`, `__fastcall`→`extern "fastcall"`; a function with no stated
+  convention keeps its linkage default. Covered by the `calling_convention` fixture.
+  `__thiscall`/`__vectorcall` have no winmd encoding and are faithfully omitted. COM-method
+  conventions (`STDMETHODCALLTYPE`) are not yet emitted (RDL interface methods carry no ABI
+  string); a follow-up if any non-`__stdcall` COM methods surface.
 
-The two SAL-on-parameter markers (`ComOutPtr`, `Reserved`) landed with the SAL
-argument work since they share the `annotation.rs` machinery; the rest live on other
-cursors (enums, function declarations, fields) and are independent follow-ups.
+With `Const` and calling convention complete, the directly-expressed-attribute chapter is
+closed. The SAL-on-parameter markers (`ComOutPtr`, `Reserved`) and the no-return / enum
+markers share the `metadata_marker_attr` / `metadata_attr_path` helpers in `annotation.rs`
+(also used by `const.rs`'s `NativeEncoding`), so any future marker is a one-line emission.
+The structural gaps below (§3–§5) are now the critical path.
 
 #### 3. Struct layout fidelity *(high)*
 

@@ -441,6 +441,11 @@ impl Cursor {
         Type(unsafe { clang_getEnumDeclIntegerType(self.0) })
     }
 
+    /// True for a C++ scoped enumeration (`enum class` / `enum struct`).
+    pub fn is_scoped_enum(&self) -> bool {
+        unsafe { clang_EnumDecl_isScoped(self.0) != 0 }
+    }
+
     pub fn name(&self) -> String {
         to_string(unsafe { clang_getCursorSpelling(self.0) })
     }

@@ -521,7 +521,7 @@ pub fn param_attrs_for_annotation(
 }
 
 /// Build the `Windows::Win32::Foundation::Metadata::` path prefix token stream.
-fn metadata_attr_path() -> TokenStream {
+pub fn metadata_attr_path() -> TokenStream {
     let mut path = TokenStream::new();
     for part in "Windows.Win32.Foundation.Metadata".split('.') {
         let ident = write_ident(part);
@@ -531,7 +531,7 @@ fn metadata_attr_path() -> TokenStream {
 }
 
 /// Build a no-argument `#[Windows::Win32::Foundation::Metadata::<name>]` marker attribute.
-fn metadata_marker_attr(name: &str) -> TokenStream {
+pub fn metadata_marker_attr(name: &str) -> TokenStream {
     let path = metadata_attr_path();
     let name = write_ident(name);
     quote! { #[#path #name] }

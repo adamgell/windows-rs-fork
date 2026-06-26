@@ -318,12 +318,7 @@ fn parse_body(
 /// attribute token stream used to annotate narrow (`"ansi"`) and wide
 /// (`"utf-16"`) string constants in the generated RDL.
 fn native_encoding_attr(encoding: &str) -> TokenStream {
-    let ns = "Windows.Win32.Foundation.Metadata";
-    let mut path = TokenStream::new();
-    for part in ns.split('.') {
-        let ident = write_ident(part);
-        path = quote! { #path #ident :: };
-    }
+    let path = metadata_attr_path();
     let attr_name = write_ident("NativeEncoding");
     quote! { #[#path #attr_name(#encoding)] }
 }

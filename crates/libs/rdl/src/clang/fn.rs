@@ -1,5 +1,25 @@
 use super::*;
 
+/// The calling convention as written in the C/C++ source.
+///
+/// Win32 headers state the convention explicitly via the `__stdcall` / `__cdecl`
+/// / `__fastcall` keywords or a macro that expands to one (`WINAPI`, `CALLBACK`,
+/// `STDMETHODCALLTYPE`, ...). On a 64-bit target clang erases the convention from
+/// both the function type and its spelling — there is a single x64 convention —
+/// so it is recovered from the *source tokens* of the declaration instead, which
+/// keeps it faithful and architecture-independent (the winmd is arch-neutral; a
+/// `__stdcall` function is `CallConvPlatformapi`, correct on every architecture).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CallingConvention {
+    /// `__cdecl` → RDL `extern "C"` (`CallConvCdecl`).
+    Cdecl,
+    /// `__stdcall` / `WINAPI` → RDL `extern "system"` (`CallConvPlatformapi`,
+    /// the Win32 default convention).
+    Stdcall,
+    /// `__fastcall` → RDL `extern "fastcall"` (`CallConvFastcall`).
+    Fastcall,
+}
+
 #[derive(Debug)]
 pub struct Fn {
     pub name: String,
@@ -10,6 +30,64 @@ pub struct Fn {
     pub is_variadic: bool,
     /// True when the function is `__declspec(noreturn)` / `_Analysis_noreturn_`.
     pub does_not_return: bool,
+    /// The source-expressed calling convention, when stated explicitly.
+    pub calling_convention: Option<CallingConvention>,
+}
+
+/// Map a compiler calling-convention keyword to its [`CallingConvention`].
+///
+/// `__thiscall` / `__vectorcall` have no winmd representation and are reported as
+/// `None`, so they are faithfully omitted rather than approximated.
+fn convention_keyword(spelling: &str) -> Option<CallingConvention> {
+    match spelling {
+        "__stdcall" | "_stdcall" => Some(CallingConvention::Stdcall),
+        "__cdecl" | "_cdecl" => Some(CallingConvention::Cdecl),
+        "__fastcall" | "_fastcall" => Some(CallingConvention::Fastcall),
+        _ => None,
+    }
+}
+
+/// Resolve a single source token to a calling convention, expanding macros
+/// (`WINAPI` → `__stdcall`, `APIENTRY` → `WINAPI` → `__stdcall`, ...) transitively
+/// via the translation unit's macro-definition map. A visited set guards against
+/// self-referential macros.
+fn resolve_convention<'a>(
+    spelling: &'a str,
+    macro_defs: &'a HashMap<String, Vec<String>>,
+    visited: &mut HashSet<&'a str>,
+) -> Option<CallingConvention> {
+    if let Some(convention) = convention_keyword(spelling) {
+        return Some(convention);
+    }
+
+    if !visited.insert(spelling) {
+        return None;
+    }
+
+    let body = macro_defs.get(spelling)?;
+    body.iter()
+        .find_map(|token| resolve_convention(token, macro_defs, visited))
+}
+
+/// Recover the explicitly-written calling convention from a function declaration.
+///
+/// The convention token, when present, sits immediately before the function name
+/// (`<ret> WINAPI Name(...)`); a calling convention on a function-pointer
+/// *parameter* appears later, inside the parameter list, so anchoring on the name
+/// token avoids mistaking a callback parameter's convention for the function's.
+fn detect_calling_convention(
+    tokens: &[(CXTokenKind, String)],
+    name: &str,
+    macro_defs: &HashMap<String, Vec<String>>,
+) -> Option<CallingConvention> {
+    // The function name is the token directly preceding the parameter list `(`.
+    let name_idx = tokens
+        .iter()
+        .position(|(_, s)| s == name)
+        .filter(|&i| tokens.get(i + 1).is_some_and(|(_, s)| s == "("))?;
+
+    let candidate = &tokens.get(name_idx.checked_sub(1)?)?.1;
+    resolve_convention(candidate, macro_defs, &mut HashSet::new())
 }
 
 impl Fn {
@@ -27,6 +105,7 @@ impl Fn {
             .tu
             .tokenize(parser.tu.to_expansion_range(cursor.extent()));
         let midl_annotations = scan_method_param_annotations(&fn_tokens, &name);
+        let calling_convention = detect_calling_convention(&fn_tokens, &name, &parser.macro_defs);
 
         let mut params = vec![];
         let mut param_idx = 0usize;
@@ -62,6 +141,7 @@ impl Fn {
             extern_c,
             is_variadic,
             does_not_return,
+            calling_convention,
         })
     }
 
@@ -92,10 +172,16 @@ impl Fn {
             }
         };
 
-        let abi = if self.extern_c {
-            quote! { "C" }
-        } else {
-            quote! {}
+        let abi = match self.calling_convention {
+            // An explicitly-stated convention is authoritative.
+            Some(CallingConvention::Stdcall) => quote! { "system" },
+            Some(CallingConvention::Cdecl) => quote! { "C" },
+            Some(CallingConvention::Fastcall) => quote! { "fastcall" },
+            // No explicit convention: fall back to linkage. An `extern "C"`
+            // function with no stated convention defaults to `__cdecl` under
+            // MSVC, so emitting `extern "C"` here remains faithful.
+            None if self.extern_c => quote! { "C" },
+            None => quote! {},
         };
 
         let does_not_return = if self.does_not_return {

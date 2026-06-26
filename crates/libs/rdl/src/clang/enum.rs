@@ -6,6 +6,8 @@ pub struct Enum {
     pub repr: &'static str,
     pub variants: Vec<(String, i64)>,
     pub flags: bool,
+    /// True for a C++ `enum class` / `enum struct` → `ScopedEnum`.
+    pub scoped: bool,
 }
 
 impl Enum {
@@ -23,6 +25,7 @@ impl Enum {
         };
 
         let name = cursor.name();
+        let scoped = cursor.is_scoped_enum();
 
         let mut variants = vec![];
 
@@ -39,6 +42,7 @@ impl Enum {
             repr,
             variants,
             flags: false,
+            scoped,
         })
     }
 
@@ -71,9 +75,16 @@ impl Enum {
             quote! {}
         };
 
+        let scoped_attr = if self.scoped {
+            metadata_marker_attr("ScopedEnum")
+        } else {
+            quote! {}
+        };
+
         Ok(quote! {
             #[repr(#repr)]
             #flags_attr
+            #scoped_attr
             enum #name {
                 #(#variants)*
             }
