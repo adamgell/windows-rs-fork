@@ -1,18 +1,27 @@
 // Minimal Windows.Win32.Foundation bootstrap seed.
 //
-// These are the irreducible *semantic* scalar typedefs that have no structural
-// signal distinguishing them from the universal C fundamentals (a `BOOL` is just
-// `typedef int`, exactly like `DWORD` is `typedef unsigned long`). Scalar-collapse
-// would turn them into bare primitives, so the self-sustaining build keeps a small
-// hand-authored Foundation reference that is always present and never the excluded
-// target namespace. Synthetic win32metadata groupings (WIN32_ERROR, *_FLAGS, …) are
-// deliberately *not* here — those are higher-level reinterpretation, not source truth.
+// These are the irreducible Foundation fundamentals that have no structural signal
+// distinguishing them from a universal C type. The semantic scalars (a `BOOL` is
+// just `typedef int`, exactly like `DWORD` is `typedef unsigned long`) would be
+// erased by scalar-collapse; the opaque `HANDLE` (`typedef void *HANDLE`) is
+// byte-for-byte identical to `LPVOID`/`PVOID`, so nothing in the source marks it as
+// a distinct handle. The self-sustaining build therefore keeps this small
+// hand-authored Foundation reference, always present and never the excluded target
+// namespace.
+//
+// Only the zero-signal core lives here. `DECLARE_HANDLE`-derived handles (HWND,
+// HINSTANCE, …) expand to `typedef struct X__ *X` and so *do* carry a unique tag
+// struct the scraper can recognize — they are not hand-listed. Semantic char
+// (`typedef char CHAR`) deliberately collapses to `i8`. Synthetic win32metadata
+// groupings (WIN32_ERROR, *_FLAGS, …) are not here — those are higher-level
+// reinterpretation, not source truth.
 #[win32]
 mod Windows {
     mod Win32 {
         mod Foundation {
             type BOOL = i32;
             type BOOLEAN = u8;
+            type HANDLE = *mut void;
             type HRESULT = i32;
             type LPARAM = isize;
             type LRESULT = isize;

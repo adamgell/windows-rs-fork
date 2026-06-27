@@ -12,3 +12,4 @@ typedef __int64 LRESULT;
 typedef unsigned __int64 WPARAM;
 typedef unsigned long DWORD;
 typedef unsigned int UINT;
+typedef void *HANDLE;

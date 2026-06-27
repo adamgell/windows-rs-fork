@@ -382,9 +382,9 @@ fn native_encoding_attr(encoding: &str) -> TokenStream {
 /// Parse a C integer or string literal spelling into a [`metadata::Value`].
 ///
 /// Integer literals may carry type suffixes (`L`, `U`, `LL`, `ULL`) and use
-/// hexadecimal (`0x…`) or decimal notation.  The value is reinterpreted into
-/// the Rust type that best matches the suffix and bit-width, following
-/// Windows LLP64 conventions (`long` = 32-bit).
+/// hexadecimal (`0x…`) or decimal notation.  The value's type follows the C
+/// integer-constant typing rules under Windows LLP64 (`int`/`long` = 32-bit,
+/// `long long` = 64-bit); see [`integer_value`].
 fn parse_literal(lit: &str, negate: bool) -> Option<metadata::Value> {
     // Wide string literal (L"...").
     if lit.starts_with("L\"") {
@@ -411,51 +411,78 @@ fn parse_literal(lit: &str, negate: bool) -> Option<metadata::Value> {
 
     // Integer literal — strip suffix to isolate the digits.
     let (digits, suffix) = split_int_suffix(lit);
+    let hex = digits.starts_with("0x") || digits.starts_with("0X");
     let raw: u64 = parse_int_digits(digits)?;
 
-    // Determine width and signedness from suffix.
-    // On Windows (LLP64): long = 32-bit, long long = 64-bit.
-    let value = match suffix.to_uppercase().as_str() {
-        // Unsigned: U, UL, LU — negated unsigned constants are not representable.
-        // Per the C standard, a `u`-suffixed literal takes the first type from
-        // (unsigned int, unsigned long, unsigned long long) that can represent
-        // the value; on Windows (LLP64) `unsigned long` is also 32-bit, so we
-        // pick u32 when the value fits and promote to u64 otherwise.
-        "U" | "UL" | "LU" => {
-            if negate {
-                return None;
-            }
-            if let Ok(v) = u32::try_from(raw) {
-                metadata::Value::U32(v)
-            } else {
-                metadata::Value::U64(raw)
-            }
-        }
-        // Unsigned long long: ULL, LLU
-        "ULL" | "LLU" => {
-            if negate {
-                return None;
-            }
-            metadata::Value::U64(raw)
-        }
-        // Signed long long: LL
-        "LL" => {
-            let v = raw as i64;
-            let v = if negate { v.wrapping_neg() } else { v };
-            metadata::Value::I64(v)
-        }
-        // No suffix or L suffix → i32 on Windows (LLP64: long is always 32-bit).
-        // The wrapping cast from u64 is intentional: Win32 uses bit-pattern
-        // reinterpretation for constants like HRESULT values that exceed
-        // INT32_MAX (e.g. `0x80004002L` → -2147467262i32).
-        _ => {
-            let v = raw as u32 as i32;
-            let v = if negate { v.wrapping_neg() } else { v };
-            metadata::Value::I32(v)
-        }
-    };
+    integer_value(raw, hex, suffix, negate)
+}
 
-    Some(value)
+/// Choose the [`metadata::Value`] for a C integer literal following the C
+/// integer-constant typing rules under Windows LLP64 (`int`/`long` = 32-bit,
+/// `long long` = 64-bit).
+///
+/// The literal's type is the first candidate that can represent the value, where
+/// the candidate list is set by the suffix and base per the C standard: a `u`/`U`
+/// suffix restricts to unsigned types; `ll`/`LL` raises the minimum width to
+/// 64-bit; and hexadecimal/octal constants (unlike decimal) may fall back to the
+/// unsigned type of each width tier. So an unsuffixed `0x80000000` overflows
+/// `int` and becomes `unsigned int` → `u32`, faithful to its C type, rather than
+/// being reinterpreted as a negative `i32`.
+fn integer_value(raw: u64, hex: bool, suffix: &str, negate: bool) -> Option<metadata::Value> {
+    let suffix = suffix.to_ascii_uppercase();
+    let has_u = suffix.contains('U');
+    let force_wide = suffix.contains("LL");
+
+    // A `u`-suffixed magnitude is unsigned and cannot be negated.
+    if negate && has_u {
+        return None;
+    }
+
+    // Candidate (unsigned, wide) types in C priority order: for each width tier
+    // (32 then 64) try signed before unsigned.
+    for &wide in &[false, true] {
+        if force_wide && !wide {
+            continue;
+        }
+        for &unsigned in &[false, true] {
+            // Signed is skipped for `u`-suffixed literals; the unsigned fallback
+            // exists only for `u`-suffixed or hex/octal literals (decimal
+            // constants never select an unsigned type).
+            if unsigned && !(has_u || hex) {
+                continue;
+            }
+            if !unsigned && has_u {
+                continue;
+            }
+            let fits = match (unsigned, wide) {
+                (false, false) => raw <= i32::MAX as u64,
+                (true, false) => raw <= u32::MAX as u64,
+                (false, true) => raw <= i64::MAX as u64,
+                (true, true) => true,
+            };
+            if !fits {
+                continue;
+            }
+            // A negated value that only fits an unsigned type is not representable.
+            if negate && unsigned {
+                return None;
+            }
+            return Some(match (unsigned, wide) {
+                (false, false) => {
+                    let v = raw as i32;
+                    metadata::Value::I32(if negate { v.wrapping_neg() } else { v })
+                }
+                (true, false) => metadata::Value::U32(raw as u32),
+                (false, true) => {
+                    let v = raw as i64;
+                    metadata::Value::I64(if negate { v.wrapping_neg() } else { v })
+                }
+                (true, true) => metadata::Value::U64(raw),
+            });
+        }
+    }
+
+    None
 }
 
 /// Parse a C literal spelling and produce a [`metadata::Value::EnumValue`] with

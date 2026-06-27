@@ -620,21 +620,66 @@ Two gaps remained as **§5 design work**, not parser bugs:
   The other half was the scalar-collapse dependency on the reference: collapse keeps
   `HRESULT`/`BOOL` named only because they are in `ref_map`, so a true bootstrap with *no*
   upstream winmd would over-collapse them. This is solved by a small **hand-authored
-  Foundation seed** — the irreducible *semantic* scalar typedefs (`BOOL`, `BOOLEAN`,
-  `HRESULT`, `NTSTATUS`, `LPARAM`, `LRESULT`, `WPARAM`) that have no structural signal
-  distinguishing them from the universal C fundamentals (a `BOOL` is just `typedef int`,
-  exactly like `DWORD` is `typedef unsigned long`). The seed is the canonical RDL
+  Foundation seed** — the irreducible Foundation fundamentals (`BOOL`, `BOOLEAN`,
+  `HRESULT`, `NTSTATUS`, `LPARAM`, `LRESULT`, `WPARAM`, and the opaque `HANDLE`) that have no
+  structural signal distinguishing them from a universal C type (a `BOOL` is just `typedef int`,
+  exactly like `DWORD` is `typedef unsigned long`; `HANDLE` is `typedef void *`, identical to
+  `LPVOID`). The seed is the canonical RDL
   definition of those types; it is always present as a reference and is never the excluded
   target, so the universal fundamentals (`DWORD`, `UINT`, …) still collapse while the
   semantic ones stay named. The synthetic win32metadata groupings (`WIN32_ERROR`,
   `*_FLAGS`, `WAIT_EVENT`, …) are deliberately *excluded* — they are higher-level
   reinterpretation, not source truth. Demonstrated end-to-end by the `foundation_seed`
   fixture: a leaf namespace (`Windows.Win32.System.Memory`) built with **no upstream
-  winmd**, only the 7-line seed, resolves `BOOL`/`HRESULT`/`LPARAM`/… to named
-  `Foundation::*` types and collapses `DWORD`/`UINT` to `u32`, with no leaked aliases.
+  winmd**, only the hand-authored seed, resolves `BOOL`/`HRESULT`/`LPARAM`/`HANDLE`/… to named
+  `Foundation::*` types and collapses `DWORD`/`UINT` to `u32` (and a raw `void *` to `*mut void`),
+  with no leaked aliases.
   The seed lives as the committed manifest input
   `crates/tools/win32/src/foundation_seed.rdl` (the `tool_win32` driver, below), and the
   `foundation_seed` clang fixture continues to demonstrate it end-to-end in isolation.
+
+### The bootstrap pipeline at a glance
+
+```text
+                 ┌──────────────────────────────────────────────────────────────┐
+                 │  Source of truth: Windows SDK                                  │
+                 │  • C/C++ headers (windows.h, shellscalingapi.h, tlhelp32.h, …) │
+                 │  • SAL annotations (_In_, _Out_, _Field_size_, …)              │
+                 │  • import libraries (shcore.lib, kernel32.lib → symbol→DLL)    │
+                 └──────────────────────────────┬───────────────────────────────┘
+                                                │
+   crates/tools/win32 (tool_win32)             │  manifest: win32.toml
+   ─────────────────────────────────           │  (namespace → headers, import-libs; NO type curation)
+                                                ▼
+        foundation_seed.rdl ───►  Clang::write_partition  ◄─── upstream Windows.Win32.winmd
+        (hand-authored,            (windows-rdl, libclang)      (reference, transitional —
+         irreducible Foundation     • parse shared TU ONCE       resolves cross-namespace
+         fundamentals: BOOL,        • per-namespace emit:        type names; each namespace
+         HANDLE, HRESULT, …)          - header filter            excludes ITSELF so it
+                                       - exclude-self ref_map     re-emits from source)
+                                       - scalar/typedef collapse
+                                       - SAL/layout/DLL fidelity
+                                                │
+                                                ▼
+                            one RDL per namespace  (HiDpi.rdl, ToolHelp.rdl, …)
+                                                │
+                                                ▼  Reader::write (rdl → metadata)
+                                                │
+                            merge ─────────────►  Windows.Win32.winmd  (in-house)
+                                                │
+                                                ▼  windows-bindgen
+                                       Rust bindings (--sys / projection)
+                                                │
+                                                ▼
+                                       compile & validate
+```
+
+The **direction of travel**: today the upstream `Windows.Win32.winmd` is still fed as a reference
+to resolve cross-namespace names, but every namespace excludes itself and re-emits from source, so
+each namespace we add is one we no longer depend on upstream for. As coverage grows (and once the
+`DECLARE_HANDLE` detection and Option B single-walk land), the in-house winmd feeds *its own* next
+build and the upstream reference is dropped entirely — at which point only the small hand-authored
+`foundation_seed.rdl` remains as non-scraped input, and the project is self-sustaining.
 
 ### Orchestration: `tool_win32`
 
@@ -679,20 +724,35 @@ metadata. Some confirm the direction; some are gaps to close.
   defines into a synthetic `CREATE_TOOLHELP_SNAPSHOT_FLAGS` enum; we emit them as the bare
   `const`s the header actually declares. This is exactly the higher-level reinterpretation we
   set out to avoid, and the faithful output is simpler and truer.
-- **Gap — constant signedness.** `#define TH32CS_INHERIT 0x80000000` is `unsigned int` in C
-  (a hex literal that overflows `int`), but the scraper emits `const … : i32 = -2147483648`.
-  Hex/octal literals that don't fit `int` must be typed `u32`/`u64`. This is a real
-  const-typing parsing gap to fix (it only bites the overflow case; `0x1`…`0xF` stay `i32`,
-  which is faithful for those).
-- **Gap — handles in a seed-only bootstrap.** Today many `Foundation` types stay *named*
-  (`HANDLE`, `CHAR`, `HMODULE`, `BOOL`) only because the upstream winmd reference carries them.
-  In the end state (seed only, no upstream), scalar-collapse would turn `typedef void* HANDLE`
-  into `*mut void` and `typedef char CHAR` into `i8`, losing the named handle/semantic types.
-  So the Foundation seed must grow beyond the 7 semantic scalars to also author the core
-  handle types (or we add structural handle detection). Note this also explains a *transitional*
-  inconsistency visible now — `PROCESSENTRY32::szExeFile` (`CHAR[]`) stays `Foundation::CHAR`
-  while `MODULEENTRY32::szModule` (`char[]`) collapses to `i8`; both reconcile to `i8` once we
-  are seed-only, matching the shipped bindings.
+- **Fixed — constant signedness (faithful C integer-constant typing).** `#define TH32CS_INHERIT
+  0x80000000` is `unsigned int` in C (a hex literal that overflows `int`); the scraper previously
+  emitted `const … : i32 = -2147483648`. The literal parser now follows the C integer-constant
+  typing rules under LLP64 (`int`/`long` = 32-bit): a hex/octal literal that overflows `int` takes
+  the unsigned type of the next width tier, while a decimal literal never selects an unsigned type
+  and a `u`/`ll` suffix constrains the candidates accordingly. So `TH32CS_INHERIT` is now
+  `u32 = 2147483648`, `0xFFFFFFFF` is `u32`, and decimal `2147483648` is `i64`, while small flags
+  (`0x1`…`0xF`) stay `i32`. Macros that reach the libclang *expression* evaluator (cross-macro
+  arithmetic) still narrow signed-only; faithful unsigned typing there would require trusting
+  clang's enum underlying type, which it picks inconsistently for non-negative enumerators.
+- **Partly fixed — the opaque `HANDLE` is now seeded.** `typedef void *HANDLE` has *zero*
+  structural signal: it is byte-for-byte identical to `LPVOID`/`PVOID`, so nothing in the source
+  marks it as a distinct handle and scalar-collapse would turn it into a bare `*mut void`. It is
+  therefore the one handle that genuinely must be hand-authored, and the Foundation seed now
+  carries `type HANDLE = *mut void` (an RDL `type` alias becomes a `NativeTypedef` struct with a
+  single `Value` field — exactly the shape bindgen recognizes as a handle newtype). A seed-only
+  test (`foundation_seed`) proves a function returning `HANDLE` resolves to `Foundation::HANDLE`
+  while a raw `void *` parameter stays `*mut void`, i.e. we name `HANDLE` specifically, not every
+  void pointer.
+- **Remaining — `DECLARE_HANDLE` handles and semantic char.** The *specific* handles (`HWND`,
+  `HINSTANCE`, `HMENU`, …) are not hand-listed: `DECLARE_HANDLE(X)` expands to
+  `typedef struct X__ *X`, so each carries a unique tag struct the scraper *can* recognize. Adding
+  that structural handle detection (emit a `NativeTypedef` handle for a `typedef` of a pointer to
+  an otherwise-empty forward-declared tag) is the faithful, non-curated way to cover them and is
+  the next step here. Semantic char is deliberately *not* seeded: `typedef char CHAR` collapses to
+  `i8`, which is why a *transitional* inconsistency is visible now — `PROCESSENTRY32::szExeFile`
+  (`CHAR[]`) shows `Foundation::CHAR` (from the upstream reference) while `MODULEENTRY32::szModule`
+  (`char[]`) already collapses to `i8`; both reconcile to `i8` once we are seed-only, matching the
+  shipped bindings.
 - **Accepted cost — pointer typedef aliases.** We faithfully keep `LPPROCESSENTRY32`,
   `LPHEAPENTRY32`, … (the header's `typedef`s); win32metadata drops them and inlines
   `*mut PROCESSENTRY32`. Keeping them is faithful; the ergonomic hiding (if wanted) belongs in
@@ -744,9 +804,9 @@ metadata. Some confirm the direction; some are gaps to close.
    two real namespaces build end-to-end (clang → reader → bindgen `--sys` compiles) through the
    **landed parse-once partition engine** (`Clang::write_partition`: shared headers parsed once,
    per-namespace emit, byte-identical to the old per-namespace driver). Remaining priorities from
-   the two slices: fix constant signedness (`0x80000000`→`u32`), grow the Foundation seed to
-   author the core handle types (for seed-only bootstrap), and the deeper **Option B** single-walk
-   global assignment (header → namespace map, drops filter/exclude-self) to enable dropping the
-   upstream reference. Apiset-vs-host DLL stays open.
+   the two slices: structural handle detection for `DECLARE_HANDLE` types (the opaque `HANDLE` is
+   now seeded), and the deeper **Option B** single-walk global assignment (header → namespace map,
+   drops filter/exclude-self) to enable dropping the upstream reference. Constant signedness
+   (`0x80000000`→`u32`) is now fixed; apiset-vs-host DLL stays open.
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.
