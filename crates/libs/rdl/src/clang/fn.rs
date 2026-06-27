@@ -133,9 +133,18 @@ impl Fn {
 
         resolve_param_array_info(&mut params);
 
+        // Prefer the DLL recovered from the import libraries for this exact
+        // symbol; fall back to the run-wide library when the function is not
+        // present in any supplied import library.
+        let library = parser
+            .libraries
+            .get(&name)
+            .cloned()
+            .unwrap_or_else(|| parser.library.to_string());
+
         Ok(Self {
             name,
-            library: parser.library.to_string(),
+            library,
             params,
             return_type,
             extern_c,

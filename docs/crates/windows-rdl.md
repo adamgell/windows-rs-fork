@@ -444,13 +444,45 @@ types and has no forced-alignment input, and the RDL grammar exposes only
 new alignment attribute end-to-end (RDL grammar + reader/writer + a winmd
 encoding + bindgen `repr(align(N))`); tracked as the next §3 item.
 
-#### 4. DLL mapping from import libraries *(high)*
+#### 4. DLL mapping from import libraries *(landed — orchestration pending)*
 
 The exporting DLL for a function is **not** in the header — but it *is* faithfully
-recorded in the SDK import libraries (`kernel32.lib`, …). Derive the function → DLL
-mapping by reading the import-lib archive members (the same source win32metadata's
-`libMappings.rsp` is generated from), rather than maintaining a curated list. This is
-the one piece of non-header truth we still need, and it has a real source of truth.
+recorded in the SDK import libraries (`kernel32.lib`, …). We now derive the
+function → DLL mapping by reading the import-lib archive members directly (the same
+source win32metadata's `libMappings.rsp` is generated from), rather than maintaining
+a curated list. This is the one piece of non-header truth we still need, and it has a
+real source of truth.
+
+Landed:
+
+- **`implib` reader** (`crates/libs/rdl/src/implib.rs`) — a pure COFF import-library
+  parser: `implib::read(&bytes) -> Vec<Import { symbol, dll }>`. It walks the
+  `!<arch>\n` member table, identifies short-import members by their
+  `00 00 FF FF` signature, and reads the symbol + DLL strings that follow the
+  20-byte `IMPORT_OBJECT_HEADER`. It is DLL-agnostic (preserves archive order and
+  duplicates) — *which* libraries to read is a policy decision left to the caller.
+  Covered by `crates/tests/libs/rdl/tests/implib.rs` (5 synthetic + 1 real
+  `kernel32.lib` integration test).
+- **Builder wiring** — `Clang::import_library(path)` ingests a `.lib` and
+  `Clang::libraries(iter)` feeds a `symbol → dll` map directly; `clang/fn.rs`
+  consults this map per function and falls back to the run-wide `library` when a
+  symbol is absent. `import_library` uses first-wins (`or_insert`), so earlier (more
+  specific) libraries take precedence over later umbrella libraries. Exercised
+  end-to-end by the `fn_library_map` test_clang fixture (the new `//! map sym=dll`
+  directive).
+
+Remaining orchestration (policy, not parsing):
+
+- **Per-DLL vs umbrella/apiset preference** — across all `um/x64` libs, ~5.8k of
+  ~31k symbols appear in more than one lib because the umbrella/apiset libraries
+  (OneCore, mincore, …, 17 of them) export virtual `api-ms-win-*.dll` apiset names
+  while the per-DLL libs (`advapi32.lib` → `ADVAPI32.dll`) give the real DLL. The
+  driver must read the per-DLL libraries *first* so the real DLL wins; only fall
+  back to apiset names for symbols a real DLL never claims.
+- **Apiset remapping decision** — whether to record the apiset name or the resolved
+  host DLL for the apiset-only residue is still open.
+- Integrating the lib set + ordering into the package/bindings driver alongside the
+  namespace manifest (§5).
 
 #### 5. Namespace assignment from header layout *(medium-high)*
 

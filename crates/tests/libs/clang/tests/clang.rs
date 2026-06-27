@@ -12,6 +12,7 @@ fn run(name: &str) {
     // Supported directives:
     //   //! namespace <Name>       — sets the RDL namespace (default: "Test")
     //   //! library <name.dll>     — sets the library name
+    //   //! map <symbol>=<dll>      — overrides the DLL for one symbol (may repeat)
     //   //! filter <suffix>        — adds a filter (may repeat)
     //   //! args <arg> ...         — extra clang args
     //   //! include <path>         — adds an include directory (-I)
@@ -20,6 +21,7 @@ fn run(name: &str) {
     let mut library = String::new();
     let mut filters: Vec<String> = vec![];
     let mut extra_args: Vec<String> = vec![];
+    let mut map: Vec<(String, String)> = vec![];
 
     for line in contents.lines() {
         let Some(rest) = line.strip_prefix("//!") else {
@@ -30,6 +32,10 @@ fn run(name: &str) {
             namespace = ns.trim().to_string();
         } else if let Some(lib) = rest.strip_prefix("library ") {
             library = lib.trim().to_string();
+        } else if let Some(m) = rest.strip_prefix("map ") {
+            if let Some((symbol, dll)) = m.trim().split_once('=') {
+                map.push((symbol.trim().to_string(), dll.trim().to_string()));
+            }
         } else if let Some(f) = rest.strip_prefix("filter ") {
             filters.push(f.trim().to_string());
         } else if let Some(a) = rest.strip_prefix("args ") {
@@ -57,6 +63,10 @@ fn run(name: &str) {
 
     if !library.is_empty() {
         clang.library(&library);
+    }
+
+    if !map.is_empty() {
+        clang.libraries(map.iter().map(|(s, d)| (s.as_str(), d.as_str())));
     }
 
     for f in &filters {

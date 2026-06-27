@@ -38,6 +38,10 @@ use interface::*;
 pub struct Parser<'a> {
     pub namespace: &'a str,
     pub library: &'a str,
+    /// Per-symbol DLL overrides recovered from the SDK import libraries; a
+    /// function whose name is present here is stamped with that DLL instead of
+    /// the fallback [`library`](Self::library).
+    pub libraries: &'a HashMap<String, String>,
     pub ref_map: &'a HashMap<String, String>,
     pub tag_rename: HashMap<String, String>,
     pub tu: &'a TranslationUnit,
@@ -59,6 +63,7 @@ impl<'a> Parser<'a> {
     fn new(
         namespace: &'a str,
         library: &'a str,
+        libraries: &'a HashMap<String, String>,
         ref_map: &'a HashMap<String, String>,
         tag_rename: HashMap<String, String>,
         tu: &'a TranslationUnit,
@@ -66,6 +71,7 @@ impl<'a> Parser<'a> {
         Self {
             namespace,
             library,
+            libraries,
             ref_map,
             tag_rename,
             tu,
@@ -327,6 +333,10 @@ pub struct Clang {
     namespace: String,
     args: Vec<String>,
     library: String,
+    /// Per-symbol DLL overrides recovered from the SDK import libraries: maps an
+    /// exported function name to the DLL that exports it. A function found here
+    /// is stamped with that DLL; any other function falls back to [`library`].
+    libraries: HashMap<String, String>,
     filter: Vec<String>,
     target: Option<String>,
 }
@@ -377,6 +387,40 @@ impl Clang {
     pub fn library(&mut self, library: &str) -> &mut Self {
         self.library = library.to_string();
         self
+    }
+
+    /// Adds a symbol → DLL mapping that overrides the fallback [`library`] for
+    /// matching functions.
+    ///
+    /// This is the faithful function → DLL truth headers do not carry; build the
+    /// map from the SDK import libraries with [`import_library`] (or feed one
+    /// directly), preferring the per-DLL libraries (`kernel32.lib`) over the
+    /// umbrella/apiset libraries so symbols resolve to their real DLL rather
+    /// than an `api-ms-win-*` apiset name.
+    ///
+    /// [`library`]: Self::library
+    /// [`import_library`]: Self::import_library
+    pub fn libraries<I, K, V>(&mut self, libraries: I) -> &mut Self
+    where
+        I: IntoIterator<Item = (K, V)>,
+        K: Into<String>,
+        V: Into<String>,
+    {
+        self.libraries
+            .extend(libraries.into_iter().map(|(k, v)| (k.into(), v.into())));
+        self
+    }
+
+    /// Reads a COFF import library (`.lib`) and adds every symbol → DLL mapping
+    /// it declares, so functions are stamped with the DLL that actually exports
+    /// them. Existing mappings win, so earlier (more specific) libraries take
+    /// precedence over later ones.
+    pub fn import_library(&mut self, path: &str) -> Result<&mut Self, Error> {
+        let bytes = std::fs::read(path).map_err(|_| Error::new("invalid input", path, 0, 0))?;
+        for import in implib::read(&bytes)? {
+            self.libraries.entry(import.symbol).or_insert(import.dll);
+        }
+        Ok(self)
     }
 
     /// Adds a header path suffix to the inclusion filter.
@@ -554,7 +598,14 @@ impl Clang {
         // types use synthetic names regardless of their C name to avoid collisions.
         assign_nested_names(tu, &mut tag_rename);
 
-        let mut parser = Parser::new(&self.namespace, &self.library, ref_map, tag_rename, tu);
+        let mut parser = Parser::new(
+            &self.namespace,
+            &self.library,
+            &self.libraries,
+            ref_map,
+            tag_rename,
+            tu,
+        );
 
         for child in tu.cursor().children() {
             // Only process cursors from the main input file or from headers matching the
