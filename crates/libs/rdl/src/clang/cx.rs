@@ -161,11 +161,32 @@ impl TranslationUnit {
 
                 clang_getSpellingLocation(loc, &mut file, &mut line, &mut column, &mut offset);
 
+                // A diagnostic arising from a macro expansion reports its spelling
+                // location inside the macro *definition*; the expansion location
+                // points at the use site (e.g. the synthetic evaluation enum line).
+                let mut exp_file = std::ptr::null_mut();
+                let mut expansion_line: u32 = 0;
+                let mut exp_column: u32 = 0;
+                let mut exp_offset: u32 = 0;
+                clang_getExpansionLocation(
+                    loc,
+                    &mut exp_file,
+                    &mut expansion_line,
+                    &mut exp_column,
+                    &mut exp_offset,
+                );
+
                 let file_name = if file.is_null() {
                     String::new()
                 } else {
                     let fname = clang_getFileName(file);
                     to_string(fname)
+                };
+
+                let expansion_file_name = if exp_file.is_null() {
+                    String::new()
+                } else {
+                    to_string(clang_getFileName(exp_file))
                 };
 
                 diagnostics.push(Diagnostic {
@@ -174,6 +195,8 @@ impl TranslationUnit {
                     file_name,
                     line,
                     column,
+                    expansion_file_name,
+                    expansion_line,
                 });
 
                 clang_disposeDiagnostic(diag);
@@ -771,6 +794,10 @@ pub struct Diagnostic {
     pub file_name: String,
     pub line: u32,
     pub column: u32,
+    /// Expansion location (the macro *use* site). Differs from `file_name`/`line`
+    /// when the diagnostic originates inside a macro body.
+    pub expansion_file_name: String,
+    pub expansion_line: u32,
 }
 
 impl Diagnostic {

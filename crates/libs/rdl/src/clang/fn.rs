@@ -87,6 +87,30 @@ fn detect_calling_convention(
         .filter(|&i| tokens.get(i + 1).is_some_and(|(_, s)| s == "("))?;
 
     let candidate = &tokens.get(name_idx.checked_sub(1)?)?.1;
+
+    // A function-like convention macro (`STDAPI_(type) Name(...)`,
+    // `STDMETHODIMP_(type) Name(...)`) leaves its closing `)` immediately before the
+    // name. Walk back to the matching `(` and resolve the macro name preceding it.
+    if candidate == ")" {
+        let mut depth = 0usize;
+        let mut i = name_idx - 1;
+        loop {
+            match tokens[i].1.as_str() {
+                ")" => depth += 1,
+                "(" => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                _ => {}
+            }
+            i = i.checked_sub(1)?;
+        }
+        let macro_name = &tokens.get(i.checked_sub(1)?)?.1;
+        return resolve_convention(macro_name, macro_defs, &mut HashSet::new());
+    }
+
     resolve_convention(candidate, macro_defs, &mut HashSet::new())
 }
 
@@ -115,7 +139,10 @@ impl Fn {
                 continue;
             }
 
-            let name = child.name();
+            let mut name = child.name();
+            if name.is_empty() {
+                name = format!("param{param_idx}");
+            }
             let ty = child.ty().to_type(parser);
             let sal_annotation = extract_param_annotation(&child, parser.tu);
             let annotation = if sal_annotation.is_annotated() {

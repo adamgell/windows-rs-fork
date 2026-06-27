@@ -5,6 +5,23 @@
 
 #define WINAPI __stdcall
 
+// The COM/shell `STDAPI` family: a function-like convention macro that carries
+// its return type as a macro argument. `STDAPI_(type)` expands to
+// `EXTERN_C type STDAPICALLTYPE`, so the convention token sits inside the macro
+// body and the call site leaves only the macro's `)` before the function name.
+#define STDAPICALLTYPE __stdcall
+#define EXTERN_C extern "C"
+#define STDAPI EXTERN_C HRESULT STDAPICALLTYPE
+#define STDAPI_(type) EXTERN_C type STDAPICALLTYPE
+
+typedef long HRESULT;
+
+// STDAPI -> extern "system", returning HRESULT.
+STDAPI StdapiFunc(int a);
+
+// STDAPI_(type) -> extern "system", returning the macro-argument type.
+STDAPI_(int) StdapiTypedFunc(int a);
+
 extern "C" {
     // __stdcall / WINAPI -> extern "system" (the Win32 default convention).
     int WINAPI StdcallFunc(int a);

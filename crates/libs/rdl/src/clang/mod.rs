@@ -823,10 +823,7 @@ fn collect_macro_defs(tu: &TranslationUnit) -> HashMap<String, Vec<String>> {
     let mut defs = HashMap::new();
 
     for child in tu.cursor().children() {
-        if child.kind() != CXCursor_MacroDefinition
-            || child.is_macro_function_like()
-            || child.is_macro_builtin()
-        {
+        if child.kind() != CXCursor_MacroDefinition || child.is_macro_builtin() {
             continue;
         }
 
@@ -837,7 +834,32 @@ fn collect_macro_defs(tu: &TranslationUnit) -> HashMap<String, Vec<String>> {
 
         let tokens = tu.tokenize(child.extent());
         // The first token is the macro name; the rest is the replacement list.
-        let body: Vec<String> = tokens.into_iter().skip(1).map(|(_, s)| s).collect();
+        let mut body: Vec<String> = tokens.into_iter().skip(1).map(|(_, s)| s).collect();
+
+        // A function-like macro (`STDAPI_(type) ...`) carries its parameter list
+        // between the name and the replacement list; strip `( ... )` so the body
+        // holds only replacement tokens (e.g. `EXTERN_C type STDAPICALLTYPE`).
+        if child.is_macro_function_like() && body.first().map(String::as_str) == Some("(") {
+            let mut depth = 0usize;
+            let mut end = None;
+            for (idx, token) in body.iter().enumerate() {
+                match token.as_str() {
+                    "(" => depth += 1,
+                    ")" => {
+                        depth -= 1;
+                        if depth == 0 {
+                            end = Some(idx);
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            if let Some(end) = end {
+                body.drain(0..=end);
+            }
+        }
+
         if !body.is_empty() && body.len() <= 4 {
             defs.insert(name, body);
         }

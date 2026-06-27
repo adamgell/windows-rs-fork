@@ -136,6 +136,11 @@ impl Const {
             .unwrap_or(input);
 
         let mut source = format!("#include \"{input_basename}\"\n");
+        // Track the physical line each candidate's evaluation enum lands on, so a
+        // clang diagnostic at that line (the macro is not a valid integer constant
+        // expression — empty include guards, string/keyword macros, etc.) can drop
+        // the bogus error-recovered `0` value instead of emitting a junk constant.
+        let mut line_of_name: HashMap<String, u32> = HashMap::new();
         for name in names {
             // Guard against macro names that are not valid C identifiers.  In
             // practice every name that reaches this point came from libclang's
@@ -144,6 +149,8 @@ impl Const {
             if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
                 continue;
             }
+            let line = source.matches('\n').count() as u32 + 1;
+            line_of_name.insert(name.clone(), line);
             source.push_str(&format!("enum {{ __rdl_eval_{name} = {name} }};\n"));
         }
 
@@ -155,7 +162,10 @@ impl Const {
         // constant expressions (e.g. string macros) don't abort the TU.
         let tu = index.parse_unsaved(&synthetic, &source, args, CXTranslationUnit_KeepGoing)?;
 
-        collect_eval_results(&tu)
+        let mut results = collect_eval_results(&tu)?;
+        let bad = errored_macro_names(&tu, &synthetic, &line_of_name);
+        results.retain(|c| !bad.contains(&c.name));
+        Ok(results)
     }
 
     /// Evaluate a batch of macro names from an in-memory source string.
@@ -181,10 +191,13 @@ impl Const {
         // content will not resolve (there is no on-disk directory context) but
         // simple self-contained headers work fine.
         let mut source = format!("{content}\n");
+        let mut line_of_name: HashMap<String, u32> = HashMap::new();
         for name in names {
             if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
                 continue;
             }
+            let line = source.matches('\n').count() as u32 + 1;
+            line_of_name.insert(name.clone(), line);
             source.push_str(&format!("enum {{ __rdl_eval_{name} = {name} }};\n"));
         }
 
@@ -192,7 +205,10 @@ impl Const {
 
         let tu = index.parse_unsaved(SYNTHETIC, &source, args, CXTranslationUnit_KeepGoing)?;
 
-        collect_eval_results(&tu)
+        let mut results = collect_eval_results(&tu)?;
+        let bad = errored_macro_names(&tu, SYNTHETIC, &line_of_name);
+        results.retain(|c| !bad.contains(&c.name));
+        Ok(results)
     }
 }
 
@@ -235,9 +251,49 @@ fn collect_eval_results(tu: &TranslationUnit) -> Result<Vec<Const>, Error> {
     Ok(results)
 }
 
-// ---------------------------------------------------------------------------
-// Token-based body parser
-// ---------------------------------------------------------------------------
+/// Identify candidate macros whose evaluation enum produced a clang error.
+///
+/// When a macro is not a valid integer constant expression — an empty include
+/// guard (`#define X`), a string macro, or one that expands (transitively) to
+/// keyword tokens like `STDAPI` — the synthetic `enum { __rdl_eval_X = X }` fails
+/// to compile. Under `KeepGoing` clang error-recovers the enumerator to `0`,
+/// which would otherwise leak as a bogus `const X = 0`. Each candidate's enum
+/// sits on a known physical line of the synthetic file, so an error diagnostic at
+/// that line marks the macro as not a constant and it is dropped.
+fn errored_macro_names(
+    tu: &TranslationUnit,
+    synthetic: &str,
+    line_of_name: &HashMap<String, u32>,
+) -> HashSet<String> {
+    let synthetic = synthetic.replace('\\', "/");
+    let error_lines: HashSet<u32> = tu
+        .diagnostics()
+        .iter()
+        .filter(|d| d.is_err())
+        .flat_map(|d| {
+            // Match an error reported either directly at the evaluation enum line
+            // or at the macro use site reached through an expansion (the spelling
+            // location then points into the macro definition instead).
+            let mut lines = vec![];
+            if d.file_name.replace('\\', "/").ends_with(&synthetic) {
+                lines.push(d.line);
+            }
+            if d.expansion_file_name
+                .replace('\\', "/")
+                .ends_with(&synthetic)
+            {
+                lines.push(d.expansion_line);
+            }
+            lines
+        })
+        .collect();
+
+    line_of_name
+        .iter()
+        .filter(|(_, line)| error_lines.contains(line))
+        .map(|(name, _)| name.clone())
+        .collect()
+}
 
 /// Parse a Win32-style `#define` replacement-list token sequence.
 ///

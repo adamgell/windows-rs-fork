@@ -556,6 +556,46 @@ Once one slice compiles cleanly, generalize: more namespaces, then the fan-out/m
 orchestration (§5), progressively replacing the upstream `--reference` with our own
 output until `crates/libs/bindgen/default` is produced entirely in-house.
 
+#### First vertical-slice probe: `Windows.Win32.UI.HiDpi` *(landed)*
+
+`ShellScalingApi.h` (flat `STDAPI` shell-scaling functions, several enums, SAL
+out-params, cross-namespace handle deps) was run end-to-end: `clang()` → `reader()`
+→ `windows-bindgen --sys --flat` → **the generated bindings compile**. Our shcore
+functions emit with the correct `api-ms-win-shcore-scaling-l1-1-1.dll` apiset library,
+`"system"` convention and `HRESULT` returns, and even `GetDpiForShellUIComponent`
+(which win32metadata drops) is generated faithfully. `DEFINE_ENUM_FLAG_OPERATORS`
+flag-enum detection and cross-namespace resolution via `--reference` both worked
+unchanged. The probe surfaced three concrete parser gaps, all fixed with test coverage:
+
+- **Unnamed parameters** — C allows type-only prototypes (`STDAPI_(UINT)
+  GetDpiForShellUIComponent(_In_ SHELL_UI_COMPONENT)`). RDL emission used to panic on
+  the empty ident. Now synthesized as `param{index}` (0-based), matching the shipped
+  Win32 metadata convention. Fixture: `fn_unnamed_params`.
+- **`STDAPI_(type)` calling convention** — `STDAPI_(type)` is a *function-like* macro,
+  so its closing `)` (not a convention token) sits before the function name and the
+  detector defaulted to `extern "C"`. Function-like convention macros are now collected
+  (with their parameter list stripped) and the detector walks back across the macro's
+  argument list to resolve the real convention (`__stdcall` → `"system"`). Fixture:
+  `calling_convention` (`StdapiFunc`, `StdapiTypedFunc`).
+- **Junk sentinel constants** — empty include-guard macros (`#define DPI_ENUMS_DECLARED`)
+  and other non-integer macros were error-recovered to `0` by the synthetic-enum
+  evaluator and leaked as `const X = 0`. The evaluator now reads clang diagnostics
+  (spelling *and* expansion location) and drops any candidate whose evaluation enum
+  errored, so only genuine integer constants are emitted.
+
+Two gaps remain as **§5 design work**, not parser bugs:
+
+- **Scalar typedef collapsing / shared fundamental types** — `DWORD`, `UINT`,
+  `ULONG_PTR`, `DWORD_PTR`, etc. leak as namespace-local `type` aliases. With a
+  `--reference` the *handle* types (HWND/HMONITOR/HANDLE/HRESULT) resolve cross-namespace,
+  but the universal scalar typedefs still need either a primitive collapse policy or a
+  single shared home rather than one copy per namespace.
+- **Bootstrap circularity** — passing the full upstream `Windows.Win32.winmd` as
+  `--reference` makes the scraper *dedup the target namespace's own types* (the HiDpi
+  enums resolved to the reference instead of re-emitting), so a true self-sustaining
+  build needs the reference to exclude the namespace under construction, then
+  progressive replacement.
+
 ### Suggested sequencing
 
 1. SAL argument capture → `NativeArrayInfo`/`MemorySize` (§1) — **done for function/method
