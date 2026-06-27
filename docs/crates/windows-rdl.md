@@ -677,7 +677,7 @@ Two gaps remained as **§5 design work**, not parser bugs:
 The **direction of travel**: today the upstream `Windows.Win32.winmd` is still fed as a reference
 to resolve cross-namespace names, but every namespace excludes itself and re-emits from source, so
 each namespace we add is one we no longer depend on upstream for. As coverage grows (and once the
-`DECLARE_HANDLE` detection and Option B single-walk land), the in-house winmd feeds *its own* next
+Option B single-walk lands), the in-house winmd feeds *its own* next
 build and the upstream reference is dropped entirely — at which point only the small hand-authored
 `foundation_seed.rdl` remains as non-scraped input, and the project is self-sustaining.
 
@@ -743,16 +743,22 @@ metadata. Some confirm the direction; some are gaps to close.
   test (`foundation_seed`) proves a function returning `HANDLE` resolves to `Foundation::HANDLE`
   while a raw `void *` parameter stays `*mut void`, i.e. we name `HANDLE` specifically, not every
   void pointer.
-- **Remaining — `DECLARE_HANDLE` handles and semantic char.** The *specific* handles (`HWND`,
-  `HINSTANCE`, `HMENU`, …) are not hand-listed: `DECLARE_HANDLE(X)` expands to
-  `typedef struct X__ *X`, so each carries a unique tag struct the scraper *can* recognize. Adding
-  that structural handle detection (emit a `NativeTypedef` handle for a `typedef` of a pointer to
-  an otherwise-empty forward-declared tag) is the faithful, non-curated way to cover them and is
-  the next step here. Semantic char is deliberately *not* seeded: `typedef char CHAR` collapses to
-  `i8`, which is why a *transitional* inconsistency is visible now — `PROCESSENTRY32::szExeFile`
-  (`CHAR[]`) shows `Foundation::CHAR` (from the upstream reference) while `MODULEENTRY32::szModule`
-  (`char[]`) already collapses to `i8`; both reconcile to `i8` once we are seed-only, matching the
-  shipped bindings.
+- **Fixed — `DECLARE_HANDLE` handles are now detected structurally.** The *specific* handles
+  (`HWND`, `HINSTANCE`, `HMENU`, …) are not hand-listed: `DECLARE_HANDLE(X)` expands to
+  `typedef struct X__ *X`, so each carries a unique `<typedef>__` tag struct that is the only
+  structural signal. `Typedef::parse` recognizes this idiom (`Type::is_handle_tag`: a `typedef`
+  whose underlying type is a pointer to a record tagged `<name>__`) and emits an opaque
+  `type X = *mut void` — the same `NativeTypedef` handle shape as the seeded `HANDLE`, never a
+  pointer to the one-off `X__` tag struct (which is a system-header declaration and so is never
+  emitted). The `handle_decl` fixture proves `HWND`/`HINSTANCE` collapse to `*mut void` handles
+  while the function signature keeps the named types. This is the faithful, non-curated coverage:
+  the `__` tag convention *is* the source's expression of "this is a distinct handle", so no hand
+  list is needed.
+- **Remaining — semantic char.** Semantic char is deliberately *not* seeded: `typedef char CHAR`
+  collapses to `i8`, which is why a *transitional* inconsistency is visible now —
+  `PROCESSENTRY32::szExeFile` (`CHAR[]`) shows `Foundation::CHAR` (from the upstream reference)
+  while `MODULEENTRY32::szModule` (`char[]`) already collapses to `i8`; both reconcile to `i8`
+  once we are seed-only, matching the shipped bindings.
 - **Accepted cost — pointer typedef aliases.** We faithfully keep `LPPROCESSENTRY32`,
   `LPHEAPENTRY32`, … (the header's `typedef`s); win32metadata drops them and inlines
   `*mut PROCESSENTRY32`. Keeping them is faithful; the ergonomic hiding (if wanted) belongs in
@@ -803,10 +809,11 @@ metadata. Some confirm the direction; some are gaps to close.
 4. Namespace orchestration and fan-out/merge (§5) — **scaffolded as `tool_win32`** (above):
    two real namespaces build end-to-end (clang → reader → bindgen `--sys` compiles) through the
    **landed parse-once partition engine** (`Clang::write_partition`: shared headers parsed once,
-   per-namespace emit, byte-identical to the old per-namespace driver). Remaining priorities from
-   the two slices: structural handle detection for `DECLARE_HANDLE` types (the opaque `HANDLE` is
-   now seeded), and the deeper **Option B** single-walk global assignment (header → namespace map,
-   drops filter/exclude-self) to enable dropping the upstream reference. Constant signedness
+   per-namespace emit, byte-identical to the old per-namespace driver). Remaining priority from
+   the two slices: the deeper **Option B** single-walk global assignment (header → namespace map,
+   drops filter/exclude-self) to enable dropping the upstream reference. Structural handle
+   detection for `DECLARE_HANDLE` types now lands (`Type::is_handle_tag` → opaque `*mut void`),
+   alongside the seeded opaque `HANDLE`. Constant signedness
    (`0x80000000`→`u32`) is now fixed; apiset-vs-host DLL stays open.
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.

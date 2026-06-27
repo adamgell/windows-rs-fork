@@ -667,6 +667,28 @@ impl Type {
         }
     }
 
+    /// Detects the `DECLARE_HANDLE(X)` idiom: a typedef whose underlying type
+    /// is `struct X__ *` (a pointer to a record tagged `<name>__`).
+    ///
+    /// `DECLARE_HANDLE(HWND)` expands to `typedef struct HWND__ *HWND`, so the
+    /// only structural signal is the conventional `<typedef>__` tag name. Such
+    /// typedefs carry no payload beyond identity and are emitted as opaque
+    /// `*mut void` handles (matching the hand-authored `Foundation::HANDLE`),
+    /// rather than as a pointer to a one-off empty tag struct.
+    pub fn is_handle_tag(&self, name: &str) -> bool {
+        if self.kind() != CXType_Pointer {
+            return false;
+        }
+        let mut pointee = self.pointee_type();
+        if pointee.kind() == CXType_Elaborated {
+            pointee = pointee.underlying_type();
+        }
+        if pointee.kind() != CXType_Record {
+            return false;
+        }
+        pointee.ty().name() == format!("{name}__")
+    }
+
     /// Convert this clang type to a metadata `Type`.
     ///
     /// `parser` carries the shared parse context: the current namespace,

@@ -29,6 +29,14 @@ impl Typedef {
             return Ok(None);
         }
 
+        // DECLARE_HANDLE idiom (`typedef struct X__ *X`): emit an opaque handle
+        // (`*mut void`) rather than a pointer to a one-off empty tag struct. The
+        // resulting `NativeTypedef` matches the hand-authored `Foundation::HANDLE`.
+        if underlying.is_handle_tag(&name) {
+            let ty = metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1);
+            return Ok(Some(Self { name, ty }));
+        }
+
         let ty = underlying.to_type(parser);
         Ok(Some(Self { name, ty }))
     }
