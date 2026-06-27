@@ -683,13 +683,20 @@ impl Clang {
                     spec.filter.iter().any(|f| matches_filter(&file, f))
                 };
                 if !passes_filter {
-                    // A CXCursor_LinkageSpec produced by a macro like
-                    // `#define EXTERN_C extern "C"` reports its spelling location inside
-                    // the macro body. Accept it when the expansion location is in the
-                    // main file.
-                    if child.kind() != CXCursor_LinkageSpec
-                        || !child.is_expansion_from_main_file(tu)
-                    {
+                    // A CXCursor_LinkageSpec produced by a linkage macro such as
+                    // `#define EXTERN_C extern "C"` (e.g. `STDAPI`/`WINAPI` functions)
+                    // reports its *spelling* location at the macro definition, which is
+                    // typically an unfiltered header (winnt.h, combaseapi.h). Fall back
+                    // to its *expansion* location — where the macro is invoked — which
+                    // is the API header, so accept it when that matches the main file or
+                    // the spec's filter.
+                    let passes_expansion = child.kind() == CXCursor_LinkageSpec && {
+                        child.is_expansion_from_main_file(tu) || {
+                            let file = child.expansion_file_name();
+                            spec.filter.iter().any(|f| matches_filter(&file, f))
+                        }
+                    };
+                    if !passes_expansion {
                         continue;
                     }
                 }

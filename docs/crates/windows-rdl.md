@@ -708,6 +708,18 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   `Foundation::HANDLE`/`HRESULT` and `Gdi::HMONITOR` resolve cross-namespace, functions are
   stamped with their exporting DLL, and the merged winmd feeds `windows-bindgen` to produce
   `--sys` bindings for both namespaces that compile.
+- **Fidelity fix — `STDAPI`/`WINAPI` (`extern "C"` single-decl) functions.** A function spelled
+  `STDAPI Foo(...)` expands to `extern "C" HRESULT Foo(...)`, which clang surfaces as a
+  `CXCursor_LinkageSpec` whose *spelling* location is the `EXTERN_C` macro definition (an
+  unfiltered header like `winnt.h`), not the API header. The partition filter matches on spelling,
+  so every such function was silently dropped — `HiDpi` emitted only its two enums and *no*
+  functions. The fix falls back to the LinkageSpec's *expansion* location (where the macro is
+  invoked — the API header) when filtering, scoped to the spec's filter so it never pulls in other
+  headers' functions. `HiDpi` now emits its full surface (`GetDpiForMonitor`,
+  `SetProcessDpiAwareness`, …), which is also what surfaces the real cross-namespace references
+  (`Gdi::HMONITOR`, `Shell::DEVICE_SCALE_FACTOR`, `Foundation::HWND`) that the Option B B1 slice
+  needs. Reproduced and guarded by the `extern_c_fn` fixture. (`tlhelp32.h` was unaffected because
+  it uses a braced `extern "C" { … }` block, whose spelling location *is* the API header.)
 - **Open policy note — apiset vs host DLL** *(left open, revisit later)*: reading `shcore.lib`
   stamps functions with the *apiset* DLL it records (`api-ms-win-shcore-scaling-l1-1-1.dll`),
   the literal import-library truth; `kernel32.lib`'s toolhelp symbols instead fall through to
@@ -781,16 +793,48 @@ metadata. Some confirm the direction; some are gaps to close.
   Internally `write()` is a thin single-`Partition` wrapper over the same `parse_and_emit` path,
   so the one-namespace and many-namespace builds share one engine.
 - **Next architectural step — Option B, single-walk global assignment.** The partition engine
-  still walks the cached TU once *per namespace* and relies on the `filter` + exclude-self +
-  seed-as-reference machinery. The deeper simplification is to walk the shared TU **once**, build
-  a global symbol table, and assign each declaration to a namespace by its *defining header* (a
-  header → namespace map) — exactly win32metadata's `--traverse` partitioning, but the map is the
-  only config and stays mechanical. That removes the per-namespace filter dance and exclude-self
-  entirely (nothing is built against a copy of itself because the whole SDK is built together),
-  leaving the `reference` to carry only *truly external* metadata (WinRT, hand-authored). It is
-  the prerequisite for dropping the upstream `--reference` and becoming fully self-sustaining. It
-  is higher risk than the landed Option A because it reworks core type resolution, so it is staged
-  after the parse-once win is in place.
+  still walks the cached TU once *per namespace* and leans on the upstream `reference` for two
+  *separable* jobs that are worth pulling apart:
+  - **Routing** — deciding which namespace *owns* each declaration. Today a namespace keeps a
+    declaration when it is `is_from_main_file` or matches the namespace's header `filter`, and the
+    exclude-self `ref_map` skips anything upstream says belongs to *another* namespace. So upstream
+    is silently doing the fine-grained ownership call whenever a header serves several namespaces.
+  - **Resolution** — qualifying a cross-namespace *type reference* (`HMONITOR` → `Gdi`,
+    `HRESULT` → `Foundation`). Today this is the same exclude-self `ref_map` lookup.
+
+  The self-sustaining move is to source **both** from an **in-house** global symbol → namespace
+  table instead of upstream, built by walking the whole manifest together. Ownership comes from one
+  mechanical rule: a declaration belongs to the namespace whose manifest header set contains its
+  *defining header*. The shared `windows.h` prelude is only a parse convenience and owns nothing —
+  a prelude-only type (from `winnt.h`, `wingdi.h`, …) is owned by whichever manifest namespace
+  lists that header (so `wingdi.h` → `Gdi`, etc.); until such a namespace is added it is either
+  seeded or, transitionally, resolved from upstream. There is therefore **no special "prelude
+  namespace"** and **no per-type curation** — the manifest's header → namespace map is the single,
+  minimal source of the (non-source-expressed) namespace taxonomy.
+
+  This removes the per-namespace `filter` dance and exclude-self entirely (nothing is built against
+  a copy of itself because the whole SDK is assigned in one pass), and leaves `reference` carrying
+  only *truly external* metadata (WinRT, hand-authored) and a shrinking transition fallback that
+  reaches zero at full coverage — the prerequisite for dropping the upstream `--reference`.
+
+  **Staging (each step verifiable against the current byte-identical output):**
+  1. **B1 — in-house resolution table.** Add a cheap pre-pass over the cached TUs that enumerates
+     each namespace's *emitted* declaration names into a global `name → namespace` map, then
+     resolve references against `in_house ∪ upstream` (in-house wins). Output stays byte-identical
+     while a covered name is resolved (it must agree with upstream where both know it); upstream is
+     consulted only for not-yet-covered names. Low risk: parse is already once, the extra walk is
+     in the cheap (non-parse) part of the pipeline. **Validation needs a slice with a real
+     cross-namespace reference** (e.g. add `Gdi` so `HiDpi`'s `HMONITOR` resolves in-house instead
+     of from upstream) — the current `HiDpi`/`ToolHelp` slice emits only enums and cross-references
+     nothing.
+  2. **B2 — in-house routing / ownership.** Replace the exclude-self skip with assignment by
+     defining header, deduplicating a shared declaration to a single owner. Drops `filter` and
+     exclude-self.
+  3. **B3 — drop the upstream reference.** Once coverage is complete the fallback is dead; the
+     final merge ships only the in-house namespaces plus the seed.
+
+  Higher risk than the landed Option A because it reworks core type resolution, so it is staged
+  after the parse-once win and behind the byte-identical regression gate.
 - **Keep RDL as the interchange.** The intermediate `.rdl` files could be skipped (clang →
   metadata in memory), but they are cheap and invaluable for debugging and round-trip, so they
   stay.
@@ -810,8 +854,11 @@ metadata. Some confirm the direction; some are gaps to close.
    two real namespaces build end-to-end (clang → reader → bindgen `--sys` compiles) through the
    **landed parse-once partition engine** (`Clang::write_partition`: shared headers parsed once,
    per-namespace emit, byte-identical to the old per-namespace driver). Remaining priority from
-   the two slices: the deeper **Option B** single-walk global assignment (header → namespace map,
-   drops filter/exclude-self) to enable dropping the upstream reference. Structural handle
+   the two slices: the deeper **Option B** single-walk global assignment, staged **B1** (in-house
+   resolution table, upstream as transition fallback) → **B2** (in-house routing by defining
+   header, drops filter/exclude-self) → **B3** (drop the upstream reference). B1 first needs a
+   slice with a real cross-namespace reference (e.g. add `Gdi` so `HiDpi`'s `HMONITOR` resolves
+   in-house). Structural handle
    detection for `DECLARE_HANDLE` types now lands (`Type::is_handle_tag` → opaque `*mut void`),
    alongside the seeded opaque `HANDLE`. Constant signedness
    (`0x80000000`→`u32`) is now fixed; apiset-vs-host DLL stays open.

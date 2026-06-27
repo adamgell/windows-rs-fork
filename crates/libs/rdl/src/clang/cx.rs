@@ -379,6 +379,35 @@ impl Cursor {
         }
     }
 
+    /// Returns the source file name for this cursor's **expansion** location, or
+    /// an empty string if none is available.
+    ///
+    /// Unlike [`file_name()`](Self::file_name) (the spelling location), this is
+    /// where a macro is *invoked* rather than where its tokens are spelled. For a
+    /// macro-wrapped declaration such as `STDAPI Foo(...)` (i.e.
+    /// `extern "C" HRESULT Foo(...)`), the wrapping `CXCursor_LinkageSpec` is
+    /// spelled at the `EXTERN_C` macro definition but expanded at the call site
+    /// (the API header), so the expansion file is the one that determines which
+    /// namespace partition owns the declaration.
+    pub fn expansion_file_name(&self) -> String {
+        unsafe {
+            let loc = clang_getCursorLocation(self.0);
+            let mut file: CXFile = std::ptr::null_mut();
+            clang_getExpansionLocation(
+                loc,
+                &mut file,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+            );
+            if file.is_null() {
+                String::new()
+            } else {
+                to_string(clang_getFileName(file))
+            }
+        }
+    }
+
     pub fn is_macro_builtin(&self) -> bool {
         unsafe { clang_Cursor_isMacroBuiltin(self.0) != 0 }
     }
