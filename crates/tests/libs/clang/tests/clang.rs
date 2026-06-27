@@ -14,6 +14,9 @@ fn run(name: &str) {
     //   //! library <name.dll>     — sets the library name
     //   //! map <symbol>=<dll>      — overrides the DLL for one symbol (may repeat)
     //   //! filter <suffix>        — adds a filter (may repeat)
+    //   //! claims <name>          — claims a shared-header type into this
+    //                               namespace even when no filtered decl
+    //                               references it (may repeat)
     //   //! args <arg> ...         — extra clang args
     //   //! include <path>         — adds an include directory (-I)
     //   //! reference <file>       — compiles `input/<file>.rdl` to a winmd and
@@ -23,6 +26,7 @@ fn run(name: &str) {
     let mut namespace = "Test".to_string();
     let mut library = String::new();
     let mut filters: Vec<String> = vec![];
+    let mut claims: Vec<String> = vec![];
     let mut extra_args: Vec<String> = vec![];
     let mut map: Vec<(String, String)> = vec![];
     let mut references: Vec<String> = vec![];
@@ -42,6 +46,8 @@ fn run(name: &str) {
             }
         } else if let Some(f) = rest.strip_prefix("filter ") {
             filters.push(f.trim().to_string());
+        } else if let Some(c) = rest.strip_prefix("claims ") {
+            claims.push(c.trim().to_string());
         } else if let Some(a) = rest.strip_prefix("args ") {
             extra_args.extend(a.split_whitespace().map(String::from));
         } else if let Some(inc) = rest.strip_prefix("include ") {
@@ -95,6 +101,10 @@ fn run(name: &str) {
 
     for f in &filters {
         clang.filter(f);
+    }
+
+    for c in &claims {
+        clang.claim(c);
     }
 
     clang.write().unwrap();

@@ -68,6 +68,7 @@ struct NamespaceSpec<'a> {
     library: &'a str,
     libraries: &'a HashMap<String, String>,
     filter: &'a [String],
+    claims: &'a [String],
 }
 
 impl<'a> Parser<'a> {
@@ -349,6 +350,12 @@ pub struct Clang {
     /// is stamped with that DLL; any other function falls back to [`library`].
     libraries: HashMap<String, String>,
     filter: Vec<String>,
+    /// Type names this namespace *claims* — declarations that live in a shared
+    /// prelude header (e.g. `HMONITOR` in `windef.h`) which no namespace header
+    /// references, but which the manifest assigns to this namespace. They are
+    /// emitted into the namespace even though the header filter would not select
+    /// them, giving shared-header types a faithful in-house owner.
+    claims: Vec<String>,
     target: Option<String>,
 }
 
@@ -462,6 +469,26 @@ impl Clang {
         self
     }
 
+    /// Adds a type name to this run's *claim* list — a shared-header declaration
+    /// (e.g. `HMONITOR`) the namespace owns even though no namespace header
+    /// references it and the filter would not select it. See [`claims`](Clang::claims).
+    pub fn claim(&mut self, claim: &str) -> &mut Self {
+        self.claims.push(claim.to_string());
+        self
+    }
+
+    /// Adds multiple claimed type names. See [`claim`](Clang::claim).
+    pub fn claims<I, S>(&mut self, claims: I) -> &mut Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        for claim in claims {
+            self.claims.push(claim.as_ref().to_string());
+        }
+        self
+    }
+
     /// Add a single compiler argument to pass to libclang.
     pub fn arg<S: AsRef<str>>(&mut self, arg: S) -> &mut Self {
         self.args.push(arg.as_ref().to_string());
@@ -506,6 +533,7 @@ impl Clang {
             library: &self.library,
             libraries: &self.libraries,
             filter: &self.filter,
+            claims: &self.claims,
         };
         let rdl = self.parse_and_emit(&reference, std::slice::from_ref(&spec))?;
         write_to_file(&self.output, formatter::format(&rdl[0]))?;
@@ -529,6 +557,7 @@ impl Clang {
                 library: &p.library,
                 libraries: &p.libraries,
                 filter: &p.headers,
+                claims: &p.claims,
             })
             .collect();
 
@@ -603,10 +632,51 @@ impl Clang {
             ));
         }
 
+        // Pass 1 — discover ownership. Walk the cached TUs once per spec with the
+        // upstream-only reference to learn which *type* names each namespace emits,
+        // building a global in-house `name → namespace` table. The expensive macro
+        // re-evaluation is skipped here: it only yields `const`s, which are never the
+        // target of a cross-namespace *type* reference, so it is not needed to know
+        // ownership.
+        //
+        // A name emitted by more than one namespace is a namespace-local typedef
+        // artifact (e.g. the pointer aliases `LPVOID`/`LPWORD` that every namespace
+        // re-emits), not an authoritative cross-namespace owner — those must keep
+        // resolving locally, so a conflicting name is dropped from the table (`None`).
+        let mut owners: HashMap<String, Option<String>> = HashMap::new();
+        for spec in specs {
+            let ref_map = build_ref_map(reference, spec.namespace);
+            let mut collector = Collector::new();
+            for (_, tu) in &h_tus {
+                self.process_tu(tu, &mut collector, &ref_map, spec)?;
+            }
+            for (_, tu) in &str_tus {
+                self.process_tu(tu, &mut collector, &ref_map, spec)?;
+            }
+            for name in collector.keys() {
+                owners
+                    .entry(name.clone())
+                    .and_modify(|owner| {
+                        if owner.as_deref() != Some(spec.namespace) {
+                            *owner = None;
+                        }
+                    })
+                    .or_insert_with(|| Some(spec.namespace.to_string()));
+            }
+        }
+        let in_house: HashMap<String, String> = owners
+            .into_iter()
+            .filter_map(|(name, owner)| owner.map(|ns| (name, ns)))
+            .collect();
+
+        // Pass 2 — emit. Resolve cross-namespace references against the in-house table
+        // first (upstream as fallback for names not yet built in-house) and run the full
+        // macro evaluation. Where upstream and in-house agree the output is unchanged;
+        // the table is what lets resolution survive once the upstream reference is dropped.
         let mut outputs = Vec::with_capacity(specs.len());
 
         for spec in specs {
-            let ref_map = build_ref_map(reference, spec.namespace);
+            let ref_map = build_resolution_map(reference, &in_house, spec.namespace);
             let mut collector = Collector::new();
 
             for (input, tu) in &h_tus {
@@ -705,6 +775,18 @@ impl Clang {
             parser.process_cursor(child, collector, false)?;
         }
 
+        // Seed the namespace's *claimed* types: shared-prelude-header declarations
+        // (e.g. `HMONITOR` from `windef.h`) that the manifest assigns to this
+        // namespace even though no namespace header references them and the filter
+        // would not select them. Processing the declaration cursor directly emits it
+        // into this namespace (and pulls any of its own dependencies via the loop
+        // below), giving shared-header types a faithful in-house owner.
+        for claim in spec.claims {
+            if let Some(cursor) = find_claimed_cursor(tu, claim) {
+                parser.process_cursor(cursor, collector, false)?;
+            }
+        }
+
         // Emit typedef/callback items for types referenced by main-file items but defined
         // only in included headers. The vec may grow during this loop as transitive
         // dependencies are discovered.
@@ -750,6 +832,10 @@ pub struct Partition {
     pub library: String,
     /// Per-symbol DLL overrides recovered from the SDK import libraries.
     pub libraries: HashMap<String, String>,
+    /// Type names this namespace *claims* — shared-prelude-header declarations
+    /// (e.g. `HMONITOR` in `windef.h`) the namespace owns even though no namespace
+    /// header references them. See [`Clang::claims`].
+    pub claims: Vec<String>,
 }
 
 impl Partition {
@@ -786,6 +872,59 @@ fn build_ref_map(reference: &metadata::reader::Index, exclude: &str) -> HashMap<
         ref_map.insert(name.to_string(), namespace.to_string());
     }
     ref_map
+}
+
+/// Overlays the in-house `name → namespace` table (built from what each partition
+/// emits) onto the upstream reference map so cross-namespace references resolve
+/// against types we build ourselves, falling back to the upstream `reference` only
+/// for names not yet built in-house. In-house entries win, and the namespace under
+/// construction is excluded from both so its own types re-emit from source. This is
+/// the resolution half of becoming self-sustaining: as in-house coverage grows the
+/// upstream fallback shrinks toward zero, the prerequisite for dropping `--reference`.
+fn build_resolution_map(
+    reference: &metadata::reader::Index,
+    in_house: &HashMap<String, String>,
+    exclude: &str,
+) -> HashMap<String, String> {
+    let mut map = build_ref_map(reference, exclude);
+    for (name, namespace) in in_house {
+        if namespace == exclude {
+            continue;
+        }
+        map.insert(name.clone(), namespace.clone());
+    }
+    map
+}
+
+/// Find the top-level declaration cursor named `name` — a struct/union/enum/typedef/
+/// class *definition* — descending into `extern "C"`/`extern "C++"` linkage-spec
+/// blocks. Used to emit a namespace's [claimed](Clang::claims) types: shared-prelude
+/// declarations (e.g. `HMONITOR` from `windef.h`) that the header filter does not
+/// select because no namespace header references them.
+fn find_claimed_cursor(tu: &TranslationUnit, name: &str) -> Option<Cursor> {
+    fn search(cursor: Cursor, name: &str) -> Option<Cursor> {
+        for child in cursor.children() {
+            if child.kind() == CXCursor_LinkageSpec {
+                if let Some(found) = search(child, name) {
+                    return Some(found);
+                }
+                continue;
+            }
+            let is_type_decl = matches!(
+                child.kind(),
+                CXCursor_StructDecl
+                    | CXCursor_UnionDecl
+                    | CXCursor_EnumDecl
+                    | CXCursor_TypedefDecl
+                    | CXCursor_ClassDecl
+            );
+            if is_type_decl && child.is_definition() && child.name() == name {
+                return Some(child);
+            }
+        }
+        None
+    }
+    search(tu.cursor(), name)
 }
 
 /// Wraps a collector's items in the nested `mod` path for `namespace`, producing the

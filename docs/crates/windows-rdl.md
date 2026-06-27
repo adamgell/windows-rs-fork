@@ -301,6 +301,26 @@ their `_bitfieldN` backing fields; we therefore only need to emit the backing fi
 (faithful to the struct's actual layout), not a `NativeBitfield` descriptor. Every one
 of these can simply be omitted.
 
+### Lessons from win32metadata — adopt vs. avoid
+
+A discerning study of win32metadata (it is a large, organically-grown system) separates
+the genuinely-hard problems it solved from the editorial machinery we deliberately reject:
+
+| Mechanism | win32metadata | Our stance |
+| --- | --- | --- |
+| **Partition model** (`--traverse <headers>` + `--namespace`, 323 partitions) | Core driver; one `settings.rsp` per partition | **Adopt** — our manifest's header-set → namespace map is the same idea, minus the `.rsp` sprawl. |
+| **Import-lib → DLL mapping** (`libMappings.rsp`, ~27k lines) | Generated, then committed and hand-patched | **Adopt the source, drop the file** — read the SDK import libs directly (§4 `implib` reader). |
+| **Shared-header type ownership** (`requiredNamespacesForNames.rsp`, 2.6k lines + other editorial paths) | Per-symbol overrides | **Adopt minimally as `claims`** — only for prelude-defined types with *no* source owner signal (e.g. `HMONITOR`); not a general per-symbol table. |
+| **Loose consts → enums** (`enums.json`, ~37k lines) | Synthesizes flag/enum groupings | **Avoid** — emit faithful bare `const`s; grouping is higher-level reinterpretation. |
+| **Synthetic attributes** (`RAIIFree`, `AlsoUsableFor`, `AutoType`, `WIN32_ERROR` groupings) | Encodes ergonomics into metadata | **Avoid** — move handle/RAII ergonomics to the projection layer; keep metadata source-faithful. |
+| **RecompiledIdlHeaders** (3,442 hand-massaged headers) | Pre-processed IDL to feed the scraper | **Avoid if possible** — parse real SDK headers; revisit only if a header genuinely cannot be parsed as-is. |
+
+The irreducible residue win32metadata cannot escape and neither can we is the **namespace
+taxonomy** itself (which API belongs to which namespace) — there is no complete source signal
+for it. We minimize it to one mechanical rule (defining-header → namespace) plus a tiny
+`claims` list for shared-header types, rather than tens of thousands of lines of per-symbol
+configuration.
+
 ### What we already have
 
 - **RDL ↔ winmd round-trip** with generic custom-attribute support: any
@@ -847,24 +867,41 @@ metadata. Some confirm the direction; some are gaps to close.
   reaches zero at full coverage — the prerequisite for dropping the upstream `--reference`.
 
   **Staging (each step verifiable against the current byte-identical output):**
-  1. **B1 — in-house resolution table.** Add a cheap pre-pass over the cached TUs that enumerates
-     each namespace's *emitted* declaration names into a global `name → namespace` map, then
-     resolve references against `in_house ∪ upstream` (in-house wins). Output stays byte-identical
-     while a covered name is resolved (it must agree with upstream where both know it); upstream is
-     consulted only for not-yet-covered names. Low risk: parse is already once, the extra walk is
-     in the cheap (non-parse) part of the pipeline. **Validation needs a slice with a real
-     cross-namespace reference**: the `STDAPI` fix makes `HiDpi` emit functions that reference
-     `Gdi::HMONITOR` / `Foundation::HWND`, and `Gdi` is now built in-house, so B1 can resolve those
-     references against the in-house table rather than upstream.
-  - **Routing finding from the `Gdi` slice — shared-header handles have no faithful owner signal.**
+  1. **B1 — in-house resolution table. LANDED.** `parse_and_emit` now runs **two passes** over the
+     cached TUs. Pass 1 walks each spec with the upstream-only `ref_map` to learn which type names
+     each namespace emits, accumulating a global `name → namespace` owners table; pass 2 emits
+     resolving against `build_resolution_map` = `upstream ∪ in_house` with in-house winning. The
+     expensive macro re-evaluation is skipped in pass 1 (it only yields `const`s, never the target
+     of a *type* reference), so the cost is one extra cheap AST walk per spec — parse is still once.
+     - **Single-owner rule (the critical correctness constraint).** A name emitted by **more than
+       one** namespace is a namespace-local typedef artifact — the pointer aliases (`LPVOID`,
+       `PSHARED`, …) that every namespace independently re-emits — **not** an authoritative
+       cross-namespace owner. Such conflicting names are dropped from the table (`owners` stores
+       `Option<String>`, set to `None` on the second distinct owner) so they keep resolving
+       locally. Without this rule the first namespace to emit `LPVOID` would "win" it and every
+       other namespace's `LPVOID` reference would be wrongly qualified to it (observed regression:
+       `Gdi`'s `SetDeviceGammaRamp(lpRamp: LPVOID)` qualifying to `ToolHelp::LPVOID`). An
+       authoritative cross-namespace type has exactly one owner: its owner emits it from its header
+       filter, every consumer resolves it via the map and never emits it.
+     - **Validated byte-identical:** with `Gdi`+`HiDpi`+`ToolHelp` built in-house, the only diff
+       vs. the pre-B1 snapshot is `Gdi` gaining `type HMONITOR` (from the claim below);
+       `HiDpi`/`ToolHelp` are byte-identical. The multi-partition `test_clang` integration test
+       `partition_in_house_resolution` proves the positive path (`Win.B` resolves `Win.A`'s claimed
+       `HFOO` from the in-house table) **and** the single-owner guard (a shared `PSHARED` emitted by
+       both stays local, never `A::PSHARED`).
+  - **Routing claims — shared-header handles get an explicit owner. LANDED.**
      `HMONITOR` is `DECLARE_HANDLE(HMONITOR)` in `shared/windef.h` (a prelude header), and *no*
      `wingdi.h` declaration references it, so the header `filter` for `Gdi` never captures it even
      though win32metadata assigns it to `Graphics.Gdi`. This is the irreducible, non-source-expressed
      part of the taxonomy: there is no signal in the source mapping a shared-header handle to an owning
-     namespace, so B2's defining-header rule alone cannot place it — the manifest must explicitly claim
-     such prelude-defined types for a namespace (or seed them). The `Gdi` slice makes this concrete:
-     `HMONITOR` currently resolves only from upstream and will need an explicit owner once B3 drops the
-     reference.
+     namespace. The manifest therefore **claims** such prelude-defined types: a namespace lists
+     `claims = ["HMONITOR", …]` (wired through `NamespaceSpec`/`Partition`/`Clang::claim`), and
+     `find_claimed_cursor` locates the top-level definition (descending `extern "C"` linkage specs)
+     and emits it into the claiming namespace even with no referencing declaration. The claim seeds
+     the in-house table so B1 resolves cross-namespace references to it without upstream — the
+     prerequisite for B3 dropping the reference. Most GDI handles (`HDC`, `HBITMAP`, …) need no
+     claim because `wingdi.h` functions reference them; only `HMONITOR` (used by `HiDpi`/`user32`,
+     not GDI functions) required one. Claims are committed in `tool_win32`'s `win32.toml`.
   2. **B2 — in-house routing / ownership.** Replace the exclude-self skip with assignment by
      defining header, deduplicating a shared declaration to a single owner. Drops `filter` and
      exclude-self.
@@ -893,10 +930,11 @@ metadata. Some confirm the direction; some are gaps to close.
    **landed parse-once partition engine** (`Clang::write_partition`: shared headers parsed once,
    per-namespace emit, byte-identical to the old per-namespace driver). Remaining priority from
    the two slices: the deeper **Option B** single-walk global assignment, staged **B1** (in-house
-   resolution table, upstream as transition fallback) → **B2** (in-house routing by defining
-   header, drops filter/exclude-self) → **B3** (drop the upstream reference). B1 first needs a
-   slice with a real cross-namespace reference (e.g. add `Gdi` so `HiDpi`'s `HMONITOR` resolves
-   in-house). Structural handle
+   resolution table, upstream as transition fallback — **LANDED**, with routing **claims** for
+   shared-header handles like `HMONITOR`) → **B2** (in-house routing by defining
+   header, drops filter/exclude-self) → **B3** (drop the upstream reference). B1 resolves real
+   cross-namespace references in-house (`HiDpi`'s `HMONITOR` → in-house `Gdi`), guarded by the
+   single-owner rule that keeps shared aliases local. Structural handle
    detection for `DECLARE_HANDLE` types now lands (`Type::is_handle_tag` → opaque `*mut void`),
    alongside the seeded opaque `HANDLE`. Constant signedness
    (`0x80000000`→`u32`) is now fixed; apiset-vs-host DLL stays open.

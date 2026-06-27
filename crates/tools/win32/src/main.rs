@@ -64,6 +64,13 @@ struct Namespace {
     /// main header), for headers that pull their API surface in via `#include`.
     #[serde(default)]
     filters: Vec<String>,
+    /// Type names this namespace owns that live in a shared prelude header (e.g.
+    /// `HMONITOR` in `windef.h`) which no namespace header references. The header
+    /// filter cannot select them, so they are claimed explicitly — the minimal,
+    /// mechanical taxonomy input for shared-header types that have no source signal
+    /// for their owning namespace.
+    #[serde(default)]
+    claims: Vec<String>,
 }
 
 fn main() {
@@ -144,6 +151,7 @@ fn main() {
             namespace: ns.name.clone(),
             headers: ns.headers.iter().chain(&ns.filters).cloned().collect(),
             library: ns.library.clone().unwrap_or_default(),
+            claims: ns.claims.clone(),
             ..Default::default()
         };
 

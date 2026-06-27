@@ -18,6 +18,16 @@
 # scraped. It is compiled first and used as the primary reference, ahead of the
 # upstream metadata.
 
+# `import-libs` records which DLL actually exports each function (read from the SDK
+# import libraries), the one piece of non-header truth, with `library` as the fallback.
+#
+# `claims` lists type names a namespace owns that live in a *shared* prelude header
+# (e.g. `HMONITOR` in `windef.h`) which no namespace header references. These have no
+# source signal for their owning namespace, so the assignment is stated explicitly —
+# the minimal mechanical taxonomy input, in lieu of win32metadata's per-symbol override
+# files. Handles that *are* referenced by a namespace's own headers (e.g. `HDC` by
+# `wingdi.h`) are pulled in automatically and need no claim.
+
 reference = "crates/libs/bindgen/default/Windows.Win32.winmd"
 seed = "crates/tools/win32/src/foundation_seed.rdl"
 
@@ -38,3 +48,7 @@ name = "Windows.Win32.Graphics.Gdi"
 headers = ["wingdi.h"]
 library = "GDI32.dll"
 import-libs = ["gdi32.lib"]
+# HMONITOR is `DECLARE_HANDLE` in the shared `windef.h`; no `wingdi.h` declaration
+# references it, so it is claimed here to give it a faithful in-house owner (the
+# shipped metadata also places it in Graphics.Gdi).
+claims = ["HMONITOR"]
