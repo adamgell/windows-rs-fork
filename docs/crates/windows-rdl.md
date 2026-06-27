@@ -632,8 +632,38 @@ Two gaps remained as **§5 design work**, not parser bugs:
   fixture: a leaf namespace (`Windows.Win32.System.Memory`) built with **no upstream
   winmd**, only the 7-line seed, resolves `BOOL`/`HRESULT`/`LPARAM`/… to named
   `Foundation::*` types and collapses `DWORD`/`UINT` to `u32`, with no leaked aliases.
-  The seed currently lives as the fixture `crates/tests/libs/clang/input/foundation_seed.rdl`;
-  it graduates to a committed input of the `tool_win32` orchestration driver when that lands.
+  The seed lives as the committed manifest input
+  `crates/tools/win32/src/foundation_seed.rdl` (the `tool_win32` driver, below), and the
+  `foundation_seed` clang fixture continues to demonstrate it end-to-end in isolation.
+
+### Orchestration: `tool_win32`
+
+With the metadata building blocks in place (SAL args §1–2, struct layout §3, DLL-from-import-libs
+§4, scalar collapse, and both halves of bootstrap circularity), `cargo run -p tool_win32` is the
+first orchestration driver that builds an in-house `Windows.Win32.winmd` from SDK headers:
+
+- **Manifest** (`crates/tools/win32/src/win32.toml`): a small, *mechanical* description — each
+  `[[namespace]]` entry lists only the namespace name, the SDK headers to parse, an optional
+  fallback `library` (DLL), and optional `import-libs` for the faithful function → DLL mapping.
+  There is deliberately **no type-level curation** here; the shape of every API comes from the
+  headers and SAL, not the manifest. A top-level `reference` (the existing upstream winmd, for
+  now) resolves cross-namespace type names, and `seed` points at the Foundation fundamentals.
+- **Driver** (`crates/tools/win32/src/main.rs`): resolves header names against `INCLUDE` and
+  import libraries against `LIB`, compiles the seed to a winmd (the primary reference, ahead of
+  upstream), runs `Clang::write` per namespace (each excluding itself), then merges all generated
+  RDLs into one winmd via `Reader::write`.
+- **Validated end-to-end** on `Windows.Win32.UI.HiDpi` (from `shellscalingapi.h`): the enums
+  re-emit from source, `DWORD`→`u32` / `DWORD_PTR`→`*mut usize` collapse, `Foundation::HRESULT`
+  and `Gdi::HMONITOR` resolve cross-namespace, functions are stamped with their exporting DLL,
+  and the resulting winmd feeds `windows-bindgen` to produce `--sys` bindings that compile.
+- **Open policy note — apiset vs host DLL**: reading `shcore.lib` stamps functions with the
+  *apiset* DLL it records (`api-ms-win-shcore-scaling-l1-1-1.dll`), which is the literal
+  import-library truth. win32metadata instead normalizes these to the host DLL (`SHCORE.dll`).
+  Faithful-to-source argues for the apiset name; matching existing bindings argues for the host.
+  This is a deliberate decision left open (the manifest's `library` fallback already yields the
+  host name if `import-libs` is omitted).
+- **Next**: add namespaces to the manifest and progressively replace the upstream `reference`
+  with our own accumulating output until `crates/libs/bindgen/default` is produced in-house.
 
 ### Suggested sequencing
 
@@ -644,10 +674,9 @@ Two gaps remained as **§5 design work**, not parser bugs:
    be emitted faithfully.
 3. The bindgen adjustment to stop requiring synthetic handle/HRESULT attributes (move
    RAII handle ergonomics to the projection layer).
-4. Namespace orchestration and fan-out/merge (§5) — the scalar-collapse, namespace
-   exclusion, and Foundation seed are now in place, so the next concrete step is the
-   `tool_win32` driver: a manifest (namespace → headers, library/DLL, clang args) that
-   runs `Clang::write` → `Reader::write` per entry and merges into one
-   `Windows.Win32.winmd`, with the Foundation seed as a standing reference.
+4. Namespace orchestration and fan-out/merge (§5) — **scaffolded as `tool_win32`** (above):
+   scalar-collapse, namespace exclusion, and the Foundation seed are in place and one real
+   namespace builds end-to-end. Next: grow the manifest namespace-by-namespace and decide the
+   apiset-vs-host DLL policy.
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.

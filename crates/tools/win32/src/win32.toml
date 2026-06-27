@@ -1,0 +1,28 @@
+# tool_win32 — orchestration manifest for an in-house Windows.Win32.winmd.
+#
+# Each `[[namespace]]` entry builds one Win32 namespace faithfully from its SDK
+# headers. There is deliberately NO type-level curation here: only the mechanical
+# inputs the headers themselves do not carry — the namespace name, which SDK
+# headers to parse, and (optionally) the import libraries that record which DLL
+# actually exports each function. Everything about the *shape* of the API comes
+# from the headers and SAL, not from this file.
+#
+# `reference` is the existing metadata used to resolve cross-namespace type names
+# while a namespace is being (re)generated. Each namespace excludes itself from the
+# reference so it is re-emitted from source rather than copied from the reference.
+# This starts as the upstream `Windows.Win32.winmd` and is progressively replaced
+# by our own output as more namespaces are built in-house.
+#
+# `seed` is the hand-authored Foundation fundamentals (BOOL, HRESULT, …) — the only
+# scalar typedefs with no structural signal, so they must be authored rather than
+# scraped. It is compiled first and used as the primary reference, ahead of the
+# upstream metadata.
+
+reference = "crates/libs/bindgen/default/Windows.Win32.winmd"
+seed = "crates/tools/win32/src/foundation_seed.rdl"
+
+[[namespace]]
+name = "Windows.Win32.UI.HiDpi"
+headers = ["shellscalingapi.h"]
+library = "SHCORE.dll"
+import-libs = ["shcore.lib"]
