@@ -50,16 +50,18 @@ pub fn write_struct_items(
 
     let keyword = struct_keyword(item);
     let packed_attr = write_packed_attr(item);
+    let align_attr = write_align_attr(item);
     let arch_attr = write_arch_attr(item.arches());
     let custom_attrs = write_custom_attributes_except(
         item.attributes(),
         namespace,
         item.index(),
-        &["SupportedArchitectureAttribute"],
+        &["SupportedArchitectureAttribute", "AlignmentAttribute"],
     )?;
 
     let main_tokens = quote! {
         #packed_attr
+        #align_attr
         #arch_attr
         #(#custom_attrs)*
         #keyword #name_ident {
@@ -139,16 +141,17 @@ fn collect_nested(
         // so we don't emit it twice when the nested type already has one).
         let arch_attr = write_arch_attr(effective_arches);
         let packed_attr = write_packed_attr_value(effective_packing);
+        let align_attr = write_align_attr(&nested);
         let custom_attrs = write_custom_attributes_except(
             nested.attributes(),
             namespace,
             nested.index(),
-            &["SupportedArchitectureAttribute"],
+            &["SupportedArchitectureAttribute", "AlignmentAttribute"],
         )?;
 
         output.push((
             flat_name,
-            quote! { #packed_attr #arch_attr #(#custom_attrs)* #keyword #name_ident { #(#fields)* } },
+            quote! { #packed_attr #align_attr #arch_attr #(#custom_attrs)* #keyword #name_ident { #(#fields)* } },
         ));
     }
 
@@ -230,4 +233,20 @@ fn write_packed_attr_value(packing: Option<u16>) -> TokenStream {
         return quote! { #[packed(#size_literal)] };
     }
     quote! {}
+}
+
+/// Emits an `#[align(N)]` token stream if the type carries an
+/// `AlignmentAttribute` (forced over-alignment from `__declspec(align(N))` /
+/// `alignas(N)`), otherwise returns an empty token stream. Unlike packing,
+/// forced alignment is *not* inherited by nested helper types — each type
+/// carries its own attribute.
+fn write_align_attr(item: &metadata::reader::TypeDef) -> TokenStream {
+    let Some(attribute) = item.find_attribute("AlignmentAttribute") else {
+        return quote! {};
+    };
+    let Some((_, metadata::Value::I32(alignment))) = attribute.value().into_iter().next() else {
+        return quote! {};
+    };
+    let size_literal = Literal::i32_unsuffixed(alignment);
+    quote! { #[align(#size_literal)] }
 }

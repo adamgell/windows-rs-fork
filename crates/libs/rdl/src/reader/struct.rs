@@ -42,6 +42,10 @@ impl Encoder<'_> {
             self.output.ClassLayout(type_def, packing_size, 0);
         }
 
+        if let Some(alignment) = self.read_align(&item.attrs)? {
+            self.emit_align_attribute(metadata::writer::HasAttribute::TypeDef(type_def), alignment);
+        }
+
         if let Some(arch_bits) = self.read_arch(&item.attrs)? {
             self.emit_arch_attribute(metadata::writer::HasAttribute::TypeDef(type_def), arch_bits);
         }
@@ -49,7 +53,7 @@ impl Encoder<'_> {
         self.encode_attrs(
             metadata::writer::HasAttribute::TypeDef(type_def),
             &item.attrs,
-            &["packed"],
+            &["packed", "align"],
         )
     }
 

@@ -8,6 +8,10 @@ pub struct Struct {
     /// Non-zero packing size in bytes (e.g. 1 for `#pragma pack(push, 1)`),
     /// or `None` when the type uses its natural alignment.
     pub packing: Option<u16>,
+    /// Forced over-alignment in bytes from `__declspec(align(N))` / `alignas(N)`
+    /// when the declared alignment is *raised above* the natural field
+    /// alignment, or `None` otherwise. Mutually exclusive with `packing`.
+    pub alignment: Option<u16>,
 }
 
 impl Struct {
@@ -114,11 +118,24 @@ impl Struct {
             None
         };
 
+        // The inverse case: `__declspec(align(N))` / `alignas(N)` raises the
+        // declared alignment *above* the natural field alignment (the `CONTEXT` /
+        // #3761 class). The winmd `ClassLayout` can only lower alignment via its
+        // packing size, so this forced over-alignment is recorded separately and
+        // surfaced as `#[align(N)]`. The two are mutually exclusive: a type either
+        // packs below or is forced above its natural alignment, never both.
+        let alignment = if struct_align_bytes > 0 && struct_align_bytes > max_field_align_bytes {
+            Some(struct_align_bytes as u16)
+        } else {
+            None
+        };
+
         Ok(Self {
             name,
             fields,
             is_union,
             packing,
+            alignment,
         })
     }
 
@@ -144,8 +161,16 @@ impl Struct {
             quote! {}
         };
 
+        let align_attr = if let Some(alignment) = self.alignment {
+            let size = Literal::u16_unsuffixed(alignment);
+            quote! { #[align(#size)] }
+        } else {
+            quote! {}
+        };
+
         Ok(quote! {
             #packed_attr
+            #align_attr
             #keyword #name {
                 #(#fields)*
             }

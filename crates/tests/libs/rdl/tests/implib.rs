@@ -79,8 +79,14 @@ fn skips_bookkeeping_and_non_import_members() {
         member("/", &[0u8; 4]),
         member("//", b"KERNEL32.dll\0"),
         member("KERNEL32.dll/", &[0x64, 0x86, 0x01, 0x00, 0x11, 0x22]), // COFF object
-        member("KERNEL32.dll/", &short_import("CreateFileW", "KERNEL32.dll")),
-        member("KERNEL32.dll/", &short_import("CloseHandle", "KERNEL32.dll")),
+        member(
+            "KERNEL32.dll/",
+            &short_import("CreateFileW", "KERNEL32.dll"),
+        ),
+        member(
+            "KERNEL32.dll/",
+            &short_import("CloseHandle", "KERNEL32.dll"),
+        ),
     ]);
 
     let imports = implib::read(&bytes).unwrap();
@@ -109,7 +115,10 @@ fn handles_odd_sized_member_padding() {
 fn long_name_member_is_not_skipped() {
     // A short import whose member name is stored in the long-name table appears
     // as `/<offset>`; it must be parsed, unlike the bare `/` and `//` members.
-    let bytes = archive(&[member("/42", &short_import("GetProcAddress", "KERNEL32.dll"))]);
+    let bytes = archive(&[member(
+        "/42",
+        &short_import("GetProcAddress", "KERNEL32.dll"),
+    )]);
 
     let imports = implib::read(&bytes).unwrap();
     assert_eq!(imports.len(), 1);

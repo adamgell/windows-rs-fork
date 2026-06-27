@@ -399,9 +399,11 @@ With `Const` and calling convention complete, the directly-expressed-attribute c
 closed. The SAL-on-parameter markers (`ComOutPtr`, `Reserved`) and the no-return / enum
 markers share the `metadata_marker_attr` / `metadata_attr_path` helpers in `annotation.rs`
 (also used by `const.rs`'s `NativeEncoding`), so any future marker is a one-line emission.
-The structural gaps below (§3–§5) are now the critical path.
+The structural work below is the remaining critical path: §3 (struct layout) and
+§4 (DLL mapping) have landed, leaving §5 (namespace assignment) as the main open
+item before a full bootstrap.
 
-#### 3. Struct layout fidelity *(high)*
+#### 3. Struct layout fidelity *(landed)*
 
 Layout must match the source exactly: `#pragma pack` / declared alignment, bitfield
 backing fields, nested anonymous unions, and flexible array members. See
@@ -434,15 +436,31 @@ a concrete fidelity-bug class to guard against with tests.
   `CXType_IncompleteArray`) is captured faithfully as a zero-length fixed array
   (`[T; 0]`) instead of panicking or guessing a placeholder length, with no
   synthetic `FlexibleArray` marker. Covered by `flexible_array.h`.
+- *Forced over-alignment* — `__declspec(align(N))` / `alignas(N)` that raises a
+  type's alignment *above* its natural field alignment (the `CONTEXT` / #3761
+  class) is now represented end-to-end. clang detects it as the inverse of
+  packing (reported align > max natural field align) and emits `#[align(N)]`;
+  the reader encodes it as `[AlignmentAttribute(N)]`
+  (`Windows.Win32.Foundation.Metadata`) — a 1:1 mirror of the C declaration,
+  since the winmd `ClassLayout` can only *lower* alignment via its packing size;
+  the writer round-trips it back to `#[align(N)]`; and bindgen reads the
+  attribute to emit `#[repr(C, align(N))]` and folds it into `CppStruct::align()`
+  so dependents inherit it. Only the type that *declares* the raised alignment
+  carries the attribute — a struct that merely *contains* an over-aligned field
+  (like `CONTEXT` via `M128A`) needs nothing, since the alignment is derived from
+  the field and Rust propagates it. This fixes the long-standing #3761 /
+  win32metadata#1044 bug that win32metadata structurally cannot represent (it
+  round-trips through C# `[StructLayout(Pack=…)]`, which has no forced-align
+  slot). Covered by `forced_align.h` (test_clang), `struct_aligned.rdl`
+  (test_rdl round-trip), and `struct_aligned.rdl` (test_bindgen, asserting the
+  `repr(C, align(16))` / inherited-`repr(C)` split).
 
-**Remaining gap — forced over-alignment.** `__declspec(align(N))` / `alignas(N)`
-that raises a type's alignment *above* its natural field alignment (the `CONTEXT`
-/ #3761 class) is not yet represented. bindgen reconstructs `align()` from field
-types and has no forced-alignment input, and the RDL grammar exposes only
-`#[packed(N)]` (lowering alignment), so there is currently no consuming path for
-*increased* alignment. win32metadata shares this limitation. Closing it needs a
-new alignment attribute end-to-end (RDL grammar + reader/writer + a winmd
-encoding + bindgen `repr(align(N))`); tracked as the next §3 item.
+The `#[align(N)]` attribute and its `AlignmentAttribute` winmd encoding are the
+new end-to-end alignment path; combined with packing and bitfield coalescing,
+struct layout fidelity (§3) is now complete. A struct cannot be both packed and
+force-aligned (the two conditions are mutually exclusive by construction), and
+Rust forbids combining `repr(packed)` with `repr(align)`, so no precedence rule
+is needed.
 
 #### 4. DLL mapping from import libraries *(landed — orchestration pending)*
 

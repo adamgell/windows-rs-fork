@@ -190,7 +190,13 @@ impl CppStruct {
             quote! { struct }
         };
 
-        let repr = if let Some(layout) = self.def.class_layout() {
+        let repr = if let Some(align) = self.forced_align() {
+            // `__declspec(align(N))` raises alignment above the natural field
+            // alignment; Rust expresses this as `repr(align(N))`. Forced
+            // over-alignment and packing are mutually exclusive by construction.
+            let align = Literal::usize_unsuffixed(align);
+            quote! { #[repr(C, align(#align))] }
+        } else if let Some(layout) = self.def.class_layout() {
             let packing = Literal::usize_unsuffixed(layout.packing_size() as usize);
             quote! { #[repr(C, packed(#packing))] }
         } else {
@@ -373,11 +379,34 @@ impl CppStruct {
     }
 
     pub fn align(&self, reader: &Reader) -> usize {
-        self.def
+        let derived = self
+            .def
             .fields()
             .map(|field| field.field_type(Some(self), reader).align(reader))
             .max()
-            .unwrap_or(1)
+            .unwrap_or(1);
+
+        // Forced over-alignment (`__declspec(align(N))`) can raise the type's
+        // alignment above what its fields imply, so it must win when larger.
+        self.forced_align()
+            .map_or(derived, |forced| forced.max(derived))
+    }
+
+    /// The forced over-alignment in bytes recorded by `[AlignmentAttribute(N)]`
+    /// (from `__declspec(align(N))` / `alignas(N)`), or `None` when the type uses
+    /// its natural field alignment. The winmd `ClassLayout` can only lower
+    /// alignment via its packing size, so raised alignment is carried by this
+    /// custom attribute instead.
+    pub fn forced_align(&self) -> Option<usize> {
+        match self
+            .def
+            .find_attribute("AlignmentAttribute")?
+            .value()
+            .first()
+        {
+            Some((_, Value::I32(n))) if *n > 0 => Some(*n as usize),
+            _ => None,
+        }
     }
 }
 

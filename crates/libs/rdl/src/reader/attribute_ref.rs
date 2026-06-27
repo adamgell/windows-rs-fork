@@ -514,6 +514,22 @@ impl Encoder<'_> {
         self.encode_named_attribute(target, &attr_ref);
     }
 
+    /// Emit `[AlignmentAttribute(N)]`, the winmd encoding of forced over-alignment
+    /// (`__declspec(align(N))` / `alignas(N)`). The winmd `ClassLayout` can only
+    /// lower alignment via its packing size, so raised alignment is carried by this
+    /// custom attribute — a 1:1 mirror of the C declaration — and consumed by
+    /// bindgen to emit `#[repr(C, align(N))]`.
+    pub fn emit_align_attribute(&mut self, target: metadata::writer::HasAttribute, alignment: u16) {
+        let attr_ref = AttributeRef {
+            type_name: metadata::TypeName::named(
+                "Windows.Win32.Foundation.Metadata",
+                "AlignmentAttribute",
+            ),
+            args: vec![(String::new(), metadata::Value::I32(alignment as i32))],
+        };
+        self.encode_named_attribute(target, &attr_ref);
+    }
+
     pub fn is_guid_attribute(&self, attr: &syn::Attribute) -> bool {
         self.find_attribute_type(attr.path())
             .is_some_and(|info| &info.type_name == ("Windows.Foundation.Metadata", "GuidAttribute"))
