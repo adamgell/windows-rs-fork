@@ -648,22 +648,77 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   There is deliberately **no type-level curation** here; the shape of every API comes from the
   headers and SAL, not the manifest. A top-level `reference` (the existing upstream winmd, for
   now) resolves cross-namespace type names, and `seed` points at the Foundation fundamentals.
-- **Driver** (`crates/tools/win32/src/main.rs`): resolves header names against `INCLUDE` and
-  import libraries against `LIB`, compiles the seed to a winmd (the primary reference, ahead of
-  upstream), runs `Clang::write` per namespace (each excluding itself), then merges all generated
-  RDLs into one winmd via `Reader::write`.
-- **Validated end-to-end** on `Windows.Win32.UI.HiDpi` (from `shellscalingapi.h`): the enums
-  re-emit from source, `DWORD`→`u32` / `DWORD_PTR`→`*mut usize` collapse, `Foundation::HRESULT`
-  and `Gdi::HMONITOR` resolve cross-namespace, functions are stamped with their exporting DLL,
-  and the resulting winmd feeds `windows-bindgen` to produce `--sys` bindings that compile.
-- **Open policy note — apiset vs host DLL**: reading `shcore.lib` stamps functions with the
-  *apiset* DLL it records (`api-ms-win-shcore-scaling-l1-1-1.dll`), which is the literal
-  import-library truth. win32metadata instead normalizes these to the host DLL (`SHCORE.dll`).
-  Faithful-to-source argues for the apiset name; matching existing bindings argues for the host.
-  This is a deliberate decision left open (the manifest's `library` fallback already yields the
-  host name if `import-libs` is omitted).
-- **Next**: add namespaces to the manifest and progressively replace the upstream `reference`
-  with our own accumulating output until `crates/libs/bindgen/default` is produced in-house.
+- **Driver** (`crates/tools/win32/src/main.rs`): adds the SDK `INCLUDE` directories as
+  `-isystem` args, compiles the seed to a winmd (the primary reference, ahead of upstream),
+  then for each namespace parses a single translation unit — a `windows.h` prelude followed
+  by the namespace's own headers — restricting emitted declarations to those headers via the
+  header `filter` (the prelude only satisfies prerequisite types). Each namespace excludes
+  itself from the reference so it re-emits from source; the generated RDLs are merged into one
+  winmd via `Reader::write`. Import libraries (resolved against `LIB`) supply the faithful
+  function → DLL mapping, with the manifest `library` as fallback.
+- **Validated end-to-end** on two namespaces — `Windows.Win32.UI.HiDpi` (`shellscalingapi.h`,
+  shcore) and `Windows.Win32.System.Diagnostics.ToolHelp` (`tlhelp32.h`, kernel32): enums and
+  structs re-emit from source, `DWORD`→`u32` / `DWORD_PTR`→`*mut usize` collapse,
+  `Foundation::HANDLE`/`HRESULT` and `Gdi::HMONITOR` resolve cross-namespace, functions are
+  stamped with their exporting DLL, and the merged winmd feeds `windows-bindgen` to produce
+  `--sys` bindings for both namespaces that compile.
+- **Open policy note — apiset vs host DLL** *(left open, revisit later)*: reading `shcore.lib`
+  stamps functions with the *apiset* DLL it records (`api-ms-win-shcore-scaling-l1-1-1.dll`),
+  the literal import-library truth; `kernel32.lib`'s toolhelp symbols instead fall through to
+  the `KERNEL32.dll` fallback. win32metadata normalizes apisets to the host DLL. Faithful-to-
+  source argues for the apiset name; matching existing bindings argues for the host. The
+  manifest's `library` fallback already yields the host name when `import-libs` is omitted.
+
+### Consequences of the faithful direction — what we learned from the two slices
+
+Building two real namespaces surfaced concrete consequences of *faithful, source-expressed*
+metadata. Some confirm the direction; some are gaps to close.
+
+- **Confirms the direction — no synthetic flag enums.** win32metadata groups the `TH32CS_*`
+  defines into a synthetic `CREATE_TOOLHELP_SNAPSHOT_FLAGS` enum; we emit them as the bare
+  `const`s the header actually declares. This is exactly the higher-level reinterpretation we
+  set out to avoid, and the faithful output is simpler and truer.
+- **Gap — constant signedness.** `#define TH32CS_INHERIT 0x80000000` is `unsigned int` in C
+  (a hex literal that overflows `int`), but the scraper emits `const … : i32 = -2147483648`.
+  Hex/octal literals that don't fit `int` must be typed `u32`/`u64`. This is a real
+  const-typing parsing gap to fix (it only bites the overflow case; `0x1`…`0xF` stay `i32`,
+  which is faithful for those).
+- **Gap — handles in a seed-only bootstrap.** Today many `Foundation` types stay *named*
+  (`HANDLE`, `CHAR`, `HMODULE`, `BOOL`) only because the upstream winmd reference carries them.
+  In the end state (seed only, no upstream), scalar-collapse would turn `typedef void* HANDLE`
+  into `*mut void` and `typedef char CHAR` into `i8`, losing the named handle/semantic types.
+  So the Foundation seed must grow beyond the 7 semantic scalars to also author the core
+  handle types (or we add structural handle detection). Note this also explains a *transitional*
+  inconsistency visible now — `PROCESSENTRY32::szExeFile` (`CHAR[]`) stays `Foundation::CHAR`
+  while `MODULEENTRY32::szModule` (`char[]`) collapses to `i8`; both reconcile to `i8` once we
+  are seed-only, matching the shipped bindings.
+- **Accepted cost — pointer typedef aliases.** We faithfully keep `LPPROCESSENTRY32`,
+  `LPHEAPENTRY32`, … (the header's `typedef`s); win32metadata drops them and inlines
+  `*mut PROCESSENTRY32`. Keeping them is faithful; the ergonomic hiding (if wanted) belongs in
+  the projection layer, not the metadata.
+
+### Scalability & fighting complexity
+
+- **The per-namespace `windows.h` parse is the scaling bottleneck.** Each namespace is its own
+  translation unit that re-parses all of `windows.h` (~1 s each). Across the full SDK (~1700
+  namespaces) that is tens of minutes of redundant work, and the per-namespace `filter` +
+  exclude-self + seed-as-reference machinery all exist *because* we build one namespace at a
+  time against a full reference.
+- **Recommended next architectural step — the single-TU partition model.** Parse one big
+  translation unit (`windows.h` + every manifest header, once) and assign each declaration to a
+  namespace by its *defining header* via a header → namespace map — exactly win32metadata's
+  `--traverse` partitioning, but the map is the only config and stays mechanical. This removes
+  the repeated `windows.h` parses, the per-namespace filter dance, and exclude-self (nothing is
+  built against a copy of itself because the whole SDK is built together); the `reference` then
+  carries only *truly external* metadata (WinRT, hand-authored). It requires teaching the
+  scraper to emit *multiple* namespaces from one run (today `Clang::write` emits one) and to key
+  namespace assignment off each cursor's source file. This is both a simplification and the main
+  performance win, and is the recommended direction before scaling the manifest out.
+- **Keep RDL as the interchange.** The intermediate `.rdl` files could be skipped (clang →
+  metadata in memory), but they are cheap and invaluable for debugging and round-trip, so they
+  stay.
+
+
 
 ### Suggested sequencing
 
@@ -675,8 +730,10 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
 3. The bindgen adjustment to stop requiring synthetic handle/HRESULT attributes (move
    RAII handle ergonomics to the projection layer).
 4. Namespace orchestration and fan-out/merge (§5) — **scaffolded as `tool_win32`** (above):
-   scalar-collapse, namespace exclusion, and the Foundation seed are in place and one real
-   namespace builds end-to-end. Next: grow the manifest namespace-by-namespace and decide the
-   apiset-vs-host DLL policy.
+   two real namespaces build end-to-end (clang → reader → bindgen `--sys` compiles). The two
+   slices surfaced the next priorities: fix constant signedness (`0x80000000`→`u32`), grow the
+   Foundation seed to author the core handle types (for seed-only bootstrap), and move to the
+   single-TU partition model to kill the per-namespace `windows.h` re-parse. Apiset-vs-host DLL
+   stays open.
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.

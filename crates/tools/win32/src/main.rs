@@ -4,11 +4,19 @@ use windows_rdl::*;
 /// Where intermediate RDL/winmd artifacts and the final `Windows.Win32.winmd` are written.
 const OUT_DIR: &str = "target/win32";
 
-/// Clang arguments shared by every namespace: parse as C++ (so the SDK headers'
-/// `extern "C"` blocks, `__declspec`, and SAL annotations are all understood) with
-/// Microsoft extensions enabled. The target triple is set separately via `.target`.
+/// Clang arguments shared by every namespace: parse as C++ so the SDK headers'
+/// `extern "C"` blocks, `__declspec`, and SAL annotations are all understood. The
+/// target triple is set separately via `.target`; the SDK include directories are
+/// added from the `INCLUDE` environment as `-isystem` arguments.
 const CLANG_ARGS: [&str; 2] = ["-x", "c++"];
 const CLANG_TARGET: &str = "x86_64-pc-windows-msvc";
+
+/// Prelude included ahead of every namespace's headers. Most SDK headers assume the
+/// fundamental types (`HANDLE`, `DWORD`, `HWND`, …) are already in scope via
+/// `windows.h`; parsing each namespace as a single translation unit with this prelude
+/// satisfies those prerequisites. Only the namespace's own headers are emitted — the
+/// prelude's declarations are excluded by the header filter.
+const PRELUDE: &str = "#include <windows.h>";
 
 /// The orchestration manifest: a small, mechanical description of which SDK headers
 /// make up each Win32 namespace. See `win32.toml` for the documented format.
@@ -63,6 +71,13 @@ fn main() {
     let include_dirs = search_dirs("INCLUDE");
     let lib_dirs = search_dirs("LIB");
 
+    // SDK include directories, passed to clang as `-isystem` so `#include <…>` in the
+    // prelude and the namespace headers resolve.
+    let include_args: Vec<String> = include_dirs
+        .iter()
+        .flat_map(|dir| ["-isystem".to_string(), dir.clone()])
+        .collect();
+
     std::fs::create_dir_all(OUT_DIR)
         .unwrap_or_else(|e| panic!("failed to create `{OUT_DIR}`: {e}"));
 
@@ -88,14 +103,22 @@ fn main() {
         clang
             .target(CLANG_TARGET)
             .args(CLANG_ARGS)
+            .args(&include_args)
             .args(&ns.args)
             .namespace(&ns.name)
-            .filters(&ns.filters)
             .output(&rdl_path);
 
+        // Parse the namespace as a single translation unit: the prelude (windows.h)
+        // followed by each of the namespace's headers. The header filter restricts the
+        // emitted declarations to those headers, so the prelude only satisfies their
+        // prerequisites without leaking its own types.
+        let mut source = String::from(PRELUDE);
         for header in &ns.headers {
-            clang.input(&resolve(header, &include_dirs, "header", "INCLUDE"));
+            source.push_str(&format!("\n#include <{header}>"));
+            clang.filter(header);
         }
+        clang.filters(&ns.filters);
+        clang.input_str(&source);
 
         // Cross-namespace type names resolve against our seed first, then the upstream
         // metadata. Each namespace excludes itself, so it is re-emitted from source.
