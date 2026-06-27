@@ -603,14 +603,25 @@ Two gaps remained as **§5 design work**, not parser bugs:
   (`*mut u32`, `DWORD_PTR` → `usize`, no leaked aliases) and on the real WebView2 slice
   (removed the `BYTE`/`UINT`/`UINT32`/`UINT64`/`INT64`/`WCHAR` aliases; `windows-webview`
   still compiles).
-- **Bootstrap circularity** — passing the full upstream `Windows.Win32.winmd` as
-  `--reference` makes the scraper *dedup the target namespace's own types* (the HiDpi
-  enums resolved to the reference instead of re-emitting), so a true self-sustaining
-  build needs the reference to exclude the namespace under construction, then
-  progressive replacement. (Note: the scalar collapse depends on the reference's
-  ref_map to keep `HRESULT`/`BOOL` named — during a true Foundation bootstrap with no
-  reference these would over-collapse, so this circularity must be resolved by the
-  orchestration driver, e.g. by seeding a minimal fundamentals reference.)
+- **Bootstrap circularity** — *self-dedup half resolved; Foundation-seed half remains.*
+  Passing the full upstream `Windows.Win32.winmd` as `--reference` used to make the
+  scraper *dedup the target namespace's own types* (the HiDpi enums resolved to the
+  reference instead of re-emitting). The reference index now **excludes the namespace
+  under construction** when building its name→namespace map (`ref_map`), so a regeneration
+  re-emits that namespace's own types from source while cross-namespace dependencies
+  (`Foundation::HRESULT`, `Gdi::HMONITOR`, `Shell::*`) still resolve as qualified
+  references. Verified: the HiDpi probe now re-emits `MONITOR_DPI_TYPE` /
+  `PROCESS_DPI_AWARENESS` locally and the `--sys` bindings still compile; existing
+  `tool_webview` (target namespace `WebView2`, absent from the reference) is unaffected.
+  Implemented in `Clang::write` (`clang/mod.rs`); covered by the `namespace_exclude`
+  fixture (the harness gained a `//! reference <file>` directive that compiles a sibling
+  RDL fixture to a winmd and feeds it as the reference).
+  The **remaining** half is the scalar-collapse dependency on the reference: collapse
+  keeps `HRESULT`/`BOOL` named only because they are in `ref_map`, so a true Foundation
+  bootstrap with *no* reference would over-collapse them. The orchestration driver must
+  seed a minimal fundamentals reference (a small hand-authored Foundation RDL declaring
+  the irreducible semantic scalar typedefs — `HRESULT`, `BOOL`, `NTSTATUS`,
+  `LPARAM`/`WPARAM`/`LRESULT`, …) that is always present and never the excluded target.
 
 ### Suggested sequencing
 

@@ -507,6 +507,16 @@ impl Clang {
 
         let mut ref_map: HashMap<String, String> = HashMap::new();
         for (namespace, name, _) in reference.iter() {
+            // Exclude the namespace under construction. A self-sustaining build feeds
+            // the previous (or upstream) `Windows.Win32.winmd` as the reference, which
+            // still contains this namespace's own types; without this skip they would
+            // resolve to the stale reference copy and never be re-emitted from source.
+            // Types from *other* namespaces stay in the map so cross-namespace
+            // dependencies (Foundation::HRESULT, Gdi::HMONITOR, …) resolve as
+            // qualified references rather than being duplicated.
+            if namespace == self.namespace {
+                continue;
+            }
             ref_map.insert(name.to_string(), namespace.to_string());
         }
 
