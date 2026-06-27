@@ -431,6 +431,36 @@ impl Cursor {
         unsafe { clang_Cursor_isNull(defn) == 0 }
     }
 
+    /// Returns the *canonical* (first) declaration cursor for a redeclarable entity.
+    ///
+    /// A typedef such as `ULONG` or `PROPVARIANT` may be declared identically in
+    /// several headers (e.g. `winnt.h` and `winsmcrd.h` both `typedef`-declare
+    /// `ULONG`). `clang_getTypeDeclaration` returns whichever redeclaration clang
+    /// happens to resolve at a given reference site, so per-header routing must
+    /// canonicalize to the first declaration in translation order — a stable,
+    /// most-upstream choice — to attribute every reference to the same defining
+    /// header.
+    pub fn canonical(&self) -> Self {
+        Self(unsafe { clang_getCanonicalCursor(self.0) })
+    }
+
+    /// Returns the cursor's defining declaration, following a forward declaration to
+    /// its definition when one exists in the translation unit.
+    ///
+    /// A header may forward-declare a struct (e.g. `excpt.h`'s `struct _EXCEPTION_RECORD;`)
+    /// and reference it before the real definition is seen (in `winnt.h`). Per-header
+    /// routing must attribute such a reference to the *definition's* header, not the
+    /// forward declaration's, so the cross-header reference resolves to where the type is
+    /// actually emitted.
+    pub fn definition(&self) -> Self {
+        let defn = unsafe { clang_getCursorDefinition(self.0) };
+        if unsafe { clang_Cursor_isNull(defn) } == 0 {
+            Self(defn)
+        } else {
+            Self(self.0)
+        }
+    }
+
     /// Returns true if this struct/class cursor has at least one pure-virtual method, indicating
     /// that it is a COM-style abstract interface rather than a plain data struct.
     ///
@@ -533,6 +563,18 @@ impl Cursor {
     /// True when this field declaration is a bit-field (e.g. `int x : 4`).
     pub fn is_bit_field(&self) -> bool {
         unsafe { clang_Cursor_isBitField(self.0) != 0 }
+    }
+
+    /// True when this struct/union declaration is an *anonymous record member*:
+    /// an aggregate declared inside another aggregate with no member declarator,
+    /// whose fields are promoted into the parent (the C11 / MSVC anonymous
+    /// struct/union idiom, e.g. the nested `union { ... };` inside `PROPVARIANT`).
+    /// Such members produce no `FieldDecl`, so they must be reconstructed
+    /// explicitly when rebuilding the parent's field list. This holds even when
+    /// the aggregate carries a tag name but no instance name (e.g.
+    /// `struct tag_inner_PROPVARIANT { ... };` used as a union arm).
+    pub fn is_anonymous_record(&self) -> bool {
+        unsafe { clang_Cursor_isAnonymousRecordDecl(self.0) != 0 }
     }
 
     /// The declared width in bits of a bit-field field declaration, or `-1`
@@ -772,7 +814,8 @@ impl Type {
                         .unwrap_or(tag_name)
                 };
                 let ns = if let Some(root) = parser.header_root {
-                    header_namespace_of(&decl, root).unwrap_or_else(|| parser.namespace.to_string())
+                    header_namespace_of(&decl.definition(), root)
+                        .unwrap_or_else(|| parser.namespace.to_string())
                 } else {
                     parser
                         .ref_map
@@ -780,6 +823,19 @@ impl Type {
                         .map_or(parser.namespace, |s| s.as_str())
                         .to_string()
                 };
+                // An incomplete record that is *never* defined anywhere in the
+                // translation unit and is only referenced through a pointer (e.g.
+                // the CRT's `struct __crt_locale_data`, mentioned solely as
+                // `struct __crt_locale_data *locinfo;` with no top-level forward
+                // declaration) would otherwise leave a dangling reference. Schedule
+                // an opaque struct in the resolved partition so it resolves.
+                if parser.header_root.is_some()
+                    && !is_anonymous_name(&name)
+                    && !name.ends_with("__")
+                    && !decl.has_definition()
+                {
+                    parser.pending_opaque.push((ns.clone(), name.clone()));
+                }
                 metadata::Type::value_named(&ns, &name)
             }
             CXType_Elaborated => self.underlying_type().to_type(parser),
@@ -793,7 +849,60 @@ impl Type {
                     // so `HRESULT`/`BOOL`/`DWORD` keep their identity. Every typedef
                     // is emitted in that header's partition during the single AST
                     // walk, so there is no pending pass and no `ref_map` consultation.
-                    let ns = header_namespace_of(&decl, root)
+                    //
+                    // When the typedef aliases a record/enum (e.g.
+                    // `typedef struct tagPROPVARIANT PROPVARIANT;`), the public name is
+                    // emitted as that *struct* — keyed to the struct's defining header —
+                    // so the reference must resolve to where the record is defined, not
+                    // to the typedef declaration. A header may forward-declare the
+                    // typedef before including the header that defines the struct (as
+                    // `combaseapi.h` does for `PROPVARIANT`), so the typedef's own
+                    // canonical cursor is not a reliable anchor. For a plain scalar
+                    // typedef there is no record, so the typedef's canonical declaration
+                    // header is used.
+                    // Resolve a reference to where its name is actually emitted.
+                    //
+                    // * When this typedef *is* a record's public name — the struct is
+                    //   emitted under it (`typedef struct tagPROPVARIANT PROPVARIANT;`,
+                    //   or the tag→typedef rename winner) — route to the record's
+                    //   defining header. A header may forward-declare the typedef before
+                    //   the struct's header is included (as `combaseapi.h` does for
+                    //   `PROPVARIANT`), so the typedef's own canonical cursor is not a
+                    //   reliable anchor; the record definition is.
+                    // * Otherwise the typedef is a distinct alias emitted as a `type` in
+                    //   its *own* header (`typedef GUID CRM_PROTOCOL_ID;` in `ktmtypes.h`,
+                    //   even though `GUID` resolves to `_GUID` in `guiddef.h`), so route
+                    //   to the typedef's own canonical declaration. Some builtin typedefs
+                    //   (`size_t`) have a compiler-predefined canonical cursor with no
+                    //   file; fall back to the referenced declaration's header.
+                    let immediate = {
+                        let u = decl.typedef_underlying_type();
+                        if u.kind() == CXType_Elaborated {
+                            u.underlying_type()
+                        } else {
+                            u
+                        }
+                    };
+                    let is_record_public_name =
+                        if matches!(immediate.kind(), CXType_Record | CXType_Enum) {
+                            let tag = immediate.ty().name();
+                            is_anonymous_name(&tag)
+                                || tag == name
+                                || parser.tag_rename.get(&tag).is_some_and(|p| *p == name)
+                        } else {
+                            false
+                        };
+                    let anchor = if is_record_public_name {
+                        immediate.ty().definition()
+                    } else {
+                        let canon = decl.canonical();
+                        if canon.file_name().is_empty() {
+                            decl
+                        } else {
+                            canon
+                        }
+                    };
+                    let ns = header_namespace_of(&anchor, root)
                         .unwrap_or_else(|| parser.namespace.to_string());
                     metadata::Type::value_named(&ns, &name)
                 } else if let Some(ns) = parser.ref_map.get(&name) {

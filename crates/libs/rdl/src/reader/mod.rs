@@ -588,14 +588,14 @@ impl Encoder<'_> {
         value: &syn::Expr,
     ) -> Result<metadata::Value, Error> {
         let value = match ty {
-            metadata::Type::I8 => metadata::Value::I8(self.encode_neg_lit_int::<i8>(value)?),
-            metadata::Type::U8 => metadata::Value::U8(self.encode_lit_int::<u8>(value)?),
-            metadata::Type::I16 => metadata::Value::I16(self.encode_neg_lit_int::<i16>(value)?),
-            metadata::Type::U16 => metadata::Value::U16(self.encode_lit_int::<u16>(value)?),
-            metadata::Type::I32 => metadata::Value::I32(self.encode_neg_lit_int::<i32>(value)?),
-            metadata::Type::U32 => metadata::Value::U32(self.encode_lit_int::<u32>(value)?),
-            metadata::Type::I64 => metadata::Value::I64(self.encode_neg_lit_int::<i64>(value)?),
-            metadata::Type::U64 => metadata::Value::U64(self.encode_lit_int::<u64>(value)?),
+            metadata::Type::I8 => metadata::Value::I8(self.encode_lit_sint(value, 8)? as i8),
+            metadata::Type::U8 => metadata::Value::U8(self.encode_lit_uint(value, 8)? as u8),
+            metadata::Type::I16 => metadata::Value::I16(self.encode_lit_sint(value, 16)? as i16),
+            metadata::Type::U16 => metadata::Value::U16(self.encode_lit_uint(value, 16)? as u16),
+            metadata::Type::I32 => metadata::Value::I32(self.encode_lit_sint(value, 32)? as i32),
+            metadata::Type::U32 => metadata::Value::U32(self.encode_lit_uint(value, 32)? as u32),
+            metadata::Type::I64 => metadata::Value::I64(self.encode_lit_sint(value, 64)?),
+            metadata::Type::U64 => metadata::Value::U64(self.encode_lit_uint(value, 64)?),
             metadata::Type::F32 => metadata::Value::F32(self.encode_neg_lit_float::<f32>(value)?),
             metadata::Type::F64 => metadata::Value::F64(self.encode_neg_lit_float::<f64>(value)?),
             metadata::Type::String => metadata::Value::Utf16(self.encode_lit_string(value)?),
@@ -634,19 +634,71 @@ impl Encoder<'_> {
         let item = self.index.get(namespace, name).next()?;
 
         match item {
-            Item::Typedef(t) => self.encode_type(&t.ty).ok(),
+            Item::Typedef(t) => self.encode_underlying(&t.ty, namespace),
+            Item::Enum(e) => {
+                // An enum-typed constant (e.g. `SIID_INVALID: SHSTOCKICONID = -1`)
+                // encodes against the enum's underlying integer type, carried by its
+                // `#[repr(iN)]` attribute.
+                let repr = e.attrs.iter().find(|a| a.path().is_ident("repr"))?;
+                let path = repr.parse_args::<syn::Path>().ok()?;
+                self.encode_path(&path).ok()
+            }
             Item::Struct(s) => {
                 let mut fields = s.fields.iter();
 
                 if let Some(field) = fields.next() {
                     if fields.next().is_none() {
-                        return self.encode_type(&field.ty).ok();
+                        return self.encode_underlying(&field.ty, namespace);
                     }
                 }
 
                 None
             }
             _ => None,
+        }
+    }
+
+    /// Resolves the underlying type of a constant's named type, where `namespace`
+    /// is the namespace the *named type itself* lives in (not the constant's). The
+    /// canonical RDL writes intra-namespace references bare, so a bare single-segment
+    /// identifier (e.g. `type ATOM = WORD`) names a sibling defined alongside the
+    /// typedef in `namespace`. Re-encoding it with the encoder's own namespace (the
+    /// constant's) would look in the wrong partition, so the bare named case is
+    /// resolved against `namespace` directly. Primitives resolve the same anywhere.
+    fn encode_underlying(&self, ty: &syn::Type, namespace: &str) -> Option<metadata::Type> {
+        match ty {
+            // A pointer-typed constant (`#define X ((LPCSTR)2)`, the MAKEINTRESOURCE
+            // idiom). The value encoder only looks at the pointer-ness, not the pointee,
+            // so an unresolved pointee falls back to `void`.
+            syn::Type::Ptr(ptr) => {
+                let pointee = self
+                    .encode_underlying(&ptr.elem, namespace)
+                    .unwrap_or(metadata::Type::Void);
+                Some(if ptr.mutability.is_some() {
+                    metadata::Type::PtrMut(Box::new(pointee), 1)
+                } else {
+                    metadata::Type::PtrConst(Box::new(pointee), 1)
+                })
+            }
+            syn::Type::Path(tp)
+                if tp.qself.is_none()
+                    && tp.path.segments.len() == 1
+                    && matches!(tp.path.segments[0].arguments, syn::PathArguments::None) =>
+            {
+                // A primitive (`u16`, `i32`, …) resolves independently of namespace.
+                if let Ok(resolved) = self.encode_type(ty) {
+                    if !matches!(
+                        resolved,
+                        metadata::Type::ValueName(_) | metadata::Type::ClassName(_)
+                    ) {
+                        return Some(resolved);
+                    }
+                }
+                // Otherwise it is a named sibling defined alongside the typedef.
+                let ident = tp.path.segments[0].ident.unraw_to_string();
+                Some(metadata::Type::value_named(namespace, &ident))
+            }
+            _ => self.encode_type(ty).ok(),
         }
     }
 
@@ -695,6 +747,91 @@ impl Encoder<'_> {
         };
 
         value.ok_or_else(|| self.error(expr, "value not valid"))
+    }
+
+    /// Encodes an integer constant for an unsigned target type of the given bit
+    /// width, accepting both a plain literal and a *negated* literal. A negated
+    /// literal models a C cast such as `(UINT)-1`, whose value is the two's-
+    /// complement bit pattern (`0xFFFF_FFFF`) — well-defined for unsigned types and
+    /// the idiom behind sentinels like `MCI_ALL_DEVICE_ID`. The result is masked to
+    /// `bits` so `-1` becomes `0xFF`/`0xFFFF`/`0xFFFF_FFFF`/`u64::MAX` for an
+    /// 8/16/32/64-bit target.
+    fn encode_lit_uint(&self, expr: &syn::Expr, bits: u32) -> Result<u64, Error> {
+        let mask: u128 = if bits >= 128 {
+            u128::MAX
+        } else {
+            (1u128 << bits) - 1
+        };
+        let value = match expr {
+            syn::Expr::Lit(syn::ExprLit {
+                lit: syn::Lit::Int(int),
+                ..
+            }) => int.base10_parse::<u64>().ok(),
+            syn::Expr::Unary(syn::ExprUnary {
+                op: syn::UnOp::Neg(_),
+                expr,
+                ..
+            }) => match expr.as_ref() {
+                syn::Expr::Lit(syn::ExprLit {
+                    lit: syn::Lit::Int(int),
+                    ..
+                }) => int
+                    .base10_parse::<u64>()
+                    .ok()
+                    .map(|v| ((v as i128).wrapping_neg() as u128 & mask) as u64),
+                _ => None,
+            },
+            _ => None,
+        };
+
+        value.ok_or_else(|| self.error(expr, "value not valid"))
+    }
+
+    /// Encodes an integer constant for a *signed* target type of the given bit width,
+    /// reinterpreting the literal's bit pattern in two's complement. This accepts both
+    /// negated literals (`-1`) and positive literals that overflow the signed range
+    /// because the source spelled the bit pattern directly — e.g. an `HRESULT`
+    /// (`i32`) macro that evaluates to `2147745792` (`0x8004_4000`) is the negative
+    /// value `-2147221504`. In-range values are unchanged; the result is sign-extended
+    /// to `i64` for the caller to narrow.
+    fn encode_lit_sint(&self, expr: &syn::Expr, bits: u32) -> Result<i64, Error> {
+        let raw: Option<u64> = match expr {
+            syn::Expr::Lit(syn::ExprLit {
+                lit: syn::Lit::Int(int),
+                ..
+            }) => int.base10_parse::<u64>().ok(),
+            syn::Expr::Unary(syn::ExprUnary {
+                op: syn::UnOp::Neg(_),
+                expr,
+                ..
+            }) => match expr.as_ref() {
+                syn::Expr::Lit(syn::ExprLit {
+                    lit: syn::Lit::Int(int),
+                    ..
+                }) => int
+                    .base10_parse::<u64>()
+                    .ok()
+                    .map(|v| (v as i128).wrapping_neg() as u64),
+                _ => None,
+            },
+            _ => None,
+        };
+
+        let raw = raw.ok_or_else(|| self.error(expr, "value not valid"))?;
+
+        // Truncate to the target width and sign-extend back to `i64`.
+        if bits >= 64 {
+            Ok(raw as i64)
+        } else {
+            let mask = (1u64 << bits) - 1;
+            let masked = raw & mask;
+            let sign_bit = 1u64 << (bits - 1);
+            Ok(if masked & sign_bit != 0 {
+                (masked | !mask) as i64
+            } else {
+                masked as i64
+            })
+        }
     }
 
     fn encode_neg_lit_float<T>(&self, expr: &syn::Expr) -> Result<T, Error>

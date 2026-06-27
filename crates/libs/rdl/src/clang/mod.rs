@@ -49,10 +49,21 @@ pub struct Parser<'a> {
     /// the fallback [`library`](Self::library).
     pub libraries: &'a HashMap<String, String>,
     pub ref_map: &'a HashMap<String, String>,
+    /// Per-header mode only: a global map of every declaration's emitted name to
+    /// its defining-header namespace, used to resolve *token-based* const casts
+    /// (`#define INVALID_ATOM ((ATOM)0)`) whose type is only a spelled name with no
+    /// clang cursor to route via [`header_root`](Self::header_root). `None` in
+    /// legacy mode (const casts then resolve via [`ref_map`](Self::ref_map)).
+    pub header_names: Option<&'a HashMap<String, String>>,
     pub tag_rename: HashMap<String, String>,
     pub tu: &'a TranslationUnit,
     pub pending_typedefs: Vec<Cursor>,
     pub pending_macros: Vec<String>,
+    /// Per-header mode only: `(namespace, name)` pairs for incomplete record types
+    /// that are referenced through a pointer but never defined anywhere in the
+    /// translation unit (e.g. the CRT's `struct __crt_locale_data`). Drained after
+    /// the pass to emit opaque empty structs so those references resolve.
+    pub pending_opaque: Vec<(String, String)>,
     /// Enum names for which `DEFINE_ENUM_FLAG_OPERATORS(X)` was seen.
     pub flag_enums: HashSet<String>,
     /// IID variables: maps interface name → UUID string (e.g. `"IFoo"` → `"23170f69-40c1-278a-0000-000300010000"`).
@@ -92,10 +103,12 @@ impl<'a> Parser<'a> {
             library,
             libraries,
             ref_map,
+            header_names: None,
             tag_rename,
             tu,
             pending_typedefs: vec![],
             pending_macros: vec![],
+            pending_opaque: vec![],
             flag_enums: HashSet::new(),
             iid_vars: HashMap::new(),
             macro_defs: collect_macro_defs(tu),
@@ -143,6 +156,25 @@ impl<'a> Parser<'a> {
                     collector.insert(Item::Struct(Struct::parse(child, self, false)?));
                 }
             }
+            // A struct/union that is only ever forward-declared, with no definition
+            // anywhere in the translation unit, is a genuinely opaque type referenced
+            // through a pointer (e.g. `struct NDR_ALLOC_ALL_NODES_CONTEXT;`). Emit it as
+            // an empty struct so those pointer references resolve. Handle tags (`<name>__`)
+            // are excluded — they back the DECLARE_HANDLE idiom and emit as `*mut void`.
+            CXCursor_StructDecl | CXCursor_UnionDecl
+                if !child.is_definition() && !child.has_definition() =>
+            {
+                let tag_name = child.name();
+                if !is_anonymous_name(&tag_name) && !tag_name.ends_with("__") {
+                    let name = self.tag_rename.get(&tag_name).cloned().unwrap_or(tag_name);
+                    // Only fill a genuine gap: never clobber a real definition that another
+                    // tag may alias to the same public name (e.g. propidlbase.h's two
+                    // `#ifdef`'d `PROPVARIANT` typedefs, one of which is never defined).
+                    if !self.ref_map.contains_key(&name) && !collector.contains_key(&name) {
+                        collector.insert(Item::Struct(Struct::opaque(&name)));
+                    }
+                }
+            }
             CXCursor_UnionDecl if child.is_definition() => {
                 // Recursively lift any named or anonymous nested struct/union
                 // declarations to the collector before processing the outer union.
@@ -188,6 +220,15 @@ impl<'a> Parser<'a> {
             }
             CXCursor_EnumDecl if child.is_definition() => {
                 let mut e = Enum::parse(child)?;
+                // Use the public typedef alias if one exists (e.g. `_EXCEPTION_DISPOSITION`
+                // → `EXCEPTION_DISPOSITION`), matching how references and structs resolve
+                // the name. Without this the enum definition would keep its internal tag
+                // while every reference uses the alias, leaving a dangling type.
+                if !is_anonymous_name(&e.name) {
+                    if let Some(alias) = self.tag_rename.get(&e.name) {
+                        e.name.clone_from(alias);
+                    }
+                }
                 if is_anonymous_name(&e.name) || is_midl_anonymous_enum_name(&e.name) {
                     // Unnamed enums (libclang spelling like "(unnamed enum at file.h:6:1)")
                     // and MIDL-synthesised names like `__MIDL___MIDL_itf_<...>` are emitted
@@ -607,7 +648,14 @@ impl Clang {
         let allow: HashSet<&str> = partitions.iter().copied().collect();
         let outputs = self.parse_and_emit_by_header(root, &allow)?;
         for (namespace, rdl) in outputs {
-            let leaf = namespace.rsplit('.').next().unwrap_or(&namespace);
+            // The partition module keeps the capitalized header stem (e.g. `Windef`),
+            // but the file on disk is lowercased to match the source header name
+            // (`windef.rdl`).
+            let leaf = namespace
+                .rsplit('.')
+                .next()
+                .unwrap_or(&namespace)
+                .to_lowercase();
             write_to_file(&format!("{output_dir}/{leaf}.rdl"), formatter::format(&rdl))?;
         }
         Ok(())
@@ -712,28 +760,48 @@ impl Clang {
         let mut tag_rename = build_tag_rename_map(tu);
         assign_nested_names(tu, &mut tag_rename);
 
-        // Group the top-level cursors by their defining-header partition. Handle-tag
-        // structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped: they carry no
-        // payload and the handle typedef itself emits an opaque `*mut void`. When an
-        // allowlist is given, only those partitions are emitted (and only their
+        // Group the top-level cursors by their defining-header partition. `extern "C"`
+        // linkage blocks are flattened: a single `extern "C" { … }` opened in one header
+        // can wrap declarations pulled in (via `#include`) from many other headers, so
+        // each enclosed declaration is routed by *its own* defining header rather than the
+        // block's. Handle-tag structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped:
+        // they carry no payload and the handle typedef itself emits an opaque `*mut void`.
+        // When an allowlist is given, only those partitions are emitted (and only their
         // declarations are converted) — references to other headers still resolve.
-        let mut buckets: BTreeMap<String, Vec<Cursor>> = BTreeMap::new();
-        for child in tu.cursor().children() {
+        let mut decls = Vec::new();
+        flatten_decls(tu.cursor(), false, &mut decls);
+
+        let mut buckets: BTreeMap<String, Vec<(Cursor, bool)>> = BTreeMap::new();
+        // Global name → defining-header namespace map for resolving token-based const
+        // casts (`((ATOM)0)`). Built across *all* declarations (not just the allowed
+        // partitions) so a const in one header can name a type defined in another.
+        let mut header_names: HashMap<String, String> = HashMap::new();
+        for (child, extern_c) in decls {
             if is_handle_tag_struct(&child) {
                 continue;
             }
-            if let Some(namespace) = bucket_namespace(&child, root) {
+            if let Some(namespace) = header_namespace_of(&child, root) {
+                let name = child.name();
+                if !name.is_empty() {
+                    header_names
+                        .entry(name)
+                        .or_insert_with(|| namespace.clone());
+                }
                 if !allow.is_empty() {
                     let leaf = namespace.rsplit('.').next().unwrap_or(&namespace);
                     if !allow.contains(leaf) {
                         continue;
                     }
                 }
-                buckets.entry(namespace).or_default().push(child);
+                buckets
+                    .entry(namespace)
+                    .or_default()
+                    .push((child, extern_c));
             }
         }
 
         let empty_ref: HashMap<String, String> = HashMap::new();
+        let mut all_opaque: Vec<(String, String)> = vec![];
 
         for (namespace, cursors) in buckets {
             let collector = collectors.entry(namespace.clone()).or_default();
@@ -746,9 +814,10 @@ impl Clang {
                 tu,
             );
             parser.header_root = Some(root);
+            parser.header_names = Some(&header_names);
 
-            for child in cursors {
-                parser.process_cursor(child, collector, false)?;
+            for (child, extern_c) in cursors {
+                parser.process_cursor(child, collector, extern_c)?;
             }
 
             let pending = std::mem::take(&mut parser.pending_macros);
@@ -767,6 +836,20 @@ impl Clang {
             }
 
             collector.apply_iid_vars(&parser.iid_vars);
+            for entry in std::mem::take(&mut parser.pending_opaque) {
+                all_opaque.push(entry);
+            }
+        }
+
+        // Emit opaque empty structs for incomplete record types that were referenced
+        // through a pointer but never defined anywhere in the translation unit. They
+        // are added after all partitions are populated so a real definition (in any
+        // partition) always wins over the opaque placeholder.
+        for (namespace, name) in all_opaque {
+            let collector = collectors.entry(namespace).or_default();
+            if !collector.contains_key(&name) {
+                collector.insert(Item::Struct(Struct::opaque(&name)));
+            }
         }
 
         Ok(())
@@ -1132,18 +1215,24 @@ fn header_stem_to_namespace(file: &str) -> String {
     }
 }
 
-/// Determine the defining-header partition for a top-level cursor when routing in
-/// per-header mode. A `CXCursor_LinkageSpec` produced by a linkage macro
-/// (`STDAPI`/`WINAPI`) reports its spelling at the macro definition site, so its
-/// *expansion* location (the real API header) is preferred.
-fn bucket_namespace(child: &Cursor, root: &str) -> Option<String> {
-    if child.kind() == CXCursor_LinkageSpec {
-        let expansion = child.expansion_file_name();
-        if !expansion.is_empty() {
-            return Some(format!("{root}.{}", header_stem_to_namespace(&expansion)));
+/// Flatten the direct children of `parent` into a list of `(declaration, extern_c)`
+/// pairs, descending through `extern "C"`/`extern "C++"` linkage blocks at any depth.
+///
+/// A single linkage block opened in one header can wrap declarations pulled in via
+/// `#include` from many other headers, so per-header routing must look through the
+/// block and bucket each enclosed declaration by its own defining header rather than
+/// the block's. `extern_c` tracks whether the declaration sits inside a C linkage
+/// block (matching the per-child language test [`process_cursor`] applies when it
+/// recurses into a `CXCursor_LinkageSpec`).
+fn flatten_decls(parent: Cursor, in_linkage: bool, out: &mut Vec<(Cursor, bool)>) {
+    for child in parent.children() {
+        if child.kind() == CXCursor_LinkageSpec {
+            flatten_decls(child, true, out);
+        } else {
+            let extern_c = in_linkage && child.language() == CXLanguage_C;
+            out.push((child, extern_c));
         }
     }
-    header_namespace_of(child, root)
 }
 
 /// True for a `DECLARE_HANDLE` tag struct: a struct/union definition whose name ends
@@ -1307,15 +1396,16 @@ fn collect_typedef_renames(cursor: Cursor, map: &mut HashMap<String, String>) {
 ///
 /// Recursion handles arbitrary nesting depth.
 fn assign_nested_names(tu: &TranslationUnit, tag_rename: &mut HashMap<String, String>) {
-    for child in tu.cursor().children() {
-        if child.kind() == CXCursor_LinkageSpec {
-            for inner in child.children() {
-                visit_for_nested_names(inner, tag_rename);
+    fn walk(cursor: Cursor, tag_rename: &mut HashMap<String, String>) {
+        for child in cursor.children() {
+            if child.kind() == CXCursor_LinkageSpec {
+                walk(child, tag_rename);
+            } else {
+                visit_for_nested_names(child, tag_rename);
             }
-        } else {
-            visit_for_nested_names(child, tag_rename);
         }
     }
+    walk(tu.cursor(), tag_rename);
 }
 
 /// Visit a single top-level cursor; if it is a named struct/union definition,

@@ -606,13 +606,39 @@ anonymous tag defined inside a macro expansion — `"struct (unnamed at <file>:<
 past `is_anonymous_name` (which only checked the `(`-prefixed form), so the throwaway helper struct
 leaked as a top-level type named after its raw spelling; `is_anonymous_name` now also recognises the
 `struct (unnamed …)`/`union (unnamed …)`/`(anonymous …)` forms and the helper is dropped
-(`macro_anon_struct` fixture guards it). The full `windows.h` closure is the whole SDK and is not the
-near-term target; the allowlist bounds emission while remaining gaps are closed.
+(`macro_anon_struct` fixture guards it).
 
-**Next:** (1) wire `tool_win32` to `write_by_header` (allowlist = API + foundational header stems;
-supply the import-lib function→DLL map so `#[library("…")]` is populated) and write the snapshot to a
-staging dir for review; (2) make `const.rs` named-cast resolution header-aware (still `ref_map`-based);
-(3) retire the legacy claims/filter/two-pass machinery.
+**The full `windows.h` closure now merges end-to-end.** Emitting *every* defining-header
+partition (empty allowlist) over the whole `windows.h` closure produces **159 partitions** that
+merge into a single ~2.8 MB `Windows.Win32.winmd`. Reaching this surfaced a tail of *reader*-side
+const-encoding gaps (the converter emits faithful values; the reader rejected several valid ones),
+all now fixed in `reader/mod.rs::encode_value` and covered by the `test_rdl`
+`integer_constants_reinterpret_bits_across_partitions` test:
+
+- **Bit-pattern reinterpretation for fixed-width integer consts.** A `(UINT)-1` sentinel
+  (`MCI_ALL_DEVICE_ID`) and an `HRESULT` (`i32`) macro that evaluates to a positive literal beyond
+  `i32::MAX` (`OLE_E_FIRST` = `0x8004_4000`) are now encoded as the two's-complement bit pattern
+  rather than rejected as *"value not valid"*. New `encode_lit_uint`/`encode_lit_sint` helpers mask
+  and sign-extend to the target width, so `-1` → `0xFFFF_FFFF`, and an out-of-range positive →
+  the negative it represents. This is faithful C cast semantics (the underlying type defines the
+  interpretation of the bits).
+- **Enum-typed consts** (`SIID_INVALID: SHSTOCKICONID = -1`) resolve their underlying integer type
+  from the enum's `#[repr(iN)]` attribute (`rdl_underlying_type` gained an `Item::Enum` arm).
+- **Cross-partition typedef underlying resolution.** A const typed by a typedef in *another*
+  partition (`INVALID_ATOM: Minwindef::ATOM`, where `type ATOM = WORD`) must resolve the typedef's
+  bare body (`WORD`) in the *typedef's* namespace, not the constant's. The new `encode_underlying`
+  helper resolves bare single-segment idents against the typedef's defining namespace and recurses
+  through pointer bodies, so `(LPCSTR)2` (the MAKEINTRESOURCE pointer-constant idiom, where
+  `type LPCSTR = *const CHAR`) also resolves.
+- **Token-based const casts are header-aware.** `parse_named_cast` (the `((ATOM)0)` path) is purely
+  token-based — it has the spelled type *name* but no clang cursor to route via `header_root`. A
+  global name → defining-header map (`Parser::header_names`, built across all declarations in
+  `process_tu_by_header`) now resolves the cast's namespace; fundamental scalars (`(DWORD)0x42`)
+  still collapse to primitives.
+
+**Next:** (1) pivot `tool_win32` to the emit-all closure (empty allowlist) and retire the manifest's
+curated `headers`/`foundational` lists — the auto-closure makes them unnecessary; regenerate the
+committed `metadata/win32` snapshot; (2) retire the legacy claims/filter/two-pass machinery.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

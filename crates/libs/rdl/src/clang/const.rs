@@ -35,7 +35,8 @@ impl Const {
         // Body tokens = everything after the name token.
         let body: Vec<_> = tokens.into_iter().skip(1).collect();
 
-        let Some(value) = parse_body(&body, parser.namespace, parser.ref_map) else {
+        let Some(value) = parse_body(&body, parser.namespace, parser.ref_map, parser.header_names)
+        else {
             return Ok(None);
         };
 
@@ -312,6 +313,7 @@ fn parse_body(
     body: &[(CXTokenKind, String)],
     namespace: &str,
     ref_map: &HashMap<String, String>,
+    header_names: Option<&HashMap<String, String>>,
 ) -> Option<metadata::Value> {
     match body {
         // Single literal token.
@@ -335,7 +337,7 @@ fn parse_body(
             (CXToken_Literal, lit),
             (CXToken_Punctuation, rp2),
         ] if lp1 == "(" && lp2 == "(" && rp1 == ")" && rp2 == ")" => {
-            parse_named_cast(namespace, ref_map, ty, lit, false)
+            parse_named_cast(namespace, ref_map, header_names, ty, lit, false)
         }
         // ((TYPE)-VALUE) — double-paren typed negated cast.
         [
@@ -347,7 +349,7 @@ fn parse_body(
             (CXToken_Literal, lit),
             (CXToken_Punctuation, rp2),
         ] if lp1 == "(" && lp2 == "(" && rp1 == ")" && minus == "-" && rp2 == ")" => {
-            parse_named_cast(namespace, ref_map, ty, lit, true)
+            parse_named_cast(namespace, ref_map, header_names, ty, lit, true)
         }
         // (TYPE)VALUE — single-paren typed cast.
         [
@@ -355,7 +357,9 @@ fn parse_body(
             (CXToken_Identifier, ty),
             (CXToken_Punctuation, rp),
             (CXToken_Literal, lit),
-        ] if lp == "(" && rp == ")" => parse_named_cast(namespace, ref_map, ty, lit, false),
+        ] if lp == "(" && rp == ")" => {
+            parse_named_cast(namespace, ref_map, header_names, ty, lit, false)
+        }
         // (TYPE)-VALUE — single-paren typed negated cast.
         [
             (CXToken_Punctuation, lp),
@@ -364,7 +368,7 @@ fn parse_body(
             (CXToken_Punctuation, minus),
             (CXToken_Literal, lit),
         ] if lp == "(" && rp == ")" && minus == "-" => {
-            parse_named_cast(namespace, ref_map, ty, lit, true)
+            parse_named_cast(namespace, ref_map, header_names, ty, lit, true)
         }
         _ => None,
     }
@@ -495,6 +499,7 @@ fn integer_value(raw: u64, hex: bool, suffix: &str, negate: bool) -> Option<meta
 fn parse_named_cast(
     namespace: &str,
     ref_map: &HashMap<String, String>,
+    header_names: Option<&HashMap<String, String>>,
     type_name: &str,
     lit: &str,
     negate: bool,
@@ -513,7 +518,14 @@ fn parse_named_cast(
         }
     }
 
-    let ns = ref_map.get(type_name).map_or(namespace, |s| s.as_str());
+    // Resolve the named type's namespace. In per-header mode the type carries no
+    // clang cursor (the cast is token-based), so the global name → defining-header
+    // map locates its partition (e.g. `ATOM` → `…Minwindef`); legacy mode uses the
+    // `ref_map`. Either way an unknown name falls back to the const's own namespace.
+    let ns = header_names
+        .and_then(|m| m.get(type_name))
+        .or_else(|| ref_map.get(type_name))
+        .map_or(namespace, |s| s.as_str());
     let v = if negate {
         (raw as i64).wrapping_neg()
     } else {

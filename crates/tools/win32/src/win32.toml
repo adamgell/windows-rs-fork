@@ -1,54 +1,55 @@
 # tool_win32 — orchestration manifest for an in-house Windows.Win32.winmd.
 #
-# Each `[[namespace]]` entry builds one Win32 namespace faithfully from its SDK
-# headers. There is deliberately NO type-level curation here: only the mechanical
-# inputs the headers themselves do not carry — the namespace name, which SDK
-# headers to parse, and (optionally) the import libraries that record which DLL
-# actually exports each function. Everything about the *shape* of the API comes
-# from the headers and SAL, not from this file.
+# The metadata is partitioned by each declaration's *defining header* (the clang
+# cursor location), not by an editorial namespace taxonomy. There is deliberately
+# NO type-level curation here — no per-symbol owners, no re-homing, no synthetic
+# attributes. The only inputs are mechanical: which SDK headers to parse and emit,
+# and the import libraries that record which DLL actually exports each function
+# (the one piece of truth the headers do not carry). Everything about the *shape*
+# of the API comes from the headers and SAL.
 #
-# `reference` is the existing metadata used to resolve cross-namespace type names
-# while a namespace is being (re)generated. Each namespace excludes itself from the
-# reference so it is re-emitted from source rather than copied from the reference.
-# This starts as the upstream `Windows.Win32.winmd` and is progressively replaced
-# by our own output as more namespaces are built in-house.
-#
-# `seed` is the hand-authored Foundation fundamentals (BOOL, HRESULT, …) — the only
-# scalar typedefs with no structural signal, so they must be authored rather than
-# scraped. It is compiled first and used as the primary reference, ahead of the
-# upstream metadata.
+# Each emitted header becomes a partition `Windows.Win32.<HeaderStem>` (e.g.
+# `wingdi.h` -> `Windows.Win32.Wingdi`). Cross-header type references resolve to
+# the referenced declaration's own defining header, so a scalar like `HRESULT`
+# stays `type HRESULT = i32` in its defining header and is referenced by name.
 
-# `import-libs` records which DLL actually exports each function (read from the SDK
-# import libraries), the one piece of non-header truth, with `library` as the fallback.
-#
-# `claims` lists type names a namespace owns that live in a *shared* prelude header
-# (e.g. `HMONITOR` in `windef.h`) which no namespace header references. These have no
-# source signal for their owning namespace, so the assignment is stated explicitly —
-# the minimal mechanical taxonomy input, in lieu of win32metadata's per-symbol override
-# files. Handles that *are* referenced by a namespace's own headers (e.g. `HDC` by
-# `wingdi.h`) are pulled in automatically and need no claim.
+root = "Windows.Win32"
 
-reference = "crates/libs/bindgen/default/Windows.Win32.winmd"
-seed = "crates/tools/win32/src/foundation_seed.rdl"
+# The API headers to parse and emit. Each is parsed as a single translation unit
+# behind a `#include <windows.h>` prelude so its prerequisites are in scope.
+headers = ["shellscalingapi.h", "tlhelp32.h", "wingdi.h"]
 
-[[namespace]]
-name = "Windows.Win32.UI.HiDpi"
-headers = ["shellscalingapi.h"]
-library = "SHCORE.dll"
-import-libs = ["shcore.lib"]
+# The shared foundational headers those API headers reference (handles, scalar
+# typedefs, fundamental structs). They are emitted too so the snapshot is
+# self-contained rather than dangling at the foundation.
+foundational = [
+    "winnt.h",
+    "windef.h",
+    "minwindef.h",
+    "basetsd.h",
+    "guiddef.h",
+    "winscard.h",
+    "shtypes.h",
+    "excpt.h",
+    "ktmtypes.h",
+    "rpcdce.h",
+    "vcruntime.h",
+    "winsmcrd.h",
+    "wtypes.h",
+    "wtypesbase.h",
+    "rpc.h",
+    "rpcndr.h",
+    "vadefs.h",
+    "rpcdcep.h",
+    "objidlbase.h",
+    "unknwnbase.h",
+    "combaseapi.h",
+    "propidlbase.h",
+]
 
-[[namespace]]
-name = "Windows.Win32.System.Diagnostics.ToolHelp"
-headers = ["tlhelp32.h"]
-library = "KERNEL32.dll"
-import-libs = ["kernel32.lib"]
-
-[[namespace]]
-name = "Windows.Win32.Graphics.Gdi"
-headers = ["wingdi.h"]
-library = "GDI32.dll"
-import-libs = ["gdi32.lib"]
-# HMONITOR is `DECLARE_HANDLE` in the shared `windef.h`; no `wingdi.h` declaration
-# references it, so it is claimed here to give it a faithful in-house owner (the
-# shipped metadata also places it in Graphics.Gdi).
-claims = ["HMONITOR"]
+# Import libraries (resolved against the `LIB` environment) read to recover the
+# faithful function -> DLL mapping. Per-DLL libraries are preferred over the
+# umbrella/apiset libraries so a symbol resolves to its real DLL rather than an
+# `api-ms-win-*` apiset name. Any function not found here is emitted with an
+# empty library rather than guessing.
+import-libs = ["shcore.lib", "kernel32.lib", "gdi32.lib"]

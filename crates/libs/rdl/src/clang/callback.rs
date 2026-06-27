@@ -14,7 +14,15 @@ impl Callback {
     /// function prototype, `Ok(None)` otherwise.
     pub fn parse(cursor: Cursor, parser: &mut Parser<'_>) -> Result<Option<Self>, Error> {
         let name = cursor.name();
-        if name.is_empty() || name.starts_with('_') {
+        if name.is_empty() {
+            return Ok(None);
+        }
+        // Legacy (editorial-namespace) mode excludes internal, underscore-prefixed
+        // function-pointer typedefs (CRT/system callbacks that win32metadata omits).
+        // Faithful per-header mode emits them: they are part of the source surface and
+        // are referenced by the functions that take them, so dropping them would leave
+        // a dangling reference.
+        if parser.header_root.is_none() && name.starts_with('_') {
             return Ok(None);
         }
 

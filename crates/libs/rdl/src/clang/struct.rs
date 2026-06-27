@@ -15,6 +15,20 @@ pub struct Struct {
 }
 
 impl Struct {
+    /// Builds an opaque (empty) struct for a record that is only ever forward-declared
+    /// and never defined in the translation unit (e.g. `struct NDR_ALLOC_ALL_NODES_CONTEXT;`).
+    /// Such incomplete types are referenced only through pointers; emitting an empty struct
+    /// lets those references resolve, mirroring the opaque structs in the canonical metadata.
+    pub fn opaque(name: &str) -> Self {
+        Self {
+            name: name.to_string(),
+            fields: vec![],
+            is_union: false,
+            packing: None,
+            alignment: None,
+        }
+    }
+
     pub fn parse(cursor: Cursor, parser: &mut Parser<'_>, is_union: bool) -> Result<Self, Error> {
         let tag_name = cursor.name();
         // Use the public typedef alias if one exists (e.g. `_TEST` → `TEST`).
@@ -50,7 +64,32 @@ impl Struct {
         let mut unit_size: i64 = 0;
         let mut remaining_bits: i64 = 0;
 
+        // Count of anonymous record members seen so far, used to name the
+        // synthetic fields `Anonymous`, `Anonymous2`, … in declaration order.
+        let mut anonymous_count: usize = 0;
+
         for child in cursor.children() {
+            // An anonymous struct/union member (the C11 / MSVC anonymous aggregate
+            // idiom) produces no `FieldDecl`; libclang promotes its members and
+            // exposes only the nested record declaration. Reconstruct it as a real
+            // field whose type is the lifted nested type (named `{Outer}_{n}` by
+            // `assign_nested_names`) so the parent's layout is faithful.
+            if matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
+                && child.is_anonymous_record()
+            {
+                unit_size = 0;
+                remaining_bits = 0;
+                anonymous_count += 1;
+                let name = if anonymous_count == 1 {
+                    "Anonymous".to_string()
+                } else {
+                    format!("Anonymous{anonymous_count}")
+                };
+                let ty = child.ty().to_type(parser);
+                fields.push(Field { name, ty });
+                continue;
+            }
+
             if child.kind() != CXCursor_FieldDecl {
                 continue;
             }

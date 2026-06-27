@@ -37,9 +37,9 @@ fn partition_by_defining_header() {
 
     clang.write_by_header("Test", &[], &scratch).unwrap();
 
-    let shared = read(&scratch, "Shared");
-    let a = read(&scratch, "A");
-    let b = read(&scratch, "B");
+    let shared = read(&scratch, "shared");
+    let a = read(&scratch, "a");
+    let b = read(&scratch, "b");
 
     // The shared header owns both shared types, emitted exactly once.
     assert!(

@@ -13,15 +13,42 @@ impl Typedef {
 
         // Skip idiomatic C `typedef struct Foo Foo;` aliases. They share a name with
         // the underlying record and would produce a nonsensical `type Foo = Foo;`.
-        match underlying.kind() {
-            CXType_Record | CXType_Enum => return Ok(None),
-            CXType_Elaborated => {
-                let inner_kind = underlying.underlying_type().kind();
-                if inner_kind == CXType_Record || inner_kind == CXType_Enum {
-                    return Ok(None);
-                }
+        //
+        // A tagged record may, however, carry *several* typedef aliases
+        // (`typedef struct _CRYPTOAPI_BLOB { … } CRYPT_INTEGER_BLOB, …, DATA_BLOB;`).
+        // The struct is emitted once under its public name (the first alias, via the
+        // tag→typedef rename); in faithful per-header mode the remaining aliases are
+        // preserved as `type DATA_BLOB = CRYPT_INTEGER_BLOB` so references to them
+        // resolve instead of dangling.
+        let elaborated = underlying.kind() == CXType_Elaborated;
+        let inner_kind = if elaborated {
+            underlying.underlying_type().kind()
+        } else {
+            underlying.kind()
+        };
+        if matches!(inner_kind, CXType_Record | CXType_Enum) {
+            let inner = if elaborated {
+                underlying.underlying_type()
+            } else {
+                underlying
+            };
+            let tag = inner.ty().name();
+            if parser.header_root.is_none() || is_anonymous_name(&tag) {
+                // Legacy mode, or an anonymous tag emitted directly under this
+                // typedef name — nothing extra to alias.
+                return Ok(None);
             }
-            _ => {}
+            let public = parser
+                .tag_rename
+                .get(&tag)
+                .cloned()
+                .unwrap_or_else(|| tag.clone());
+            if name == public {
+                // This typedef *is* the struct's public name.
+                return Ok(None);
+            }
+            let ty = inner.to_type(parser);
+            return Ok(Some(Self { name, ty }));
         }
 
         // Skip function-pointer typedefs — those are collected as callbacks.
