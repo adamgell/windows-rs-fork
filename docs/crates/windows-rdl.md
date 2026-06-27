@@ -596,20 +596,23 @@ path keeps `collapse_scalar_typedef`. The fixture's `LRESULT` locks this in.
 (`wingdi.h`/`shellscalingapi.h`/`tlhelp32.h`) is clean and demonstrably more faithful than
 win32metadata — e.g. `DISPLAY_DEVICE_TYPE`/`SHELL_UI_COMPONENT`/`SCALE_CHANGE_FLAGS` stay in
 `Shellscalingapi` (win32metadata re-homed them to `Shell`), and references resolve to their true
-defining headers (`Windef::HMONITOR`, `Winnt::HANDLE`, `Shtypes::DEVICE_SCALE_FACTOR`). Emitting the
+defining headers (`Windef::HMONITOR`, `Winnt::HANDLE`, `Shtypes::DEVICE_SCALE_FACTOR`). The
 *foundational* headers those references point to (`Winnt`, `Windef`, `Minwindef`, `Basetsd`,
-`Guiddef`, `Shtypes`, `Winscard`) is the **next blocker**: `winnt.h`-class complexity surfaces
-converter gaps the filtered path never reached — `long double` (fixed → `f64`), bare function-type
-typedefs (fixed → callbacks via `function_pointee`, plus a defensive opaque `to_type` arm), and an
-**open** one: anonymous unions inside *typedef'd anonymous* structs are not assigned a synthetic
-name (`assign_nested_names` only descends named top-level tags). The full `windows.h` closure is the
-whole SDK and is not the near-term target; the allowlist bounds emission while these gaps are closed.
+`Guiddef`, `Winscard`) **now also emit cleanly** — they surfaced converter gaps the filtered path
+never reached, all since fixed: `long double` (→ `f64`), bare function-type typedefs (→ callbacks
+via `function_pointee`, plus a defensive opaque `to_type` arm), and the form libclang uses for an
+anonymous tag defined inside a macro expansion — `"struct (unnamed at <file>:<line>:<col>)"` (the
+`TYPE_ALIGNMENT`/`FIELD_OFFSET` alignment helper in `winnt.h`). That tag-keyword spelling slipped
+past `is_anonymous_name` (which only checked the `(`-prefixed form), so the throwaway helper struct
+leaked as a top-level type named after its raw spelling; `is_anonymous_name` now also recognises the
+`struct (unnamed …)`/`union (unnamed …)`/`(anonymous …)` forms and the helper is dropped
+(`macro_anon_struct` fixture guards it). The full `windows.h` closure is the whole SDK and is not the
+near-term target; the allowlist bounds emission while remaining gaps are closed.
 
-**Next:** (1) harden `assign_nested_names` for typedef'd-anonymous nesting so the foundational
-headers emit; (2) wire `tool_win32` to `write_by_header` (allowlist = API + foundational header
-stems; supply the import-lib function→DLL map so `#[library("…")]` is populated) and write the
-snapshot to a staging dir for review; (3) make `const.rs` named-cast resolution header-aware (still
-`ref_map`-based); (4) retire the legacy claims/filter/two-pass machinery.
+**Next:** (1) wire `tool_win32` to `write_by_header` (allowlist = API + foundational header stems;
+supply the import-lib function→DLL map so `#[library("…")]` is populated) and write the snapshot to a
+staging dir for review; (2) make `const.rs` named-cast resolution header-aware (still `ref_map`-based);
+(3) retire the legacy claims/filter/two-pass machinery.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

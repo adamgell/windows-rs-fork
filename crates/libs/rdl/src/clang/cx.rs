@@ -977,13 +977,19 @@ pub fn is_uuid_format(s: &str) -> bool {
         .all(|(p, &l)| p.len() == l && p.chars().all(|c| c.is_ascii_hexdigit()))
 }
 
-/// Returns `true` if `name` is the spelling of an anonymous struct/union.
+/// Returns `true` if `name` is the spelling of an anonymous struct/union/enum.
 ///
 /// `clang_getCursorSpelling` returns `""` for anonymous types on most libclang
-/// versions; some versions return a synthesised string beginning with `"("`.
-/// Both forms are treated as anonymous.
+/// versions; some versions return a synthesised string beginning with `"("`
+/// (e.g. `"(unnamed struct at f.h:1:1)"`), and others prefix the tag keyword
+/// (e.g. `"struct (unnamed at f.h:1:1)"`, as produced for anonymous structs
+/// defined inside a macro expansion such as `TYPE_ALIGNMENT`). All such forms
+/// are treated as anonymous.
 pub fn is_anonymous_name(name: &str) -> bool {
-    name.is_empty() || name.starts_with('(')
+    name.is_empty()
+        || name.starts_with('(')
+        || name.contains("(unnamed ")
+        || name.contains("(anonymous ")
 }
 
 /// Returns `true` if `name` is a MIDL-synthesised name for an originally
