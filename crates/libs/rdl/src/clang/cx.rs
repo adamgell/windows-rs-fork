@@ -761,17 +761,35 @@ impl Type {
                         .cloned()
                         .unwrap_or(tag_name)
                 };
-                let ns = parser
-                    .ref_map
-                    .get(&name)
-                    .map_or(parser.namespace, |s| s.as_str());
-                metadata::Type::value_named(ns, &name)
+                let ns = if let Some(root) = parser.header_root {
+                    header_namespace_of(&decl, root).unwrap_or_else(|| parser.namespace.to_string())
+                } else {
+                    parser
+                        .ref_map
+                        .get(&name)
+                        .map_or(parser.namespace, |s| s.as_str())
+                        .to_string()
+                };
+                metadata::Type::value_named(&ns, &name)
             }
             CXType_Elaborated => self.underlying_type().to_type(parser),
             CXType_Typedef => {
                 let decl = self.ty();
                 let name = decl.name();
-                if let Some(ns) = parser.ref_map.get(&name) {
+                if let Some(root) = parser.header_root {
+                    // Per-header mode: a scalar typedef still collapses to its
+                    // primitive, otherwise the reference resolves to the typedef's
+                    // own defining header. Every typedef is emitted in that header's
+                    // partition during the single AST walk, so there is no pending
+                    // pass and no `ref_map` consultation.
+                    if let Some(scalar) = collapse_scalar_typedef(&name, self) {
+                        scalar
+                    } else {
+                        let ns = header_namespace_of(&decl, root)
+                            .unwrap_or_else(|| parser.namespace.to_string());
+                        metadata::Type::value_named(&ns, &name)
+                    }
+                } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
                 } else if let Some(scalar) = collapse_scalar_typedef(&name, self) {

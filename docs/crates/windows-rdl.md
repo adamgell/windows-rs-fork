@@ -258,6 +258,45 @@ genuinely valuable (e.g. RAII handle wrappers), they belong in the hand-written
 projection layer (the `windows` crate), not smuggled into the metadata as synthetic
 attributes.
 
+### Partitioning: by defining header, not editorial namespace
+
+The Windows SDK is a **flat C namespace** — there are no namespaces in the headers, and
+every symbol name is **globally unique** (the compiler would reject two `struct FOO`).
+A probe over the shipped `Windows.Win32.winmd` confirms it empirically: of **34,552**
+distinct type names, only **8 (~0.02%)** appear in more than one namespace, and those are
+genuinely distinct COM interfaces that happen to share a name (`IComponent`, `IImageList`,
+…) plus `Apis` (win32metadata's synthetic per-namespace function holder — an artifact we
+don't even produce). So namespaces are **not** needed for disambiguation; they are an
+**editorial overlay** win32metadata invented, with no source signal to recover — `wingdi.h`
+nowhere says "I am Gdi", and win32metadata freely overrides physical location anyway
+(`ENUMTEXTMETRICA`/`DOCINFOA` live in `wingdi.h` but ship in `Globalization`/`Storage.Xps`).
+
+Trying to *re-derive* that taxonomy from source is therefore a category error. Instead the
+canonical RDL is **partitioned by defining header** — the one faithful, mechanical signal:
+
+- **clang-native.** Every cursor carries its source location, so the defining header is an
+  **intrinsic, total, zero-cost** property of *every* declaration. The DLL, by contrast, is
+  invisible to clang (recovered separately from import libs) and exists only for *functions*
+  — types have no DLL, so per-DLL would leave most declarations unrouted and reintroduce an
+  editorial "which DLL owns this struct?" call.
+- **Stable.** A symbol's defining header barely moves across SDK versions, so the snapshot's
+  *structure* stays put (clean git diffs). DLLs drift — forwarders (`kernel32`→`kernelbase`),
+  API sets, version migration — so per-DLL would churn the partition layout itself.
+- **Self-resolving with no upstream.** Ownership = the declaration's own header; cross-header
+  references resolve by following clang's **semantic link** to the referenced declaration's
+  defining header (not a name-string lookup, so even the 8 name collisions resolve exactly).
+  Both come 100% from the parse — **no upstream reference, no claims, no exclude-self, no
+  per-namespace filter, no editorial taxonomy.**
+
+The exporting **DLL is retained as a faithful per-function attribute** (`#[library("…")]`,
+already recovered from the import libs), so per-DLL truth is preserved as *data* without
+making the unstable, partial DLL the structural key. Any friendlier grouping — matching the
+legacy `windows` module layout, a per-DLL view, coarser subsystems — becomes an **optional
+downstream map over header-partitions**: deferred, swappable, and never contaminating the
+canonical snapshot. This supersedes the earlier per-namespace routing experiment (claims +
+the in-house resolution table); that work was what proved upstream had been silently
+dictating ownership by *suppressing* local emission of any name it already knew.
+
 ### Evidence: our own consumer needs very little
 
 The strongest validation of this direction comes from the only consumer that matters
@@ -522,17 +561,31 @@ Remaining orchestration (policy, not parsing):
 - Integrating the lib set + ordering into the package/bindings driver alongside the
   namespace manifest (§5).
 
-#### 5. Namespace assignment from header layout *(medium-high)*
+#### 5. Partitioning by defining header *(decided — see [Partitioning](#partitioning-by-defining-header-not-editorial-namespace))*
 
-Win32 headers have no namespace concept, so some mapping is unavoidable — but it can
-be *coarse and mechanical*: a small header → namespace table (e.g. `winuser.h` →
-`Windows.Win32.UI.WindowsAndMessaging`), driving partitioning by header rather than
-win32metadata's per-*symbol* `requiredNamespacesForNames` overrides. Issues
-[#4300](https://github.com/microsoft/windows-rs/issues/4300) and
-[#4194](https://github.com/microsoft/windows-rs/issues/4194) track the orchestration
-shape: a manifest plus a driver tool that scrapes each header set, compiles per-namespace
-`.winmd`s, and merges them — using a previously built (or the upstream) `Windows.Win32.winmd`
-as `--reference` so cross-namespace types resolve.
+Win32 headers have no namespace concept, and the taxonomy is editorial with no source signal
+to recover, so the canonical RDL is partitioned by the **defining header** of each declaration
+(clang-native, total, stable) rather than by a hand-authored header → namespace table or
+win32metadata's per-*symbol* `requiredNamespacesForNames` overrides. Ownership and cross-header
+resolution both come from the parse (the referenced declaration's own defining header), so **no
+upstream `--reference`, claims, or per-namespace filter is needed**. The exporting DLL is kept as
+a per-function attribute; any friendlier namespace/DLL grouping is a deferred *downstream* map.
+Issues [#4300](https://github.com/microsoft/windows-rs/issues/4300) and
+[#4194](https://github.com/microsoft/windows-rs/issues/4194) track the orchestration shape.
+
+**Status — engine landed.** `Clang::write_by_header(root, output_dir)` implements this: it parses
+the configured headers once, routes every top-level declaration to its defining-header partition
+(`<root>.<HeaderStem>` via `header_namespace_of`), and resolves cross-header references through
+`Parser::header_root` to the *referenced* declaration's defining header. There is a single AST walk
+(no two-pass ownership table), no `ref_map` suppression (an empty map is threaded so nothing is
+suppressed), and `DECLARE_HANDLE` tag structs (`<name>__`) are dropped. The `partition_by_defining_header`
+test (`crates/tests/libs/clang/tests/header_partition.rs`) proves it on a shared-include fixture:
+`shared.inl` types land in `Test.Shared` exactly once and `a.h`/`b.h` reference them as
+`super::Shared::HFOO` / `super::Shared::PSHARED` — with no claims, filter, or upstream winmd. The
+legacy `write_partition` path is untouched and still passes. **Next:** wire `tool_win32` to
+`write_by_header` over a bounded real-header scope, inspect the snapshot, then retire the legacy
+claims/filter/two-pass machinery and the `const.rs` named-cast resolution (still `ref_map`-based)
+for header mode.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

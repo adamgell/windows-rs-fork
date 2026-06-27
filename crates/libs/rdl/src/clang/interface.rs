@@ -51,11 +51,18 @@ impl Interface {
                 if !base_name.is_empty() {
                     // Check if the base interface exists in the reference metadata; if so,
                     // use its reference namespace so the emitted path is fully qualified.
-                    let base_ns = parser
-                        .ref_map
-                        .get(&base_name)
-                        .map_or(parser.namespace, |s| s.as_str());
-                    return Some(metadata::Type::value_named(base_ns, &base_name));
+                    // In per-header mode resolve to the base's own defining header instead.
+                    let base_ns = if let Some(root) = parser.header_root {
+                        header_namespace_of(&c.ty().ty(), root)
+                            .unwrap_or_else(|| parser.namespace.to_string())
+                    } else {
+                        parser
+                            .ref_map
+                            .get(&base_name)
+                            .map_or(parser.namespace, |s| s.as_str())
+                            .to_string()
+                    };
+                    return Some(metadata::Type::value_named(&base_ns, &base_name));
                 }
             }
             None

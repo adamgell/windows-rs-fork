@@ -37,6 +37,12 @@ use interface::*;
 /// completes.
 pub struct Parser<'a> {
     pub namespace: &'a str,
+    /// When `Some(root)`, the parser is in **per-header** mode: cross-type
+    /// references resolve to the *defining header* of the referenced declaration
+    /// (`<root>.<HeaderStem>`) instead of consulting [`ref_map`](Self::ref_map),
+    /// and every declaration is emitted into its own header partition. This is the
+    /// faithful, source-expressed partitioning that replaces editorial namespaces.
+    pub header_root: Option<&'a str>,
     pub library: &'a str,
     /// Per-symbol DLL overrides recovered from the SDK import libraries; a
     /// function whose name is present here is stamped with that DLL instead of
@@ -82,6 +88,7 @@ impl<'a> Parser<'a> {
     ) -> Self {
         Self {
             namespace,
+            header_root: None,
             library,
             libraries,
             ref_map,
@@ -575,6 +582,167 @@ impl Clang {
         Ok(())
     }
 
+    /// Generates RDL partitioned by each declaration's **defining header**, writing one
+    /// `<HeaderStem>.rdl` per header into `output_dir`.
+    ///
+    /// This is the faithful, source-expressed partitioning that replaces editorial
+    /// namespaces: the headers are parsed once, every top-level declaration is routed
+    /// to the partition of the header that defines it (`<root>.<HeaderStem>`), and
+    /// cross-header type references resolve to the referenced declaration's own
+    /// defining header. No reference winmd, header filter, claims, or two-pass
+    /// ownership table is involved — ownership and resolution both come from the
+    /// clang cursor location.
+    pub fn write_by_header(&self, root: &str, output_dir: &str) -> Result<(), Error> {
+        let outputs = self.parse_and_emit_by_header(root)?;
+        for (namespace, rdl) in outputs {
+            let leaf = namespace.rsplit('.').next().unwrap_or(&namespace);
+            write_to_file(&format!("{output_dir}/{leaf}.rdl"), formatter::format(&rdl))?;
+        }
+        Ok(())
+    }
+
+    /// Parses the configured headers once and emits one RDL string per defining
+    /// header, keyed by the partition namespace (`<root>.<HeaderStem>`).
+    fn parse_and_emit_by_header(&self, root: &str) -> Result<BTreeMap<String, String>, Error> {
+        let (h_paths, _) = expand_input_paths(&self.input, "h", "winmd")?;
+
+        let _library = Library::new()?;
+        let index = Index::new()?;
+
+        let target_arg: Option<String> = self.target.as_ref().map(|t| format!("--target={t}"));
+        let args: Vec<&str> = target_arg
+            .iter()
+            .map(String::as_str)
+            .chain(self.args.iter().map(String::as_str))
+            .collect();
+
+        let mut h_tus = vec![];
+        for input in &h_paths {
+            h_tus.push((input.as_str(), index.parse(input, &args)?));
+        }
+        let mut str_tus = vec![];
+        for content in &self.input_str {
+            str_tus.push((
+                content.as_str(),
+                index.parse_unsaved(
+                    ".h",
+                    content,
+                    &args,
+                    CXTranslationUnit_DetailedPreprocessingRecord,
+                )?,
+            ));
+        }
+
+        let mut collectors: BTreeMap<String, Collector> = BTreeMap::new();
+
+        for (input, tu) in &h_tus {
+            self.process_tu_by_header(
+                tu,
+                root,
+                &mut collectors,
+                MacroSource::File(input),
+                &index,
+                &args,
+            )?;
+        }
+        for (content, tu) in &str_tus {
+            self.process_tu_by_header(
+                tu,
+                root,
+                &mut collectors,
+                MacroSource::Str(content),
+                &index,
+                &args,
+            )?;
+        }
+
+        let mut outputs = BTreeMap::new();
+        for (namespace, collector) in &collectors {
+            outputs.insert(namespace.clone(), emit_module(namespace, collector)?);
+        }
+        Ok(outputs)
+    }
+
+    /// Walk a parsed translation unit once, routing every top-level declaration to
+    /// the collector of its defining-header partition. Unlike [`process_tu`], there
+    /// is no header filter (every declaration is emitted, in its own partition) and
+    /// no `ref_map` suppression — resolution is by defining header, threaded through
+    /// [`Parser::header_root`].
+    fn process_tu_by_header(
+        &self,
+        tu: &TranslationUnit,
+        root: &str,
+        collectors: &mut BTreeMap<String, Collector>,
+        macro_source: MacroSource<'_>,
+        index: &Index,
+        args: &[&str],
+    ) -> Result<(), Error> {
+        for diag in tu.diagnostics() {
+            if diag.is_err() {
+                return Err(Error::new(
+                    &diag.message,
+                    &diag.file_name,
+                    diag.line.try_into().unwrap(),
+                    (diag.column - 1).try_into().unwrap(),
+                ));
+            }
+        }
+
+        let mut tag_rename = build_tag_rename_map(tu);
+        assign_nested_names(tu, &mut tag_rename);
+
+        // Group the top-level cursors by their defining-header partition. Handle-tag
+        // structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped: they carry no
+        // payload and the handle typedef itself emits an opaque `*mut void`.
+        let mut buckets: BTreeMap<String, Vec<Cursor>> = BTreeMap::new();
+        for child in tu.cursor().children() {
+            if is_handle_tag_struct(&child) {
+                continue;
+            }
+            if let Some(namespace) = bucket_namespace(&child, root) {
+                buckets.entry(namespace).or_default().push(child);
+            }
+        }
+
+        let empty_ref: HashMap<String, String> = HashMap::new();
+
+        for (namespace, cursors) in buckets {
+            let collector = collectors.entry(namespace.clone()).or_default();
+            let mut parser = Parser::new(
+                &namespace,
+                &self.library,
+                &self.libraries,
+                &empty_ref,
+                tag_rename.clone(),
+                tu,
+            );
+            parser.header_root = Some(root);
+
+            for child in cursors {
+                parser.process_cursor(child, collector, false)?;
+            }
+
+            let pending = std::mem::take(&mut parser.pending_macros);
+            if !pending.is_empty() {
+                let consts = match macro_source {
+                    MacroSource::File(input) => {
+                        Const::evaluate_macros(input, &pending, index, args)?
+                    }
+                    MacroSource::Str(content) => {
+                        Const::evaluate_macros_str(content, &pending, index, args)?
+                    }
+                };
+                for c in consts {
+                    collector.insert(Item::Const(c));
+                }
+            }
+
+            collector.apply_iid_vars(&parser.iid_vars);
+        }
+
+        Ok(())
+    }
+
     /// Loads the `.winmd` reference inputs into an index used to resolve
     /// cross-namespace type names.
     fn load_reference(&self) -> Result<metadata::reader::Index, Error> {
@@ -894,6 +1062,76 @@ fn build_resolution_map(
         map.insert(name.clone(), namespace.clone());
     }
     map
+}
+
+/// Maps a clang declaration cursor to the namespace of its **defining header**,
+/// e.g. a typedef declared in `wingdi.h` with `root = "Windows.Win32"` becomes
+/// `Windows.Win32.Wingdi`. This is the per-header partition key: intrinsic to the
+/// source (clang's cursor location), total over all declarations, and stable across
+/// SDK versions — unlike the editorial namespaces of `win32metadata`.
+///
+/// `CXCursor_LinkageSpec` cursors produced by linkage macros (`STDAPI`/`WINAPI`)
+/// report their spelling location at the macro definition site (an unfiltered
+/// header such as `winnt.h`); the *expansion* location — where the macro was
+/// invoked — is the real API header, so it is preferred when present.
+///
+/// Returns `None` for cursors with no associated file (builtins, the predefined
+/// translation-unit buffer).
+fn header_namespace_of(cursor: &Cursor, root: &str) -> Option<String> {
+    let file = cursor.file_name();
+    let file = if file.is_empty() {
+        cursor.expansion_file_name()
+    } else {
+        file
+    };
+    if file.is_empty() {
+        return None;
+    }
+    Some(format!("{root}.{}", header_stem_to_namespace(&file)))
+}
+
+/// Reduces a header path to its partition leaf name: the file stem (basename minus
+/// the final extension) with its first character upper-cased, e.g.
+/// `C:\sdk\um\wingdi.h` → `Wingdi`, `shared.inl` → `Shared`.
+fn header_stem_to_namespace(file: &str) -> String {
+    let base = file.rsplit(['/', '\\']).next().unwrap_or(file);
+    let stem = base.rsplit_once('.').map_or(base, |(s, _)| s);
+    let mut chars = stem.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+/// Determine the defining-header partition for a top-level cursor when routing in
+/// per-header mode. A `CXCursor_LinkageSpec` produced by a linkage macro
+/// (`STDAPI`/`WINAPI`) reports its spelling at the macro definition site, so its
+/// *expansion* location (the real API header) is preferred.
+fn bucket_namespace(child: &Cursor, root: &str) -> Option<String> {
+    if child.kind() == CXCursor_LinkageSpec {
+        let expansion = child.expansion_file_name();
+        if !expansion.is_empty() {
+            return Some(format!("{root}.{}", header_stem_to_namespace(&expansion)));
+        }
+    }
+    header_namespace_of(child, root)
+}
+
+/// True for a `DECLARE_HANDLE` tag struct: a struct/union definition whose name ends
+/// in `__` (e.g. `HWND__`). These one-off empty tags exist only as the pointee of an
+/// opaque handle typedef and are never emitted as types of their own.
+fn is_handle_tag_struct(child: &Cursor) -> bool {
+    matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
+        && child.is_definition()
+        && child.name().ends_with("__")
+}
+
+/// Source of a translation unit for the macro second-pass evaluator: either a header
+/// file path or an in-memory header string.
+#[derive(Clone, Copy)]
+enum MacroSource<'a> {
+    File(&'a str),
+    Str(&'a str),
 }
 
 /// Find the top-level declaration cursor named `name` — a struct/union/enum/typedef/
