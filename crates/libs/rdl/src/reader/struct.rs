@@ -89,7 +89,7 @@ impl Encoder<'_> {
         );
 
         for field in fields {
-            let field_name = field.name.to_string();
+            let field_name = field.name.unraw_to_string();
             let mt = self.encode_type(&field.ty)?;
             if winrt {
                 self.validate_type_is_winrt(&field.ty, &mt)?;

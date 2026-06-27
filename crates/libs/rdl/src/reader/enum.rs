@@ -118,7 +118,7 @@ impl Encoder<'_> {
         let type_name = metadata::Type::value_named(self.namespace, self.name);
 
         for variant in &item.variants {
-            let name = variant.ident.to_string();
+            let name = variant.ident.unraw_to_string();
 
             let field = self.output.Field(
                 &name,

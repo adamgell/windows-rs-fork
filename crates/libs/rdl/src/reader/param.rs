@@ -52,7 +52,7 @@ impl Encoder<'_> {
             return self.err(param, "param name not found");
         };
 
-        let name = name.ident.to_string();
+        let name = name.ident.unraw_to_string();
         let ty = self.encode_type(&param.ty)?;
         let attributes = self.parse_param_attributes(&param.attrs, &ty)?;
 
@@ -153,7 +153,7 @@ impl Encoder<'_> {
                         return self.err(pt, "param name not found");
                     };
 
-                    if !param_names.insert(name.ident.to_string()) {
+                    if !param_names.insert(name.ident.unraw_to_string()) {
                         return self.err(&name.ident, "param names must be unique");
                     }
 

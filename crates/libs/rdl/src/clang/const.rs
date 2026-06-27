@@ -501,16 +501,73 @@ fn parse_named_cast(
 ) -> Option<metadata::Value> {
     let (digits, _suffix) = split_int_suffix(lit);
     let raw: u64 = parse_int_digits(digits)?;
+
+    // A cast to a *fundamental scalar* typedef (e.g. `(DWORD)0x42`) is just a typed
+    // integer of the underlying primitive — the same fundamentals that collapse
+    // elsewhere — so emit it as that primitive rather than a dangling named-type
+    // reference. A cast to a type the reference *preserves* (a real enum, or a seed
+    // scalar like `BOOL`/`HRESULT`) keeps the named type.
+    if !ref_map.contains_key(type_name) {
+        if let Some(ty) = fundamental_scalar(type_name) {
+            return scalar_value(&ty, raw, negate);
+        }
+    }
+
+    let ns = ref_map.get(type_name).map_or(namespace, |s| s.as_str());
     let v = if negate {
         (raw as i64).wrapping_neg()
     } else {
         raw as i64
     };
-    let ns = ref_map.get(type_name).map_or(namespace, |s| s.as_str());
     Some(metadata::Value::EnumValue(
         metadata::TypeName::named(ns, type_name),
         Box::new(metadata::Value::I64(v)),
     ))
+}
+
+/// Maps a fundamental Win32 integer scalar *typedef name* to its primitive
+/// [`metadata::Type`] under LLP64.
+///
+/// Used for typed integer casts in object-like macros (`(DWORD)0x42`), where only
+/// the spelled type name is available — there is no clang `Type`, so the structural
+/// `collapse_scalar_typedef` cannot be used. These are the same fundamentals that
+/// collapse to primitives elsewhere; pointer-sized typedefs are omitted because
+/// there is no `usize`/`isize` constant `Value` variant (and such casts do not
+/// appear in SDK `#define`s).
+fn fundamental_scalar(name: &str) -> Option<metadata::Type> {
+    Some(match name {
+        "BYTE" | "UCHAR" | "UINT8" => metadata::Type::U8,
+        "WORD" | "USHORT" | "WCHAR" | "UINT16" => metadata::Type::U16,
+        "DWORD" | "UINT" | "ULONG" | "DWORD32" | "UINT32" | "ULONG32" => metadata::Type::U32,
+        "QWORD" | "ULONGLONG" | "DWORD64" | "UINT64" | "ULONG64" => metadata::Type::U64,
+        "CHAR" | "INT8" => metadata::Type::I8,
+        "SHORT" | "INT16" => metadata::Type::I16,
+        "INT" | "LONG" | "INT32" | "LONG32" => metadata::Type::I32,
+        "LONGLONG" | "INT64" | "LONG64" => metadata::Type::I64,
+        _ => return None,
+    })
+}
+
+/// Builds a primitive integer [`metadata::Value`] of the given fixed-width scalar
+/// `ty` from a raw magnitude, applying `negate` as wrapping two's-complement (so an
+/// explicit cast such as `(UINT)-1` yields `0xFFFF_FFFF`, which is well-defined).
+fn scalar_value(ty: &metadata::Type, raw: u64, negate: bool) -> Option<metadata::Value> {
+    let signed = if negate {
+        (raw as i64).wrapping_neg()
+    } else {
+        raw as i64
+    };
+    Some(match ty {
+        metadata::Type::U8 => metadata::Value::U8(signed as u8),
+        metadata::Type::U16 => metadata::Value::U16(signed as u16),
+        metadata::Type::U32 => metadata::Value::U32(signed as u32),
+        metadata::Type::U64 => metadata::Value::U64(signed as u64),
+        metadata::Type::I8 => metadata::Value::I8(signed as i8),
+        metadata::Type::I16 => metadata::Value::I16(signed as i16),
+        metadata::Type::I32 => metadata::Value::I32(signed as i32),
+        metadata::Type::I64 => metadata::Value::I64(signed),
+        _ => return None,
+    })
 }
 
 /// Split a C integer literal into its digit string and suffix string.

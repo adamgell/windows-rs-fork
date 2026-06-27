@@ -702,12 +702,13 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   re-emits from source; the generated RDLs are merged into one winmd via `Reader::write`.
   Import libraries (resolved against `LIB`) supply the faithful function → DLL mapping per
   partition, with the manifest `library` as fallback.
-- **Validated end-to-end** on two namespaces — `Windows.Win32.UI.HiDpi` (`shellscalingapi.h`,
-  shcore) and `Windows.Win32.System.Diagnostics.ToolHelp` (`tlhelp32.h`, kernel32): enums and
+- **Validated end-to-end** on three namespaces — `Windows.Win32.UI.HiDpi` (`shellscalingapi.h`,
+  shcore), `Windows.Win32.System.Diagnostics.ToolHelp` (`tlhelp32.h`, kernel32), and
+  `Windows.Win32.Graphics.Gdi` (`wingdi.h`, gdi32 — 372 functions, 162 structs): enums and
   structs re-emit from source, `DWORD`→`u32` / `DWORD_PTR`→`*mut usize` collapse,
   `Foundation::HANDLE`/`HRESULT` and `Gdi::HMONITOR` resolve cross-namespace, functions are
   stamped with their exporting DLL, and the merged winmd feeds `windows-bindgen` to produce
-  `--sys` bindings for both namespaces that compile.
+  `--sys` bindings that compile.
 - **Fidelity fix — `STDAPI`/`WINAPI` (`extern "C"` single-decl) functions.** A function spelled
   `STDAPI Foo(...)` expands to `extern "C" HRESULT Foo(...)`, which clang surfaces as a
   `CXCursor_LinkageSpec` whose *spelling* location is the `EXTERN_C` macro definition (an
@@ -720,6 +721,28 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   (`Gdi::HMONITOR`, `Shell::DEVICE_SCALE_FACTOR`, `Foundation::HWND`) that the Option B B1 slice
   needs. Reproduced and guarded by the `extern_c_fn` fixture. (`tlhelp32.h` was unaffected because
   it uses a braced `extern "C" { … }` block, whose spelling location *is* the API header.)
+- **Fidelity fix — typed-cast constants to fundamental scalars collapse.** A `#define` whose value
+  is a C cast to a fundamental scalar typedef — `#define BLACKNESS (DWORD)0x00000042` — was emitted
+  as a constant typed by a *named* `DWORD` reference that the metadata does not preserve, so the
+  merge aborted with `type not found`. The constant path is token-based (it has the cast type's
+  *name*, not a clang `Type`), so it cannot reuse the structural `collapse_scalar_typedef`. The fix
+  adds a small name→primitive table (`fundamental_scalar`, the same `BYTE`/`WORD`/`DWORD`/… set the
+  structural collapse already special-cases) and, when a cast target is a fundamental scalar that the
+  reference does not preserve, emits a plain primitive value (`const BLACKNESS: u32 = 66`) instead of
+  a named `EnumValue`. A cast to a *real* named type (e.g. a local `enum`) still keeps that type. Only
+  fixed-width fundamentals collapse — there is no `USize` `Value` variant, so pointer-sized cast names
+  (`ULONG_PTR`, …), which essentially never appear in `#define`s, are left named. Guarded by the
+  `const_cast` fixture (`(DWORD)`/`(LONG)` casts collapse to `u32`/`i32`; `(COLOR_MODE)1` stays
+  `COLOR_MODE`).
+- **Fidelity fix — reserved-word identifiers are stored unraw.** Win32 names members after C
+  keywords that are also Rust keywords — `Gdi`'s `ExtFloodFill`/`GetCurrentObject` take a parameter
+  literally named `type`. The RDL *writer* escapes these to `r#type` so the emitted RDL parses, but
+  the *reader* stored the escaped `r#type` verbatim as the metadata name, and bindgen then panicked
+  building an identifier from the literal string `"r#type"` (it does its own escaping from the raw
+  name). The reader now unraws every source-derived identifier — function/parameter, struct field, and
+  enum variant names — via `Ident::unraw()` (matching the bare-fn-param path that already did), so the
+  winmd carries the raw `type` and bindgen re-escapes it correctly. Surfaced by the `Gdi` slice; the
+  `--sys` bindings for `ExtFloodFill` now emit `r#type` and compile.
 - **Open policy note — apiset vs host DLL** *(left open, revisit later)*: reading `shcore.lib`
   stamps functions with the *apiset* DLL it records (`api-ms-win-shcore-scaling-l1-1-1.dll`),
   the literal import-library truth; `kernel32.lib`'s toolhelp symbols instead fall through to
@@ -824,9 +847,18 @@ metadata. Some confirm the direction; some are gaps to close.
      while a covered name is resolved (it must agree with upstream where both know it); upstream is
      consulted only for not-yet-covered names. Low risk: parse is already once, the extra walk is
      in the cheap (non-parse) part of the pipeline. **Validation needs a slice with a real
-     cross-namespace reference** (e.g. add `Gdi` so `HiDpi`'s `HMONITOR` resolves in-house instead
-     of from upstream) — the current `HiDpi`/`ToolHelp` slice emits only enums and cross-references
-     nothing.
+     cross-namespace reference**: the `STDAPI` fix makes `HiDpi` emit functions that reference
+     `Gdi::HMONITOR` / `Foundation::HWND`, and `Gdi` is now built in-house, so B1 can resolve those
+     references against the in-house table rather than upstream.
+  - **Routing finding from the `Gdi` slice — shared-header handles have no faithful owner signal.**
+     `HMONITOR` is `DECLARE_HANDLE(HMONITOR)` in `shared/windef.h` (a prelude header), and *no*
+     `wingdi.h` declaration references it, so the header `filter` for `Gdi` never captures it even
+     though win32metadata assigns it to `Graphics.Gdi`. This is the irreducible, non-source-expressed
+     part of the taxonomy: there is no signal in the source mapping a shared-header handle to an owning
+     namespace, so B2's defining-header rule alone cannot place it — the manifest must explicitly claim
+     such prelude-defined types for a namespace (or seed them). The `Gdi` slice makes this concrete:
+     `HMONITOR` currently resolves only from upstream and will need an explicit owner once B3 drops the
+     reference.
   2. **B2 — in-house routing / ownership.** Replace the exclude-self skip with assignment by
      defining header, deduplicating a shared declaration to a single owner. Drops `filter` and
      exclude-self.
