@@ -91,57 +91,77 @@ fn main() {
         .write()
         .unwrap_or_else(|e| panic!("failed to compile seed `{}`: {e}", manifest.seed));
 
-    // Generate one RDL per namespace, then merge them all into a single winmd.
-    let mut rdl_paths = vec![];
+    // Build a single translation unit shared by every namespace: the prelude
+    // (windows.h) followed by every namespace's headers. The SDK headers are parsed
+    // ONCE; each namespace then selects its own declarations by header filter. This
+    // avoids re-parsing the large shared header set per namespace, which dominates the
+    // cost of building the full SDK.
+    let mut source = String::from(PRELUDE);
+    let mut seen_headers = std::collections::HashSet::new();
+    for ns in &manifest.namespaces {
+        for header in &ns.headers {
+            if seen_headers.insert(header.clone()) {
+                source.push_str(&format!("\n#include <{header}>"));
+            }
+        }
+    }
 
+    let mut clang = clang();
+    clang
+        .target(CLANG_TARGET)
+        .args(CLANG_ARGS)
+        .args(&include_args)
+        .input_str(&source);
+
+    // Per-namespace clang args become global in the shared-parse model; collect them.
+    for ns in &manifest.namespaces {
+        clang.args(&ns.args);
+    }
+
+    // Cross-namespace type names resolve against our seed first, then the upstream
+    // metadata. Each namespace excludes itself, so it is re-emitted from source.
+    clang.input(&seed_winmd);
+    clang.input(&manifest.reference);
+
+    // One partition per namespace: its header filters select its declarations, and the
+    // import libraries supply the faithful function → DLL mapping.
+    let mut partitions = vec![];
     for ns in &manifest.namespaces {
         let leaf = ns.name.rsplit('.').next().unwrap_or(&ns.name);
-        let rdl_path = format!("{OUT_DIR}/{leaf}.rdl");
-        println!("  {} -> {rdl_path}", ns.name);
+        println!("  {} -> {OUT_DIR}/{leaf}.rdl", ns.name);
 
-        let mut clang = clang();
-        clang
-            .target(CLANG_TARGET)
-            .args(CLANG_ARGS)
-            .args(&include_args)
-            .args(&ns.args)
-            .namespace(&ns.name)
-            .output(&rdl_path);
-
-        // Parse the namespace as a single translation unit: the prelude (windows.h)
-        // followed by each of the namespace's headers. The header filter restricts the
-        // emitted declarations to those headers, so the prelude only satisfies their
-        // prerequisites without leaking its own types.
-        let mut source = String::from(PRELUDE);
-        for header in &ns.headers {
-            source.push_str(&format!("\n#include <{header}>"));
-            clang.filter(header);
-        }
-        clang.filters(&ns.filters);
-        clang.input_str(&source);
-
-        // Cross-namespace type names resolve against our seed first, then the upstream
-        // metadata. Each namespace excludes itself, so it is re-emitted from source.
-        clang.input(&seed_winmd);
-        clang.input(&manifest.reference);
+        let mut partition = Partition {
+            namespace: ns.name.clone(),
+            headers: ns.headers.iter().chain(&ns.filters).cloned().collect(),
+            library: ns.library.clone().unwrap_or_default(),
+            ..Default::default()
+        };
 
         // Faithful function → DLL mapping: prefer the per-DLL import libraries (so a
         // symbol resolves to its real DLL rather than an `api-ms-win-*` apiset name),
         // falling back to the manifest's `library` for anything not found.
         for lib in &ns.import_libs {
-            clang
+            partition
                 .import_library(&resolve(lib, &lib_dirs, "import library", "LIB"))
                 .unwrap_or_else(|e| panic!("failed to read import library `{lib}`: {e}"));
         }
-        if let Some(library) = &ns.library {
-            clang.library(library);
-        }
 
-        clang
-            .write()
-            .unwrap_or_else(|e| panic!("failed to generate `{rdl_path}`: {e}"));
-        rdl_paths.push(rdl_path);
+        partitions.push(partition);
     }
+
+    // Parse once, emit every namespace's RDL.
+    clang
+        .write_partition(&partitions, OUT_DIR)
+        .unwrap_or_else(|e| panic!("failed to generate partitions: {e}"));
+
+    let rdl_paths: Vec<String> = manifest
+        .namespaces
+        .iter()
+        .map(|ns| {
+            let leaf = ns.name.rsplit('.').next().unwrap_or(&ns.name);
+            format!("{OUT_DIR}/{leaf}.rdl")
+        })
+        .collect();
 
     // Merge every generated namespace with the reference metadata into one winmd.
     let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");

@@ -650,12 +650,13 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   now) resolves cross-namespace type names, and `seed` points at the Foundation fundamentals.
 - **Driver** (`crates/tools/win32/src/main.rs`): adds the SDK `INCLUDE` directories as
   `-isystem` args, compiles the seed to a winmd (the primary reference, ahead of upstream),
-  then for each namespace parses a single translation unit — a `windows.h` prelude followed
-  by the namespace's own headers — restricting emitted declarations to those headers via the
-  header `filter` (the prelude only satisfies prerequisite types). Each namespace excludes
-  itself from the reference so it re-emits from source; the generated RDLs are merged into one
-  winmd via `Reader::write`. Import libraries (resolved against `LIB`) supply the faithful
-  function → DLL mapping, with the manifest `library` as fallback.
+  then builds **one shared translation unit** — a `windows.h` prelude followed by *every*
+  namespace's headers — and parses it **once** via `Clang::write_partition`. Each namespace
+  is a `Partition` that selects its own declarations from the shared parse by header `filter`
+  (the prelude only satisfies prerequisite types) and excludes itself from the reference so it
+  re-emits from source; the generated RDLs are merged into one winmd via `Reader::write`.
+  Import libraries (resolved against `LIB`) supply the faithful function → DLL mapping per
+  partition, with the manifest `library` as fallback.
 - **Validated end-to-end** on two namespaces — `Windows.Win32.UI.HiDpi` (`shellscalingapi.h`,
   shcore) and `Windows.Win32.System.Diagnostics.ToolHelp` (`tlhelp32.h`, kernel32): enums and
   structs re-emit from source, `DWORD`→`u32` / `DWORD_PTR`→`*mut usize` collapse,
@@ -699,21 +700,31 @@ metadata. Some confirm the direction; some are gaps to close.
 
 ### Scalability & fighting complexity
 
-- **The per-namespace `windows.h` parse is the scaling bottleneck.** Each namespace is its own
-  translation unit that re-parses all of `windows.h` (~1 s each). Across the full SDK (~1700
-  namespaces) that is tens of minutes of redundant work, and the per-namespace `filter` +
-  exclude-self + seed-as-reference machinery all exist *because* we build one namespace at a
-  time against a full reference.
-- **Recommended next architectural step — the single-TU partition model.** Parse one big
-  translation unit (`windows.h` + every manifest header, once) and assign each declaration to a
-  namespace by its *defining header* via a header → namespace map — exactly win32metadata's
-  `--traverse` partitioning, but the map is the only config and stays mechanical. This removes
-  the repeated `windows.h` parses, the per-namespace filter dance, and exclude-self (nothing is
-  built against a copy of itself because the whole SDK is built together); the `reference` then
-  carries only *truly external* metadata (WinRT, hand-authored). It requires teaching the
-  scraper to emit *multiple* namespaces from one run (today `Clang::write` emits one) and to key
-  namespace assignment off each cursor's source file. This is both a simplification and the main
-  performance win, and is the recommended direction before scaling the manifest out.
+- **The per-namespace `windows.h` parse was the scaling bottleneck.** Profiling the scraper put
+  the `windows.h` translation unit at ~2.8 s cold and ~0.6 s/parse warm, with the AST walk and
+  emit cheap by comparison — i.e. parse-dominated. Building each namespace as its own TU re-parsed
+  that shared header set every time; across the full SDK (~1700 namespaces) that is ~17 min of
+  redundant parsing.
+- **Landed — the parse-once partition engine (`Clang::write_partition`).** The shared headers
+  (`windows.h` prelude + every manifest header) are now parsed **once** into cached translation
+  units, then each `Partition` walks those cached TUs with its own header `filter` and
+  exclude-self reference map and is emitted into its namespace. This preserves the *exact*
+  per-namespace semantics — output is byte-identical to the old per-namespace driver (verified on
+  the HiDpi + ToolHelp slices) — while parsing the shared headers a single time. `tool_win32` now
+  configures one `Clang`, builds a `Partition` per namespace, and calls `write_partition` once.
+  Internally `write()` is a thin single-`Partition` wrapper over the same `parse_and_emit` path,
+  so the one-namespace and many-namespace builds share one engine.
+- **Next architectural step — Option B, single-walk global assignment.** The partition engine
+  still walks the cached TU once *per namespace* and relies on the `filter` + exclude-self +
+  seed-as-reference machinery. The deeper simplification is to walk the shared TU **once**, build
+  a global symbol table, and assign each declaration to a namespace by its *defining header* (a
+  header → namespace map) — exactly win32metadata's `--traverse` partitioning, but the map is the
+  only config and stays mechanical. That removes the per-namespace filter dance and exclude-self
+  entirely (nothing is built against a copy of itself because the whole SDK is built together),
+  leaving the `reference` to carry only *truly external* metadata (WinRT, hand-authored). It is
+  the prerequisite for dropping the upstream `--reference` and becoming fully self-sustaining. It
+  is higher risk than the landed Option A because it reworks core type resolution, so it is staged
+  after the parse-once win is in place.
 - **Keep RDL as the interchange.** The intermediate `.rdl` files could be skipped (clang →
   metadata in memory), but they are cheap and invaluable for debugging and round-trip, so they
   stay.
@@ -730,10 +741,12 @@ metadata. Some confirm the direction; some are gaps to close.
 3. The bindgen adjustment to stop requiring synthetic handle/HRESULT attributes (move
    RAII handle ergonomics to the projection layer).
 4. Namespace orchestration and fan-out/merge (§5) — **scaffolded as `tool_win32`** (above):
-   two real namespaces build end-to-end (clang → reader → bindgen `--sys` compiles). The two
-   slices surfaced the next priorities: fix constant signedness (`0x80000000`→`u32`), grow the
-   Foundation seed to author the core handle types (for seed-only bootstrap), and move to the
-   single-TU partition model to kill the per-namespace `windows.h` re-parse. Apiset-vs-host DLL
-   stays open.
+   two real namespaces build end-to-end (clang → reader → bindgen `--sys` compiles) through the
+   **landed parse-once partition engine** (`Clang::write_partition`: shared headers parsed once,
+   per-namespace emit, byte-identical to the old per-namespace driver). Remaining priorities from
+   the two slices: fix constant signedness (`0x80000000`→`u32`), grow the Foundation seed to
+   author the core handle types (for seed-only bootstrap), and the deeper **Option B** single-walk
+   global assignment (header → namespace map, drops filter/exclude-self) to enable dropping the
+   upstream reference. Apiset-vs-host DLL stays open.
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.

@@ -59,6 +59,17 @@ pub struct Parser<'a> {
     pub macro_defs: HashMap<String, Vec<String>>,
 }
 
+/// Per-namespace parameters for a single emission pass over a parsed translation
+/// unit. The same parsed TU can be walked once per namespace with a different spec,
+/// so a large shared header set (`windows.h` + every API header) is parsed only once
+/// and each namespace selects its own declarations via [`filter`](Self::filter).
+struct NamespaceSpec<'a> {
+    namespace: &'a str,
+    library: &'a str,
+    libraries: &'a HashMap<String, String>,
+    filter: &'a [String],
+}
+
 impl<'a> Parser<'a> {
     fn new(
         namespace: &'a str,
@@ -416,10 +427,7 @@ impl Clang {
     /// them. Existing mappings win, so earlier (more specific) libraries take
     /// precedence over later ones.
     pub fn import_library(&mut self, path: &str) -> Result<&mut Self, Error> {
-        let bytes = std::fs::read(path).map_err(|_| Error::new("invalid input", path, 0, 0))?;
-        for import in implib::read(&bytes)? {
-            self.libraries.entry(import.symbol).or_insert(import.dll);
-        }
+        extend_libraries(&mut self.libraries, path)?;
         Ok(self)
     }
 
@@ -492,10 +500,58 @@ impl Clang {
 
     /// Generates the RDL and writes it to the configured output.
     pub fn write(&self) -> Result<(), Error> {
-        let (h_paths, winmd_paths) = expand_input_paths(&self.input, "h", "winmd")?;
+        let reference = self.load_reference()?;
+        let spec = NamespaceSpec {
+            namespace: &self.namespace,
+            library: &self.library,
+            libraries: &self.libraries,
+            filter: &self.filter,
+        };
+        let rdl = self.parse_and_emit(&reference, std::slice::from_ref(&spec))?;
+        write_to_file(&self.output, formatter::format(&rdl[0]))?;
+        Ok(())
+    }
+
+    /// Generates RDL for several namespaces from a single shared parse, writing one
+    /// `<leaf>.rdl` per partition into `output_dir`.
+    ///
+    /// The headers are parsed **once** (the `Clang` builder's `input`/`input_str` is the
+    /// shared translation unit — typically a `windows.h` prelude plus every API header),
+    /// then each [`Partition`] selects its own declarations by header filter and is
+    /// emitted into its namespace. This avoids re-parsing the large shared header set
+    /// per namespace, which dominates the cost of building the full SDK.
+    pub fn write_partition(&self, partitions: &[Partition], output_dir: &str) -> Result<(), Error> {
+        let reference = self.load_reference()?;
+        let specs: Vec<NamespaceSpec<'_>> = partitions
+            .iter()
+            .map(|p| NamespaceSpec {
+                namespace: &p.namespace,
+                library: &p.library,
+                libraries: &p.libraries,
+                filter: &p.headers,
+            })
+            .collect();
+
+        let rdls = self.parse_and_emit(&reference, &specs)?;
+
+        for (partition, rdl) in partitions.iter().zip(rdls) {
+            let leaf = partition
+                .namespace
+                .rsplit('.')
+                .next()
+                .unwrap_or(&partition.namespace);
+            write_to_file(&format!("{output_dir}/{leaf}.rdl"), formatter::format(&rdl))?;
+        }
+
+        Ok(())
+    }
+
+    /// Loads the `.winmd` reference inputs into an index used to resolve
+    /// cross-namespace type names.
+    fn load_reference(&self) -> Result<metadata::reader::Index, Error> {
+        let (_, winmd_paths) = expand_input_paths(&self.input, "h", "winmd")?;
 
         let mut winmd_files = vec![];
-
         for file_name in &winmd_paths {
             winmd_files.push(
                 metadata::reader::File::read(file_name)
@@ -503,26 +559,23 @@ impl Clang {
             );
         }
 
-        let reference = metadata::reader::Index::new(winmd_files);
+        Ok(metadata::reader::Index::new(winmd_files))
+    }
 
-        let mut ref_map: HashMap<String, String> = HashMap::new();
-        for (namespace, name, _) in reference.iter() {
-            // Exclude the namespace under construction. A self-sustaining build feeds
-            // the previous (or upstream) `Windows.Win32.winmd` as the reference, which
-            // still contains this namespace's own types; without this skip they would
-            // resolve to the stale reference copy and never be re-emitted from source.
-            // Types from *other* namespaces stay in the map so cross-namespace
-            // dependencies (Foundation::HRESULT, Gdi::HMONITOR, …) resolve as
-            // qualified references rather than being duplicated.
-            if namespace == self.namespace {
-                continue;
-            }
-            ref_map.insert(name.to_string(), namespace.to_string());
-        }
+    /// Parses the configured headers once and emits one RDL string per spec.
+    ///
+    /// The translation units are parsed a single time and reused across every spec; each
+    /// spec walks the cached TUs with its own header filter and reference map, so the
+    /// shared `windows.h` prelude is never re-parsed.
+    fn parse_and_emit(
+        &self,
+        reference: &metadata::reader::Index,
+        specs: &[NamespaceSpec<'_>],
+    ) -> Result<Vec<String>, Error> {
+        let (h_paths, _) = expand_input_paths(&self.input, "h", "winmd")?;
 
         let _library = Library::new()?;
         let index = Index::new()?;
-        let mut collector = Collector::new();
 
         // Build the effective args list: optional --target= first, then user args.
         let target_arg: Option<String> = self.target.as_ref().map(|t| format!("--target={t}"));
@@ -532,45 +585,48 @@ impl Clang {
             .chain(self.args.iter().map(String::as_str))
             .collect();
 
+        // Parse every input once; the resulting translation units are reused for all specs.
+        let mut h_tus = vec![];
         for input in &h_paths {
-            let tu = index.parse(input, &args)?;
-            let pending = self.process_tu(&tu, &mut collector, &ref_map)?;
-            for c in Const::evaluate_macros(input, &pending, &index, &args)? {
-                collector.insert(Item::Const(c));
-            }
+            h_tus.push((input.as_str(), index.parse(input, &args)?));
         }
-
+        let mut str_tus = vec![];
         for content in &self.input_str {
-            let tu = index.parse_unsaved(
-                ".h",
-                content,
-                &args,
-                CXTranslationUnit_DetailedPreprocessingRecord,
-            )?;
-            let pending = self.process_tu(&tu, &mut collector, &ref_map)?;
-            for c in Const::evaluate_macros_str(content, &pending, &index, &args)? {
-                collector.insert(Item::Const(c));
+            str_tus.push((
+                content.as_str(),
+                index.parse_unsaved(
+                    ".h",
+                    content,
+                    &args,
+                    CXTranslationUnit_DetailedPreprocessingRecord,
+                )?,
+            ));
+        }
+
+        let mut outputs = Vec::with_capacity(specs.len());
+
+        for spec in specs {
+            let ref_map = build_ref_map(reference, spec.namespace);
+            let mut collector = Collector::new();
+
+            for (input, tu) in &h_tus {
+                let pending = self.process_tu(tu, &mut collector, &ref_map, spec)?;
+                for c in Const::evaluate_macros(input, &pending, &index, &args)? {
+                    collector.insert(Item::Const(c));
+                }
             }
+
+            for (content, tu) in &str_tus {
+                let pending = self.process_tu(tu, &mut collector, &ref_map, spec)?;
+                for c in Const::evaluate_macros_str(content, &pending, &index, &args)? {
+                    collector.insert(Item::Const(c));
+                }
+            }
+
+            outputs.push(emit_module(spec.namespace, &collector)?);
         }
 
-        let namespace: Vec<&str> = self.namespace.split('.').collect();
-        let mut output = format!("#[win32] mod {} {{", namespace[0]);
-
-        for namespace in &namespace[1..] {
-            output.push_str(&format!("mod {namespace} {{"));
-        }
-
-        for item in collector.values() {
-            output.push_str(&item.write(&self.namespace)?.to_string());
-        }
-
-        for _ in 0..namespace.len() {
-            output.push('}');
-        }
-
-        write_to_file(&self.output, formatter::format(&output))?;
-
-        Ok(())
+        Ok(outputs)
     }
 
     /// Process a parsed translation unit: check for fatal diagnostics, walk
@@ -582,6 +638,7 @@ impl Clang {
         tu: &TranslationUnit,
         collector: &mut Collector,
         ref_map: &HashMap<String, String>,
+        spec: &NamespaceSpec<'_>,
     ) -> Result<Vec<String>, Error> {
         for diag in tu.diagnostics() {
             if diag.is_err() {
@@ -609,9 +666,9 @@ impl Clang {
         assign_nested_names(tu, &mut tag_rename);
 
         let mut parser = Parser::new(
-            &self.namespace,
-            &self.library,
-            &self.libraries,
+            spec.namespace,
+            spec.library,
+            spec.libraries,
             ref_map,
             tag_rename,
             tu,
@@ -619,11 +676,11 @@ impl Clang {
 
         for child in tu.cursor().children() {
             // Only process cursors from the main input file or from headers matching the
-            // caller-supplied path-suffix filters.
+            // spec's path-suffix filters.
             if !child.is_from_main_file() {
-                let passes_filter = !self.filter.is_empty() && {
+                let passes_filter = !spec.filter.is_empty() && {
                     let file = child.file_name();
-                    self.filter.iter().any(|f| matches_filter(&file, f))
+                    spec.filter.iter().any(|f| matches_filter(&file, f))
                 };
                 if !passes_filter {
                     // A CXCursor_LinkageSpec produced by a macro like
@@ -670,6 +727,79 @@ impl Clang {
 
         Ok(parser.pending_macros)
     }
+}
+
+/// A namespace to emit from a shared [`Clang::write_partition`] parse: the namespace
+/// name, the header path-suffix filters selecting its declarations, the fallback DLL
+/// for its imported functions, and the per-symbol DLL map recovered from import
+/// libraries (see [`Partition::import_library`]).
+#[derive(Default)]
+pub struct Partition {
+    /// Full metadata namespace, e.g. `Windows.Win32.UI.HiDpi`.
+    pub namespace: String,
+    /// Header path-suffix filters; only declarations from matching headers are emitted.
+    pub headers: Vec<String>,
+    /// Fallback DLL recorded for imported functions not present in [`libraries`](Self::libraries).
+    pub library: String,
+    /// Per-symbol DLL overrides recovered from the SDK import libraries.
+    pub libraries: HashMap<String, String>,
+}
+
+impl Partition {
+    /// Reads a COFF import library (`.lib`) and adds every symbol → DLL mapping it
+    /// declares. Existing mappings win, so earlier (more specific) libraries take
+    /// precedence over later ones.
+    pub fn import_library(&mut self, path: &str) -> Result<&mut Self, Error> {
+        extend_libraries(&mut self.libraries, path)?;
+        Ok(self)
+    }
+}
+
+/// Reads an import library and extends `map` with its symbol → DLL entries without
+/// overwriting existing mappings.
+fn extend_libraries(map: &mut HashMap<String, String>, path: &str) -> Result<(), Error> {
+    let bytes = std::fs::read(path).map_err(|_| Error::new("invalid input", path, 0, 0))?;
+    for import in implib::read(&bytes)? {
+        map.entry(import.symbol).or_insert(import.dll);
+    }
+    Ok(())
+}
+
+/// Builds the name → namespace resolution map from the reference metadata, excluding
+/// the namespace under construction so its own types are re-emitted from source rather
+/// than resolving to the (possibly stale or upstream) reference copy. Types from other
+/// namespaces stay in the map so cross-namespace dependencies (`Foundation::HRESULT`,
+/// `Gdi::HMONITOR`, …) resolve as qualified references.
+fn build_ref_map(reference: &metadata::reader::Index, exclude: &str) -> HashMap<String, String> {
+    let mut ref_map = HashMap::new();
+    for (namespace, name, _) in reference.iter() {
+        if namespace == exclude {
+            continue;
+        }
+        ref_map.insert(name.to_string(), namespace.to_string());
+    }
+    ref_map
+}
+
+/// Wraps a collector's items in the nested `mod` path for `namespace`, producing the
+/// RDL source for a single namespace (e.g. `#[win32] mod Windows { mod Win32 { … } }`).
+fn emit_module(namespace: &str, collector: &Collector) -> Result<String, Error> {
+    let parts: Vec<&str> = namespace.split('.').collect();
+    let mut output = format!("#[win32] mod {} {{", parts[0]);
+
+    for part in &parts[1..] {
+        output.push_str(&format!("mod {part} {{"));
+    }
+
+    for item in collector.values() {
+        output.push_str(&item.write(namespace)?.to_string());
+    }
+
+    for _ in 0..parts.len() {
+        output.push('}');
+    }
+
+    Ok(output)
 }
 
 /// Convert an enum variant's `i64` value to the [`metadata::Value`] variant
