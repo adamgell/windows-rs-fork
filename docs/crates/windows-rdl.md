@@ -583,18 +583,34 @@ unchanged. The probe surfaced three concrete parser gaps, all fixed with test co
   (spelling *and* expansion location) and drops any candidate whose evaluation enum
   errored, so only genuine integer constants are emitted.
 
-Two gaps remain as **§5 design work**, not parser bugs:
+Two gaps remained as **§5 design work**, not parser bugs:
 
-- **Scalar typedef collapsing / shared fundamental types** — `DWORD`, `UINT`,
-  `ULONG_PTR`, `DWORD_PTR`, etc. leak as namespace-local `type` aliases. With a
-  `--reference` the *handle* types (HWND/HMONITOR/HANDLE/HRESULT) resolve cross-namespace,
-  but the universal scalar typedefs still need either a primitive collapse policy or a
-  single shared home rather than one copy per namespace.
+- **Scalar typedef collapsing / shared fundamental types** *(landed)* — `DWORD`,
+  `UINT`, `BYTE`, `UINT64`, `WCHAR`, the pointer-sized `ULONG_PTR`/`DWORD_PTR`/`SIZE_T`,
+  etc. used to leak as one namespace-local `type` alias per namespace. A typedef whose
+  fully-resolved canonical type is a builtin scalar — and which the `--reference` does
+  *not* preserve as a distinct type — now collapses to the underlying primitive at every
+  use site (`DWORD` → `u32`, `BYTE` → `u8`, `UINT64` → `u64`, `WCHAR` → `u16`), exactly
+  as the canonical Win32 metadata does (which has no such types). The reference is the
+  discriminator: the *semantic* scalar typedefs it does carry (`HRESULT`, `BOOL`,
+  `LPARAM`/`LRESULT`/`WPARAM`, `COLORREF`, …) still resolve to their named type, while the
+  universal fundamentals collapse. Pointer-sized typedefs are `usize`/`isize` in the
+  Windows ABI but indistinguishable from `u64`/`i64` on a single 64-bit parse, so a
+  small, ABI-defined name set (`ULONG_PTR`/`UINT_PTR`/`DWORD_PTR`/`SIZE_T` → `usize`;
+  `LONG_PTR`/`INT_PTR`/`SSIZE_T` → `isize`) maps them; everything else collapses purely
+  structurally via the canonical type. Implemented as `collapse_scalar_typedef` in the
+  `CXType_Typedef` branch of `Type::to_type` (`clang/cx.rs`). Verified on the HiDpi probe
+  (`*mut u32`, `DWORD_PTR` → `usize`, no leaked aliases) and on the real WebView2 slice
+  (removed the `BYTE`/`UINT`/`UINT32`/`UINT64`/`INT64`/`WCHAR` aliases; `windows-webview`
+  still compiles).
 - **Bootstrap circularity** — passing the full upstream `Windows.Win32.winmd` as
   `--reference` makes the scraper *dedup the target namespace's own types* (the HiDpi
   enums resolved to the reference instead of re-emitting), so a true self-sustaining
   build needs the reference to exclude the namespace under construction, then
-  progressive replacement.
+  progressive replacement. (Note: the scalar collapse depends on the reference's
+  ref_map to keep `HRESULT`/`BOOL` named — during a true Foundation bootstrap with no
+  reference these would over-collapse, so this circularity must be resolved by the
+  orchestration driver, e.g. by seeding a minimal fundamentals reference.)
 
 ### Suggested sequencing
 

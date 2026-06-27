@@ -7,16 +7,15 @@ windows_core::link!("user32.dll" "system" fn DispatchMessageW(lpmsg : *const MSG
 windows_core::link!("user32.dll" "system" fn GetMessageW(lpmsg : *mut MSG, hwnd : HWND, wmsgfiltermin : u32, wmsgfiltermax : u32) -> windows_core::BOOL);
 windows_core::link!("shlwapi.dll" "system" fn SHCreateMemStream(pinit : *const u8, cbinit : u32) -> Option < IStream >);
 windows_core::link!("user32.dll" "system" fn TranslateMessage(lpmsg : *const MSG) -> windows_core::BOOL);
-pub type BYTE = u8;
 pub type COINIT = i32;
 pub const COINIT_APARTMENTTHREADED: COINIT = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct COREWEBVIEW2_COLOR {
-    pub A: BYTE,
-    pub R: BYTE,
-    pub G: BYTE,
-    pub B: BYTE,
+    pub A: u8,
+    pub R: u8,
+    pub G: u8,
+    pub B: u8,
 }
 pub type COREWEBVIEW2_COOKIE_SAME_SITE_KIND = i32;
 pub type COREWEBVIEW2_DOWNLOAD_INTERRUPT_REASON = i32;
@@ -692,7 +691,7 @@ impl ICoreWebView2AcceleratorKeyPressedEventArgs {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn VirtualKey(&self) -> windows_core::Result<UINT> {
+    pub(crate) unsafe fn VirtualKey(&self) -> windows_core::Result<u32> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).VirtualKey)(
@@ -730,7 +729,7 @@ pub struct ICoreWebView2AcceleratorKeyPressedEventArgs_Vtbl {
         *mut COREWEBVIEW2_KEY_EVENT_KIND,
     ) -> windows_core::HRESULT,
     pub VirtualKey:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut UINT) -> windows_core::HRESULT,
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut u32) -> windows_core::HRESULT,
     KeyEventLParam: usize,
     PhysicalKeyStatus: usize,
     pub Handled: unsafe extern "system" fn(
@@ -1054,7 +1053,7 @@ impl ICoreWebView2ContentLoadingEventArgs {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn NavigationId(&self) -> windows_core::Result<UINT64> {
+    pub(crate) unsafe fn NavigationId(&self) -> windows_core::Result<u64> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).NavigationId)(
@@ -1073,7 +1072,7 @@ pub struct ICoreWebView2ContentLoadingEventArgs_Vtbl {
         *mut windows_core::BOOL,
     ) -> windows_core::HRESULT,
     pub NavigationId:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut UINT64) -> windows_core::HRESULT,
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut u64) -> windows_core::HRESULT,
 }
 windows_core::imp::define_interface!(
     ICoreWebView2ContentLoadingEventHandler,
@@ -1850,7 +1849,7 @@ windows_core::imp::define_interface!(
 );
 windows_core::imp::interface_hierarchy!(ICoreWebView2CookieList, windows_core::IUnknown);
 impl ICoreWebView2CookieList {
-    pub(crate) unsafe fn Count(&self) -> windows_core::Result<UINT32> {
+    pub(crate) unsafe fn Count(&self) -> windows_core::Result<u32> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).Count)(
@@ -1862,7 +1861,7 @@ impl ICoreWebView2CookieList {
     }
     pub(crate) unsafe fn GetValueAtIndex(
         &self,
-        index: UINT32,
+        index: u32,
     ) -> windows_core::Result<ICoreWebView2Cookie> {
         unsafe {
             let mut result__ = core::mem::zeroed();
@@ -1878,11 +1877,10 @@ impl ICoreWebView2CookieList {
 #[repr(C)]
 pub struct ICoreWebView2CookieList_Vtbl {
     pub base__: windows_core::IUnknown_Vtbl,
-    pub Count:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut UINT32) -> windows_core::HRESULT,
+    pub Count: unsafe extern "system" fn(*mut core::ffi::c_void, *mut u32) -> windows_core::HRESULT,
     pub GetValueAtIndex: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        UINT32,
+        u32,
         *mut *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
 }
@@ -2306,7 +2304,7 @@ impl ICoreWebView2DownloadOperation {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn TotalBytesToReceive(&self) -> windows_core::Result<INT64> {
+    pub(crate) unsafe fn TotalBytesToReceive(&self) -> windows_core::Result<i64> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).TotalBytesToReceive)(
@@ -2316,7 +2314,7 @@ impl ICoreWebView2DownloadOperation {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn BytesReceived(&self) -> windows_core::Result<INT64> {
+    pub(crate) unsafe fn BytesReceived(&self) -> windows_core::Result<i64> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).BytesReceived)(
@@ -2413,9 +2411,9 @@ pub struct ICoreWebView2DownloadOperation_Vtbl {
     pub MimeType:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
     pub TotalBytesToReceive:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut INT64) -> windows_core::HRESULT,
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut i64) -> windows_core::HRESULT,
     pub BytesReceived:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut INT64) -> windows_core::HRESULT,
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut i64) -> windows_core::HRESULT,
     EstimatedEndTime: usize,
     pub ResultFilePath:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
@@ -3784,7 +3782,7 @@ impl ICoreWebView2NavigationCompletedEventArgs {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn NavigationId(&self) -> windows_core::Result<UINT64> {
+    pub(crate) unsafe fn NavigationId(&self) -> windows_core::Result<u64> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).NavigationId)(
@@ -3804,7 +3802,7 @@ pub struct ICoreWebView2NavigationCompletedEventArgs_Vtbl {
     ) -> windows_core::HRESULT,
     WebErrorStatus: usize,
     pub NavigationId:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut UINT64) -> windows_core::HRESULT,
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut u64) -> windows_core::HRESULT,
 }
 windows_core::imp::define_interface!(
     ICoreWebView2NavigationCompletedEventHandler,
@@ -3924,7 +3922,7 @@ impl ICoreWebView2NavigationStartingEventArgs {
             .ok()
         }
     }
-    pub(crate) unsafe fn NavigationId(&self) -> windows_core::Result<UINT64> {
+    pub(crate) unsafe fn NavigationId(&self) -> windows_core::Result<u64> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).NavigationId)(
@@ -3958,7 +3956,7 @@ pub struct ICoreWebView2NavigationStartingEventArgs_Vtbl {
         windows_core::BOOL,
     ) -> windows_core::HRESULT,
     pub NavigationId:
-        unsafe extern "system" fn(*mut core::ffi::c_void, *mut UINT64) -> windows_core::HRESULT,
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut u64) -> windows_core::HRESULT,
 }
 windows_core::imp::define_interface!(
     ICoreWebView2NavigationStartingEventHandler,
@@ -6578,7 +6576,6 @@ pub struct ICoreWebView2_9_Vtbl {
     DefaultDownloadDialogMargin: usize,
     SetDefaultDownloadDialogMargin: usize,
 }
-pub type INT64 = i64;
 windows_core::imp::define_interface!(
     ISequentialStream,
     ISequentialStream_Vtbl,
@@ -6617,8 +6614,8 @@ pub struct IStream_Vtbl {
     Clone: usize,
 }
 pub type LPARAM = isize;
-pub type LPCWSTR = *const WCHAR;
-pub type LPWSTR = *mut WCHAR;
+pub type LPCWSTR = *const u16;
+pub type LPWSTR = *mut u16;
 pub type LRESULT = isize;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -6630,7 +6627,7 @@ pub struct MSG {
     pub time: u32,
     pub pt: POINT,
 }
-pub type PCWSTR = *const WCHAR;
+pub type PCWSTR = *const u16;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct POINT {
@@ -6646,8 +6643,4 @@ pub struct RECT {
     pub bottom: i32,
 }
 pub const RPC_E_CHANGED_MODE: windows_core::HRESULT = windows_core::HRESULT(0x80010106_u32 as _);
-pub type UINT = u32;
-pub type UINT32 = u32;
-pub type UINT64 = u64;
-pub type WCHAR = u16;
 pub type WPARAM = usize;

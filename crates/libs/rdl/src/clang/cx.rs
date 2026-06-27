@@ -585,6 +585,11 @@ impl Type {
         Self(unsafe { clang_Type_getNamedType(self.0) })
     }
 
+    /// The fully-resolved canonical type (all typedefs and elaborations stripped).
+    pub fn canonical_type(&self) -> Self {
+        Self(unsafe { clang_getCanonicalType(self.0) })
+    }
+
     pub fn is_function_pointer(&self) -> bool {
         self.function_pointee().is_some()
     }
@@ -718,14 +723,20 @@ impl Type {
                 if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
+                } else if let Some(scalar) = collapse_scalar_typedef(&name, self) {
+                    // A fundamental scalar typedef that the reference does not preserve
+                    // as a distinct type (DWORD -> u32, UINT -> u32, ULONG_PTR -> usize,
+                    // ...). Collapse to the primitive so it is not duplicated as a
+                    // per-namespace `type` alias, matching the canonical Win32 metadata
+                    // (which has no `DWORD`/`UINT`/`ULONG_PTR` types).
+                    scalar
                 } else if decl.is_from_main_file() {
                     // Local typedef — it will be emitted separately as a `type` item.
                     metadata::Type::value_named(parser.namespace, &name)
                 } else {
-                    // Typedef from an included/system header that is not present in
-                    // the reference metadata.  Preserve the typedef name so the
-                    // semantics (e.g. BYTE, DWORD) are visible in the generated RDL,
-                    // and schedule its definition for emission in a follow-up pass.
+                    // A non-scalar typedef from an included/system header that is not in
+                    // the reference (e.g. a handle struct): preserve the name and
+                    // schedule its definition for emission in a follow-up pass.
                     parser.pending_typedefs.push(decl);
                     metadata::Type::value_named(parser.namespace, &name)
                 }
@@ -784,6 +795,69 @@ impl Type {
             }
             rest => panic!("{rest:?}"),
         }
+    }
+}
+
+/// Collapse a fundamental scalar typedef to its primitive [`metadata::Type`].
+///
+/// Returns `Some` when `name`/`ty` is a C scalar typedef that the canonical Win32
+/// metadata does not preserve as a distinct named type, so it should be emitted as
+/// the underlying primitive rather than a per-namespace `type` alias.
+///
+/// Pointer-sized integer typedefs from `basetsd.h` (`ULONG_PTR`, `SIZE_T`, ...) are
+/// `usize`/`isize` in the Windows ABI, but on a 64-bit parse their canonical type is
+/// an indistinguishable 64-bit integer; they are recognised by name (a small,
+/// ABI-defined set) so they are not mistaken for `u64`/`i64`. Every other typedef is
+/// collapsed only when its fully-resolved canonical type is a builtin scalar, so
+/// handle/pointer/record typedefs are left untouched.
+///
+/// Callers must check the reference metadata first: a scalar typedef the reference
+/// *does* preserve (e.g. `HRESULT`, `BOOL`) must resolve to that type, not collapse.
+fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
+    match name {
+        "UINT_PTR" | "ULONG_PTR" | "DWORD_PTR" | "SIZE_T" => return Some(metadata::Type::USize),
+        "INT_PTR" | "LONG_PTR" | "SSIZE_T" => return Some(metadata::Type::ISize),
+        _ => {}
+    }
+
+    let canonical = ty.canonical_type();
+    matches!(
+        canonical.kind(),
+        CXType_Bool
+            | CXType_Char_U
+            | CXType_UChar
+            | CXType_UShort
+            | CXType_UInt
+            | CXType_ULong
+            | CXType_ULongLong
+            | CXType_Char_S
+            | CXType_SChar
+            | CXType_Short
+            | CXType_Int
+            | CXType_Long
+            | CXType_LongLong
+            | CXType_Float
+            | CXType_Double
+            | CXType_WChar
+    )
+    .then(|| scalar_kind_to_type(canonical.kind()))
+}
+
+/// Map a builtin scalar [`CXTypeKind`] to its [`metadata::Type`] (LLP64 widths).
+fn scalar_kind_to_type(kind: CXTypeKind) -> metadata::Type {
+    match kind {
+        CXType_Bool => metadata::Type::Bool,
+        CXType_Char_U | CXType_UChar => metadata::Type::U8,
+        CXType_UShort | CXType_WChar => metadata::Type::U16,
+        CXType_UInt | CXType_ULong => metadata::Type::U32,
+        CXType_ULongLong => metadata::Type::U64,
+        CXType_Char_S | CXType_SChar => metadata::Type::I8,
+        CXType_Short => metadata::Type::I16,
+        CXType_Int | CXType_Long => metadata::Type::I32,
+        CXType_LongLong => metadata::Type::I64,
+        CXType_Float => metadata::Type::F32,
+        CXType_Double => metadata::Type::F64,
+        _ => metadata::Type::I32,
     }
 }
 
