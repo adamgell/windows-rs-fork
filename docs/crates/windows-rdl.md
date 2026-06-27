@@ -603,7 +603,7 @@ Two gaps remained as **§5 design work**, not parser bugs:
   (`*mut u32`, `DWORD_PTR` → `usize`, no leaked aliases) and on the real WebView2 slice
   (removed the `BYTE`/`UINT`/`UINT32`/`UINT64`/`INT64`/`WCHAR` aliases; `windows-webview`
   still compiles).
-- **Bootstrap circularity** — *self-dedup half resolved; Foundation-seed half remains.*
+- **Bootstrap circularity** — *both halves resolved.*
   Passing the full upstream `Windows.Win32.winmd` as `--reference` used to make the
   scraper *dedup the target namespace's own types* (the HiDpi enums resolved to the
   reference instead of re-emitting). The reference index now **excludes the namespace
@@ -616,12 +616,24 @@ Two gaps remained as **§5 design work**, not parser bugs:
   Implemented in `Clang::write` (`clang/mod.rs`); covered by the `namespace_exclude`
   fixture (the harness gained a `//! reference <file>` directive that compiles a sibling
   RDL fixture to a winmd and feeds it as the reference).
-  The **remaining** half is the scalar-collapse dependency on the reference: collapse
-  keeps `HRESULT`/`BOOL` named only because they are in `ref_map`, so a true Foundation
-  bootstrap with *no* reference would over-collapse them. The orchestration driver must
-  seed a minimal fundamentals reference (a small hand-authored Foundation RDL declaring
-  the irreducible semantic scalar typedefs — `HRESULT`, `BOOL`, `NTSTATUS`,
-  `LPARAM`/`WPARAM`/`LRESULT`, …) that is always present and never the excluded target.
+
+  The other half was the scalar-collapse dependency on the reference: collapse keeps
+  `HRESULT`/`BOOL` named only because they are in `ref_map`, so a true bootstrap with *no*
+  upstream winmd would over-collapse them. This is solved by a small **hand-authored
+  Foundation seed** — the irreducible *semantic* scalar typedefs (`BOOL`, `BOOLEAN`,
+  `HRESULT`, `NTSTATUS`, `LPARAM`, `LRESULT`, `WPARAM`) that have no structural signal
+  distinguishing them from the universal C fundamentals (a `BOOL` is just `typedef int`,
+  exactly like `DWORD` is `typedef unsigned long`). The seed is the canonical RDL
+  definition of those types; it is always present as a reference and is never the excluded
+  target, so the universal fundamentals (`DWORD`, `UINT`, …) still collapse while the
+  semantic ones stay named. The synthetic win32metadata groupings (`WIN32_ERROR`,
+  `*_FLAGS`, `WAIT_EVENT`, …) are deliberately *excluded* — they are higher-level
+  reinterpretation, not source truth. Demonstrated end-to-end by the `foundation_seed`
+  fixture: a leaf namespace (`Windows.Win32.System.Memory`) built with **no upstream
+  winmd**, only the 7-line seed, resolves `BOOL`/`HRESULT`/`LPARAM`/… to named
+  `Foundation::*` types and collapses `DWORD`/`UINT` to `u32`, with no leaked aliases.
+  The seed currently lives as the fixture `crates/tests/libs/clang/input/foundation_seed.rdl`;
+  it graduates to a committed input of the `tool_win32` orchestration driver when that lands.
 
 ### Suggested sequencing
 
@@ -632,6 +644,10 @@ Two gaps remained as **§5 design work**, not parser bugs:
    be emitted faithfully.
 3. The bindgen adjustment to stop requiring synthetic handle/HRESULT attributes (move
    RAII handle ergonomics to the projection layer).
-4. Namespace orchestration and fan-out/merge (§5).
+4. Namespace orchestration and fan-out/merge (§5) — the scalar-collapse, namespace
+   exclusion, and Foundation seed are now in place, so the next concrete step is the
+   `tool_win32` driver: a manifest (namespace → headers, library/DLL, clang args) that
+   runs `Clang::write` → `Reader::write` per entry and merges into one
+   `Windows.Win32.winmd`, with the Foundation seed as a standing reference.
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.
