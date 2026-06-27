@@ -1199,7 +1199,15 @@ fn header_namespace_of(cursor: &Cursor, root: &str) -> Option<String> {
     if file.is_empty() {
         return None;
     }
-    Some(format!("{root}.{}", header_stem_to_namespace(&file)))
+    let stem = header_stem_to_namespace(&file);
+    if stem.is_empty() {
+        // The synthetic top-level translation-unit buffer is parsed as `.h` (an empty
+        // stem); anything clang attributes to it (predefined/builtin artifacts) is not
+        // a real header declaration and must not create an empty `Windows.Win32.`
+        // partition.
+        return None;
+    }
+    Some(format!("{root}.{stem}"))
 }
 
 /// Reduces a header path to its partition leaf name: the file stem (basename minus

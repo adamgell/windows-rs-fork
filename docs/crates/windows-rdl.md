@@ -636,9 +636,23 @@ all now fixed in `reader/mod.rs::encode_value` and covered by the `test_rdl`
   `process_tu_by_header`) now resolves the cast's namespace; fundamental scalars (`(DWORD)0x42`)
   still collapse to primitives.
 
-**Next:** (1) pivot `tool_win32` to the emit-all closure (empty allowlist) and retire the manifest's
-curated `headers`/`foundational` lists — the auto-closure makes them unnecessary; regenerate the
-committed `metadata/win32` snapshot; (2) retire the legacy claims/filter/two-pass machinery.
+**`tool_win32` now runs the emit-all closure.** The driver passes an *empty allowlist* to
+`write_by_header`, so every defining-header partition reachable from the manifest's `headers` (behind
+the `windows.h` prelude) is emitted — **161 partitions** committed under `metadata/win32/`, merging
+into a single `Windows.Win32.winmd`. The treadmill `foundational` list and the per-run allowlist are
+gone from `win32.toml`; the only inputs left are the API `headers` to bring into scope (an irreducible
+"what is in scope" choice — `windows.h` does not transitively include e.g. `shellscalingapi.h`/
+`tlhelp32.h`) and the `import-libs` for the function→DLL map. The driver clears previously generated
+partitions before each run (preserving the hand-authored `metadata.rdl` seed) and merges by globbing
+the snapshot dir, so a partition that stops being emitted cannot linger. Regeneration is idempotent
+(the `gen` CI check requires no diff). `header_namespace_of` returns `None` for the synthetic
+top-level buffer (parsed as `.h`, an empty stem) so it cannot create an empty `Windows.Win32.`
+partition.
+
+**Next:** retire the legacy claims/filter/two-pass machinery (the per-namespace `process_tu`,
+`build_ref_map`/`build_resolution_map`, and the editorial-namespace `write()` path) now that the
+per-header closure is the canonical pipeline; then grow the `headers` surface toward the full Win32
+API and begin shrinking the upstream `--reference` fallback toward zero.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

@@ -3,7 +3,7 @@
 # The metadata is partitioned by each declaration's *defining header* (the clang
 # cursor location), not by an editorial namespace taxonomy. There is deliberately
 # NO type-level curation here — no per-symbol owners, no re-homing, no synthetic
-# attributes. The only inputs are mechanical: which SDK headers to parse and emit,
+# attributes. The only inputs are mechanical: which SDK headers to bring into scope,
 # and the import libraries that record which DLL actually exports each function
 # (the one piece of truth the headers do not carry). Everything about the *shape*
 # of the API comes from the headers and SAL.
@@ -15,37 +15,13 @@
 
 root = "Windows.Win32"
 
-# The API headers to parse and emit. Each is parsed as a single translation unit
-# behind a `#include <windows.h>` prelude so its prerequisites are in scope.
+# The API headers to bring into scope. Each is `#include`d behind a `#include
+# <windows.h>` prelude so its prerequisites are satisfied. Every *defining header*
+# reachable from these is emitted as its own partition, so the foundational headers
+# they reference (handles, scalar typedefs, fundamental structs) come along
+# automatically — there is no separate foundational list and no allowlist to keep in
+# sync; the closure is computed from the source, not curated here.
 headers = ["shellscalingapi.h", "tlhelp32.h", "wingdi.h"]
-
-# The shared foundational headers those API headers reference (handles, scalar
-# typedefs, fundamental structs). They are emitted too so the snapshot is
-# self-contained rather than dangling at the foundation.
-foundational = [
-    "winnt.h",
-    "windef.h",
-    "minwindef.h",
-    "basetsd.h",
-    "guiddef.h",
-    "winscard.h",
-    "shtypes.h",
-    "excpt.h",
-    "ktmtypes.h",
-    "rpcdce.h",
-    "vcruntime.h",
-    "winsmcrd.h",
-    "wtypes.h",
-    "wtypesbase.h",
-    "rpc.h",
-    "rpcndr.h",
-    "vadefs.h",
-    "rpcdcep.h",
-    "objidlbase.h",
-    "unknwnbase.h",
-    "combaseapi.h",
-    "propidlbase.h",
-]
 
 # Import libraries (resolved against the `LIB` environment) read to recover the
 # faithful function -> DLL mapping. Per-DLL libraries are preferred over the
@@ -53,3 +29,4 @@ foundational = [
 # `api-ms-win-*` apiset name. Any function not found here is emitted with an
 # empty library rather than guessing.
 import-libs = ["shcore.lib", "kernel32.lib", "gdi32.lib"]
+

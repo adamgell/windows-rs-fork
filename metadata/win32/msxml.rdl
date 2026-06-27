@@ -1,0 +1,479 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        mod Msxml {
+            const DOMDocument: GUID = 0x2933bf90_7b36_11d2_b20e_00c04f983e60;
+            const DOMFreeThreadedDocument: GUID = 0x2933bf91_7b36_11d2_b20e_00c04f983e60;
+            #[repr(i32)]
+            enum DOMNodeType {
+                NODE_INVALID = 0,
+                NODE_ELEMENT = 1,
+                NODE_ATTRIBUTE = 2,
+                NODE_TEXT = 3,
+                NODE_CDATA_SECTION = 4,
+                NODE_ENTITY_REFERENCE = 5,
+                NODE_ENTITY = 6,
+                NODE_PROCESSING_INSTRUCTION = 7,
+                NODE_COMMENT = 8,
+                NODE_DOCUMENT = 9,
+                NODE_DOCUMENT_TYPE = 10,
+                NODE_DOCUMENT_FRAGMENT = 11,
+                NODE_NOTATION = 12,
+            }
+            #[guid(0xd4d4a0fc_3b73_11d1_b2b4_00c04fb92596)]
+            interface IXMLAttribute: super::Oaidl::IDispatch {
+                #[special]
+                fn get_name(&self, #[retval] n: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_value(&self, #[retval] v: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf85_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMAttribute: IXMLDOMNode {
+                #[special]
+                fn get_name(&self, #[retval] attributeName: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_value(&self, #[retval] attributeValue: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_value(&self, attributeValue: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf8a_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMCDATASection: IXMLDOMText {}
+            #[guid(0x2933bf84_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMCharacterData: IXMLDOMNode {
+                #[special]
+                fn get_data(&self, #[retval] data: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_data(&self, data: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_length(&self, #[retval] dataLength: *mut i32) -> super::Winnt::HRESULT;
+                fn substringData(&self, offset: i32, count: i32, #[retval] data: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn appendData(&self, data: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn insertData(&self, offset: i32, data: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn deleteData(&self, offset: i32, count: i32) -> super::Winnt::HRESULT;
+                fn replaceData(&self, offset: i32, count: i32, data: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf88_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMComment: IXMLDOMCharacterData {}
+            #[guid(0x2933bf81_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMDocument: IXMLDOMNode {
+                #[special]
+                fn get_doctype(&self, #[retval] documentType: *mut IXMLDOMDocumentType) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_implementation(&self, #[retval] r#impl: *mut IXMLDOMImplementation) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_documentElement(&self, #[retval] DOMElement: *mut IXMLDOMElement) -> super::Winnt::HRESULT;
+                fn putref_documentElement(&self, DOMElement: IXMLDOMElement) -> super::Winnt::HRESULT;
+                fn createElement(&self, tagName: super::Wtypes::BSTR, #[retval] element: *mut IXMLDOMElement) -> super::Winnt::HRESULT;
+                fn createDocumentFragment(&self, #[retval] docFrag: *mut *mut IXMLDOMDocumentFragment) -> super::Winnt::HRESULT;
+                fn createTextNode(&self, data: super::Wtypes::BSTR, #[retval] text: *mut IXMLDOMText) -> super::Winnt::HRESULT;
+                fn createComment(&self, data: super::Wtypes::BSTR, #[retval] comment: *mut *mut IXMLDOMComment) -> super::Winnt::HRESULT;
+                fn createCDATASection(&self, data: super::Wtypes::BSTR, #[retval] cdata: *mut *mut IXMLDOMCDATASection) -> super::Winnt::HRESULT;
+                fn createProcessingInstruction(&self, target: super::Wtypes::BSTR, data: super::Wtypes::BSTR, #[retval] pi: *mut IXMLDOMProcessingInstruction) -> super::Winnt::HRESULT;
+                fn createAttribute(&self, name: super::Wtypes::BSTR, #[retval] attribute: *mut IXMLDOMAttribute) -> super::Winnt::HRESULT;
+                fn createEntityReference(&self, name: super::Wtypes::BSTR, #[retval] entityRef: *mut *mut IXMLDOMEntityReference) -> super::Winnt::HRESULT;
+                fn getElementsByTagName(&self, tagName: super::Wtypes::BSTR, #[retval] resultList: *mut IXMLDOMNodeList) -> super::Winnt::HRESULT;
+                fn createNode(&self, Type: super::Oaidl::VARIANT, name: super::Wtypes::BSTR, namespaceURI: super::Wtypes::BSTR, #[retval] node: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn nodeFromID(&self, idString: super::Wtypes::BSTR, #[retval] node: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn load(&self, xmlSource: super::Oaidl::VARIANT, #[retval] isSuccessful: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_readyState(&self, #[retval] value: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_parseError(&self, #[retval] errorObj: *mut IXMLDOMParseError) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_url(&self, #[retval] urlString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_async(&self, #[retval] isAsync: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_async(&self, isAsync: super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                fn abort(&self,) -> super::Winnt::HRESULT;
+                fn loadXML(&self, bstrXML: super::Wtypes::BSTR, #[retval] isSuccessful: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                fn save(&self, destination: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_validateOnParse(&self, #[retval] isValidating: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_validateOnParse(&self, isValidating: super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_resolveExternals(&self, #[retval] isResolving: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_resolveExternals(&self, isResolving: super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_preserveWhiteSpace(&self, #[retval] isPreserving: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_preserveWhiteSpace(&self, isPreserving: super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_onreadystatechange(&self, readystatechangeSink: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_ondataavailable(&self, ondataavailableSink: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_ontransformnode(&self, ontransformnodeSink: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x3efaa413_272f_11d2_836f_0000f87a7782)]
+            interface IXMLDOMDocumentFragment: IXMLDOMNode {}
+            #[guid(0x2933bf8b_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMDocumentType: IXMLDOMNode {
+                #[special]
+                fn get_name(&self, #[retval] rootName: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_entities(&self, #[retval] entityMap: *mut IXMLDOMNamedNodeMap) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_notations(&self, #[retval] notationMap: *mut IXMLDOMNamedNodeMap) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf86_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMElement: IXMLDOMNode {
+                #[special]
+                fn get_tagName(&self, #[retval] tagName: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn getAttribute(&self, name: super::Wtypes::BSTR, #[retval] value: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn setAttribute(&self, name: super::Wtypes::BSTR, value: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn removeAttribute(&self, name: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn getAttributeNode(&self, name: super::Wtypes::BSTR, #[retval] attributeNode: *mut IXMLDOMAttribute) -> super::Winnt::HRESULT;
+                fn setAttributeNode(&self, DOMAttribute: IXMLDOMAttribute, #[retval] attributeNode: *mut IXMLDOMAttribute) -> super::Winnt::HRESULT;
+                fn removeAttributeNode(&self, DOMAttribute: IXMLDOMAttribute, #[retval] attributeNode: *mut IXMLDOMAttribute) -> super::Winnt::HRESULT;
+                fn getElementsByTagName(&self, tagName: super::Wtypes::BSTR, #[retval] resultList: *mut IXMLDOMNodeList) -> super::Winnt::HRESULT;
+                fn normalize(&self,) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf8d_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMEntity: IXMLDOMNode {
+                #[special]
+                fn get_publicId(&self, #[retval] publicID: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_systemId(&self, #[retval] systemID: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_notationName(&self, #[retval] name: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf8e_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMEntityReference: IXMLDOMNode {}
+            #[guid(0x2933bf8f_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMImplementation: super::Oaidl::IDispatch {
+                fn hasFeature(&self, feature: super::Wtypes::BSTR, version: super::Wtypes::BSTR, #[retval] hasFeature: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf83_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMNamedNodeMap: super::Oaidl::IDispatch {
+                fn getNamedItem(&self, name: super::Wtypes::BSTR, #[retval] namedItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn setNamedItem(&self, newItem: IXMLDOMNode, #[retval] nameItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn removeNamedItem(&self, name: super::Wtypes::BSTR, #[retval] namedItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_item(&self, index: i32, #[retval] listItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_length(&self, #[retval] listLength: *mut i32) -> super::Winnt::HRESULT;
+                fn getQualifiedItem(&self, baseName: super::Wtypes::BSTR, namespaceURI: super::Wtypes::BSTR, #[retval] qualifiedItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn removeQualifiedItem(&self, baseName: super::Wtypes::BSTR, namespaceURI: super::Wtypes::BSTR, #[retval] qualifiedItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn nextNode(&self, #[retval] nextItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn reset(&self,) -> super::Winnt::HRESULT;
+                #[special]
+                fn get__newEnum(&self, #[retval] ppUnk: *mut super::Unknwnbase::IUnknown) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf80_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMNode: super::Oaidl::IDispatch {
+                #[special]
+                fn get_nodeName(&self, #[retval] name: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_nodeValue(&self, #[retval] value: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_nodeValue(&self, value: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_nodeType(&self, #[retval] r#type: *mut DOMNodeType) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_parentNode(&self, #[retval] parent: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_childNodes(&self, #[retval] childList: *mut IXMLDOMNodeList) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_firstChild(&self, #[retval] firstChild: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_lastChild(&self, #[retval] lastChild: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_previousSibling(&self, #[retval] previousSibling: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_nextSibling(&self, #[retval] nextSibling: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_attributes(&self, #[retval] attributeMap: *mut IXMLDOMNamedNodeMap) -> super::Winnt::HRESULT;
+                fn insertBefore(&self, newChild: IXMLDOMNode, refChild: super::Oaidl::VARIANT, #[retval] outNewChild: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn replaceChild(&self, newChild: IXMLDOMNode, oldChild: IXMLDOMNode, #[retval] outOldChild: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn removeChild(&self, childNode: IXMLDOMNode, #[retval] oldChild: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn appendChild(&self, newChild: IXMLDOMNode, #[retval] outNewChild: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn hasChildNodes(&self, #[retval] hasChild: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_ownerDocument(&self, #[retval] XMLDOMDocument: *mut IXMLDOMDocument) -> super::Winnt::HRESULT;
+                fn cloneNode(&self, deep: super::Wtypes::VARIANT_BOOL, #[retval] cloneRoot: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_nodeTypeString(&self, #[retval] nodeType: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_text(&self, #[retval] text: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_text(&self, text: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_specified(&self, #[retval] isSpecified: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_definition(&self, #[retval] definitionNode: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_nodeTypedValue(&self, #[retval] typedValue: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_nodeTypedValue(&self, typedValue: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_dataType(&self, #[retval] dataTypeName: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_dataType(&self, dataTypeName: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_xml(&self, #[retval] xmlString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn transformNode(&self, stylesheet: IXMLDOMNode, #[retval] xmlString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn selectNodes(&self, queryString: super::Wtypes::BSTR, #[retval] resultList: *mut IXMLDOMNodeList) -> super::Winnt::HRESULT;
+                fn selectSingleNode(&self, queryString: super::Wtypes::BSTR, #[retval] resultNode: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_parsed(&self, #[retval] isParsed: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_namespaceURI(&self, #[retval] namespaceURI: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_prefix(&self, #[retval] prefixString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_baseName(&self, #[retval] nameString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn transformNodeToObject(&self, stylesheet: IXMLDOMNode, outputObject: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf82_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMNodeList: super::Oaidl::IDispatch {
+                #[special]
+                fn get_item(&self, index: i32, #[retval] listItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_length(&self, #[retval] listLength: *mut i32) -> super::Winnt::HRESULT;
+                fn nextNode(&self, #[retval] nextItem: *mut IXMLDOMNode) -> super::Winnt::HRESULT;
+                fn reset(&self,) -> super::Winnt::HRESULT;
+                #[special]
+                fn get__newEnum(&self, #[retval] ppUnk: *mut super::Unknwnbase::IUnknown) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf8c_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMNotation: IXMLDOMNode {
+                #[special]
+                fn get_publicId(&self, #[retval] publicID: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_systemId(&self, #[retval] systemID: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x3efaa426_272f_11d2_836f_0000f87a7782)]
+            interface IXMLDOMParseError: super::Oaidl::IDispatch {
+                #[special]
+                fn get_errorCode(&self, #[retval] errorCode: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_url(&self, #[retval] urlString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_reason(&self, #[retval] reasonString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_srcText(&self, #[retval] sourceString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_line(&self, #[retval] lineNumber: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_linepos(&self, #[retval] linePosition: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_filepos(&self, #[retval] filePosition: *mut i32) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf89_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMProcessingInstruction: IXMLDOMNode {
+                #[special]
+                fn get_target(&self, #[retval] name: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_data(&self, #[retval] value: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_data(&self, value: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2933bf87_7b36_11d2_b20e_00c04f983e60)]
+            interface IXMLDOMText: IXMLDOMCharacterData {
+                fn splitText(&self, offset: i32, #[retval] rightHandTextNode: *mut IXMLDOMText) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x310afa62_0575_11d2_9ca9_0060b0ec3d39)]
+            interface IXMLDSOControl: super::Oaidl::IDispatch {
+                #[special]
+                fn get_XMLDocument(&self, #[retval] ppDoc: *mut IXMLDOMDocument) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_XMLDocument(&self, ppDoc: IXMLDOMDocument) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_JavaDSOCompatible(&self, #[retval] fJavaDSOCompatible: *mut super::Minwindef::BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_JavaDSOCompatible(&self, fJavaDSOCompatible: super::Minwindef::BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_readyState(&self, #[retval] state: *mut i32) -> super::Winnt::HRESULT;
+            }
+            #[guid(0xf52e2b61_18a1_11d1_b105_00805f49916b)]
+            interface IXMLDocument: super::Oaidl::IDispatch {
+                #[special]
+                fn get_root(&self, #[retval] p: *mut IXMLElement) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_fileSize(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_fileModifiedDate(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_fileUpdatedDate(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_URL(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_URL(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_mimeType(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_readyState(&self, #[retval] pl: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_charset(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_charset(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_version(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_doctype(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_dtdURL(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn createElement(&self, vType: super::Oaidl::VARIANT, #[opt] var1: super::Oaidl::VARIANT, #[retval] ppElem: *mut IXMLElement) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2b8de2fe_8d2d_11d1_b2fc_00c04fd915a9)]
+            interface IXMLDocument2: super::Oaidl::IDispatch {
+                #[special]
+                fn get_root(&self, #[retval] p: *mut IXMLElement2) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_fileSize(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_fileModifiedDate(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_fileUpdatedDate(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_URL(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_URL(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_mimeType(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_readyState(&self, #[retval] pl: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_charset(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_charset(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_version(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_doctype(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_dtdURL(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn createElement(&self, vType: super::Oaidl::VARIANT, #[opt] var1: super::Oaidl::VARIANT, #[retval] ppElem: *mut IXMLElement2) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_async(&self, #[retval] pf: *mut super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_async(&self, f: super::Wtypes::VARIANT_BOOL) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x3f7f31ac_e15f_11d0_9c25_00c04fc99c8e)]
+            interface IXMLElement: super::Oaidl::IDispatch {
+                #[special]
+                fn get_tagName(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_tagName(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_parent(&self, #[retval] ppParent: *mut IXMLElement) -> super::Winnt::HRESULT;
+                fn setAttribute(&self, strPropertyName: super::Wtypes::BSTR, PropertyValue: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn getAttribute(&self, strPropertyName: super::Wtypes::BSTR, #[retval] PropertyValue: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn removeAttribute(&self, strPropertyName: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_children(&self, #[retval] pp: *mut IXMLElementCollection) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_type(&self, #[retval] plType: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_text(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_text(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn addChild(&self, pChildElem: IXMLElement, lIndex: i32, lReserved: i32) -> super::Winnt::HRESULT;
+                fn removeChild(&self, pChildElem: IXMLElement) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x2b8de2ff_8d2d_11d1_b2fc_00c04fd915a9)]
+            interface IXMLElement2: super::Oaidl::IDispatch {
+                #[special]
+                fn get_tagName(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_tagName(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_parent(&self, #[retval] ppParent: *mut IXMLElement2) -> super::Winnt::HRESULT;
+                fn setAttribute(&self, strPropertyName: super::Wtypes::BSTR, PropertyValue: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn getAttribute(&self, strPropertyName: super::Wtypes::BSTR, #[retval] PropertyValue: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn removeAttribute(&self, strPropertyName: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_children(&self, #[retval] pp: *mut IXMLElementCollection) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_type(&self, #[retval] plType: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_text(&self, #[retval] p: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_text(&self, p: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn addChild(&self, pChildElem: IXMLElement2, lIndex: i32, lReserved: i32) -> super::Winnt::HRESULT;
+                fn removeChild(&self, pChildElem: IXMLElement2) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_attributes(&self, #[retval] pp: *mut IXMLElementCollection) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x65725580_9b5d_11d0_9bfe_00c04fc99c8e)]
+            interface IXMLElementCollection: super::Oaidl::IDispatch {
+                #[special]
+                fn put_length(&self, v: i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_length(&self, #[retval] p: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get__newEnum(&self, #[retval] ppUnk: *mut super::Unknwnbase::IUnknown) -> super::Winnt::HRESULT;
+                fn item(&self, #[opt] var1: super::Oaidl::VARIANT, #[opt] var2: super::Oaidl::VARIANT, #[retval] ppDisp: *mut super::Oaidl::IDispatch) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x948c5ad3_c58d_11d0_9c0b_00c04fc99c8e)]
+            interface IXMLError: super::Unknwnbase::IUnknown {
+                fn GetErrorInfo(&self, pErrorReturn: *mut XML_ERROR) -> super::Winnt::HRESULT;
+            }
+            #[guid(0xed8c108d_4349_11d2_91a4_00c04f7969e8)]
+            interface IXMLHttpRequest: super::Oaidl::IDispatch {
+                fn open(&self, bstrMethod: super::Wtypes::BSTR, bstrUrl: super::Wtypes::BSTR, #[opt] varAsync: super::Oaidl::VARIANT, #[opt] bstrUser: super::Oaidl::VARIANT, #[opt] bstrPassword: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn setRequestHeader(&self, bstrHeader: super::Wtypes::BSTR, bstrValue: super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn getResponseHeader(&self, bstrHeader: super::Wtypes::BSTR, #[retval] pbstrValue: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn getAllResponseHeaders(&self, #[retval] pbstrHeaders: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn send(&self, #[opt] varBody: super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                fn abort(&self,) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_status(&self, #[retval] plStatus: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_statusText(&self, #[retval] pbstrStatus: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_responseXML(&self, #[retval] ppBody: *mut super::Oaidl::IDispatch) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_responseText(&self, #[retval] pbstrBody: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_responseBody(&self, #[retval] pvarBody: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_responseStream(&self, #[retval] pvarBody: *mut super::Oaidl::VARIANT) -> super::Winnt::HRESULT;
+                #[special]
+                fn get_readyState(&self, #[retval] plState: *mut i32) -> super::Winnt::HRESULT;
+                #[special]
+                fn put_onreadystatechange(&self, pReadyStateSink: super::Oaidl::IDispatch) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x3efaa425_272f_11d2_836f_0000f87a7782)]
+            interface IXTLRuntime: IXMLDOMNode {
+                fn uniqueID(&self, pNode: IXMLDOMNode, #[retval] pID: *mut i32) -> super::Winnt::HRESULT;
+                fn depth(&self, pNode: IXMLDOMNode, #[retval] pDepth: *mut i32) -> super::Winnt::HRESULT;
+                fn childNumber(&self, pNode: IXMLDOMNode, #[retval] pNumber: *mut i32) -> super::Winnt::HRESULT;
+                fn ancestorChildNumber(&self, bstrNodeName: super::Wtypes::BSTR, pNode: IXMLDOMNode, #[retval] pNumber: *mut i32) -> super::Winnt::HRESULT;
+                fn absoluteChildNumber(&self, pNode: IXMLDOMNode, #[retval] pNumber: *mut i32) -> super::Winnt::HRESULT;
+                fn formatIndex(&self, lIndex: i32, bstrFormat: super::Wtypes::BSTR, #[retval] pbstrFormattedString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn formatNumber(&self, dblNumber: f64, bstrFormat: super::Wtypes::BSTR, #[retval] pbstrFormattedString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn formatDate(&self, varDate: super::Oaidl::VARIANT, bstrFormat: super::Wtypes::BSTR, #[opt] varDestLocale: super::Oaidl::VARIANT, #[retval] pbstrFormattedString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+                fn formatTime(&self, varTime: super::Oaidl::VARIANT, bstrFormat: super::Wtypes::BSTR, #[opt] varDestLocale: super::Oaidl::VARIANT, #[retval] pbstrFormattedString: *mut super::Wtypes::BSTR) -> super::Winnt::HRESULT;
+            }
+            #[guid(0x3efaa427_272f_11d2_836f_0000f87a7782)]
+            interface XMLDOMDocumentEvents: super::Oaidl::IDispatch {}
+            const XMLDSOControl: GUID = 0x550dda30_0541_11d2_9ca9_0060b0ec3d39;
+            const XMLDocument: GUID = 0xcfc399af_d876_11d0_9c10_00c04fc99c8e;
+            #[repr(i32)]
+            enum XMLELEM_TYPE {
+                XMLELEMTYPE_ELEMENT = 0,
+                XMLELEMTYPE_TEXT = 1,
+                XMLELEMTYPE_COMMENT = 2,
+                XMLELEMTYPE_DOCUMENT = 3,
+                XMLELEMTYPE_DTD = 4,
+                XMLELEMTYPE_PI = 5,
+                XMLELEMTYPE_OTHER = 6,
+            }
+            const XMLHTTPRequest: GUID = 0xed8c108e_4349_11d2_91a4_00c04f7969e8;
+            struct XML_ERROR {
+                _nLine: u32,
+                _pchBuf: super::Wtypes::BSTR,
+                _cchBuf: u32,
+                _ich: u32,
+                _pszFound: super::Wtypes::BSTR,
+                _pszExpected: super::Wtypes::BSTR,
+                _reserved1: super::Minwindef::DWORD,
+                _reserved2: super::Minwindef::DWORD,
+            }
+        }
+    }
+}

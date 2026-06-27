@@ -39,11 +39,11 @@ struct Manifest {
     /// Root namespace; each emitted header becomes `<root>.<HeaderStem>`.
     root: String,
     /// API header file names (resolved against the `INCLUDE` environment) that are
-    /// parsed and emitted, e.g. `wingdi.h`.
+    /// `#include`d to bring the desired API surface into the translation unit, e.g.
+    /// `wingdi.h`. Every *defining header* reachable from these (and the `windows.h`
+    /// prelude) is emitted as its own partition — there is no separate list of
+    /// foundational headers to maintain, and no allowlist: the closure is automatic.
     headers: Vec<String>,
-    /// Shared foundational headers (referenced by the API headers) that are also
-    /// emitted so the snapshot is self-contained.
-    foundational: Vec<String>,
     /// Import libraries (resolved against the `LIB` environment) read to recover the
     /// faithful function → DLL mapping the headers do not carry.
     import_libs: Vec<String>,
@@ -69,20 +69,24 @@ fn main() {
         .flat_map(|dir| ["-isystem".to_string(), dir.clone()])
         .collect();
 
-    std::fs::create_dir_all(OUT_DIR).unwrap_or_else(|e| panic!("failed to create `{OUT_DIR}`: {e}"));
-    std::fs::create_dir_all(RDL_DIR).unwrap_or_else(|e| panic!("failed to create `{RDL_DIR}`: {e}"));
+    std::fs::create_dir_all(OUT_DIR)
+        .unwrap_or_else(|e| panic!("failed to create `{OUT_DIR}`: {e}"));
+    std::fs::create_dir_all(RDL_DIR)
+        .unwrap_or_else(|e| panic!("failed to create `{RDL_DIR}`: {e}"));
 
-    // The emitted partitions are the API headers plus the foundational headers they
-    // reference. The allowlist bounds both emission and conversion: only these header
-    // stems are turned into RDL, while cross-header references still resolve to any
-    // header's partition.
-    let partitions: Vec<String> = manifest
-        .headers
-        .iter()
-        .chain(&manifest.foundational)
-        .map(|h| header_stem(h))
-        .collect();
-    let partition_refs: Vec<&str> = partitions.iter().map(String::as_str).collect();
+    // Clear previously generated partition files so a partition that is no longer
+    // emitted cannot linger in the snapshot. The hand-authored vocabulary seed
+    // (`metadata.rdl`) is not generated and is preserved.
+    for entry in
+        std::fs::read_dir(RDL_DIR).unwrap_or_else(|e| panic!("failed to read `{RDL_DIR}`: {e}"))
+    {
+        let path = entry.unwrap().path();
+        let is_seed = path.file_name().and_then(|n| n.to_str()) == Some(METADATA_SEED);
+        if !is_seed && path.extension().is_some_and(|x| x == "rdl") {
+            std::fs::remove_file(&path)
+                .unwrap_or_else(|e| panic!("failed to remove `{}`: {e}", path.display()));
+        }
+    }
 
     // Build a single translation unit: the prelude (windows.h) followed by every API
     // header. The SDK headers are parsed ONCE; every declaration is routed to its
@@ -108,24 +112,25 @@ fn main() {
             .unwrap_or_else(|e| panic!("failed to read import library `{lib}`: {e}"));
     }
 
-    // Parse once, route every declaration to its defining-header partition, and write
-    // each emitted header's RDL snapshot into the tracked snapshot dir.
+    // Parse once and route every declaration to its defining-header partition. The
+    // empty allowlist emits the *entire* closure (every defining header reachable from
+    // the included headers), so the foundational headers come along automatically.
     clang
-        .write_by_header(&manifest.root, &partition_refs, RDL_DIR)
+        .write_by_header(&manifest.root, &[], RDL_DIR)
         .unwrap_or_else(|e| panic!("failed to generate partitions: {e}"));
 
-    let mut rdl_paths: Vec<String> = partitions
-        .iter()
-        .map(|leaf| format!("{RDL_DIR}/{}.rdl", leaf.to_lowercase()))
+    // Merge every generated partition plus the hand-authored vocabulary seed (whose
+    // attribute types live only in metadata, not in any header) into one
+    // self-contained winmd.
+    let mut rdl_paths: Vec<String> = std::fs::read_dir(RDL_DIR)
+        .unwrap_or_else(|e| panic!("failed to read `{RDL_DIR}`: {e}"))
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|x| x == "rdl"))
+        .map(|path| path.to_string_lossy().replace('\\', "/"))
         .collect();
-    // The hand-authored metadata vocabulary seed (attribute types that live only
-    // in metadata, not in any header) makes the merged winmd self-contained.
-    rdl_paths.push(format!("{RDL_DIR}/{METADATA_SEED}"));
-    for path in &rdl_paths {
-        println!("  {path}");
-    }
+    rdl_paths.sort();
 
-    // Merge every generated partition into one self-contained winmd.
     let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
     reader()
         .inputs(&rdl_paths)
@@ -133,24 +138,11 @@ fn main() {
         .write()
         .unwrap_or_else(|e| panic!("failed to merge into `{winmd}`: {e}"));
 
-    println!("Wrote {winmd} ({} partition(s))", partitions.len());
+    println!(
+        "Wrote {winmd} ({} partition(s))",
+        rdl_paths.len().saturating_sub(1)
+    );
     println!("Finished in {:.2}s", time.elapsed().as_secs_f32());
-}
-
-/// Returns the capitalized stem of a header file name, matching the partition leaf
-/// the scraper derives from a defining header (`wingdi.h` → `Wingdi`).
-fn header_stem(header: &str) -> String {
-    let stem = header
-        .rsplit(['/', '\\'])
-        .next()
-        .unwrap_or(header)
-        .strip_suffix(".h")
-        .unwrap_or(header);
-    let mut chars = stem.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-        None => String::new(),
-    }
 }
 
 /// Splits a search-path environment variable (`INCLUDE`/`LIB`) into directories.
