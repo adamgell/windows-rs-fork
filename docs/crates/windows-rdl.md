@@ -702,6 +702,12 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   re-emits from source; the generated RDLs are merged into one winmd via `Reader::write`.
   Import libraries (resolved against `LIB`) supply the faithful function → DLL mapping per
   partition, with the manifest `library` as fallback.
+- **Committed RDL snapshot** (`metadata/win32/*.rdl`): the per-namespace RDL text is written to a
+  tracked top-level directory and committed, exactly like the generated `windows` / `windows-sys`
+  crates — so the canonical Win32 surface can be browsed directly and every scrape change shows up
+  as a readable `git diff` (the merged `Windows.Win32.winmd` is binary and stays under `target`,
+  and `*.winmd` is git-ignored). The snapshot is generated output: regenerate with
+  `cargo run -p tool_win32` after touching the manifest, seed, or scraper, and commit the diff.
 - **Validated end-to-end** on three namespaces — `Windows.Win32.UI.HiDpi` (`shellscalingapi.h`,
   shcore), `Windows.Win32.System.Diagnostics.ToolHelp` (`tlhelp32.h`, kernel32), and
   `Windows.Win32.Graphics.Gdi` (`wingdi.h`, gdi32 — 372 functions, 162 structs): enums and
