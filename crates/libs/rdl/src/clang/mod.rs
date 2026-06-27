@@ -583,17 +583,29 @@ impl Clang {
     }
 
     /// Generates RDL partitioned by each declaration's **defining header**, writing one
-    /// `<HeaderStem>.rdl` per header into `output_dir`.
+    /// `<HeaderStem>.rdl` per emitted header into `output_dir`.
+    ///
+    /// `partitions` is an allowlist of partition leaf names (header stems, e.g.
+    /// `["Wingdi", "Tlhelp32"]`); only those headers are *emitted*, while cross-header
+    /// references still resolve globally to any header's partition. An empty allowlist
+    /// emits every defining header in the parse — faithful but only viable for small,
+    /// self-contained inputs, since the full `windows.h` closure spans the whole SDK
+    /// (and surfaces declarations the type converter does not yet handle).
     ///
     /// This is the faithful, source-expressed partitioning that replaces editorial
-    /// namespaces: the headers are parsed once, every top-level declaration is routed
-    /// to the partition of the header that defines it (`<root>.<HeaderStem>`), and
+    /// namespaces: the headers are parsed once, every emitted declaration is routed to
+    /// the partition of the header that defines it (`<root>.<HeaderStem>`), and
     /// cross-header type references resolve to the referenced declaration's own
-    /// defining header. No reference winmd, header filter, claims, or two-pass
-    /// ownership table is involved — ownership and resolution both come from the
-    /// clang cursor location.
-    pub fn write_by_header(&self, root: &str, output_dir: &str) -> Result<(), Error> {
-        let outputs = self.parse_and_emit_by_header(root)?;
+    /// defining header. No reference winmd, claims, or two-pass ownership table is
+    /// involved — ownership and resolution both come from the clang cursor location.
+    pub fn write_by_header(
+        &self,
+        root: &str,
+        partitions: &[&str],
+        output_dir: &str,
+    ) -> Result<(), Error> {
+        let allow: HashSet<&str> = partitions.iter().copied().collect();
+        let outputs = self.parse_and_emit_by_header(root, &allow)?;
         for (namespace, rdl) in outputs {
             let leaf = namespace.rsplit('.').next().unwrap_or(&namespace);
             write_to_file(&format!("{output_dir}/{leaf}.rdl"), formatter::format(&rdl))?;
@@ -601,9 +613,13 @@ impl Clang {
         Ok(())
     }
 
-    /// Parses the configured headers once and emits one RDL string per defining
-    /// header, keyed by the partition namespace (`<root>.<HeaderStem>`).
-    fn parse_and_emit_by_header(&self, root: &str) -> Result<BTreeMap<String, String>, Error> {
+    /// Parses the configured headers once and emits one RDL string per emitted
+    /// defining header, keyed by the partition namespace (`<root>.<HeaderStem>`).
+    fn parse_and_emit_by_header(
+        &self,
+        root: &str,
+        allow: &HashSet<&str>,
+    ) -> Result<BTreeMap<String, String>, Error> {
         let (h_paths, _) = expand_input_paths(&self.input, "h", "winmd")?;
 
         let _library = Library::new()?;
@@ -639,20 +655,26 @@ impl Clang {
             self.process_tu_by_header(
                 tu,
                 root,
+                allow,
                 &mut collectors,
-                MacroSource::File(input),
-                &index,
-                &args,
+                MacroEval {
+                    source: MacroSource::File(input),
+                    index: &index,
+                    args: &args,
+                },
             )?;
         }
         for (content, tu) in &str_tus {
             self.process_tu_by_header(
                 tu,
                 root,
+                allow,
                 &mut collectors,
-                MacroSource::Str(content),
-                &index,
-                &args,
+                MacroEval {
+                    source: MacroSource::Str(content),
+                    index: &index,
+                    args: &args,
+                },
             )?;
         }
 
@@ -672,10 +694,9 @@ impl Clang {
         &self,
         tu: &TranslationUnit,
         root: &str,
+        allow: &HashSet<&str>,
         collectors: &mut BTreeMap<String, Collector>,
-        macro_source: MacroSource<'_>,
-        index: &Index,
-        args: &[&str],
+        eval: MacroEval<'_>,
     ) -> Result<(), Error> {
         for diag in tu.diagnostics() {
             if diag.is_err() {
@@ -693,13 +714,21 @@ impl Clang {
 
         // Group the top-level cursors by their defining-header partition. Handle-tag
         // structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped: they carry no
-        // payload and the handle typedef itself emits an opaque `*mut void`.
+        // payload and the handle typedef itself emits an opaque `*mut void`. When an
+        // allowlist is given, only those partitions are emitted (and only their
+        // declarations are converted) — references to other headers still resolve.
         let mut buckets: BTreeMap<String, Vec<Cursor>> = BTreeMap::new();
         for child in tu.cursor().children() {
             if is_handle_tag_struct(&child) {
                 continue;
             }
             if let Some(namespace) = bucket_namespace(&child, root) {
+                if !allow.is_empty() {
+                    let leaf = namespace.rsplit('.').next().unwrap_or(&namespace);
+                    if !allow.contains(leaf) {
+                        continue;
+                    }
+                }
                 buckets.entry(namespace).or_default().push(child);
             }
         }
@@ -724,12 +753,12 @@ impl Clang {
 
             let pending = std::mem::take(&mut parser.pending_macros);
             if !pending.is_empty() {
-                let consts = match macro_source {
+                let consts = match eval.source {
                     MacroSource::File(input) => {
-                        Const::evaluate_macros(input, &pending, index, args)?
+                        Const::evaluate_macros(input, &pending, eval.index, eval.args)?
                     }
                     MacroSource::Str(content) => {
-                        Const::evaluate_macros_str(content, &pending, index, args)?
+                        Const::evaluate_macros_str(content, &pending, eval.index, eval.args)?
                     }
                 };
                 for c in consts {
@@ -1132,6 +1161,15 @@ fn is_handle_tag_struct(child: &Cursor) -> bool {
 enum MacroSource<'a> {
     File(&'a str),
     Str(&'a str),
+}
+
+/// The context the per-header walk needs to run the macro second-pass evaluator: the
+/// translation-unit source plus the shared libclang index and argument list.
+#[derive(Clone, Copy)]
+struct MacroEval<'a> {
+    source: MacroSource<'a>,
+    index: &'a Index,
+    args: &'a [&'a str],
 }
 
 /// Find the top-level declaration cursor named `name` — a struct/union/enum/typedef/

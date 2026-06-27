@@ -573,19 +573,43 @@ a per-function attribute; any friendlier namespace/DLL grouping is a deferred *d
 Issues [#4300](https://github.com/microsoft/windows-rs/issues/4300) and
 [#4194](https://github.com/microsoft/windows-rs/issues/4194) track the orchestration shape.
 
-**Status — engine landed.** `Clang::write_by_header(root, output_dir)` implements this: it parses
-the configured headers once, routes every top-level declaration to its defining-header partition
-(`<root>.<HeaderStem>` via `header_namespace_of`), and resolves cross-header references through
-`Parser::header_root` to the *referenced* declaration's defining header. There is a single AST walk
-(no two-pass ownership table), no `ref_map` suppression (an empty map is threaded so nothing is
-suppressed), and `DECLARE_HANDLE` tag structs (`<name>__`) are dropped. The `partition_by_defining_header`
-test (`crates/tests/libs/clang/tests/header_partition.rs`) proves it on a shared-include fixture:
-`shared.inl` types land in `Test.Shared` exactly once and `a.h`/`b.h` reference them as
-`super::Shared::HFOO` / `super::Shared::PSHARED` — with no claims, filter, or upstream winmd. The
-legacy `write_partition` path is untouched and still passes. **Next:** wire `tool_win32` to
-`write_by_header` over a bounded real-header scope, inspect the snapshot, then retire the legacy
-claims/filter/two-pass machinery and the `const.rs` named-cast resolution (still `ref_map`-based)
-for header mode.
+**Status — engine landed.** `Clang::write_by_header(root, partitions, output_dir)` implements this: it
+parses the configured headers once, routes every top-level declaration to its defining-header
+partition (`<root>.<HeaderStem>` via `header_namespace_of`), and resolves cross-header references
+through `Parser::header_root` to the *referenced* declaration's defining header. There is a single
+AST walk (no two-pass ownership table), no `ref_map` suppression (an empty map is threaded so
+nothing is suppressed), and `DECLARE_HANDLE` tag structs (`<name>__`) are dropped. `partitions` is
+an allowlist of emitted header stems — cross-header references still resolve globally, but only the
+allowlisted headers are emitted (and only their declarations are converted). The
+`partition_by_defining_header` test (`crates/tests/libs/clang/tests/header_partition.rs`) proves it
+on a shared-include fixture: `shared.inl` types land in `Test.Shared` exactly once and `a.h`/`b.h`
+reference them as `super::Shared::HFOO` / `super::Shared::PSHARED` — with no claims, filter, or
+upstream winmd. The legacy `write_partition` path is untouched and still passes.
+
+**Faithful scalars (decided).** Per-header mode does **not** collapse named scalar typedefs:
+`HRESULT`/`BOOL`/`LRESULT`/… are emitted as `type HRESULT = i32` in their defining header and
+referenced by name, so the hand-authored Foundation *seed* is retired for the *canonical* snapshot
+(the rich Foundation types become a downstream concern, like the namespace taxonomy). The legacy
+path keeps `collapse_scalar_typedef`. The fixture's `LRESULT` locks this in.
+
+**Empirical scoping (validated on real SDK headers).** Emitting the *API* headers
+(`wingdi.h`/`shellscalingapi.h`/`tlhelp32.h`) is clean and demonstrably more faithful than
+win32metadata — e.g. `DISPLAY_DEVICE_TYPE`/`SHELL_UI_COMPONENT`/`SCALE_CHANGE_FLAGS` stay in
+`Shellscalingapi` (win32metadata re-homed them to `Shell`), and references resolve to their true
+defining headers (`Windef::HMONITOR`, `Winnt::HANDLE`, `Shtypes::DEVICE_SCALE_FACTOR`). Emitting the
+*foundational* headers those references point to (`Winnt`, `Windef`, `Minwindef`, `Basetsd`,
+`Guiddef`, `Shtypes`, `Winscard`) is the **next blocker**: `winnt.h`-class complexity surfaces
+converter gaps the filtered path never reached — `long double` (fixed → `f64`), bare function-type
+typedefs (fixed → callbacks via `function_pointee`, plus a defensive opaque `to_type` arm), and an
+**open** one: anonymous unions inside *typedef'd anonymous* structs are not assigned a synthetic
+name (`assign_nested_names` only descends named top-level tags). The full `windows.h` closure is the
+whole SDK and is not the near-term target; the allowlist bounds emission while these gaps are closed.
+
+**Next:** (1) harden `assign_nested_names` for typedef'd-anonymous nesting so the foundational
+headers emit; (2) wire `tool_win32` to `write_by_header` (allowlist = API + foundational header
+stems; supply the import-lib function→DLL map so `#[library("…")]` is populated) and write the
+snapshot to a staging dir for review; (3) make `const.rs` named-cast resolution header-aware (still
+`ref_map`-based); (4) retire the legacy claims/filter/two-pass machinery.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

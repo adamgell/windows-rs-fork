@@ -35,7 +35,7 @@ fn partition_by_defining_header() {
         .input("partition_input/a.h")
         .input("partition_input/b.h");
 
-    clang.write_by_header("Test", &scratch).unwrap();
+    clang.write_by_header("Test", &[], &scratch).unwrap();
 
     let shared = read(&scratch, "Shared");
     let a = read(&scratch, "A");
@@ -62,4 +62,13 @@ fn partition_by_defining_header() {
     assert!(a.contains("Shared::PSHARED"), "A.rdl:\n{a}");
     assert!(b.contains("Shared::HFOO"), "B.rdl:\n{b}");
     assert!(b.contains("Shared::PSHARED"), "B.rdl:\n{b}");
+
+    // A scalar typedef stays faithful in per-header mode: emitted as a named type in
+    // its defining header and referenced by name, never collapsed to the primitive.
+    assert!(
+        shared.contains("type LRESULT = i32"),
+        "Shared.rdl:\n{shared}"
+    );
+    assert!(b.contains("-> super::Shared::LRESULT"), "B.rdl:\n{b}");
+    assert!(!b.contains("type LRESULT"), "B.rdl:\n{b}");
 }

@@ -624,13 +624,21 @@ impl Type {
     }
 
     pub fn function_pointee(&self) -> Option<Self> {
-        if self.kind() == CXType_Pointer {
-            let pointee = self.pointee_type();
-            if pointee.kind() == CXType_FunctionProto || pointee.kind() == CXType_FunctionNoProto {
-                return Some(pointee);
+        match self.kind() {
+            // A bare function-type typedef (`typedef RET NAME(ARGS)`) carries the same
+            // signature as the pointer form and is emitted as the same callback.
+            CXType_FunctionProto | CXType_FunctionNoProto => Some(Self(self.0)),
+            CXType_Pointer => {
+                let pointee = self.pointee_type();
+                if pointee.kind() == CXType_FunctionProto
+                    || pointee.kind() == CXType_FunctionNoProto
+                {
+                    return Some(pointee);
+                }
+                None
             }
+            _ => None,
         }
-        None
     }
 
     pub fn num_arg_types(&self) -> i32 {
@@ -739,6 +747,8 @@ impl Type {
             CXType_LongLong => metadata::Type::I64,
             CXType_Float => metadata::Type::F32,
             CXType_Double => metadata::Type::F64,
+            // MSVC `long double` is 64-bit (identical to `double`).
+            CXType_LongDouble => metadata::Type::F64,
             CXType_WChar => metadata::Type::U16,
             CXType_Enum | CXType_Record => {
                 let decl = self.ty();
@@ -777,18 +787,15 @@ impl Type {
                 let decl = self.ty();
                 let name = decl.name();
                 if let Some(root) = parser.header_root {
-                    // Per-header mode: a scalar typedef still collapses to its
-                    // primitive, otherwise the reference resolves to the typedef's
-                    // own defining header. Every typedef is emitted in that header's
-                    // partition during the single AST walk, so there is no pending
-                    // pass and no `ref_map` consultation.
-                    if let Some(scalar) = collapse_scalar_typedef(&name, self) {
-                        scalar
-                    } else {
-                        let ns = header_namespace_of(&decl, root)
-                            .unwrap_or_else(|| parser.namespace.to_string());
-                        metadata::Type::value_named(&ns, &name)
-                    }
+                    // Per-header mode is fully faithful: a named scalar typedef is
+                    // *not* collapsed to its primitive but resolves to its own
+                    // defining header (where it is emitted as `type NAME = <prim>`),
+                    // so `HRESULT`/`BOOL`/`DWORD` keep their identity. Every typedef
+                    // is emitted in that header's partition during the single AST
+                    // walk, so there is no pending pass and no `ref_map` consultation.
+                    let ns = header_namespace_of(&decl, root)
+                        .unwrap_or_else(|| parser.namespace.to_string());
+                    metadata::Type::value_named(&ns, &name)
                 } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
@@ -861,6 +868,13 @@ impl Type {
                 // fixed array rather than guessing a placeholder length.
                 let element = self.array_element_type().to_type(parser);
                 metadata::Type::ArrayFixed(Box::new(element), 0)
+            }
+            // A bare function type reaching a value position (e.g. a typedef alias of
+            // another function-type typedef) decays to a function pointer; represent
+            // it as an opaque pointer rather than panicking. Function-pointer typedefs
+            // proper are handled earlier as callbacks.
+            CXType_FunctionProto | CXType_FunctionNoProto => {
+                metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1)
             }
             rest => panic!("{rest:?}"),
         }

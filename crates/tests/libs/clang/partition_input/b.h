@@ -5,3 +5,5 @@
 #include "shared.inl"
 
 void BThing(HFOO h, PSHARED p);
+
+LRESULT BReturn(void);
