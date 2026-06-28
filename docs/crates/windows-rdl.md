@@ -784,6 +784,60 @@ lowering. Regeneration is idempotent, so a scrape change that breaks lowering
 surfaces as a golden diff and a failing compile-check. Growing the slice as the
 header surface grows keeps the guard honest.
 
+**Delta probe — in-house winmd vs bundled win32metadata (the displacement gap).**
+Generating the *same* small `--flat --sys` slices (the `version` and `registry` crate
+filters) from both `default/Windows.Win32.winmd` (bundled) and the in-house
+`Windows.Win32.winmd`, then diffing, characterizes exactly what would change if the
+in-house metadata replaced the bundled one. The headline result: **the two are
+ABI-identical** — every struct has the same layout and field order, every function the
+same parameter arity and exporting DLL. There is no missing field, no wrong type width,
+no signature drift. All deltas are *nominal* (different spelling of the same primitive),
+and they cluster into three patterns, all consequences of the **faithful-capture**
+principle:
+
+1. **Typedef preservation vs collapse.** The in-house scrape keeps the SDK's typedef
+   chain verbatim (`DWORD`, `WORD`, `BYTE`, `WCHAR`, `LONG`, `LPCWSTR`, `LPDWORD`,
+   `PHKEY`, `SIZE_T → ULONG_PTR → u64`, `LSTATUS → LONG → i32`), whereas win32metadata
+   collapses each to its primitive (`u32`/`u16`/`u8`/`usize`/…) and renames the pointers
+   (`PWSTR`/`PCWSTR`/`PCSTR`). This is why the in-house slice emits ~13 % more lines —
+   they are extra `pub type` aliases, not extra surface.
+2. **Faithful real typedefs vs synthetic semantic types.** Where a *real* typedef exists
+   the in-house metadata uses it (`LSTATUS` for the `Reg*` return, `REGSAM` for
+   `samdesired`); win32metadata replaces it with an invented type (`WIN32_ERROR`,
+   `REG_SAM_FLAGS`). And where the headers only have loose `#define`s, win32metadata
+   *groups* them into a named flag/enum type (`REG_VALUE_TYPE`, `REG_OPEN_CREATE_OPTIONS`,
+   `REG_CREATE_KEY_DISPOSITION`, `HEAP_FLAGS`) and types the constants and parameters with
+   it; the in-house metadata leaves the constants as their faithful integer type and the
+   parameters as the raw `DWORD`. These synthetic groupings are a genuine win32metadata
+   *value-add* for the high-level `windows` projection (type-safe flags) — irrelevant to
+   `windows-sys`, but a real ergonomics question for the full projection.
+3. **Faithful C constant typing.** Plain `#define` macros become `i32` (the C
+   integer-literal type) in-house — `ERROR_INVALID_DATA: i32`, `KEY_READ: i32`,
+   `VER_NT_WORKSTATION: i32` — while win32metadata stamps them with the synthetic flag
+   type. Unsigned-suffixed macros (`REG_BINARY`/`REG_DWORD`/`REG_SZ`, defined `1ul`/`3ul`/
+   `4ul`) come through as `u32` in both. (A related nuance: `CHAR` collapses to `i8`
+   in-house, so `LPCSTR` is `*const i8` vs win32metadata's `PCSTR = *const u8` — a char
+   *signedness* spelling difference, still one byte and ABI-identical.)
+
+**Coverage gaps found (distinct from the nominal deltas), two clean patterns:**
+- **Handle-typed macro constants** — `HKEY_LOCAL_MACHINE`/`HKEY_CLASSES_ROOT`/… and
+  `INVALID_HANDLE_VALUE` are `#define`s that *cast an integer literal to a pointer/handle
+  type* (`((HKEY)(ULONG_PTR)((LONG)0x80000002))`, `((HANDLE)(LONG_PTR)-1)`). The const
+  scraper emits integer and fundamental-scalar casts but drops casts to a pointer/handle
+  type, so these are currently absent. win32metadata models them as constants. This is the
+  one scraper feature worth adding for parity (a faithful handle-constant is well-defined:
+  the literal reinterpreted as the pointer type).
+- **Headers outside the `windows.h` closure** — `RtlGetVersion` (WDK / `ntdll`) and
+  `CommitTransaction`/`CreateTransaction` (KTM, `ktmw32.h`) are simply not reachable from
+  the `windows.h` prelude. These are resolved by adding the header to the manifest (KTM) or
+  by the separate WDK winmd story (`RtlGetVersion`), not a converter fix.
+
+The takeaway for displacement: fidelity is already there; the work is a *policy* decision
+about the nominal layer — whether a downstream step should re-collapse aliases and
+re-synthesize the flag/enum groupings to keep `windows`/`windows-sys` diffs small, or
+whether the faithful spelling becomes the new baseline (a large but mechanical one-time
+diff). The handle-constant scraper gap is the only genuine fidelity item.
+
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 
 COM interfaces are authored in `.idl`, which carries `[in]`/`[out]`/`[retval]`/
