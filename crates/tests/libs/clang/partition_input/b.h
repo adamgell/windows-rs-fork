@@ -1,7 +1,6 @@
-// Partition B (namespace `Win.B`) references A's claimed handle `HFOO` and the
-// shared alias `PSHARED`. `HFOO` must resolve cross-namespace to `Win.A` (the
-// in-house owner), while `PSHARED` — which both partitions emit — must stay a
-// local typedef and never be wrongly qualified to A.
+// Header `b.h` (partition `Test.B`) references the shared handle `HFOO` and the shared
+// alias `PSHARED` defined in `shared.inl`; both must resolve to `Test.Shared` (the
+// header that defines them), not be re-emitted locally.
 #include "shared.inl"
 
 void BThing(HFOO h, PSHARED p);

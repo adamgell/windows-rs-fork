@@ -85,7 +85,6 @@ struct NamespaceSpec<'a> {
     library: &'a str,
     libraries: &'a HashMap<String, String>,
     filter: &'a [String],
-    claims: &'a [String],
 }
 
 impl<'a> Parser<'a> {
@@ -398,12 +397,6 @@ pub struct Clang {
     /// is stamped with that DLL; any other function falls back to [`library`].
     libraries: HashMap<String, String>,
     filter: Vec<String>,
-    /// Type names this namespace *claims* — declarations that live in a shared
-    /// prelude header (e.g. `HMONITOR` in `windef.h`) which no namespace header
-    /// references, but which the manifest assigns to this namespace. They are
-    /// emitted into the namespace even though the header filter would not select
-    /// them, giving shared-header types a faithful in-house owner.
-    claims: Vec<String>,
     target: Option<String>,
 }
 
@@ -517,26 +510,6 @@ impl Clang {
         self
     }
 
-    /// Adds a type name to this run's *claim* list — a shared-header declaration
-    /// (e.g. `HMONITOR`) the namespace owns even though no namespace header
-    /// references it and the filter would not select it. See [`claims`](Clang::claims).
-    pub fn claim(&mut self, claim: &str) -> &mut Self {
-        self.claims.push(claim.to_string());
-        self
-    }
-
-    /// Adds multiple claimed type names. See [`claim`](Clang::claim).
-    pub fn claims<I, S>(&mut self, claims: I) -> &mut Self
-    where
-        I: IntoIterator<Item = S>,
-        S: AsRef<str>,
-    {
-        for claim in claims {
-            self.claims.push(claim.as_ref().to_string());
-        }
-        self
-    }
-
     /// Add a single compiler argument to pass to libclang.
     pub fn arg<S: AsRef<str>>(&mut self, arg: S) -> &mut Self {
         self.args.push(arg.as_ref().to_string());
@@ -581,45 +554,9 @@ impl Clang {
             library: &self.library,
             libraries: &self.libraries,
             filter: &self.filter,
-            claims: &self.claims,
         };
         let rdl = self.parse_and_emit(&reference, std::slice::from_ref(&spec))?;
         write_to_file(&self.output, formatter::format(&rdl[0]))?;
-        Ok(())
-    }
-
-    /// Generates RDL for several namespaces from a single shared parse, writing one
-    /// `<leaf>.rdl` per partition into `output_dir`.
-    ///
-    /// The headers are parsed **once** (the `Clang` builder's `input`/`input_str` is the
-    /// shared translation unit — typically a `windows.h` prelude plus every API header),
-    /// then each [`Partition`] selects its own declarations by header filter and is
-    /// emitted into its namespace. This avoids re-parsing the large shared header set
-    /// per namespace, which dominates the cost of building the full SDK.
-    pub fn write_partition(&self, partitions: &[Partition], output_dir: &str) -> Result<(), Error> {
-        let reference = self.load_reference()?;
-        let specs: Vec<NamespaceSpec<'_>> = partitions
-            .iter()
-            .map(|p| NamespaceSpec {
-                namespace: &p.namespace,
-                library: &p.library,
-                libraries: &p.libraries,
-                filter: &p.headers,
-                claims: &p.claims,
-            })
-            .collect();
-
-        let rdls = self.parse_and_emit(&reference, &specs)?;
-
-        for (partition, rdl) in partitions.iter().zip(rdls) {
-            let leaf = partition
-                .namespace
-                .rsplit('.')
-                .next()
-                .unwrap_or(&partition.namespace);
-            write_to_file(&format!("{output_dir}/{leaf}.rdl"), formatter::format(&rdl))?;
-        }
-
         Ok(())
     }
 
@@ -1055,18 +992,6 @@ impl Clang {
             parser.process_cursor(child, collector, false)?;
         }
 
-        // Seed the namespace's *claimed* types: shared-prelude-header declarations
-        // (e.g. `HMONITOR` from `windef.h`) that the manifest assigns to this
-        // namespace even though no namespace header references them and the filter
-        // would not select them. Processing the declaration cursor directly emits it
-        // into this namespace (and pulls any of its own dependencies via the loop
-        // below), giving shared-header types a faithful in-house owner.
-        for claim in spec.claims {
-            if let Some(cursor) = find_claimed_cursor(tu, claim) {
-                parser.process_cursor(cursor, collector, false)?;
-            }
-        }
-
         // Emit typedef/callback items for types referenced by main-file items but defined
         // only in included headers. The vec may grow during this loop as transitive
         // dependencies are discovered.
@@ -1095,36 +1020,6 @@ impl Clang {
         collector.apply_iid_vars(&parser.iid_vars);
 
         Ok(parser.pending_macros)
-    }
-}
-
-/// A namespace to emit from a shared [`Clang::write_partition`] parse: the namespace
-/// name, the header path-suffix filters selecting its declarations, the fallback DLL
-/// for its imported functions, and the per-symbol DLL map recovered from import
-/// libraries (see [`Partition::import_library`]).
-#[derive(Default)]
-pub struct Partition {
-    /// Full metadata namespace, e.g. `Windows.Win32.UI.HiDpi`.
-    pub namespace: String,
-    /// Header path-suffix filters; only declarations from matching headers are emitted.
-    pub headers: Vec<String>,
-    /// Fallback DLL recorded for imported functions not present in [`libraries`](Self::libraries).
-    pub library: String,
-    /// Per-symbol DLL overrides recovered from the SDK import libraries.
-    pub libraries: HashMap<String, String>,
-    /// Type names this namespace *claims* — shared-prelude-header declarations
-    /// (e.g. `HMONITOR` in `windef.h`) the namespace owns even though no namespace
-    /// header references them. See [`Clang::claims`].
-    pub claims: Vec<String>,
-}
-
-impl Partition {
-    /// Reads a COFF import library (`.lib`) and adds every symbol → DLL mapping it
-    /// declares. Existing mappings win, so earlier (more specific) libraries take
-    /// precedence over later ones.
-    pub fn import_library(&mut self, path: &str) -> Result<&mut Self, Error> {
-        extend_libraries(&mut self.libraries, path)?;
-        Ok(self)
     }
 }
 
@@ -1267,37 +1162,6 @@ struct MacroEval<'a> {
     source: MacroSource<'a>,
     index: &'a Index,
     args: &'a [&'a str],
-}
-
-/// Find the top-level declaration cursor named `name` — a struct/union/enum/typedef/
-/// class *definition* — descending into `extern "C"`/`extern "C++"` linkage-spec
-/// blocks. Used to emit a namespace's [claimed](Clang::claims) types: shared-prelude
-/// declarations (e.g. `HMONITOR` from `windef.h`) that the header filter does not
-/// select because no namespace header references them.
-fn find_claimed_cursor(tu: &TranslationUnit, name: &str) -> Option<Cursor> {
-    fn search(cursor: Cursor, name: &str) -> Option<Cursor> {
-        for child in cursor.children() {
-            if child.kind() == CXCursor_LinkageSpec {
-                if let Some(found) = search(child, name) {
-                    return Some(found);
-                }
-                continue;
-            }
-            let is_type_decl = matches!(
-                child.kind(),
-                CXCursor_StructDecl
-                    | CXCursor_UnionDecl
-                    | CXCursor_EnumDecl
-                    | CXCursor_TypedefDecl
-                    | CXCursor_ClassDecl
-            );
-            if is_type_decl && child.is_definition() && child.name() == name {
-                return Some(child);
-            }
-        }
-        None
-    }
-    search(tu.cursor(), name)
 }
 
 /// Wraps a collector's items in the nested `mod` path for `namespace`, producing the

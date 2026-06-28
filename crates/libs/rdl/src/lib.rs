@@ -15,7 +15,6 @@ use syn::spanned::Spanned;
 use windows_metadata as metadata;
 
 pub use clang::Clang;
-pub use clang::Partition;
 pub use error::Error;
 use proc_macro2::{Literal, Span, TokenStream};
 use quote::{format_ident, quote};

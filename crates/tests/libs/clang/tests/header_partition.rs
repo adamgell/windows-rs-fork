@@ -10,9 +10,9 @@
 //   * `a.h` → `Test.A`: `AThing(PSHARED)` — resolves `PSHARED` to `Test.Shared`.
 //   * `b.h` → `Test.B`: `BThing(HFOO, PSHARED)` — both resolve to `Test.Shared`.
 //
-// This is the faithful replacement for the editorial-namespace machinery exercised by
-// `partition.rs`: ownership and cross-references both come from the clang cursor's
-// defining header.
+// This is the faithful, source-expressed partitioning that replaced the editorial
+// namespace machinery: ownership and cross-references both come from the clang
+// cursor's defining header.
 
 fn read(dir: &str, leaf: &str) -> String {
     std::fs::read_to_string(format!("{dir}/{leaf}.rdl")).unwrap()

@@ -649,10 +649,22 @@ the snapshot dir, so a partition that stops being emitted cannot linger. Regener
 top-level buffer (parsed as `.h`, an empty stem) so it cannot create an empty `Windows.Win32.`
 partition.
 
-**Next:** retire the legacy claims/filter/two-pass machinery (the per-namespace `process_tu`,
-`build_ref_map`/`build_resolution_map`, and the editorial-namespace `write()` path) now that the
-per-header closure is the canonical pipeline; then grow the `headers` surface toward the full Win32
-API and begin shrinking the upstream `--reference` fallback toward zero.
+**Editorial multi-namespace partition engine retired.** The superseded `Clang::write_partition` +
+the `Partition` type + the `claims` routing mechanism (claim-builder, `find_claimed_cursor`, and the
+single-owner two-pass table they fed) have been removed — they were the editorial-namespace approach,
+proven dead with the per-header closure as the canonical path, and had no production caller (only the
+old `partition.rs` test, now deleted along with its `upstream.rdl` fixture and the `claims.h`
+snapshot). **The `write()` path stays:** it is *not* legacy — it is the live single-namespace
+"C/IDL header → RDL with a reference winmd" pipeline that `tool_webview`, `tool_reactor`, and
+`tool_rdl_roundtrip` use to project COM/WinRT headers (`parse_and_emit`/`process_tu`/`build_ref_map`/
+`build_resolution_map` are load-bearing for those crates). `Clang::import_library`/`libraries` are
+likewise shared — the per-header pipeline uses them for the function→DLL map.
+
+**Next:** grow the `headers` surface in `win32.toml` toward the full Win32 API and begin shrinking the
+upstream `--reference` fallback toward zero (feed the in-house `Windows.Win32.winmd` back as the
+reference for the COM/WinRT `write()` tools). The remaining win32-specific `filter`-based selection in
+`write()`/`process_tu` is only exercised by the editorial path; it can be revisited once the COM/WinRT
+tools migrate to per-header partitioning, but it is *not* dead today.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 
