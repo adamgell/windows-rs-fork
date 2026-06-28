@@ -67,6 +67,16 @@ struct Manifest {
     /// corpus is always the `desktop` profile; other profiles are opt-in dev runs.
     #[serde(default)]
     profiles: BTreeMap<String, Vec<String>>,
+    /// In-scope header directory segments (e.g. `["um", "shared"]`). A declaration whose
+    /// defining header lives under one of these SDK directories is emitted
+    /// unconditionally; anything else the `windows.h` prelude transitively pulls in (the
+    /// C-runtime under `ucrt`, the MSVC toolset `include`) is emitted only when an
+    /// in-scope declaration references it, and is otherwise dropped. This is
+    /// reachability-by-reference capture: it scopes the metadata to the Windows API
+    /// surface without an allowlist (the genuine cross-over types — `size_t`, `va_list`,
+    /// `EXCEPTION_DISPOSITION` — survive because in-scope APIs reference them).
+    #[serde(default)]
+    scope: Vec<String>,
 }
 
 fn main() {
@@ -128,6 +138,7 @@ fn main() {
         .args(CLANG_ARGS)
         .args(["-include", SAL_SHIM])
         .args(&include_args)
+        .scope(&manifest.scope)
         .input_str(&source);
 
     // Faithful function → DLL mapping: read the per-DLL import libraries so a symbol

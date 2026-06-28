@@ -417,6 +417,13 @@ pub struct Clang {
     libraries: HashMap<String, String>,
     filter: Vec<String>,
     target: Option<String>,
+    /// In-scope header directory segments (e.g. `["um", "shared"]`) for
+    /// reachability-by-reference capture in [`write_by_header`](Self::write_by_header).
+    /// When non-empty, a declaration whose defining header lives *outside* these
+    /// directories is emitted only if it is transitively referenced by an in-scope
+    /// declaration; unreferenced out-of-scope declarations (C-runtime / compiler-toolset
+    /// noise) are swept. Empty (the default) emits the whole closure unchanged.
+    scope: Vec<String>,
 }
 
 impl Clang {
@@ -558,6 +565,25 @@ impl Clang {
         self
     }
 
+    /// Sets the in-scope header directory segments for reachability-by-reference
+    /// capture in [`write_by_header`](Self::write_by_header), e.g. `["um", "shared"]`
+    /// to treat only the SDK API headers as in-scope. A declaration whose defining
+    /// header path contains one of these segments (as a `/<seg>/` directory) is
+    /// emitted unconditionally; any other declaration (C-runtime under `ucrt`, the
+    /// MSVC toolset `include`, …) is emitted only when transitively referenced by an
+    /// in-scope declaration, and otherwise dropped. Leaving this empty emits the
+    /// entire parse closure unchanged.
+    pub fn scope<I, S>(&mut self, scope: I) -> &mut Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        for seg in scope {
+            self.scope.push(seg.as_ref().to_string());
+        }
+        self
+    }
+
     /// Returns the version string reported by the loaded libclang, e.g.
     /// `"clang version 18.1.0 (...)"`.  Loads libclang on first call.
     pub fn version() -> Result<String, Error> {
@@ -649,6 +675,9 @@ impl Clang {
         }
 
         let mut collectors: BTreeMap<String, Collector> = BTreeMap::new();
+        // Per-partition scope flag (defining-header stem → in-scope), accumulated while
+        // bucketing so the reachability sweep below knows which partitions are roots.
+        let mut scope_in: BTreeMap<String, bool> = BTreeMap::new();
 
         for (input, tu) in &h_tus {
             self.process_tu_by_header(
@@ -656,6 +685,7 @@ impl Clang {
                 root,
                 allow,
                 &mut collectors,
+                &mut scope_in,
                 MacroEval {
                     source: MacroSource::File(input),
                     index: &index,
@@ -669,6 +699,7 @@ impl Clang {
                 root,
                 allow,
                 &mut collectors,
+                &mut scope_in,
                 MacroEval {
                     source: MacroSource::Str(content),
                     index: &index,
@@ -677,8 +708,22 @@ impl Clang {
             )?;
         }
 
+        // Reachability-by-reference sweep: when a scope is declared, drop every
+        // out-of-scope declaration that no in-scope declaration transitively references
+        // (the C-runtime / compiler-toolset closure that `windows.h` pulls in). The
+        // genuine cross-over types (`size_t`, `va_list`, `EXCEPTION_DISPOSITION`, …)
+        // survive automatically because in-scope APIs reference them — no allowlist.
+        if !self.scope.is_empty() {
+            sweep_unreferenced(&mut collectors, &scope_in);
+        }
+
         let mut outputs = BTreeMap::new();
         for (stem, collector) in &collectors {
+            // A partition fully emptied by the sweep is not written (its stale file, if
+            // any, was already removed before regeneration).
+            if collector.is_empty() {
+                continue;
+            }
             // Every file emits the single flat root namespace; the stem only names the
             // file on disk. Dedup guarantees no entity name appears in two files.
             outputs.insert(stem.clone(), emit_module(root, collector)?);
@@ -697,6 +742,7 @@ impl Clang {
         root: &str,
         allow: &HashSet<&str>,
         collectors: &mut BTreeMap<String, Collector>,
+        scope_in: &mut BTreeMap<String, bool>,
         eval: MacroEval<'_>,
     ) -> Result<(), Error> {
         for diag in tu.diagnostics() {
@@ -767,6 +813,17 @@ impl Clang {
             let stem = header_stem_of(&child).expect("filtered above");
             if !allow.is_empty() && !allow.contains(stem.as_str()) {
                 continue;
+            }
+            // Classify this partition's scope from the defining-header path. A stem maps
+            // to a single header, so any cursor settles it; `or` keeps it in-scope if any
+            // contributing cursor is in-scope (defensive against path quirks).
+            if !self.scope.is_empty() {
+                let in_scope =
+                    header_path_of(&child).is_none_or(|p| header_in_scope(&p, &self.scope));
+                scope_in
+                    .entry(stem.clone())
+                    .and_modify(|v| *v |= in_scope)
+                    .or_insert(in_scope);
             }
             buckets.entry(stem).or_default().push((child, extern_c));
         }
@@ -1142,15 +1199,7 @@ fn build_resolution_map(
 /// Returns `None` for cursors with no associated file (builtins, the predefined
 /// translation-unit buffer).
 fn header_stem_of(cursor: &Cursor) -> Option<String> {
-    let file = cursor.file_name();
-    let file = if file.is_empty() {
-        cursor.expansion_file_name()
-    } else {
-        file
-    };
-    if file.is_empty() {
-        return None;
-    }
+    let file = header_path_of(cursor)?;
     let stem = header_stem_to_namespace(&file);
     if stem.is_empty() {
         // The synthetic top-level translation-unit buffer is parsed as `.h` (an empty
@@ -1159,6 +1208,153 @@ fn header_stem_of(cursor: &Cursor) -> Option<String> {
         return None;
     }
     Some(stem)
+}
+
+/// Returns the full defining-header path for `cursor` (the spelling location, falling
+/// back to the macro expansion location), or `None` for cursors with no associated file.
+/// Unlike [`header_stem_of`] this keeps the directory, so the scope predicate can tell an
+/// SDK `um`/`shared` header from a C-runtime (`ucrt`) or MSVC-toolset (`include`) one.
+fn header_path_of(cursor: &Cursor) -> Option<String> {
+    let file = cursor.file_name();
+    let file = if file.is_empty() {
+        cursor.expansion_file_name()
+    } else {
+        file
+    };
+    if file.is_empty() { None } else { Some(file) }
+}
+
+/// Whether a defining-header `path` is in scope: one of its directory components (after
+/// collapsing `.`/`..`) equals a `scope` segment, e.g. `um`/`shared` matches
+/// `…/Include/10.0.26100.0/um/winuser.h` (and the nested `…/um/gl/gl.h`) but not a
+/// C-runtime header under `…/ucrt/`. Matching is case-insensitive, separator-agnostic,
+/// and component-based so a sibling directory reached via `..` cannot match by substring.
+fn header_in_scope(path: &str, scope: &[String]) -> bool {
+    let norm = path.replace('\\', "/").to_lowercase();
+    let mut components: Vec<&str> = vec![];
+    for part in norm.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                components.pop();
+            }
+            other => components.push(other),
+        }
+    }
+    // The final component is the file name itself; only the directory components define
+    // scope.
+    let dirs = components.split_last().map_or(&[][..], |(_, dirs)| dirs);
+    let want: HashSet<String> = scope.iter().map(|s| s.to_lowercase()).collect();
+    dirs.iter().any(|dir| want.contains(*dir))
+}
+
+/// Collects the bare names of every nominal type (`ClassName`/`ValueName`, including
+/// generic arguments) referenced by `ty`, descending through pointer/array/reference
+/// wrappers. Primitive and built-in types contribute no name.
+fn collect_type_refs(ty: &metadata::Type, out: &mut HashSet<String>) {
+    match ty {
+        metadata::Type::ClassName(name) | metadata::Type::ValueName(name) => {
+            out.insert(name.name.clone());
+            for generic in &name.generics {
+                collect_type_refs(generic, out);
+            }
+        }
+        metadata::Type::Array(inner)
+        | metadata::Type::RefMut(inner)
+        | metadata::Type::RefConst(inner)
+        | metadata::Type::PtrMut(inner, _)
+        | metadata::Type::PtrConst(inner, _)
+        | metadata::Type::ArrayFixed(inner, _) => collect_type_refs(inner, out),
+        _ => {}
+    }
+}
+
+/// Collects the bare names of every type `item` references through its signature: function
+/// and callback parameters/returns, interface base and method signatures, struct/union
+/// field types, and typedef targets. Constants, enums, and GUID constants reference only
+/// primitives (or the always-in-scope `GUID`), so they contribute no edges.
+fn item_refs(item: &Item, out: &mut HashSet<String>) {
+    match item {
+        Item::Fn(item) => {
+            for param in &item.params {
+                collect_type_refs(&param.ty, out);
+            }
+            collect_type_refs(&item.return_type, out);
+        }
+        Item::Callback(item) => {
+            for param in &item.params {
+                collect_type_refs(&param.ty, out);
+            }
+            collect_type_refs(&item.return_type, out);
+        }
+        Item::Interface(item) => {
+            if let Some(base) = &item.base {
+                collect_type_refs(base, out);
+            }
+            for method in &item.methods {
+                for param in &method.params {
+                    collect_type_refs(&param.ty, out);
+                }
+                collect_type_refs(&method.return_type, out);
+            }
+        }
+        Item::Struct(item) => {
+            for field in &item.fields {
+                collect_type_refs(&field.ty, out);
+            }
+        }
+        Item::Typedef(item) => collect_type_refs(&item.ty, out),
+        Item::Const(_) | Item::Enum(_) | Item::GuidConst(_) => {}
+    }
+}
+
+/// Reachability-by-reference sweep. Roots are every declaration in an in-scope partition;
+/// the type-reference graph is then walked to mark every transitively referenced name.
+/// Each out-of-scope partition keeps only its marked declarations, so the C-runtime and
+/// compiler-toolset closure that no in-scope API references falls away while genuine
+/// cross-over types (referenced from in-scope code) survive without any allowlist.
+fn sweep_unreferenced(
+    collectors: &mut BTreeMap<String, Collector>,
+    scope_in: &BTreeMap<String, bool>,
+) {
+    // A partition with no recorded scope (e.g. the hand-authored seed, or a stem the
+    // bucketing never classified) is treated as in-scope so the sweep can only ever
+    // *remove* known out-of-scope noise, never in-scope surface.
+    let in_scope = |stem: &str| scope_in.get(stem).copied().unwrap_or(true);
+
+    let mut edges: HashMap<String, HashSet<String>> = HashMap::new();
+    let mut known: HashSet<String> = HashSet::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut stack: Vec<String> = vec![];
+    for (stem, collector) in collectors.iter() {
+        let roots = in_scope(stem);
+        for (name, item) in collector.iter() {
+            known.insert(name.clone());
+            let mut refs = HashSet::new();
+            item_refs(item, &mut refs);
+            edges.insert(name.clone(), refs);
+            if roots && seen.insert(name.clone()) {
+                stack.push(name.clone());
+            }
+        }
+    }
+
+    while let Some(name) = stack.pop() {
+        if let Some(refs) = edges.get(&name) {
+            for r in refs {
+                if known.contains(r) && seen.insert(r.clone()) {
+                    stack.push(r.clone());
+                }
+            }
+        }
+    }
+
+    for (stem, collector) in collectors.iter_mut() {
+        if in_scope(stem) {
+            continue;
+        }
+        collector.retain(|name| seen.contains(name));
+    }
 }
 
 /// Reduces a header path to its partition leaf name: the file stem (basename minus

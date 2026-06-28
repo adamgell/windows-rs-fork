@@ -16,6 +16,19 @@
 
 root = "Windows.Win32"
 
+# Reachability scope: the SDK directories whose headers are *the Windows API*. A
+# declaration defined under `um/` or `shared/` is emitted unconditionally; everything
+# else the `#include <windows.h>` prelude transitively drags in — the C-runtime under
+# `ucrt/` and the MSVC compiler toolset `include/` (`<string.h>`, `<vcruntime.h>`,
+# `<stdlib.h>`, the `errno`/`INT_MAX` constants, ~456 cdecl CRT functions) — is emitted
+# only when an in-scope declaration references it, and is otherwise dropped. This is
+# reachability-by-reference, not an allowlist: the genuine cross-over types that real
+# Win32 APIs reference (`size_t`, `va_list`, `EXCEPTION_DISPOSITION`) survive
+# automatically, with no per-symbol curation. The same mechanism scopes a 3rd-party
+# target (set `scope = ["wil"]` etc.) to its own headers while the platform resolves
+# through a `--reference` winmd.
+scope = ["um", "shared"]
+
 # The API headers to bring into scope. Each is `#include`d behind a `#include
 # <windows.h>` prelude so its prerequisites are satisfied. Every *defining header*
 # reachable from these is emitted as its own partition, so the foundational headers

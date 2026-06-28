@@ -20,6 +20,12 @@ impl Collector {
         self.0.insert(item.to_string(), item);
     }
 
+    /// Keeps only the entries whose name satisfies `keep`, dropping the rest. Used by the
+    /// reachability sweep to remove unreferenced out-of-scope declarations.
+    pub fn retain(&mut self, mut keep: impl FnMut(&str) -> bool) {
+        self.0.retain(|name, _| keep(name));
+    }
+
     /// Mark the named enum as a flags enum (sets `Enum::flags = true`).
     ///
     /// Called after a `DEFINE_ENUM_FLAG_OPERATORS(Name)` macro expansion is

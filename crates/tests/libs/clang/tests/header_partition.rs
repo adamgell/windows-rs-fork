@@ -95,3 +95,45 @@ fn partition_by_defining_header() {
     assert!(b.contains("SIZE_T"), "b.rdl:\n{b}");
     assert!(!b.contains("type SIZE_T"), "b.rdl:\n{b}");
 }
+
+// Reachability-by-reference scope sweep. `scope_api/api.h` is in scope; it `#include`s
+// the out-of-scope `scope_crt/crt.h` and references `APITYPE` from it. With
+// `scope(["scope_api"])`, every in-scope declaration is emitted, but an out-of-scope
+// declaration survives only when an in-scope declaration transitively references it:
+//   * `APITYPE` — referenced by the in-scope `ApiCall`, so it is kept (the genuine
+//     cross-over type, like `va_list`/`EXCEPTION_DISPOSITION` in the real corpus).
+//   * `CRTNOISE` / `CrtOnly` — referenced by nothing in scope, so they are swept (the
+//     C-runtime noise `windows.h` drags in but the Windows API never references).
+#[test]
+fn scope_sweeps_unreferenced_out_of_scope() {
+    let scratch = format!("{}/header_scope", env!("OUT_DIR"));
+    std::fs::create_dir_all(&scratch).unwrap();
+
+    let mut clang = windows_rdl::clang();
+    clang
+        .args([
+            "-x",
+            "c++",
+            "--target=x86_64-pc-windows-msvc",
+            "-fms-extensions",
+        ])
+        .library("test.dll")
+        .scope(["scope_api"])
+        .input("partition_input/scope_api/api.h");
+
+    clang.write_by_header("Test", &[], &scratch).unwrap();
+
+    let api = read(&scratch, "api");
+    let crt = read(&scratch, "crt");
+
+    // The in-scope API surface is emitted and references the cross-over type by name.
+    assert!(api.contains("fn ApiCall"), "api.rdl:\n{api}");
+    assert!(api.contains("APITYPE"), "api.rdl:\n{api}");
+
+    // The referenced out-of-scope type survives the sweep, in its own (out-of-scope) file.
+    assert!(crt.contains("type APITYPE = i32"), "crt.rdl:\n{crt}");
+
+    // The unreferenced out-of-scope declarations are swept.
+    assert!(!crt.contains("CRTNOISE"), "crt.rdl:\n{crt}");
+    assert!(!crt.contains("CrtOnly"), "crt.rdl:\n{crt}");
+}
