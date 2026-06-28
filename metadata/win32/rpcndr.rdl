@@ -1,803 +1,801 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        mod Rpcndr {
-            struct ARRAY_INFO {
-                Dimension: i32,
-                BufferConformanceMark: *mut u32,
-                BufferVarianceMark: *mut u32,
-                MaxCountArray: *mut u32,
-                OffsetArray: *mut u32,
-                ActualCountArray: *mut u32,
-            }
-            union CLIENT_CALL_RETURN {
-                Pointer: *mut void,
-                Simple: super::Basetsd::LONG_PTR,
-            }
-            struct COMM_FAULT_OFFSETS {
-                CommOffset: i16,
-                FaultOffset: i16,
-            }
-            extern fn CS_TAG_GETTING_ROUTINE(hBinding: super::Rpcdce::RPC_BINDING_HANDLE, fServerSide: i32, pulSendingTag: *mut u32, pulDesiredReceivingTag: *mut u32, pulReceivingTag: *mut u32, pStatus: *mut error_status_t);
-            extern fn CS_TYPE_FROM_NETCS_ROUTINE(hBinding: super::Rpcdce::RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, pNetworkData: *mut byte, ulNetworkDataLength: u32, ulLocalBufferSize: u32, pLocalData: *mut void, pulLocalDataLength: *mut u32, pStatus: *mut error_status_t);
-            extern fn CS_TYPE_LOCAL_SIZE_ROUTINE(hBinding: super::Rpcdce::RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, ulNetworkBufferSize: u32, conversionType: *mut IDL_CS_CONVERT, pulLocalBufferSize: *mut u32, pStatus: *mut error_status_t);
-            extern fn CS_TYPE_NET_SIZE_ROUTINE(hBinding: super::Rpcdce::RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, ulLocalBufferSize: u32, conversionType: *mut IDL_CS_CONVERT, pulNetworkBufferSize: *mut u32, pStatus: *mut error_status_t);
-            extern fn CS_TYPE_TO_NETCS_ROUTINE(hBinding: super::Rpcdce::RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, pLocalData: *mut void, ulLocalDataLength: u32, pNetworkData: *mut byte, pulNetworkDataLength: *mut u32, pStatus: *mut error_status_t);
-            extern fn EXPR_EVAL(param_0: *mut MIDL_STUB_MESSAGE);
-            struct FULL_PTR_XLAT_TABLES {
-                RefIdToPointer: *mut void,
-                PointerToRefId: *mut void,
-                NextRefId: u32,
-                XlatSide: XLAT_SIDE,
-            }
-            struct GENERIC_BINDING_INFO {
-                pObj: *mut void,
-                Size: u32,
-                pfnBind: GENERIC_BINDING_ROUTINE,
-                pfnUnbind: GENERIC_UNBIND_ROUTINE,
-            }
-            extern fn GENERIC_BINDING_ROUTINE(param_0: *mut void) -> *mut void;
-            struct GENERIC_BINDING_ROUTINE_PAIR {
-                pfnBind: GENERIC_BINDING_ROUTINE,
-                pfnUnbind: GENERIC_UNBIND_ROUTINE,
-            }
-            extern fn GENERIC_UNBIND_ROUTINE(param_0: *mut void, param_1: *mut u8);
-            #[repr(i32)]
-            enum IDL_CS_CONVERT {
-                IDL_CS_NO_CONVERT = 0,
-                IDL_CS_IN_PLACE_CONVERT = 1,
-                IDL_CS_NEW_BUFFER_CONVERT = 2,
-            }
-            #[library("")]
-            extern "system" fn I_RpcDefaultAllocate(bh: super::Rpcdce::handle_t, size: super::Vcruntime::size_t, RealAlloc: *mut u8) -> *mut void;
-            #[library("")]
-            extern "system" fn I_RpcDefaultFree(bh: super::Rpcdce::handle_t, param1: *mut void, RealFree: *mut u8);
-            struct MALLOC_FREE_STRUCT {
-                pfnAllocate: *mut u8,
-                pfnFree: *mut u8,
-            }
-            struct MIDL_FORMAT_STRING {
-                Pad: i16,
-                Format: [u8; 0],
-            }
-            struct MIDL_INTERCEPTION_INFO {
-                Version: u32,
-                ProcString: PFORMAT_STRING,
-                ProcFormatOffsetTable: *const u16,
-                ProcCount: u32,
-                TypeString: PFORMAT_STRING,
-            }
-            struct MIDL_INTERFACE_METHOD_PROPERTIES {
-                MethodCount: u16,
-                MethodProperties: *const *const MIDL_METHOD_PROPERTY_MAP,
-            }
-            struct MIDL_METHOD_PROPERTY {
-                Id: u32,
-                Value: super::Basetsd::ULONG_PTR,
-            }
-            struct MIDL_METHOD_PROPERTY_MAP {
-                Count: u32,
-                Properties: *const MIDL_METHOD_PROPERTY,
-            }
-            struct MIDL_SERVER_INFO {
-                pStubDesc: PMIDL_STUB_DESC,
-                DispatchTable: *const SERVER_ROUTINE,
-                ProcString: PFORMAT_STRING,
-                FmtStringOffset: *const u16,
-                ThunkTable: *const STUB_THUNK,
-                pTransferSyntax: super::Rpcdcep::PRPC_SYNTAX_IDENTIFIER,
-                nCount: super::Basetsd::ULONG_PTR,
-                pSyntaxInfo: PMIDL_SYNTAX_INFO,
-            }
-            struct MIDL_STUBLESS_PROXY_INFO {
-                pStubDesc: PMIDL_STUB_DESC,
-                ProcFormatString: PFORMAT_STRING,
-                FormatStringOffset: *const u16,
-                pTransferSyntax: super::Rpcdcep::PRPC_SYNTAX_IDENTIFIER,
-                nCount: super::Basetsd::ULONG_PTR,
-                pSyntaxInfo: PMIDL_SYNTAX_INFO,
-            }
-            struct MIDL_STUB_DESC {
-                RpcInterfaceInformation: *mut void,
-                pfnAllocate: *mut u8,
-                pfnFree: *mut u8,
-                IMPLICIT_HANDLE_INFO: MIDL_STUB_DESC_0,
-                apfnNdrRundownRoutines: *const NDR_RUNDOWN,
-                aGenericBindingRoutinePairs: *const GENERIC_BINDING_ROUTINE_PAIR,
-                apfnExprEval: *const EXPR_EVAL,
-                aXmitQuintuple: *const XMIT_ROUTINE_QUINTUPLE,
-                pFormatTypes: *const u8,
-                fCheckBounds: i32,
-                Version: u32,
-                pMallocFreeStruct: *mut MALLOC_FREE_STRUCT,
-                MIDLVersion: i32,
-                CommFaultOffsets: *const COMM_FAULT_OFFSETS,
-                aUserMarshalQuadruple: *const USER_MARSHAL_ROUTINE_QUADRUPLE,
-                NotifyRoutineTable: *const NDR_NOTIFY_ROUTINE,
-                mFlags: super::Basetsd::ULONG_PTR,
-                CsRoutineTables: *const NDR_CS_ROUTINES,
-                ProxyServerInfo: *mut void,
-                pExprInfo: *const NDR_EXPR_DESC,
-            }
-            union MIDL_STUB_DESC_0 {
-                pAutoHandle: *mut super::Rpcdce::handle_t,
-                pPrimitiveHandle: *mut super::Rpcdce::handle_t,
-                pGenericBindingInfo: PGENERIC_BINDING_INFO,
-            }
-            struct MIDL_STUB_MESSAGE {
-                RpcMsg: super::Rpcdcep::PRPC_MESSAGE,
-                Buffer: *mut u8,
-                BufferStart: *mut u8,
-                BufferEnd: *mut u8,
-                BufferMark: *mut u8,
-                BufferLength: u32,
-                MemorySize: u32,
-                Memory: *mut u8,
-                IsClient: u8,
-                Pad: u8,
-                uFlags2: u16,
-                ReuseBuffer: i32,
-                pAllocAllNodesContext: *mut NDR_ALLOC_ALL_NODES_CONTEXT,
-                pPointerQueueState: *mut NDR_POINTER_QUEUE_STATE,
-                IgnoreEmbeddedPointers: i32,
-                PointerBufferMark: *mut u8,
-                CorrDespIncrement: u8,
-                uFlags: u8,
-                UniquePtrCount: u16,
-                MaxCount: super::Basetsd::ULONG_PTR,
-                Offset: u32,
-                ActualCount: u32,
-                pfnAllocate: *mut u8,
-                pfnFree: *mut u8,
-                StackTop: *mut u8,
-                pPresentedType: *mut u8,
-                pTransmitType: *mut u8,
-                SavedHandle: super::Rpcdce::handle_t,
-                StubDesc: *const MIDL_STUB_DESC,
-                FullPtrXlatTables: *mut FULL_PTR_XLAT_TABLES,
-                FullPtrRefId: u32,
-                PointerLength: u32,
-                _bitfield: i32,
-                dwDestContext: u32,
-                pvDestContext: *mut void,
-                SavedContextHandles: *mut NDR_SCONTEXT,
-                ParamNumber: i32,
-                pRpcChannelBuffer: super::Objidlbase::IRpcChannelBuffer,
-                pArrayInfo: PARRAY_INFO,
-                SizePtrCountArray: *mut u32,
-                SizePtrOffsetArray: *mut u32,
-                SizePtrLengthArray: *mut u32,
-                pArgQueue: *mut void,
-                dwStubPhase: u32,
-                LowStackMark: *mut void,
-                pAsyncMsg: PNDR_ASYNC_MESSAGE,
-                pCorrInfo: PNDR_CORRELATION_INFO,
-                pCorrMemory: *mut u8,
-                pMemoryList: *mut void,
-                pCSInfo: super::Basetsd::INT_PTR,
-                ConformanceMark: *mut u8,
-                VarianceMark: *mut u8,
-                Unused: super::Basetsd::INT_PTR,
-                pContext: *mut _NDR_PROC_CONTEXT,
-                ContextHandleHash: *mut void,
-                pUserMarshalList: *mut void,
-                pFullPtrFormat: *mut u8,
-                Reserved51_4: super::Basetsd::INT_PTR,
-                Reserved51_5: super::Basetsd::INT_PTR,
-            }
-            struct MIDL_SYNTAX_INFO {
-                TransferSyntax: super::Rpcdcep::RPC_SYNTAX_IDENTIFIER,
-                DispatchTable: *mut super::Rpcdcep::RPC_DISPATCH_TABLE,
-                ProcString: PFORMAT_STRING,
-                FmtStringOffset: *const u16,
-                TypeString: PFORMAT_STRING,
-                aUserMarshalQuadruple: *const void,
-                pMethodProperties: *const MIDL_INTERFACE_METHOD_PROPERTIES,
-                pReserved2: super::Basetsd::ULONG_PTR,
-            }
-            struct MIDL_WINRT_TYPE_SERIALIZATION_INFO {
-                Version: u32,
-                TypeFormatString: PFORMAT_STRING,
-                FormatStringSize: u16,
-                TypeOffset: u16,
-                StubDesc: PMIDL_STUB_DESC,
-            }
-            const MIDL_WINRT_TYPE_SERIALIZATION_INFO_CURRENT_VERSION: i32 = 1;
-            #[library("")]
-            extern "system" fn MIDL_user_allocate(size: super::Vcruntime::size_t) -> *mut void;
-            #[library("")]
-            extern "system" fn MIDL_user_free(param0: *mut void);
-            const MidlInterceptionInfoVersionOne: i32 = 1;
-            const MidlWinrtTypeSerializationInfoVersionOne: i32 = 1;
-            #[library("")]
-            extern "system" fn NDRCContextBinding(CContext: NDR_CCONTEXT) -> super::Rpcdce::RPC_BINDING_HANDLE;
-            #[library("")]
-            extern "system" fn NDRCContextMarshall(CContext: NDR_CCONTEXT, pBuff: *mut void);
-            #[library("")]
-            extern "system" fn NDRCContextUnmarshall(pCContext: *mut NDR_CCONTEXT, hBinding: super::Rpcdce::RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32);
-            #[library("")]
-            extern "system" fn NDRCContextUnmarshall2(pCContext: *mut NDR_CCONTEXT, hBinding: super::Rpcdce::RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32);
-            #[library("")]
-            extern "system" fn NDRSContextMarshall(CContext: NDR_SCONTEXT, pBuff: *mut void, userRunDownIn: NDR_RUNDOWN);
-            #[library("")]
-            extern "system" fn NDRSContextMarshall2(BindingHandle: super::Rpcdce::RPC_BINDING_HANDLE, CContext: NDR_SCONTEXT, pBuff: *mut void, userRunDownIn: NDR_RUNDOWN, CtxGuard: *mut void, Flags: u32);
-            #[library("")]
-            extern "system" fn NDRSContextMarshallEx(BindingHandle: super::Rpcdce::RPC_BINDING_HANDLE, CContext: NDR_SCONTEXT, pBuff: *mut void, userRunDownIn: NDR_RUNDOWN);
-            #[library("")]
-            extern "system" fn NDRSContextUnmarshall(pBuff: *mut void, DataRepresentation: u32) -> NDR_SCONTEXT;
-            #[library("")]
-            extern "system" fn NDRSContextUnmarshall2(BindingHandle: super::Rpcdce::RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32, CtxGuard: *mut void, Flags: u32) -> NDR_SCONTEXT;
-            #[library("")]
-            extern "system" fn NDRSContextUnmarshallEx(BindingHandle: super::Rpcdce::RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32) -> NDR_SCONTEXT;
-            struct NDR_ALLOC_ALL_NODES_CONTEXT {}
-            type NDR_CCONTEXT = *mut void;
-            struct NDR_CS_ROUTINES {
-                pSizeConvertRoutines: *mut NDR_CS_SIZE_CONVERT_ROUTINES,
-                pTagGettingRoutines: *mut CS_TAG_GETTING_ROUTINE,
-            }
-            struct NDR_CS_SIZE_CONVERT_ROUTINES {
-                pfnNetSize: CS_TYPE_NET_SIZE_ROUTINE,
-                pfnToNetCs: CS_TYPE_TO_NETCS_ROUTINE,
-                pfnLocalSize: CS_TYPE_LOCAL_SIZE_ROUTINE,
-                pfnFromNetCs: CS_TYPE_FROM_NETCS_ROUTINE,
-            }
-            struct NDR_EXPR_DESC {
-                pOffset: *const u16,
-                pFormatExpr: PFORMAT_STRING,
-            }
-            const NDR_LOCAL_ENDIAN: i32 = 16;
-            extern fn NDR_NOTIFY2_ROUTINE(flag: boolean);
-            extern fn NDR_NOTIFY_ROUTINE();
-            struct NDR_POINTER_QUEUE_STATE {}
-            extern fn NDR_RUNDOWN(context: *mut void);
-            type NDR_SCONTEXT = *mut _NDR_SCONTEXT;
-            #[align(8)]
-            struct NDR_USER_MARSHAL_INFO {
-                InformationLevel: u32,
-                Anonymous: NDR_USER_MARSHAL_INFO_0,
-            }
-            union NDR_USER_MARSHAL_INFO_0 {
-                Level1: NDR_USER_MARSHAL_INFO_LEVEL1,
-            }
-            struct NDR_USER_MARSHAL_INFO_LEVEL1 {
-                Buffer: *mut void,
-                BufferSize: u32,
-                pfnAllocate: *mut u8,
-                pfnFree: *mut u8,
-                pRpcChannelBuffer: super::Objidlbase::IRpcChannelBuffer,
-                Reserved: [super::Basetsd::ULONG_PTR; 5],
-            }
-            #[library("")]
-            extern "C" fn Ndr64AsyncClientCall(pProxyInfo: *mut MIDL_STUBLESS_PROXY_INFO, nProcNum: u32, pReturnValue: *mut void, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "system" fn Ndr64AsyncServerCall(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn Ndr64AsyncServerCall64(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn Ndr64AsyncServerCallAll(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn Ndr64AsyncStubCall(pThis: super::Objidlbase::IRpcStubBuffer, pChannel: super::Objidlbase::IRpcChannelBuffer, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "C" fn Ndr64DcomAsyncClientCall(pProxyInfo: *mut MIDL_STUBLESS_PROXY_INFO, nProcNum: u32, pReturnValue: *mut void, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "system" fn Ndr64DcomAsyncStubCall(pThis: super::Objidlbase::IRpcStubBuffer, pChannel: super::Objidlbase::IRpcChannelBuffer, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "system" fn NdrAllocate(pStubMsg: PMIDL_STUB_MESSAGE, Len: super::Vcruntime::size_t) -> *mut void;
-            #[library("")]
-            extern "C" fn NdrAsyncClientCall(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "system" fn NdrAsyncServerCall(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrAsyncStubCall(pThis: super::Objidlbase::IRpcStubBuffer, pChannel: super::Objidlbase::IRpcChannelBuffer, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "system" fn NdrByteCountPointerBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrByteCountPointerFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrByteCountPointerMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrByteCountPointerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrClearOutParameters(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING, ArgAddr: *mut void);
-            #[library("")]
-            extern "C" fn NdrClientCall(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "C" fn NdrClientCall2(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "C" fn NdrClientCall3(pProxyInfo: *mut MIDL_STUBLESS_PROXY_INFO, nProcNum: u32, pReturnValue: *mut void, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "system" fn NdrClientContextMarshall(pStubMsg: PMIDL_STUB_MESSAGE, ContextHandle: NDR_CCONTEXT, fCheck: i32);
-            #[library("")]
-            extern "system" fn NdrClientContextUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pContextHandle: *mut NDR_CCONTEXT, BindHandle: super::Rpcdce::RPC_BINDING_HANDLE);
-            #[library("")]
-            extern "system" fn NdrClientGetSupportedSyntaxes(pInf: *mut super::Rpcdcep::RPC_CLIENT_INTERFACE, pCount: *mut u32, pArr: *mut *mut MIDL_SYNTAX_INFO) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn NdrClientInitialize(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, ProcNum: u32);
-            #[library("")]
-            extern "system" fn NdrClientInitializeNew(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, ProcNum: u32);
-            #[library("")]
-            extern "system" fn NdrComplexArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrComplexArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrComplexArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrComplexArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrComplexArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrComplexStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrComplexStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrComplexStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrComplexStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrComplexStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrConformantArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantStringBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantStringMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantStringMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrConformantStringUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrConformantStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantVaryingArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantVaryingArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantVaryingArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantVaryingArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrConformantVaryingArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantVaryingStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantVaryingStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConformantVaryingStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrConformantVaryingStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrConformantVaryingStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrContextHandleInitialize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> NDR_SCONTEXT;
-            #[library("")]
-            extern "system" fn NdrContextHandleMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrContextHandleSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConvert(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrConvert2(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING, NumberParams: i32);
-            #[library("")]
-            extern "system" fn NdrCorrelationFree(pStubMsg: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrCorrelationInitialize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut void, CacheSize: u32, flags: u32);
-            #[library("")]
-            extern "system" fn NdrCorrelationPass(pStubMsg: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrCreateServerInterfaceFromStub(pStub: super::Objidlbase::IRpcStubBuffer, pServerIf: *mut super::Rpcdcep::RPC_SERVER_INTERFACE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn NdrCsArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrCsArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrCsArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrCsArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrCsArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrCsTagBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrCsTagMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrCsTagMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrCsTagUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "C" fn NdrDcomAsyncClientCall(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
-            #[library("")]
-            extern "system" fn NdrDcomAsyncStubCall(pThis: super::Objidlbase::IRpcStubBuffer, pChannel: super::Objidlbase::IRpcChannelBuffer, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "system" fn NdrEncapsulatedUnionBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrEncapsulatedUnionFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrEncapsulatedUnionMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrEncapsulatedUnionMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrEncapsulatedUnionUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrFixedArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrFixedArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrFixedArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrFixedArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrFixedArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrFreeBuffer(pStubMsg: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrFullPointerXlatFree(pXlatTables: PFULL_PTR_XLAT_TABLES);
-            #[library("")]
-            extern "system" fn NdrFullPointerXlatInit(NumberOfPointers: u32, XlatSide: XLAT_SIDE) -> PFULL_PTR_XLAT_TABLES;
-            #[library("")]
-            extern "system" fn NdrGetBuffer(pStubMsg: PMIDL_STUB_MESSAGE, BufferLength: u32, Handle: super::Rpcdce::RPC_BINDING_HANDLE) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrGetDcomProtocolVersion(pStubMsg: PMIDL_STUB_MESSAGE, pVersion: *mut super::Rpcdcep::RPC_VERSION) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn NdrGetUserMarshalInfo(pFlags: *mut u32, InformationLevel: u32, pMarshalInfo: *mut NDR_USER_MARSHAL_INFO) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn NdrInterfacePointerBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrInterfacePointerFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrInterfacePointerMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrInterfacePointerMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrInterfacePointerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrMapCommAndFaultStatus(pStubMsg: PMIDL_STUB_MESSAGE, pCommStatus: *mut u32, pFaultStatus: *mut u32, Status: super::Rpc::RPC_STATUS) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn NdrNonConformantStringBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrNonConformantStringMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrNonConformantStringMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrNonConformantStringUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrNonEncapsulatedUnionBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrNonEncapsulatedUnionFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrNonEncapsulatedUnionMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrNonEncapsulatedUnionMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrNonEncapsulatedUnionUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrNsGetBuffer(pStubMsg: PMIDL_STUB_MESSAGE, BufferLength: u32, Handle: super::Rpcdce::RPC_BINDING_HANDLE) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrNsSendReceive(pStubMsg: PMIDL_STUB_MESSAGE, pBufferEnd: *mut u8, pAutoHandle: *mut super::Rpcdce::RPC_BINDING_HANDLE) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrOleAllocate(Size: super::Vcruntime::size_t) -> *mut void;
-            #[library("")]
-            extern "system" fn NdrOleFree(NodeToFree: *mut void);
-            #[library("")]
-            extern "system" fn NdrPartialIgnoreClientBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut void);
-            #[library("")]
-            extern "system" fn NdrPartialIgnoreClientMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut void);
-            #[library("")]
-            extern "system" fn NdrPartialIgnoreServerInitialize(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut void, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrPartialIgnoreServerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut void);
-            #[library("")]
-            extern "system" fn NdrPointerBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrPointerFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrPointerMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrPointerMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrPointerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrRangeUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrRpcSmClientAllocate(Size: super::Vcruntime::size_t) -> *mut void;
-            #[library("")]
-            extern "system" fn NdrRpcSmClientFree(NodeToFree: *mut void);
-            #[library("")]
-            extern "system" fn NdrRpcSmSetClientToOsf(pMessage: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrRpcSsDefaultAllocate(Size: super::Vcruntime::size_t) -> *mut void;
-            #[library("")]
-            extern "system" fn NdrRpcSsDefaultFree(NodeToFree: *mut void);
-            #[library("")]
-            extern "system" fn NdrRpcSsDisableAllocate(pMessage: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrRpcSsEnableAllocate(pMessage: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrSendReceive(pStubMsg: PMIDL_STUB_MESSAGE, pBufferEnd: *mut u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrServerCall(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrServerCall2(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrServerCall3(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrServerCallAll(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrServerCallNdr64(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrServerContextMarshall(pStubMsg: PMIDL_STUB_MESSAGE, ContextHandle: NDR_SCONTEXT, RundownRoutine: NDR_RUNDOWN);
-            #[library("")]
-            extern "system" fn NdrServerContextNewMarshall(pStubMsg: PMIDL_STUB_MESSAGE, ContextHandle: NDR_SCONTEXT, RundownRoutine: NDR_RUNDOWN, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrServerContextNewUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> NDR_SCONTEXT;
-            #[library("")]
-            extern "system" fn NdrServerContextUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE) -> NDR_SCONTEXT;
-            #[library("")]
-            extern "system" fn NdrServerGetSupportedSyntaxes(pInf: *mut super::Rpcdcep::RPC_SERVER_INTERFACE, pCount: *mut u32, pArr: *mut *mut MIDL_SYNTAX_INFO, pPreferSyntaxIndex: *mut u32) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn NdrServerInitialize(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrServerInitializeMarshall(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE);
-            #[library("")]
-            extern "system" fn NdrServerInitializeNew(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrServerInitializePartial(pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, RequestedBufferSize: u32);
-            #[library("")]
-            extern "system" fn NdrServerInitializeUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrServerMarshall(pThis: *mut void, pChannel: *mut void, pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrServerUnmarshall(pChannel: *mut void, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, pParamList: *mut void) -> i32;
-            #[library("")]
-            extern "system" fn NdrSimpleStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrSimpleStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrSimpleStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrSimpleStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrSimpleStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrSimpleTypeMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, FormatChar: u8);
-            #[library("")]
-            extern "system" fn NdrSimpleTypeUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, FormatChar: u8);
-            #[library("")]
-            extern "system" fn NdrStubCall(pThis: *mut void, pChannel: *mut void, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "system" fn NdrStubCall2(pThis: *mut void, pChannel: *mut void, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "system" fn NdrStubCall3(pThis: *mut void, pChannel: *mut void, pRpcMsg: super::Rpcdcep::PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
-            #[library("")]
-            extern "system" fn NdrUserMarshalBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrUserMarshalFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrUserMarshalMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrUserMarshalMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrUserMarshalSimpleTypeConvert(pFlags: *mut u32, pBuffer: *mut u8, FormatChar: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrUserMarshalUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrVaryingArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrVaryingArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrVaryingArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrVaryingArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrVaryingArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrXmitOrRepAsBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrXmitOrRepAsFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
-            #[library("")]
-            extern "system" fn NdrXmitOrRepAsMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
-            #[library("")]
-            extern "system" fn NdrXmitOrRepAsMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
-            #[library("")]
-            extern "system" fn NdrXmitOrRepAsUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
-            type PARAM_OFFSETTABLE = *mut u16;
-            type PARRAY_INFO = *mut ARRAY_INFO;
-            type PFORMAT_STRING = *const u8;
-            type PFULL_PTR_XLAT_TABLES = *mut FULL_PTR_XLAT_TABLES;
-            type PGENERIC_BINDING_INFO = *mut GENERIC_BINDING_INFO;
-            type PGENERIC_BINDING_ROUTINE_PAIR = *mut GENERIC_BINDING_ROUTINE_PAIR;
-            type PMIDL_INTERCEPTION_INFO = *mut MIDL_INTERCEPTION_INFO;
-            type PMIDL_METHOD_PROPERTY = *mut MIDL_METHOD_PROPERTY;
-            type PMIDL_METHOD_PROPERTY_MAP = *mut MIDL_METHOD_PROPERTY_MAP;
-            type PMIDL_SERVER_INFO = *mut MIDL_SERVER_INFO;
-            type PMIDL_STUBLESS_PROXY_INFO = *mut MIDL_STUBLESS_PROXY_INFO;
-            type PMIDL_STUB_DESC = *const MIDL_STUB_DESC;
-            type PMIDL_STUB_MESSAGE = *mut MIDL_STUB_MESSAGE;
-            type PMIDL_SYNTAX_INFO = *mut MIDL_SYNTAX_INFO;
-            type PMIDL_WINRT_TYPE_SERIALIZATION_INFO = *mut MIDL_WINRT_TYPE_SERIALIZATION_INFO;
-            type PMIDL_XMIT_TYPE = *mut void;
-            type PNDR_ASYNC_MESSAGE = *mut _NDR_ASYNC_MESSAGE;
-            type PNDR_CORRELATION_INFO = *mut _NDR_CORRELATION_INFO;
-            type PPARAM_OFFSETTABLE = *mut u16;
-            #[repr(i32)]
-            enum PROXY_PHASE {
-                PROXY_CALCSIZE = 0,
-                PROXY_GETBUFFER = 1,
-                PROXY_MARSHAL = 2,
-                PROXY_SENDRECEIVE = 3,
-                PROXY_UNMARSHAL = 4,
-            }
-            type PSCONTEXT_QUEUE = *mut SCONTEXT_QUEUE;
-            type PXMIT_ROUTINE_QUINTUPLE = *mut XMIT_ROUTINE_QUINTUPLE;
-            type RPC_BUFPTR = *mut u8;
-            extern fn RPC_CLIENT_ALLOC(Size: super::Vcruntime::size_t) -> *mut void;
-            extern fn RPC_CLIENT_FREE(Ptr: *mut void);
-            type RPC_LENGTH = u32;
-            type RPC_SS_THREAD_HANDLE = *mut void;
-            #[library("")]
-            extern "system" fn RpcCsGetTags(hBinding: super::Rpcdce::RPC_BINDING_HANDLE, fServerSide: i32, pulSendingTag: *mut u32, pulDesiredReceivingTag: *mut u32, pulReceivingTag: *mut u32, pStatus: *mut error_status_t);
-            #[library("")]
-            extern "system" fn RpcSmAllocate(Size: super::Vcruntime::size_t, pStatus: *mut super::Rpc::RPC_STATUS) -> *mut void;
-            #[library("")]
-            extern "system" fn RpcSmClientFree(pNodeToFree: *mut void) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmDestroyClientContext(ContextHandle: *mut *mut void) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmDisableAllocate() -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmEnableAllocate() -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmFree(NodeToFree: *mut void) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmGetThreadHandle(pStatus: *mut super::Rpc::RPC_STATUS) -> RPC_SS_THREAD_HANDLE;
-            #[library("")]
-            extern "system" fn RpcSmSetClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmSetThreadHandle(Id: RPC_SS_THREAD_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSmSwapClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8, OldClientAlloc: *mut *mut u8, OldClientFree: *mut *mut u8) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSsAllocate(Size: super::Vcruntime::size_t) -> *mut void;
-            #[library("")]
-            extern "system" fn RpcSsDestroyClientContext(ContextHandle: *mut *mut void);
-            #[library("")]
-            extern "system" fn RpcSsDisableAllocate();
-            #[library("")]
-            extern "system" fn RpcSsEnableAllocate();
-            #[library("")]
-            extern "system" fn RpcSsFree(NodeToFree: *mut void);
-            #[library("")]
-            extern "system" fn RpcSsGetThreadHandle() -> RPC_SS_THREAD_HANDLE;
-            #[library("")]
-            extern "system" fn RpcSsSetClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8);
-            #[library("")]
-            extern "system" fn RpcSsSetThreadHandle(Id: RPC_SS_THREAD_HANDLE);
-            #[library("")]
-            extern "system" fn RpcSsSwapClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8, OldClientAlloc: *mut *mut u8, OldClientFree: *mut *mut u8);
-            #[library("")]
-            extern "system" fn RpcUserFree(AsyncHandle: super::Rpcdce::handle_t, pBuffer: *mut void);
-            struct SCONTEXT_QUEUE {
-                NumberOfObjects: u32,
-                ArrayOfObjects: *mut NDR_SCONTEXT,
-            }
-            extern fn SERVER_ROUTINE() -> i32;
-            #[repr(i32)]
-            enum STUB_PHASE {
-                STUB_UNMARSHAL = 0,
-                STUB_CALL_SERVER = 1,
-                STUB_MARSHAL = 2,
-                STUB_CALL_SERVER_NO_HRESULT = 3,
-            }
-            extern fn STUB_THUNK(param_0: PMIDL_STUB_MESSAGE);
-            const TARGET_IS_NT100_OR_LATER: i32 = 1;
-            const TARGET_IS_NT1012_OR_LATER: i32 = 1;
-            const TARGET_IS_NT102_OR_LATER: i32 = 1;
-            const TARGET_IS_NT351_OR_WIN95_OR_LATER: i32 = 1;
-            const TARGET_IS_NT40_OR_LATER: i32 = 1;
-            const TARGET_IS_NT50_OR_LATER: i32 = 1;
-            const TARGET_IS_NT51_OR_LATER: i32 = 1;
-            const TARGET_IS_NT60_OR_LATER: i32 = 1;
-            const TARGET_IS_NT61_OR_LATER: i32 = 1;
-            const TARGET_IS_NT62_OR_LATER: i32 = 1;
-            const TARGET_IS_NT63_OR_LATER: i32 = 1;
-            const USER_CALL_IS_ASYNC: i32 = 256;
-            const USER_CALL_NEW_CORRELATION_DESC: i32 = 512;
-            struct USER_MARSHAL_CB {
-                Flags: u32,
-                pStubMsg: PMIDL_STUB_MESSAGE,
-                pReserve: PFORMAT_STRING,
-                Signature: u32,
-                CBType: USER_MARSHAL_CB_TYPE,
-                pFormat: PFORMAT_STRING,
-                pTypeFormat: PFORMAT_STRING,
-            }
-            const USER_MARSHAL_CB_SIGNATURE: i32 = 1431523907;
-            #[repr(i32)]
-            enum USER_MARSHAL_CB_TYPE {
-                USER_MARSHAL_CB_BUFFER_SIZE = 0,
-                USER_MARSHAL_CB_MARSHALL = 1,
-                USER_MARSHAL_CB_UNMARSHALL = 2,
-                USER_MARSHAL_CB_FREE = 3,
-            }
-            const USER_MARSHAL_FC_BYTE: i32 = 1;
-            const USER_MARSHAL_FC_CHAR: i32 = 2;
-            const USER_MARSHAL_FC_DOUBLE: i32 = 12;
-            const USER_MARSHAL_FC_FLOAT: i32 = 10;
-            const USER_MARSHAL_FC_HYPER: i32 = 11;
-            const USER_MARSHAL_FC_LONG: i32 = 8;
-            const USER_MARSHAL_FC_SHORT: i32 = 6;
-            const USER_MARSHAL_FC_SMALL: i32 = 3;
-            const USER_MARSHAL_FC_ULONG: i32 = 9;
-            const USER_MARSHAL_FC_USHORT: i32 = 7;
-            const USER_MARSHAL_FC_USMALL: i32 = 4;
-            const USER_MARSHAL_FC_WCHAR: i32 = 5;
-            extern fn USER_MARSHAL_FREEING_ROUTINE(param_0: *mut u32, param_1: *mut void);
-            extern fn USER_MARSHAL_MARSHALLING_ROUTINE(param_0: *mut u32, param_1: *mut u8, param_2: *mut void) -> *mut u8;
-            struct USER_MARSHAL_ROUTINE_QUADRUPLE {
-                pfnBufferSize: USER_MARSHAL_SIZING_ROUTINE,
-                pfnMarshall: USER_MARSHAL_MARSHALLING_ROUTINE,
-                pfnUnmarshall: USER_MARSHAL_UNMARSHALLING_ROUTINE,
-                pfnFree: USER_MARSHAL_FREEING_ROUTINE,
-            }
-            extern fn USER_MARSHAL_SIZING_ROUTINE(param_0: *mut u32, param_1: u32, param_2: *mut void) -> u32;
-            extern fn USER_MARSHAL_UNMARSHALLING_ROUTINE(param_0: *mut u32, param_1: *mut u8, param_2: *mut void) -> *mut u8;
-            #[repr(i32)]
-            enum XLAT_SIDE {
-                XLAT_SERVER = 1,
-                XLAT_CLIENT = 2,
-            }
-            extern fn XMIT_HELPER_ROUTINE(param_0: PMIDL_STUB_MESSAGE);
-            struct XMIT_ROUTINE_QUINTUPLE {
-                pfnTranslateToXmit: XMIT_HELPER_ROUTINE,
-                pfnTranslateFromXmit: XMIT_HELPER_ROUTINE,
-                pfnFreeXmit: XMIT_HELPER_ROUTINE,
-                pfnFreeInst: XMIT_HELPER_ROUTINE,
-            }
-            struct _NDR_ASYNC_MESSAGE {}
-            struct _NDR_CORRELATION_INFO {}
-            struct _NDR_PROC_CONTEXT {}
-            struct _NDR_SCONTEXT {
-                pad: [*mut void; 2],
-                userContext: *mut void,
-            }
-            type boolean = u8;
-            type byte = u8;
-            const cbNDRContext: i32 = 20;
-            type cs_byte = byte;
-            type error_status_t = u32;
-            #[repr(i32)]
-            enum system_handle_t {
-                SYSTEM_HANDLE_FILE = 0,
-                SYSTEM_HANDLE_SEMAPHORE = 1,
-                SYSTEM_HANDLE_EVENT = 2,
-                SYSTEM_HANDLE_MUTEX = 3,
-                SYSTEM_HANDLE_PROCESS = 4,
-                SYSTEM_HANDLE_TOKEN = 5,
-                SYSTEM_HANDLE_SECTION = 6,
-                SYSTEM_HANDLE_REG_KEY = 7,
-                SYSTEM_HANDLE_THREAD = 8,
-                SYSTEM_HANDLE_COMPOSITION_OBJECT = 9,
-                SYSTEM_HANDLE_SOCKET = 10,
-                SYSTEM_HANDLE_JOB = 11,
-                SYSTEM_HANDLE_PIPE = 12,
-                SYSTEM_HANDLE_MAX = 12,
-                SYSTEM_HANDLE_INVALID = 255,
-            }
+        struct ARRAY_INFO {
+            Dimension: i32,
+            BufferConformanceMark: *mut u32,
+            BufferVarianceMark: *mut u32,
+            MaxCountArray: *mut u32,
+            OffsetArray: *mut u32,
+            ActualCountArray: *mut u32,
+        }
+        union CLIENT_CALL_RETURN {
+            Pointer: *mut void,
+            Simple: LONG_PTR,
+        }
+        struct COMM_FAULT_OFFSETS {
+            CommOffset: i16,
+            FaultOffset: i16,
+        }
+        extern fn CS_TAG_GETTING_ROUTINE(hBinding: RPC_BINDING_HANDLE, fServerSide: i32, pulSendingTag: *mut u32, pulDesiredReceivingTag: *mut u32, pulReceivingTag: *mut u32, pStatus: *mut error_status_t);
+        extern fn CS_TYPE_FROM_NETCS_ROUTINE(hBinding: RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, pNetworkData: *mut byte, ulNetworkDataLength: u32, ulLocalBufferSize: u32, pLocalData: *mut void, pulLocalDataLength: *mut u32, pStatus: *mut error_status_t);
+        extern fn CS_TYPE_LOCAL_SIZE_ROUTINE(hBinding: RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, ulNetworkBufferSize: u32, conversionType: *mut IDL_CS_CONVERT, pulLocalBufferSize: *mut u32, pStatus: *mut error_status_t);
+        extern fn CS_TYPE_NET_SIZE_ROUTINE(hBinding: RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, ulLocalBufferSize: u32, conversionType: *mut IDL_CS_CONVERT, pulNetworkBufferSize: *mut u32, pStatus: *mut error_status_t);
+        extern fn CS_TYPE_TO_NETCS_ROUTINE(hBinding: RPC_BINDING_HANDLE, ulNetworkCodeSet: u32, pLocalData: *mut void, ulLocalDataLength: u32, pNetworkData: *mut byte, pulNetworkDataLength: *mut u32, pStatus: *mut error_status_t);
+        extern fn EXPR_EVAL(param_0: *mut MIDL_STUB_MESSAGE);
+        struct FULL_PTR_XLAT_TABLES {
+            RefIdToPointer: *mut void,
+            PointerToRefId: *mut void,
+            NextRefId: u32,
+            XlatSide: XLAT_SIDE,
+        }
+        struct GENERIC_BINDING_INFO {
+            pObj: *mut void,
+            Size: u32,
+            pfnBind: GENERIC_BINDING_ROUTINE,
+            pfnUnbind: GENERIC_UNBIND_ROUTINE,
+        }
+        extern fn GENERIC_BINDING_ROUTINE(param_0: *mut void) -> *mut void;
+        struct GENERIC_BINDING_ROUTINE_PAIR {
+            pfnBind: GENERIC_BINDING_ROUTINE,
+            pfnUnbind: GENERIC_UNBIND_ROUTINE,
+        }
+        extern fn GENERIC_UNBIND_ROUTINE(param_0: *mut void, param_1: *mut u8);
+        #[repr(i32)]
+        enum IDL_CS_CONVERT {
+            IDL_CS_NO_CONVERT = 0,
+            IDL_CS_IN_PLACE_CONVERT = 1,
+            IDL_CS_NEW_BUFFER_CONVERT = 2,
+        }
+        #[library("")]
+        extern "system" fn I_RpcDefaultAllocate(bh: handle_t, size: size_t, RealAlloc: *mut u8) -> *mut void;
+        #[library("")]
+        extern "system" fn I_RpcDefaultFree(bh: handle_t, param1: *mut void, RealFree: *mut u8);
+        struct MALLOC_FREE_STRUCT {
+            pfnAllocate: *mut u8,
+            pfnFree: *mut u8,
+        }
+        struct MIDL_FORMAT_STRING {
+            Pad: i16,
+            Format: [u8; 0],
+        }
+        struct MIDL_INTERCEPTION_INFO {
+            Version: u32,
+            ProcString: PFORMAT_STRING,
+            ProcFormatOffsetTable: *const u16,
+            ProcCount: u32,
+            TypeString: PFORMAT_STRING,
+        }
+        struct MIDL_INTERFACE_METHOD_PROPERTIES {
+            MethodCount: u16,
+            MethodProperties: *const *const MIDL_METHOD_PROPERTY_MAP,
+        }
+        struct MIDL_METHOD_PROPERTY {
+            Id: u32,
+            Value: ULONG_PTR,
+        }
+        struct MIDL_METHOD_PROPERTY_MAP {
+            Count: u32,
+            Properties: *const MIDL_METHOD_PROPERTY,
+        }
+        struct MIDL_SERVER_INFO {
+            pStubDesc: PMIDL_STUB_DESC,
+            DispatchTable: *const SERVER_ROUTINE,
+            ProcString: PFORMAT_STRING,
+            FmtStringOffset: *const u16,
+            ThunkTable: *const STUB_THUNK,
+            pTransferSyntax: PRPC_SYNTAX_IDENTIFIER,
+            nCount: ULONG_PTR,
+            pSyntaxInfo: PMIDL_SYNTAX_INFO,
+        }
+        struct MIDL_STUBLESS_PROXY_INFO {
+            pStubDesc: PMIDL_STUB_DESC,
+            ProcFormatString: PFORMAT_STRING,
+            FormatStringOffset: *const u16,
+            pTransferSyntax: PRPC_SYNTAX_IDENTIFIER,
+            nCount: ULONG_PTR,
+            pSyntaxInfo: PMIDL_SYNTAX_INFO,
+        }
+        struct MIDL_STUB_DESC {
+            RpcInterfaceInformation: *mut void,
+            pfnAllocate: *mut u8,
+            pfnFree: *mut u8,
+            IMPLICIT_HANDLE_INFO: MIDL_STUB_DESC_0,
+            apfnNdrRundownRoutines: *const NDR_RUNDOWN,
+            aGenericBindingRoutinePairs: *const GENERIC_BINDING_ROUTINE_PAIR,
+            apfnExprEval: *const EXPR_EVAL,
+            aXmitQuintuple: *const XMIT_ROUTINE_QUINTUPLE,
+            pFormatTypes: *const u8,
+            fCheckBounds: i32,
+            Version: u32,
+            pMallocFreeStruct: *mut MALLOC_FREE_STRUCT,
+            MIDLVersion: i32,
+            CommFaultOffsets: *const COMM_FAULT_OFFSETS,
+            aUserMarshalQuadruple: *const USER_MARSHAL_ROUTINE_QUADRUPLE,
+            NotifyRoutineTable: *const NDR_NOTIFY_ROUTINE,
+            mFlags: ULONG_PTR,
+            CsRoutineTables: *const NDR_CS_ROUTINES,
+            ProxyServerInfo: *mut void,
+            pExprInfo: *const NDR_EXPR_DESC,
+        }
+        union MIDL_STUB_DESC_0 {
+            pAutoHandle: *mut handle_t,
+            pPrimitiveHandle: *mut handle_t,
+            pGenericBindingInfo: PGENERIC_BINDING_INFO,
+        }
+        struct MIDL_STUB_MESSAGE {
+            RpcMsg: PRPC_MESSAGE,
+            Buffer: *mut u8,
+            BufferStart: *mut u8,
+            BufferEnd: *mut u8,
+            BufferMark: *mut u8,
+            BufferLength: u32,
+            MemorySize: u32,
+            Memory: *mut u8,
+            IsClient: u8,
+            Pad: u8,
+            uFlags2: u16,
+            ReuseBuffer: i32,
+            pAllocAllNodesContext: *mut NDR_ALLOC_ALL_NODES_CONTEXT,
+            pPointerQueueState: *mut NDR_POINTER_QUEUE_STATE,
+            IgnoreEmbeddedPointers: i32,
+            PointerBufferMark: *mut u8,
+            CorrDespIncrement: u8,
+            uFlags: u8,
+            UniquePtrCount: u16,
+            MaxCount: ULONG_PTR,
+            Offset: u32,
+            ActualCount: u32,
+            pfnAllocate: *mut u8,
+            pfnFree: *mut u8,
+            StackTop: *mut u8,
+            pPresentedType: *mut u8,
+            pTransmitType: *mut u8,
+            SavedHandle: handle_t,
+            StubDesc: *const MIDL_STUB_DESC,
+            FullPtrXlatTables: *mut FULL_PTR_XLAT_TABLES,
+            FullPtrRefId: u32,
+            PointerLength: u32,
+            _bitfield: i32,
+            dwDestContext: u32,
+            pvDestContext: *mut void,
+            SavedContextHandles: *mut NDR_SCONTEXT,
+            ParamNumber: i32,
+            pRpcChannelBuffer: IRpcChannelBuffer,
+            pArrayInfo: PARRAY_INFO,
+            SizePtrCountArray: *mut u32,
+            SizePtrOffsetArray: *mut u32,
+            SizePtrLengthArray: *mut u32,
+            pArgQueue: *mut void,
+            dwStubPhase: u32,
+            LowStackMark: *mut void,
+            pAsyncMsg: PNDR_ASYNC_MESSAGE,
+            pCorrInfo: PNDR_CORRELATION_INFO,
+            pCorrMemory: *mut u8,
+            pMemoryList: *mut void,
+            pCSInfo: INT_PTR,
+            ConformanceMark: *mut u8,
+            VarianceMark: *mut u8,
+            Unused: INT_PTR,
+            pContext: *mut _NDR_PROC_CONTEXT,
+            ContextHandleHash: *mut void,
+            pUserMarshalList: *mut void,
+            pFullPtrFormat: *mut u8,
+            Reserved51_4: INT_PTR,
+            Reserved51_5: INT_PTR,
+        }
+        struct MIDL_SYNTAX_INFO {
+            TransferSyntax: RPC_SYNTAX_IDENTIFIER,
+            DispatchTable: *mut RPC_DISPATCH_TABLE,
+            ProcString: PFORMAT_STRING,
+            FmtStringOffset: *const u16,
+            TypeString: PFORMAT_STRING,
+            aUserMarshalQuadruple: *const void,
+            pMethodProperties: *const MIDL_INTERFACE_METHOD_PROPERTIES,
+            pReserved2: ULONG_PTR,
+        }
+        struct MIDL_WINRT_TYPE_SERIALIZATION_INFO {
+            Version: u32,
+            TypeFormatString: PFORMAT_STRING,
+            FormatStringSize: u16,
+            TypeOffset: u16,
+            StubDesc: PMIDL_STUB_DESC,
+        }
+        const MIDL_WINRT_TYPE_SERIALIZATION_INFO_CURRENT_VERSION: i32 = 1;
+        #[library("")]
+        extern "system" fn MIDL_user_allocate(size: size_t) -> *mut void;
+        #[library("")]
+        extern "system" fn MIDL_user_free(param0: *mut void);
+        const MidlInterceptionInfoVersionOne: i32 = 1;
+        const MidlWinrtTypeSerializationInfoVersionOne: i32 = 1;
+        #[library("")]
+        extern "system" fn NDRCContextBinding(CContext: NDR_CCONTEXT) -> RPC_BINDING_HANDLE;
+        #[library("")]
+        extern "system" fn NDRCContextMarshall(CContext: NDR_CCONTEXT, pBuff: *mut void);
+        #[library("")]
+        extern "system" fn NDRCContextUnmarshall(pCContext: *mut NDR_CCONTEXT, hBinding: RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32);
+        #[library("")]
+        extern "system" fn NDRCContextUnmarshall2(pCContext: *mut NDR_CCONTEXT, hBinding: RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32);
+        #[library("")]
+        extern "system" fn NDRSContextMarshall(CContext: NDR_SCONTEXT, pBuff: *mut void, userRunDownIn: NDR_RUNDOWN);
+        #[library("")]
+        extern "system" fn NDRSContextMarshall2(BindingHandle: RPC_BINDING_HANDLE, CContext: NDR_SCONTEXT, pBuff: *mut void, userRunDownIn: NDR_RUNDOWN, CtxGuard: *mut void, Flags: u32);
+        #[library("")]
+        extern "system" fn NDRSContextMarshallEx(BindingHandle: RPC_BINDING_HANDLE, CContext: NDR_SCONTEXT, pBuff: *mut void, userRunDownIn: NDR_RUNDOWN);
+        #[library("")]
+        extern "system" fn NDRSContextUnmarshall(pBuff: *mut void, DataRepresentation: u32) -> NDR_SCONTEXT;
+        #[library("")]
+        extern "system" fn NDRSContextUnmarshall2(BindingHandle: RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32, CtxGuard: *mut void, Flags: u32) -> NDR_SCONTEXT;
+        #[library("")]
+        extern "system" fn NDRSContextUnmarshallEx(BindingHandle: RPC_BINDING_HANDLE, pBuff: *mut void, DataRepresentation: u32) -> NDR_SCONTEXT;
+        struct NDR_ALLOC_ALL_NODES_CONTEXT {}
+        type NDR_CCONTEXT = *mut void;
+        struct NDR_CS_ROUTINES {
+            pSizeConvertRoutines: *mut NDR_CS_SIZE_CONVERT_ROUTINES,
+            pTagGettingRoutines: *mut CS_TAG_GETTING_ROUTINE,
+        }
+        struct NDR_CS_SIZE_CONVERT_ROUTINES {
+            pfnNetSize: CS_TYPE_NET_SIZE_ROUTINE,
+            pfnToNetCs: CS_TYPE_TO_NETCS_ROUTINE,
+            pfnLocalSize: CS_TYPE_LOCAL_SIZE_ROUTINE,
+            pfnFromNetCs: CS_TYPE_FROM_NETCS_ROUTINE,
+        }
+        struct NDR_EXPR_DESC {
+            pOffset: *const u16,
+            pFormatExpr: PFORMAT_STRING,
+        }
+        const NDR_LOCAL_ENDIAN: i32 = 16;
+        extern fn NDR_NOTIFY2_ROUTINE(flag: boolean);
+        extern fn NDR_NOTIFY_ROUTINE();
+        struct NDR_POINTER_QUEUE_STATE {}
+        extern fn NDR_RUNDOWN(context: *mut void);
+        type NDR_SCONTEXT = *mut _NDR_SCONTEXT;
+        #[align(8)]
+        struct NDR_USER_MARSHAL_INFO {
+            InformationLevel: u32,
+            Anonymous: NDR_USER_MARSHAL_INFO_0,
+        }
+        union NDR_USER_MARSHAL_INFO_0 {
+            Level1: NDR_USER_MARSHAL_INFO_LEVEL1,
+        }
+        struct NDR_USER_MARSHAL_INFO_LEVEL1 {
+            Buffer: *mut void,
+            BufferSize: u32,
+            pfnAllocate: *mut u8,
+            pfnFree: *mut u8,
+            pRpcChannelBuffer: IRpcChannelBuffer,
+            Reserved: [ULONG_PTR; 5],
+        }
+        #[library("")]
+        extern "C" fn Ndr64AsyncClientCall(pProxyInfo: *mut MIDL_STUBLESS_PROXY_INFO, nProcNum: u32, pReturnValue: *mut void, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "system" fn Ndr64AsyncServerCall(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn Ndr64AsyncServerCall64(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn Ndr64AsyncServerCallAll(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn Ndr64AsyncStubCall(pThis: IRpcStubBuffer, pChannel: IRpcChannelBuffer, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "C" fn Ndr64DcomAsyncClientCall(pProxyInfo: *mut MIDL_STUBLESS_PROXY_INFO, nProcNum: u32, pReturnValue: *mut void, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "system" fn Ndr64DcomAsyncStubCall(pThis: IRpcStubBuffer, pChannel: IRpcChannelBuffer, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "system" fn NdrAllocate(pStubMsg: PMIDL_STUB_MESSAGE, Len: size_t) -> *mut void;
+        #[library("")]
+        extern "C" fn NdrAsyncClientCall(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "system" fn NdrAsyncServerCall(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrAsyncStubCall(pThis: IRpcStubBuffer, pChannel: IRpcChannelBuffer, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "system" fn NdrByteCountPointerBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrByteCountPointerFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrByteCountPointerMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrByteCountPointerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrClearOutParameters(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING, ArgAddr: *mut void);
+        #[library("")]
+        extern "C" fn NdrClientCall(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "C" fn NdrClientCall2(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "C" fn NdrClientCall3(pProxyInfo: *mut MIDL_STUBLESS_PROXY_INFO, nProcNum: u32, pReturnValue: *mut void, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "system" fn NdrClientContextMarshall(pStubMsg: PMIDL_STUB_MESSAGE, ContextHandle: NDR_CCONTEXT, fCheck: i32);
+        #[library("")]
+        extern "system" fn NdrClientContextUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pContextHandle: *mut NDR_CCONTEXT, BindHandle: RPC_BINDING_HANDLE);
+        #[library("")]
+        extern "system" fn NdrClientGetSupportedSyntaxes(pInf: *mut RPC_CLIENT_INTERFACE, pCount: *mut u32, pArr: *mut *mut MIDL_SYNTAX_INFO) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn NdrClientInitialize(pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, ProcNum: u32);
+        #[library("")]
+        extern "system" fn NdrClientInitializeNew(pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, ProcNum: u32);
+        #[library("")]
+        extern "system" fn NdrComplexArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrComplexArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrComplexArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrComplexArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrComplexArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrComplexStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrComplexStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrComplexStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrComplexStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrComplexStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrConformantArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantStringBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantStringMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantStringMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrConformantStringUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrConformantStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantVaryingArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantVaryingArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantVaryingArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantVaryingArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrConformantVaryingArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantVaryingStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantVaryingStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConformantVaryingStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrConformantVaryingStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrConformantVaryingStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrContextHandleInitialize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> NDR_SCONTEXT;
+        #[library("")]
+        extern "system" fn NdrContextHandleMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrContextHandleSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConvert(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrConvert2(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING, NumberParams: i32);
+        #[library("")]
+        extern "system" fn NdrCorrelationFree(pStubMsg: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrCorrelationInitialize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut void, CacheSize: u32, flags: u32);
+        #[library("")]
+        extern "system" fn NdrCorrelationPass(pStubMsg: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrCreateServerInterfaceFromStub(pStub: IRpcStubBuffer, pServerIf: *mut RPC_SERVER_INTERFACE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn NdrCsArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrCsArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrCsArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrCsArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrCsArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrCsTagBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrCsTagMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrCsTagMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrCsTagUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "C" fn NdrDcomAsyncClientCall(pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, ...) -> CLIENT_CALL_RETURN;
+        #[library("")]
+        extern "system" fn NdrDcomAsyncStubCall(pThis: IRpcStubBuffer, pChannel: IRpcChannelBuffer, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "system" fn NdrEncapsulatedUnionBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrEncapsulatedUnionFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrEncapsulatedUnionMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrEncapsulatedUnionMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrEncapsulatedUnionUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrFixedArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrFixedArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrFixedArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrFixedArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrFixedArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrFreeBuffer(pStubMsg: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrFullPointerXlatFree(pXlatTables: PFULL_PTR_XLAT_TABLES);
+        #[library("")]
+        extern "system" fn NdrFullPointerXlatInit(NumberOfPointers: u32, XlatSide: XLAT_SIDE) -> PFULL_PTR_XLAT_TABLES;
+        #[library("")]
+        extern "system" fn NdrGetBuffer(pStubMsg: PMIDL_STUB_MESSAGE, BufferLength: u32, Handle: RPC_BINDING_HANDLE) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrGetDcomProtocolVersion(pStubMsg: PMIDL_STUB_MESSAGE, pVersion: *mut RPC_VERSION) -> HRESULT;
+        #[library("")]
+        extern "system" fn NdrGetUserMarshalInfo(pFlags: *mut u32, InformationLevel: u32, pMarshalInfo: *mut NDR_USER_MARSHAL_INFO) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn NdrInterfacePointerBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrInterfacePointerFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrInterfacePointerMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrInterfacePointerMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrInterfacePointerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrMapCommAndFaultStatus(pStubMsg: PMIDL_STUB_MESSAGE, pCommStatus: *mut u32, pFaultStatus: *mut u32, Status: RPC_STATUS) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn NdrNonConformantStringBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrNonConformantStringMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrNonConformantStringMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrNonConformantStringUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrNonEncapsulatedUnionBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrNonEncapsulatedUnionFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrNonEncapsulatedUnionMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrNonEncapsulatedUnionMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrNonEncapsulatedUnionUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrNsGetBuffer(pStubMsg: PMIDL_STUB_MESSAGE, BufferLength: u32, Handle: RPC_BINDING_HANDLE) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrNsSendReceive(pStubMsg: PMIDL_STUB_MESSAGE, pBufferEnd: *mut u8, pAutoHandle: *mut RPC_BINDING_HANDLE) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrOleAllocate(Size: size_t) -> *mut void;
+        #[library("")]
+        extern "system" fn NdrOleFree(NodeToFree: *mut void);
+        #[library("")]
+        extern "system" fn NdrPartialIgnoreClientBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut void);
+        #[library("")]
+        extern "system" fn NdrPartialIgnoreClientMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut void);
+        #[library("")]
+        extern "system" fn NdrPartialIgnoreServerInitialize(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut void, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrPartialIgnoreServerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut void);
+        #[library("")]
+        extern "system" fn NdrPointerBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrPointerFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrPointerMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrPointerMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrPointerUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrRangeUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrRpcSmClientAllocate(Size: size_t) -> *mut void;
+        #[library("")]
+        extern "system" fn NdrRpcSmClientFree(NodeToFree: *mut void);
+        #[library("")]
+        extern "system" fn NdrRpcSmSetClientToOsf(pMessage: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrRpcSsDefaultAllocate(Size: size_t) -> *mut void;
+        #[library("")]
+        extern "system" fn NdrRpcSsDefaultFree(NodeToFree: *mut void);
+        #[library("")]
+        extern "system" fn NdrRpcSsDisableAllocate(pMessage: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrRpcSsEnableAllocate(pMessage: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrSendReceive(pStubMsg: PMIDL_STUB_MESSAGE, pBufferEnd: *mut u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrServerCall(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrServerCall2(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrServerCall3(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrServerCallAll(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrServerCallNdr64(pRpcMsg: PRPC_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrServerContextMarshall(pStubMsg: PMIDL_STUB_MESSAGE, ContextHandle: NDR_SCONTEXT, RundownRoutine: NDR_RUNDOWN);
+        #[library("")]
+        extern "system" fn NdrServerContextNewMarshall(pStubMsg: PMIDL_STUB_MESSAGE, ContextHandle: NDR_SCONTEXT, RundownRoutine: NDR_RUNDOWN, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrServerContextNewUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> NDR_SCONTEXT;
+        #[library("")]
+        extern "system" fn NdrServerContextUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE) -> NDR_SCONTEXT;
+        #[library("")]
+        extern "system" fn NdrServerGetSupportedSyntaxes(pInf: *mut RPC_SERVER_INTERFACE, pCount: *mut u32, pArr: *mut *mut MIDL_SYNTAX_INFO, pPreferSyntaxIndex: *mut u32) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn NdrServerInitialize(pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrServerInitializeMarshall(pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE);
+        #[library("")]
+        extern "system" fn NdrServerInitializeNew(pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrServerInitializePartial(pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, RequestedBufferSize: u32);
+        #[library("")]
+        extern "system" fn NdrServerInitializeUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, pRpcMsg: PRPC_MESSAGE) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrServerMarshall(pThis: *mut void, pChannel: *mut void, pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrServerUnmarshall(pChannel: *mut void, pRpcMsg: PRPC_MESSAGE, pStubMsg: PMIDL_STUB_MESSAGE, pStubDescriptor: PMIDL_STUB_DESC, pFormat: PFORMAT_STRING, pParamList: *mut void) -> i32;
+        #[library("")]
+        extern "system" fn NdrSimpleStructBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrSimpleStructFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrSimpleStructMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrSimpleStructMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrSimpleStructUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrSimpleTypeMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, FormatChar: u8);
+        #[library("")]
+        extern "system" fn NdrSimpleTypeUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, FormatChar: u8);
+        #[library("")]
+        extern "system" fn NdrStubCall(pThis: *mut void, pChannel: *mut void, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "system" fn NdrStubCall2(pThis: *mut void, pChannel: *mut void, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "system" fn NdrStubCall3(pThis: *mut void, pChannel: *mut void, pRpcMsg: PRPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
+        #[library("")]
+        extern "system" fn NdrUserMarshalBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrUserMarshalFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrUserMarshalMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrUserMarshalMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrUserMarshalSimpleTypeConvert(pFlags: *mut u32, pBuffer: *mut u8, FormatChar: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrUserMarshalUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrVaryingArrayBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrVaryingArrayFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrVaryingArrayMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrVaryingArrayMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrVaryingArrayUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrXmitOrRepAsBufferSize(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrXmitOrRepAsFree(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING);
+        #[library("")]
+        extern "system" fn NdrXmitOrRepAsMarshall(pStubMsg: PMIDL_STUB_MESSAGE, pMemory: *mut u8, pFormat: PFORMAT_STRING) -> *mut u8;
+        #[library("")]
+        extern "system" fn NdrXmitOrRepAsMemorySize(pStubMsg: PMIDL_STUB_MESSAGE, pFormat: PFORMAT_STRING) -> u32;
+        #[library("")]
+        extern "system" fn NdrXmitOrRepAsUnmarshall(pStubMsg: PMIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: PFORMAT_STRING, fMustAlloc: u8) -> *mut u8;
+        type PARAM_OFFSETTABLE = *mut u16;
+        type PARRAY_INFO = *mut ARRAY_INFO;
+        type PFORMAT_STRING = *const u8;
+        type PFULL_PTR_XLAT_TABLES = *mut FULL_PTR_XLAT_TABLES;
+        type PGENERIC_BINDING_INFO = *mut GENERIC_BINDING_INFO;
+        type PGENERIC_BINDING_ROUTINE_PAIR = *mut GENERIC_BINDING_ROUTINE_PAIR;
+        type PMIDL_INTERCEPTION_INFO = *mut MIDL_INTERCEPTION_INFO;
+        type PMIDL_METHOD_PROPERTY = *mut MIDL_METHOD_PROPERTY;
+        type PMIDL_METHOD_PROPERTY_MAP = *mut MIDL_METHOD_PROPERTY_MAP;
+        type PMIDL_SERVER_INFO = *mut MIDL_SERVER_INFO;
+        type PMIDL_STUBLESS_PROXY_INFO = *mut MIDL_STUBLESS_PROXY_INFO;
+        type PMIDL_STUB_DESC = *const MIDL_STUB_DESC;
+        type PMIDL_STUB_MESSAGE = *mut MIDL_STUB_MESSAGE;
+        type PMIDL_SYNTAX_INFO = *mut MIDL_SYNTAX_INFO;
+        type PMIDL_WINRT_TYPE_SERIALIZATION_INFO = *mut MIDL_WINRT_TYPE_SERIALIZATION_INFO;
+        type PMIDL_XMIT_TYPE = *mut void;
+        type PNDR_ASYNC_MESSAGE = *mut _NDR_ASYNC_MESSAGE;
+        type PNDR_CORRELATION_INFO = *mut _NDR_CORRELATION_INFO;
+        type PPARAM_OFFSETTABLE = *mut u16;
+        #[repr(i32)]
+        enum PROXY_PHASE {
+            PROXY_CALCSIZE = 0,
+            PROXY_GETBUFFER = 1,
+            PROXY_MARSHAL = 2,
+            PROXY_SENDRECEIVE = 3,
+            PROXY_UNMARSHAL = 4,
+        }
+        type PSCONTEXT_QUEUE = *mut SCONTEXT_QUEUE;
+        type PXMIT_ROUTINE_QUINTUPLE = *mut XMIT_ROUTINE_QUINTUPLE;
+        type RPC_BUFPTR = *mut u8;
+        extern fn RPC_CLIENT_ALLOC(Size: size_t) -> *mut void;
+        extern fn RPC_CLIENT_FREE(Ptr: *mut void);
+        type RPC_LENGTH = u32;
+        type RPC_SS_THREAD_HANDLE = *mut void;
+        #[library("")]
+        extern "system" fn RpcCsGetTags(hBinding: RPC_BINDING_HANDLE, fServerSide: i32, pulSendingTag: *mut u32, pulDesiredReceivingTag: *mut u32, pulReceivingTag: *mut u32, pStatus: *mut error_status_t);
+        #[library("")]
+        extern "system" fn RpcSmAllocate(Size: size_t, pStatus: *mut RPC_STATUS) -> *mut void;
+        #[library("")]
+        extern "system" fn RpcSmClientFree(pNodeToFree: *mut void) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmDestroyClientContext(ContextHandle: *mut *mut void) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmDisableAllocate() -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmEnableAllocate() -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmFree(NodeToFree: *mut void) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmGetThreadHandle(pStatus: *mut RPC_STATUS) -> RPC_SS_THREAD_HANDLE;
+        #[library("")]
+        extern "system" fn RpcSmSetClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmSetThreadHandle(Id: RPC_SS_THREAD_HANDLE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSmSwapClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8, OldClientAlloc: *mut *mut u8, OldClientFree: *mut *mut u8) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSsAllocate(Size: size_t) -> *mut void;
+        #[library("")]
+        extern "system" fn RpcSsDestroyClientContext(ContextHandle: *mut *mut void);
+        #[library("")]
+        extern "system" fn RpcSsDisableAllocate();
+        #[library("")]
+        extern "system" fn RpcSsEnableAllocate();
+        #[library("")]
+        extern "system" fn RpcSsFree(NodeToFree: *mut void);
+        #[library("")]
+        extern "system" fn RpcSsGetThreadHandle() -> RPC_SS_THREAD_HANDLE;
+        #[library("")]
+        extern "system" fn RpcSsSetClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8);
+        #[library("")]
+        extern "system" fn RpcSsSetThreadHandle(Id: RPC_SS_THREAD_HANDLE);
+        #[library("")]
+        extern "system" fn RpcSsSwapClientAllocFree(ClientAlloc: *mut u8, ClientFree: *mut u8, OldClientAlloc: *mut *mut u8, OldClientFree: *mut *mut u8);
+        #[library("")]
+        extern "system" fn RpcUserFree(AsyncHandle: handle_t, pBuffer: *mut void);
+        struct SCONTEXT_QUEUE {
+            NumberOfObjects: u32,
+            ArrayOfObjects: *mut NDR_SCONTEXT,
+        }
+        extern fn SERVER_ROUTINE() -> i32;
+        #[repr(i32)]
+        enum STUB_PHASE {
+            STUB_UNMARSHAL = 0,
+            STUB_CALL_SERVER = 1,
+            STUB_MARSHAL = 2,
+            STUB_CALL_SERVER_NO_HRESULT = 3,
+        }
+        extern fn STUB_THUNK(param_0: PMIDL_STUB_MESSAGE);
+        const TARGET_IS_NT100_OR_LATER: i32 = 1;
+        const TARGET_IS_NT1012_OR_LATER: i32 = 1;
+        const TARGET_IS_NT102_OR_LATER: i32 = 1;
+        const TARGET_IS_NT351_OR_WIN95_OR_LATER: i32 = 1;
+        const TARGET_IS_NT40_OR_LATER: i32 = 1;
+        const TARGET_IS_NT50_OR_LATER: i32 = 1;
+        const TARGET_IS_NT51_OR_LATER: i32 = 1;
+        const TARGET_IS_NT60_OR_LATER: i32 = 1;
+        const TARGET_IS_NT61_OR_LATER: i32 = 1;
+        const TARGET_IS_NT62_OR_LATER: i32 = 1;
+        const TARGET_IS_NT63_OR_LATER: i32 = 1;
+        const USER_CALL_IS_ASYNC: i32 = 256;
+        const USER_CALL_NEW_CORRELATION_DESC: i32 = 512;
+        struct USER_MARSHAL_CB {
+            Flags: u32,
+            pStubMsg: PMIDL_STUB_MESSAGE,
+            pReserve: PFORMAT_STRING,
+            Signature: u32,
+            CBType: USER_MARSHAL_CB_TYPE,
+            pFormat: PFORMAT_STRING,
+            pTypeFormat: PFORMAT_STRING,
+        }
+        const USER_MARSHAL_CB_SIGNATURE: i32 = 1431523907;
+        #[repr(i32)]
+        enum USER_MARSHAL_CB_TYPE {
+            USER_MARSHAL_CB_BUFFER_SIZE = 0,
+            USER_MARSHAL_CB_MARSHALL = 1,
+            USER_MARSHAL_CB_UNMARSHALL = 2,
+            USER_MARSHAL_CB_FREE = 3,
+        }
+        const USER_MARSHAL_FC_BYTE: i32 = 1;
+        const USER_MARSHAL_FC_CHAR: i32 = 2;
+        const USER_MARSHAL_FC_DOUBLE: i32 = 12;
+        const USER_MARSHAL_FC_FLOAT: i32 = 10;
+        const USER_MARSHAL_FC_HYPER: i32 = 11;
+        const USER_MARSHAL_FC_LONG: i32 = 8;
+        const USER_MARSHAL_FC_SHORT: i32 = 6;
+        const USER_MARSHAL_FC_SMALL: i32 = 3;
+        const USER_MARSHAL_FC_ULONG: i32 = 9;
+        const USER_MARSHAL_FC_USHORT: i32 = 7;
+        const USER_MARSHAL_FC_USMALL: i32 = 4;
+        const USER_MARSHAL_FC_WCHAR: i32 = 5;
+        extern fn USER_MARSHAL_FREEING_ROUTINE(param_0: *mut u32, param_1: *mut void);
+        extern fn USER_MARSHAL_MARSHALLING_ROUTINE(param_0: *mut u32, param_1: *mut u8, param_2: *mut void) -> *mut u8;
+        struct USER_MARSHAL_ROUTINE_QUADRUPLE {
+            pfnBufferSize: USER_MARSHAL_SIZING_ROUTINE,
+            pfnMarshall: USER_MARSHAL_MARSHALLING_ROUTINE,
+            pfnUnmarshall: USER_MARSHAL_UNMARSHALLING_ROUTINE,
+            pfnFree: USER_MARSHAL_FREEING_ROUTINE,
+        }
+        extern fn USER_MARSHAL_SIZING_ROUTINE(param_0: *mut u32, param_1: u32, param_2: *mut void) -> u32;
+        extern fn USER_MARSHAL_UNMARSHALLING_ROUTINE(param_0: *mut u32, param_1: *mut u8, param_2: *mut void) -> *mut u8;
+        #[repr(i32)]
+        enum XLAT_SIDE {
+            XLAT_SERVER = 1,
+            XLAT_CLIENT = 2,
+        }
+        extern fn XMIT_HELPER_ROUTINE(param_0: PMIDL_STUB_MESSAGE);
+        struct XMIT_ROUTINE_QUINTUPLE {
+            pfnTranslateToXmit: XMIT_HELPER_ROUTINE,
+            pfnTranslateFromXmit: XMIT_HELPER_ROUTINE,
+            pfnFreeXmit: XMIT_HELPER_ROUTINE,
+            pfnFreeInst: XMIT_HELPER_ROUTINE,
+        }
+        struct _NDR_ASYNC_MESSAGE {}
+        struct _NDR_CORRELATION_INFO {}
+        struct _NDR_PROC_CONTEXT {}
+        struct _NDR_SCONTEXT {
+            pad: [*mut void; 2],
+            userContext: *mut void,
+        }
+        type boolean = u8;
+        type byte = u8;
+        const cbNDRContext: i32 = 20;
+        type cs_byte = byte;
+        type error_status_t = u32;
+        #[repr(i32)]
+        enum system_handle_t {
+            SYSTEM_HANDLE_FILE = 0,
+            SYSTEM_HANDLE_SEMAPHORE = 1,
+            SYSTEM_HANDLE_EVENT = 2,
+            SYSTEM_HANDLE_MUTEX = 3,
+            SYSTEM_HANDLE_PROCESS = 4,
+            SYSTEM_HANDLE_TOKEN = 5,
+            SYSTEM_HANDLE_SECTION = 6,
+            SYSTEM_HANDLE_REG_KEY = 7,
+            SYSTEM_HANDLE_THREAD = 8,
+            SYSTEM_HANDLE_COMPOSITION_OBJECT = 9,
+            SYSTEM_HANDLE_SOCKET = 10,
+            SYSTEM_HANDLE_JOB = 11,
+            SYSTEM_HANDLE_PIPE = 12,
+            SYSTEM_HANDLE_MAX = 12,
+            SYSTEM_HANDLE_INVALID = 255,
         }
     }
 }

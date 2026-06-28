@@ -560,22 +560,21 @@ impl Clang {
         Ok(())
     }
 
-    /// Generates RDL partitioned by each declaration's **defining header**, writing one
-    /// `<HeaderStem>.rdl` per emitted header into `output_dir`.
+    /// Generates RDL for the flat root namespace (`Windows.Win32`), writing one
+    /// `<header-stem>.rdl` file per defining header into `output_dir`.
     ///
-    /// `partitions` is an allowlist of partition leaf names (header stems, e.g.
-    /// `["Wingdi", "Tlhelp32"]`); only those headers are *emitted*, while cross-header
-    /// references still resolve globally to any header's partition. An empty allowlist
-    /// emits every defining header in the parse — faithful but only viable for small,
-    /// self-contained inputs, since the full `windows.h` closure spans the whole SDK
-    /// (and surfaces declarations the type converter does not yet handle).
+    /// `partitions` is an allowlist of header stems (e.g. `["Wingdi", "Tlhelp32"]`); only
+    /// those files are *written*, while cross-header references still resolve globally by
+    /// bare name within the flat namespace. An empty allowlist emits every defining header
+    /// in the parse — faithful but only viable for small, self-contained inputs, since the
+    /// full `windows.h` closure spans the whole SDK.
     ///
-    /// This is the faithful, source-expressed partitioning that replaces editorial
-    /// namespaces: the headers are parsed once, every emitted declaration is routed to
-    /// the partition of the header that defines it (`<root>.<HeaderStem>`), and
-    /// cross-header type references resolve to the referenced declaration's own
-    /// defining header. No reference winmd, claims, or two-pass ownership table is
-    /// involved — ownership and resolution both come from the clang cursor location.
+    /// This is the faithful, source-expressed metadata that replaces editorial namespaces:
+    /// the headers are parsed once, every entity is canonically deduplicated by clang USR
+    /// (so a declaration repeated across headers is emitted exactly once), and the defining
+    /// header only chooses which file the entity is written to. No reference winmd, claims,
+    /// per-header namespaces, or two-pass ownership table is involved — ownership and
+    /// resolution both come from the clang cursor.
     pub fn write_by_header(
         &self,
         root: &str,
@@ -584,22 +583,18 @@ impl Clang {
     ) -> Result<(), Error> {
         let allow: HashSet<&str> = partitions.iter().copied().collect();
         let outputs = self.parse_and_emit_by_header(root, &allow)?;
-        for (namespace, rdl) in outputs {
-            // The partition module keeps the capitalized header stem (e.g. `Windef`),
-            // but the file on disk is lowercased to match the source header name
-            // (`windef.rdl`).
-            let leaf = namespace
-                .rsplit('.')
-                .next()
-                .unwrap_or(&namespace)
-                .to_lowercase();
+        for (stem, rdl) in outputs {
+            // The flat module is the single root namespace (e.g. `Windows.Win32`); the
+            // file on disk is the lowercased defining-header stem (`windef.rdl`).
+            let leaf = stem.to_lowercase();
             write_to_file(&format!("{output_dir}/{leaf}.rdl"), formatter::format(&rdl))?;
         }
         Ok(())
     }
 
     /// Parses the configured headers once and emits one RDL string per emitted
-    /// defining header, keyed by the partition namespace (`<root>.<HeaderStem>`).
+    /// defining-header file, keyed by the header stem (e.g. `Windef`). Every string
+    /// is the flat root namespace (`Windows.Win32`); the stem only names the file.
     fn parse_and_emit_by_header(
         &self,
         root: &str,
@@ -664,8 +659,10 @@ impl Clang {
         }
 
         let mut outputs = BTreeMap::new();
-        for (namespace, collector) in &collectors {
-            outputs.insert(namespace.clone(), emit_module(namespace, collector)?);
+        for (stem, collector) in &collectors {
+            // Every file emits the single flat root namespace; the stem only names the
+            // file on disk. Dedup guarantees no entity name appears in two files.
+            outputs.insert(stem.clone(), emit_module(root, collector)?);
         }
         Ok(outputs)
     }
@@ -697,53 +694,75 @@ impl Clang {
         let mut tag_rename = build_tag_rename_map(tu);
         assign_nested_names(tu, &mut tag_rename);
 
-        // Group the top-level cursors by their defining-header partition. `extern "C"`
-        // linkage blocks are flattened: a single `extern "C" { … }` opened in one header
-        // can wrap declarations pulled in (via `#include`) from many other headers, so
-        // each enclosed declaration is routed by *its own* defining header rather than the
-        // block's. Handle-tag structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped:
-        // they carry no payload and the handle typedef itself emits an opaque `*mut void`.
-        // When an allowlist is given, only those partitions are emitted (and only their
-        // declarations are converted) — references to other headers still resolve.
+        // Flat-namespace, canonically deduplicated routing. The SDK repeats the same
+        // declaration across many headers (include-guard idioms, MIDL proxy/stub pairs,
+        // shared typedefs); clang's USR gives each entity one stable identity across all
+        // those redeclarations, so the closure emits every entity exactly once. The whole
+        // closure lives in the single flat `Windows.Win32` namespace (`root`); the
+        // defining header only selects which `<stem>.rdl` file the entity is written to.
+        //
+        // `extern "C"` linkage blocks are flattened: a single `extern "C" { … }` opened in
+        // one header can wrap declarations pulled in (via `#include`) from many others, so
+        // each enclosed declaration is routed by *its own* defining header. Handle-tag
+        // structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped: they carry no payload
+        // and the handle typedef itself emits an opaque `*mut void`.
         let mut decls = Vec::new();
         flatten_decls(tu.cursor(), false, &mut decls);
 
-        let mut buckets: BTreeMap<String, Vec<(Cursor, bool)>> = BTreeMap::new();
-        // Global name → defining-header namespace map for resolving token-based const
-        // casts (`((ATOM)0)`). Built across *all* declarations (not just the allowed
-        // partitions) so a const in one header can name a type defined in another.
-        let mut header_names: HashMap<String, String> = HashMap::new();
+        // Deduplicate by canonical identity. For each entity keep the most informative
+        // cursor — a definition outranks a forward declaration — so a record routes to the
+        // header that *defines* it rather than one that merely forward-declares it. The key
+        // is the USR; entities clang gives no USR (e.g. anonymous types) fall back to the
+        // canonical cursor's unique source location.
+        let mut chosen: BTreeMap<String, (Cursor, bool)> = BTreeMap::new();
         for (child, extern_c) in decls {
             if is_handle_tag_struct(&child) {
                 continue;
             }
-            if let Some(namespace) = header_namespace_of(&child, root) {
-                let name = child.name();
-                if !name.is_empty() {
-                    header_names
-                        .entry(name)
-                        .or_insert_with(|| namespace.clone());
+            if header_stem_of(&child).is_none() {
+                continue;
+            }
+            let usr = child.usr();
+            let key = if usr.is_empty() {
+                child.canonical().location_id()
+            } else {
+                usr
+            };
+            match chosen.entry(key) {
+                std::collections::btree_map::Entry::Vacant(e) => {
+                    e.insert((child, extern_c));
                 }
-                if !allow.is_empty() {
-                    let leaf = namespace.rsplit('.').next().unwrap_or(&namespace);
-                    if !allow.contains(leaf) {
-                        continue;
+                std::collections::btree_map::Entry::Occupied(mut e) => {
+                    if child.is_definition() && !e.get().0.is_definition() {
+                        e.insert((child, extern_c));
                     }
                 }
-                buckets
-                    .entry(namespace)
-                    .or_default()
-                    .push((child, extern_c));
             }
+        }
+
+        // Bucket each chosen entity by its defining-header file stem. The flat namespace
+        // means cross-header references resolve by bare name, so the allowlist only limits
+        // which files are *written*, never which references resolve.
+        let mut buckets: BTreeMap<String, Vec<(Cursor, bool)>> = BTreeMap::new();
+        for (_, (child, extern_c)) in chosen {
+            let stem = header_stem_of(&child).expect("filtered above");
+            if !allow.is_empty() && !allow.contains(stem.as_str()) {
+                continue;
+            }
+            buckets.entry(stem).or_default().push((child, extern_c));
         }
 
         let empty_ref: HashMap<String, String> = HashMap::new();
         let mut all_opaque: Vec<(String, String)> = vec![];
+        // Macro-defined constants are evaluated per bucket but deduplicated globally:
+        // a `#define` visible in several headers is one translation-unit-wide value, so it
+        // must be emitted once. Stashed with its file stem until every entity name is known.
+        let mut all_consts: Vec<(String, Vec<String>)> = vec![];
 
-        for (namespace, cursors) in buckets {
-            let collector = collectors.entry(namespace.clone()).or_default();
+        for (stem, cursors) in buckets {
+            let collector = collectors.entry(stem.clone()).or_default();
             let mut parser = Parser::new(
-                &namespace,
+                root,
                 &self.library,
                 &self.libraries,
                 &empty_ref,
@@ -751,40 +770,55 @@ impl Clang {
                 tu,
             );
             parser.header_root = Some(root);
-            parser.header_names = Some(&header_names);
 
             for (child, extern_c) in cursors {
                 parser.process_cursor(child, collector, extern_c)?;
             }
 
+            collector.apply_iid_vars(&parser.iid_vars);
+
             let pending = std::mem::take(&mut parser.pending_macros);
             if !pending.is_empty() {
-                let consts = match eval.source {
-                    MacroSource::File(input) => {
-                        Const::evaluate_macros(input, &pending, eval.index, eval.args)?
-                    }
-                    MacroSource::Str(content) => {
-                        Const::evaluate_macros_str(content, &pending, eval.index, eval.args)?
-                    }
-                };
-                for c in consts {
-                    collector.insert(Item::Const(c));
-                }
+                all_consts.push((stem.clone(), pending));
             }
-
-            collector.apply_iid_vars(&parser.iid_vars);
-            for entry in std::mem::take(&mut parser.pending_opaque) {
-                all_opaque.push(entry);
+            for (_ns, name) in std::mem::take(&mut parser.pending_opaque) {
+                all_opaque.push((stem.clone(), name));
             }
         }
 
-        // Emit opaque empty structs for incomplete record types that were referenced
-        // through a pointer but never defined anywhere in the translation unit. They
-        // are added after all partitions are populated so a real definition (in any
-        // partition) always wins over the opaque placeholder.
-        for (namespace, name) in all_opaque {
-            let collector = collectors.entry(namespace).or_default();
-            if !collector.contains_key(&name) {
+        // The set of every entity name now emitted across all files — the canonical owners
+        // that follow-up consts and opaque placeholders must defer to.
+        let mut global_names: HashSet<String> = collectors
+            .values()
+            .flat_map(|c| c.keys().cloned())
+            .collect();
+
+        // Emit macro constants, skipping any name already owned by a real entity or an
+        // earlier file (BTreeMap iteration keeps file order stable, so the winner is
+        // deterministic).
+        for (stem, pending) in all_consts {
+            let consts = match eval.source {
+                MacroSource::File(input) => {
+                    Const::evaluate_macros(input, &pending, eval.index, eval.args)?
+                }
+                MacroSource::Str(content) => {
+                    Const::evaluate_macros_str(content, &pending, eval.index, eval.args)?
+                }
+            };
+            let collector = collectors.entry(stem).or_default();
+            for c in consts {
+                if global_names.insert(c.name.clone()) {
+                    collector.insert(Item::Const(c));
+                }
+            }
+        }
+
+        // Emit opaque empty structs for incomplete record types referenced through a
+        // pointer but never defined anywhere in the translation unit. A real definition (in
+        // any file) always wins over the placeholder.
+        for (stem, name) in all_opaque {
+            if global_names.insert(name.clone()) {
+                let collector = collectors.entry(stem).or_default();
                 collector.insert(Item::Struct(Struct::opaque(&name)));
             }
         }
@@ -1077,6 +1111,10 @@ fn build_resolution_map(
 /// source (clang's cursor location), total over all declarations, and stable across
 /// SDK versions — unlike the editorial namespaces of `win32metadata`.
 ///
+/// Returns the defining-header partition leaf (file stem) for `cursor`, e.g.
+/// `Windef` for a declaration written in `windef.h`. Used to route each emitted
+/// declaration to its per-header output file in the flat `Windows.Win32` namespace.
+///
 /// `CXCursor_LinkageSpec` cursors produced by linkage macros (`STDAPI`/`WINAPI`)
 /// report their spelling location at the macro definition site (an unfiltered
 /// header such as `winnt.h`); the *expansion* location — where the macro was
@@ -1084,7 +1122,7 @@ fn build_resolution_map(
 ///
 /// Returns `None` for cursors with no associated file (builtins, the predefined
 /// translation-unit buffer).
-fn header_namespace_of(cursor: &Cursor, root: &str) -> Option<String> {
+fn header_stem_of(cursor: &Cursor) -> Option<String> {
     let file = cursor.file_name();
     let file = if file.is_empty() {
         cursor.expansion_file_name()
@@ -1098,11 +1136,10 @@ fn header_namespace_of(cursor: &Cursor, root: &str) -> Option<String> {
     if stem.is_empty() {
         // The synthetic top-level translation-unit buffer is parsed as `.h` (an empty
         // stem); anything clang attributes to it (predefined/builtin artifacts) is not
-        // a real header declaration and must not create an empty `Windows.Win32.`
-        // partition.
+        // a real header declaration and must not create an empty partition.
         return None;
     }
-    Some(format!("{root}.{stem}"))
+    Some(stem)
 }
 
 /// Reduces a header path to its partition leaf name: the file stem (basename minus

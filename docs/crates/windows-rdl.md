@@ -272,30 +272,38 @@ nowhere says "I am Gdi", and win32metadata freely overrides physical location an
 (`ENUMTEXTMETRICA`/`DOCINFOA` live in `wingdi.h` but ship in `Globalization`/`Storage.Xps`).
 
 Trying to *re-derive* that taxonomy from source is therefore a category error. Instead the
-canonical RDL is **partitioned by defining header** — the one faithful, mechanical signal:
+canonical RDL lives in a **single flat namespace** (`Windows.Win32`, matching the SDK's own
+flat C namespace), split across **one file per defining header** — the one faithful,
+mechanical signal for *where to write* each declaration:
 
 - **clang-native.** Every cursor carries its source location, so the defining header is an
-  **intrinsic, total, zero-cost** property of *every* declaration. The DLL, by contrast, is
-  invisible to clang (recovered separately from import libs) and exists only for *functions*
-  — types have no DLL, so per-DLL would leave most declarations unrouted and reintroduce an
-  editorial "which DLL owns this struct?" call.
+  **intrinsic, total, zero-cost** property of *every* declaration. It selects the output
+  *file* (`windef.rdl`, `winnt.rdl`, …) so the snapshot stays browsable and diffable; it is
+  **not** a namespace. The DLL, by contrast, is invisible to clang (recovered separately from
+  import libs) and exists only for *functions* — types have no DLL.
 - **Stable.** A symbol's defining header barely moves across SDK versions, so the snapshot's
-  *structure* stays put (clean git diffs). DLLs drift — forwarders (`kernel32`→`kernelbase`),
-  API sets, version migration — so per-DLL would churn the partition layout itself.
-- **Self-resolving with no upstream.** Ownership = the declaration's own header; cross-header
-  references resolve by following clang's **semantic link** to the referenced declaration's
-  defining header (not a name-string lookup, so even the 8 name collisions resolve exactly).
-  Both come 100% from the parse — **no upstream reference, no claims, no exclude-self, no
-  per-namespace filter, no editorial taxonomy.**
+  *file structure* stays put (clean git diffs). DLLs drift — forwarders (`kernel32`→
+  `kernelbase`), API sets, version migration — so per-DLL would churn the layout itself.
+- **Canonically deduplicated by clang.** The SDK repeats the same declaration across many
+  headers (include-guard idioms, MIDL proxy/stub pairs, shared typedefs). clang's **USR**
+  gives each entity one stable identity across every redeclaration, so the closure emits each
+  entity **exactly once**, in its defining header's file (a definition outranks a forward
+  declaration). Cross-file references are **bare names** that resolve within the one flat
+  namespace — no `super::Header::` qualification, no per-namespace owner table, no upstream
+  reference, no claims, no filter. A probe over the 168-file, ~40 000-entity closure confirms
+  **zero** names appear in two files.
 
 The exporting **DLL is retained as a faithful per-function attribute** (`#[library("…")]`,
 already recovered from the import libs), so per-DLL truth is preserved as *data* without
 making the unstable, partial DLL the structural key. Any friendlier grouping — matching the
 legacy `windows` module layout, a per-DLL view, coarser subsystems — becomes an **optional
-downstream map over header-partitions**: deferred, swappable, and never contaminating the
-canonical snapshot. This supersedes the earlier per-namespace routing experiment (claims +
-the in-house resolution table); that work was what proved upstream had been silently
-dictating ownership by *suppressing* local emission of any name it already knew.
+downstream map over the flat namespace**: deferred, swappable, and never contaminating the
+canonical snapshot. This supersedes both the earlier per-namespace routing experiment (claims
++ the in-house resolution table) *and* the interim per-header-*namespace* model: per-header
+namespaces manufactured spurious cross-namespace differences (synonymous typedef aliases like
+`ULONG`/`DWORD`/`u32`, differing param names, `super::` qualification of the same target) that
+hid the fact a repeated declaration is one canonical entity. A flat namespace forces
+one-definition-per-name, which *is* canonical metadata.
 
 ### Evidence: our own consumer needs very little
 
@@ -564,55 +572,62 @@ Remaining orchestration (policy, not parsing):
 #### 5. Partitioning by defining header *(decided — see [Partitioning](#partitioning-by-defining-header-not-editorial-namespace))*
 
 Win32 headers have no namespace concept, and the taxonomy is editorial with no source signal
-to recover, so the canonical RDL is partitioned by the **defining header** of each declaration
-(clang-native, total, stable) rather than by a hand-authored header → namespace table or
-win32metadata's per-*symbol* `requiredNamespacesForNames` overrides. Ownership and cross-header
-resolution both come from the parse (the referenced declaration's own defining header), so **no
-upstream `--reference`, claims, or per-namespace filter is needed**. The exporting DLL is kept as
-a per-function attribute; any friendlier namespace/DLL grouping is a deferred *downstream* map.
+to recover, so the canonical RDL lives in a **single flat `Windows.Win32` namespace**, with one
+**file per defining header** (clang-native, total, stable) rather than a hand-authored header →
+namespace table or win32metadata's per-*symbol* `requiredNamespacesForNames` overrides. Ownership
+(which file an entity is written to) and cross-header resolution both come from the parse — the
+defining header of each declaration, deduplicated by clang USR — so **no upstream `--reference`,
+claims, or per-namespace filter is needed**, and within the one flat namespace references are bare
+names. The exporting DLL is kept as a per-function attribute; any friendlier namespace/DLL grouping
+is a deferred *downstream* map.
 Issues [#4300](https://github.com/microsoft/windows-rs/issues/4300) and
 [#4194](https://github.com/microsoft/windows-rs/issues/4194) track the orchestration shape.
 
-**Status — engine landed.** `Clang::write_by_header(root, partitions, output_dir)` implements this: it
-parses the configured headers once, routes every top-level declaration to its defining-header
-partition (`<root>.<HeaderStem>` via `header_namespace_of`), and resolves cross-header references
-through `Parser::header_root` to the *referenced* declaration's defining header. There is a single
-AST walk (no two-pass ownership table), no `ref_map` suppression (an empty map is threaded so
-nothing is suppressed), and `DECLARE_HANDLE` tag structs (`<name>__`) are dropped. `partitions` is
-an allowlist of emitted header stems — cross-header references still resolve globally, but only the
-allowlisted headers are emitted (and only their declarations are converted). The
-`partition_by_defining_header` test (`crates/tests/libs/clang/tests/header_partition.rs`) proves it
-on a shared-include fixture: `shared.inl` types land in `Test.Shared` exactly once and `a.h`/`b.h`
-reference them as `super::Shared::HFOO` / `super::Shared::PSHARED` — with no claims, filter, or
-upstream winmd. The legacy `write_partition` path is untouched and still passes.
+**Status — flat engine landed.** `Clang::write_by_header(root, partitions, output_dir)` implements
+this: it parses the configured headers once and emits the single flat `root` namespace
+(`Windows.Win32`), writing one `<header-stem>.rdl` file per defining header. Each entity is
+**canonically deduplicated by clang USR** — a declaration repeated across headers is emitted exactly
+once, in the file of the header that *defines* it (a definition outranks a forward declaration);
+macro constants and opaque placeholders are likewise deduplicated globally. Cross-file references are
+**bare names** resolved within the one flat namespace (`Parser::header_root` signals flat mode), so
+there is no `super::Header::` qualification, no two-pass ownership table, and no `ref_map`
+suppression. `DECLARE_HANDLE` tag structs (`<name>__`) are dropped. `partitions` is an allowlist of
+emitted file stems — references still resolve globally, but only the listed files are written. The
+`partition_by_defining_header` test (`crates/tests/libs/clang/tests/header_partition.rs`) proves it on
+a shared-include fixture: `shared.inl`'s types land in `shared.rdl` exactly once and `a.h`/`b.h`
+reference them by bare name (`PSHARED`, `HFOO`, `-> LRESULT`), never re-emitting them and never
+emitting a `super::` path. The legacy `write()` path is untouched and still passes.
 
-**Faithful scalars (decided).** Per-header mode does **not** collapse named scalar typedefs:
+**Faithful scalars (decided).** Flat mode does **not** collapse named scalar typedefs:
 `HRESULT`/`BOOL`/`LRESULT`/… are emitted as `type HRESULT = i32` in their defining header and
-referenced by name, so the hand-authored Foundation *seed* is retired for the *canonical* snapshot
-(the rich Foundation types become a downstream concern, like the namespace taxonomy). The legacy
-path keeps `collapse_scalar_typedef`. The fixture's `LRESULT` locks this in.
+referenced by bare name, so the hand-authored Foundation *seed* is retired for the *canonical*
+snapshot (the rich Foundation types become a downstream concern, like the namespace taxonomy). The
+legacy path keeps `collapse_scalar_typedef`. The fixture's `LRESULT` locks this in. The reader's
+core-type bare-name remaps (`GUID`→`System.Guid`, `HRESULT`→`Windows.Foundation.HResult`,
+`Type`→`System.Type`) are now applied **only as a fallback** when the name is not defined in the
+closure, so the faithful `Windows.Win32.GUID`/`HRESULT` win for win32 while the COM/WinRT editorial
+pipeline (which does not define them locally) still gets the WinRT mapping.
 
 **Empirical scoping (validated on real SDK headers).** Emitting the *API* headers
 (`wingdi.h`/`shellscalingapi.h`/`tlhelp32.h`) is clean and demonstrably more faithful than
 win32metadata — e.g. `DISPLAY_DEVICE_TYPE`/`SHELL_UI_COMPONENT`/`SCALE_CHANGE_FLAGS` stay in
-`Shellscalingapi` (win32metadata re-homed them to `Shell`), and references resolve to their true
-defining headers (`Windef::HMONITOR`, `Winnt::HANDLE`, `Shtypes::DEVICE_SCALE_FACTOR`). The
-*foundational* headers those references point to (`Winnt`, `Windef`, `Minwindef`, `Basetsd`,
-`Guiddef`, `Winscard`) **now also emit cleanly** — they surfaced converter gaps the filtered path
-never reached, all since fixed: `long double` (→ `f64`), bare function-type typedefs (→ callbacks
-via `function_pointee`, plus a defensive opaque `to_type` arm), and the form libclang uses for an
-anonymous tag defined inside a macro expansion — `"struct (unnamed at <file>:<line>:<col>)"` (the
-`TYPE_ALIGNMENT`/`FIELD_OFFSET` alignment helper in `winnt.h`). That tag-keyword spelling slipped
-past `is_anonymous_name` (which only checked the `(`-prefixed form), so the throwaway helper struct
-leaked as a top-level type named after its raw spelling; `is_anonymous_name` now also recognises the
-`struct (unnamed …)`/`union (unnamed …)`/`(anonymous …)` forms and the helper is dropped
-(`macro_anon_struct` fixture guards it).
+`shellscalingapi.rdl` (win32metadata re-homed them to `Shell`). The *foundational* headers those
+references point to (`winnt`, `windef`, `minwindef`, `basetsd`, `guiddef`, `winscard`) **also emit
+cleanly** — they surfaced converter gaps the filtered path never reached, all since fixed: `long
+double` (→ `f64`), bare function-type typedefs (→ callbacks via `function_pointee`, plus a defensive
+opaque `to_type` arm), and the form libclang uses for an anonymous tag defined inside a macro
+expansion — `"struct (unnamed at <file>:<line>:<col>)"` (the `TYPE_ALIGNMENT`/`FIELD_OFFSET`
+alignment helper in `winnt.h`). That tag-keyword spelling slipped past `is_anonymous_name` (which only
+checked the `(`-prefixed form), so the throwaway helper struct leaked as a top-level type named after
+its raw spelling; `is_anonymous_name` now also recognises the `struct (unnamed …)`/`union (unnamed
+…)`/`(anonymous …)` forms and the helper is dropped (`macro_anon_struct` fixture guards it).
 
-**The full `windows.h` closure now merges end-to-end.** Emitting *every* defining-header
-partition (empty allowlist) over the whole `windows.h` closure produces **159 partitions** that
-merge into a single ~2.8 MB `Windows.Win32.winmd`. Reaching this surfaced a tail of *reader*-side
-const-encoding gaps (the converter emits faithful values; the reader rejected several valid ones),
-all now fixed in `reader/mod.rs::encode_value` and covered by the `test_rdl`
+**The full `windows.h` closure now merges into one flat winmd.** Emitting *every* defining-header
+file (empty allowlist) over the whole `windows.h` closure plus the manifest headers produces **168
+files** that merge into a single `Windows.Win32.winmd` — **zero** of the ~40 000 entity names appear
+in two files (USR dedup), the proof the flat namespace is collision-free. Reaching this surfaced a
+tail of *reader*-side const-encoding gaps (the converter emits faithful values; the reader rejected
+several valid ones), all now fixed in `reader/mod.rs::encode_value` and covered by the `test_rdl`
 `integer_constants_reinterpret_bits_across_partitions` test:
 
 - **Bit-pattern reinterpretation for fixed-width integer consts.** A `(UINT)-1` sentinel
@@ -624,47 +639,72 @@ all now fixed in `reader/mod.rs::encode_value` and covered by the `test_rdl`
   interpretation of the bits).
 - **Enum-typed consts** (`SIID_INVALID: SHSTOCKICONID = -1`) resolve their underlying integer type
   from the enum's `#[repr(iN)]` attribute (`rdl_underlying_type` gained an `Item::Enum` arm).
-- **Cross-partition typedef underlying resolution.** A const typed by a typedef in *another*
-  partition (`INVALID_ATOM: Minwindef::ATOM`, where `type ATOM = WORD`) must resolve the typedef's
-  bare body (`WORD`) in the *typedef's* namespace, not the constant's. The new `encode_underlying`
-  helper resolves bare single-segment idents against the typedef's defining namespace and recurses
-  through pointer bodies, so `(LPCSTR)2` (the MAKEINTRESOURCE pointer-constant idiom, where
-  `type LPCSTR = *const CHAR`) also resolves.
-- **Token-based const casts are header-aware.** `parse_named_cast` (the `((ATOM)0)` path) is purely
-  token-based — it has the spelled type *name* but no clang cursor to route via `header_root`. A
-  global name → defining-header map (`Parser::header_names`, built across all declarations in
-  `process_tu_by_header`) now resolves the cast's namespace; fundamental scalars (`(DWORD)0x42`)
-  still collapse to primitives.
+- **Cross-file typedef underlying resolution.** A const typed by a typedef defined in *another* file
+  (`INVALID_ATOM: ATOM`, where `type ATOM = WORD`) resolves the typedef's bare body (`WORD`) within
+  the flat namespace and recurses through pointer bodies, so `(LPCSTR)2` (the MAKEINTRESOURCE
+  pointer-constant idiom, where `type LPCSTR = *const CHAR`) also resolves.
+- **Token-based const casts** (`((ATOM)0)`) are purely token-based — they have the spelled type
+  *name* but no clang cursor. They resolve against the flat namespace; fundamental scalars
+  (`(DWORD)0x42`) still collapse to primitives.
 
-**`tool_win32` now runs the emit-all closure.** The driver passes an *empty allowlist* to
-`write_by_header`, so every defining-header partition reachable from the manifest's `headers` (behind
-the `windows.h` prelude) is emitted — **161 partitions** committed under `metadata/win32/`, merging
-into a single `Windows.Win32.winmd`. The treadmill `foundational` list and the per-run allowlist are
-gone from `win32.toml`; the only inputs left are the API `headers` to bring into scope (an irreducible
-"what is in scope" choice — `windows.h` does not transitively include e.g. `shellscalingapi.h`/
-`tlhelp32.h`) and the `import-libs` for the function→DLL map. The driver clears previously generated
-partitions before each run (preserving the hand-authored `metadata.rdl` seed) and merges by globbing
-the snapshot dir, so a partition that stops being emitted cannot linger. Regeneration is idempotent
-(the `gen` CI check requires no diff). `header_namespace_of` returns `None` for the synthetic
-top-level buffer (parsed as `.h`, an empty stem) so it cannot create an empty `Windows.Win32.`
-partition.
+**`tool_win32` runs the emit-all flat closure.** The driver passes an *empty allowlist* to
+`write_by_header`, so every defining-header file reachable from the manifest's `headers` (behind the
+`windows.h` prelude) is emitted — **168 files** committed under `metadata/win32/`, merging into a
+single `Windows.Win32.winmd`. The only inputs are the API `headers` to bring into scope (an
+irreducible "what is in scope" choice — `windows.h` does not transitively include e.g.
+`shellscalingapi.h`/`tlhelp32.h`) and the `import-libs` for the function→DLL map. The driver clears
+previously generated files before each run (preserving the hand-authored `metadata.rdl` seed) and
+merges by globbing the snapshot dir, so a file that stops being emitted cannot linger. Regeneration is
+idempotent (the `gen` CI check requires no diff). `header_stem_of` returns `None` for the synthetic
+top-level buffer (parsed as `.h`, an empty stem) so it cannot create a stray file.
 
 **Editorial multi-namespace partition engine retired.** The superseded `Clang::write_partition` +
 the `Partition` type + the `claims` routing mechanism (claim-builder, `find_claimed_cursor`, and the
 single-owner two-pass table they fed) have been removed — they were the editorial-namespace approach,
-proven dead with the per-header closure as the canonical path, and had no production caller (only the
+proven dead with the flat closure as the canonical path, and had no production caller (only the
 old `partition.rs` test, now deleted along with its `upstream.rdl` fixture and the `claims.h`
 snapshot). **The `write()` path stays:** it is *not* legacy — it is the live single-namespace
 "C/IDL header → RDL with a reference winmd" pipeline that `tool_webview`, `tool_reactor`, and
 `tool_rdl_roundtrip` use to project COM/WinRT headers (`parse_and_emit`/`process_tu`/`build_ref_map`/
 `build_resolution_map` are load-bearing for those crates). `Clang::import_library`/`libraries` are
-likewise shared — the per-header pipeline uses them for the function→DLL map.
+likewise shared — the flat pipeline uses them for the function→DLL map.
 
 **Next:** grow the `headers` surface in `win32.toml` toward the full Win32 API and begin shrinking the
 upstream `--reference` fallback toward zero (feed the in-house `Windows.Win32.winmd` back as the
-reference for the COM/WinRT `write()` tools). The remaining win32-specific `filter`-based selection in
-`write()`/`process_tu` is only exercised by the editorial path; it can be revisited once the COM/WinRT
-tools migrate to per-header partitioning, but it is *not* dead today.
+reference for the COM/WinRT `write()` tools).
+
+##### Flat-namespace pivot + downstream validation
+
+The interim per-header-*namespace* model was reversed in favour of a **single flat `Windows.Win32`
+namespace** (one file per defining header, canonical USR dedup) after a duplicate-analysis pass: of
+**217** cross-header duplicate names in the closure, **none** were truly-distinct entities — they were
+the same declaration seen through different header vantages (synonymous aliases `ULONG`/`DWORD`/`u32`,
+differing param names, `super::` requalification, MIDL proxy/stub pairs). Per-header namespaces were
+*manufacturing* those differences and hiding that the duplicates are one canonical entity. Going flat
+forces one-definition-per-name and lets clang's USR eliminate the redeclarations outright.
+
+Feeding the resulting in-house `Windows.Win32.winmd` through `windows-bindgen --sys --flat` (the flat
+shape `windows-sys` consumes) confirms the win: the **~219 cross-header duplicate-name collisions are
+gone** (USR dedup), and the GUID `Copy`/conflicting-impl cascade collapsed. The bindings compile down
+to a small, well-understood residue:
+
+- **Empty `link!("" …)`** (the bulk, ~4.5 k) — functions whose import `.lib` is not yet in the dev
+  manifest get an empty DLL *by design*; this shrinks as `import-libs` grows. Not a metadata defect.
+- **Core-type intrinsics bindgen defines itself** (`PCSTR`/`PCWSTR`, alongside the deferred `GUID`) —
+  the same class as `GUID`: bindgen emits its own `--sys` intrinsic and it collides with the faithful
+  `Windows.Win32` type. This is the **deferred core-type decision**: reuse the ecosystem's canonical
+  core types vs. define-from-source. Faithful is kept for now; the mapping can live downstream in
+  `windows-bindgen`.
+- **Two long-standing converter edges** (not flat-pivot regressions, previously masked by the
+  duplicate noise): a `typedef void MENUTEMPLATE` emitted as a struct wrapping `c_void` by value
+  (can't derive `Copy`/`Clone`/`Default`), and `SHELLDETAILS` (`#[repr(C, packed(1))]` transitively
+  containing the `#[repr(align)]` `STRRET` union — a C layout Rust rejects). Both are converter
+  fidelity follow-ups.
+
+There is **no automated harness** yet that compiles bindings generated from the in-house winmd. Adding
+one (a small test crate that runs bindgen over `target/win32/Windows.Win32.winmd` for a bounded,
+self-contained namespace and compiles the result) is the natural next guard so surface growth stays
+honest.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

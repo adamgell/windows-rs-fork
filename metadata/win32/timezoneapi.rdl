@@ -1,61 +1,59 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        mod Timezoneapi {
-            struct DYNAMIC_TIME_ZONE_INFORMATION {
-                Bias: super::Winnt::LONG,
-                StandardName: [super::Winnt::WCHAR; 32],
-                StandardDate: super::Minwinbase::SYSTEMTIME,
-                StandardBias: super::Winnt::LONG,
-                DaylightName: [super::Winnt::WCHAR; 32],
-                DaylightDate: super::Minwinbase::SYSTEMTIME,
-                DaylightBias: super::Winnt::LONG,
-                TimeZoneKeyName: [super::Winnt::WCHAR; 128],
-                DynamicDaylightTimeDisabled: super::Winnt::BOOLEAN,
-            }
-            #[library("")]
-            extern "system" fn EnumDynamicTimeZoneInformation(dwIndex: super::Minwindef::DWORD, lpTimeZoneInformation: PDYNAMIC_TIME_ZONE_INFORMATION) -> super::Minwindef::DWORD;
-            #[library("KERNEL32.dll")]
-            extern "system" fn FileTimeToSystemTime(lpFileTime: *const super::Minwindef::FILETIME, lpSystemTime: super::Minwinbase::LPSYSTEMTIME) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn GetDynamicTimeZoneInformation(pTimeZoneInformation: PDYNAMIC_TIME_ZONE_INFORMATION) -> super::Minwindef::DWORD;
-            #[library("")]
-            extern "system" fn GetDynamicTimeZoneInformationEffectiveYears(lpTimeZoneInformation: PDYNAMIC_TIME_ZONE_INFORMATION, FirstYear: super::Minwindef::LPDWORD, LastYear: super::Minwindef::LPDWORD) -> super::Minwindef::DWORD;
-            #[library("KERNEL32.dll")]
-            extern "system" fn GetTimeZoneInformation(lpTimeZoneInformation: LPTIME_ZONE_INFORMATION) -> super::Minwindef::DWORD;
-            #[library("KERNEL32.dll")]
-            extern "system" fn GetTimeZoneInformationForYear(wYear: super::Minwindef::USHORT, pdtzi: PDYNAMIC_TIME_ZONE_INFORMATION, ptzi: LPTIME_ZONE_INFORMATION) -> super::Minwindef::BOOL;
-            type LPTIME_ZONE_INFORMATION = *mut TIME_ZONE_INFORMATION;
-            #[library("KERNEL32.dll")]
-            extern "system" fn LocalFileTimeToLocalSystemTime(timeZoneInformation: *const TIME_ZONE_INFORMATION, localFileTime: *const super::Minwindef::FILETIME, localSystemTime: *mut super::Minwinbase::SYSTEMTIME) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn LocalSystemTimeToLocalFileTime(timeZoneInformation: *const TIME_ZONE_INFORMATION, localSystemTime: *const super::Minwinbase::SYSTEMTIME, localFileTime: *mut super::Minwindef::FILETIME) -> super::Minwindef::BOOL;
-            type PDYNAMIC_TIME_ZONE_INFORMATION = *mut DYNAMIC_TIME_ZONE_INFORMATION;
-            type PTIME_ZONE_INFORMATION = *mut TIME_ZONE_INFORMATION;
-            #[library("KERNEL32.dll")]
-            extern "system" fn SetDynamicTimeZoneInformation(lpTimeZoneInformation: *const DYNAMIC_TIME_ZONE_INFORMATION) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn SetTimeZoneInformation(lpTimeZoneInformation: *const TIME_ZONE_INFORMATION) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn SystemTimeToFileTime(lpSystemTime: *const super::Minwinbase::SYSTEMTIME, lpFileTime: super::Minwindef::LPFILETIME) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn SystemTimeToTzSpecificLocalTime(lpTimeZoneInformation: *const TIME_ZONE_INFORMATION, lpUniversalTime: *const super::Minwinbase::SYSTEMTIME, lpLocalTime: super::Minwinbase::LPSYSTEMTIME) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn SystemTimeToTzSpecificLocalTimeEx(lpTimeZoneInformation: *const DYNAMIC_TIME_ZONE_INFORMATION, lpUniversalTime: *const super::Minwinbase::SYSTEMTIME, lpLocalTime: super::Minwinbase::LPSYSTEMTIME) -> super::Minwindef::BOOL;
-            const TIME_ZONE_ID_INVALID: u32 = 4294967295;
-            struct TIME_ZONE_INFORMATION {
-                Bias: super::Winnt::LONG,
-                StandardName: [super::Winnt::WCHAR; 32],
-                StandardDate: super::Minwinbase::SYSTEMTIME,
-                StandardBias: super::Winnt::LONG,
-                DaylightName: [super::Winnt::WCHAR; 32],
-                DaylightDate: super::Minwinbase::SYSTEMTIME,
-                DaylightBias: super::Winnt::LONG,
-            }
-            #[library("KERNEL32.dll")]
-            extern "system" fn TzSpecificLocalTimeToSystemTime(lpTimeZoneInformation: *const TIME_ZONE_INFORMATION, lpLocalTime: *const super::Minwinbase::SYSTEMTIME, lpUniversalTime: super::Minwinbase::LPSYSTEMTIME) -> super::Minwindef::BOOL;
-            #[library("KERNEL32.dll")]
-            extern "system" fn TzSpecificLocalTimeToSystemTimeEx(lpTimeZoneInformation: *const DYNAMIC_TIME_ZONE_INFORMATION, lpLocalTime: *const super::Minwinbase::SYSTEMTIME, lpUniversalTime: super::Minwinbase::LPSYSTEMTIME) -> super::Minwindef::BOOL;
+        struct DYNAMIC_TIME_ZONE_INFORMATION {
+            Bias: LONG,
+            StandardName: [WCHAR; 32],
+            StandardDate: SYSTEMTIME,
+            StandardBias: LONG,
+            DaylightName: [WCHAR; 32],
+            DaylightDate: SYSTEMTIME,
+            DaylightBias: LONG,
+            TimeZoneKeyName: [WCHAR; 128],
+            DynamicDaylightTimeDisabled: BOOLEAN,
         }
+        #[library("")]
+        extern "system" fn EnumDynamicTimeZoneInformation(dwIndex: DWORD, lpTimeZoneInformation: PDYNAMIC_TIME_ZONE_INFORMATION) -> DWORD;
+        #[library("KERNEL32.dll")]
+        extern "system" fn FileTimeToSystemTime(lpFileTime: *const FILETIME, lpSystemTime: LPSYSTEMTIME) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn GetDynamicTimeZoneInformation(pTimeZoneInformation: PDYNAMIC_TIME_ZONE_INFORMATION) -> DWORD;
+        #[library("")]
+        extern "system" fn GetDynamicTimeZoneInformationEffectiveYears(lpTimeZoneInformation: PDYNAMIC_TIME_ZONE_INFORMATION, FirstYear: LPDWORD, LastYear: LPDWORD) -> DWORD;
+        #[library("KERNEL32.dll")]
+        extern "system" fn GetTimeZoneInformation(lpTimeZoneInformation: LPTIME_ZONE_INFORMATION) -> DWORD;
+        #[library("KERNEL32.dll")]
+        extern "system" fn GetTimeZoneInformationForYear(wYear: USHORT, pdtzi: PDYNAMIC_TIME_ZONE_INFORMATION, ptzi: LPTIME_ZONE_INFORMATION) -> BOOL;
+        type LPTIME_ZONE_INFORMATION = *mut TIME_ZONE_INFORMATION;
+        #[library("KERNEL32.dll")]
+        extern "system" fn LocalFileTimeToLocalSystemTime(timeZoneInformation: *const TIME_ZONE_INFORMATION, localFileTime: *const FILETIME, localSystemTime: *mut SYSTEMTIME) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn LocalSystemTimeToLocalFileTime(timeZoneInformation: *const TIME_ZONE_INFORMATION, localSystemTime: *const SYSTEMTIME, localFileTime: *mut FILETIME) -> BOOL;
+        type PDYNAMIC_TIME_ZONE_INFORMATION = *mut DYNAMIC_TIME_ZONE_INFORMATION;
+        type PTIME_ZONE_INFORMATION = *mut TIME_ZONE_INFORMATION;
+        #[library("KERNEL32.dll")]
+        extern "system" fn SetDynamicTimeZoneInformation(lpTimeZoneInformation: *const DYNAMIC_TIME_ZONE_INFORMATION) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn SetTimeZoneInformation(lpTimeZoneInformation: *const TIME_ZONE_INFORMATION) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn SystemTimeToFileTime(lpSystemTime: *const SYSTEMTIME, lpFileTime: LPFILETIME) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn SystemTimeToTzSpecificLocalTime(lpTimeZoneInformation: *const TIME_ZONE_INFORMATION, lpUniversalTime: *const SYSTEMTIME, lpLocalTime: LPSYSTEMTIME) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn SystemTimeToTzSpecificLocalTimeEx(lpTimeZoneInformation: *const DYNAMIC_TIME_ZONE_INFORMATION, lpUniversalTime: *const SYSTEMTIME, lpLocalTime: LPSYSTEMTIME) -> BOOL;
+        const TIME_ZONE_ID_INVALID: u32 = 4294967295;
+        struct TIME_ZONE_INFORMATION {
+            Bias: LONG,
+            StandardName: [WCHAR; 32],
+            StandardDate: SYSTEMTIME,
+            StandardBias: LONG,
+            DaylightName: [WCHAR; 32],
+            DaylightDate: SYSTEMTIME,
+            DaylightBias: LONG,
+        }
+        #[library("KERNEL32.dll")]
+        extern "system" fn TzSpecificLocalTimeToSystemTime(lpTimeZoneInformation: *const TIME_ZONE_INFORMATION, lpLocalTime: *const SYSTEMTIME, lpUniversalTime: LPSYSTEMTIME) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern "system" fn TzSpecificLocalTimeToSystemTimeEx(lpTimeZoneInformation: *const DYNAMIC_TIME_ZONE_INFORMATION, lpLocalTime: *const SYSTEMTIME, lpUniversalTime: LPSYSTEMTIME) -> BOOL;
     }
 }

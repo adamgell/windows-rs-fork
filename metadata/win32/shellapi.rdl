@@ -1,705 +1,703 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        mod Shellapi {
-            const ABE_BOTTOM: i32 = 3;
-            const ABE_LEFT: i32 = 0;
-            const ABE_RIGHT: i32 = 2;
-            const ABE_TOP: i32 = 1;
-            const ABM_ACTIVATE: i32 = 6;
-            const ABM_GETAUTOHIDEBAR: i32 = 7;
-            const ABM_GETAUTOHIDEBAREX: i32 = 11;
-            const ABM_GETSTATE: i32 = 4;
-            const ABM_GETTASKBARPOS: i32 = 5;
-            const ABM_NEW: i32 = 0;
-            const ABM_QUERYPOS: i32 = 2;
-            const ABM_REMOVE: i32 = 1;
-            const ABM_SETAUTOHIDEBAR: i32 = 8;
-            const ABM_SETAUTOHIDEBAREX: i32 = 12;
-            const ABM_SETPOS: i32 = 3;
-            const ABM_SETSTATE: i32 = 10;
-            const ABM_WINDOWPOSCHANGED: i32 = 9;
-            const ABN_FULLSCREENAPP: i32 = 2;
-            const ABN_POSCHANGED: i32 = 1;
-            const ABN_STATECHANGE: i32 = 0;
-            const ABN_WINDOWARRANGE: i32 = 3;
-            const ABS_ALWAYSONTOP: i32 = 2;
-            const ABS_AUTOHIDE: i32 = 1;
-            struct APPBARDATA {
-                cbSize: super::Minwindef::DWORD,
-                hWnd: super::Windef::HWND,
-                uCallbackMessage: super::Minwindef::UINT,
-                uEdge: super::Minwindef::UINT,
-                rc: super::Windef::RECT,
-                lParam: super::Minwindef::LPARAM,
-            }
-            #[repr(i32)]
-            enum ASSOCCLASS {
-                ASSOCCLASS_SHELL_KEY = 0,
-                ASSOCCLASS_PROGID_KEY = 1,
-                ASSOCCLASS_PROGID_STR = 2,
-                ASSOCCLASS_CLSID_KEY = 3,
-                ASSOCCLASS_CLSID_STR = 4,
-                ASSOCCLASS_APP_KEY = 5,
-                ASSOCCLASS_APP_STR = 6,
-                ASSOCCLASS_SYSTEM_STR = 7,
-                ASSOCCLASS_FOLDER = 8,
-                ASSOCCLASS_STAR = 9,
-                ASSOCCLASS_FIXED_PROGID_STR = 10,
-                ASSOCCLASS_PROTOCOL_STR = 11,
-            }
-            struct ASSOCIATIONELEMENT {
-                ac: ASSOCCLASS,
-                hkClass: super::Minwindef::HKEY,
-                pszClass: super::Winnt::PCWSTR,
-            }
-            #[library("")]
-            extern "system" fn AssocCreateForClasses(rgClasses: *const ASSOCIATIONELEMENT, cClasses: super::Minwindef::ULONG, riid: &super::Guiddef::IID, ppv: *mut *mut void) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn CommandLineToArgvW(lpCmdLine: super::Winnt::LPCWSTR, pNumArgs: *mut i32) -> *mut super::Winnt::LPWSTR;
-            type DRAGINFO = DRAGINFOA;
-            struct DRAGINFOA {
-                uSize: super::Minwindef::UINT,
-                pt: super::Windef::POINT,
-                fNC: super::Minwindef::BOOL,
-                lpFileList: super::Winnt::PZZSTR,
-                grfKeyState: super::Minwindef::DWORD,
-            }
-            struct DRAGINFOW {
-                uSize: super::Minwindef::UINT,
-                pt: super::Windef::POINT,
-                fNC: super::Minwindef::BOOL,
-                lpFileList: super::Winnt::PZZWSTR,
-                grfKeyState: super::Minwindef::DWORD,
-            }
-            #[library("")]
-            extern "system" fn DoEnvironmentSubstA(pszSrc: super::Winnt::LPSTR, cchSrc: super::Minwindef::UINT) -> super::Minwindef::DWORD;
-            #[library("")]
-            extern "system" fn DoEnvironmentSubstW(pszSrc: super::Winnt::LPWSTR, cchSrc: super::Minwindef::UINT) -> super::Minwindef::DWORD;
-            #[library("")]
-            extern "system" fn DragAcceptFiles(hWnd: super::Windef::HWND, fAccept: super::Minwindef::BOOL);
-            #[library("")]
-            extern "system" fn DragFinish(hDrop: HDROP);
-            #[library("")]
-            extern "system" fn DragQueryFileA(hDrop: HDROP, iFile: super::Minwindef::UINT, lpszFile: super::Winnt::LPSTR, cch: super::Minwindef::UINT) -> super::Minwindef::UINT;
-            #[library("")]
-            extern "system" fn DragQueryFileW(hDrop: HDROP, iFile: super::Minwindef::UINT, lpszFile: super::Winnt::LPWSTR, cch: super::Minwindef::UINT) -> super::Minwindef::UINT;
-            #[library("")]
-            extern "system" fn DragQueryPoint(hDrop: HDROP, ppt: *mut super::Windef::POINT) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn DuplicateIcon(hInst: super::Minwindef::HINSTANCE, hIcon: super::Windef::HICON) -> super::Windef::HICON;
-            #[library("")]
-            extern "system" fn ExtractAssociatedIconA(hInst: super::Minwindef::HINSTANCE, pszIconPath: super::Winnt::LPSTR, piIcon: *mut super::Minwindef::WORD) -> super::Windef::HICON;
-            #[library("")]
-            extern "system" fn ExtractAssociatedIconExA(hInst: super::Minwindef::HINSTANCE, pszIconPath: super::Winnt::LPSTR, piIconIndex: *mut super::Minwindef::WORD, piIconId: *mut super::Minwindef::WORD) -> super::Windef::HICON;
-            #[library("")]
-            extern "system" fn ExtractAssociatedIconExW(hInst: super::Minwindef::HINSTANCE, pszIconPath: super::Winnt::LPWSTR, piIconIndex: *mut super::Minwindef::WORD, piIconId: *mut super::Minwindef::WORD) -> super::Windef::HICON;
-            #[library("")]
-            extern "system" fn ExtractAssociatedIconW(hInst: super::Minwindef::HINSTANCE, pszIconPath: super::Winnt::LPWSTR, piIcon: *mut super::Minwindef::WORD) -> super::Windef::HICON;
-            #[library("")]
-            extern "system" fn ExtractIconA(hInst: super::Minwindef::HINSTANCE, pszExeFileName: super::Winnt::LPCSTR, nIconIndex: super::Minwindef::UINT) -> super::Windef::HICON;
-            #[library("")]
-            extern "system" fn ExtractIconExA(lpszFile: super::Winnt::LPCSTR, nIconIndex: i32, phiconLarge: *mut super::Windef::HICON, phiconSmall: *mut super::Windef::HICON, nIcons: super::Minwindef::UINT) -> super::Minwindef::UINT;
-            #[library("")]
-            extern "system" fn ExtractIconExW(lpszFile: super::Winnt::LPCWSTR, nIconIndex: i32, phiconLarge: *mut super::Windef::HICON, phiconSmall: *mut super::Windef::HICON, nIcons: super::Minwindef::UINT) -> super::Minwindef::UINT;
-            #[library("")]
-            extern "system" fn ExtractIconW(hInst: super::Minwindef::HINSTANCE, pszExeFileName: super::Winnt::LPCWSTR, nIconIndex: super::Minwindef::UINT) -> super::Windef::HICON;
-            type FILEOP_FLAGS = super::Minwindef::WORD;
-            const FOF_ALLOWUNDO: i32 = 64;
-            const FOF_CONFIRMMOUSE: i32 = 2;
-            const FOF_FILESONLY: i32 = 128;
-            const FOF_MULTIDESTFILES: i32 = 1;
-            const FOF_NOCONFIRMATION: i32 = 16;
-            const FOF_NOCONFIRMMKDIR: i32 = 512;
-            const FOF_NOCOPYSECURITYATTRIBS: i32 = 2048;
-            const FOF_NOERRORUI: i32 = 1024;
-            const FOF_NORECURSEREPARSE: i32 = 32768;
-            const FOF_NORECURSION: i32 = 4096;
-            const FOF_NO_CONNECTED_ELEMENTS: i32 = 8192;
-            const FOF_NO_UI: i32 = 1556;
-            const FOF_RENAMEONCOLLISION: i32 = 8;
-            const FOF_SILENT: i32 = 4;
-            const FOF_SIMPLEPROGRESS: i32 = 256;
-            const FOF_WANTMAPPINGHANDLE: i32 = 32;
-            const FOF_WANTNUKEWARNING: i32 = 16384;
-            const FO_COPY: i32 = 2;
-            const FO_DELETE: i32 = 3;
-            const FO_MOVE: i32 = 1;
-            const FO_RENAME: i32 = 4;
-            #[library("")]
-            extern "system" fn FindExecutableA(lpFile: super::Winnt::LPCSTR, lpDirectory: super::Winnt::LPCSTR, lpResult: super::Winnt::LPSTR) -> super::Minwindef::HINSTANCE;
-            #[library("")]
-            extern "system" fn FindExecutableW(lpFile: super::Winnt::LPCWSTR, lpDirectory: super::Winnt::LPCWSTR, lpResult: super::Winnt::LPWSTR) -> super::Minwindef::HINSTANCE;
-            type HDROP = *mut void;
-            #[library("")]
-            extern "system" fn InitNetworkAddressControl() -> super::Minwindef::BOOL;
-            const IsLFNDrive: i32 = 0;
-            #[library("")]
-            extern "system" fn IsLFNDriveA(pszPath: super::Winnt::LPCSTR) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn IsLFNDriveW(pszPath: super::Winnt::LPCWSTR) -> super::Minwindef::BOOL;
-            type LPDRAGINFO = LPDRAGINFOA;
-            type LPDRAGINFOA = *mut DRAGINFOA;
-            type LPDRAGINFOW = *mut DRAGINFOW;
-            type LPSHELLEXECUTEINFO = LPSHELLEXECUTEINFOA;
-            type LPSHELLEXECUTEINFOA = *mut SHELLEXECUTEINFOA;
-            type LPSHELLEXECUTEINFOW = *mut SHELLEXECUTEINFOW;
-            type LPSHFILEOPSTRUCT = LPSHFILEOPSTRUCTA;
-            type LPSHFILEOPSTRUCTA = *mut SHFILEOPSTRUCTA;
-            type LPSHFILEOPSTRUCTW = *mut SHFILEOPSTRUCTW;
-            type LPSHNAMEMAPPING = LPSHNAMEMAPPINGA;
-            type LPSHNAMEMAPPINGA = *mut SHNAMEMAPPINGA;
-            type LPSHNAMEMAPPINGW = *mut SHNAMEMAPPINGW;
-            type LPSHQUERYRBINFO = *mut SHQUERYRBINFO;
-            const NCM_DISPLAYERRORTIP: i32 = 1028;
-            const NCM_GETADDRESS: i32 = 1025;
-            const NCM_GETALLOWTYPE: i32 = 1027;
-            const NCM_SETALLOWTYPE: i32 = 1026;
-            struct NC_ADDRESS {
-                pAddrInfo: *mut NET_ADDRESS_INFO_,
-                PortNumber: super::Minwindef::USHORT,
-                PrefixLength: super::Minwindef::BYTE,
-            }
-            struct NET_ADDRESS_INFO_ {}
-            const NIF_GUID: i32 = 32;
-            const NIF_ICON: i32 = 2;
-            const NIF_INFO: i32 = 16;
-            const NIF_MESSAGE: i32 = 1;
-            const NIF_REALTIME: i32 = 64;
-            const NIF_SHOWTIP: i32 = 128;
-            const NIF_STATE: i32 = 8;
-            const NIF_TIP: i32 = 4;
-            const NIIF_ERROR: i32 = 3;
-            const NIIF_ICON_MASK: i32 = 15;
-            const NIIF_INFO: i32 = 1;
-            const NIIF_LARGE_ICON: i32 = 32;
-            const NIIF_NONE: i32 = 0;
-            const NIIF_NOSOUND: i32 = 16;
-            const NIIF_RESPECT_QUIET_TIME: i32 = 128;
-            const NIIF_USER: i32 = 4;
-            const NIIF_WARNING: i32 = 2;
-            const NIM_ADD: i32 = 0;
-            const NIM_DELETE: i32 = 2;
-            const NIM_MODIFY: i32 = 1;
-            const NIM_SETFOCUS: i32 = 3;
-            const NIM_SETVERSION: i32 = 4;
-            const NINF_KEY: i32 = 1;
-            const NIN_BALLOONHIDE: i32 = 1027;
-            const NIN_BALLOONSHOW: i32 = 1026;
-            const NIN_BALLOONTIMEOUT: i32 = 1028;
-            const NIN_BALLOONUSERCLICK: i32 = 1029;
-            const NIN_KEYSELECT: i32 = 1025;
-            const NIN_POPUPCLOSE: i32 = 1031;
-            const NIN_POPUPOPEN: i32 = 1030;
-            const NIN_SELECT: i32 = 1024;
-            const NIS_HIDDEN: i32 = 1;
-            const NIS_SHAREDICON: i32 = 2;
-            type NOTIFYICONDATA = NOTIFYICONDATAA;
-            struct NOTIFYICONDATAA {
-                cbSize: super::Minwindef::DWORD,
-                hWnd: super::Windef::HWND,
-                uID: super::Minwindef::UINT,
-                uFlags: super::Minwindef::UINT,
-                uCallbackMessage: super::Minwindef::UINT,
-                hIcon: super::Windef::HICON,
-                szTip: [super::Winnt::CHAR; 128],
-                dwState: super::Minwindef::DWORD,
-                dwStateMask: super::Minwindef::DWORD,
-                szInfo: [super::Winnt::CHAR; 256],
-                Anonymous: NOTIFYICONDATAA_0,
-                szInfoTitle: [super::Winnt::CHAR; 64],
-                dwInfoFlags: super::Minwindef::DWORD,
-                guidItem: super::Guiddef::GUID,
-                hBalloonIcon: super::Windef::HICON,
-            }
-            union NOTIFYICONDATAA_0 {
-                uTimeout: super::Minwindef::UINT,
-                uVersion: super::Minwindef::UINT,
-            }
-            const NOTIFYICONDATAA_V1_SIZE: i32 = 104;
-            const NOTIFYICONDATAA_V2_SIZE: i32 = 504;
-            const NOTIFYICONDATAA_V3_SIZE: i32 = 520;
-            struct NOTIFYICONDATAW {
-                cbSize: super::Minwindef::DWORD,
-                hWnd: super::Windef::HWND,
-                uID: super::Minwindef::UINT,
-                uFlags: super::Minwindef::UINT,
-                uCallbackMessage: super::Minwindef::UINT,
-                hIcon: super::Windef::HICON,
-                szTip: [super::Winnt::WCHAR; 128],
-                dwState: super::Minwindef::DWORD,
-                dwStateMask: super::Minwindef::DWORD,
-                szInfo: [super::Winnt::WCHAR; 256],
-                Anonymous: NOTIFYICONDATAW_0,
-                szInfoTitle: [super::Winnt::WCHAR; 64],
-                dwInfoFlags: super::Minwindef::DWORD,
-                guidItem: super::Guiddef::GUID,
-                hBalloonIcon: super::Windef::HICON,
-            }
-            union NOTIFYICONDATAW_0 {
-                uTimeout: super::Minwindef::UINT,
-                uVersion: super::Minwindef::UINT,
-            }
-            const NOTIFYICONDATAW_V1_SIZE: i32 = 168;
-            const NOTIFYICONDATAW_V2_SIZE: i32 = 952;
-            const NOTIFYICONDATAW_V3_SIZE: i32 = 968;
-            const NOTIFYICONDATA_V1_SIZE: i32 = 104;
-            const NOTIFYICONDATA_V2_SIZE: i32 = 504;
-            const NOTIFYICONDATA_V3_SIZE: i32 = 520;
-            struct NOTIFYICONIDENTIFIER {
-                cbSize: super::Minwindef::DWORD,
-                hWnd: super::Windef::HWND,
-                uID: super::Minwindef::UINT,
-                guidItem: super::Guiddef::GUID,
-            }
-            const NOTIFYICON_VERSION: i32 = 3;
-            const NOTIFYICON_VERSION_4: i32 = 4;
-            const OFFLINE_STATUS_INCOMPLETE: i32 = 4;
-            const OFFLINE_STATUS_LOCAL: i32 = 1;
-            const OFFLINE_STATUS_REMOTE: i32 = 2;
-            type OPEN_PRINTER_PROPS_INFO = OPEN_PRINTER_PROPS_INFOA;
-            struct OPEN_PRINTER_PROPS_INFOA {
-                dwSize: super::Minwindef::DWORD,
-                pszSheetName: super::Winnt::LPSTR,
-                uSheetIndex: super::Minwindef::UINT,
-                dwFlags: super::Minwindef::DWORD,
-                bModal: super::Minwindef::BOOL,
-            }
-            struct OPEN_PRINTER_PROPS_INFOW {
-                dwSize: super::Minwindef::DWORD,
-                pszSheetName: super::Winnt::LPWSTR,
-                uSheetIndex: super::Minwindef::UINT,
-                dwFlags: super::Minwindef::DWORD,
-                bModal: super::Minwindef::BOOL,
-            }
-            type PAPPBARDATA = *mut APPBARDATA;
-            extern fn PFNCANSHAREFOLDERW(pszPath: super::Winnt::PCWSTR) -> super::Winnt::HRESULT;
-            extern fn PFNSHOWSHAREFOLDERUIW(hwndParent: super::Windef::HWND, pszPath: super::Winnt::PCWSTR) -> super::Winnt::HRESULT;
-            type PNC_ADDRESS = *mut NC_ADDRESS;
-            type PNOTIFYICONDATA = PNOTIFYICONDATAA;
-            type PNOTIFYICONDATAA = *mut NOTIFYICONDATAA;
-            type PNOTIFYICONDATAW = *mut NOTIFYICONDATAW;
-            type PNOTIFYICONIDENTIFIER = *mut NOTIFYICONIDENTIFIER;
-            type POPEN_PRINTER_PROPS_INFO = POPEN_PRINTER_PROPS_INFOA;
-            type POPEN_PRINTER_PROPS_INFOA = *mut OPEN_PRINTER_PROPS_INFOA;
-            type POPEN_PRINTER_PROPS_INFOW = *mut OPEN_PRINTER_PROPS_INFOW;
-            const PO_DELETE: i32 = 19;
-            const PO_PORTCHANGE: i32 = 32;
-            const PO_RENAME: i32 = 20;
-            const PO_REN_PORT: i32 = 52;
-            const PRINTACTION_DOCUMENTDEFAULTS: i32 = 6;
-            const PRINTACTION_NETINSTALL: i32 = 2;
-            const PRINTACTION_NETINSTALLLINK: i32 = 3;
-            const PRINTACTION_OPEN: i32 = 0;
-            const PRINTACTION_OPENNETPRN: i32 = 5;
-            const PRINTACTION_PROPERTIES: i32 = 1;
-            const PRINTACTION_SERVERPROPERTIES: i32 = 7;
-            const PRINTACTION_TESTPAGE: i32 = 4;
-            type PRINTEROP_FLAGS = super::Minwindef::WORD;
-            const PRINT_PROP_FORCE_NAME: i32 = 1;
-            type PSHCREATEPROCESSINFOW = *mut SHCREATEPROCESSINFOW;
-            #[repr(i32)]
-            enum QUERY_USER_NOTIFICATION_STATE {
-                QUNS_NOT_PRESENT = 1,
-                QUNS_BUSY = 2,
-                QUNS_RUNNING_D3D_FULL_SCREEN = 3,
-                QUNS_PRESENTATION_MODE = 4,
-                QUNS_ACCEPTS_NOTIFICATIONS = 5,
-                QUNS_QUIET_TIME = 6,
-                QUNS_APP = 7,
-            }
-            const SEE_MASK_ASYNCOK: i32 = 1048576;
-            const SEE_MASK_CLASSKEY: i32 = 3;
-            const SEE_MASK_CLASSNAME: i32 = 1;
-            const SEE_MASK_CONNECTNETDRV: i32 = 128;
-            const SEE_MASK_DEFAULT: i32 = 0;
-            const SEE_MASK_DOENVSUBST: i32 = 512;
-            const SEE_MASK_FLAG_DDEWAIT: i32 = 256;
-            const SEE_MASK_FLAG_HINST_IS_SITE: i32 = 134217728;
-            const SEE_MASK_FLAG_LOG_USAGE: i32 = 67108864;
-            const SEE_MASK_FLAG_NO_UI: i32 = 1024;
-            const SEE_MASK_HMONITOR: i32 = 2097152;
-            const SEE_MASK_HOTKEY: i32 = 32;
-            const SEE_MASK_IDLIST: i32 = 4;
-            const SEE_MASK_INVOKEIDLIST: i32 = 12;
-            const SEE_MASK_NOASYNC: i32 = 256;
-            const SEE_MASK_NOCLOSEPROCESS: i32 = 64;
-            const SEE_MASK_NOQUERYCLASSSTORE: i32 = 16777216;
-            const SEE_MASK_NOZONECHECKS: i32 = 8388608;
-            const SEE_MASK_NO_CONSOLE: i32 = 32768;
-            const SEE_MASK_UNICODE: i32 = 16384;
-            const SEE_MASK_WAITFORINPUTIDLE: i32 = 33554432;
-            const SE_ERR_ACCESSDENIED: i32 = 5;
-            const SE_ERR_ASSOCINCOMPLETE: i32 = 27;
-            const SE_ERR_DDEBUSY: i32 = 30;
-            const SE_ERR_DDEFAIL: i32 = 29;
-            const SE_ERR_DDETIMEOUT: i32 = 28;
-            const SE_ERR_DLLNOTFOUND: i32 = 32;
-            const SE_ERR_FNF: i32 = 2;
-            const SE_ERR_NOASSOC: i32 = 31;
-            const SE_ERR_OOM: i32 = 8;
-            const SE_ERR_PNF: i32 = 3;
-            const SE_ERR_SHARE: i32 = 26;
-            #[library("")]
-            extern "system" fn SHAppBarMessage(dwMessage: super::Minwindef::DWORD, pData: PAPPBARDATA) -> super::Basetsd::UINT_PTR;
-            struct SHCREATEPROCESSINFOW {
-                cbSize: super::Minwindef::DWORD,
-                fMask: super::Minwindef::ULONG,
-                hwnd: super::Windef::HWND,
-                pszFile: super::Winnt::LPCWSTR,
-                pszParameters: super::Winnt::LPCWSTR,
-                pszCurrentDirectory: super::Winnt::LPCWSTR,
-                hUserToken: super::Winnt::HANDLE,
-                lpProcessAttributes: super::Minwinbase::LPSECURITY_ATTRIBUTES,
-                lpThreadAttributes: super::Minwinbase::LPSECURITY_ATTRIBUTES,
-                bInheritHandles: super::Minwindef::BOOL,
-                dwCreationFlags: super::Minwindef::DWORD,
-                lpStartupInfo: super::Processthreadsapi::LPSTARTUPINFOW,
-                lpProcessInformation: super::Processthreadsapi::LPPROCESS_INFORMATION,
-            }
-            #[library("")]
-            extern "system" fn SHCreateProcessAsUserW(pscpi: PSHCREATEPROCESSINFOW) -> super::Minwindef::BOOL;
-            type SHELLEXECUTEINFO = SHELLEXECUTEINFOA;
-            struct SHELLEXECUTEINFOA {
-                cbSize: super::Minwindef::DWORD,
-                fMask: super::Minwindef::ULONG,
-                hwnd: super::Windef::HWND,
-                lpVerb: super::Winnt::LPCSTR,
-                lpFile: super::Winnt::LPCSTR,
-                lpParameters: super::Winnt::LPCSTR,
-                lpDirectory: super::Winnt::LPCSTR,
-                nShow: i32,
-                hInstApp: super::Minwindef::HINSTANCE,
-                lpIDList: *mut void,
-                lpClass: super::Winnt::LPCSTR,
-                hkeyClass: super::Minwindef::HKEY,
-                dwHotKey: super::Minwindef::DWORD,
-                Anonymous: SHELLEXECUTEINFOA_0,
-                hProcess: super::Winnt::HANDLE,
-            }
-            union SHELLEXECUTEINFOA_0 {
-                hIcon: super::Winnt::HANDLE,
-                hMonitor: super::Winnt::HANDLE,
-            }
-            struct SHELLEXECUTEINFOW {
-                cbSize: super::Minwindef::DWORD,
-                fMask: super::Minwindef::ULONG,
-                hwnd: super::Windef::HWND,
-                lpVerb: super::Winnt::LPCWSTR,
-                lpFile: super::Winnt::LPCWSTR,
-                lpParameters: super::Winnt::LPCWSTR,
-                lpDirectory: super::Winnt::LPCWSTR,
-                nShow: i32,
-                hInstApp: super::Minwindef::HINSTANCE,
-                lpIDList: *mut void,
-                lpClass: super::Winnt::LPCWSTR,
-                hkeyClass: super::Minwindef::HKEY,
-                dwHotKey: super::Minwindef::DWORD,
-                Anonymous: SHELLEXECUTEINFOW_0,
-                hProcess: super::Winnt::HANDLE,
-            }
-            union SHELLEXECUTEINFOW_0 {
-                hIcon: super::Winnt::HANDLE,
-                hMonitor: super::Winnt::HANDLE,
-            }
-            const SHERB_NOCONFIRMATION: i32 = 1;
-            const SHERB_NOPROGRESSUI: i32 = 2;
-            const SHERB_NOSOUND: i32 = 4;
-            #[library("")]
-            extern "system" fn SHEmptyRecycleBinA(hwnd: super::Windef::HWND, pszRootPath: super::Winnt::LPCSTR, dwFlags: super::Minwindef::DWORD) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHEmptyRecycleBinW(hwnd: super::Windef::HWND, pszRootPath: super::Winnt::LPCWSTR, dwFlags: super::Minwindef::DWORD) -> super::Winnt::HRESULT;
-            const SHEnumerateUnreadMailAccounts: i32 = 0;
-            #[library("")]
-            extern "system" fn SHEnumerateUnreadMailAccountsA(hKeyUser: super::Minwindef::HKEY, dwIndex: super::Minwindef::DWORD, pszMailAddress: super::Winnt::LPSTR, cchMailAddress: i32) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHEnumerateUnreadMailAccountsW(hKeyUser: super::Minwindef::HKEY, dwIndex: super::Minwindef::DWORD, pszMailAddress: super::Winnt::LPWSTR, cchMailAddress: i32) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHEvaluateSystemCommandTemplate(pszCmdTemplate: super::Winnt::PCWSTR, ppszApplication: *mut super::Winnt::PWSTR, ppszCommandLine: *mut super::Winnt::PWSTR, ppszParameters: *mut super::Winnt::PWSTR) -> super::Winnt::HRESULT;
-            type SHFILEINFO = SHFILEINFOA;
-            struct SHFILEINFOA {
-                hIcon: super::Windef::HICON,
-                iIcon: i32,
-                dwAttributes: super::Minwindef::DWORD,
-                szDisplayName: [super::Winnt::CHAR; 260],
-                szTypeName: [super::Winnt::CHAR; 80],
-            }
-            struct SHFILEINFOW {
-                hIcon: super::Windef::HICON,
-                iIcon: i32,
-                dwAttributes: super::Minwindef::DWORD,
-                szDisplayName: [super::Winnt::WCHAR; 260],
-                szTypeName: [super::Winnt::WCHAR; 80],
-            }
-            type SHFILEOPSTRUCT = SHFILEOPSTRUCTA;
-            struct SHFILEOPSTRUCTA {
-                hwnd: super::Windef::HWND,
-                wFunc: super::Minwindef::UINT,
-                pFrom: super::Winnt::PCZZSTR,
-                pTo: super::Winnt::PCZZSTR,
-                fFlags: FILEOP_FLAGS,
-                fAnyOperationsAborted: super::Minwindef::BOOL,
-                hNameMappings: super::Minwindef::LPVOID,
-                lpszProgressTitle: super::Winnt::PCSTR,
-            }
-            struct SHFILEOPSTRUCTW {
-                hwnd: super::Windef::HWND,
-                wFunc: super::Minwindef::UINT,
-                pFrom: super::Winnt::PCZZWSTR,
-                pTo: super::Winnt::PCZZWSTR,
-                fFlags: FILEOP_FLAGS,
-                fAnyOperationsAborted: super::Minwindef::BOOL,
-                hNameMappings: super::Minwindef::LPVOID,
-                lpszProgressTitle: super::Winnt::PCWSTR,
-            }
-            #[library("")]
-            extern "system" fn SHFileOperationA(lpFileOp: LPSHFILEOPSTRUCTA) -> i32;
-            #[library("")]
-            extern "system" fn SHFileOperationW(lpFileOp: LPSHFILEOPSTRUCTW) -> i32;
-            #[library("")]
-            extern "system" fn SHFreeNameMappings(hNameMappings: super::Winnt::HANDLE);
-            const SHGFI_ADDOVERLAYS: i32 = 32;
-            const SHGFI_ATTRIBUTES: i32 = 2048;
-            const SHGFI_ATTR_SPECIFIED: i32 = 131072;
-            const SHGFI_DISPLAYNAME: i32 = 512;
-            const SHGFI_EXETYPE: i32 = 8192;
-            const SHGFI_ICON: i32 = 256;
-            const SHGFI_ICONLOCATION: i32 = 4096;
-            const SHGFI_LARGEICON: i32 = 0;
-            const SHGFI_LINKOVERLAY: i32 = 32768;
-            const SHGFI_OPENICON: i32 = 2;
-            const SHGFI_OVERLAYINDEX: i32 = 64;
-            const SHGFI_PIDL: i32 = 8;
-            const SHGFI_SELECTED: i32 = 65536;
-            const SHGFI_SHELLICONSIZE: i32 = 4;
-            const SHGFI_SMALLICON: i32 = 1;
-            const SHGFI_SYSICONINDEX: i32 = 16384;
-            const SHGFI_TYPENAME: i32 = 1024;
-            const SHGFI_USEFILEATTRIBUTES: i32 = 16;
-            const SHGNLI_NOLNK: i32 = 8;
-            const SHGNLI_NOLOCNAME: i32 = 16;
-            const SHGNLI_NOUNIQUE: i32 = 4;
-            const SHGNLI_PIDL: i32 = 1;
-            const SHGNLI_PREFIXNAME: i32 = 2;
-            const SHGNLI_USEURLEXT: i32 = 32;
-            const SHGSI_ICON: i32 = 256;
-            const SHGSI_ICONLOCATION: i32 = 0;
-            const SHGSI_LARGEICON: i32 = 0;
-            const SHGSI_LINKOVERLAY: i32 = 32768;
-            const SHGSI_SELECTED: i32 = 65536;
-            const SHGSI_SHELLICONSIZE: i32 = 4;
-            const SHGSI_SMALLICON: i32 = 1;
-            const SHGSI_SYSICONINDEX: i32 = 16384;
-            const SHGetDiskFreeSpace: i32 = 0;
-            const SHGetDiskFreeSpaceEx: i32 = 0;
-            #[library("")]
-            extern "system" fn SHGetDiskFreeSpaceExA(pszDirectoryName: super::Winnt::LPCSTR, pulFreeBytesAvailableToCaller: *mut super::Winnt::ULARGE_INTEGER, pulTotalNumberOfBytes: *mut super::Winnt::ULARGE_INTEGER, pulTotalNumberOfFreeBytes: *mut super::Winnt::ULARGE_INTEGER) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn SHGetDiskFreeSpaceExW(pszDirectoryName: super::Winnt::LPCWSTR, pulFreeBytesAvailableToCaller: *mut super::Winnt::ULARGE_INTEGER, pulTotalNumberOfBytes: *mut super::Winnt::ULARGE_INTEGER, pulTotalNumberOfFreeBytes: *mut super::Winnt::ULARGE_INTEGER) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn SHGetDriveMedia(pszDrive: super::Winnt::PCWSTR, pdwMediaContent: *mut super::Minwindef::DWORD) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHGetFileInfoA(pszPath: super::Winnt::LPCSTR, dwFileAttributes: super::Minwindef::DWORD, psfi: *mut SHFILEINFOA, cbFileInfo: super::Minwindef::UINT, uFlags: super::Minwindef::UINT) -> super::Basetsd::DWORD_PTR;
-            #[library("")]
-            extern "system" fn SHGetFileInfoW(pszPath: super::Winnt::LPCWSTR, dwFileAttributes: super::Minwindef::DWORD, psfi: *mut SHFILEINFOW, cbFileInfo: super::Minwindef::UINT, uFlags: super::Minwindef::UINT) -> super::Basetsd::DWORD_PTR;
-            #[library("")]
-            extern "system" fn SHGetImageList(iImageList: i32, riid: &super::Guiddef::IID, ppvObj: *mut *mut void) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHGetLocalizedName(pszPath: super::Winnt::PCWSTR, pszResModule: super::Winnt::PWSTR, cch: super::Minwindef::UINT, pidsRes: *mut i32) -> super::Winnt::HRESULT;
-            const SHGetNewLinkInfo: i32 = 0;
-            #[library("")]
-            extern "system" fn SHGetNewLinkInfoA(pszLinkTo: super::Winnt::LPCSTR, pszDir: super::Winnt::LPCSTR, pszName: super::Winnt::LPSTR, pfMustCopy: *mut super::Minwindef::BOOL, uFlags: super::Minwindef::UINT) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn SHGetNewLinkInfoW(pszLinkTo: super::Winnt::LPCWSTR, pszDir: super::Winnt::LPCWSTR, pszName: super::Winnt::LPWSTR, pfMustCopy: *mut super::Minwindef::BOOL, uFlags: super::Minwindef::UINT) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn SHGetPropertyStoreForWindow(hwnd: super::Windef::HWND, riid: &super::Guiddef::IID, ppv: *mut *mut void) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHGetStockIconInfo(siid: SHSTOCKICONID, uFlags: super::Minwindef::UINT, psii: *mut SHSTOCKICONINFO) -> super::Winnt::HRESULT;
-            const SHGetUnreadMailCount: i32 = 0;
-            #[library("")]
-            extern "system" fn SHGetUnreadMailCountA(hKeyUser: super::Minwindef::HKEY, pszMailAddress: super::Winnt::LPCSTR, pdwCount: *mut super::Minwindef::DWORD, pFileTime: *mut super::Minwindef::FILETIME, pszShellExecuteCommand: super::Winnt::LPSTR, cchShellExecuteCommand: i32) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHGetUnreadMailCountW(hKeyUser: super::Minwindef::HKEY, pszMailAddress: super::Winnt::LPCWSTR, pdwCount: *mut super::Minwindef::DWORD, pFileTime: *mut super::Minwindef::FILETIME, pszShellExecuteCommand: super::Winnt::LPWSTR, cchShellExecuteCommand: i32) -> super::Winnt::HRESULT;
-            const SHIL_EXTRALARGE: i32 = 2;
-            const SHIL_JUMBO: i32 = 4;
-            const SHIL_LARGE: i32 = 0;
-            const SHIL_LAST: i32 = 4;
-            const SHIL_SMALL: i32 = 1;
-            const SHIL_SYSSMALL: i32 = 3;
-            const SHInvokePrinterCommand: i32 = 0;
-            #[library("")]
-            extern "system" fn SHInvokePrinterCommandA(hwnd: super::Windef::HWND, uAction: super::Minwindef::UINT, lpBuf1: super::Winnt::LPCSTR, lpBuf2: super::Winnt::LPCSTR, fModal: super::Minwindef::BOOL) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn SHInvokePrinterCommandW(hwnd: super::Windef::HWND, uAction: super::Minwindef::UINT, lpBuf1: super::Winnt::LPCWSTR, lpBuf2: super::Winnt::LPCWSTR, fModal: super::Minwindef::BOOL) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn SHIsFileAvailableOffline(pwszPath: super::Winnt::PCWSTR, pdwStatus: *mut super::Minwindef::DWORD) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHLoadNonloadedIconOverlayIdentifiers() -> super::Winnt::HRESULT;
-            type SHNAMEMAPPING = SHNAMEMAPPINGA;
-            struct SHNAMEMAPPINGA {
-                pszOldPath: super::Winnt::LPSTR,
-                pszNewPath: super::Winnt::LPSTR,
-                cchOldPath: i32,
-                cchNewPath: i32,
-            }
-            struct SHNAMEMAPPINGW {
-                pszOldPath: super::Winnt::LPWSTR,
-                pszNewPath: super::Winnt::LPWSTR,
-                cchOldPath: i32,
-                cchNewPath: i32,
-            }
-            struct SHQUERYRBINFO {
-                cbSize: super::Minwindef::DWORD,
-                i64Size: i64,
-                i64NumItems: i64,
-            }
-            #[library("")]
-            extern "system" fn SHQueryRecycleBinA(pszRootPath: super::Winnt::LPCSTR, pSHQueryRBInfo: LPSHQUERYRBINFO) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHQueryRecycleBinW(pszRootPath: super::Winnt::LPCWSTR, pSHQueryRBInfo: LPSHQUERYRBINFO) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHQueryUserNotificationState(pquns: *mut QUERY_USER_NOTIFICATION_STATE) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHRemoveLocalizedName(pszPath: super::Winnt::PCWSTR) -> super::Winnt::HRESULT;
-            #[repr(i32)]
-            enum SHSTOCKICONID {
-                SIID_DOCNOASSOC = 0,
-                SIID_DOCASSOC = 1,
-                SIID_APPLICATION = 2,
-                SIID_FOLDER = 3,
-                SIID_FOLDEROPEN = 4,
-                SIID_DRIVE525 = 5,
-                SIID_DRIVE35 = 6,
-                SIID_DRIVEREMOVE = 7,
-                SIID_DRIVEFIXED = 8,
-                SIID_DRIVENET = 9,
-                SIID_DRIVENETDISABLED = 10,
-                SIID_DRIVECD = 11,
-                SIID_DRIVERAM = 12,
-                SIID_WORLD = 13,
-                SIID_SERVER = 15,
-                SIID_PRINTER = 16,
-                SIID_MYNETWORK = 17,
-                SIID_FIND = 22,
-                SIID_HELP = 23,
-                SIID_SHARE = 28,
-                SIID_LINK = 29,
-                SIID_SLOWFILE = 30,
-                SIID_RECYCLER = 31,
-                SIID_RECYCLERFULL = 32,
-                SIID_MEDIACDAUDIO = 40,
-                SIID_LOCK = 47,
-                SIID_AUTOLIST = 49,
-                SIID_PRINTERNET = 50,
-                SIID_SERVERSHARE = 51,
-                SIID_PRINTERFAX = 52,
-                SIID_PRINTERFAXNET = 53,
-                SIID_PRINTERFILE = 54,
-                SIID_STACK = 55,
-                SIID_MEDIASVCD = 56,
-                SIID_STUFFEDFOLDER = 57,
-                SIID_DRIVEUNKNOWN = 58,
-                SIID_DRIVEDVD = 59,
-                SIID_MEDIADVD = 60,
-                SIID_MEDIADVDRAM = 61,
-                SIID_MEDIADVDRW = 62,
-                SIID_MEDIADVDR = 63,
-                SIID_MEDIADVDROM = 64,
-                SIID_MEDIACDAUDIOPLUS = 65,
-                SIID_MEDIACDRW = 66,
-                SIID_MEDIACDR = 67,
-                SIID_MEDIACDBURN = 68,
-                SIID_MEDIABLANKCD = 69,
-                SIID_MEDIACDROM = 70,
-                SIID_AUDIOFILES = 71,
-                SIID_IMAGEFILES = 72,
-                SIID_VIDEOFILES = 73,
-                SIID_MIXEDFILES = 74,
-                SIID_FOLDERBACK = 75,
-                SIID_FOLDERFRONT = 76,
-                SIID_SHIELD = 77,
-                SIID_WARNING = 78,
-                SIID_INFO = 79,
-                SIID_ERROR = 80,
-                SIID_KEY = 81,
-                SIID_SOFTWARE = 82,
-                SIID_RENAME = 83,
-                SIID_DELETE = 84,
-                SIID_MEDIAAUDIODVD = 85,
-                SIID_MEDIAMOVIEDVD = 86,
-                SIID_MEDIAENHANCEDCD = 87,
-                SIID_MEDIAENHANCEDDVD = 88,
-                SIID_MEDIAHDDVD = 89,
-                SIID_MEDIABLURAY = 90,
-                SIID_MEDIAVCD = 91,
-                SIID_MEDIADVDPLUSR = 92,
-                SIID_MEDIADVDPLUSRW = 93,
-                SIID_DESKTOPPC = 94,
-                SIID_MOBILEPC = 95,
-                SIID_USERS = 96,
-                SIID_MEDIASMARTMEDIA = 97,
-                SIID_MEDIACOMPACTFLASH = 98,
-                SIID_DEVICECELLPHONE = 99,
-                SIID_DEVICECAMERA = 100,
-                SIID_DEVICEVIDEOCAMERA = 101,
-                SIID_DEVICEAUDIOPLAYER = 102,
-                SIID_NETWORKCONNECT = 103,
-                SIID_INTERNET = 104,
-                SIID_ZIPFILE = 105,
-                SIID_SETTINGS = 106,
-                SIID_DRIVEHDDVD = 132,
-                SIID_DRIVEBD = 133,
-                SIID_MEDIAHDDVDROM = 134,
-                SIID_MEDIAHDDVDR = 135,
-                SIID_MEDIAHDDVDRAM = 136,
-                SIID_MEDIABDROM = 137,
-                SIID_MEDIABDR = 138,
-                SIID_MEDIABDRE = 139,
-                SIID_CLUSTEREDDRIVE = 140,
-                SIID_MAX_ICONS = 181,
-            }
-            struct SHSTOCKICONINFO {
-                cbSize: super::Minwindef::DWORD,
-                hIcon: super::Windef::HICON,
-                iSysImageIndex: i32,
-                iIcon: i32,
-                szPath: [super::Winnt::WCHAR; 260],
-            }
-            #[library("")]
-            extern "system" fn SHSetLocalizedName(pszPath: super::Winnt::PCWSTR, pszResModule: super::Winnt::PCWSTR, idsRes: i32) -> super::Winnt::HRESULT;
-            const SHSetUnreadMailCount: i32 = 0;
-            #[library("")]
-            extern "system" fn SHSetUnreadMailCountA(pszMailAddress: super::Winnt::LPCSTR, dwCount: super::Minwindef::DWORD, pszShellExecuteCommand: super::Winnt::LPCSTR) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHSetUnreadMailCountW(pszMailAddress: super::Winnt::LPCWSTR, dwCount: super::Minwindef::DWORD, pszShellExecuteCommand: super::Winnt::LPCWSTR) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn SHTestTokenMembership(hToken: super::Winnt::HANDLE, ulRID: super::Minwindef::ULONG) -> super::Minwindef::BOOL;
-            const SIID_INVALID: SHSTOCKICONID = -1;
-            #[library("")]
-            extern "system" fn ShellAboutA(hWnd: super::Windef::HWND, szApp: super::Winnt::LPCSTR, szOtherStuff: super::Winnt::LPCSTR, hIcon: super::Windef::HICON) -> super::Minwindef::INT;
-            #[library("")]
-            extern "system" fn ShellAboutW(hWnd: super::Windef::HWND, szApp: super::Winnt::LPCWSTR, szOtherStuff: super::Winnt::LPCWSTR, hIcon: super::Windef::HICON) -> super::Minwindef::INT;
-            #[library("")]
-            extern "system" fn ShellExecuteA(hwnd: super::Windef::HWND, lpOperation: super::Winnt::LPCSTR, lpFile: super::Winnt::LPCSTR, lpParameters: super::Winnt::LPCSTR, lpDirectory: super::Winnt::LPCSTR, nShowCmd: super::Minwindef::INT) -> super::Minwindef::HINSTANCE;
-            #[library("")]
-            extern "system" fn ShellExecuteExA(pExecInfo: *mut SHELLEXECUTEINFOA) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn ShellExecuteExW(pExecInfo: *mut SHELLEXECUTEINFOW) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn ShellExecuteW(hwnd: super::Windef::HWND, lpOperation: super::Winnt::LPCWSTR, lpFile: super::Winnt::LPCWSTR, lpParameters: super::Winnt::LPCWSTR, lpDirectory: super::Winnt::LPCWSTR, nShowCmd: super::Minwindef::INT) -> super::Minwindef::HINSTANCE;
-            const ShellMessageBox: i32 = 0;
-            #[library("")]
-            extern "C" fn ShellMessageBoxA(hAppInst: super::Minwindef::HINSTANCE, hWnd: super::Windef::HWND, lpcText: super::Winnt::LPCSTR, lpcTitle: super::Winnt::LPCSTR, fuStyle: super::Minwindef::UINT, ...) -> i32;
-            #[library("")]
-            extern "C" fn ShellMessageBoxW(hAppInst: super::Minwindef::HINSTANCE, hWnd: super::Windef::HWND, lpcText: super::Winnt::LPCWSTR, lpcTitle: super::Winnt::LPCWSTR, fuStyle: super::Minwindef::UINT, ...) -> i32;
-            #[library("")]
-            extern "system" fn Shell_NotifyIconA(dwMessage: super::Minwindef::DWORD, lpData: PNOTIFYICONDATAA) -> super::Minwindef::BOOL;
-            #[library("")]
-            extern "system" fn Shell_NotifyIconGetRect(identifier: *const NOTIFYICONIDENTIFIER, iconLocation: *mut super::Windef::RECT) -> super::Winnt::HRESULT;
-            #[library("")]
-            extern "system" fn Shell_NotifyIconW(dwMessage: super::Minwindef::DWORD, lpData: PNOTIFYICONDATAW) -> super::Minwindef::BOOL;
-            #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
-            const WC_NETADDRESS: String = "msctls_netaddress";
+        const ABE_BOTTOM: i32 = 3;
+        const ABE_LEFT: i32 = 0;
+        const ABE_RIGHT: i32 = 2;
+        const ABE_TOP: i32 = 1;
+        const ABM_ACTIVATE: i32 = 6;
+        const ABM_GETAUTOHIDEBAR: i32 = 7;
+        const ABM_GETAUTOHIDEBAREX: i32 = 11;
+        const ABM_GETSTATE: i32 = 4;
+        const ABM_GETTASKBARPOS: i32 = 5;
+        const ABM_NEW: i32 = 0;
+        const ABM_QUERYPOS: i32 = 2;
+        const ABM_REMOVE: i32 = 1;
+        const ABM_SETAUTOHIDEBAR: i32 = 8;
+        const ABM_SETAUTOHIDEBAREX: i32 = 12;
+        const ABM_SETPOS: i32 = 3;
+        const ABM_SETSTATE: i32 = 10;
+        const ABM_WINDOWPOSCHANGED: i32 = 9;
+        const ABN_FULLSCREENAPP: i32 = 2;
+        const ABN_POSCHANGED: i32 = 1;
+        const ABN_STATECHANGE: i32 = 0;
+        const ABN_WINDOWARRANGE: i32 = 3;
+        const ABS_ALWAYSONTOP: i32 = 2;
+        const ABS_AUTOHIDE: i32 = 1;
+        struct APPBARDATA {
+            cbSize: DWORD,
+            hWnd: HWND,
+            uCallbackMessage: UINT,
+            uEdge: UINT,
+            rc: RECT,
+            lParam: LPARAM,
         }
+        #[repr(i32)]
+        enum ASSOCCLASS {
+            ASSOCCLASS_SHELL_KEY = 0,
+            ASSOCCLASS_PROGID_KEY = 1,
+            ASSOCCLASS_PROGID_STR = 2,
+            ASSOCCLASS_CLSID_KEY = 3,
+            ASSOCCLASS_CLSID_STR = 4,
+            ASSOCCLASS_APP_KEY = 5,
+            ASSOCCLASS_APP_STR = 6,
+            ASSOCCLASS_SYSTEM_STR = 7,
+            ASSOCCLASS_FOLDER = 8,
+            ASSOCCLASS_STAR = 9,
+            ASSOCCLASS_FIXED_PROGID_STR = 10,
+            ASSOCCLASS_PROTOCOL_STR = 11,
+        }
+        struct ASSOCIATIONELEMENT {
+            ac: ASSOCCLASS,
+            hkClass: HKEY,
+            pszClass: PCWSTR,
+        }
+        #[library("")]
+        extern "system" fn AssocCreateForClasses(rgClasses: *const ASSOCIATIONELEMENT, cClasses: ULONG, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        #[library("")]
+        extern "system" fn CommandLineToArgvW(lpCmdLine: LPCWSTR, pNumArgs: *mut i32) -> *mut LPWSTR;
+        type DRAGINFO = DRAGINFOA;
+        struct DRAGINFOA {
+            uSize: UINT,
+            pt: POINT,
+            fNC: BOOL,
+            lpFileList: PZZSTR,
+            grfKeyState: DWORD,
+        }
+        struct DRAGINFOW {
+            uSize: UINT,
+            pt: POINT,
+            fNC: BOOL,
+            lpFileList: PZZWSTR,
+            grfKeyState: DWORD,
+        }
+        #[library("")]
+        extern "system" fn DoEnvironmentSubstA(pszSrc: LPSTR, cchSrc: UINT) -> DWORD;
+        #[library("")]
+        extern "system" fn DoEnvironmentSubstW(pszSrc: LPWSTR, cchSrc: UINT) -> DWORD;
+        #[library("")]
+        extern "system" fn DragAcceptFiles(hWnd: HWND, fAccept: BOOL);
+        #[library("")]
+        extern "system" fn DragFinish(hDrop: HDROP);
+        #[library("")]
+        extern "system" fn DragQueryFileA(hDrop: HDROP, iFile: UINT, lpszFile: LPSTR, cch: UINT) -> UINT;
+        #[library("")]
+        extern "system" fn DragQueryFileW(hDrop: HDROP, iFile: UINT, lpszFile: LPWSTR, cch: UINT) -> UINT;
+        #[library("")]
+        extern "system" fn DragQueryPoint(hDrop: HDROP, ppt: *mut POINT) -> BOOL;
+        #[library("")]
+        extern "system" fn DuplicateIcon(hInst: HINSTANCE, hIcon: HICON) -> HICON;
+        #[library("")]
+        extern "system" fn ExtractAssociatedIconA(hInst: HINSTANCE, pszIconPath: LPSTR, piIcon: *mut WORD) -> HICON;
+        #[library("")]
+        extern "system" fn ExtractAssociatedIconExA(hInst: HINSTANCE, pszIconPath: LPSTR, piIconIndex: *mut WORD, piIconId: *mut WORD) -> HICON;
+        #[library("")]
+        extern "system" fn ExtractAssociatedIconExW(hInst: HINSTANCE, pszIconPath: LPWSTR, piIconIndex: *mut WORD, piIconId: *mut WORD) -> HICON;
+        #[library("")]
+        extern "system" fn ExtractAssociatedIconW(hInst: HINSTANCE, pszIconPath: LPWSTR, piIcon: *mut WORD) -> HICON;
+        #[library("")]
+        extern "system" fn ExtractIconA(hInst: HINSTANCE, pszExeFileName: LPCSTR, nIconIndex: UINT) -> HICON;
+        #[library("")]
+        extern "system" fn ExtractIconExA(lpszFile: LPCSTR, nIconIndex: i32, phiconLarge: *mut HICON, phiconSmall: *mut HICON, nIcons: UINT) -> UINT;
+        #[library("")]
+        extern "system" fn ExtractIconExW(lpszFile: LPCWSTR, nIconIndex: i32, phiconLarge: *mut HICON, phiconSmall: *mut HICON, nIcons: UINT) -> UINT;
+        #[library("")]
+        extern "system" fn ExtractIconW(hInst: HINSTANCE, pszExeFileName: LPCWSTR, nIconIndex: UINT) -> HICON;
+        type FILEOP_FLAGS = WORD;
+        const FOF_ALLOWUNDO: i32 = 64;
+        const FOF_CONFIRMMOUSE: i32 = 2;
+        const FOF_FILESONLY: i32 = 128;
+        const FOF_MULTIDESTFILES: i32 = 1;
+        const FOF_NOCONFIRMATION: i32 = 16;
+        const FOF_NOCONFIRMMKDIR: i32 = 512;
+        const FOF_NOCOPYSECURITYATTRIBS: i32 = 2048;
+        const FOF_NOERRORUI: i32 = 1024;
+        const FOF_NORECURSEREPARSE: i32 = 32768;
+        const FOF_NORECURSION: i32 = 4096;
+        const FOF_NO_CONNECTED_ELEMENTS: i32 = 8192;
+        const FOF_NO_UI: i32 = 1556;
+        const FOF_RENAMEONCOLLISION: i32 = 8;
+        const FOF_SILENT: i32 = 4;
+        const FOF_SIMPLEPROGRESS: i32 = 256;
+        const FOF_WANTMAPPINGHANDLE: i32 = 32;
+        const FOF_WANTNUKEWARNING: i32 = 16384;
+        const FO_COPY: i32 = 2;
+        const FO_DELETE: i32 = 3;
+        const FO_MOVE: i32 = 1;
+        const FO_RENAME: i32 = 4;
+        #[library("")]
+        extern "system" fn FindExecutableA(lpFile: LPCSTR, lpDirectory: LPCSTR, lpResult: LPSTR) -> HINSTANCE;
+        #[library("")]
+        extern "system" fn FindExecutableW(lpFile: LPCWSTR, lpDirectory: LPCWSTR, lpResult: LPWSTR) -> HINSTANCE;
+        type HDROP = *mut void;
+        #[library("")]
+        extern "system" fn InitNetworkAddressControl() -> BOOL;
+        #[library("")]
+        extern "system" fn IsLFNDriveA(pszPath: LPCSTR) -> BOOL;
+        #[library("")]
+        extern "system" fn IsLFNDriveW(pszPath: LPCWSTR) -> BOOL;
+        type LPDRAGINFO = LPDRAGINFOA;
+        type LPDRAGINFOA = *mut DRAGINFOA;
+        type LPDRAGINFOW = *mut DRAGINFOW;
+        type LPSHELLEXECUTEINFO = LPSHELLEXECUTEINFOA;
+        type LPSHELLEXECUTEINFOA = *mut SHELLEXECUTEINFOA;
+        type LPSHELLEXECUTEINFOW = *mut SHELLEXECUTEINFOW;
+        type LPSHFILEOPSTRUCT = LPSHFILEOPSTRUCTA;
+        type LPSHFILEOPSTRUCTA = *mut SHFILEOPSTRUCTA;
+        type LPSHFILEOPSTRUCTW = *mut SHFILEOPSTRUCTW;
+        type LPSHNAMEMAPPING = LPSHNAMEMAPPINGA;
+        type LPSHNAMEMAPPINGA = *mut SHNAMEMAPPINGA;
+        type LPSHNAMEMAPPINGW = *mut SHNAMEMAPPINGW;
+        type LPSHQUERYRBINFO = *mut SHQUERYRBINFO;
+        const NCM_DISPLAYERRORTIP: i32 = 1028;
+        const NCM_GETADDRESS: i32 = 1025;
+        const NCM_GETALLOWTYPE: i32 = 1027;
+        const NCM_SETALLOWTYPE: i32 = 1026;
+        struct NC_ADDRESS {
+            pAddrInfo: *mut NET_ADDRESS_INFO_,
+            PortNumber: USHORT,
+            PrefixLength: BYTE,
+        }
+        struct NET_ADDRESS_INFO_ {}
+        const NIF_GUID: i32 = 32;
+        const NIF_ICON: i32 = 2;
+        const NIF_INFO: i32 = 16;
+        const NIF_MESSAGE: i32 = 1;
+        const NIF_REALTIME: i32 = 64;
+        const NIF_SHOWTIP: i32 = 128;
+        const NIF_STATE: i32 = 8;
+        const NIF_TIP: i32 = 4;
+        const NIIF_ERROR: i32 = 3;
+        const NIIF_ICON_MASK: i32 = 15;
+        const NIIF_INFO: i32 = 1;
+        const NIIF_LARGE_ICON: i32 = 32;
+        const NIIF_NONE: i32 = 0;
+        const NIIF_NOSOUND: i32 = 16;
+        const NIIF_RESPECT_QUIET_TIME: i32 = 128;
+        const NIIF_USER: i32 = 4;
+        const NIIF_WARNING: i32 = 2;
+        const NIM_ADD: i32 = 0;
+        const NIM_DELETE: i32 = 2;
+        const NIM_MODIFY: i32 = 1;
+        const NIM_SETFOCUS: i32 = 3;
+        const NIM_SETVERSION: i32 = 4;
+        const NINF_KEY: i32 = 1;
+        const NIN_BALLOONHIDE: i32 = 1027;
+        const NIN_BALLOONSHOW: i32 = 1026;
+        const NIN_BALLOONTIMEOUT: i32 = 1028;
+        const NIN_BALLOONUSERCLICK: i32 = 1029;
+        const NIN_KEYSELECT: i32 = 1025;
+        const NIN_POPUPCLOSE: i32 = 1031;
+        const NIN_POPUPOPEN: i32 = 1030;
+        const NIN_SELECT: i32 = 1024;
+        const NIS_HIDDEN: i32 = 1;
+        const NIS_SHAREDICON: i32 = 2;
+        type NOTIFYICONDATA = NOTIFYICONDATAA;
+        struct NOTIFYICONDATAA {
+            cbSize: DWORD,
+            hWnd: HWND,
+            uID: UINT,
+            uFlags: UINT,
+            uCallbackMessage: UINT,
+            hIcon: HICON,
+            szTip: [CHAR; 128],
+            dwState: DWORD,
+            dwStateMask: DWORD,
+            szInfo: [CHAR; 256],
+            Anonymous: NOTIFYICONDATAA_0,
+            szInfoTitle: [CHAR; 64],
+            dwInfoFlags: DWORD,
+            guidItem: GUID,
+            hBalloonIcon: HICON,
+        }
+        union NOTIFYICONDATAA_0 {
+            uTimeout: UINT,
+            uVersion: UINT,
+        }
+        const NOTIFYICONDATAA_V1_SIZE: i32 = 104;
+        const NOTIFYICONDATAA_V2_SIZE: i32 = 504;
+        const NOTIFYICONDATAA_V3_SIZE: i32 = 520;
+        struct NOTIFYICONDATAW {
+            cbSize: DWORD,
+            hWnd: HWND,
+            uID: UINT,
+            uFlags: UINT,
+            uCallbackMessage: UINT,
+            hIcon: HICON,
+            szTip: [WCHAR; 128],
+            dwState: DWORD,
+            dwStateMask: DWORD,
+            szInfo: [WCHAR; 256],
+            Anonymous: NOTIFYICONDATAW_0,
+            szInfoTitle: [WCHAR; 64],
+            dwInfoFlags: DWORD,
+            guidItem: GUID,
+            hBalloonIcon: HICON,
+        }
+        union NOTIFYICONDATAW_0 {
+            uTimeout: UINT,
+            uVersion: UINT,
+        }
+        const NOTIFYICONDATAW_V1_SIZE: i32 = 168;
+        const NOTIFYICONDATAW_V2_SIZE: i32 = 952;
+        const NOTIFYICONDATAW_V3_SIZE: i32 = 968;
+        const NOTIFYICONDATA_V1_SIZE: i32 = 104;
+        const NOTIFYICONDATA_V2_SIZE: i32 = 504;
+        const NOTIFYICONDATA_V3_SIZE: i32 = 520;
+        struct NOTIFYICONIDENTIFIER {
+            cbSize: DWORD,
+            hWnd: HWND,
+            uID: UINT,
+            guidItem: GUID,
+        }
+        const NOTIFYICON_VERSION: i32 = 3;
+        const NOTIFYICON_VERSION_4: i32 = 4;
+        const OFFLINE_STATUS_INCOMPLETE: i32 = 4;
+        const OFFLINE_STATUS_LOCAL: i32 = 1;
+        const OFFLINE_STATUS_REMOTE: i32 = 2;
+        type OPEN_PRINTER_PROPS_INFO = OPEN_PRINTER_PROPS_INFOA;
+        struct OPEN_PRINTER_PROPS_INFOA {
+            dwSize: DWORD,
+            pszSheetName: LPSTR,
+            uSheetIndex: UINT,
+            dwFlags: DWORD,
+            bModal: BOOL,
+        }
+        struct OPEN_PRINTER_PROPS_INFOW {
+            dwSize: DWORD,
+            pszSheetName: LPWSTR,
+            uSheetIndex: UINT,
+            dwFlags: DWORD,
+            bModal: BOOL,
+        }
+        type PAPPBARDATA = *mut APPBARDATA;
+        extern fn PFNCANSHAREFOLDERW(pszPath: PCWSTR) -> HRESULT;
+        extern fn PFNSHOWSHAREFOLDERUIW(hwndParent: HWND, pszPath: PCWSTR) -> HRESULT;
+        type PNC_ADDRESS = *mut NC_ADDRESS;
+        type PNOTIFYICONDATA = PNOTIFYICONDATAA;
+        type PNOTIFYICONDATAA = *mut NOTIFYICONDATAA;
+        type PNOTIFYICONDATAW = *mut NOTIFYICONDATAW;
+        type PNOTIFYICONIDENTIFIER = *mut NOTIFYICONIDENTIFIER;
+        type POPEN_PRINTER_PROPS_INFO = POPEN_PRINTER_PROPS_INFOA;
+        type POPEN_PRINTER_PROPS_INFOA = *mut OPEN_PRINTER_PROPS_INFOA;
+        type POPEN_PRINTER_PROPS_INFOW = *mut OPEN_PRINTER_PROPS_INFOW;
+        const PO_DELETE: i32 = 19;
+        const PO_PORTCHANGE: i32 = 32;
+        const PO_RENAME: i32 = 20;
+        const PO_REN_PORT: i32 = 52;
+        const PRINTACTION_DOCUMENTDEFAULTS: i32 = 6;
+        const PRINTACTION_NETINSTALL: i32 = 2;
+        const PRINTACTION_NETINSTALLLINK: i32 = 3;
+        const PRINTACTION_OPEN: i32 = 0;
+        const PRINTACTION_OPENNETPRN: i32 = 5;
+        const PRINTACTION_PROPERTIES: i32 = 1;
+        const PRINTACTION_SERVERPROPERTIES: i32 = 7;
+        const PRINTACTION_TESTPAGE: i32 = 4;
+        type PRINTEROP_FLAGS = WORD;
+        const PRINT_PROP_FORCE_NAME: i32 = 1;
+        type PSHCREATEPROCESSINFOW = *mut SHCREATEPROCESSINFOW;
+        #[repr(i32)]
+        enum QUERY_USER_NOTIFICATION_STATE {
+            QUNS_NOT_PRESENT = 1,
+            QUNS_BUSY = 2,
+            QUNS_RUNNING_D3D_FULL_SCREEN = 3,
+            QUNS_PRESENTATION_MODE = 4,
+            QUNS_ACCEPTS_NOTIFICATIONS = 5,
+            QUNS_QUIET_TIME = 6,
+            QUNS_APP = 7,
+        }
+        const SEE_MASK_ASYNCOK: i32 = 1048576;
+        const SEE_MASK_CLASSKEY: i32 = 3;
+        const SEE_MASK_CLASSNAME: i32 = 1;
+        const SEE_MASK_CONNECTNETDRV: i32 = 128;
+        const SEE_MASK_DEFAULT: i32 = 0;
+        const SEE_MASK_DOENVSUBST: i32 = 512;
+        const SEE_MASK_FLAG_DDEWAIT: i32 = 256;
+        const SEE_MASK_FLAG_HINST_IS_SITE: i32 = 134217728;
+        const SEE_MASK_FLAG_LOG_USAGE: i32 = 67108864;
+        const SEE_MASK_FLAG_NO_UI: i32 = 1024;
+        const SEE_MASK_HMONITOR: i32 = 2097152;
+        const SEE_MASK_HOTKEY: i32 = 32;
+        const SEE_MASK_IDLIST: i32 = 4;
+        const SEE_MASK_INVOKEIDLIST: i32 = 12;
+        const SEE_MASK_NOASYNC: i32 = 256;
+        const SEE_MASK_NOCLOSEPROCESS: i32 = 64;
+        const SEE_MASK_NOQUERYCLASSSTORE: i32 = 16777216;
+        const SEE_MASK_NOZONECHECKS: i32 = 8388608;
+        const SEE_MASK_NO_CONSOLE: i32 = 32768;
+        const SEE_MASK_UNICODE: i32 = 16384;
+        const SEE_MASK_WAITFORINPUTIDLE: i32 = 33554432;
+        const SE_ERR_ACCESSDENIED: i32 = 5;
+        const SE_ERR_ASSOCINCOMPLETE: i32 = 27;
+        const SE_ERR_DDEBUSY: i32 = 30;
+        const SE_ERR_DDEFAIL: i32 = 29;
+        const SE_ERR_DDETIMEOUT: i32 = 28;
+        const SE_ERR_DLLNOTFOUND: i32 = 32;
+        const SE_ERR_FNF: i32 = 2;
+        const SE_ERR_NOASSOC: i32 = 31;
+        const SE_ERR_OOM: i32 = 8;
+        const SE_ERR_PNF: i32 = 3;
+        const SE_ERR_SHARE: i32 = 26;
+        #[library("")]
+        extern "system" fn SHAppBarMessage(dwMessage: DWORD, pData: PAPPBARDATA) -> UINT_PTR;
+        struct SHCREATEPROCESSINFOW {
+            cbSize: DWORD,
+            fMask: ULONG,
+            hwnd: HWND,
+            pszFile: LPCWSTR,
+            pszParameters: LPCWSTR,
+            pszCurrentDirectory: LPCWSTR,
+            hUserToken: HANDLE,
+            lpProcessAttributes: LPSECURITY_ATTRIBUTES,
+            lpThreadAttributes: LPSECURITY_ATTRIBUTES,
+            bInheritHandles: BOOL,
+            dwCreationFlags: DWORD,
+            lpStartupInfo: LPSTARTUPINFOW,
+            lpProcessInformation: LPPROCESS_INFORMATION,
+        }
+        #[library("")]
+        extern "system" fn SHCreateProcessAsUserW(pscpi: PSHCREATEPROCESSINFOW) -> BOOL;
+        type SHELLEXECUTEINFO = SHELLEXECUTEINFOA;
+        struct SHELLEXECUTEINFOA {
+            cbSize: DWORD,
+            fMask: ULONG,
+            hwnd: HWND,
+            lpVerb: LPCSTR,
+            lpFile: LPCSTR,
+            lpParameters: LPCSTR,
+            lpDirectory: LPCSTR,
+            nShow: i32,
+            hInstApp: HINSTANCE,
+            lpIDList: *mut void,
+            lpClass: LPCSTR,
+            hkeyClass: HKEY,
+            dwHotKey: DWORD,
+            Anonymous: SHELLEXECUTEINFOA_0,
+            hProcess: HANDLE,
+        }
+        union SHELLEXECUTEINFOA_0 {
+            hIcon: HANDLE,
+            hMonitor: HANDLE,
+        }
+        struct SHELLEXECUTEINFOW {
+            cbSize: DWORD,
+            fMask: ULONG,
+            hwnd: HWND,
+            lpVerb: LPCWSTR,
+            lpFile: LPCWSTR,
+            lpParameters: LPCWSTR,
+            lpDirectory: LPCWSTR,
+            nShow: i32,
+            hInstApp: HINSTANCE,
+            lpIDList: *mut void,
+            lpClass: LPCWSTR,
+            hkeyClass: HKEY,
+            dwHotKey: DWORD,
+            Anonymous: SHELLEXECUTEINFOW_0,
+            hProcess: HANDLE,
+        }
+        union SHELLEXECUTEINFOW_0 {
+            hIcon: HANDLE,
+            hMonitor: HANDLE,
+        }
+        const SHERB_NOCONFIRMATION: i32 = 1;
+        const SHERB_NOPROGRESSUI: i32 = 2;
+        const SHERB_NOSOUND: i32 = 4;
+        #[library("")]
+        extern "system" fn SHEmptyRecycleBinA(hwnd: HWND, pszRootPath: LPCSTR, dwFlags: DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHEmptyRecycleBinW(hwnd: HWND, pszRootPath: LPCWSTR, dwFlags: DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHEnumerateUnreadMailAccountsA(hKeyUser: HKEY, dwIndex: DWORD, pszMailAddress: LPSTR, cchMailAddress: i32) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHEnumerateUnreadMailAccountsW(hKeyUser: HKEY, dwIndex: DWORD, pszMailAddress: LPWSTR, cchMailAddress: i32) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHEvaluateSystemCommandTemplate(pszCmdTemplate: PCWSTR, ppszApplication: *mut PWSTR, ppszCommandLine: *mut PWSTR, ppszParameters: *mut PWSTR) -> HRESULT;
+        type SHFILEINFO = SHFILEINFOA;
+        struct SHFILEINFOA {
+            hIcon: HICON,
+            iIcon: i32,
+            dwAttributes: DWORD,
+            szDisplayName: [CHAR; 260],
+            szTypeName: [CHAR; 80],
+        }
+        struct SHFILEINFOW {
+            hIcon: HICON,
+            iIcon: i32,
+            dwAttributes: DWORD,
+            szDisplayName: [WCHAR; 260],
+            szTypeName: [WCHAR; 80],
+        }
+        type SHFILEOPSTRUCT = SHFILEOPSTRUCTA;
+        struct SHFILEOPSTRUCTA {
+            hwnd: HWND,
+            wFunc: UINT,
+            pFrom: PCZZSTR,
+            pTo: PCZZSTR,
+            fFlags: FILEOP_FLAGS,
+            fAnyOperationsAborted: BOOL,
+            hNameMappings: LPVOID,
+            lpszProgressTitle: PCSTR,
+        }
+        struct SHFILEOPSTRUCTW {
+            hwnd: HWND,
+            wFunc: UINT,
+            pFrom: PCZZWSTR,
+            pTo: PCZZWSTR,
+            fFlags: FILEOP_FLAGS,
+            fAnyOperationsAborted: BOOL,
+            hNameMappings: LPVOID,
+            lpszProgressTitle: PCWSTR,
+        }
+        #[library("")]
+        extern "system" fn SHFileOperationA(lpFileOp: LPSHFILEOPSTRUCTA) -> i32;
+        #[library("")]
+        extern "system" fn SHFileOperationW(lpFileOp: LPSHFILEOPSTRUCTW) -> i32;
+        #[library("")]
+        extern "system" fn SHFreeNameMappings(hNameMappings: HANDLE);
+        const SHGFI_ADDOVERLAYS: i32 = 32;
+        const SHGFI_ATTRIBUTES: i32 = 2048;
+        const SHGFI_ATTR_SPECIFIED: i32 = 131072;
+        const SHGFI_DISPLAYNAME: i32 = 512;
+        const SHGFI_EXETYPE: i32 = 8192;
+        const SHGFI_ICON: i32 = 256;
+        const SHGFI_ICONLOCATION: i32 = 4096;
+        const SHGFI_LARGEICON: i32 = 0;
+        const SHGFI_LINKOVERLAY: i32 = 32768;
+        const SHGFI_OPENICON: i32 = 2;
+        const SHGFI_OVERLAYINDEX: i32 = 64;
+        const SHGFI_PIDL: i32 = 8;
+        const SHGFI_SELECTED: i32 = 65536;
+        const SHGFI_SHELLICONSIZE: i32 = 4;
+        const SHGFI_SMALLICON: i32 = 1;
+        const SHGFI_SYSICONINDEX: i32 = 16384;
+        const SHGFI_TYPENAME: i32 = 1024;
+        const SHGFI_USEFILEATTRIBUTES: i32 = 16;
+        const SHGNLI_NOLNK: i32 = 8;
+        const SHGNLI_NOLOCNAME: i32 = 16;
+        const SHGNLI_NOUNIQUE: i32 = 4;
+        const SHGNLI_PIDL: i32 = 1;
+        const SHGNLI_PREFIXNAME: i32 = 2;
+        const SHGNLI_USEURLEXT: i32 = 32;
+        const SHGSI_ICON: i32 = 256;
+        const SHGSI_ICONLOCATION: i32 = 0;
+        const SHGSI_LARGEICON: i32 = 0;
+        const SHGSI_LINKOVERLAY: i32 = 32768;
+        const SHGSI_SELECTED: i32 = 65536;
+        const SHGSI_SHELLICONSIZE: i32 = 4;
+        const SHGSI_SMALLICON: i32 = 1;
+        const SHGSI_SYSICONINDEX: i32 = 16384;
+        #[library("")]
+        extern "system" fn SHGetDiskFreeSpaceExA(pszDirectoryName: LPCSTR, pulFreeBytesAvailableToCaller: *mut ULARGE_INTEGER, pulTotalNumberOfBytes: *mut ULARGE_INTEGER, pulTotalNumberOfFreeBytes: *mut ULARGE_INTEGER) -> BOOL;
+        #[library("")]
+        extern "system" fn SHGetDiskFreeSpaceExW(pszDirectoryName: LPCWSTR, pulFreeBytesAvailableToCaller: *mut ULARGE_INTEGER, pulTotalNumberOfBytes: *mut ULARGE_INTEGER, pulTotalNumberOfFreeBytes: *mut ULARGE_INTEGER) -> BOOL;
+        #[library("")]
+        extern "system" fn SHGetDriveMedia(pszDrive: PCWSTR, pdwMediaContent: *mut DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHGetFileInfoA(pszPath: LPCSTR, dwFileAttributes: DWORD, psfi: *mut SHFILEINFOA, cbFileInfo: UINT, uFlags: UINT) -> DWORD_PTR;
+        #[library("")]
+        extern "system" fn SHGetFileInfoW(pszPath: LPCWSTR, dwFileAttributes: DWORD, psfi: *mut SHFILEINFOW, cbFileInfo: UINT, uFlags: UINT) -> DWORD_PTR;
+        #[library("")]
+        extern "system" fn SHGetImageList(iImageList: i32, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHGetLocalizedName(pszPath: PCWSTR, pszResModule: PWSTR, cch: UINT, pidsRes: *mut i32) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHGetNewLinkInfoA(pszLinkTo: LPCSTR, pszDir: LPCSTR, pszName: LPSTR, pfMustCopy: *mut BOOL, uFlags: UINT) -> BOOL;
+        #[library("")]
+        extern "system" fn SHGetNewLinkInfoW(pszLinkTo: LPCWSTR, pszDir: LPCWSTR, pszName: LPWSTR, pfMustCopy: *mut BOOL, uFlags: UINT) -> BOOL;
+        #[library("")]
+        extern "system" fn SHGetPropertyStoreForWindow(hwnd: HWND, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHGetStockIconInfo(siid: SHSTOCKICONID, uFlags: UINT, psii: *mut SHSTOCKICONINFO) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHGetUnreadMailCountA(hKeyUser: HKEY, pszMailAddress: LPCSTR, pdwCount: *mut DWORD, pFileTime: *mut FILETIME, pszShellExecuteCommand: LPSTR, cchShellExecuteCommand: i32) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHGetUnreadMailCountW(hKeyUser: HKEY, pszMailAddress: LPCWSTR, pdwCount: *mut DWORD, pFileTime: *mut FILETIME, pszShellExecuteCommand: LPWSTR, cchShellExecuteCommand: i32) -> HRESULT;
+        const SHIL_EXTRALARGE: i32 = 2;
+        const SHIL_JUMBO: i32 = 4;
+        const SHIL_LARGE: i32 = 0;
+        const SHIL_LAST: i32 = 4;
+        const SHIL_SMALL: i32 = 1;
+        const SHIL_SYSSMALL: i32 = 3;
+        #[library("")]
+        extern "system" fn SHInvokePrinterCommandA(hwnd: HWND, uAction: UINT, lpBuf1: LPCSTR, lpBuf2: LPCSTR, fModal: BOOL) -> BOOL;
+        #[library("")]
+        extern "system" fn SHInvokePrinterCommandW(hwnd: HWND, uAction: UINT, lpBuf1: LPCWSTR, lpBuf2: LPCWSTR, fModal: BOOL) -> BOOL;
+        #[library("")]
+        extern "system" fn SHIsFileAvailableOffline(pwszPath: PCWSTR, pdwStatus: *mut DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHLoadNonloadedIconOverlayIdentifiers() -> HRESULT;
+        type SHNAMEMAPPING = SHNAMEMAPPINGA;
+        struct SHNAMEMAPPINGA {
+            pszOldPath: LPSTR,
+            pszNewPath: LPSTR,
+            cchOldPath: i32,
+            cchNewPath: i32,
+        }
+        struct SHNAMEMAPPINGW {
+            pszOldPath: LPWSTR,
+            pszNewPath: LPWSTR,
+            cchOldPath: i32,
+            cchNewPath: i32,
+        }
+        struct SHQUERYRBINFO {
+            cbSize: DWORD,
+            i64Size: i64,
+            i64NumItems: i64,
+        }
+        const SHQueryRecycleBin: i32 = 0;
+        #[library("")]
+        extern "system" fn SHQueryRecycleBinA(pszRootPath: LPCSTR, pSHQueryRBInfo: LPSHQUERYRBINFO) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHQueryRecycleBinW(pszRootPath: LPCWSTR, pSHQueryRBInfo: LPSHQUERYRBINFO) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHQueryUserNotificationState(pquns: *mut QUERY_USER_NOTIFICATION_STATE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHRemoveLocalizedName(pszPath: PCWSTR) -> HRESULT;
+        const SHSTDAPI: i32 = 0;
+        #[repr(i32)]
+        enum SHSTOCKICONID {
+            SIID_DOCNOASSOC = 0,
+            SIID_DOCASSOC = 1,
+            SIID_APPLICATION = 2,
+            SIID_FOLDER = 3,
+            SIID_FOLDEROPEN = 4,
+            SIID_DRIVE525 = 5,
+            SIID_DRIVE35 = 6,
+            SIID_DRIVEREMOVE = 7,
+            SIID_DRIVEFIXED = 8,
+            SIID_DRIVENET = 9,
+            SIID_DRIVENETDISABLED = 10,
+            SIID_DRIVECD = 11,
+            SIID_DRIVERAM = 12,
+            SIID_WORLD = 13,
+            SIID_SERVER = 15,
+            SIID_PRINTER = 16,
+            SIID_MYNETWORK = 17,
+            SIID_FIND = 22,
+            SIID_HELP = 23,
+            SIID_SHARE = 28,
+            SIID_LINK = 29,
+            SIID_SLOWFILE = 30,
+            SIID_RECYCLER = 31,
+            SIID_RECYCLERFULL = 32,
+            SIID_MEDIACDAUDIO = 40,
+            SIID_LOCK = 47,
+            SIID_AUTOLIST = 49,
+            SIID_PRINTERNET = 50,
+            SIID_SERVERSHARE = 51,
+            SIID_PRINTERFAX = 52,
+            SIID_PRINTERFAXNET = 53,
+            SIID_PRINTERFILE = 54,
+            SIID_STACK = 55,
+            SIID_MEDIASVCD = 56,
+            SIID_STUFFEDFOLDER = 57,
+            SIID_DRIVEUNKNOWN = 58,
+            SIID_DRIVEDVD = 59,
+            SIID_MEDIADVD = 60,
+            SIID_MEDIADVDRAM = 61,
+            SIID_MEDIADVDRW = 62,
+            SIID_MEDIADVDR = 63,
+            SIID_MEDIADVDROM = 64,
+            SIID_MEDIACDAUDIOPLUS = 65,
+            SIID_MEDIACDRW = 66,
+            SIID_MEDIACDR = 67,
+            SIID_MEDIACDBURN = 68,
+            SIID_MEDIABLANKCD = 69,
+            SIID_MEDIACDROM = 70,
+            SIID_AUDIOFILES = 71,
+            SIID_IMAGEFILES = 72,
+            SIID_VIDEOFILES = 73,
+            SIID_MIXEDFILES = 74,
+            SIID_FOLDERBACK = 75,
+            SIID_FOLDERFRONT = 76,
+            SIID_SHIELD = 77,
+            SIID_WARNING = 78,
+            SIID_INFO = 79,
+            SIID_ERROR = 80,
+            SIID_KEY = 81,
+            SIID_SOFTWARE = 82,
+            SIID_RENAME = 83,
+            SIID_DELETE = 84,
+            SIID_MEDIAAUDIODVD = 85,
+            SIID_MEDIAMOVIEDVD = 86,
+            SIID_MEDIAENHANCEDCD = 87,
+            SIID_MEDIAENHANCEDDVD = 88,
+            SIID_MEDIAHDDVD = 89,
+            SIID_MEDIABLURAY = 90,
+            SIID_MEDIAVCD = 91,
+            SIID_MEDIADVDPLUSR = 92,
+            SIID_MEDIADVDPLUSRW = 93,
+            SIID_DESKTOPPC = 94,
+            SIID_MOBILEPC = 95,
+            SIID_USERS = 96,
+            SIID_MEDIASMARTMEDIA = 97,
+            SIID_MEDIACOMPACTFLASH = 98,
+            SIID_DEVICECELLPHONE = 99,
+            SIID_DEVICECAMERA = 100,
+            SIID_DEVICEVIDEOCAMERA = 101,
+            SIID_DEVICEAUDIOPLAYER = 102,
+            SIID_NETWORKCONNECT = 103,
+            SIID_INTERNET = 104,
+            SIID_ZIPFILE = 105,
+            SIID_SETTINGS = 106,
+            SIID_DRIVEHDDVD = 132,
+            SIID_DRIVEBD = 133,
+            SIID_MEDIAHDDVDROM = 134,
+            SIID_MEDIAHDDVDR = 135,
+            SIID_MEDIAHDDVDRAM = 136,
+            SIID_MEDIABDROM = 137,
+            SIID_MEDIABDR = 138,
+            SIID_MEDIABDRE = 139,
+            SIID_CLUSTEREDDRIVE = 140,
+            SIID_MAX_ICONS = 181,
+        }
+        struct SHSTOCKICONINFO {
+            cbSize: DWORD,
+            hIcon: HICON,
+            iSysImageIndex: i32,
+            iIcon: i32,
+            szPath: [WCHAR; 260],
+        }
+        #[library("")]
+        extern "system" fn SHSetLocalizedName(pszPath: PCWSTR, pszResModule: PCWSTR, idsRes: i32) -> HRESULT;
+        const SHSetUnreadMailCount: i32 = 0;
+        #[library("")]
+        extern "system" fn SHSetUnreadMailCountA(pszMailAddress: LPCSTR, dwCount: DWORD, pszShellExecuteCommand: LPCSTR) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHSetUnreadMailCountW(pszMailAddress: LPCWSTR, dwCount: DWORD, pszShellExecuteCommand: LPCWSTR) -> HRESULT;
+        #[library("")]
+        extern "system" fn SHTestTokenMembership(hToken: HANDLE, ulRID: ULONG) -> BOOL;
+        const SIID_INVALID: SHSTOCKICONID = -1;
+        const ShellAbout: i32 = 0;
+        #[library("")]
+        extern "system" fn ShellAboutA(hWnd: HWND, szApp: LPCSTR, szOtherStuff: LPCSTR, hIcon: HICON) -> INT;
+        #[library("")]
+        extern "system" fn ShellAboutW(hWnd: HWND, szApp: LPCWSTR, szOtherStuff: LPCWSTR, hIcon: HICON) -> INT;
+        const ShellExecute: i32 = 0;
+        #[library("")]
+        extern "system" fn ShellExecuteA(hwnd: HWND, lpOperation: LPCSTR, lpFile: LPCSTR, lpParameters: LPCSTR, lpDirectory: LPCSTR, nShowCmd: INT) -> HINSTANCE;
+        const ShellExecuteEx: i32 = 0;
+        #[library("")]
+        extern "system" fn ShellExecuteExA(pExecInfo: *mut SHELLEXECUTEINFOA) -> BOOL;
+        #[library("")]
+        extern "system" fn ShellExecuteExW(pExecInfo: *mut SHELLEXECUTEINFOW) -> BOOL;
+        #[library("")]
+        extern "system" fn ShellExecuteW(hwnd: HWND, lpOperation: LPCWSTR, lpFile: LPCWSTR, lpParameters: LPCWSTR, lpDirectory: LPCWSTR, nShowCmd: INT) -> HINSTANCE;
+        const ShellMessageBox: i32 = 0;
+        #[library("")]
+        extern "C" fn ShellMessageBoxA(hAppInst: HINSTANCE, hWnd: HWND, lpcText: LPCSTR, lpcTitle: LPCSTR, fuStyle: UINT, ...) -> i32;
+        #[library("")]
+        extern "C" fn ShellMessageBoxW(hAppInst: HINSTANCE, hWnd: HWND, lpcText: LPCWSTR, lpcTitle: LPCWSTR, fuStyle: UINT, ...) -> i32;
+        const Shell_NotifyIcon: i32 = 0;
+        #[library("")]
+        extern "system" fn Shell_NotifyIconA(dwMessage: DWORD, lpData: PNOTIFYICONDATAA) -> BOOL;
+        #[library("")]
+        extern "system" fn Shell_NotifyIconGetRect(identifier: *const NOTIFYICONIDENTIFIER, iconLocation: *mut RECT) -> HRESULT;
+        #[library("")]
+        extern "system" fn Shell_NotifyIconW(dwMessage: DWORD, lpData: PNOTIFYICONDATAW) -> BOOL;
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const WC_NETADDRESS: String = "msctls_netaddress";
+        const WINSHELLAPI: i32 = 0;
     }
 }

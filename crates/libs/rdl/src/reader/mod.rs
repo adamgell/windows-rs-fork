@@ -966,11 +966,6 @@ impl Encoder<'_> {
                 "void" => return Ok(metadata::Type::Void),
                 "String" => return Ok(metadata::Type::String),
                 "Object" => return Ok(metadata::Type::Object),
-                "Type" => return Ok(metadata::Type::class_named("System", "Type")),
-                "GUID" => return Ok(metadata::Type::value_named("System", "Guid")),
-                "HRESULT" => {
-                    return Ok(metadata::Type::value_named("Windows.Foundation", "HResult"));
-                }
 
                 _ => {}
             }
@@ -1022,6 +1017,22 @@ impl Encoder<'_> {
                 if let Some(ty) = make_type(&ns) {
                     return Ok(ty);
                 }
+            }
+        }
+
+        // Core-type fallback: a bare `GUID`/`HRESULT`/`Type` the closure does not define
+        // itself maps to the ecosystem's canonical type (the COM/WinRT convention the
+        // editorial pipeline relies on). When the faithful scrape *does* define its own
+        // `GUID`/`HRESULT` (guiddef.h / winerror.h), the resolution above already returned
+        // it, so this never fires — keeping the faithful win32 metadata self-contained.
+        if ty.segments.len() == 1 {
+            match name.as_str() {
+                "Type" => return Ok(metadata::Type::class_named("System", "Type")),
+                "GUID" => return Ok(metadata::Type::value_named("System", "Guid")),
+                "HRESULT" => {
+                    return Ok(metadata::Type::value_named("Windows.Foundation", "HResult"));
+                }
+                _ => {}
             }
         }
 

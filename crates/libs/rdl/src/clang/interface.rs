@@ -51,10 +51,10 @@ impl Interface {
                 if !base_name.is_empty() {
                     // Check if the base interface exists in the reference metadata; if so,
                     // use its reference namespace so the emitted path is fully qualified.
-                    // In per-header mode resolve to the base's own defining header instead.
-                    let base_ns = if let Some(root) = parser.header_root {
-                        header_namespace_of(&c.ty().ty(), root)
-                            .unwrap_or_else(|| parser.namespace.to_string())
+                    // In flat per-header mode every interface lives in the single root
+                    // namespace, so the base resolves there by name.
+                    let base_ns = if parser.header_root.is_some() {
+                        parser.namespace.to_string()
                     } else {
                         parser
                             .ref_map

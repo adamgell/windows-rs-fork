@@ -1,329 +1,327 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        mod Rpcasync {
-            struct BinaryParam {
-                Buffer: *mut void,
-                Size: i16,
-            }
-            const EEInfoGCCOM: i32 = 11;
-            const EEInfoGCFRS: i32 = 12;
-            const EEInfoNextRecordsMissing: i32 = 2;
-            const EEInfoPreviousRecordsMissing: i32 = 1;
-            const EEInfoUseFileTime: i32 = 4;
-            #[repr(i32)]
-            enum ExtendedErrorParamTypes {
-                eeptAnsiString = 1,
-                eeptUnicodeString = 2,
-                eeptLongVal = 3,
-                eeptShortVal = 4,
-                eeptPointerVal = 5,
-                eeptNone = 6,
-                eeptBinary = 7,
-            }
-            #[library("")]
-            extern "system" fn I_RpcAsyncAbortCall(pAsync: PRPC_ASYNC_STATE, ExceptionCode: u32) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn I_RpcAsyncSetHandle(Message: super::Rpcdcep::PRPC_MESSAGE, pAsync: PRPC_ASYNC_STATE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn I_RpcBindingInqClientTokenAttributes(Binding: super::Rpcdce::RPC_BINDING_HANDLE, TokenId: *mut super::Winnt::LUID, AuthenticationId: *mut super::Winnt::LUID, ModifiedId: *mut super::Winnt::LUID) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn I_RpcExceptionFilter(ExceptionCode: u32) -> i32;
-            const MaxNumberOfEEInfoParams: i32 = 4;
-            extern fn PFN_RPCNOTIFICATION_ROUTINE(param_0: *mut RPC_ASYNC_STATE, param_1: *mut void, param_2: RPC_ASYNC_EVENT);
-            type PRPC_ASYNC_NOTIFICATION_INFO = *mut RPC_ASYNC_NOTIFICATION_INFO;
-            type PRPC_ASYNC_STATE = *mut RPC_ASYNC_STATE;
-            type PRPC_CALL_LOCAL_ADDRESS_V1 = *mut RPC_CALL_LOCAL_ADDRESS_V1;
-            extern fn RPCNOTIFICATION_ROUTINE(pAsync: *mut RPC_ASYNC_STATE, Context: *mut void, Event: RPC_ASYNC_EVENT);
-            #[repr(i32)]
-            enum RPC_ASYNC_EVENT {
-                RpcCallComplete = 0,
-                RpcSendComplete = 1,
-                RpcReceiveComplete = 2,
-                RpcClientDisconnect = 3,
-                RpcClientCancel = 4,
-            }
-            union RPC_ASYNC_NOTIFICATION_INFO {
-                APC: RPC_ASYNC_NOTIFICATION_INFO_0,
-                IOC: RPC_ASYNC_NOTIFICATION_INFO_1,
-                HWND: RPC_ASYNC_NOTIFICATION_INFO_2,
-                hEvent: super::Winnt::HANDLE,
-                NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
-            }
-            struct RPC_ASYNC_NOTIFICATION_INFO_0 {
-                NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
-                hThread: super::Winnt::HANDLE,
-            }
-            struct RPC_ASYNC_NOTIFICATION_INFO_1 {
-                hIOPort: super::Winnt::HANDLE,
-                dwNumberOfBytesTransferred: super::Minwindef::DWORD,
-                dwCompletionKey: super::Basetsd::DWORD_PTR,
-                lpOverlapped: super::Minwinbase::LPOVERLAPPED,
-            }
-            struct RPC_ASYNC_NOTIFICATION_INFO_2 {
-                hWnd: super::Windef::HWND,
-                Msg: super::Minwindef::UINT,
-            }
-            struct RPC_ASYNC_STATE {
-                Size: u32,
-                Signature: u32,
-                Lock: i32,
-                Flags: u32,
-                StubInfo: *mut void,
-                UserInfo: *mut void,
-                RuntimeInfo: *mut void,
-                Event: RPC_ASYNC_EVENT,
-                NotificationType: RPC_NOTIFICATION_TYPES,
-                u: RPC_ASYNC_NOTIFICATION_INFO,
-                Reserved: [super::Basetsd::LONG_PTR; 4],
-            }
-            type RPC_CALL_ATTRIBUTES = RPC_CALL_ATTRIBUTES_V3_A;
-            struct RPC_CALL_ATTRIBUTES_V1_A {
-                Version: u32,
-                Flags: u32,
-                ServerPrincipalNameBufferLength: u32,
-                ServerPrincipalName: *mut u8,
-                ClientPrincipalNameBufferLength: u32,
-                ClientPrincipalName: *mut u8,
-                AuthenticationLevel: u32,
-                AuthenticationService: u32,
-                NullSession: super::Minwindef::BOOL,
-            }
-            struct RPC_CALL_ATTRIBUTES_V1_W {
-                Version: u32,
-                Flags: u32,
-                ServerPrincipalNameBufferLength: u32,
-                ServerPrincipalName: *mut u16,
-                ClientPrincipalNameBufferLength: u32,
-                ClientPrincipalName: *mut u16,
-                AuthenticationLevel: u32,
-                AuthenticationService: u32,
-                NullSession: super::Minwindef::BOOL,
-            }
-            struct RPC_CALL_ATTRIBUTES_V2_A {
-                Version: u32,
-                Flags: u32,
-                ServerPrincipalNameBufferLength: u32,
-                ServerPrincipalName: *mut u8,
-                ClientPrincipalNameBufferLength: u32,
-                ClientPrincipalName: *mut u8,
-                AuthenticationLevel: u32,
-                AuthenticationService: u32,
-                NullSession: super::Minwindef::BOOL,
-                KernelModeCaller: super::Minwindef::BOOL,
-                ProtocolSequence: u32,
-                IsClientLocal: u32,
-                ClientPID: super::Winnt::HANDLE,
-                CallStatus: u32,
-                CallType: RpcCallType,
-                CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
-                OpNum: u16,
-                InterfaceUuid: super::Rpcdce::UUID,
-            }
-            struct RPC_CALL_ATTRIBUTES_V2_W {
-                Version: u32,
-                Flags: u32,
-                ServerPrincipalNameBufferLength: u32,
-                ServerPrincipalName: *mut u16,
-                ClientPrincipalNameBufferLength: u32,
-                ClientPrincipalName: *mut u16,
-                AuthenticationLevel: u32,
-                AuthenticationService: u32,
-                NullSession: super::Minwindef::BOOL,
-                KernelModeCaller: super::Minwindef::BOOL,
-                ProtocolSequence: u32,
-                IsClientLocal: RpcCallClientLocality,
-                ClientPID: super::Winnt::HANDLE,
-                CallStatus: u32,
-                CallType: RpcCallType,
-                CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
-                OpNum: u16,
-                InterfaceUuid: super::Rpcdce::UUID,
-            }
-            struct RPC_CALL_ATTRIBUTES_V3_A {
-                Version: u32,
-                Flags: u32,
-                ServerPrincipalNameBufferLength: u32,
-                ServerPrincipalName: *mut u8,
-                ClientPrincipalNameBufferLength: u32,
-                ClientPrincipalName: *mut u8,
-                AuthenticationLevel: u32,
-                AuthenticationService: u32,
-                NullSession: super::Minwindef::BOOL,
-                KernelModeCaller: super::Minwindef::BOOL,
-                ProtocolSequence: u32,
-                IsClientLocal: u32,
-                ClientPID: super::Winnt::HANDLE,
-                CallStatus: u32,
-                CallType: RpcCallType,
-                CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
-                OpNum: u16,
-                InterfaceUuid: super::Rpcdce::UUID,
-                ClientIdentifierBufferLength: u32,
-                ClientIdentifier: *mut u8,
-            }
-            struct RPC_CALL_ATTRIBUTES_V3_W {
-                Version: u32,
-                Flags: u32,
-                ServerPrincipalNameBufferLength: u32,
-                ServerPrincipalName: *mut u16,
-                ClientPrincipalNameBufferLength: u32,
-                ClientPrincipalName: *mut u16,
-                AuthenticationLevel: u32,
-                AuthenticationService: u32,
-                NullSession: super::Minwindef::BOOL,
-                KernelModeCaller: super::Minwindef::BOOL,
-                ProtocolSequence: u32,
-                IsClientLocal: RpcCallClientLocality,
-                ClientPID: super::Winnt::HANDLE,
-                CallStatus: u32,
-                CallType: RpcCallType,
-                CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
-                OpNum: u16,
-                InterfaceUuid: super::Rpcdce::UUID,
-                ClientIdentifierBufferLength: u32,
-                ClientIdentifier: *mut u8,
-            }
-            const RPC_CALL_ATTRIBUTES_VERSION: i32 = 3;
-            struct RPC_CALL_LOCAL_ADDRESS_V1 {
-                Version: u32,
-                Buffer: *mut void,
-                BufferSize: u32,
-                AddressFormat: RpcLocalAddressFormat,
-            }
-            const RPC_CALL_STATUS_CANCELLED: i32 = 1;
-            const RPC_CALL_STATUS_DISCONNECTED: i32 = 2;
-            const RPC_C_INFINITE_TIMEOUT: i32 = -1;
-            const RPC_C_NOTIFY_ON_SEND_COMPLETE: i32 = 1;
-            const RPC_EEINFO_VERSION: i32 = 1;
-            struct RPC_EE_INFO_PARAM {
-                ParameterType: ExtendedErrorParamTypes,
-                u: RPC_EE_INFO_PARAM_0,
-            }
-            union RPC_EE_INFO_PARAM_0 {
-                AnsiString: super::Winnt::LPSTR,
-                UnicodeString: super::Winnt::LPWSTR,
-                LVal: i32,
-                SVal: i16,
-                PVal: super::Winnt::ULONGLONG,
-                BVal: BinaryParam,
-            }
-            struct RPC_ERROR_ENUM_HANDLE {
-                Signature: super::Minwindef::ULONG,
-                CurrentPos: *mut void,
-                Head: *mut void,
-            }
-            struct RPC_EXTENDED_ERROR_INFO {
-                Version: super::Minwindef::ULONG,
-                ComputerName: super::Winnt::LPWSTR,
-                ProcessID: super::Minwindef::ULONG,
-                u: RPC_EXTENDED_ERROR_INFO_0,
-                GeneratingComponent: super::Minwindef::ULONG,
-                Status: super::Minwindef::ULONG,
-                DetectionLocation: super::Minwindef::USHORT,
-                Flags: super::Minwindef::USHORT,
-                NumberOfParameters: i32,
-                Parameters: [RPC_EE_INFO_PARAM; 4],
-            }
-            union RPC_EXTENDED_ERROR_INFO_0 {
-                SystemTime: super::Minwinbase::SYSTEMTIME,
-                FileTime: super::Minwindef::FILETIME,
-            }
-            #[repr(i32)]
-            enum RPC_NOTIFICATIONS {
-                RpcNotificationCallNone = 0,
-                RpcNotificationClientDisconnect = 1,
-                RpcNotificationCallCancel = 2,
-            }
-            #[repr(i32)]
-            enum RPC_NOTIFICATION_TYPES {
-                RpcNotificationTypeNone = 0,
-                RpcNotificationTypeEvent = 1,
-                RpcNotificationTypeApc = 2,
-                RpcNotificationTypeIoc = 3,
-                RpcNotificationTypeHwnd = 4,
-                RpcNotificationTypeCallback = 5,
-            }
-            const RPC_QUERY_CALL_LOCAL_ADDRESS: i32 = 8;
-            const RPC_QUERY_CLIENT_ID: i32 = 128;
-            const RPC_QUERY_CLIENT_PID: i32 = 16;
-            const RPC_QUERY_CLIENT_PRINCIPAL_NAME: i32 = 4;
-            const RPC_QUERY_IS_CLIENT_LOCAL: i32 = 32;
-            const RPC_QUERY_NO_AUTH_REQUIRED: i32 = 64;
-            const RPC_QUERY_SERVER_PRINCIPAL_NAME: i32 = 2;
-            #[library("")]
-            extern "system" fn RpcAsyncAbortCall(pAsync: PRPC_ASYNC_STATE, ExceptionCode: u32) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcAsyncCancelCall(pAsync: PRPC_ASYNC_STATE, fAbort: super::Minwindef::BOOL) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcAsyncCleanupThread(dwTimeout: super::Minwindef::DWORD) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcAsyncCompleteCall(pAsync: PRPC_ASYNC_STATE, Reply: *mut void) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcAsyncGetCallStatus(pAsync: PRPC_ASYNC_STATE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcAsyncInitializeHandle(pAsync: PRPC_ASYNC_STATE, Size: u32) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcAsyncRegisterInfo(pAsync: PRPC_ASYNC_STATE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcBindingBind(pAsync: PRPC_ASYNC_STATE, Binding: super::Rpcdce::RPC_BINDING_HANDLE, IfSpec: super::Rpcdce::RPC_IF_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcBindingUnbind(Binding: super::Rpcdce::RPC_BINDING_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[repr(i32)]
-            enum RpcCallClientLocality {
-                rcclInvalid = 0,
-                rcclLocal = 1,
-                rcclRemote = 2,
-                rcclClientUnknownLocality = 3,
-            }
-            #[repr(i32)]
-            enum RpcCallType {
-                rctInvalid = 0,
-                rctNormal = 1,
-                rctTraining = 2,
-                rctGuaranteed = 3,
-            }
-            #[library("")]
-            extern "system" fn RpcErrorAddRecord(ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorClearInformation();
-            #[library("")]
-            extern "system" fn RpcErrorEndEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorGetNextRecord(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, CopyStrings: super::Minwindef::BOOL, ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorGetNumberOfRecords(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, Records: *mut i32) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorLoadErrorInfo(ErrorBlob: super::Winnt::PVOID, BlobSize: super::Vcruntime::size_t, EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorResetEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorSaveErrorInfo(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, ErrorBlob: *mut super::Winnt::PVOID, BlobSize: *mut super::Vcruntime::size_t) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcErrorStartEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcFreeAuthorizationContext(pAuthzClientContext: *mut super::Winnt::PVOID) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcGetAuthorizationContextForClient(ClientBinding: super::Rpcdce::RPC_BINDING_HANDLE, ImpersonateOnReturn: super::Minwindef::BOOL, Reserved1: super::Winnt::PVOID, pExpirationTime: super::Winnt::PLARGE_INTEGER, Reserved2: super::Winnt::LUID, Reserved3: super::Minwindef::DWORD, Reserved4: super::Winnt::PVOID, pAuthzClientContext: *mut super::Winnt::PVOID) -> super::Rpc::RPC_STATUS;
-            #[repr(i32)]
-            enum RpcLocalAddressFormat {
-                rlafInvalid = 0,
-                rlafIPv4 = 1,
-                rlafIPv6 = 2,
-            }
-            const RpcNotificationCallStatusChange: i32 = 1;
-            #[library("")]
-            extern "system" fn RpcServerInqCallAttributesA(ClientBinding: super::Rpcdce::RPC_BINDING_HANDLE, RpcCallAttributes: *mut void) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcServerInqCallAttributesW(ClientBinding: super::Rpcdce::RPC_BINDING_HANDLE, RpcCallAttributes: *mut void) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcServerSubscribeForNotification(Binding: super::Rpcdce::RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationType: RPC_NOTIFICATION_TYPES, NotificationInfo: *mut RPC_ASYNC_NOTIFICATION_INFO) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcServerUnsubscribeForNotification(Binding: super::Rpcdce::RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationsQueued: *mut u32) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSsContextLockExclusive(ServerBindingHandle: super::Rpcdce::RPC_BINDING_HANDLE, UserContext: super::Winnt::PVOID) -> super::Rpc::RPC_STATUS;
-            #[library("")]
-            extern "system" fn RpcSsContextLockShared(ServerBindingHandle: super::Rpcdce::RPC_BINDING_HANDLE, UserContext: super::Winnt::PVOID) -> super::Rpc::RPC_STATUS;
+        struct BinaryParam {
+            Buffer: *mut void,
+            Size: i16,
         }
+        const EEInfoGCCOM: i32 = 11;
+        const EEInfoGCFRS: i32 = 12;
+        const EEInfoNextRecordsMissing: i32 = 2;
+        const EEInfoPreviousRecordsMissing: i32 = 1;
+        const EEInfoUseFileTime: i32 = 4;
+        #[repr(i32)]
+        enum ExtendedErrorParamTypes {
+            eeptAnsiString = 1,
+            eeptUnicodeString = 2,
+            eeptLongVal = 3,
+            eeptShortVal = 4,
+            eeptPointerVal = 5,
+            eeptNone = 6,
+            eeptBinary = 7,
+        }
+        #[library("")]
+        extern "system" fn I_RpcAsyncAbortCall(pAsync: PRPC_ASYNC_STATE, ExceptionCode: u32) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn I_RpcAsyncSetHandle(Message: PRPC_MESSAGE, pAsync: PRPC_ASYNC_STATE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn I_RpcBindingInqClientTokenAttributes(Binding: RPC_BINDING_HANDLE, TokenId: *mut LUID, AuthenticationId: *mut LUID, ModifiedId: *mut LUID) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn I_RpcExceptionFilter(ExceptionCode: u32) -> i32;
+        const MaxNumberOfEEInfoParams: i32 = 4;
+        extern fn PFN_RPCNOTIFICATION_ROUTINE(param_0: *mut RPC_ASYNC_STATE, param_1: *mut void, param_2: RPC_ASYNC_EVENT);
+        type PRPC_ASYNC_NOTIFICATION_INFO = *mut RPC_ASYNC_NOTIFICATION_INFO;
+        type PRPC_ASYNC_STATE = *mut RPC_ASYNC_STATE;
+        type PRPC_CALL_LOCAL_ADDRESS_V1 = *mut RPC_CALL_LOCAL_ADDRESS_V1;
+        extern fn RPCNOTIFICATION_ROUTINE(pAsync: *mut RPC_ASYNC_STATE, Context: *mut void, Event: RPC_ASYNC_EVENT);
+        #[repr(i32)]
+        enum RPC_ASYNC_EVENT {
+            RpcCallComplete = 0,
+            RpcSendComplete = 1,
+            RpcReceiveComplete = 2,
+            RpcClientDisconnect = 3,
+            RpcClientCancel = 4,
+        }
+        union RPC_ASYNC_NOTIFICATION_INFO {
+            APC: RPC_ASYNC_NOTIFICATION_INFO_0,
+            IOC: RPC_ASYNC_NOTIFICATION_INFO_1,
+            HWND: RPC_ASYNC_NOTIFICATION_INFO_2,
+            hEvent: HANDLE,
+            NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
+        }
+        struct RPC_ASYNC_NOTIFICATION_INFO_0 {
+            NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
+            hThread: HANDLE,
+        }
+        struct RPC_ASYNC_NOTIFICATION_INFO_1 {
+            hIOPort: HANDLE,
+            dwNumberOfBytesTransferred: DWORD,
+            dwCompletionKey: DWORD_PTR,
+            lpOverlapped: LPOVERLAPPED,
+        }
+        struct RPC_ASYNC_NOTIFICATION_INFO_2 {
+            hWnd: HWND,
+            Msg: UINT,
+        }
+        struct RPC_ASYNC_STATE {
+            Size: u32,
+            Signature: u32,
+            Lock: i32,
+            Flags: u32,
+            StubInfo: *mut void,
+            UserInfo: *mut void,
+            RuntimeInfo: *mut void,
+            Event: RPC_ASYNC_EVENT,
+            NotificationType: RPC_NOTIFICATION_TYPES,
+            u: RPC_ASYNC_NOTIFICATION_INFO,
+            Reserved: [LONG_PTR; 4],
+        }
+        type RPC_CALL_ATTRIBUTES = RPC_CALL_ATTRIBUTES_V3_A;
+        struct RPC_CALL_ATTRIBUTES_V1_A {
+            Version: u32,
+            Flags: u32,
+            ServerPrincipalNameBufferLength: u32,
+            ServerPrincipalName: *mut u8,
+            ClientPrincipalNameBufferLength: u32,
+            ClientPrincipalName: *mut u8,
+            AuthenticationLevel: u32,
+            AuthenticationService: u32,
+            NullSession: BOOL,
+        }
+        struct RPC_CALL_ATTRIBUTES_V1_W {
+            Version: u32,
+            Flags: u32,
+            ServerPrincipalNameBufferLength: u32,
+            ServerPrincipalName: *mut u16,
+            ClientPrincipalNameBufferLength: u32,
+            ClientPrincipalName: *mut u16,
+            AuthenticationLevel: u32,
+            AuthenticationService: u32,
+            NullSession: BOOL,
+        }
+        struct RPC_CALL_ATTRIBUTES_V2_A {
+            Version: u32,
+            Flags: u32,
+            ServerPrincipalNameBufferLength: u32,
+            ServerPrincipalName: *mut u8,
+            ClientPrincipalNameBufferLength: u32,
+            ClientPrincipalName: *mut u8,
+            AuthenticationLevel: u32,
+            AuthenticationService: u32,
+            NullSession: BOOL,
+            KernelModeCaller: BOOL,
+            ProtocolSequence: u32,
+            IsClientLocal: u32,
+            ClientPID: HANDLE,
+            CallStatus: u32,
+            CallType: RpcCallType,
+            CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
+            OpNum: u16,
+            InterfaceUuid: UUID,
+        }
+        struct RPC_CALL_ATTRIBUTES_V2_W {
+            Version: u32,
+            Flags: u32,
+            ServerPrincipalNameBufferLength: u32,
+            ServerPrincipalName: *mut u16,
+            ClientPrincipalNameBufferLength: u32,
+            ClientPrincipalName: *mut u16,
+            AuthenticationLevel: u32,
+            AuthenticationService: u32,
+            NullSession: BOOL,
+            KernelModeCaller: BOOL,
+            ProtocolSequence: u32,
+            IsClientLocal: RpcCallClientLocality,
+            ClientPID: HANDLE,
+            CallStatus: u32,
+            CallType: RpcCallType,
+            CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
+            OpNum: u16,
+            InterfaceUuid: UUID,
+        }
+        struct RPC_CALL_ATTRIBUTES_V3_A {
+            Version: u32,
+            Flags: u32,
+            ServerPrincipalNameBufferLength: u32,
+            ServerPrincipalName: *mut u8,
+            ClientPrincipalNameBufferLength: u32,
+            ClientPrincipalName: *mut u8,
+            AuthenticationLevel: u32,
+            AuthenticationService: u32,
+            NullSession: BOOL,
+            KernelModeCaller: BOOL,
+            ProtocolSequence: u32,
+            IsClientLocal: u32,
+            ClientPID: HANDLE,
+            CallStatus: u32,
+            CallType: RpcCallType,
+            CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
+            OpNum: u16,
+            InterfaceUuid: UUID,
+            ClientIdentifierBufferLength: u32,
+            ClientIdentifier: *mut u8,
+        }
+        struct RPC_CALL_ATTRIBUTES_V3_W {
+            Version: u32,
+            Flags: u32,
+            ServerPrincipalNameBufferLength: u32,
+            ServerPrincipalName: *mut u16,
+            ClientPrincipalNameBufferLength: u32,
+            ClientPrincipalName: *mut u16,
+            AuthenticationLevel: u32,
+            AuthenticationService: u32,
+            NullSession: BOOL,
+            KernelModeCaller: BOOL,
+            ProtocolSequence: u32,
+            IsClientLocal: RpcCallClientLocality,
+            ClientPID: HANDLE,
+            CallStatus: u32,
+            CallType: RpcCallType,
+            CallLocalAddress: *mut RPC_CALL_LOCAL_ADDRESS_V1,
+            OpNum: u16,
+            InterfaceUuid: UUID,
+            ClientIdentifierBufferLength: u32,
+            ClientIdentifier: *mut u8,
+        }
+        const RPC_CALL_ATTRIBUTES_VERSION: i32 = 3;
+        struct RPC_CALL_LOCAL_ADDRESS_V1 {
+            Version: u32,
+            Buffer: *mut void,
+            BufferSize: u32,
+            AddressFormat: RpcLocalAddressFormat,
+        }
+        const RPC_CALL_STATUS_CANCELLED: i32 = 1;
+        const RPC_CALL_STATUS_DISCONNECTED: i32 = 2;
+        const RPC_C_INFINITE_TIMEOUT: i32 = -1;
+        const RPC_C_NOTIFY_ON_SEND_COMPLETE: i32 = 1;
+        const RPC_EEINFO_VERSION: i32 = 1;
+        struct RPC_EE_INFO_PARAM {
+            ParameterType: ExtendedErrorParamTypes,
+            u: RPC_EE_INFO_PARAM_0,
+        }
+        union RPC_EE_INFO_PARAM_0 {
+            AnsiString: LPSTR,
+            UnicodeString: LPWSTR,
+            LVal: i32,
+            SVal: i16,
+            PVal: ULONGLONG,
+            BVal: BinaryParam,
+        }
+        struct RPC_ERROR_ENUM_HANDLE {
+            Signature: ULONG,
+            CurrentPos: *mut void,
+            Head: *mut void,
+        }
+        struct RPC_EXTENDED_ERROR_INFO {
+            Version: ULONG,
+            ComputerName: LPWSTR,
+            ProcessID: ULONG,
+            u: RPC_EXTENDED_ERROR_INFO_0,
+            GeneratingComponent: ULONG,
+            Status: ULONG,
+            DetectionLocation: USHORT,
+            Flags: USHORT,
+            NumberOfParameters: i32,
+            Parameters: [RPC_EE_INFO_PARAM; 4],
+        }
+        union RPC_EXTENDED_ERROR_INFO_0 {
+            SystemTime: SYSTEMTIME,
+            FileTime: FILETIME,
+        }
+        #[repr(i32)]
+        enum RPC_NOTIFICATIONS {
+            RpcNotificationCallNone = 0,
+            RpcNotificationClientDisconnect = 1,
+            RpcNotificationCallCancel = 2,
+        }
+        #[repr(i32)]
+        enum RPC_NOTIFICATION_TYPES {
+            RpcNotificationTypeNone = 0,
+            RpcNotificationTypeEvent = 1,
+            RpcNotificationTypeApc = 2,
+            RpcNotificationTypeIoc = 3,
+            RpcNotificationTypeHwnd = 4,
+            RpcNotificationTypeCallback = 5,
+        }
+        const RPC_QUERY_CALL_LOCAL_ADDRESS: i32 = 8;
+        const RPC_QUERY_CLIENT_ID: i32 = 128;
+        const RPC_QUERY_CLIENT_PID: i32 = 16;
+        const RPC_QUERY_CLIENT_PRINCIPAL_NAME: i32 = 4;
+        const RPC_QUERY_IS_CLIENT_LOCAL: i32 = 32;
+        const RPC_QUERY_NO_AUTH_REQUIRED: i32 = 64;
+        const RPC_QUERY_SERVER_PRINCIPAL_NAME: i32 = 2;
+        #[library("")]
+        extern "system" fn RpcAsyncAbortCall(pAsync: PRPC_ASYNC_STATE, ExceptionCode: u32) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcAsyncCancelCall(pAsync: PRPC_ASYNC_STATE, fAbort: BOOL) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcAsyncCleanupThread(dwTimeout: DWORD) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcAsyncCompleteCall(pAsync: PRPC_ASYNC_STATE, Reply: *mut void) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcAsyncGetCallStatus(pAsync: PRPC_ASYNC_STATE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcAsyncInitializeHandle(pAsync: PRPC_ASYNC_STATE, Size: u32) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcAsyncRegisterInfo(pAsync: PRPC_ASYNC_STATE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcBindingBind(pAsync: PRPC_ASYNC_STATE, Binding: RPC_BINDING_HANDLE, IfSpec: RPC_IF_HANDLE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcBindingUnbind(Binding: RPC_BINDING_HANDLE) -> RPC_STATUS;
+        #[repr(i32)]
+        enum RpcCallClientLocality {
+            rcclInvalid = 0,
+            rcclLocal = 1,
+            rcclRemote = 2,
+            rcclClientUnknownLocality = 3,
+        }
+        #[repr(i32)]
+        enum RpcCallType {
+            rctInvalid = 0,
+            rctNormal = 1,
+            rctTraining = 2,
+            rctGuaranteed = 3,
+        }
+        #[library("")]
+        extern "system" fn RpcErrorAddRecord(ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorClearInformation();
+        #[library("")]
+        extern "system" fn RpcErrorEndEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorGetNextRecord(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, CopyStrings: BOOL, ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorGetNumberOfRecords(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, Records: *mut i32) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorLoadErrorInfo(ErrorBlob: PVOID, BlobSize: size_t, EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorResetEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorSaveErrorInfo(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, ErrorBlob: *mut PVOID, BlobSize: *mut size_t) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcErrorStartEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcFreeAuthorizationContext(pAuthzClientContext: *mut PVOID) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcGetAuthorizationContextForClient(ClientBinding: RPC_BINDING_HANDLE, ImpersonateOnReturn: BOOL, Reserved1: PVOID, pExpirationTime: PLARGE_INTEGER, Reserved2: LUID, Reserved3: DWORD, Reserved4: PVOID, pAuthzClientContext: *mut PVOID) -> RPC_STATUS;
+        #[repr(i32)]
+        enum RpcLocalAddressFormat {
+            rlafInvalid = 0,
+            rlafIPv4 = 1,
+            rlafIPv6 = 2,
+        }
+        const RpcNotificationCallStatusChange: i32 = 1;
+        #[library("")]
+        extern "system" fn RpcServerInqCallAttributesA(ClientBinding: RPC_BINDING_HANDLE, RpcCallAttributes: *mut void) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcServerInqCallAttributesW(ClientBinding: RPC_BINDING_HANDLE, RpcCallAttributes: *mut void) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcServerSubscribeForNotification(Binding: RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationType: RPC_NOTIFICATION_TYPES, NotificationInfo: *mut RPC_ASYNC_NOTIFICATION_INFO) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcServerUnsubscribeForNotification(Binding: RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationsQueued: *mut u32) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSsContextLockExclusive(ServerBindingHandle: RPC_BINDING_HANDLE, UserContext: PVOID) -> RPC_STATUS;
+        #[library("")]
+        extern "system" fn RpcSsContextLockShared(ServerBindingHandle: RPC_BINDING_HANDLE, UserContext: PVOID) -> RPC_STATUS;
     }
 }

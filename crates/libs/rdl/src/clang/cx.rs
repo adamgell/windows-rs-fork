@@ -444,6 +444,15 @@ impl Cursor {
         Self(unsafe { clang_getCanonicalCursor(self.0) })
     }
 
+    /// Returns clang's Unified Symbol Resolution string for this cursor: a stable
+    /// identity that is identical across every redeclaration of the same entity
+    /// (same name + linkage) regardless of which header it is written in. Used to
+    /// canonically deduplicate declarations that the SDK repeats across headers.
+    /// May be empty for entities clang does not assign a USR (e.g. anonymous types).
+    pub fn usr(&self) -> String {
+        to_string(unsafe { clang_getCursorUSR(self.0) })
+    }
+
     /// Returns the cursor's defining declaration, following a forward declaration to
     /// its definition when one exists in the translation unit.
     ///
@@ -813,9 +822,10 @@ impl Type {
                         .cloned()
                         .unwrap_or(tag_name)
                 };
-                let ns = if let Some(root) = parser.header_root {
-                    header_namespace_of(&decl.definition(), root)
-                        .unwrap_or_else(|| parser.namespace.to_string())
+                let ns = if parser.header_root.is_some() {
+                    // Flat namespace: every in-closure record resolves to the single
+                    // root namespace; the defining header only selects the output file.
+                    parser.namespace.to_string()
                 } else {
                     parser
                         .ref_map
@@ -828,13 +838,16 @@ impl Type {
                 // the CRT's `struct __crt_locale_data`, mentioned solely as
                 // `struct __crt_locale_data *locinfo;` with no top-level forward
                 // declaration) would otherwise leave a dangling reference. Schedule
-                // an opaque struct in the resolved partition so it resolves.
+                // an opaque struct in the forward declaration's defining-header file
+                // so it resolves.
                 if parser.header_root.is_some()
                     && !is_anonymous_name(&name)
                     && !name.ends_with("__")
                     && !decl.has_definition()
                 {
-                    parser.pending_opaque.push((ns.clone(), name.clone()));
+                    if let Some(stem) = header_stem_of(&decl.definition()) {
+                        parser.pending_opaque.push((stem, name.clone()));
+                    }
                 }
                 metadata::Type::value_named(&ns, &name)
             }
@@ -842,69 +855,15 @@ impl Type {
             CXType_Typedef => {
                 let decl = self.ty();
                 let name = decl.name();
-                if let Some(root) = parser.header_root {
-                    // Per-header mode is fully faithful: a named scalar typedef is
-                    // *not* collapsed to its primitive but resolves to its own
-                    // defining header (where it is emitted as `type NAME = <prim>`),
-                    // so `HRESULT`/`BOOL`/`DWORD` keep their identity. Every typedef
-                    // is emitted in that header's partition during the single AST
-                    // walk, so there is no pending pass and no `ref_map` consultation.
-                    //
-                    // When the typedef aliases a record/enum (e.g.
-                    // `typedef struct tagPROPVARIANT PROPVARIANT;`), the public name is
-                    // emitted as that *struct* — keyed to the struct's defining header —
-                    // so the reference must resolve to where the record is defined, not
-                    // to the typedef declaration. A header may forward-declare the
-                    // typedef before including the header that defines the struct (as
-                    // `combaseapi.h` does for `PROPVARIANT`), so the typedef's own
-                    // canonical cursor is not a reliable anchor. For a plain scalar
-                    // typedef there is no record, so the typedef's canonical declaration
-                    // header is used.
-                    // Resolve a reference to where its name is actually emitted.
-                    //
-                    // * When this typedef *is* a record's public name — the struct is
-                    //   emitted under it (`typedef struct tagPROPVARIANT PROPVARIANT;`,
-                    //   or the tag→typedef rename winner) — route to the record's
-                    //   defining header. A header may forward-declare the typedef before
-                    //   the struct's header is included (as `combaseapi.h` does for
-                    //   `PROPVARIANT`), so the typedef's own canonical cursor is not a
-                    //   reliable anchor; the record definition is.
-                    // * Otherwise the typedef is a distinct alias emitted as a `type` in
-                    //   its *own* header (`typedef GUID CRM_PROTOCOL_ID;` in `ktmtypes.h`,
-                    //   even though `GUID` resolves to `_GUID` in `guiddef.h`), so route
-                    //   to the typedef's own canonical declaration. Some builtin typedefs
-                    //   (`size_t`) have a compiler-predefined canonical cursor with no
-                    //   file; fall back to the referenced declaration's header.
-                    let immediate = {
-                        let u = decl.typedef_underlying_type();
-                        if u.kind() == CXType_Elaborated {
-                            u.underlying_type()
-                        } else {
-                            u
-                        }
-                    };
-                    let is_record_public_name =
-                        if matches!(immediate.kind(), CXType_Record | CXType_Enum) {
-                            let tag = immediate.ty().name();
-                            is_anonymous_name(&tag)
-                                || tag == name
-                                || parser.tag_rename.get(&tag).is_some_and(|p| *p == name)
-                        } else {
-                            false
-                        };
-                    let anchor = if is_record_public_name {
-                        immediate.ty().definition()
-                    } else {
-                        let canon = decl.canonical();
-                        if canon.file_name().is_empty() {
-                            decl
-                        } else {
-                            canon
-                        }
-                    };
-                    let ns = header_namespace_of(&anchor, root)
-                        .unwrap_or_else(|| parser.namespace.to_string());
-                    metadata::Type::value_named(&ns, &name)
+                if parser.header_root.is_some() {
+                    // Flat namespace, fully faithful: a named typedef is *not*
+                    // collapsed to its primitive but resolves to the single root
+                    // namespace by its own name, where it is emitted in its
+                    // defining-header file (`type HRESULT = i32`, `struct PROPVARIANT`,
+                    // `type CRM_PROTOCOL_ID = GUID`, …). Whether the typedef is a
+                    // record's public name or a distinct alias, the reference is by
+                    // the typedef's name, which resolves within the flat namespace.
+                    metadata::Type::value_named(parser.namespace, &name)
                 } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
