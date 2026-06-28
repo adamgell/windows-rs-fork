@@ -820,13 +820,21 @@ principle:
    *signedness* spelling difference, still one byte and ABI-identical.)
 
 **Coverage gaps found (distinct from the nominal deltas), two clean patterns:**
-- **Handle-typed macro constants** — `HKEY_LOCAL_MACHINE`/`HKEY_CLASSES_ROOT`/… and
+- **Handle-typed macro constants — RESOLVED.** `HKEY_LOCAL_MACHINE`/`HKEY_CLASSES_ROOT`/… and
   `INVALID_HANDLE_VALUE` are `#define`s that *cast an integer literal to a pointer/handle
   type* (`((HKEY)(ULONG_PTR)((LONG)0x80000002))`, `((HANDLE)(LONG_PTR)-1)`). The const
-  scraper emits integer and fundamental-scalar casts but drops casts to a pointer/handle
-  type, so these are currently absent. win32metadata models them as constants. This is the
-  one scraper feature worth adding for parity (a faithful handle-constant is well-defined:
-  the literal reinterpreted as the pointer type).
+  scraper matched only single casts and dropped these nested forms. `parse_nested_cast`
+  (`clang/const.rs`) now treats an unrecognised body as a chain of casts wrapping one
+  optionally-negated integer literal: the outermost (pointer/handle) type becomes the const's
+  type and the **innermost** scalar cast determines the faithful value — `(LONG)0x80000002` is
+  the signed `i32` `-2147483646`, so the pointer's `as _` sign-extends correctly (using the
+  outer unsigned `ULONG_PTR` reading would zero-extend and be wrong). The reader already
+  handles pointer-typed constants (the `((LPCSTR)2)` MAKEINTRESOURCE idiom), so this is a
+  pure scraper fix. Result: `winreg.rdl` now carries all ten `HKEY_*` roots, `handleapi.rdl`
+  `INVALID_HANDLE_VALUE`, plus `TVI_*` (commctrl) and `MEMORY_*_PARTITION_HANDLE` (winnt) —
+  the latter two were previously mis-captured as bogus `i32 = 0`. The validation harness slice
+  compile-checks `pub const HKEY_LOCAL_MACHINE: HKEY = -2147483646 as _;` end-to-end, matching
+  the committed `windows-registry` bindings. test_clang fixture: `const_handle.h`.
 - **Headers outside the `windows.h` closure** — `RtlGetVersion` (WDK / `ntdll`) and
   `CommitTransaction`/`CreateTransaction` (KTM, `ktmw32.h`) are simply not reachable from
   the `windows.h` prelude. These are resolved by adding the header to the manifest (KTM) or
@@ -836,7 +844,7 @@ The takeaway for displacement: fidelity is already there; the work is a *policy*
 about the nominal layer — whether a downstream step should re-collapse aliases and
 re-synthesize the flag/enum groupings to keep `windows`/`windows-sys` diffs small, or
 whether the faithful spelling becomes the new baseline (a large but mechanical one-time
-diff). The handle-constant scraper gap is the only genuine fidelity item.
+diff). With the handle-constant gap now closed, the remaining deltas are all nominal.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

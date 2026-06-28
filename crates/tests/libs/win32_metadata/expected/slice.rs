@@ -8,6 +8,7 @@ windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : L
 windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ) -> HGDIOBJ);
 pub type BOOL = i32;
 pub type DWORD = u32;
+pub type HANDLE = *mut core::ffi::c_void;
 pub type HBITMAP = *mut core::ffi::c_void;
 pub type HBRUSH = *mut core::ffi::c_void;
 pub type HCURSOR = HICON;
@@ -15,7 +16,10 @@ pub type HDC = *mut core::ffi::c_void;
 pub type HGDIOBJ = *mut core::ffi::c_void;
 pub type HICON = *mut core::ffi::c_void;
 pub type HINSTANCE = *mut core::ffi::c_void;
+pub type HKEY = *mut core::ffi::c_void;
+pub const HKEY_LOCAL_MACHINE: HKEY = -2147483646 as _;
 pub type HWND = *mut core::ffi::c_void;
+pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub type LONG = i32;
 pub type LONGLONG = i64;
 pub type LONG_PTR = i64;

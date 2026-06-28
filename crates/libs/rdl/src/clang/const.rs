@@ -307,8 +307,11 @@ fn errored_macro_names(
 /// - `( ( IDENT ) - LITERAL )`       → typed negated cast (2 parens)
 /// - `( IDENT ) - LITERAL`           → typed negated cast (1 paren)
 ///
-/// Returns `None` for anything more complex (multi-identifier bodies, macro
-/// calls, etc.) which are silently skipped.
+/// Bodies that don't match a fixed pattern fall through to
+/// [`parse_nested_cast`], which recognises the nested handle/pointer casts used
+/// by macros such as `HKEY_LOCAL_MACHINE` and `INVALID_HANDLE_VALUE`. Anything
+/// still unrecognised (macro calls, arithmetic, etc.) returns `None` and is
+/// silently skipped.
 fn parse_body(
     body: &[(CXTokenKind, String)],
     namespace: &str,
@@ -370,7 +373,7 @@ fn parse_body(
         ] if lp == "(" && rp == ")" && minus == "-" => {
             parse_named_cast(namespace, ref_map, header_names, ty, lit, true)
         }
-        _ => None,
+        _ => parse_nested_cast(body, namespace, ref_map, header_names),
     }
 }
 
@@ -535,6 +538,105 @@ fn parse_named_cast(
         metadata::TypeName::named(ns, type_name),
         Box::new(metadata::Value::I64(v)),
     ))
+}
+
+/// Parse a *nested* C cast whose outermost cast targets a pointer/handle type,
+/// the form used by Win32 handle constants:
+///
+/// - `((HKEY)(ULONG_PTR)((LONG)0x80000002))`  → `HKEY_LOCAL_MACHINE`
+/// - `((HANDLE)(LONG_PTR)-1)`                  → `INVALID_HANDLE_VALUE`
+///
+/// The simple fixed patterns in [`parse_body`] only match a single cast, so
+/// these multi-cast bodies fall through to here. The value's faithful bit
+/// pattern is determined by the *innermost* scalar cast (the SDK spells the
+/// reinterpreted integer there): `(LONG)0x80000002` is the signed `i32`
+/// `-2147483646`, which the reader/writer later sign-extends through the pointer
+/// type's `as _`. Emitting the outer (unsigned `ULONG_PTR`) reading instead
+/// would zero-extend and produce the wrong pointer.
+///
+/// The body is treated as a chain of casts wrapping one optionally-negated
+/// integer literal; parentheses are ignored and any other token (operators,
+/// extra identifiers) bails out as `None`. The outermost cast must be a real
+/// named (non-fundamental) type — a nested cast whose outer target is itself a
+/// fundamental scalar does not occur in SDK `#define`s and is left unhandled.
+fn parse_nested_cast(
+    body: &[(CXTokenKind, String)],
+    namespace: &str,
+    ref_map: &HashMap<String, String>,
+    header_names: Option<&HashMap<String, String>>,
+) -> Option<metadata::Value> {
+    let mut casts: Vec<&str> = Vec::new();
+    let mut negate = false;
+    let mut literal: Option<&str> = None;
+
+    for (kind, tok) in body {
+        match *kind {
+            CXToken_Punctuation => match tok.as_str() {
+                "(" | ")" => {}
+                "-" if literal.is_none() && !negate => negate = true,
+                _ => return None,
+            },
+            CXToken_Identifier => {
+                // An identifier after the literal is not part of a cast chain.
+                if literal.is_some() {
+                    return None;
+                }
+                casts.push(tok);
+            }
+            CXToken_Literal => {
+                if literal.is_some() {
+                    return None;
+                }
+                literal = Some(tok);
+            }
+            _ => return None,
+        }
+    }
+
+    let lit = literal?;
+    // A nested cast needs an outer (pointer/handle) cast plus at least one inner
+    // scalar cast; single casts are already handled by the fixed patterns.
+    if casts.len() < 2 {
+        return None;
+    }
+    let outer = casts[0];
+    let inner = casts[casts.len() - 1];
+    // Scoped to genuine handle/pointer constants.
+    if fundamental_scalar(outer).is_some() {
+        return None;
+    }
+
+    let (digits, _suffix) = split_int_suffix(lit);
+    let raw: u64 = parse_int_digits(digits)?;
+    let inner_value = inner_scalar_value(inner, raw, negate);
+
+    let ns = header_names
+        .and_then(|m| m.get(outer))
+        .or_else(|| ref_map.get(outer))
+        .map_or(namespace, |s| s.as_str());
+    Some(metadata::Value::EnumValue(
+        metadata::TypeName::named(ns, outer),
+        Box::new(inner_value),
+    ))
+}
+
+/// Reads the innermost scalar cast of a nested handle constant into a faithful
+/// fixed-width [`metadata::Value`]. A fundamental scalar (`LONG`, `INT`, …)
+/// honours that type's width and signedness; a pointer-sized cast
+/// (`LONG_PTR`/`ULONG_PTR`/…) or any other integer cast is read as a 64-bit
+/// signed value (the widest faithful reinterpretation).
+fn inner_scalar_value(inner: &str, raw: u64, negate: bool) -> metadata::Value {
+    if let Some(ty) = fundamental_scalar(inner) {
+        if let Some(value) = scalar_value(&ty, raw, negate) {
+            return value;
+        }
+    }
+    let v = if negate {
+        (raw as i64).wrapping_neg()
+    } else {
+        raw as i64
+    };
+    metadata::Value::I64(v)
 }
 
 /// Maps a fundamental Win32 integer scalar *typedef name* to its primitive

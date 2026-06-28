@@ -73,4 +73,9 @@ const FILTER: &[&str] = &[
     // `user32` functions: confirm the DLL resolves after adding `user32.lib`.
     "MessageBoxA",
     "GetMessageA",
+    // Nested handle-cast `#define` constants (`parse_nested_cast`): a pointer
+    // typedef'd const whose value is the innermost signed scalar reinterpretation
+    // — must render as `<signed int> as _` so the pointer sign-extends.
+    "HKEY_LOCAL_MACHINE",
+    "INVALID_HANDLE_VALUE",
 ];
