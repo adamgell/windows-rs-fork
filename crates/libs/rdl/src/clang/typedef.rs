@@ -65,6 +65,16 @@ impl Typedef {
         }
 
         let ty = underlying.to_type(parser);
+
+        // Pointer-sized ABI typedefs (`ULONG_PTR`, `size_t`, `intptr_t`, ...) are
+        // `usize`/`isize`, not the fixed-width `u64`/`i64` their canonical type
+        // resolves to on a 64-bit parse. Only the *base* typedef (whose underlying is
+        // the raw integer) is remapped; chained aliases like `SIZE_T = ULONG_PTR`
+        // keep their faithful alias and inherit the size through it.
+        let ty = match (pointer_sized_abi(&name), &ty) {
+            (Some(scalar), metadata::Type::U64 | metadata::Type::I64) => scalar,
+            _ => ty,
+        };
         Ok(Some(Self { name, ty }))
     }
 

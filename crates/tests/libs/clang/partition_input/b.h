@@ -6,3 +6,5 @@
 void BThing(HFOO h, PSHARED p);
 
 LRESULT BReturn(void);
+
+SIZE_T BSize(SIZE_T count);

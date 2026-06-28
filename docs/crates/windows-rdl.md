@@ -822,10 +822,19 @@ principle:
 
 1. **Typedef preservation vs collapse.** The in-house scrape keeps the SDK's typedef
    chain verbatim (`DWORD`, `WORD`, `BYTE`, `WCHAR`, `LONG`, `LPCWSTR`, `LPDWORD`,
-   `PHKEY`, `SIZE_T → ULONG_PTR → u64`, `LSTATUS → LONG → i32`), whereas win32metadata
+   `PHKEY`, `SIZE_T → ULONG_PTR → usize`, `LSTATUS → LONG → i32`), whereas win32metadata
    collapses each to its primitive (`u32`/`u16`/`u8`/`usize`/…) and renames the pointers
    (`PWSTR`/`PCWSTR`/`PCSTR`). This is why the in-house slice emits ~13 % more lines —
-   they are extra `pub type` aliases, not extra surface.
+   they are extra `pub type` aliases, not extra surface. Pointer-sized typedefs are the
+   one place the chain is *not* frozen to its 64-bit canonical: the base aliases
+   (`ULONG_PTR`/`UINT_PTR` → `usize`, `LONG_PTR`/`INT_PTR` → `isize`, and the C-runtime
+   `size_t`/`uintptr_t`/`intptr_t`/`ptrdiff_t`) are recognised by their ABI-defined name
+   and emitted architecture-neutral, so every alias that chains through them (`SIZE_T`,
+   `DWORD_PTR`, `SSIZE_T`, `rsize_t`) inherits `usize`/`isize` and matches win32metadata.
+   This is the only signal available on a single 64-bit parse — the name — and it keeps
+   the metadata correct on arm64/x86 rather than freezing it to `u64`/`i64`
+   (`clang/typedef.rs` + `pointer_sized_abi` in `clang/cx.rs`; `header_partition` and
+   `scalar_ptr` fixtures).
 2. **Faithful real typedefs vs synthetic semantic types.** Where a *real* typedef exists
    the in-house metadata uses it (`LSTATUS` for the `Reg*` return, `REGSAM` for
    `samdesired`); win32metadata replaces it with an invented type (`WIN32_ERROR`,
@@ -1359,3 +1368,91 @@ metadata. Some confirm the direction; some are gaps to close.
    selectable `--profile` lib strategy (faithful: record what the chosen libs name).
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.
+
+### Status review — 2026-06
+
+A whole-project review against the current `rdl-future` state. The numbers below are the
+honest baseline for "how far from self-sustaining".
+
+**Where we stand.** The pipeline is proven end-to-end — `clang → rdl → winmd → bindgen
+--sys → compiles` on real slices (HiDpi, ToolHelp, Gdi flat-API; WebView2 COM). Roadmap
+§1–§5 are landed; §6 (IDL/COM) is partially covered via the SAL shim; §7 (round-trip
+prerequisites) is the untouched future. A whole-corpus intersection diff (47,445 in-house
+items vs bundled win32metadata) shows **no structural fidelity regression**: every delta
+reduces to the three documented nominal patterns plus the known COM gap.
+
+**Delta vs win32metadata.** Fidelity is at or above parity on the covered surface; the
+dominant remaining gap is now *breadth*, and curation has been essentially eliminated:
+
+| Axis | In-house (`tool_win32`) | win32metadata |
+| --- | --- | --- |
+| Entry headers | **8** (→ 169 reachable defining-header partitions) | ~2,365 headers / **323** namespaces |
+| Items | 47,445 | full 24 MB `Windows.Win32.winmd` |
+| Hand-curated config | `win32.toml` (~90 lines) + 7-scalar Foundation seed | **336** manual config / `.rsp` / manual-`.cs` files |
+| Synthetic attributes | dropped | `RAIIFree` / `AlsoUsableFor` / `InvalidHandleValue` / … |
+
+**Patterns and recurring risks.**
+- The **flat namespace + USR dedup** is the load-bearing simplification — it makes the
+  output canonical and erased a whole class of spurious cross-namespace diffs.
+- **Faithful capture is consistently *less* code than curation** (no owner tables, no
+  synthetic attrs) *and* surfaces real bugs (the intersection diff found the C++
+  base-class subobject bug).
+- **The signature failure mode of the approach is "clang parses then silently drops".**
+  Both the SAL-was-dead discovery and the skipped C++ base specifier were this: anything
+  not surfaced as a libclang cursor child vanishes with **no error and no failing test**.
+  This warrants a defensive habit — corpus-level non-zero assertions on high-value
+  signals (e.g. "NativeArrayInfo count > 0", "every COM interface has a base").
+- **bindgen reads a tiny, almost-entirely source-expressed attribute set** — the strongest
+  evidence we don't need win32metadata's attribute breadth.
+
+**Remaining gaps (real, not nominal).**
+1. **Breadth + §7 round-trip blockers — the critical path.** Scaling past curated slices
+   immediately hits overloads ([#4166](https://github.com/microsoft/windows-rs/issues/4166)),
+   arch-duplicate symbols ([#4186](https://github.com/microsoft/windows-rs/issues/4186)),
+   and nested-type reconstruction ([#4167](https://github.com/microsoft/windows-rs/issues/4167)).
+   These only appear at scale and gate everything downstream.
+2. **Single-arch parse.** `merge()` supports per-arch `SupportedArchitecture`, but the
+   driver runs one x64 target; windows-sys needs arm64/x86 merged.
+3. **Nominal-layer policy is an unmade *decision*, not code.** Either re-collapse aliases
+   and re-synthesize the flag/enum groupings downstream to keep `windows`/`windows-sys`
+   diffs small, or adopt the faithful spelling as the new baseline (one large mechanical
+   diff). This gates the actual flip away from win32metadata.
+4. **CRT / compiler-runtime over-capture.** The `windows.h` prelude transitively pulls
+   in the C-runtime and compiler headers (`ucrt`, the MSVC toolset `include`), so the
+   closure captures ~456 `extern "C"` (cdecl) CRT functions (`_strcmpi`, `_memccpy`, …)
+   and ~453 CRT constants (`errno` values, `INT_MAX`, …) that are **not the Windows API**
+   — win32metadata scopes these out by only scraping the SDK `um`/`shared` headers. This
+   is the bulk of the "in-house-only names" delta. The fix is a mechanical
+   *defining-header-origin* filter (the same shape as the proxy/stub filter), but it needs
+   a small seed-allowlist: of the 30 CRT-defined types, only three cross into real Win32
+   partitions — `size_t` (now collapsed to `usize`, see below), `va_list`, and
+   `EXCEPTION_DISPOSITION` (a genuine Windows ABI type that merely *lives* in `excpt.h`) —
+   so those must survive the filter. **This is a corpus-scope policy decision worth a
+   user check before landing.** (The pointer-sized half is already done: `size_t` and the
+   other ABI pointer-sized typedefs now resolve to `usize`/`isize` instead of leaking as
+   `u64`/`i64` — see the typedef-preservation note above.)
+5. **bindgen still hard-requires 4 synthetic attributes** (`RAIIFree`, `AlsoUsableFor`,
+   `InvalidHandleValue`, `CanReturnMultipleSuccessValues`) — but these are read **only by
+   the rich `windows` projection**; the `--sys` path that the in-house pipeline targets
+   today short-circuits handles to `pub type X = Y` (`cpp_handle.rs`) and never reads
+   them. So decoupling them (move RAII-close / handle-convertibility / invalid-value into
+   the hand-written projection layer) only matters once we generate the **full** `windows`
+   crate in-house — lower-urgency than first assessed.
+6. **WDK winmd** (`Windows.Wdk.winmd`) is completely untouched.
+7. **Long-tail fidelity:** struct-field SAL (`_Field_size_` → `NativeArrayInfo(CountFieldName)`,
+   no annotation path in `clang/field.rs`) and the genuinely IDL-only COM pointer-shape
+   attributes (`iid_is` / `unique` / `length_is`).
+
+**Recommended focus order.**
+1. **CRT / compiler-runtime over-capture filter** (gap 4) — the pointer-sized typedef
+   half is **done**; the declaration-noise filter is the concrete next step, pending a
+   user nod on the scope policy (which headers count as "the Windows API").
+2. **Scale the manifest breadth deliberately to trigger the §7 blockers early** (gap 1) —
+   add headers known to carry overloads + A/W + arch variants, while the corpus is still
+   diffable.
+3. **Multi-arch merge** (gap 2) — x64 + arm64 (+ x86) → `SupportedArchitecture`.
+4. **Get a user decision on the nominal-layer policy** (gap 3) — a judgment call that gates
+   the flip.
+
+Decoupling bindgen from the synthetic handle attributes (gap 5), WDK, struct-field SAL,
+and IDL pointer-shape attrs are correct as follow-ons, not blockers.

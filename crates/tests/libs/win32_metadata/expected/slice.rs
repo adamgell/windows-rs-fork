@@ -37,7 +37,7 @@ pub type HWND = *mut core::ffi::c_void;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub type LONG = i32;
 pub type LONGLONG = i64;
-pub type LONG_PTR = i64;
+pub type LONG_PTR = isize;
 pub type LPARAM = LONG_PTR;
 pub type LPCSTR = *const i8;
 pub type LPMSG = *mut MSG;
@@ -134,7 +134,7 @@ impl Default for STRRET_0 {
     }
 }
 pub type UINT = u32;
-pub type UINT_PTR = u64;
+pub type UINT_PTR = usize;
 pub type ULONGLONG = u64;
 pub type WCHAR = u16;
 #[repr(C)]

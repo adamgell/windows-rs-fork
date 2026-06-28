@@ -79,4 +79,19 @@ fn partition_by_defining_header() {
     );
     assert!(b.contains("-> LRESULT"), "b.rdl:\n{b}");
     assert!(!b.contains("type LRESULT"), "b.rdl:\n{b}");
+
+    // Pointer-sized ABI typedefs are emitted architecture-neutral: the base
+    // `ULONG_PTR` becomes `usize` (not the `u64` its canonical 64-bit integer would
+    // suggest), while the chained `SIZE_T` keeps its faithful `= ULONG_PTR` alias and
+    // is referenced by bare name.
+    assert!(
+        shared.contains("type ULONG_PTR = usize"),
+        "shared.rdl:\n{shared}"
+    );
+    assert!(
+        shared.contains("type SIZE_T = ULONG_PTR"),
+        "shared.rdl:\n{shared}"
+    );
+    assert!(b.contains("SIZE_T"), "b.rdl:\n{b}");
+    assert!(!b.contains("type SIZE_T"), "b.rdl:\n{b}");
 }

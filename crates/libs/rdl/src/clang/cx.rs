@@ -955,20 +955,19 @@ impl Type {
 /// metadata does not preserve as a distinct named type, so it should be emitted as
 /// the underlying primitive rather than a per-namespace `type` alias.
 ///
-/// Pointer-sized integer typedefs from `basetsd.h` (`ULONG_PTR`, `SIZE_T`, ...) are
-/// `usize`/`isize` in the Windows ABI, but on a 64-bit parse their canonical type is
-/// an indistinguishable 64-bit integer; they are recognised by name (a small,
-/// ABI-defined set) so they are not mistaken for `u64`/`i64`. Every other typedef is
+/// Pointer-sized integer typedefs from `basetsd.h` (`ULONG_PTR`, `SIZE_T`, ...) and
+/// the C runtime (`size_t`, `intptr_t`, `ptrdiff_t`, ...) are `usize`/`isize` in the
+/// Windows ABI, but on a 64-bit parse their canonical type is an indistinguishable
+/// 64-bit integer; they are recognised by name (a small, ABI-defined set) so they are
+/// not mistaken for `u64`/`i64`. Every other typedef is
 /// collapsed only when its fully-resolved canonical type is a builtin scalar, so
 /// handle/pointer/record typedefs are left untouched.
 ///
 /// Callers must check the reference metadata first: a scalar typedef the reference
 /// *does* preserve (e.g. `HRESULT`, `BOOL`) must resolve to that type, not collapse.
 fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
-    match name {
-        "UINT_PTR" | "ULONG_PTR" | "DWORD_PTR" | "SIZE_T" => return Some(metadata::Type::USize),
-        "INT_PTR" | "LONG_PTR" | "SSIZE_T" => return Some(metadata::Type::ISize),
-        _ => {}
+    if let Some(scalar) = pointer_sized_abi(name) {
+        return Some(scalar);
     }
 
     let canonical = ty.canonical_type();
@@ -992,6 +991,25 @@ fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
             | CXType_WChar
     )
     .then(|| scalar_kind_to_type(canonical.kind()))
+}
+
+/// Recognises a pointer-sized integer typedef by its ABI-defined name and returns
+/// `usize`/`isize`. Covers both the Windows aliases from `basetsd.h` (`ULONG_PTR`,
+/// `UINT_PTR`, `LONG_PTR`, `SIZE_T`, ...) and the C-runtime equivalents (`size_t`,
+/// `uintptr_t`, `intptr_t`, `ptrdiff_t`). On a single 64-bit parse their canonical
+/// type is an indistinguishable 64-bit integer, so the name is the only signal that
+/// they are pointer-sized — recognising it keeps them architecture-neutral (matching
+/// the canonical Win32 metadata) instead of being frozen to `u64`/`i64`.
+pub(crate) fn pointer_sized_abi(name: &str) -> Option<metadata::Type> {
+    match name {
+        "UINT_PTR" | "ULONG_PTR" | "DWORD_PTR" | "SIZE_T" | "size_t" | "rsize_t" | "uintptr_t" => {
+            Some(metadata::Type::USize)
+        }
+        "INT_PTR" | "LONG_PTR" | "SSIZE_T" | "intptr_t" | "ptrdiff_t" => {
+            Some(metadata::Type::ISize)
+        }
+        _ => None,
+    }
 }
 
 /// Map a builtin scalar [`CXTypeKind`] to its [`metadata::Type`] (LLP64 widths).
