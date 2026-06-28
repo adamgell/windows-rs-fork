@@ -558,14 +558,34 @@ Landed:
 
 Remaining orchestration (policy, not parsing):
 
-- **Per-DLL vs umbrella/apiset preference** — across all `um/x64` libs, ~5.8k of
-  ~31k symbols appear in more than one lib because the umbrella/apiset libraries
-  (OneCore, mincore, …, 17 of them) export virtual `api-ms-win-*.dll` apiset names
-  while the per-DLL libs (`advapi32.lib` → `ADVAPI32.dll`) give the real DLL. The
-  driver must read the per-DLL libraries *first* so the real DLL wins; only fall
-  back to apiset names for symbols a real DLL never claims.
-- **Apiset remapping decision** — whether to record the apiset name or the resolved
-  host DLL for the apiset-only residue is still open.
+- **Lib strategy is a selectable `--profile`, not per-symbol curation.** Across all
+  `um/x64` libs, ~5.8k of ~31k symbols appear in more than one lib because the
+  umbrella/apiset libraries (OneCore, mincore, …, 17 of them) export virtual
+  `api-ms-win-*.dll` apiset names while the per-DLL libs (`advapi32.lib` →
+  `ADVAPI32.dll`) give the real DLL. Resolution is **first-wins** (the most specific
+  library that already claims a symbol keeps it), so the *order* of the lib list is the
+  policy. `win32.toml` expresses this as named profiles selected with
+  `tool_win32 --profile <name>`:
+  - **`desktop`** (default, and the only profile committed to `metadata/win32`) — the
+    per-DLL host libraries, read most-specific-first, so classic exports resolve to their
+    real host DLL (`KERNEL32.dll`, `USER32.dll`, `GDI32.dll`) matching today's
+    `windows`/`windows-sys` bindings. Apiset-only modern APIs stay correctly-empty.
+  - **`onecore` / `onecoreuap`** — overlays appended *after* the desktop base. First-wins
+    means they never re-home a classic export (verified: `CreateFileW` stays
+    `KERNEL32.dll`); they only fill the residue no host library claims. With the overlay,
+    `CreateFileMapping2` resolves to the faithful `api-ms-win-core-memory-l1-1-7.dll`
+    contract it actually records (not a synthesized host DLL), and the empty-link set
+    drops to zero. These are opt-in developer runs for a OneCore / OneCoreUAP target
+    surface; the committed corpus is unaffected.
+- **Apiset remapping decision — RESOLVED (faithful: keep the apiset name; never
+  synthesize a host DLL).** Probing the SDK settles it: a modern API like
+  `CreateFileMapping2` is *not* in `kernel32.lib` at all — it is exported only by the
+  umbrella/apiset libs (`mincore`, `OneCore`, …), which name an `api-ms-win-core-*`
+  contract DLL. win32metadata re-homes such exports to a curated host DLL (`KERNEL32.dll`);
+  that re-homing is precisely the editorial curation this scrape rejects. So the faithful
+  rule is: record exactly the DLL the chosen profile's lib names — host DLL from the
+  desktop per-DLL libs, the literal `api-ms-win-*` contract from an umbrella overlay,
+  never a synthesized host DLL.
 - Integrating the lib set + ordering into the package/bindings driver alongside the
   namespace manifest (§5).
 
@@ -705,10 +725,12 @@ to a small, well-understood residue:
     the OS surface depends on (`size_t` in `vcruntime.h`, `va_list` in `vadefs.h`, `wchar_t`) so a blanket
     header-exclude would dangle those references, and an empty `link!("")` is harmless (it never links
     unless called). Not a metadata defect — preferable to dropping or re-homing source-declared symbols.
-  - *Deferred* — the modern kernelbase APIs (`CreateFileMapping2`, `MapViewOfFile3` in `memoryapi`/
-    `fileapifromapp`) are resolvable via `kernelbase.lib` but left out pending the apiset-vs-host decision:
-    `kernelbase.lib` could re-home classic `kernel32` forwarded exports, which the per-DLL `#[library]`
-    rule wants to avoid.
+  - *Apiset-only modern APIs* — APIs like `CreateFileMapping2`/`MapViewOfFile3` (in `memoryapi`/
+    `fileapifromapp`) have **no host-DLL import lib at all**: they are exported only by the umbrella/apiset
+    libs under an `api-ms-win-*` contract name. Under the default `desktop` profile they stay
+    correctly-empty (no host DLL to name); selecting `--profile onecore`/`onecoreuap` appends the umbrella
+    overlay and stamps them with the faithful contract DLL (`api-ms-win-core-memory-l1-1-7.dll`) without
+    re-homing any classic export. See the lib-strategy/`--profile` note above.
 - **Two long-standing converter edges** (not flat-pivot regressions, previously masked by the
   duplicate noise) — **now fixed, with regression coverage**: a `typedef void MENUTEMPLATE` used to be
   emitted as a struct wrapping `c_void` by value (can't derive `Copy`/`Clone`/`Default`); it now renders
@@ -997,12 +1019,14 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   enum variant names — via `Ident::unraw()` (matching the bare-fn-param path that already did), so the
   winmd carries the raw `type` and bindgen re-escapes it correctly. Surfaced by the `Gdi` slice; the
   `--sys` bindings for `ExtFloodFill` now emit `r#type` and compile.
-- **Open policy note — apiset vs host DLL** *(left open, revisit later)*: reading `shcore.lib`
-  stamps functions with the *apiset* DLL it records (`api-ms-win-shcore-scaling-l1-1-1.dll`),
-  the literal import-library truth; `kernel32.lib`'s toolhelp symbols instead fall through to
-  the `KERNEL32.dll` fallback. win32metadata normalizes apisets to the host DLL. Faithful-to-
-  source argues for the apiset name; matching existing bindings argues for the host. The
-  manifest's `library` fallback already yields the host name when `import-libs` is omitted.
+- **Policy note — apiset vs host DLL — RESOLVED (see the `--profile` lib-strategy note above).**
+  Reading `shcore.lib` stamps functions with the *apiset* DLL it records
+  (`api-ms-win-shcore-scaling-l1-1-1.dll`), the literal import-library truth; `kernel32.lib`'s
+  toolhelp symbols instead resolve to `KERNEL32.dll`. The faithful rule is to record exactly what
+  the chosen profile's lib names — host DLL from the desktop per-DLL libs, the `api-ms-win-*`
+  contract from a lib that genuinely records one (`shcore.lib`) or from an opt-in umbrella overlay.
+  We do *not* normalize apisets to a host DLL the way win32metadata does; matching existing bindings
+  is a downstream concern, not a reason to rewrite the source truth.
 
 ### Consequences of the faithful direction — what we learned from the two slices
 
@@ -1165,6 +1189,7 @@ metadata. Some confirm the direction; some are gaps to close.
    single-owner rule that keeps shared aliases local. Structural handle
    detection for `DECLARE_HANDLE` types now lands (`Type::is_handle_tag` → opaque `*mut void`),
    alongside the seeded opaque `HANDLE`. Constant signedness
-   (`0x80000000`→`u32`) is now fixed; apiset-vs-host DLL stays open.
+   (`0x80000000`→`u32`) is now fixed; the apiset-vs-host DLL question is resolved via the
+   selectable `--profile` lib strategy (faithful: record what the chosen libs name).
 5. IDL study for COM fidelity (§6) and the round-trip/language prerequisites (§7) as
    they gate broader coverage.

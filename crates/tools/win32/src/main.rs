@@ -1,4 +1,5 @@
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use windows_rdl::*;
 
 /// Where the binary winmd artifact (the merged `Windows.Win32.winmd`) is written.
@@ -45,8 +46,20 @@ struct Manifest {
     /// foundational headers to maintain, and no allowlist: the closure is automatic.
     headers: Vec<String>,
     /// Import libraries (resolved against the `LIB` environment) read to recover the
-    /// faithful function → DLL mapping the headers do not carry.
+    /// faithful function → DLL mapping the headers do not carry. This is the default
+    /// `desktop` profile: the per-DLL host libraries (`kernel32.lib` → `KERNEL32.dll`)
+    /// that match the classic Win32 desktop surface and today's `windows`/`windows-sys`
+    /// bindings.
     import_libs: Vec<String>,
+    /// Alternate lib *strategies*, selected with `--profile <name>`. Each named profile
+    /// is a list of additional libraries *appended after* the `desktop` base. Because
+    /// resolution is first-wins (the most specific lib that already claims a symbol
+    /// keeps it), an appended umbrella/apiset library (`onecore.lib`, `onecoreuap.lib`)
+    /// never re-homes a classic export — it only fills the apiset-only residue with the
+    /// faithful `api-ms-win-*` contract name it records. The committed `metadata/win32`
+    /// corpus is always the `desktop` profile; other profiles are opt-in dev runs.
+    #[serde(default)]
+    profiles: BTreeMap<String, Vec<String>>,
 }
 
 fn main() {
@@ -61,6 +74,12 @@ fn main() {
 
     let include_dirs = search_dirs("INCLUDE");
     let lib_dirs = search_dirs("LIB");
+
+    // Select the import-lib strategy. `--profile <name>` (default `desktop`) chooses
+    // which libraries stamp the function → DLL mapping; `desktop` is the per-DLL host
+    // set, named profiles append an umbrella/apiset overlay on top of it.
+    let profile = profile_arg();
+    let import_libs = effective_import_libs(&manifest, &profile);
 
     // SDK include directories, passed to clang as `-isystem` so `#include <…>` in the
     // prelude and the API headers resolve.
@@ -106,7 +125,7 @@ fn main() {
     // Faithful function → DLL mapping: read the per-DLL import libraries so a symbol
     // resolves to its real DLL rather than an `api-ms-win-*` apiset name. A function
     // not found in any of these is emitted with an empty library rather than guessing.
-    for lib in &manifest.import_libs {
+    for lib in &import_libs {
         clang
             .import_library(&resolve(lib, &lib_dirs, "import library", "LIB"))
             .unwrap_or_else(|e| panic!("failed to read import library `{lib}`: {e}"));
@@ -165,4 +184,44 @@ fn resolve(name: &str, dirs: &[String], kind: &str, var: &str) -> String {
         }
     }
     panic!("{kind} `{name}` not found in any `{var}` directory");
+}
+
+/// The default lib strategy: the per-DLL host libraries that match the classic Win32
+/// desktop surface. Always the committed `metadata/win32` corpus.
+const DEFAULT_PROFILE: &str = "desktop";
+
+/// Reads the `--profile <name>` / `--profile=<name>` argument, defaulting to `desktop`.
+fn profile_arg() -> String {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.as_slice() {
+        [] => DEFAULT_PROFILE.to_string(),
+        [flag, name] if flag == "--profile" => name.clone(),
+        [arg] if arg.starts_with("--profile=") => arg["--profile=".len()..].to_string(),
+        _ => panic!("usage: tool_win32 [--profile <name>]"),
+    }
+}
+
+/// Builds the ordered import-lib list for a profile: the `desktop` base, with the named
+/// profile's libraries appended as an overlay (first-wins keeps the host-DLL mapping, so
+/// an umbrella/apiset overlay only fills the residue no host library claims).
+fn effective_import_libs(manifest: &Manifest, profile: &str) -> Vec<String> {
+    let mut libs = manifest.import_libs.clone();
+    if profile != DEFAULT_PROFILE {
+        let overlay = manifest.profiles.get(profile).unwrap_or_else(|| {
+            let mut names: Vec<&str> = std::iter::once(DEFAULT_PROFILE)
+                .chain(manifest.profiles.keys().map(String::as_str))
+                .collect();
+            names.sort_unstable();
+            panic!(
+                "unknown profile `{profile}`; available profiles: {}",
+                names.join(", ")
+            )
+        });
+        libs.extend(overlay.iter().cloned());
+    }
+    println!(
+        "Using import-lib profile `{profile}` ({} libraries)",
+        libs.len()
+    );
+    libs
 }

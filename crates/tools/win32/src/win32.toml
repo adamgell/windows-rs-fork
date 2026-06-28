@@ -34,10 +34,12 @@ headers = [
 ]
 
 # Import libraries (resolved against the `LIB` environment) read to recover the
-# faithful function -> DLL mapping. Per-DLL libraries are preferred over the
-# umbrella/apiset libraries so a symbol resolves to its real DLL rather than an
-# `api-ms-win-*` apiset name. Any function not found here is emitted with an
-# empty library rather than guessing.
+# faithful function -> DLL mapping. This list is the default `desktop` profile: the
+# per-DLL host libraries, so a symbol resolves to its real DLL (`kernel32.lib` ->
+# `KERNEL32.dll`) matching the classic Win32 desktop surface and today's
+# `windows`/`windows-sys` bindings. Resolution is first-wins, so the order is the
+# precedence: the most specific library that claims a symbol keeps it. Any function
+# not found here is emitted with an empty library rather than guessing.
 import-libs = [
     "shcore.lib",
     "kernel32.lib",
@@ -72,4 +74,16 @@ import-libs = [
     "winhttp.lib",
     "wininet.lib",
 ]
+
+# Alternate lib strategies, selected with `--profile <name>` (default `desktop`).
+# Each profile is an overlay: its libraries are appended *after* the desktop base, so
+# first-wins resolution keeps every classic host-DLL mapping and the umbrella/apiset
+# library only fills the residue no per-DLL library claims (e.g. apiset-only modern
+# APIs like `CreateFileMapping2`), stamping it with the faithful `api-ms-win-*`
+# contract name the umbrella records rather than re-homing it to a host DLL. The
+# committed `metadata/win32` corpus is always the `desktop` profile; these are opt-in
+# developer runs for a OneCore / OneCoreUAP target surface.
+[profiles]
+onecore = ["onecore.lib"]
+onecoreuap = ["onecoreuap.lib"]
 
