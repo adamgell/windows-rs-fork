@@ -78,4 +78,8 @@ const FILTER: &[&str] = &[
     // — must render as `<signed int> as _` so the pointer sign-extends.
     "HKEY_LOCAL_MACHINE",
     "INVALID_HANDLE_VALUE",
+    // A `DEFINE_GUID` named GUID constant (`parse_define_guid_tokens`): the value
+    // lives only in the macro arguments (no `INITGUID`), captured as a `GUID`-typed
+    // field carrying a `GuidAttribute`. Must lower to a `GUID` const initializer.
+    "GUID_DEVINTERFACE_CDROM",
 ];

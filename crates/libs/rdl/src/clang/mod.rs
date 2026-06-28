@@ -326,6 +326,21 @@ impl<'a> Parser<'a> {
                     }
                 }
             }
+            // Detect `DEFINE_GUID(name, ...)` / `DEFINE_OLEGUID(name, ...)` macro
+            // invocations and emit them as named GUID constants. Without `INITGUID`
+            // these expand to a valueless `extern const GUID name` declaration, so the
+            // faithful value lives only in the macro arguments parsed here.
+            CXCursor_MacroExpansion
+                if matches!(child.name().as_str(), "DEFINE_GUID" | "DEFINE_OLEGUID") =>
+            {
+                let ole = child.name() == "DEFINE_OLEGUID";
+                let tokens = self.tu.tokenize(child.extent());
+                if let Some((name, uuid)) = parse_define_guid_tokens(&tokens, ole) {
+                    if !name.is_empty() && !self.ref_map.contains_key(&name) {
+                        collector.insert(Item::GuidConst(GuidConst { name, uuid }));
+                    }
+                }
+            }
             // Detect `extern "C" const GUID IID_XXX = { ... };` variable declarations.
             // These associate a GUID with an interface whose C++ declaration does not
             // carry `__declspec(uuid("..."))` (e.g. the 7zip SDK pattern).
@@ -1552,6 +1567,50 @@ fn parse_guid_initializer_tokens(tokens: &[(CXTokenKind, String)]) -> Option<Str
         }
     }
 
+    format_guid_from_values(&values)
+}
+
+/// Parse a `DEFINE_GUID(name, l, w1, w2, b1, …, b8)` (or the
+/// `DEFINE_OLEGUID(name, l, w1, w2)` shorthand) macro-expansion token stream into
+/// the GUID constant's name and its standard hyphenated UUID string.
+///
+/// The first identifier after the opening `(` is the constant's name; the
+/// remaining integer literals are the GUID field values. The OLE shorthand omits
+/// the trailing eight bytes, which are the fixed `{ 0xC0, 0, 0, 0, 0, 0, 0, 0x46 }`
+/// sequence shared by every OLE-defined GUID.
+fn parse_define_guid_tokens(
+    tokens: &[(CXTokenKind, String)],
+    ole: bool,
+) -> Option<(String, String)> {
+    let lparen = tokens
+        .iter()
+        .position(|(k, s)| *k == CXToken_Punctuation && s == "(")?;
+
+    let name = tokens[lparen + 1..]
+        .iter()
+        .find(|(k, _)| *k == CXToken_Identifier)
+        .map(|(_, s)| s.clone())?;
+
+    let mut values: Vec<u64> = tokens[lparen + 1..]
+        .iter()
+        .filter(|(k, _)| *k == CXToken_Literal)
+        .map(|(_, s)| parse_c_int_literal(s))
+        .collect::<Option<_>>()?;
+
+    if ole {
+        if values.len() != 3 {
+            return None;
+        }
+        values.extend_from_slice(&[0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
+    }
+
+    let uuid = format_guid_from_values(&values)?;
+    Some((name, uuid))
+}
+
+/// Format the eleven GUID field values (`data1`, `data2`, `data3`, `data4[0..8]`)
+/// as a standard hyphenated UUID string, range-checking each field.
+fn format_guid_from_values(values: &[u64]) -> Option<String> {
     // Must have exactly 11 values: data1, data2, data3, data4[0..8].
     if values.len() != 11 {
         return None;

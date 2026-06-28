@@ -835,6 +835,22 @@ principle:
   the latter two were previously mis-captured as bogus `i32 = 0`. The validation harness slice
   compile-checks `pub const HKEY_LOCAL_MACHINE: HKEY = -2147483646 as _;` end-to-end, matching
   the committed `windows-registry` bindings. test_clang fixture: `const_handle.h`.
+- **Named GUID constants (`DEFINE_GUID`/`DEFINE_OLEGUID`) — RESOLVED.** The dominant form of a
+  named GUID — `DEFINE_GUID(GUID_DEVINTERFACE_CDROM, 0x53f56308, 0xb6bf, 0x11d0, 0x94, …)` —
+  expands (without `INITGUID`) to a *valueless* `extern const GUID name` declaration, so the
+  value exists only in the macro arguments and was entirely missing from the scrape (only
+  `__declspec(uuid(...))` IIDs and initialized `IID_<Name>` vars were captured). A new
+  `CXCursor_MacroExpansion` arm (`clang/mod.rs`) recognizes the two macros and `parse_define_guid_tokens`
+  reads the name (first identifier) and field literals from the invocation tokens;
+  `DEFINE_OLEGUID` appends the fixed `{ 0xC0, 0, 0, 0, 0, 0, 0, 0x46 }` OLE tail. Emitted as a
+  `GuidConst` → a `GUID`-typed field carrying a `GuidAttribute` blob (the win32metadata
+  representation bindgen reads), *not* an ECMA `Constant`. The faithful closure defines its own
+  `struct GUID` (guiddef.h), so the const resolves to `…Win32.GUID`; `encode_const`
+  (`reader/const.rs`) was broadened to take the GUID-blob path for both `System.Guid` and a bare
+  `GUID` struct. Result: **291** named GUID constants across the corpus (`GUID_DEVINTERFACE_*`,
+  `CLSID_*`, `IID_*`). The validation harness slice compile-checks `GUID_DEVINTERFACE_CDROM`
+  lowering to a `GUID { data1: 0x53f56308, … }` initializer end-to-end. test_clang fixture:
+  `guid_const.h`.
 - **Headers outside the `windows.h` closure** — `RtlGetVersion` (WDK / `ntdll`) and
   `CommitTransaction`/`CreateTransaction` (KTM, `ktmw32.h`) are simply not reachable from
   the `windows.h` prelude. These are resolved by adding the header to the manifest (KTM) or

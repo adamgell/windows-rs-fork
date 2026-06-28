@@ -8,6 +8,20 @@ windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : L
 windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ) -> HGDIOBJ);
 pub type BOOL = i32;
 pub type DWORD = u32;
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct GUID {
+    pub data1: u32,
+    pub data2: u16,
+    pub data3: u16,
+    pub data4: [u8; 8],
+}
+pub const GUID_DEVINTERFACE_CDROM: GUID = GUID {
+    data1: 0x53f56308,
+    data2: 0xb6bf,
+    data3: 0x11d0,
+    data4: [148, 242, 0, 160, 201, 30, 251, 139],
+};
 pub type HANDLE = *mut core::ffi::c_void;
 pub type HBITMAP = *mut core::ffi::c_void;
 pub type HBRUSH = *mut core::ffi::c_void;
