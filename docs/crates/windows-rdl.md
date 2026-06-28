@@ -690,16 +690,35 @@ to a small, well-understood residue:
 
 - **Empty `link!("" …)`** (the bulk, ~4.5 k) — functions whose import `.lib` is not yet in the dev
   manifest get an empty DLL *by design*; this shrinks as `import-libs` grows. Not a metadata defect.
-- **Core-type intrinsics bindgen defines itself** (`PCSTR`/`PCWSTR`, alongside the deferred `GUID`) —
-  the same class as `GUID`: bindgen emits its own `--sys` intrinsic and it collides with the faithful
-  `Windows.Win32` type. This is the **deferred core-type decision**: reuse the ecosystem's canonical
-  core types vs. define-from-source. Faithful is kept for now; the mapping can live downstream in
-  `windows-bindgen`.
 - **Two long-standing converter edges** (not flat-pivot regressions, previously masked by the
   duplicate noise): a `typedef void MENUTEMPLATE` emitted as a struct wrapping `c_void` by value
   (can't derive `Copy`/`Clone`/`Default`), and `SHELLDETAILS` (`#[repr(C, packed(1))]` transitively
   containing the `#[repr(align)]` `STRRET` union — a C layout Rust rejects). Both are converter
   fidelity follow-ups.
+
+**Core-type collisions resolved (bindgen remap loosened).** The remaining core-type intrinsics
+(`GUID`, `HRESULT`, `PSTR`/`PWSTR`/`PCSTR`/`PCWSTR`, `BSTR`, `HSTRING`, `IInspectable`, `IUnknown`,
+`CHAR`, `BOOLEAN`, `BOOL`, `EventRegistrationToken`) used to collide because `Type::remap`
+(`crates/libs/bindgen/src/types/mod.rs`) only recognised the win32metadata *full* names
+(`Windows.Win32.Foundation.HRESULT`, `Windows.Win32.System.Com.IUnknown`, …) that exist *only* in the
+editorial winmd. The faithful flat scrape emits them in the single `Windows.Win32` namespace
+(`Windows.Win32.HRESULT`), so the old remap missed them, the faithful definition was emitted *and*
+bindgen emitted its own intrinsic → duplicate. `remap` now matches these C-spelled core names **by
+name** for any `Windows.Win32`-family namespace (the WinRT/.NET `System.Guid`/`System.Type`/
+`Windows.Foundation.HResult` projections keep full-name matching, since their casing differs and is
+ambiguous; the Direct2D/Direct3D numeric aliases stay namespace-qualified because the same C shape is
+reused under many names). Because the names are unambiguous, the namespace they live in no longer
+matters — both the win32metadata and the flat faithful winmd map to the same hard-coded core type, so
+the faithful definition is skipped (`winmd/reader.rs` drops remapped definitions) and every reference
+substitutes the core type. Regenerating the official `windows`/`windows-sys` packages from the bundled
+win32metadata winmd produces **no diff**, confirming the loosening is behaviour-preserving for the
+existing path while unblocking the flat one. One latent inconsistency surfaced and was fixed: the
+inline `--sys` `GUID` (`Type::write_no_deps`) derived only `Clone, Copy`, while the `--package` `GUID`
+and `can_derive_default` both assume `Default`; the inline `GUID` now derives `Default` too. With
+these in place the **only** flat-consumer residue is the import-lib `link!("")` set and the two
+converter edges above — the core-type class is **eliminated, not deferred**. (The dual win32metadata
++ flat matching in `remap` is transitional; once `tool_win32` is the source of truth the
+win32metadata-specific entries can collapse to one path.)
 
 There is **no automated harness** yet that compiles bindings generated from the in-house winmd. Adding
 one (a small test crate that runs bindgen over `target/win32/Windows.Win32.winmd` for a bounded,
