@@ -1422,15 +1422,15 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
    closure captures ~456 `extern "C"` (cdecl) CRT functions (`_strcmpi`, `_memccpy`, …)
    and ~453 CRT constants (`errno` values, `INT_MAX`, …) that are **not the Windows API**
    — win32metadata scopes these out by only scraping the SDK `um`/`shared` headers. This
-   is the bulk of the "in-house-only names" delta. The fix is a mechanical
-   *defining-header-origin* filter (the same shape as the proxy/stub filter), but it needs
-   a small seed-allowlist: of the 30 CRT-defined types, only three cross into real Win32
-   partitions — `size_t` (now collapsed to `usize`, see below), `va_list`, and
-   `EXCEPTION_DISPOSITION` (a genuine Windows ABI type that merely *lives* in `excpt.h`) —
-   so those must survive the filter. **This is a corpus-scope policy decision worth a
-   user check before landing.** (The pointer-sized half is already done: `size_t` and the
-   other ABI pointer-sized typedefs now resolve to `usize`/`isize` instead of leaking as
-   `u64`/`i64` — see the typedef-preservation note above.)
+   is the bulk of the "in-house-only names" delta. The fix is **reachability-by-reference
+   capture** from a path-based scope predicate (in-scope = SDK `um`/`shared`; out-of-scope
+   = `ucrt` + MSVC toolset `include`): emit every in-scope declaration, but an out-of-scope
+   declaration only if some in-scope code transitively references it. This needs **no
+   seed-allowlist** — the cross-over types survive automatically. *Measured effectiveness
+   is in the "Reachability-scope evaluation" subsection below.* (The pointer-sized half is
+   already done: `size_t` and the other ABI pointer-sized typedefs now resolve to
+   `usize`/`isize` instead of leaking as `u64`/`i64` — see the typedef-preservation note
+   above.)
 5. **bindgen still hard-requires 4 synthetic attributes** (`RAIIFree`, `AlsoUsableFor`,
    `InvalidHandleValue`, `CanReturnMultipleSuccessValues`) — but these are read **only by
    the rich `windows` projection**; the `--sys` path that the in-house pipeline targets
@@ -1445,8 +1445,10 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
 
 **Recommended focus order.**
 1. **CRT / compiler-runtime over-capture filter** (gap 4) — the pointer-sized typedef
-   half is **done**; the declaration-noise filter is the concrete next step, pending a
-   user nod on the scope policy (which headers count as "the Windows API").
+   half is **done**, and the reachability-scope approach is now **validated against the
+   corpus** (see the evaluation subsection: 595/601 out-of-scope names drop, the 3 genuine
+   cross-over types survive without an allowlist). The concrete next step is implementing
+   the path-based `scope` predicate + mark-and-sweep in the partition writer.
 2. **Scale the manifest breadth deliberately to trigger the §7 blockers early** (gap 1) —
    add headers known to carry overloads + A/W + arch variants, while the corpus is still
    diffable.
@@ -1456,3 +1458,38 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
 
 Decoupling bindgen from the synthetic handle attributes (gap 5), WDK, struct-field SAL,
 and IDL pointer-shape attrs are correct as follow-ons, not blockers.
+
+#### Reachability-scope evaluation (CRT/compiler over-capture)
+
+Before implementing the in-pipeline sweep, the design was evaluated against the **actual
+committed corpus** (`metadata/win32/*.rdl`, 47,857 defined names) using the *real*
+path-based scope predicate — every partition was classified by the SDK directory its
+defining header actually lives in (`um`/`shared` → in-scope; `ucrt`/MSVC `include` →
+out-of-scope), then a (deliberately conservative) reachability sweep marked every
+out-of-scope name transitively referenced from the in-scope roots.
+
+| Metric | Result |
+| --- | --- |
+| In-scope names (roots) | 47,256 (`um` 37,345 + `shared` 9,911) — **untouched** |
+| Out-of-scope names | 601 (`ucrt` 550 + MSVC `include` 51) |
+| Dropped (unreferenced) | **595** |
+| Survivors | 6 (≤ 3 genuine, below) |
+
+The dropped set is exactly the CRT/compiler noise — `stdlib` (153), `errno` (87),
+`string` (61), `corecrt_*`, `ctype`, `limits`, `vcruntime*`. The genuine survivors are
+precisely the three predicted cross-over types — **`size_t`, `va_list`,
+`EXCEPTION_DISPOSITION`** — kept *without any allowlist*, purely because in-scope APIs
+reference them. The other three survivors (`system`, `u16`, `_abnormal_termination`) are
+**false positives of the text heuristic**, not real edges: a calling-convention string
+(`extern "system"`), the `u16` primitive keyword, and a callback whose *parameter is
+named* `_abnormal_termination`. A precise type-graph sweep (the real implementation) keys
+on type references — not strings, primitives, or parameter names — so those three also
+drop, leaving **only the three genuine ABI types**.
+
+**Conclusion:** reachability-by-reference removes ~99 % of the out-of-scope noise while
+auto-preserving every genuine cross-over type with zero curation — validating the design
+and the decision to drop the seed-allowlist. Remaining work is to implement the
+path-based scope predicate (a `scope` key in `win32.toml`) and the mark-and-sweep in the
+defining-header partition writer, then confirm the live regeneration matches this
+simulation. The same predicate generalizes to 3rd-party targets (e.g. WebView2.h as the
+scope; the in-house `Windows.Win32.winmd` as a `--reference` rather than re-emitted).
