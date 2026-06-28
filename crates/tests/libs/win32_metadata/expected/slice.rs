@@ -50,6 +50,25 @@ pub struct M128A {
 }
 pub type MENUTEMPLATEA = core::ffi::c_void;
 #[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct MONITORINFO {
+    pub cbSize: DWORD,
+    pub rcMonitor: RECT,
+    pub rcWork: RECT,
+    pub dwFlags: DWORD,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MONITORINFOEXA {
+    pub Base: MONITORINFO,
+    pub szDevice: [i8; 32],
+}
+impl Default for MONITORINFOEXA {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
 #[derive(Clone, Copy)]
 pub struct MSG {
     pub hwnd: HWND,
@@ -69,6 +88,14 @@ impl Default for MSG {
 pub struct POINT {
     pub x: LONG,
     pub y: LONG,
+}
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct RECT {
+    pub left: LONG,
+    pub top: LONG,
+    pub right: LONG,
+    pub bottom: LONG,
 }
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]

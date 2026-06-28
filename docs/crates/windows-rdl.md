@@ -851,16 +851,55 @@ principle:
   `CLSID_*`, `IID_*`). The validation harness slice compile-checks `GUID_DEVINTERFACE_CDROM`
   lowering to a `GUID { data1: 0x53f56308, … }` initializer end-to-end. test_clang fixture:
   `guid_const.h`.
+- **C++ base-class structs (`struct tagFOOEX : public tagFOO`) — RESOLVED.** The Win32 SDK builds
+  its `*EX`/`*2`/`*3` extension structs by C++ inheritance — `MONITORINFOEXA : public MONITORINFO`,
+  `MOUSEHOOKSTRUCTEX`, `BIND_OPTS2`/`BIND_OPTS3`, `TOUCHPAD_PARAMETERS_V2`. Because the scrape parses
+  as C++ (needed for `__declspec(uuid)`), the base appears as a `CXCursor_CXXBaseSpecifier`, not a
+  `FieldDecl`, and the struct walk (`clang/struct.rs`) silently skipped it — the derived struct lost
+  its entire base subobject and was *too small* (wrong ABI). The walk now emits the base as a leading
+  field of the base type (`Base`, `Base2`, …, matching the canonical metadata's own `Base` field for
+  these structs — `MONITORINFO`'s special-cased `monitorInfo` name is a win32metadata curation we
+  deliberately do not mirror). This both restores the missing fields *and* corrects the alignment: the
+  spurious `#[align(4)]`/`#[align(8)]` previously stamped on `MONITORINFOEXA`/`MOUSEHOOKSTRUCTEX` were
+  artifacts compensating for the dropped base (whose `DWORD`/`ULONG_PTR` members are the real source of
+  the 4-/8-byte alignment), and they disappear once the base is present. The harness slice
+  compile-checks `MONITORINFOEXA { Base: MONITORINFO, szDevice: [i8; 32] }` end-to-end. test_clang
+  fixture: `struct_base.h`.
 - **Headers outside the `windows.h` closure** — `RtlGetVersion` (WDK / `ntdll`) and
   `CommitTransaction`/`CreateTransaction` (KTM, `ktmw32.h`) are simply not reachable from
   the `windows.h` prelude. These are resolved by adding the header to the manifest (KTM) or
   by the separate WDK winmd story (`RtlGetVersion`), not a converter fix.
 
+**Systematic intersection diff — quantifying the whole-corpus delta.** Beyond hand-diffing the
+`registry`/`version` slices, a programmatic intersection diff (read both winmds with
+`windows_metadata::reader::Index`, key by name since the in-house namespace is flat, compare every
+type/function/constant) was run across the entire **47 445-item** in-house corpus against bundled
+win32metadata. The result confirms the hand-probe at scale: **no structural fidelity regression** —
+every delta reduces to the three documented nominal patterns plus the known COM gap, and the diff was
+the tool that surfaced the C++ base-class bug above. The remaining buckets:
+- **Param count off-by-one (5 038 of 6 820 fns), benign.** win32metadata emits an ECMA Sequence-0
+  *return-value* `Param` row for every function (15 359 of them); the in-house writer emits none. This
+  is pure ceremony for the `--sys` path: bindgen (`tables/method_def.rs`) keys params on `sequence()`
+  and only reads the Sequence-0 row for a return `ConstAttribute`, so its absence aligns names/types
+  correctly. The only lost detail is return-pointer `const`-ness, which `--sys` discards anyway.
+- **Kind mismatches (34), all faithful encoding.** A faithful typedef alias (`type STGFMT = DWORD`,
+  `RPC_STATUS = i32`, `LPTHREAD_START_ROUTINE = …`) lowers to a one-field alias *struct* in the winmd,
+  whereas win32metadata synthesizes an `enum`/`delegate`; three (`IContext`, `IImageList`,
+  `IEnumContextProps`) are COM interfaces captured as opaque structs (the §6 gap).
+- **In-house-only names (18 183), the documented +13 % expansion.** Extra `pub type` aliases (4 976
+  structs, the preserved typedef chains) and faithful constants (12 112) win32metadata collapses or
+  renames — surface-neutral.
+- **DLL mismatches (123), mostly expected.** The bulk are functions exported only from apiset DLLs
+  outside the desktop `--profile` (empty in-house link by design); a handful name a different real
+  export lib (`lz32.dll` vs `kernel32.dll`, `ntdll.dll` vs `ntdllk.dll`) where the in-house import-lib
+  is arguably the more faithful record of where the symbol actually resolves.
+
 The takeaway for displacement: fidelity is already there; the work is a *policy* decision
 about the nominal layer — whether a downstream step should re-collapse aliases and
 re-synthesize the flag/enum groupings to keep `windows`/`windows-sys` diffs small, or
 whether the faithful spelling becomes the new baseline (a large but mechanical one-time
-diff). With the handle-constant gap now closed, the remaining deltas are all nominal.
+diff). With the handle-constant, GUID-constant, and C++ base-class gaps now closed, the
+remaining deltas are all nominal or the known COM (§6) gap.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 

@@ -82,4 +82,8 @@ const FILTER: &[&str] = &[
     // lives only in the macro arguments (no `INITGUID`), captured as a `GUID`-typed
     // field carrying a `GuidAttribute`. Must lower to a `GUID` const initializer.
     "GUID_DEVINTERFACE_CDROM",
+    // A struct using the Win32 `*EX` C++ base-class idiom
+    // (`tagMONITORINFOEXA : public tagMONITORINFO`): the base subobject must be
+    // captured as a leading `Base: MONITORINFO` field, or the struct is too small.
+    "MONITORINFOEXA",
 ];

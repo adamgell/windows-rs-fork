@@ -68,7 +68,36 @@ impl Struct {
         // synthetic fields `Anonymous`, `Anonymous2`, … in declaration order.
         let mut anonymous_count: usize = 0;
 
+        // Count of C++ base subobjects seen so far (the Win32 `*EX`/`*2`/`*3`
+        // extension structs derive from their base via `: public Base`).
+        let mut base_count: usize = 0;
+
         for child in cursor.children() {
+            // A C++ base class (`struct tagMONITORINFOEXA : public tagMONITORINFO`)
+            // produces a `CXCursor_CXXBaseSpecifier`, not a `FieldDecl`, so its
+            // members would otherwise be dropped — the struct would be too small.
+            // The base subobject sits at the front of the layout, so emit it as a
+            // leading field of the base type (named `Base`, `Base2`, …), matching
+            // both the C anonymous-member spelling (`MONITORINFO;`) and the
+            // single-field-per-base layout the canonical metadata records.
+            if child.kind() == CXCursor_CXXBaseSpecifier {
+                unit_size = 0;
+                remaining_bits = 0;
+                base_count += 1;
+                let name = if base_count == 1 {
+                    "Base".to_string()
+                } else {
+                    format!("Base{base_count}")
+                };
+                let field_align = child.ty().align_of();
+                if field_align > max_field_align_bytes {
+                    max_field_align_bytes = field_align;
+                }
+                let ty = child.ty().to_type(parser);
+                fields.push(Field { name, ty });
+                continue;
+            }
+
             // An anonymous struct/union member (the C11 / MSVC anonymous aggregate
             // idiom) produces no `FieldDecl`; libclang promotes its members and
             // exposes only the nested record declaration. Reconstruct it as a real
