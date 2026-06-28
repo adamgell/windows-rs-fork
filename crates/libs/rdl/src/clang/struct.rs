@@ -85,6 +85,15 @@ impl Struct {
                 } else {
                     format!("Anonymous{anonymous_count}")
                 };
+                // An anonymous aggregate member contributes its own alignment to the
+                // parent's natural alignment just like a named field; without this it
+                // would be undercounted and a struct whose largest alignment comes from
+                // an anonymous member (e.g. `STRRET`'s 8-aligned union) would be wrongly
+                // flagged as forced-over-aligned.
+                let field_align = child.ty().align_of();
+                if field_align > max_field_align_bytes {
+                    max_field_align_bytes = field_align;
+                }
                 let ty = child.ty().to_type(parser);
                 fields.push(Field { name, ty });
                 continue;

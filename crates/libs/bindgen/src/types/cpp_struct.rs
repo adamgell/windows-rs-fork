@@ -57,6 +57,34 @@ impl CppStruct {
         fields.next().is_none()
     }
 
+    // A `typedef void X;` is represented in metadata as a single-field `Value: void`
+    // struct. A C struct can never have a bare `void` field, so this shape is
+    // unambiguously a void typedef (possibly chained through another void typedef,
+    // e.g. `MENUTEMPLATE -> MENUTEMPLATEA -> void`). It is only ever used behind a
+    // pointer, so it is rendered as a plain alias rather than a struct (which could
+    // not derive `Copy`/`Default`).
+    pub fn is_void_typedef(&self, reader: &Reader) -> bool {
+        let mut fields = self.def.fields();
+
+        let Some(field) = fields.next() else {
+            return false;
+        };
+
+        if field.name() != "Value" {
+            return false;
+        }
+
+        if fields.next().is_some() {
+            return false;
+        }
+
+        match field.field_type(Some(self), reader) {
+            Type::Void => true,
+            Type::CppStruct(ty) => ty.is_void_typedef(reader),
+            _ => false,
+        }
+    }
+
     pub fn write_cfg(&self, config: &Config) -> TokenStream {
         write_simple_cfg(self, config)
     }
@@ -64,6 +92,18 @@ impl CppStruct {
     pub fn write(&self, config: &Config) -> TokenStream {
         if self.is_handle(config.reader) {
             return config.write_cpp_handle(self.def);
+        }
+
+        if self.is_void_typedef(config.reader) {
+            let name = to_ident(self.name);
+            let field = self.def.fields().next().unwrap();
+            let ty = match field.field_type(Some(self), config.reader) {
+                Type::Void => quote! { core::ffi::c_void },
+                ty => ty.write_name(config),
+            };
+            return quote! {
+                pub type #name = #ty;
+            };
         }
 
         if self.def.fields().next().is_none() {

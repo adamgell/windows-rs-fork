@@ -691,10 +691,15 @@ to a small, well-understood residue:
 - **Empty `link!("" …)`** (the bulk, ~4.5 k) — functions whose import `.lib` is not yet in the dev
   manifest get an empty DLL *by design*; this shrinks as `import-libs` grows. Not a metadata defect.
 - **Two long-standing converter edges** (not flat-pivot regressions, previously masked by the
-  duplicate noise): a `typedef void MENUTEMPLATE` emitted as a struct wrapping `c_void` by value
-  (can't derive `Copy`/`Clone`/`Default`), and `SHELLDETAILS` (`#[repr(C, packed(1))]` transitively
-  containing the `#[repr(align)]` `STRRET` union — a C layout Rust rejects). Both are converter
-  fidelity follow-ups.
+  duplicate noise) — **now fixed, with regression coverage**: a `typedef void MENUTEMPLATE` used to be
+  emitted as a struct wrapping `c_void` by value (can't derive `Copy`/`Clone`/`Default`); it now renders
+  as `pub type MENUTEMPLATE = core::ffi::c_void` (recursive through typedef chains), guarded by the
+  `typedef_void` test_bindgen golden. And `SHELLDETAILS` (`#[repr(C, packed(1))]` transitively
+  containing `STRRET`) used to fail because `STRRET` carried a spurious `#[align(8)]` — the converter
+  undercounted natural alignment when the highest-aligned member was an *anonymous* aggregate; the
+  `struct.rs` anonymous-record branch now counts the member's `align_of()`, removing 66 spurious
+  `#[align]` attrs across the closure while retaining genuine `__declspec(align)` types. Guarded by the
+  `NaturalAnon` case in the `forced_align` test_clang fixture.
 
 **Core-type collisions resolved (bindgen remap loosened).** The remaining core-type intrinsics
 (`GUID`, `HRESULT`, `PSTR`/`PWSTR`/`PCSTR`/`PCWSTR`, `BSTR`, `HSTRING`, `IInspectable`, `IUnknown`,

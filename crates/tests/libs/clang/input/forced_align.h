@@ -23,3 +23,17 @@ struct XmmFrame {
 struct alignas(32) OverAligned {
     int value;
 };
+
+// Regression: a struct whose largest alignment comes from an *anonymous* aggregate
+// member (here an 8-byte-aligned union holding a pointer) must NOT be flagged as
+// forced-over-aligned — its 8-byte alignment is natural, derived from the member,
+// not a declared `__declspec(align)`. Mirrors `STRRET` from `shtypes.h`, which a
+// `packed(1)` parent (`SHELLDETAILS`) then embeds; a spurious `#[align(8)]` here
+// would make Rust reject the packed parent (E0588).
+struct NaturalAnon {
+    unsigned int uType;
+    union {
+        void *ptr;
+        unsigned int off;
+    };
+};
