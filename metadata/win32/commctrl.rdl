@@ -226,7 +226,7 @@ mod Windows {
         }
         const COMCTL32_VERSION: i32 = 6;
         #[library("COMCTL32.dll")]
-        extern "system" fn CreateMappedBitmap(hInstance: HINSTANCE, idBitmap: INT_PTR, wFlags: UINT, lpColorMap: LPCOLORMAP, iNumMaps: i32) -> HBITMAP;
+        extern "system" fn CreateMappedBitmap(hInstance: HINSTANCE, idBitmap: INT_PTR, wFlags: UINT, #[opt] lpColorMap: LPCOLORMAP, iNumMaps: i32) -> HBITMAP;
         #[library("COMCTL32.dll")]
         extern "system" fn CreateStatusWindowA(style: LONG, lpszText: LPCSTR, hwndParent: HWND, wID: UINT) -> HWND;
         #[library("COMCTL32.dll")]
@@ -312,7 +312,7 @@ mod Windows {
         #[library("COMCTL32.dll")]
         extern "system" fn DrawInsert(handParent: HWND, hLB: HWND, nItem: i32);
         #[library("COMCTL32.dll")]
-        extern "system" fn DrawShadowText(hdc: HDC, pszText: LPCWSTR, cch: UINT, prc: *mut RECT, dwFlags: DWORD, crText: COLORREF, crShadow: COLORREF, ixOffset: i32, iyOffset: i32) -> i32;
+        extern "system" fn DrawShadowText(hdc: HDC, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszText: LPCWSTR, cch: UINT, #[r#in] prc: *mut RECT, dwFlags: DWORD, crText: COLORREF, crShadow: COLORREF, ixOffset: i32, iyOffset: i32) -> i32;
         #[library("COMCTL32.dll")]
         extern "system" fn DrawStatusTextA(hDC: HDC, lprc: LPCRECT, pszText: LPCSTR, uFlags: UINT);
         #[library("COMCTL32.dll")]
@@ -401,11 +401,11 @@ mod Windows {
         const GMR_DAYSTATE: i32 = 1;
         const GMR_VISIBLE: i32 = 0;
         #[library("COMCTL32.dll")]
-        extern "system" fn GetEffectiveClientRect(hWnd: HWND, lprc: LPRECT, lpInfo: *const INT);
+        extern "system" fn GetEffectiveClientRect(hWnd: HWND, #[out] lprc: LPRECT, lpInfo: *const INT);
         #[library("COMCTL32.dll")]
         extern "system" fn GetMUILanguage() -> LANGID;
         #[library("COMCTL32.dll")]
-        extern "system" fn GetWindowSubclass(hWnd: HWND, pfnSubclass: SUBCLASSPROC, uIdSubclass: UINT_PTR, pdwRefData: *mut DWORD_PTR) -> BOOL;
+        extern "system" fn GetWindowSubclass(hWnd: HWND, pfnSubclass: SUBCLASSPROC, uIdSubclass: UINT_PTR, #[opt] pdwRefData: *mut DWORD_PTR) -> BOOL;
         const HBITMAP_CALLBACK: HBITMAP = -1;
         const HDFT_HASNOVALUE: i32 = 32768;
         const HDFT_ISDATE: i32 = 2;
@@ -743,7 +743,7 @@ mod Windows {
         const I_IMAGENONE: i32 = -2;
         const I_INDENTCALLBACK: i32 = -1;
         #[library("COMCTL32.dll")]
-        extern "system" fn ImageList_Add(himl: HIMAGELIST, hbmImage: HBITMAP, hbmMask: HBITMAP) -> i32;
+        extern "system" fn ImageList_Add(himl: HIMAGELIST, hbmImage: HBITMAP, #[opt] hbmMask: HBITMAP) -> i32;
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_AddMasked(himl: HIMAGELIST, hbmImage: HBITMAP, crMask: COLORREF) -> i32;
         #[library("COMCTL32.dll")]
@@ -753,7 +753,7 @@ mod Windows {
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_Create(cx: i32, cy: i32, flags: UINT, cInitial: i32, cGrow: i32) -> HIMAGELIST;
         #[library("COMCTL32.dll")]
-        extern "system" fn ImageList_Destroy(himl: HIMAGELIST) -> BOOL;
+        extern "system" fn ImageList_Destroy(#[opt] himl: HIMAGELIST) -> BOOL;
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_DragEnter(hwndLock: HWND, x: i32, y: i32) -> BOOL;
         #[library("COMCTL32.dll")]
@@ -767,7 +767,7 @@ mod Windows {
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_DrawEx(himl: HIMAGELIST, i: i32, hdcDst: HDC, x: i32, y: i32, dx: i32, dy: i32, rgbBk: COLORREF, rgbFg: COLORREF, fStyle: UINT) -> BOOL;
         #[library("COMCTL32.dll")]
-        extern "system" fn ImageList_DrawIndirect(pimldp: *mut IMAGELISTDRAWPARAMS) -> BOOL;
+        extern "system" fn ImageList_DrawIndirect(#[r#in] pimldp: *mut IMAGELISTDRAWPARAMS) -> BOOL;
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_Duplicate(himl: HIMAGELIST) -> HIMAGELIST;
         #[library("COMCTL32.dll")]
@@ -775,11 +775,11 @@ mod Windows {
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_GetBkColor(himl: HIMAGELIST) -> COLORREF;
         #[library("COMCTL32.dll")]
-        extern "system" fn ImageList_GetDragImage(ppt: *mut POINT, pptHotspot: *mut POINT) -> HIMAGELIST;
+        extern "system" fn ImageList_GetDragImage(#[opt] ppt: *mut POINT, #[opt] pptHotspot: *mut POINT) -> HIMAGELIST;
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_GetIcon(himl: HIMAGELIST, i: i32, flags: UINT) -> HICON;
         #[library("COMCTL32.dll")]
-        extern "system" fn ImageList_GetIconSize(himl: HIMAGELIST, cx: *mut i32, cy: *mut i32) -> BOOL;
+        extern "system" fn ImageList_GetIconSize(himl: HIMAGELIST, #[opt] cx: *mut i32, #[opt] cy: *mut i32) -> BOOL;
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_GetImageCount(himl: HIMAGELIST) -> i32;
         #[library("COMCTL32.dll")]
@@ -798,7 +798,7 @@ mod Windows {
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_Remove(himl: HIMAGELIST, i: i32) -> BOOL;
         #[library("COMCTL32.dll")]
-        extern "system" fn ImageList_Replace(himl: HIMAGELIST, i: i32, hbmImage: HBITMAP, hbmMask: HBITMAP) -> BOOL;
+        extern "system" fn ImageList_Replace(himl: HIMAGELIST, i: i32, hbmImage: HBITMAP, #[opt] hbmMask: HBITMAP) -> BOOL;
         #[library("COMCTL32.dll")]
         extern "system" fn ImageList_ReplaceIcon(himl: HIMAGELIST, i: i32, hicon: HICON) -> i32;
         #[library("COMCTL32.dll")]
@@ -1847,7 +1847,7 @@ mod Windows {
         #[library("COMCTL32.dll")]
         extern "system" fn MakeDragList(hLB: HWND) -> BOOL;
         #[library("COMCTL32.dll")]
-        extern "system" fn MenuHelp(uMsg: UINT, wParam: WPARAM, lParam: LPARAM, hMainMenu: HMENU, hInst: HINSTANCE, hwndStatus: HWND, lpwIDs: *mut UINT);
+        extern "system" fn MenuHelp(uMsg: UINT, wParam: WPARAM, lParam: LPARAM, hMainMenu: HMENU, hInst: HINSTANCE, hwndStatus: HWND, #[r#in] lpwIDs: *mut UINT);
         const NFS_ALL: i32 = 16;
         const NFS_BUTTON: i32 = 8;
         const NFS_EDIT: i32 = 1;
@@ -3919,9 +3919,9 @@ mod Windows {
         const TV_KEYDOWN: i32 = 0;
         const TV_SORTCB: i32 = 0;
         #[library("COMCTL32.dll")]
-        extern "system" fn TaskDialog(hwndOwner: HWND, hInstance: HINSTANCE, pszWindowTitle: PCWSTR, pszMainInstruction: PCWSTR, pszContent: PCWSTR, dwCommonButtons: TASKDIALOG_COMMON_BUTTON_FLAGS, pszIcon: PCWSTR, pnButton: *mut i32) -> HRESULT;
+        extern "system" fn TaskDialog(#[opt] hwndOwner: HWND, #[opt] hInstance: HINSTANCE, #[opt] pszWindowTitle: PCWSTR, #[opt] pszMainInstruction: PCWSTR, #[opt] pszContent: PCWSTR, dwCommonButtons: TASKDIALOG_COMMON_BUTTON_FLAGS, #[opt] pszIcon: PCWSTR, #[opt] pnButton: *mut i32) -> HRESULT;
         #[library("COMCTL32.dll")]
-        extern "system" fn TaskDialogIndirect(pTaskConfig: *const TASKDIALOGCONFIG, pnButton: *mut i32, pnRadioButton: *mut i32, pfVerificationFlagChecked: *mut BOOL) -> HRESULT;
+        extern "system" fn TaskDialogIndirect(pTaskConfig: *const TASKDIALOGCONFIG, #[opt] pnButton: *mut i32, #[opt] pnRadioButton: *mut i32, #[opt] pfVerificationFlagChecked: *mut BOOL) -> HRESULT;
         struct UDACCEL {
             nSec: UINT,
             nInc: UINT,
@@ -4101,6 +4101,6 @@ mod Windows {
         }
         struct _TREEITEM {}
         #[library("COMCTL32.dll")]
-        extern "system" fn _TrackMouseEvent(lpEventTrack: LPTRACKMOUSEEVENT) -> BOOL;
+        extern "system" fn _TrackMouseEvent(#[r#in] #[out] lpEventTrack: LPTRACKMOUSEEVENT) -> BOOL;
     }
 }

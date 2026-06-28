@@ -70,6 +70,11 @@ const FILTER: &[&str] = &[
     "DeleteDC",
     "DeleteObject",
     "SelectObject",
+    // A counted-array parameter: `Polyline`'s `apt` carries a SAL-derived
+    // `NativeArrayInfo(CountParamIndex = 2)` (count given by `cpt`). Exercises the
+    // bindgen array-lowering path end to end and the `NativeArrayInfoAttribute`
+    // metadata-seed type, both of which the in-house SAL capture now drives.
+    "Polyline",
     // `user32` functions: confirm the DLL resolves after adding `user32.lib`.
     "MessageBoxA",
     "GetMessageA",

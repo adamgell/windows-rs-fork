@@ -27,7 +27,7 @@ mod Windows {
         const AF_UNSPEC: i32 = 0;
         const AF_VOICEVIEW: i32 = 18;
         #[library("")]
-        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, lpdwBytesReceived: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, #[out] lpdwBytesReceived: LPDWORD, #[r#in] #[out] lpOverlapped: LPOVERLAPPED) -> BOOL;
         const FD_ACCEPT: i32 = 8;
         const FD_CLOSE: i32 = 32;
         const FD_CONNECT: i32 = 16;
@@ -43,7 +43,7 @@ mod Windows {
         const FIONBIO: i32 = -2147195266;
         const FIONREAD: i32 = 1074030207;
         #[library("")]
-        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: LPINT);
+        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, #[out] LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, #[out] RemoteSockaddrLength: LPINT);
         struct HOSTENT {
             h_name: *mut i8,
             h_aliases: *mut *mut i8,
@@ -265,19 +265,19 @@ mod Windows {
         }
         const TRY_AGAIN: i32 = 11002;
         #[library("")]
-        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, lpOverlapped: LPOVERLAPPED, lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
+        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, #[r#in] #[out] #[opt] lpOverlapped: LPOVERLAPPED, #[opt] lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
         #[library("WS2_32.dll")]
-        extern "C" fn WSAAsyncGetHostByAddr(hWnd: HWND, wMsg: u_int, addr: *const i8, len: i32, r#type: i32, buf: *mut i8, buflen: i32) -> HANDLE;
+        extern "C" fn WSAAsyncGetHostByAddr(hWnd: HWND, wMsg: u_int, addr: *const i8, len: i32, r#type: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
-        extern "C" fn WSAAsyncGetHostByName(hWnd: HWND, wMsg: u_int, name: *const i8, buf: *mut i8, buflen: i32) -> HANDLE;
+        extern "C" fn WSAAsyncGetHostByName(hWnd: HWND, wMsg: u_int, name: *const i8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
-        extern "C" fn WSAAsyncGetProtoByName(hWnd: HWND, wMsg: u_int, name: *const i8, buf: *mut i8, buflen: i32) -> HANDLE;
+        extern "C" fn WSAAsyncGetProtoByName(hWnd: HWND, wMsg: u_int, name: *const i8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
-        extern "C" fn WSAAsyncGetProtoByNumber(hWnd: HWND, wMsg: u_int, number: i32, buf: *mut i8, buflen: i32) -> HANDLE;
+        extern "C" fn WSAAsyncGetProtoByNumber(hWnd: HWND, wMsg: u_int, number: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
-        extern "C" fn WSAAsyncGetServByName(hWnd: HWND, wMsg: u_int, name: *const i8, proto: *const i8, buf: *mut i8, buflen: i32) -> HANDLE;
+        extern "C" fn WSAAsyncGetServByName(hWnd: HWND, wMsg: u_int, name: *const i8, proto: *const i8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
-        extern "C" fn WSAAsyncGetServByPort(hWnd: HWND, wMsg: u_int, port: i32, proto: *const i8, buf: *mut i8, buflen: i32) -> HANDLE;
+        extern "C" fn WSAAsyncGetServByPort(hWnd: HWND, wMsg: u_int, port: i32, proto: *const i8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
         extern "C" fn WSAAsyncSelect(s: SOCKET, hWnd: HWND, wMsg: u_int, lEvent: i32) -> i32;
         #[library("WS2_32.dll")]
@@ -302,35 +302,35 @@ mod Windows {
         extern "C" fn WSAIsBlocking() -> BOOL;
         const WSANO_ADDRESS: i32 = 11004;
         #[library("")]
-        extern "C" fn WSARecvEx(s: SOCKET, buf: *mut i8, len: i32, flags: *mut i32) -> i32;
+        extern "C" fn WSARecvEx(s: SOCKET, buf: *mut i8, len: i32, #[r#in] #[out] flags: *mut i32) -> i32;
         const WSASYS_STATUS_LEN: i32 = 128;
         #[library("WS2_32.dll")]
         extern "C" fn WSASetBlockingHook(lpBlockFunc: FARPROC) -> FARPROC;
         #[library("WS2_32.dll")]
         extern "C" fn WSASetLastError(iError: i32);
         #[library("WS2_32.dll")]
-        extern "C" fn WSAStartup(wVersionRequired: WORD, lpWSAData: LPWSADATA) -> i32;
+        extern "C" fn WSAStartup(wVersionRequired: WORD, #[out] lpWSAData: LPWSADATA) -> i32;
         #[library("WS2_32.dll")]
         extern "C" fn WSAUnhookBlockingHook() -> i32;
         #[library("WS2_32.dll")]
         extern "C" fn __WSAFDIsSet(param0: SOCKET, param1: *mut fd_set) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn accept(s: SOCKET, addr: *mut SOCKADDR, addrlen: *mut i32) -> SOCKET;
+        extern "C" fn accept(s: SOCKET, #[opt] addr: *mut SOCKADDR, #[r#in] #[out] #[opt] addrlen: *mut i32) -> SOCKET;
         #[library("WS2_32.dll")]
-        extern "C" fn bind(s: SOCKET, addr: *const SOCKADDR, namelen: i32) -> i32;
+        extern "C" fn bind(s: SOCKET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] addr: *const SOCKADDR, namelen: i32) -> i32;
         #[library("WS2_32.dll")]
         extern "C" fn closesocket(s: SOCKET) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn connect(s: SOCKET, name: *const SOCKADDR, namelen: i32) -> i32;
+        extern "C" fn connect(s: SOCKET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] name: *const SOCKADDR, namelen: i32) -> i32;
         type fd_set = FD_SET;
         #[library("WS2_32.dll")]
-        extern "C" fn gethostbyaddr(addr: *const i8, len: i32, r#type: i32) -> *mut HOSTENT;
+        extern "C" fn gethostbyaddr(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] addr: *const i8, len: i32, r#type: i32) -> *mut HOSTENT;
         #[library("WS2_32.dll")]
         extern "C" fn gethostbyname(name: *const i8) -> *mut HOSTENT;
         #[library("WS2_32.dll")]
         extern "C" fn gethostname(name: *mut i8, namelen: i32) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn getpeername(s: SOCKET, name: *mut SOCKADDR, namelen: *mut i32) -> i32;
+        extern "C" fn getpeername(s: SOCKET, name: *mut SOCKADDR, #[r#in] #[out] namelen: *mut i32) -> i32;
         #[library("WS2_32.dll")]
         extern "C" fn getprotobyname(name: *const i8) -> *mut PROTOENT;
         #[library("WS2_32.dll")]
@@ -340,9 +340,9 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern "C" fn getservbyport(port: i32, proto: *const i8) -> *mut SERVENT;
         #[library("WS2_32.dll")]
-        extern "C" fn getsockname(s: SOCKET, name: *mut SOCKADDR, namelen: *mut i32) -> i32;
+        extern "C" fn getsockname(s: SOCKET, name: *mut SOCKADDR, #[r#in] #[out] namelen: *mut i32) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn getsockopt(s: SOCKET, level: i32, optname: i32, optval: *mut i8, optlen: *mut i32) -> i32;
+        extern "C" fn getsockopt(s: SOCKET, level: i32, optname: i32, optval: *mut i8, #[r#in] #[out] optlen: *mut i32) -> i32;
         #[library("WS2_32.dll")]
         extern "C" fn htonl(hostlong: u_long) -> u_long;
         #[library("WS2_32.dll")]
@@ -352,7 +352,7 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern "C" fn inet_ntoa(r#in: IN_ADDR) -> *mut i8;
         #[library("WS2_32.dll")]
-        extern "C" fn ioctlsocket(s: SOCKET, cmd: i32, argp: *mut u_long) -> i32;
+        extern "C" fn ioctlsocket(s: SOCKET, cmd: i32, #[r#in] #[out] argp: *mut u_long) -> i32;
         struct ip_mreq {
             imr_multiaddr: IN_ADDR,
             imr_interface: IN_ADDR,
@@ -372,15 +372,15 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern "C" fn recv(s: SOCKET, buf: *mut i8, len: i32, flags: i32) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn recvfrom(s: SOCKET, buf: *mut i8, len: i32, flags: i32, from: *mut SOCKADDR, fromlen: *mut i32) -> i32;
+        extern "C" fn recvfrom(s: SOCKET, buf: *mut i8, len: i32, flags: i32, from: *mut SOCKADDR, #[r#in] #[out] #[opt] fromlen: *mut i32) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn select(nfds: i32, readfds: *mut fd_set, writefds: *mut fd_set, exceptfds: *mut fd_set, timeout: *const TIMEVAL) -> i32;
+        extern "C" fn select(nfds: i32, #[r#in] #[out] #[opt] readfds: *mut fd_set, #[r#in] #[out] #[opt] writefds: *mut fd_set, #[r#in] #[out] #[opt] exceptfds: *mut fd_set, #[opt] timeout: *const TIMEVAL) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn send(s: SOCKET, buf: *const i8, len: i32, flags: i32) -> i32;
+        extern "C" fn send(s: SOCKET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] buf: *const i8, len: i32, flags: i32) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn sendto(s: SOCKET, buf: *const i8, len: i32, flags: i32, to: *const SOCKADDR, tolen: i32) -> i32;
+        extern "C" fn sendto(s: SOCKET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] buf: *const i8, len: i32, flags: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] to: *const SOCKADDR, tolen: i32) -> i32;
         #[library("WS2_32.dll")]
-        extern "C" fn setsockopt(s: SOCKET, level: i32, optname: i32, optval: *const i8, optlen: i32) -> i32;
+        extern "C" fn setsockopt(s: SOCKET, level: i32, optname: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] optval: *const i8, optlen: i32) -> i32;
         #[library("WS2_32.dll")]
         extern "C" fn shutdown(s: SOCKET, how: i32) -> i32;
         #[library("WS2_32.dll")]

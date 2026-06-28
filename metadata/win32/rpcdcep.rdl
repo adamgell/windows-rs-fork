@@ -23,7 +23,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcBindingInqSecurityContext(Binding: RPC_BINDING_HANDLE, SecurityContextHandle: *mut *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcBindingInqSecurityContextKeyInfo(Binding: RPC_BINDING_HANDLE, KeyInfo: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcBindingInqSecurityContextKeyInfo(#[opt] Binding: RPC_BINDING_HANDLE, #[r#in] #[out] KeyInfo: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcBindingInqTransportType(Binding: RPC_BINDING_HANDLE, Type: *mut u32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
@@ -54,9 +54,9 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcFreePipeBuffer(Message: *mut RPC_MESSAGE) -> RPC_STATUS;
         #[library("")]
-        extern "system" fn I_RpcFreeSystemHandle(Type: u8, Handle: *mut void);
+        extern "system" fn I_RpcFreeSystemHandle(Type: u8, #[r#in] Handle: *mut void);
         #[library("")]
-        extern "system" fn I_RpcFreeSystemHandleCollection(CallObj: *mut void, FreeFlags: u32) -> u32;
+        extern "system" fn I_RpcFreeSystemHandleCollection(#[r#in] #[out] CallObj: *mut void, FreeFlags: u32) -> u32;
         #[library("")]
         extern "system" fn I_RpcGetAssociationContext(BindingHandle: RPC_BINDING_HANDLE, AssociationContext: *mut *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
@@ -72,7 +72,7 @@ mod Windows {
         #[library("")]
         extern "system" fn I_RpcGetServerContextList(BindingHandle: RPC_BINDING_HANDLE) -> *mut void;
         #[library("")]
-        extern "system" fn I_RpcGetSystemHandle(pMemory: *mut u8, Type: u8, AccessMask: u32, HandleIndex: u32, CallObj: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcGetSystemHandle(pMemory: *mut u8, Type: u8, AccessMask: u32, HandleIndex: u32, #[r#in] #[out] CallObj: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcIfInqTransferSyntaxes(RpcIfHandle: RPC_IF_HANDLE, TransferSyntaxes: *mut RPC_TRANSFER_SYNTAX, TransferSyntaxSize: u32, TransferSyntaxCount: *mut u32) -> RPC_STATUS;
         #[library("")]
@@ -94,7 +94,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcNsInterfaceUnexported(EntryNameSyntax: u32, EntryName: *mut u16, RpcInterfaceInformation: *mut RPC_SERVER_INTERFACE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcOpenClientProcess(Binding: RPC_BINDING_HANDLE, DesiredAccess: u32, ClientProcess: *mut *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcOpenClientProcess(#[opt] Binding: RPC_BINDING_HANDLE, DesiredAccess: u32, ClientProcess: *mut *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcPauseExecution(Milliseconds: u32);
         extern fn I_RpcPerformCalloutFn(Context: *mut void, CallOutState: *mut RDR_CALLOUT_STATE, Stage: RPC_HTTP_REDIRECTOR_STAGE) -> RPC_STATUS;
@@ -137,7 +137,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcServerDisableExceptionFilter() -> i32;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerGetAssociationID(Binding: RPC_BINDING_HANDLE, AssociationID: *mut u32) -> RPC_STATUS;
+        extern "system" fn I_RpcServerGetAssociationID(#[opt] Binding: RPC_BINDING_HANDLE, AssociationID: *mut u32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcServerInqAddressChangeFn() -> *mut u8;
         #[library("RPCRT4.dll")]
@@ -157,29 +157,29 @@ mod Windows {
         #[library("")]
         extern "system" fn I_RpcServerStopListening() -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerSubscribeForDisconnectNotification(Binding: RPC_BINDING_HANDLE, hEvent: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcServerSubscribeForDisconnectNotification(#[opt] Binding: RPC_BINDING_HANDLE, #[r#in] #[opt] hEvent: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerSubscribeForDisconnectNotification2(Binding: RPC_BINDING_HANDLE, hEvent: *mut void, SubscriptionId: *mut UUID) -> RPC_STATUS;
+        extern "system" fn I_RpcServerSubscribeForDisconnectNotification2(#[opt] Binding: RPC_BINDING_HANDLE, #[r#in] hEvent: *mut void, SubscriptionId: *mut UUID) -> RPC_STATUS;
         #[library("")]
         extern "system" fn I_RpcServerUnregisterEndpointA(Protseq: RPC_CSTR, Endpoint: RPC_CSTR) -> RPC_STATUS;
         #[library("")]
         extern "system" fn I_RpcServerUnregisterEndpointW(Protseq: RPC_WSTR, Endpoint: RPC_WSTR) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerUnsubscribeForDisconnectNotification(Binding: RPC_BINDING_HANDLE, SubscriptionId: UUID) -> RPC_STATUS;
+        extern "system" fn I_RpcServerUnsubscribeForDisconnectNotification(#[opt] Binding: RPC_BINDING_HANDLE, SubscriptionId: UUID) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerUseProtseq2A(NetworkAddress: RPC_CSTR, Protseq: RPC_CSTR, MaxCalls: u32, SecurityDescriptor: *mut void, Policy: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcServerUseProtseq2A(#[opt] NetworkAddress: RPC_CSTR, Protseq: RPC_CSTR, MaxCalls: u32, #[r#in] #[opt] SecurityDescriptor: *mut void, #[r#in] Policy: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerUseProtseq2W(NetworkAddress: RPC_WSTR, Protseq: RPC_WSTR, MaxCalls: u32, SecurityDescriptor: *mut void, Policy: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcServerUseProtseq2W(#[opt] NetworkAddress: RPC_WSTR, Protseq: RPC_WSTR, MaxCalls: u32, #[r#in] #[opt] SecurityDescriptor: *mut void, #[r#in] Policy: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerUseProtseqEp2A(NetworkAddress: RPC_CSTR, Protseq: RPC_CSTR, MaxCalls: u32, Endpoint: RPC_CSTR, SecurityDescriptor: *mut void, Policy: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcServerUseProtseqEp2A(#[opt] NetworkAddress: RPC_CSTR, Protseq: RPC_CSTR, MaxCalls: u32, Endpoint: RPC_CSTR, #[r#in] #[opt] SecurityDescriptor: *mut void, #[r#in] Policy: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcServerUseProtseqEp2W(NetworkAddress: RPC_WSTR, Protseq: RPC_WSTR, MaxCalls: u32, Endpoint: RPC_WSTR, SecurityDescriptor: *mut void, Policy: *mut void) -> RPC_STATUS;
+        extern "system" fn I_RpcServerUseProtseqEp2W(#[opt] NetworkAddress: RPC_WSTR, Protseq: RPC_WSTR, MaxCalls: u32, Endpoint: RPC_WSTR, #[r#in] #[opt] SecurityDescriptor: *mut void, #[r#in] Policy: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcSessionStrictContextHandle();
         #[library("")]
         extern "system" fn I_RpcSetServerContextList(BindingHandle: RPC_BINDING_HANDLE, ServerContextList: *mut void);
         #[library("")]
-        extern "system" fn I_RpcSetSystemHandle(Handle: *mut void, Type: u8, AccessMask: u32, CallObj: *mut void, HandleIndex: *mut u32) -> RPC_STATUS;
+        extern "system" fn I_RpcSetSystemHandle(#[r#in] Handle: *mut void, Type: u8, AccessMask: u32, #[r#in] #[out] CallObj: *mut void, HandleIndex: *mut u32) -> RPC_STATUS;
         #[library("")]
         extern "system" fn I_RpcSetThreadParams(fClientFree: i32, Context: *mut void, hWndClient: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
@@ -187,7 +187,7 @@ mod Windows {
         #[library("")]
         extern "system" fn I_RpcStopMonitorAssociation(Handle: RPC_BINDING_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern "system" fn I_RpcSystemHandleTypeSpecificWork(Handle: *mut void, ActualType: u8, IdlType: u8, MarshalDirection: LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION) -> RPC_STATUS;
+        extern "system" fn I_RpcSystemHandleTypeSpecificWork(#[r#in] #[out] Handle: *mut void, ActualType: u8, IdlType: u8, MarshalDirection: LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern "system" fn I_RpcTurnOnEEInfoPropagation() -> RPC_STATUS;
         #[library("")]

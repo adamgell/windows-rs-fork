@@ -5,6 +5,7 @@ windows_link::link!("gdi32.dll" "system" fn DeleteDC(hdc : HDC) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn DeleteObject(ho : HGDIOBJ) -> BOOL);
 windows_link::link!("user32.dll" "system" fn GetMessageA(lpmsg : LPMSG, hwnd : HWND, wmsgfiltermin : UINT, wmsgfiltermax : UINT) -> BOOL);
 windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : LPCSTR, lpcaption : LPCSTR, utype : UINT) -> i32);
+windows_link::link!("gdi32.dll" "system" fn Polyline(hdc : HDC, apt : *const POINT, cpt : i32) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ) -> HGDIOBJ);
 pub type BOOL = i32;
 pub type DWORD = u32;

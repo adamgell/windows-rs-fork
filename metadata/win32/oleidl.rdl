@@ -116,7 +116,7 @@ mod Windows {
         }
         #[guid(0x00000104_0000_0000_c000_000000000046)]
         interface IEnumOLEVERB: IUnknown {
-            fn Next(&self, celt: ULONG, #[out] rgelt: LPOLEVERB, pceltFetched: *mut ULONG) -> HRESULT;
+            fn Next(&self, celt: ULONG, #[out] rgelt: LPOLEVERB, #[opt] pceltFetched: *mut ULONG) -> HRESULT;
             fn Skip(&self, celt: ULONG) -> HRESULT;
             fn Reset(&self,) -> HRESULT;
             fn Clone(&self, ppenum: *mut IEnumOLEVERB) -> HRESULT;
@@ -140,7 +140,7 @@ mod Windows {
         }
         #[guid(0x00000128_0000_0000_c000_000000000046)]
         interface IOleCache2: IOleCache {
-            fn UpdateCache(&self, pDataObject: LPDATAOBJECT, grfUpdf: DWORD, pReserved: LPVOID) -> HRESULT;
+            fn UpdateCache(&self, pDataObject: LPDATAOBJECT, grfUpdf: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: LPVOID) -> HRESULT;
             fn DiscardCache(&self, dwDiscardOptions: DWORD) -> HRESULT;
         }
         #[guid(0x00000129_0000_0000_c000_000000000046)]
@@ -164,7 +164,7 @@ mod Windows {
         }
         #[guid(0x00000117_0000_0000_c000_000000000046)]
         interface IOleInPlaceActiveObject: IOleWindow {
-            fn TranslateAcceleratorA(&self, lpmsg: LPMSG) -> HRESULT;
+            fn TranslateAcceleratorA(&self, #[opt] lpmsg: LPMSG) -> HRESULT;
             fn OnFrameWindowActivate(&self, fActivate: BOOL) -> HRESULT;
             fn OnDocWindowActivate(&self, fActivate: BOOL) -> HRESULT;
             fn ResizeBorder(&self, prcBorder: LPCRECT, pUIWindow: IOleInPlaceUIWindow, fFrameWindow: BOOL) -> HRESULT;
@@ -261,12 +261,12 @@ mod Windows {
         }
         #[guid(0x0000010d_0000_0000_c000_000000000046)]
         interface IViewObject: IUnknown {
-            fn Draw(&self, dwDrawAspect: DWORD, lindex: LONG, #[r#in] pvAspect: *mut void, #[r#in] ptd: *mut DVTARGETDEVICE, hdcTargetDev: HDC, hdcDraw: HDC, lprcBounds: LPCRECTL, lprcWBounds: LPCRECTL, #[r#in] pfnContinue: *mut u8, dwContinue: ULONG_PTR) -> HRESULT;
-            fn GetColorSet(&self, dwDrawAspect: DWORD, lindex: LONG, #[r#in] pvAspect: *mut void, #[r#in] ptd: *mut DVTARGETDEVICE, hicTargetDev: HDC, ppColorSet: *mut *mut LOGPALETTE) -> HRESULT;
+            fn Draw(&self, dwDrawAspect: DWORD, lindex: LONG, #[r#in] pvAspect: *mut void, #[r#in] #[opt] ptd: *mut DVTARGETDEVICE, #[opt] hdcTargetDev: HDC, hdcDraw: HDC, #[opt] lprcBounds: LPCRECTL, #[opt] lprcWBounds: LPCRECTL, #[r#in] #[opt] pfnContinue: *mut u8, dwContinue: ULONG_PTR) -> HRESULT;
+            fn GetColorSet(&self, dwDrawAspect: DWORD, lindex: LONG, #[r#in] pvAspect: *mut void, #[r#in] #[opt] ptd: *mut DVTARGETDEVICE, #[opt] hicTargetDev: HDC, ppColorSet: *mut *mut LOGPALETTE) -> HRESULT;
             fn Freeze(&self, dwDrawAspect: DWORD, lindex: LONG, #[r#in] pvAspect: *mut void, pdwFreeze: *mut DWORD) -> HRESULT;
             fn Unfreeze(&self, dwFreeze: DWORD) -> HRESULT;
             fn SetAdvise(&self, aspects: DWORD, advf: DWORD, pAdvSink: IAdviseSink) -> HRESULT;
-            fn GetAdvise(&self, pAspects: *mut DWORD, pAdvf: *mut DWORD, ppAdvSink: *mut IAdviseSink) -> HRESULT;
+            fn GetAdvise(&self, #[opt] pAspects: *mut DWORD, #[opt] pAdvf: *mut DWORD, ppAdvSink: *mut IAdviseSink) -> HRESULT;
         }
         #[guid(0x00000127_0000_0000_c000_000000000046)]
         interface IViewObject2: IViewObject {

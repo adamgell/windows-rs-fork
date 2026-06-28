@@ -24,6 +24,13 @@ const METADATA_SEED: &str = "metadata.rdl";
 const CLANG_ARGS: [&str; 2] = ["-x", "c++"];
 const CLANG_TARGET: &str = "x86_64-pc-windows-msvc";
 
+/// SAL capture shim, force-included (`-include`) ahead of the translation unit.
+/// Under a clang `*-windows-msvc` target the SDK's `<sal.h>` expands SAL to forms
+/// libclang drops, so SAL is otherwise invisible; this shim trips the real
+/// `<sal.h>` guard and then redefines the high-value macros as `annotate` stubs the
+/// scraper can read. See the file header in `sal.h` for details.
+const SAL_SHIM: &str = "crates/tools/win32/src/sal.h";
+
 /// Prelude included ahead of every API header. Most SDK headers assume the
 /// fundamental types (`HANDLE`, `DWORD`, `HWND`, …) are already in scope via
 /// `windows.h`; parsing the headers as a single translation unit with this prelude
@@ -119,6 +126,7 @@ fn main() {
     clang
         .target(CLANG_TARGET)
         .args(CLANG_ARGS)
+        .args(["-include", SAL_SHIM])
         .args(&include_args)
         .input_str(&source);
 

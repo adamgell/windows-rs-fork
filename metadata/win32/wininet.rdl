@@ -59,21 +59,21 @@ mod Windows {
         const CERN_PROXY_INTERNET_ACCESS: i32 = 3;
         const COOKIE_CACHE_ENTRY: i32 = 1048576;
         #[library("WININET.dll")]
-        extern "system" fn CommitUrlCacheEntryA(lpszUrlName: LPCSTR, lpszLocalFileName: LPCSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: DWORD, lpHeaderInfo: LPBYTE, cchHeaderInfo: DWORD, lpszFileExtension: LPCSTR, lpszOriginalUrl: LPCSTR) -> BOOL;
+        extern "system" fn CommitUrlCacheEntryA(lpszUrlName: LPCSTR, #[opt] lpszLocalFileName: LPCSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] lpHeaderInfo: LPBYTE, cchHeaderInfo: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpszFileExtension: LPCSTR, #[opt] lpszOriginalUrl: LPCSTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn CommitUrlCacheEntryW(lpszUrlName: LPCWSTR, lpszLocalFileName: LPCWSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: DWORD, lpszHeaderInfo: LPWSTR, cchHeaderInfo: DWORD, lpszFileExtension: LPCWSTR, lpszOriginalUrl: LPCWSTR) -> BOOL;
+        extern "system" fn CommitUrlCacheEntryW(lpszUrlName: LPCWSTR, #[opt] lpszLocalFileName: LPCWSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] lpszHeaderInfo: LPWSTR, cchHeaderInfo: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpszFileExtension: LPCWSTR, #[opt] lpszOriginalUrl: LPCWSTR) -> BOOL;
         struct CookieDecision {
             dwCookieState: DWORD,
             fAllowSession: BOOL,
         }
         #[library("WININET.dll")]
-        extern "system" fn CreateMD5SSOHash(pszChallengeInfo: PWSTR, pwszRealm: PWSTR, pwszTarget: PWSTR, pbHexHash: PBYTE) -> BOOL;
+        extern "system" fn CreateMD5SSOHash(pszChallengeInfo: PWSTR, pwszRealm: PWSTR, pwszTarget: PWSTR, #[out] pbHexHash: PBYTE) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn CreateUrlCacheEntryA(lpszUrlName: LPCSTR, dwExpectedFileSize: DWORD, lpszFileExtension: LPCSTR, lpszFileName: LPSTR, dwReserved: DWORD) -> BOOL;
+        extern "system" fn CreateUrlCacheEntryA(lpszUrlName: LPCSTR, dwExpectedFileSize: DWORD, #[opt] lpszFileExtension: LPCSTR, #[r#in] #[out] lpszFileName: LPSTR, dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn CreateUrlCacheEntryW(lpszUrlName: LPCWSTR, dwExpectedFileSize: DWORD, lpszFileExtension: LPCWSTR, lpszFileName: LPWSTR, dwReserved: DWORD) -> BOOL;
+        extern "system" fn CreateUrlCacheEntryW(lpszUrlName: LPCWSTR, dwExpectedFileSize: DWORD, #[opt] lpszFileExtension: LPCWSTR, #[r#in] #[out] lpszFileName: LPWSTR, dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn CreateUrlCacheGroup(dwFlags: DWORD, lpReserved: LPVOID) -> GROUPID;
+        extern "system" fn CreateUrlCacheGroup(dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> GROUPID;
         #[library("WININET.dll")]
         extern "system" fn DeleteUrlCacheEntry(lpszUrlName: LPCSTR) -> BOOL;
         #[library("WININET.dll")]
@@ -81,11 +81,11 @@ mod Windows {
         #[library("WININET.dll")]
         extern "system" fn DeleteUrlCacheEntryW(lpszUrlName: LPCWSTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn DeleteUrlCacheGroup(GroupId: GROUPID, dwFlags: DWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn DeleteUrlCacheGroup(GroupId: GROUPID, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn DeleteWpadCacheForNetworks(param0: WPAD_CACHE_DELETE) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn DetectAutoProxyUrl(pszAutoProxyUrl: PSTR, cchAutoProxyUrl: DWORD, dwDetectFlags: DWORD) -> BOOL;
+        extern "system" fn DetectAutoProxyUrl(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszAutoProxyUrl: PSTR, cchAutoProxyUrl: DWORD, dwDetectFlags: DWORD) -> BOOL;
         const EDITED_CACHE_ENTRY: i32 = 8;
         const ERROR_FTP_DROPPED: i32 = 12111;
         const ERROR_FTP_NO_PASSIVE_MODE: i32 = 12112;
@@ -200,29 +200,29 @@ mod Windows {
         #[library("WININET.dll")]
         extern "system" fn FindCloseUrlCache(hEnumHandle: HANDLE) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FindFirstUrlCacheEntryA(lpszUrlSearchPattern: LPCSTR, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD) -> HANDLE;
+        extern "system" fn FindFirstUrlCacheEntryA(#[opt] lpszUrlSearchPattern: LPCSTR, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD) -> HANDLE;
         #[library("WININET.dll")]
-        extern "system" fn FindFirstUrlCacheEntryExA(lpszUrlSearchPattern: LPCSTR, dwFlags: DWORD, dwFilter: DWORD, GroupId: GROUPID, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD, lpGroupAttributes: LPVOID, lpcbGroupAttributes: LPDWORD, lpReserved: LPVOID) -> HANDLE;
+        extern "system" fn FindFirstUrlCacheEntryExA(#[opt] lpszUrlSearchPattern: LPCSTR, dwFlags: DWORD, dwFilter: DWORD, GroupId: GROUPID, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpGroupAttributes: LPVOID, #[Windows::Win32::Foundation::Metadata::Reserved] lpcbGroupAttributes: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> HANDLE;
         #[library("WININET.dll")]
-        extern "system" fn FindFirstUrlCacheEntryExW(lpszUrlSearchPattern: LPCWSTR, dwFlags: DWORD, dwFilter: DWORD, GroupId: GROUPID, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD, lpGroupAttributes: LPVOID, lpcbGroupAttributes: LPDWORD, lpReserved: LPVOID) -> HANDLE;
+        extern "system" fn FindFirstUrlCacheEntryExW(#[opt] lpszUrlSearchPattern: LPCWSTR, dwFlags: DWORD, dwFilter: DWORD, GroupId: GROUPID, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpGroupAttributes: LPVOID, #[Windows::Win32::Foundation::Metadata::Reserved] lpcbGroupAttributes: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> HANDLE;
         #[library("WININET.dll")]
-        extern "system" fn FindFirstUrlCacheEntryW(lpszUrlSearchPattern: LPCWSTR, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD) -> HANDLE;
+        extern "system" fn FindFirstUrlCacheEntryW(#[opt] lpszUrlSearchPattern: LPCWSTR, lpFirstCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD) -> HANDLE;
         #[library("WININET.dll")]
-        extern "system" fn FindFirstUrlCacheGroup(dwFlags: DWORD, dwFilter: DWORD, lpSearchCondition: LPVOID, dwSearchCondition: DWORD, lpGroupId: *mut GROUPID, lpReserved: LPVOID) -> HANDLE;
+        extern "system" fn FindFirstUrlCacheGroup(dwFlags: DWORD, dwFilter: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpSearchCondition: LPVOID, #[Windows::Win32::Foundation::Metadata::Reserved] dwSearchCondition: DWORD, lpGroupId: *mut GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> HANDLE;
         #[library("WININET.dll")]
-        extern "system" fn FindNextUrlCacheEntryA(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD) -> BOOL;
+        extern "system" fn FindNextUrlCacheEntryA(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FindNextUrlCacheEntryExA(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD, lpGroupAttributes: LPVOID, lpcbGroupAttributes: LPDWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn FindNextUrlCacheEntryExA(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpGroupAttributes: LPVOID, #[Windows::Win32::Foundation::Metadata::Reserved] lpcbGroupAttributes: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FindNextUrlCacheEntryExW(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD, lpGroupAttributes: LPVOID, lpcbGroupAttributes: LPDWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn FindNextUrlCacheEntryExW(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpGroupAttributes: LPVOID, #[Windows::Win32::Foundation::Metadata::Reserved] lpcbGroupAttributes: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FindNextUrlCacheEntryW(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD) -> BOOL;
+        extern "system" fn FindNextUrlCacheEntryW(hEnumHandle: HANDLE, lpNextCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FindNextUrlCacheGroup(hFind: HANDLE, lpGroupId: *mut GROUPID, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn FindNextUrlCacheGroup(hFind: HANDLE, lpGroupId: *mut GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpCommandA(hConnect: HINTERNET, fExpectResponse: BOOL, dwFlags: DWORD, lpszCommand: LPCSTR, dwContext: DWORD_PTR, phFtpCommand: *mut HINTERNET) -> BOOL;
+        extern "system" fn FtpCommandA(hConnect: HINTERNET, fExpectResponse: BOOL, dwFlags: DWORD, lpszCommand: LPCSTR, #[opt] dwContext: DWORD_PTR, #[opt] phFtpCommand: *mut HINTERNET) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpCommandW(hConnect: HINTERNET, fExpectResponse: BOOL, dwFlags: DWORD, lpszCommand: LPCWSTR, dwContext: DWORD_PTR, phFtpCommand: *mut HINTERNET) -> BOOL;
+        extern "system" fn FtpCommandW(hConnect: HINTERNET, fExpectResponse: BOOL, dwFlags: DWORD, lpszCommand: LPCWSTR, #[opt] dwContext: DWORD_PTR, #[opt] phFtpCommand: *mut HINTERNET) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn FtpCreateDirectoryA(hConnect: HINTERNET, lpszDirectory: LPCSTR) -> BOOL;
         #[library("WININET.dll")]
@@ -232,31 +232,31 @@ mod Windows {
         #[library("WININET.dll")]
         extern "system" fn FtpDeleteFileW(hConnect: HINTERNET, lpszFileName: LPCWSTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpFindFirstFileA(hConnect: HINTERNET, lpszSearchFile: LPCSTR, lpFindFileData: LPWIN32_FIND_DATAA, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn FtpFindFirstFileA(hConnect: HINTERNET, #[opt] lpszSearchFile: LPCSTR, #[out] #[opt] lpFindFileData: LPWIN32_FIND_DATAA, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn FtpFindFirstFileW(hConnect: HINTERNET, lpszSearchFile: LPCWSTR, lpFindFileData: LPWIN32_FIND_DATAW, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn FtpFindFirstFileW(hConnect: HINTERNET, #[opt] lpszSearchFile: LPCWSTR, #[out] #[opt] lpFindFileData: LPWIN32_FIND_DATAW, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn FtpGetCurrentDirectoryA(hConnect: HINTERNET, lpszCurrentDirectory: LPSTR, lpdwCurrentDirectory: LPDWORD) -> BOOL;
+        extern "system" fn FtpGetCurrentDirectoryA(hConnect: HINTERNET, #[out] lpszCurrentDirectory: LPSTR, #[r#in] #[out] lpdwCurrentDirectory: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpGetCurrentDirectoryW(hConnect: HINTERNET, lpszCurrentDirectory: LPWSTR, lpdwCurrentDirectory: LPDWORD) -> BOOL;
+        extern "system" fn FtpGetCurrentDirectoryW(hConnect: HINTERNET, #[out] lpszCurrentDirectory: LPWSTR, #[r#in] #[out] lpdwCurrentDirectory: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpGetFileA(hConnect: HINTERNET, lpszRemoteFile: LPCSTR, lpszNewFile: LPCSTR, fFailIfExists: BOOL, dwFlagsAndAttributes: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn FtpGetFileA(hConnect: HINTERNET, lpszRemoteFile: LPCSTR, lpszNewFile: LPCSTR, fFailIfExists: BOOL, dwFlagsAndAttributes: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpGetFileEx(hFtpSession: HINTERNET, lpszRemoteFile: LPCSTR, lpszNewFile: LPCWSTR, fFailIfExists: BOOL, dwFlagsAndAttributes: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn FtpGetFileEx(hFtpSession: HINTERNET, lpszRemoteFile: LPCSTR, lpszNewFile: LPCWSTR, fFailIfExists: BOOL, dwFlagsAndAttributes: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpGetFileSize(hFile: HINTERNET, lpdwFileSizeHigh: LPDWORD) -> DWORD;
+        extern "system" fn FtpGetFileSize(hFile: HINTERNET, #[out] #[opt] lpdwFileSizeHigh: LPDWORD) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn FtpGetFileW(hConnect: HINTERNET, lpszRemoteFile: LPCWSTR, lpszNewFile: LPCWSTR, fFailIfExists: BOOL, dwFlagsAndAttributes: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn FtpGetFileW(hConnect: HINTERNET, lpszRemoteFile: LPCWSTR, lpszNewFile: LPCWSTR, fFailIfExists: BOOL, dwFlagsAndAttributes: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpOpenFileA(hConnect: HINTERNET, lpszFileName: LPCSTR, dwAccess: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn FtpOpenFileA(hConnect: HINTERNET, lpszFileName: LPCSTR, dwAccess: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn FtpOpenFileW(hConnect: HINTERNET, lpszFileName: LPCWSTR, dwAccess: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn FtpOpenFileW(hConnect: HINTERNET, lpszFileName: LPCWSTR, dwAccess: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn FtpPutFileA(hConnect: HINTERNET, lpszLocalFile: LPCSTR, lpszNewRemoteFile: LPCSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn FtpPutFileA(hConnect: HINTERNET, lpszLocalFile: LPCSTR, lpszNewRemoteFile: LPCSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpPutFileEx(hFtpSession: HINTERNET, lpszLocalFile: LPCWSTR, lpszNewRemoteFile: LPCSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn FtpPutFileEx(hFtpSession: HINTERNET, lpszLocalFile: LPCWSTR, lpszNewRemoteFile: LPCSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn FtpPutFileW(hConnect: HINTERNET, lpszLocalFile: LPCWSTR, lpszNewRemoteFile: LPCWSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn FtpPutFileW(hConnect: HINTERNET, lpszLocalFile: LPCWSTR, lpszNewRemoteFile: LPCWSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn FtpRemoveDirectoryA(hConnect: HINTERNET, lpszDirectory: LPCSTR) -> BOOL;
         #[library("WININET.dll")]
@@ -428,43 +428,43 @@ mod Windows {
         const GROUPNAME_MAX_LENGTH: i32 = 120;
         const GROUP_OWNER_STORAGE_SIZE: i32 = 4;
         #[library("WININET.dll")]
-        extern "system" fn GetUrlCacheEntryInfoA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD) -> BOOL;
+        extern "system" fn GetUrlCacheEntryInfoA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] #[opt] lpcbCacheEntryInfo: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GetUrlCacheEntryInfoExA(lpszUrl: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD, lpszRedirectUrl: LPSTR, lpcbRedirectUrl: LPDWORD, lpReserved: LPVOID, dwFlags: DWORD) -> BOOL;
+        extern "system" fn GetUrlCacheEntryInfoExA(lpszUrl: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] #[opt] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpszRedirectUrl: LPSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpcbRedirectUrl: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GetUrlCacheEntryInfoExW(lpszUrl: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD, lpszRedirectUrl: LPWSTR, lpcbRedirectUrl: LPDWORD, lpReserved: LPVOID, dwFlags: DWORD) -> BOOL;
+        extern "system" fn GetUrlCacheEntryInfoExW(lpszUrl: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] #[opt] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpszRedirectUrl: LPWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpcbRedirectUrl: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GetUrlCacheEntryInfoW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD) -> BOOL;
+        extern "system" fn GetUrlCacheEntryInfoW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] #[opt] lpcbCacheEntryInfo: LPDWORD) -> BOOL;
         const GetUrlCacheGroupAttribute: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn GetUrlCacheGroupAttributeA(gid: GROUPID, dwFlags: DWORD, dwAttributes: DWORD, lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOA, lpcbGroupInfo: LPDWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn GetUrlCacheGroupAttributeA(gid: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: DWORD, dwAttributes: DWORD, #[out] lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOA, #[r#in] #[out] lpcbGroupInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GetUrlCacheGroupAttributeW(gid: GROUPID, dwFlags: DWORD, dwAttributes: DWORD, lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOW, lpcbGroupInfo: LPDWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn GetUrlCacheGroupAttributeW(gid: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: DWORD, dwAttributes: DWORD, #[out] lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOW, #[r#in] #[out] lpcbGroupInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         const GopherCreateLocator: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn GopherCreateLocatorA(lpszHost: LPCSTR, nServerPort: INTERNET_PORT, lpszDisplayString: LPCSTR, lpszSelectorString: LPCSTR, dwGopherType: DWORD, lpszLocator: LPSTR, lpdwBufferLength: LPDWORD) -> BOOL;
+        extern "system" fn GopherCreateLocatorA(lpszHost: LPCSTR, nServerPort: INTERNET_PORT, #[opt] lpszDisplayString: LPCSTR, #[opt] lpszSelectorString: LPCSTR, dwGopherType: DWORD, #[out] #[opt] lpszLocator: LPSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GopherCreateLocatorW(lpszHost: LPCWSTR, nServerPort: INTERNET_PORT, lpszDisplayString: LPCWSTR, lpszSelectorString: LPCWSTR, dwGopherType: DWORD, lpszLocator: LPWSTR, lpdwBufferLength: LPDWORD) -> BOOL;
+        extern "system" fn GopherCreateLocatorW(lpszHost: LPCWSTR, nServerPort: INTERNET_PORT, #[opt] lpszDisplayString: LPCWSTR, #[opt] lpszSelectorString: LPCWSTR, dwGopherType: DWORD, #[out] #[opt] lpszLocator: LPWSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD) -> BOOL;
         const GopherFindFirstFile: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn GopherFindFirstFileA(hConnect: HINTERNET, lpszLocator: LPCSTR, lpszSearchString: LPCSTR, lpFindData: LPGOPHER_FIND_DATAA, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn GopherFindFirstFileA(hConnect: HINTERNET, #[opt] lpszLocator: LPCSTR, #[opt] lpszSearchString: LPCSTR, #[out] #[opt] lpFindData: LPGOPHER_FIND_DATAA, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn GopherFindFirstFileW(hConnect: HINTERNET, lpszLocator: LPCWSTR, lpszSearchString: LPCWSTR, lpFindData: LPGOPHER_FIND_DATAW, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn GopherFindFirstFileW(hConnect: HINTERNET, #[opt] lpszLocator: LPCWSTR, #[opt] lpszSearchString: LPCWSTR, #[out] #[opt] lpFindData: LPGOPHER_FIND_DATAW, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         const GopherGetAttribute: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn GopherGetAttributeA(hConnect: HINTERNET, lpszLocator: LPCSTR, lpszAttributeName: LPCSTR, lpBuffer: LPBYTE, dwBufferLength: DWORD, lpdwCharactersReturned: LPDWORD, lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn GopherGetAttributeA(hConnect: HINTERNET, lpszLocator: LPCSTR, #[opt] lpszAttributeName: LPCSTR, lpBuffer: LPBYTE, dwBufferLength: DWORD, #[out] lpdwCharactersReturned: LPDWORD, #[opt] lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GopherGetAttributeW(hConnect: HINTERNET, lpszLocator: LPCWSTR, lpszAttributeName: LPCWSTR, lpBuffer: LPBYTE, dwBufferLength: DWORD, lpdwCharactersReturned: LPDWORD, lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn GopherGetAttributeW(hConnect: HINTERNET, lpszLocator: LPCWSTR, #[opt] lpszAttributeName: LPCWSTR, lpBuffer: LPBYTE, dwBufferLength: DWORD, #[out] lpdwCharactersReturned: LPDWORD, #[opt] lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, #[opt] dwContext: DWORD_PTR) -> BOOL;
         const GopherGetLocatorType: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn GopherGetLocatorTypeA(lpszLocator: LPCSTR, lpdwGopherType: LPDWORD) -> BOOL;
+        extern "system" fn GopherGetLocatorTypeA(lpszLocator: LPCSTR, #[out] lpdwGopherType: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn GopherGetLocatorTypeW(lpszLocator: LPCWSTR, lpdwGopherType: LPDWORD) -> BOOL;
+        extern "system" fn GopherGetLocatorTypeW(lpszLocator: LPCWSTR, #[out] lpdwGopherType: LPDWORD) -> BOOL;
         const GopherOpenFile: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn GopherOpenFileA(hConnect: HINTERNET, lpszLocator: LPCSTR, lpszView: LPCSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn GopherOpenFileA(hConnect: HINTERNET, lpszLocator: LPCSTR, #[opt] lpszView: LPCSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn GopherOpenFileW(hConnect: HINTERNET, lpszLocator: LPCWSTR, lpszView: LPCWSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn GopherOpenFileW(hConnect: HINTERNET, lpszLocator: LPCWSTR, #[opt] lpszView: LPCWSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         const HSR_ASYNC: i32 = 1;
         const HSR_CHUNKED: i32 = 32;
         const HSR_DOWNLOAD: i32 = 16;
@@ -608,31 +608,31 @@ mod Windows {
         extern "system" fn HttpAddRequestHeadersW(hRequest: HINTERNET, lpszHeaders: LPCWSTR, dwHeadersLength: DWORD, dwModifiers: DWORD) -> BOOL;
         const HttpEndRequest: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn HttpEndRequestA(hRequest: HINTERNET, lpBuffersOut: LPINTERNET_BUFFERSA, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn HttpEndRequestA(hRequest: HINTERNET, #[out] #[opt] lpBuffersOut: LPINTERNET_BUFFERSA, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn HttpEndRequestW(hRequest: HINTERNET, lpBuffersOut: LPINTERNET_BUFFERSW, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn HttpEndRequestW(hRequest: HINTERNET, #[out] #[opt] lpBuffersOut: LPINTERNET_BUFFERSW, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn HttpIsHostHstsEnabled(pcwszUrl: PCWSTR, pfIsHsts: PBOOL) -> DWORD;
+        extern "system" fn HttpIsHostHstsEnabled(pcwszUrl: PCWSTR, #[out] pfIsHsts: PBOOL) -> DWORD;
         const HttpOpenRequest: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn HttpOpenRequestA(hConnect: HINTERNET, lpszVerb: LPCSTR, lpszObjectName: LPCSTR, lpszVersion: LPCSTR, lpszReferrer: LPCSTR, lplpszAcceptTypes: *mut LPCSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn HttpOpenRequestA(hConnect: HINTERNET, #[opt] lpszVerb: LPCSTR, #[opt] lpszObjectName: LPCSTR, #[opt] lpszVersion: LPCSTR, #[opt] lpszReferrer: LPCSTR, #[r#in] #[opt] lplpszAcceptTypes: *mut LPCSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn HttpOpenRequestW(hConnect: HINTERNET, lpszVerb: LPCWSTR, lpszObjectName: LPCWSTR, lpszVersion: LPCWSTR, lpszReferrer: LPCWSTR, lplpszAcceptTypes: *mut LPCWSTR, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn HttpOpenRequestW(hConnect: HINTERNET, #[opt] lpszVerb: LPCWSTR, #[opt] lpszObjectName: LPCWSTR, #[opt] lpszVersion: LPCWSTR, #[opt] lpszReferrer: LPCWSTR, #[r#in] #[opt] lplpszAcceptTypes: *mut LPCWSTR, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         const HttpQueryInfo: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn HttpQueryInfoA(hRequest: HINTERNET, dwInfoLevel: DWORD, lpBuffer: LPVOID, lpdwBufferLength: LPDWORD, lpdwIndex: LPDWORD) -> BOOL;
+        extern "system" fn HttpQueryInfoA(hRequest: HINTERNET, dwInfoLevel: DWORD, lpBuffer: LPVOID, #[r#in] #[out] lpdwBufferLength: LPDWORD, #[r#in] #[out] #[opt] lpdwIndex: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn HttpQueryInfoW(hRequest: HINTERNET, dwInfoLevel: DWORD, lpBuffer: LPVOID, lpdwBufferLength: LPDWORD, lpdwIndex: LPDWORD) -> BOOL;
+        extern "system" fn HttpQueryInfoW(hRequest: HINTERNET, dwInfoLevel: DWORD, lpBuffer: LPVOID, #[r#in] #[out] lpdwBufferLength: LPDWORD, #[r#in] #[out] #[opt] lpdwIndex: LPDWORD) -> BOOL;
         const HttpSendRequest: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn HttpSendRequestA(hRequest: HINTERNET, lpszHeaders: LPCSTR, dwHeadersLength: DWORD, lpOptional: LPVOID, dwOptionalLength: DWORD) -> BOOL;
+        extern "system" fn HttpSendRequestA(hRequest: HINTERNET, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] lpszHeaders: LPCSTR, dwHeadersLength: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpOptional: LPVOID, dwOptionalLength: DWORD) -> BOOL;
         const HttpSendRequestEx: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn HttpSendRequestExA(hRequest: HINTERNET, lpBuffersIn: LPINTERNET_BUFFERSA, lpBuffersOut: LPINTERNET_BUFFERSA, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn HttpSendRequestExA(hRequest: HINTERNET, #[opt] lpBuffersIn: LPINTERNET_BUFFERSA, #[out] #[opt] lpBuffersOut: LPINTERNET_BUFFERSA, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn HttpSendRequestExW(hRequest: HINTERNET, lpBuffersIn: LPINTERNET_BUFFERSW, lpBuffersOut: LPINTERNET_BUFFERSW, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn HttpSendRequestExW(hRequest: HINTERNET, #[opt] lpBuffersIn: LPINTERNET_BUFFERSW, #[out] #[opt] lpBuffersOut: LPINTERNET_BUFFERSW, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn HttpSendRequestW(hRequest: HINTERNET, lpszHeaders: LPCWSTR, dwHeadersLength: DWORD, lpOptional: LPVOID, dwOptionalLength: DWORD) -> BOOL;
+        extern "system" fn HttpSendRequestW(hRequest: HINTERNET, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] lpszHeaders: LPCWSTR, dwHeadersLength: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpOptional: LPVOID, dwOptionalLength: DWORD) -> BOOL;
         const ICU_USERNAME: i32 = 1073741824;
         const IDSI_FLAG_KEEP_ALIVE: i32 = 1;
         const IDSI_FLAG_PROXY: i32 = 4;
@@ -1131,14 +1131,14 @@ mod Windows {
         #[library("")]
         extern "C" fn InternetAuthNotifyCallback(dwContext: DWORD_PTR, dwReturn: DWORD, lpReserved: LPVOID) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetAutodial(dwFlags: DWORD, hwndParent: HWND) -> BOOL;
+        extern "system" fn InternetAutodial(dwFlags: DWORD, #[opt] hwndParent: HWND) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetAutodialHangup(dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetAutodialHangup(#[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         const InternetCanonicalizeUrl: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetCanonicalizeUrlA(lpszUrl: LPCSTR, lpszBuffer: LPSTR, lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetCanonicalizeUrlA(lpszUrl: LPCSTR, #[out] lpszBuffer: LPSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetCanonicalizeUrlW(lpszUrl: LPCWSTR, lpszBuffer: LPWSTR, lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetCanonicalizeUrlW(lpszUrl: LPCWSTR, #[out] lpszBuffer: LPWSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
         const InternetCheckConnection: i32 = 0;
         #[library("WININET.dll")]
         extern "system" fn InternetCheckConnectionA(lpszUrl: LPCSTR, dwFlags: DWORD, dwReserved: DWORD) -> BOOL;
@@ -1150,9 +1150,9 @@ mod Windows {
         extern "system" fn InternetCloseHandle(hInternet: HINTERNET) -> BOOL;
         const InternetCombineUrl: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetCombineUrlA(lpszBaseUrl: LPCSTR, lpszRelativeUrl: LPCSTR, lpszBuffer: LPSTR, lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetCombineUrlA(lpszBaseUrl: LPCSTR, lpszRelativeUrl: LPCSTR, #[out] lpszBuffer: LPSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetCombineUrlW(lpszBaseUrl: LPCWSTR, lpszRelativeUrl: LPCWSTR, lpszBuffer: LPWSTR, lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetCombineUrlW(lpszBaseUrl: LPCWSTR, lpszRelativeUrl: LPCWSTR, #[out] lpszBuffer: LPWSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn InternetConfirmZoneCrossing(hWnd: HWND, szUrlPrev: LPSTR, szUrlNew: LPSTR, bPost: BOOL) -> DWORD;
         #[library("WININET.dll")]
@@ -1161,9 +1161,9 @@ mod Windows {
         extern "system" fn InternetConfirmZoneCrossingW(hWnd: HWND, szUrlPrev: LPWSTR, szUrlNew: LPWSTR, bPost: BOOL) -> DWORD;
         const InternetConnect: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetConnectA(hInternet: HINTERNET, lpszServerName: LPCSTR, nServerPort: INTERNET_PORT, lpszUserName: LPCSTR, lpszPassword: LPCSTR, dwService: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn InternetConnectA(hInternet: HINTERNET, lpszServerName: LPCSTR, nServerPort: INTERNET_PORT, #[opt] lpszUserName: LPCSTR, #[opt] lpszPassword: LPCSTR, dwService: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn InternetConnectW(hInternet: HINTERNET, lpszServerName: LPCWSTR, nServerPort: INTERNET_PORT, lpszUserName: LPCWSTR, lpszPassword: LPCWSTR, dwService: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn InternetConnectW(hInternet: HINTERNET, lpszServerName: LPCWSTR, nServerPort: INTERNET_PORT, #[opt] lpszUserName: LPCWSTR, #[opt] lpszPassword: LPCWSTR, dwService: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         struct InternetCookieHistory {
             fAccepted: BOOL,
             fLeashed: BOOL,
@@ -1182,157 +1182,157 @@ mod Windows {
         }
         const InternetCrackUrl: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetCrackUrlA(lpszUrl: LPCSTR, dwUrlLength: DWORD, dwFlags: DWORD, lpUrlComponents: LPURL_COMPONENTSA) -> BOOL;
+        extern "system" fn InternetCrackUrlA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lpszUrl: LPCSTR, dwUrlLength: DWORD, dwFlags: DWORD, #[r#in] #[out] lpUrlComponents: LPURL_COMPONENTSA) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetCrackUrlW(lpszUrl: LPCWSTR, dwUrlLength: DWORD, dwFlags: DWORD, lpUrlComponents: LPURL_COMPONENTSW) -> BOOL;
+        extern "system" fn InternetCrackUrlW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lpszUrl: LPCWSTR, dwUrlLength: DWORD, dwFlags: DWORD, #[r#in] #[out] lpUrlComponents: LPURL_COMPONENTSW) -> BOOL;
         const InternetCreateUrl: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetCreateUrlA(lpUrlComponents: LPURL_COMPONENTSA, dwFlags: DWORD, lpszUrl: LPSTR, lpdwUrlLength: LPDWORD) -> BOOL;
+        extern "system" fn InternetCreateUrlA(lpUrlComponents: LPURL_COMPONENTSA, dwFlags: DWORD, #[out] #[opt] lpszUrl: LPSTR, #[r#in] #[out] lpdwUrlLength: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetCreateUrlW(lpUrlComponents: LPURL_COMPONENTSW, dwFlags: DWORD, lpszUrl: LPWSTR, lpdwUrlLength: LPDWORD) -> BOOL;
+        extern "system" fn InternetCreateUrlW(lpUrlComponents: LPURL_COMPONENTSW, dwFlags: DWORD, #[out] #[opt] lpszUrl: LPWSTR, #[r#in] #[out] lpdwUrlLength: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetDial(hwndParent: HWND, lpszConnectoid: LPSTR, dwFlags: DWORD, lpdwConnection: LPDWORD, dwReserved: DWORD) -> DWORD;
+        extern "system" fn InternetDial(hwndParent: HWND, #[opt] lpszConnectoid: LPSTR, dwFlags: DWORD, #[out] lpdwConnection: LPDWORD, dwReserved: DWORD) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetDialA(hwndParent: HWND, lpszConnectoid: LPSTR, dwFlags: DWORD, lpdwConnection: *mut DWORD_PTR, dwReserved: DWORD) -> DWORD;
+        extern "system" fn InternetDialA(hwndParent: HWND, #[opt] lpszConnectoid: LPSTR, dwFlags: DWORD, lpdwConnection: *mut DWORD_PTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetDialW(hwndParent: HWND, lpszConnectoid: LPWSTR, dwFlags: DWORD, lpdwConnection: *mut DWORD_PTR, dwReserved: DWORD) -> DWORD;
+        extern "system" fn InternetDialW(hwndParent: HWND, #[opt] lpszConnectoid: LPWSTR, dwFlags: DWORD, lpdwConnection: *mut DWORD_PTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> DWORD;
         const InternetEnumPerSiteCookieDecision: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetEnumPerSiteCookieDecisionA(pszSiteName: LPSTR, pcSiteNameSize: *mut u32, pdwDecision: *mut u32, dwIndex: u32) -> BOOL;
+        extern "system" fn InternetEnumPerSiteCookieDecisionA(pszSiteName: LPSTR, #[r#in] #[out] pcSiteNameSize: *mut u32, pdwDecision: *mut u32, dwIndex: u32) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetEnumPerSiteCookieDecisionW(pszSiteName: LPWSTR, pcSiteNameSize: *mut u32, pdwDecision: *mut u32, dwIndex: u32) -> BOOL;
+        extern "system" fn InternetEnumPerSiteCookieDecisionW(pszSiteName: LPWSTR, #[r#in] #[out] pcSiteNameSize: *mut u32, pdwDecision: *mut u32, dwIndex: u32) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetErrorDlg(hWnd: HWND, hRequest: HINTERNET, dwError: DWORD, dwFlags: DWORD, lppvData: *mut LPVOID) -> DWORD;
+        extern "system" fn InternetErrorDlg(hWnd: HWND, #[r#in] #[out] #[opt] hRequest: HINTERNET, dwError: DWORD, dwFlags: DWORD, #[r#in] #[out] #[opt] lppvData: *mut LPVOID) -> DWORD;
         const InternetFindNextFile: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetFindNextFileA(hFind: HINTERNET, lpvFindData: LPVOID) -> BOOL;
+        extern "system" fn InternetFindNextFileA(hFind: HINTERNET, #[out] lpvFindData: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetFindNextFileW(hFind: HINTERNET, lpvFindData: LPVOID) -> BOOL;
+        extern "system" fn InternetFindNextFileW(hFind: HINTERNET, #[out] lpvFindData: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetFreeCookies(pCookies: *mut INTERNET_COOKIE2, dwCookieCount: DWORD);
+        extern "system" fn InternetFreeCookies(#[r#in] #[out] #[opt] pCookies: *mut INTERNET_COOKIE2, dwCookieCount: DWORD);
         #[library("WININET.dll")]
-        extern "system" fn InternetGetConnectedState(lpdwFlags: LPDWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetGetConnectedState(#[out] lpdwFlags: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetConnectedStateEx(lpdwFlags: LPDWORD, lpszConnectionName: LPSTR, dwNameLen: DWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetGetConnectedStateEx(#[out] lpdwFlags: LPDWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszConnectionName: LPSTR, dwNameLen: DWORD, dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetConnectedStateExA(lpdwFlags: LPDWORD, lpszConnectionName: LPSTR, cchNameLen: DWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetGetConnectedStateExA(#[out] #[opt] lpdwFlags: LPDWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszConnectionName: LPSTR, cchNameLen: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetConnectedStateExW(lpdwFlags: LPDWORD, lpszConnectionName: LPWSTR, cchNameLen: DWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetGetConnectedStateExW(#[out] #[opt] lpdwFlags: LPDWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszConnectionName: LPWSTR, cchNameLen: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         const InternetGetCookie: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetCookieA(lpszUrl: LPCSTR, lpszCookieName: LPCSTR, lpszCookieData: LPSTR, lpdwSize: LPDWORD) -> BOOL;
+        extern "system" fn InternetGetCookieA(lpszUrl: LPCSTR, #[opt] lpszCookieName: LPCSTR, #[out] #[opt] lpszCookieData: LPSTR, #[r#in] #[out] lpdwSize: LPDWORD) -> BOOL;
         const InternetGetCookieEx: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetCookieEx2(pcwszUrl: PCWSTR, pcwszCookieName: PCWSTR, dwFlags: DWORD, ppCookies: *mut *mut INTERNET_COOKIE2, pdwCookieCount: PDWORD) -> DWORD;
+        extern "system" fn InternetGetCookieEx2(pcwszUrl: PCWSTR, #[opt] pcwszCookieName: PCWSTR, dwFlags: DWORD, ppCookies: *mut *mut INTERNET_COOKIE2, #[out] pdwCookieCount: PDWORD) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetCookieExA(lpszUrl: LPCSTR, lpszCookieName: LPCSTR, lpszCookieData: LPSTR, lpdwSize: LPDWORD, dwFlags: DWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn InternetGetCookieExA(lpszUrl: LPCSTR, #[opt] lpszCookieName: LPCSTR, #[opt] lpszCookieData: LPSTR, #[r#in] #[out] lpdwSize: LPDWORD, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetCookieExW(lpszUrl: LPCWSTR, lpszCookieName: LPCWSTR, lpszCookieData: LPWSTR, lpdwSize: LPDWORD, dwFlags: DWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn InternetGetCookieExW(lpszUrl: LPCWSTR, #[opt] lpszCookieName: LPCWSTR, #[opt] lpszCookieData: LPWSTR, #[r#in] #[out] lpdwSize: LPDWORD, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetCookieW(lpszUrl: LPCWSTR, lpszCookieName: LPCWSTR, lpszCookieData: LPWSTR, lpdwSize: LPDWORD) -> BOOL;
+        extern "system" fn InternetGetCookieW(lpszUrl: LPCWSTR, #[opt] lpszCookieName: LPCWSTR, #[out] #[opt] lpszCookieData: LPWSTR, #[r#in] #[out] lpdwSize: LPDWORD) -> BOOL;
         const InternetGetLastResponseInfo: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetLastResponseInfoA(lpdwError: LPDWORD, lpszBuffer: LPSTR, lpdwBufferLength: LPDWORD) -> BOOL;
+        extern "system" fn InternetGetLastResponseInfoA(#[out] lpdwError: LPDWORD, #[out] #[opt] lpszBuffer: LPSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGetLastResponseInfoW(lpdwError: LPDWORD, lpszBuffer: LPWSTR, lpdwBufferLength: LPDWORD) -> BOOL;
+        extern "system" fn InternetGetLastResponseInfoW(#[out] lpdwError: LPDWORD, #[out] #[opt] lpszBuffer: LPWSTR, #[r#in] #[out] lpdwBufferLength: LPDWORD) -> BOOL;
         const InternetGetPerSiteCookieDecision: i32 = 0;
         #[library("WININET.dll")]
         extern "system" fn InternetGetPerSiteCookieDecisionA(pchHostName: LPCSTR, pResult: *mut u32) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn InternetGetPerSiteCookieDecisionW(pchHostName: LPCWSTR, pResult: *mut u32) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGoOnline(lpszURL: LPSTR, hwndParent: HWND, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetGoOnline(#[opt] lpszURL: LPSTR, hwndParent: HWND, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGoOnlineA(lpszURL: LPCSTR, hwndParent: HWND, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetGoOnlineA(#[opt] lpszURL: LPCSTR, hwndParent: HWND, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetGoOnlineW(lpszURL: LPCWSTR, hwndParent: HWND, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetGoOnlineW(#[opt] lpszURL: LPCWSTR, hwndParent: HWND, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetHangUp(dwConnection: DWORD_PTR, dwReserved: DWORD) -> DWORD;
+        extern "system" fn InternetHangUp(dwConnection: DWORD_PTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> DWORD;
         #[library("WININET.dll")]
         extern "system" fn InternetInitializeAutoProxyDll(dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn InternetLockRequestFile(hInternet: HINTERNET, lphLockRequestInfo: *mut HANDLE) -> BOOL;
         const InternetOpen: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetOpenA(lpszAgent: LPCSTR, dwAccessType: DWORD, lpszProxy: LPCSTR, lpszProxyBypass: LPCSTR, dwFlags: DWORD) -> HINTERNET;
+        extern "system" fn InternetOpenA(#[opt] lpszAgent: LPCSTR, dwAccessType: DWORD, #[opt] lpszProxy: LPCSTR, #[opt] lpszProxyBypass: LPCSTR, dwFlags: DWORD) -> HINTERNET;
         const InternetOpenUrl: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetOpenUrlA(hInternet: HINTERNET, lpszUrl: LPCSTR, lpszHeaders: LPCSTR, dwHeadersLength: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn InternetOpenUrlA(hInternet: HINTERNET, lpszUrl: LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] lpszHeaders: LPCSTR, dwHeadersLength: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn InternetOpenUrlW(hInternet: HINTERNET, lpszUrl: LPCWSTR, lpszHeaders: LPCWSTR, dwHeadersLength: DWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> HINTERNET;
+        extern "system" fn InternetOpenUrlW(hInternet: HINTERNET, lpszUrl: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] lpszHeaders: LPCWSTR, dwHeadersLength: DWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn InternetOpenW(lpszAgent: LPCWSTR, dwAccessType: DWORD, lpszProxy: LPCWSTR, lpszProxyBypass: LPCWSTR, dwFlags: DWORD) -> HINTERNET;
+        extern "system" fn InternetOpenW(#[opt] lpszAgent: LPCWSTR, dwAccessType: DWORD, #[opt] lpszProxy: LPCWSTR, #[opt] lpszProxyBypass: LPCWSTR, dwFlags: DWORD) -> HINTERNET;
         #[library("WININET.dll")]
-        extern "system" fn InternetQueryDataAvailable(hFile: HINTERNET, lpdwNumberOfBytesAvailable: LPDWORD, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn InternetQueryDataAvailable(hFile: HINTERNET, #[out] #[opt] lpdwNumberOfBytesAvailable: LPDWORD, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         const InternetQueryOption: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetQueryOptionA(hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, lpdwBufferLength: LPDWORD) -> BOOL;
+        extern "system" fn InternetQueryOptionA(#[opt] hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, #[r#in] #[out] lpdwBufferLength: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetQueryOptionW(hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, lpdwBufferLength: LPDWORD) -> BOOL;
+        extern "system" fn InternetQueryOptionW(#[opt] hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, #[r#in] #[out] lpdwBufferLength: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetReadFile(hFile: HINTERNET, lpBuffer: LPVOID, dwNumberOfBytesToRead: DWORD, lpdwNumberOfBytesRead: LPDWORD) -> BOOL;
+        extern "system" fn InternetReadFile(hFile: HINTERNET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] lpBuffer: LPVOID, dwNumberOfBytesToRead: DWORD, #[out] lpdwNumberOfBytesRead: LPDWORD) -> BOOL;
         const InternetReadFileEx: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetReadFileExA(hFile: HINTERNET, lpBuffersOut: LPINTERNET_BUFFERSA, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn InternetReadFileExA(hFile: HINTERNET, #[out] lpBuffersOut: LPINTERNET_BUFFERSA, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetReadFileExW(hFile: HINTERNET, lpBuffersOut: LPINTERNET_BUFFERSW, dwFlags: DWORD, dwContext: DWORD_PTR) -> BOOL;
+        extern "system" fn InternetReadFileExW(hFile: HINTERNET, #[out] lpBuffersOut: LPINTERNET_BUFFERSW, dwFlags: DWORD, #[opt] dwContext: DWORD_PTR) -> BOOL;
         const InternetSetCookie: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetCookieA(lpszUrl: LPCSTR, lpszCookieName: LPCSTR, lpszCookieData: LPCSTR) -> BOOL;
+        extern "system" fn InternetSetCookieA(lpszUrl: LPCSTR, #[opt] lpszCookieName: LPCSTR, lpszCookieData: LPCSTR) -> BOOL;
         const InternetSetCookieEx: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetCookieEx2(pcwszUrl: PCWSTR, pCookie: *const INTERNET_COOKIE2, pcwszP3PPolicy: PCWSTR, dwFlags: DWORD, pdwCookieState: PDWORD) -> DWORD;
+        extern "system" fn InternetSetCookieEx2(pcwszUrl: PCWSTR, pCookie: *const INTERNET_COOKIE2, #[opt] pcwszP3PPolicy: PCWSTR, dwFlags: DWORD, #[out] pdwCookieState: PDWORD) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetCookieExA(lpszUrl: LPCSTR, lpszCookieName: LPCSTR, lpszCookieData: LPCSTR, dwFlags: DWORD, dwReserved: DWORD_PTR) -> DWORD;
+        extern "system" fn InternetSetCookieExA(lpszUrl: LPCSTR, #[opt] lpszCookieName: LPCSTR, lpszCookieData: LPCSTR, dwFlags: DWORD, #[opt] dwReserved: DWORD_PTR) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetCookieExW(lpszUrl: LPCWSTR, lpszCookieName: LPCWSTR, lpszCookieData: LPCWSTR, dwFlags: DWORD, dwReserved: DWORD_PTR) -> DWORD;
+        extern "system" fn InternetSetCookieExW(lpszUrl: LPCWSTR, #[opt] lpszCookieName: LPCWSTR, lpszCookieData: LPCWSTR, dwFlags: DWORD, #[opt] dwReserved: DWORD_PTR) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetCookieW(lpszUrl: LPCWSTR, lpszCookieName: LPCWSTR, lpszCookieData: LPCWSTR) -> BOOL;
+        extern "system" fn InternetSetCookieW(lpszUrl: LPCWSTR, #[opt] lpszCookieName: LPCWSTR, lpszCookieData: LPCWSTR) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetDialState(lpszConnectoid: LPCSTR, dwState: DWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetSetDialState(#[opt] lpszConnectoid: LPCSTR, dwState: DWORD, dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetDialStateA(lpszConnectoid: LPCSTR, dwState: DWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetSetDialStateA(#[opt] lpszConnectoid: LPCSTR, dwState: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetDialStateW(lpszConnectoid: LPCWSTR, dwState: DWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetSetDialStateW(#[opt] lpszConnectoid: LPCWSTR, dwState: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetFilePointer(hFile: HINTERNET, lDistanceToMove: LONG, lpDistanceToMoveHigh: PLONG, dwMoveMethod: DWORD, dwContext: DWORD_PTR) -> DWORD;
+        extern "system" fn InternetSetFilePointer(hFile: HINTERNET, lDistanceToMove: LONG, #[r#in] #[out] #[opt] lpDistanceToMoveHigh: PLONG, dwMoveMethod: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwContext: DWORD_PTR) -> DWORD;
         const InternetSetOption: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetOptionA(hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, dwBufferLength: DWORD) -> BOOL;
+        extern "system" fn InternetSetOptionA(#[opt] hInternet: HINTERNET, dwOption: DWORD, #[opt] lpBuffer: LPVOID, dwBufferLength: DWORD) -> BOOL;
         const InternetSetOptionEx: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetOptionExA(hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, dwBufferLength: DWORD, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetSetOptionExA(#[opt] hInternet: HINTERNET, dwOption: DWORD, #[opt] lpBuffer: LPVOID, dwBufferLength: DWORD, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetOptionExW(hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, dwBufferLength: DWORD, dwFlags: DWORD) -> BOOL;
+        extern "system" fn InternetSetOptionExW(#[opt] hInternet: HINTERNET, dwOption: DWORD, #[opt] lpBuffer: LPVOID, dwBufferLength: DWORD, dwFlags: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetOptionW(hInternet: HINTERNET, dwOption: DWORD, lpBuffer: LPVOID, dwBufferLength: DWORD) -> BOOL;
+        extern "system" fn InternetSetOptionW(#[opt] hInternet: HINTERNET, dwOption: DWORD, #[opt] lpBuffer: LPVOID, dwBufferLength: DWORD) -> BOOL;
         const InternetSetPerSiteCookieDecision: i32 = 0;
         #[library("WININET.dll")]
         extern "system" fn InternetSetPerSiteCookieDecisionA(pchHostName: LPCSTR, dwDecision: DWORD) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn InternetSetPerSiteCookieDecisionW(pchHostName: LPCWSTR, dwDecision: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetStatusCallback(hInternet: HINTERNET, lpfnInternetCallback: INTERNET_STATUS_CALLBACK) -> INTERNET_STATUS_CALLBACK;
+        extern "system" fn InternetSetStatusCallback(hInternet: HINTERNET, #[opt] lpfnInternetCallback: INTERNET_STATUS_CALLBACK) -> INTERNET_STATUS_CALLBACK;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetStatusCallbackA(hInternet: HINTERNET, lpfnInternetCallback: INTERNET_STATUS_CALLBACK) -> INTERNET_STATUS_CALLBACK;
+        extern "system" fn InternetSetStatusCallbackA(hInternet: HINTERNET, #[opt] lpfnInternetCallback: INTERNET_STATUS_CALLBACK) -> INTERNET_STATUS_CALLBACK;
         #[library("WININET.dll")]
-        extern "system" fn InternetSetStatusCallbackW(hInternet: HINTERNET, lpfnInternetCallback: INTERNET_STATUS_CALLBACK) -> INTERNET_STATUS_CALLBACK;
+        extern "system" fn InternetSetStatusCallbackW(hInternet: HINTERNET, #[opt] lpfnInternetCallback: INTERNET_STATUS_CALLBACK) -> INTERNET_STATUS_CALLBACK;
         #[library("WININET.dll")]
-        extern "system" fn InternetTimeFromSystemTime(pst: *const SYSTEMTIME, dwRFC: DWORD, lpszTime: LPSTR, cbTime: DWORD) -> BOOL;
+        extern "system" fn InternetTimeFromSystemTime(pst: *const SYSTEMTIME, dwRFC: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] lpszTime: LPSTR, cbTime: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetTimeFromSystemTimeA(pst: *const SYSTEMTIME, dwRFC: DWORD, lpszTime: LPSTR, cbTime: DWORD) -> BOOL;
+        extern "system" fn InternetTimeFromSystemTimeA(pst: *const SYSTEMTIME, dwRFC: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] lpszTime: LPSTR, cbTime: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetTimeFromSystemTimeW(pst: *const SYSTEMTIME, dwRFC: DWORD, lpszTime: LPWSTR, cbTime: DWORD) -> BOOL;
+        extern "system" fn InternetTimeFromSystemTimeW(pst: *const SYSTEMTIME, dwRFC: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] lpszTime: LPWSTR, cbTime: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetTimeToSystemTime(lpszTime: LPCSTR, pst: *mut SYSTEMTIME, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetTimeToSystemTime(lpszTime: LPCSTR, pst: *mut SYSTEMTIME, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetTimeToSystemTimeA(lpszTime: LPCSTR, pst: *mut SYSTEMTIME, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetTimeToSystemTimeA(lpszTime: LPCSTR, pst: *mut SYSTEMTIME, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetTimeToSystemTimeW(lpszTime: LPCWSTR, pst: *mut SYSTEMTIME, dwReserved: DWORD) -> BOOL;
+        extern "system" fn InternetTimeToSystemTimeW(lpszTime: LPCWSTR, pst: *mut SYSTEMTIME, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetUnlockRequestFile(hLockRequestInfo: HANDLE) -> BOOL;
+        extern "system" fn InternetUnlockRequestFile(#[r#in] #[out] hLockRequestInfo: HANDLE) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn InternetWriteFile(hFile: HINTERNET, lpBuffer: LPCVOID, dwNumberOfBytesToWrite: DWORD, lpdwNumberOfBytesWritten: LPDWORD) -> BOOL;
+        extern "system" fn InternetWriteFile(hFile: HINTERNET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: LPCVOID, dwNumberOfBytesToWrite: DWORD, #[out] lpdwNumberOfBytesWritten: LPDWORD) -> BOOL;
         const LOCAL_INTERNET_ACCESS: i32 = 1;
         type LPAUTO_PROXY_SCRIPT_BUFFER = *mut AUTO_PROXY_SCRIPT_BUFFER;
         type LPGOPHER_ABSTRACT_ATTRIBUTE_TYPE = *mut GOPHER_ABSTRACT_ATTRIBUTE_TYPE;
@@ -1414,25 +1414,25 @@ mod Windows {
         const PROXY_TYPE_DIRECT: i32 = 1;
         const PROXY_TYPE_PROXY: i32 = 2;
         #[library("WININET.dll")]
-        extern "system" fn PrivacyGetZonePreferenceW(dwZone: DWORD, dwType: DWORD, pdwTemplate: LPDWORD, pszBuffer: LPWSTR, pdwBufferLength: LPDWORD) -> DWORD;
+        extern "system" fn PrivacyGetZonePreferenceW(dwZone: DWORD, dwType: DWORD, #[out] #[opt] pdwTemplate: LPDWORD, #[out] #[opt] pszBuffer: LPWSTR, #[r#in] #[out] #[opt] pdwBufferLength: LPDWORD) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn PrivacySetZonePreferenceW(dwZone: DWORD, dwType: DWORD, dwTemplate: DWORD, pszPreference: LPCWSTR) -> DWORD;
+        extern "system" fn PrivacySetZonePreferenceW(dwZone: DWORD, dwType: DWORD, dwTemplate: DWORD, #[opt] pszPreference: LPCWSTR) -> DWORD;
         #[library("WININET.dll")]
-        extern "system" fn ReadUrlCacheEntryStream(hUrlCacheStream: HANDLE, dwLocation: DWORD, lpBuffer: LPVOID, lpdwLen: LPDWORD, Reserved: DWORD) -> BOOL;
+        extern "system" fn ReadUrlCacheEntryStream(hUrlCacheStream: HANDLE, dwLocation: DWORD, #[out] lpBuffer: LPVOID, #[r#in] #[out] lpdwLen: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn ReadUrlCacheEntryStreamEx(hUrlCacheStream: HANDLE, qwLocation: DWORDLONG, lpBuffer: LPVOID, lpdwLen: LPDWORD) -> BOOL;
+        extern "system" fn ReadUrlCacheEntryStreamEx(hUrlCacheStream: HANDLE, qwLocation: DWORDLONG, #[out] lpBuffer: LPVOID, #[r#in] #[out] lpdwLen: LPDWORD) -> BOOL;
         #[library("WININET.dll")]
         extern "system" fn ResumeSuspendedDownload(hRequest: HINTERNET, dwResultCode: DWORD) -> BOOL;
         const RetrieveUrlCacheEntryFile: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn RetrieveUrlCacheEntryFileA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn RetrieveUrlCacheEntryFileA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn RetrieveUrlCacheEntryFileW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD, dwReserved: DWORD) -> BOOL;
+        extern "system" fn RetrieveUrlCacheEntryFileW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         const RetrieveUrlCacheEntryStream: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn RetrieveUrlCacheEntryStreamA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, lpcbCacheEntryInfo: LPDWORD, fRandomRead: BOOL, dwReserved: DWORD) -> HANDLE;
+        extern "system" fn RetrieveUrlCacheEntryStreamA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, fRandomRead: BOOL, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> HANDLE;
         #[library("WININET.dll")]
-        extern "system" fn RetrieveUrlCacheEntryStreamW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, lpcbCacheEntryInfo: LPDWORD, fRandomRead: BOOL, dwReserved: DWORD) -> HANDLE;
+        extern "system" fn RetrieveUrlCacheEntryStreamW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, #[r#in] #[out] lpcbCacheEntryInfo: LPDWORD, fRandomRead: BOOL, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> HANDLE;
         const SECURITY_FLAG_128BIT: i32 = 536870912;
         const SECURITY_FLAG_40BIT: i32 = 268435456;
         const SECURITY_FLAG_56BIT: i32 = 1073741824;
@@ -1456,11 +1456,11 @@ mod Windows {
         const SPARSE_CACHE_ENTRY: i32 = 65536;
         const STICKY_CACHE_ENTRY: i32 = 4;
         #[library("WININET.dll")]
-        extern "system" fn SetUrlCacheEntryGroup(lpszUrlName: LPCSTR, dwFlags: DWORD, GroupId: GROUPID, pbGroupAttributes: LPBYTE, cbGroupAttributes: DWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn SetUrlCacheEntryGroup(lpszUrlName: LPCSTR, dwFlags: DWORD, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: LPBYTE, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn SetUrlCacheEntryGroupA(lpszUrlName: LPCSTR, dwFlags: DWORD, GroupId: GROUPID, pbGroupAttributes: LPBYTE, cbGroupAttributes: DWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn SetUrlCacheEntryGroupA(lpszUrlName: LPCSTR, dwFlags: DWORD, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: LPBYTE, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn SetUrlCacheEntryGroupW(lpszUrlName: LPCWSTR, dwFlags: DWORD, GroupId: GROUPID, pbGroupAttributes: LPBYTE, cbGroupAttributes: DWORD, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn SetUrlCacheEntryGroupW(lpszUrlName: LPCWSTR, dwFlags: DWORD, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: LPBYTE, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         const SetUrlCacheEntryInfo: i32 = 0;
         #[library("WININET.dll")]
         extern "system" fn SetUrlCacheEntryInfoA(lpszUrlName: LPCSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOA, dwFieldControl: DWORD) -> BOOL;
@@ -1468,9 +1468,9 @@ mod Windows {
         extern "system" fn SetUrlCacheEntryInfoW(lpszUrlName: LPCWSTR, lpCacheEntryInfo: LPINTERNET_CACHE_ENTRY_INFOW, dwFieldControl: DWORD) -> BOOL;
         const SetUrlCacheGroupAttribute: i32 = 0;
         #[library("WININET.dll")]
-        extern "system" fn SetUrlCacheGroupAttributeA(gid: GROUPID, dwFlags: DWORD, dwAttributes: DWORD, lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOA, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn SetUrlCacheGroupAttributeA(gid: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: DWORD, dwAttributes: DWORD, lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOA, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn SetUrlCacheGroupAttributeW(gid: GROUPID, dwFlags: DWORD, dwAttributes: DWORD, lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOW, lpReserved: LPVOID) -> BOOL;
+        extern "system" fn SetUrlCacheGroupAttributeW(gid: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: DWORD, dwAttributes: DWORD, lpGroupInfo: LPINTERNET_CACHE_GROUP_INFOW, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
         const TRACK_OFFLINE_CACHE_ENTRY: i32 = 16;
         const TRACK_ONLINE_CACHE_ENTRY: i32 = 32;
         const URLCACHEAPI: i32 = 0;
@@ -1494,13 +1494,13 @@ mod Windows {
             dwExtraInfoLength: DWORD,
         }
         #[library("WININET.dll")]
-        extern "system" fn UnlockUrlCacheEntryFile(lpszUrlName: LPCSTR, dwReserved: DWORD) -> BOOL;
+        extern "system" fn UnlockUrlCacheEntryFile(lpszUrlName: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn UnlockUrlCacheEntryFileA(lpszUrlName: LPCSTR, dwReserved: DWORD) -> BOOL;
+        extern "system" fn UnlockUrlCacheEntryFileA(lpszUrlName: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn UnlockUrlCacheEntryFileW(lpszUrlName: LPCWSTR, dwReserved: DWORD) -> BOOL;
+        extern "system" fn UnlockUrlCacheEntryFileW(lpszUrlName: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD) -> BOOL;
         #[library("WININET.dll")]
-        extern "system" fn UnlockUrlCacheEntryStream(hUrlCacheStream: HANDLE, Reserved: DWORD) -> BOOL;
+        extern "system" fn UnlockUrlCacheEntryStream(hUrlCacheStream: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> BOOL;
         const WININET_API_FLAG_ASYNC: i32 = 1;
         const WININET_API_FLAG_SYNC: i32 = 4;
         const WININET_API_FLAG_USE_CONTEXT: i32 = 8;

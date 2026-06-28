@@ -412,6 +412,31 @@ clang → RDL → winmd → RDL round-trip is stable. Covered by the `sal_params
 `test_clang` (count param-index, byte param-index, const count, `_Inout_updates_`,
 and the unrepresentable-expression case).
 
+**The SAL capture shim — why the real scrape saw *zero* SAL.** The capture logic
+above only fires on `__attribute__((annotate("…")))`, which is the *only* SAL form
+clang surfaces to libclang (as a `CXCursor_AnnotateAttr`). The real SDK `<sal.h>`,
+under our `x86_64-pc-windows-msvc` target, never produces it: with `_MSC_EXTENSIONS`
+defined (and `_PREFAST_` not), `sal.h` disables both its `__declspec` and
+`[SAL_annotes]` forms, so every SAL macro expands to nothing; forcing the
+`[SAL_annotes]` form instead (`-D_USE_ATTRIBUTES_FOR_SAL=1`) preserves the friendly
+name and size but clang **parses and silently drops** those Microsoft attributes —
+no cursor, no tokens. The net effect was that the entire committed corpus carried
+**zero** `NativeArrayInfo`/`MemorySize` and almost no direction/`opt` markers (the few
+present came from MIDL `/* [in] */` comments on COM methods, not SAL on flat
+functions). The fix is a force-included shim (`crates/tools/win32/src/sal.h`, passed
+as `-include`): it pulls in the real `<sal.h>` once to trip its include guard (so the
+long tail of SAL macros keeps its harmless real definitions and later
+`#include <sal.h>` is a no-op), then redefines just the high-value macros as friendly
+`annotate` stubs the existing capture path reads. With the shim, SAL capture jumps
+from 0 to ~440 `NativeArrayInfo`, ~370 `MemorySize`, ~2,000 `#[opt]`, ~1,900 `#[out]`,
+and ~1,200 `#[r#in]` across the closure. The four metadata-seed attribute types this
+unlocks (`NativeArrayInfoAttribute`, `MemorySizeAttribute`, `ReservedAttribute`,
+`ComOutPtrAttribute`) had to be added to `metadata/win32/metadata.rdl` — they were
+absent precisely because nothing ever used them before. End-to-end coverage: the
+`win32_metadata` slice now includes `Polyline` (a `NativeArrayInfo(CountParamIndex)`
+array param) so bindgen's array-lowering path is compile-checked against the in-house
+metadata.
+
 **Remaining.** Struct-field array sizing — `_Field_size_`/`_Field_size_bytes_` →
 `NativeArrayInfo(CountFieldName = "field")` — is not yet wired up: `clang/field.rs`
 carries no annotation, so struct fields need the same capture path before this can
@@ -925,11 +950,14 @@ surfaced:
   (`IUnknown_QueryInterface_Proxy`, `IUnknown_AddRef_Proxy`, `IUnknown_Release_Proxy`)
   are genuine `RPCRT4.dll` exports and are kept. Net: 371 thunks dropped, 3 real exports
   retained, zero false positives. Fixture `midl_proxy_stub.h`.
-- **Thin IDL-attribute coverage — the remaining strategic fork.** `[retval]` survives
-  (163 occurrences) but `[size_is]`/`[iid_is]`/`[unique]`/`[length_is]` are entirely
-  absent (0): these live only in the `.idl` or as fragile MIDL block comments the header
-  scrape does not parse. Closing this is the IDL-vs-header decision above — parse the
-  IDL directly, or improve block-comment parsing — deferred pending that study.
+- **Thin IDL-attribute coverage — narrowed by the SAL shim.** `[retval]` survives, and
+  buffer sizing (`[size_is]`/`_reads_`/`_writes_`) now reaches COM **method** params too:
+  the generated headers spell these as `__RPC__*` RPC-SAL macros, which route through the
+  force-included SAL shim (see §1) and land as `NativeArrayInfo`/`MemorySize` on interface
+  methods, not just flat functions. What remains genuinely IDL-only is the *pointer-shape*
+  attributes — `[iid_is]`/`[unique]`/`[length_is]` — which the headers do not express as
+  SAL. Closing those is still the IDL-vs-header decision above (parse the `.idl` directly,
+  or improve MIDL block-comment parsing), deferred pending that study.
 
 #### 7. Language/round-trip prerequisites *(medium)*
 

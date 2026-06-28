@@ -262,7 +262,7 @@ mod Windows {
             fn GetTypeInfoCount(&self, pctinfo: *mut UINT) -> HRESULT;
             fn GetTypeInfo(&self, iTInfo: UINT, lcid: LCID, ppTInfo: *mut ITypeInfo) -> HRESULT;
             fn GetIDsOfNames(&self, riid: &IID, #[r#in] rgszNames: *mut LPOLESTR, cNames: UINT, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
-            fn Invoke(&self, dispIdMember: DISPID, riid: &IID, lcid: LCID, wFlags: WORD, #[r#in] #[out] pDispParams: *mut DISPPARAMS, pVarResult: *mut VARIANT, pExcepInfo: *mut EXCEPINFO, puArgErr: *mut UINT) -> HRESULT;
+            fn Invoke(&self, dispIdMember: DISPID, riid: &IID, lcid: LCID, wFlags: WORD, #[r#in] pDispParams: *mut DISPPARAMS, #[opt] pVarResult: *mut VARIANT, #[opt] pExcepInfo: *mut EXCEPINFO, #[opt] puArgErr: *mut UINT) -> HRESULT;
         }
         #[guid(0x00020404_0000_0000_c000_000000000046)]
         interface IEnumVARIANT: IUnknown {
@@ -415,7 +415,7 @@ mod Windows {
         interface ITypeMarshal: IUnknown {
             fn Size(&self, pvType: PVOID, dwDestContext: DWORD, pvDestContext: PVOID, pSize: *mut ULONG) -> HRESULT;
             fn Marshal(&self, pvType: PVOID, dwDestContext: DWORD, pvDestContext: PVOID, cbBufferLength: ULONG, pBuffer: *mut BYTE, pcbWritten: *mut ULONG) -> HRESULT;
-            fn Unmarshal(&self, #[out] pvType: PVOID, dwFlags: DWORD, cbBufferLength: ULONG, #[r#in] pBuffer: *mut BYTE, pcbRead: *mut ULONG) -> HRESULT;
+            fn Unmarshal(&self, #[out] pvType: PVOID, dwFlags: DWORD, cbBufferLength: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] pBuffer: *mut BYTE, pcbRead: *mut ULONG) -> HRESULT;
             fn Free(&self, pvType: PVOID) -> HRESULT;
         }
         #[repr(i32)]
