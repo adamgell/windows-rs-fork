@@ -44,9 +44,9 @@ fn slice() {
     windows_bindgen::bindgen(cli);
 }
 
-/// A self-contained slice: every function resolves to `gdi32` (a listed
-/// `import-lib`) and the structs/typedefs cover the converter edges most prone
-/// to regression.
+/// A self-contained slice: every function resolves to `gdi32` or `user32` (both
+/// listed `import-libs`) and the structs/typedefs/callbacks cover the converter
+/// edges most prone to regression.
 const FILTER: &[&str] = &[
     // Forced over-alignment (`__declspec(align(16))`) — must keep `#[repr(align(16))]`.
     "M128A",
@@ -56,6 +56,12 @@ const FILTER: &[&str] = &[
     "SHELLDETAILS",
     // `typedef void` — must lower to `core::ffi::c_void`, not a by-value struct.
     "MENUTEMPLATEA",
+    // A callback/function-pointer typedef embedded in a struct field
+    // (`WNDCLASSEXA::lpfnWndProc: WNDPROC`) alongside a wide spread of opaque
+    // handles (`HINSTANCE`/`HICON`/`HCURSOR`/`HBRUSH`).
+    "WNDCLASSEXA",
+    // A nested struct (`MSG` embeds `POINT`) reached as an out-pointer param.
+    "MSG",
     // `gdi32` functions: exercise `link!` lowering and opaque handle params
     // (`HDC`/`HGDIOBJ`/`HBITMAP` → `*mut c_void`).
     "BitBlt",
@@ -64,4 +70,7 @@ const FILTER: &[&str] = &[
     "DeleteDC",
     "DeleteObject",
     "SelectObject",
+    // `user32` functions: confirm the DLL resolves after adding `user32.lib`.
+    "MessageBoxA",
+    "GetMessageA",
 ];

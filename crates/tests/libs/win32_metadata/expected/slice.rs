@@ -3,14 +3,27 @@ windows_link::link!("gdi32.dll" "system" fn CreateCompatibleBitmap(hdc : HDC, cx
 windows_link::link!("gdi32.dll" "system" fn CreateCompatibleDC(hdc : HDC) -> HDC);
 windows_link::link!("gdi32.dll" "system" fn DeleteDC(hdc : HDC) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn DeleteObject(ho : HGDIOBJ) -> BOOL);
+windows_link::link!("user32.dll" "system" fn GetMessageA(lpmsg : LPMSG, hwnd : HWND, wmsgfiltermin : UINT, wmsgfiltermax : UINT) -> BOOL);
+windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : LPCSTR, lpcaption : LPCSTR, utype : UINT) -> i32);
 windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ) -> HGDIOBJ);
 pub type BOOL = i32;
 pub type DWORD = u32;
 pub type HBITMAP = *mut core::ffi::c_void;
+pub type HBRUSH = *mut core::ffi::c_void;
+pub type HCURSOR = HICON;
 pub type HDC = *mut core::ffi::c_void;
 pub type HGDIOBJ = *mut core::ffi::c_void;
+pub type HICON = *mut core::ffi::c_void;
+pub type HINSTANCE = *mut core::ffi::c_void;
+pub type HWND = *mut core::ffi::c_void;
+pub type LONG = i32;
 pub type LONGLONG = i64;
+pub type LONG_PTR = i64;
+pub type LPARAM = LONG_PTR;
+pub type LPCSTR = *const i8;
+pub type LPMSG = *mut MSG;
 pub type LPWSTR = *mut WCHAR;
+pub type LRESULT = LONG_PTR;
 #[repr(C, align(16))]
 #[derive(Clone, Copy, Default)]
 pub struct M128A {
@@ -18,6 +31,27 @@ pub struct M128A {
     pub High: LONGLONG,
 }
 pub type MENUTEMPLATEA = core::ffi::c_void;
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MSG {
+    pub hwnd: HWND,
+    pub message: UINT,
+    pub wParam: WPARAM,
+    pub lParam: LPARAM,
+    pub time: DWORD,
+    pub pt: POINT,
+}
+impl Default for MSG {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct POINT {
+    pub x: LONG,
+    pub y: LONG,
+}
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct SHELLDETAILS {
@@ -54,5 +88,36 @@ impl Default for STRRET_0 {
     }
 }
 pub type UINT = u32;
+pub type UINT_PTR = u64;
 pub type ULONGLONG = u64;
 pub type WCHAR = u16;
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct WNDCLASSEXA {
+    pub cbSize: UINT,
+    pub style: UINT,
+    pub lpfnWndProc: WNDPROC,
+    pub cbClsExtra: i32,
+    pub cbWndExtra: i32,
+    pub hInstance: HINSTANCE,
+    pub hIcon: HICON,
+    pub hCursor: HCURSOR,
+    pub hbrBackground: HBRUSH,
+    pub lpszMenuName: LPCSTR,
+    pub lpszClassName: LPCSTR,
+    pub hIconSm: HICON,
+}
+impl Default for WNDCLASSEXA {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+pub type WNDPROC = Option<
+    unsafe extern "system" fn(
+        param_0: HWND,
+        param_1: UINT,
+        param_2: WPARAM,
+        param_3: LPARAM,
+    ) -> LRESULT,
+>;
+pub type WPARAM = UINT_PTR;

@@ -688,8 +688,15 @@ shape `windows-sys` consumes) confirms the win: the **~219 cross-header duplicat
 gone** (USR dedup), and the GUID `Copy`/conflicting-impl cascade collapsed. The bindings compile down
 to a small, well-understood residue:
 
-- **Empty `link!("" …)`** (the bulk, ~4.5 k) — functions whose import `.lib` is not yet in the dev
-  manifest get an empty DLL *by design*; this shrinks as `import-libs` grows. Not a metadata defect.
+- **Empty `link!("" …)`** (the bulk) — functions whose import `.lib` is not in the dev manifest get an
+  empty DLL *by design*; this shrinks as `import-libs` grows (the dev manifest currently resolves ~5.6 k
+  of 6.8 k functions across 20 import libs). Not a metadata defect. A substantial part of the remainder is
+  the **C runtime** (`malloc`, `strcpy`, the `corecrt_*`/`stdlib`/`string`/`vcruntime` headers), pulled
+  into the closure transitively by `windows.h`. These are kept **faithfully**, not excluded: faithful
+  capture of what the headers declare is the guiding principle, and a CRT header also defines types the OS
+  surface depends on (`size_t` in `vcruntime.h`, `va_list` in `vadefs.h`, `wchar_t`), so a blanket
+  header-exclude would dangle those references. The empty CRT `link!("")` is harmless (it never links
+  unless called) and preferable to dropping or re-homing source-declared symbols.
 - **Two long-standing converter edges** (not flat-pivot regressions, previously masked by the
   duplicate noise) — **now fixed, with regression coverage**: a `typedef void MENUTEMPLATE` used to be
   emitted as a struct wrapping `c_void` by value (can't derive `Copy`/`Clone`/`Default`); it now renders
@@ -734,13 +741,14 @@ self-contained slice, and writes the result to `expected/slice.rs`, which
 contains ~4.5 k functions whose exporting `.lib` is not in the dev `import-libs`
 set and so get an empty `link!("")` (E0454) *by design*, which a whole-namespace
 filter would not compile. The chosen names instead resolve to a listed import lib
-(`gdi32`) and exercise the converter paths most prone to regression — forced
-over-alignment (`M128A` keeps `#[repr(align(16))]`), `packed` + nested `align`
-(`SHELLDETAILS`/`STRRET`, the E0588 edge), `typedef void` (`MENUTEMPLATEA` →
-`c_void`), opaque handles, and `link!` lowering. Regeneration is idempotent, so a
-scrape change that breaks lowering surfaces as a golden diff and a failing
-compile-check. Growing the slice as the header surface grows keeps the guard
-honest.
+(`gdi32`/`user32`) and exercise the converter paths most prone to regression —
+forced over-alignment (`M128A` keeps `#[repr(align(16))]`), `packed` + nested
+`align` (`SHELLDETAILS`/`STRRET`, the E0588 edge), `typedef void` (`MENUTEMPLATEA`
+→ `c_void`), a callback typedef embedded in a struct (`WNDCLASSEXA::lpfnWndProc:
+WNDPROC`), a nested struct (`MSG` embeds `POINT`), opaque handles, and `link!`
+lowering. Regeneration is idempotent, so a scrape change that breaks lowering
+surfaces as a golden diff and a failing compile-check. Growing the slice as the
+header surface grows keeps the guard honest.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
 
