@@ -910,6 +910,27 @@ fragile block comments). Evaluate parsing IDL directly (or `midl`'s output) for 
 while keeping the header path for flat C APIs. This is a fork worth a focused study
 before committing.
 
+**COM exploration findings.** The windows.h closure captures 244 COM interfaces (all
+with GUIDs, 243 with a base) faithfully — pure-virtual methods, `__declspec(uuid)`,
+base chain, SAL/MIDL param annotations, `#[special]` for propget/propput. Two issues
+surfaced:
+
+- **MIDL proxy/stub over-capture — RESOLVED.** Reading the post-MIDL header (rather
+  than the IDL) pulls in the per-method marshaling thunks MIDL emits into the `*_p.c`
+  proxy file (`IDispatch_Invoke_Proxy`/`_Stub`, the `_Remote*` variants, …): 374 free
+  functions, RPC plumbing the IDL never declares. They are filtered in
+  `clang/mod.rs::is_midl_proxy_stub` by the MIDL naming convention (`_Proxy`/`_Stub`
+  suffix) plus the generated explicit `This` first parameter a flat C API never has,
+  *and* the absence of an exporting DLL — a faithful discriminator, since three of them
+  (`IUnknown_QueryInterface_Proxy`, `IUnknown_AddRef_Proxy`, `IUnknown_Release_Proxy`)
+  are genuine `RPCRT4.dll` exports and are kept. Net: 371 thunks dropped, 3 real exports
+  retained, zero false positives. Fixture `midl_proxy_stub.h`.
+- **Thin IDL-attribute coverage — the remaining strategic fork.** `[retval]` survives
+  (163 occurrences) but `[size_is]`/`[iid_is]`/`[unique]`/`[length_is]` are entirely
+  absent (0): these live only in the `.idl` or as fragile MIDL block comments the header
+  scrape does not parse. Closing this is the IDL-vs-header decision above — parse the
+  IDL directly, or improve block-comment parsing — deferred pending that study.
+
 #### 7. Language/round-trip prerequisites *(medium)*
 
 Real headers won't round-trip cleanly until RDL can express: overloads and

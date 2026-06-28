@@ -259,7 +259,11 @@ impl<'a> Parser<'a> {
                 }
             }
             CXCursor_FunctionDecl if !child.is_definition() => {
-                collector.insert(Item::Fn(Fn::parse(child, self, extern_c)?));
+                // Skip MIDL-generated proxy/stub marshaling thunks (see
+                // `is_midl_proxy_stub`): they are RPC plumbing, not public API.
+                if !is_midl_proxy_stub(&child, self.libraries) {
+                    collector.insert(Item::Fn(Fn::parse(child, self, extern_c)?));
+                }
             }
             // An `extern "C"` / `extern "C++"` block. MIDL-generated headers wrap all
             // declarations this way, and these blocks may be nested. Items from
@@ -1197,6 +1201,34 @@ fn is_handle_tag_struct(child: &Cursor) -> bool {
     matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
         && child.is_definition()
         && child.name().ends_with("__")
+}
+
+/// MIDL generates a pair of per-method marshaling thunks for every COM interface
+/// method in the `*_p.c` proxy file that the generated header pulls in
+/// (`IDispatch_Invoke_Proxy`, `IDispatch_Invoke_Stub`, the `_Remote*` variants, …).
+/// These are RPC plumbing, not part of the public API the `.idl` declares, and they
+/// pollute the scrape only because we read the post-MIDL header rather than the IDL.
+///
+/// They are recognised by the MIDL naming convention — a `_Proxy`/`_Stub` suffix —
+/// together with the generated explicit `This` first parameter that a flat C API
+/// never has, *and* the absence of an exporting DLL: a handful of these thunks
+/// (`IUnknown_QueryInterface_Proxy`, `IUnknown_AddRef_Proxy`,
+/// `IUnknown_Release_Proxy`) are genuine `RPCRT4.dll` exports, so a symbol present
+/// in the import libraries is a real API and kept. The three conditions together
+/// yield zero false positives across the SDK closure.
+fn is_midl_proxy_stub(cursor: &Cursor, libraries: &HashMap<String, String>) -> bool {
+    let name = cursor.name();
+    if !name.ends_with("_Proxy") && !name.ends_with("_Stub") {
+        return false;
+    }
+    if libraries.contains_key(&name) {
+        return false;
+    }
+    cursor
+        .children()
+        .iter()
+        .find(|c| c.kind() == CXCursor_ParmDecl)
+        .is_some_and(|p| p.name() == "This")
 }
 
 /// Source of a translation unit for the macro second-pass evaluator: either a header
