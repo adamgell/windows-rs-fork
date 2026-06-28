@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
+use windows_metadata as metadata;
 use windows_rdl::*;
 
 /// Where the binary winmd artifact (the merged `Windows.Win32.winmd`) is written.
@@ -22,7 +23,6 @@ const METADATA_SEED: &str = "metadata.rdl";
 /// separately via `.target`; the SDK include directories are added from the
 /// `INCLUDE` environment as `-isystem` arguments.
 const CLANG_ARGS: [&str; 2] = ["-x", "c++"];
-const CLANG_TARGET: &str = "x86_64-pc-windows-msvc";
 
 /// SAL capture shim, force-included (`-include`) ahead of the translation unit.
 /// Under a clang `*-windows-msvc` target the SDK's `<sal.h>` expands SAL to forms
@@ -77,6 +77,12 @@ struct Manifest {
     /// `EXCEPTION_DISPOSITION` — survive because in-scope APIs reference them).
     #[serde(default)]
     scope: Vec<String>,
+    /// Architectures to scrape and arch-merge. The committed RDL corpus is always
+    /// x64-canonical; any additional arch listed here (`arm64`, `x86`) is scraped to a
+    /// throwaway winmd and folded in via `SupportedArchitecture` so symbols that exist
+    /// on only a subset of arches are tagged. Empty/`["x64"]` = single-arch (default).
+    #[serde(default)]
+    archs: Vec<String>,
 }
 
 fn main() {
@@ -110,11 +116,121 @@ fn main() {
     std::fs::create_dir_all(RDL_DIR)
         .unwrap_or_else(|e| panic!("failed to create `{RDL_DIR}`: {e}"));
 
-    // Clear previously generated partition files so a partition that is no longer
-    // emitted cannot linger in the snapshot. The hand-authored vocabulary seed
-    // (`metadata.rdl`) is not generated and is preserved.
+    // Build a single translation unit: the prelude (windows.h) followed by every API
+    // header. The SDK headers are parsed ONCE; every declaration is routed to its
+    // defining-header partition.
+    let mut source = String::from(PRELUDE);
+    for header in &manifest.headers {
+        source.push_str(&format!("\n#include <{header}>"));
+    }
+
+    // The canonical x64 scrape: write the committed RDL snapshot and merge it into the
+    // base x64 winmd. This is the corpus reviewed in PRs.
+    let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
+    scrape_to_winmd(
+        X64,
+        &source,
+        &include_args,
+        &import_libs,
+        &lib_dirs,
+        &manifest,
+        RDL_DIR,
+        &winmd,
+    );
+    let mut partition_count = count_rdl(RDL_DIR);
+
+    // Multi-arch: additionally scrape the other requested architectures to temp RDL
+    // directories, merge each to its own winmd, then arch-merge all three so symbols
+    // present on a subset of arches gain `SupportedArchitecture`. The committed corpus
+    // stays x64-canonical; the extra winmds are throwaway build artifacts.
+    let extra: Vec<&Arch> = ARCHES
+        .iter()
+        .filter(|a| a.bits != X64.bits && manifest.archs.iter().any(|n| n == a.name))
+        .collect();
+    if !extra.is_empty() {
+        for arch in &extra {
+            let dir = format!("{OUT_DIR}/{}", arch.name);
+            let out = format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name);
+            scrape_to_winmd(
+                arch,
+                &source,
+                &include_args,
+                &import_libs,
+                &lib_dirs,
+                &manifest,
+                &dir,
+                &out,
+            );
+        }
+        let mut merger = metadata::merge();
+        merger.arch_input(&winmd, X64.bits);
+        for arch in &extra {
+            merger.arch_input(
+                &format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name),
+                arch.bits,
+            );
+        }
+        let merged = format!("{OUT_DIR}/Windows.Win32.merged.winmd");
+        merger
+            .output(&merged)
+            .merge()
+            .unwrap_or_else(|e| panic!("arch-merge failed: {e}"));
+        std::fs::copy(&merged, &winmd)
+            .unwrap_or_else(|e| panic!("failed to install merged winmd: {e}"));
+        partition_count = 0;
+        println!(
+            "Arch-merged: x64 + {}",
+            extra.iter().map(|a| a.name).collect::<Vec<_>>().join(" + ")
+        );
+    }
+
+    println!("Wrote {winmd} ({partition_count} partition(s))");
+    println!("Finished in {:.2}s", time.elapsed().as_secs_f32());
+}
+
+/// A target architecture: clang triple plus the `SupportedArchitecture` bitmask
+/// (1=X86, 2=X64, 4=Arm64).
+struct Arch {
+    name: &'static str,
+    triple: &'static str,
+    bits: i32,
+}
+const X64: &Arch = &ARCHES[0];
+const ARCHES: [Arch; 3] = [
+    Arch {
+        name: "x64",
+        triple: "x86_64-pc-windows-msvc",
+        bits: 2,
+    },
+    Arch {
+        name: "arm64",
+        triple: "aarch64-pc-windows-msvc",
+        bits: 4,
+    },
+    Arch {
+        name: "x86",
+        triple: "i686-pc-windows-msvc",
+        bits: 1,
+    },
+];
+
+/// Scrapes the translation unit for one architecture into `rdl_dir` and merges those
+/// partitions (plus the metadata seed) into `winmd`.
+#[allow(clippy::too_many_arguments)]
+fn scrape_to_winmd(
+    arch: &Arch,
+    source: &str,
+    include_args: &[String],
+    import_libs: &[String],
+    lib_dirs: &[String],
+    manifest: &Manifest,
+    rdl_dir: &str,
+    winmd: &str,
+) {
+    std::fs::create_dir_all(rdl_dir)
+        .unwrap_or_else(|e| panic!("failed to create `{rdl_dir}`: {e}"));
     for entry in
-        std::fs::read_dir(RDL_DIR).unwrap_or_else(|e| panic!("failed to read `{RDL_DIR}`: {e}"))
+        std::fs::read_dir(rdl_dir).unwrap_or_else(|e| panic!("failed to read `{rdl_dir}`: {e}"))
     {
         let path = entry.unwrap().path();
         let is_seed = path.file_name().and_then(|n| n.to_str()) == Some(METADATA_SEED);
@@ -124,63 +240,53 @@ fn main() {
         }
     }
 
-    // Build a single translation unit: the prelude (windows.h) followed by every API
-    // header. The SDK headers are parsed ONCE; every declaration is routed to its
-    // defining-header partition.
-    let mut source = String::from(PRELUDE);
-    for header in &manifest.headers {
-        source.push_str(&format!("\n#include <{header}>"));
-    }
-
     let mut clang = clang();
     clang
-        .target(CLANG_TARGET)
+        .target(arch.triple)
         .args(CLANG_ARGS)
         .args(["-include", SAL_SHIM])
-        .args(&include_args)
+        .args(include_args)
         .scope(&manifest.scope)
-        .input_str(&source);
+        .input_str(source);
 
-    // Faithful function → DLL mapping: read the per-DLL import libraries so a symbol
-    // resolves to its real DLL rather than an `api-ms-win-*` apiset name. A function
-    // not found in any of these is emitted with an empty library rather than guessing.
-    for lib in &import_libs {
+    for lib in import_libs {
         clang
-            .import_library(&resolve(lib, &lib_dirs, "import library", "LIB"))
+            .import_library(&resolve(lib, lib_dirs, "import library", "LIB"))
             .unwrap_or_else(|e| panic!("failed to read import library `{lib}`: {e}"));
     }
 
-    // Parse once and route every declaration to its defining-header partition. The
-    // empty allowlist emits the *entire* closure (every defining header reachable from
-    // the included headers), so the foundational headers come along automatically.
     clang
-        .write_by_header(&manifest.root, &[], RDL_DIR)
+        .write_by_header(&manifest.root, &[], rdl_dir)
         .unwrap_or_else(|e| panic!("failed to generate partitions: {e}"));
 
-    // Merge every generated partition plus the hand-authored vocabulary seed (whose
-    // attribute types live only in metadata, not in any header) into one
-    // self-contained winmd.
-    let mut rdl_paths: Vec<String> = std::fs::read_dir(RDL_DIR)
-        .unwrap_or_else(|e| panic!("failed to read `{RDL_DIR}`: {e}"))
+    let mut rdl_paths: Vec<String> = std::fs::read_dir(rdl_dir)
+        .unwrap_or_else(|e| panic!("failed to read `{rdl_dir}`: {e}"))
         .filter_map(|entry| entry.ok())
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|x| x == "rdl"))
         .map(|path| path.to_string_lossy().replace('\\', "/"))
         .collect();
     rdl_paths.sort();
+    let seed = format!("{RDL_DIR}/{METADATA_SEED}");
+    if !rdl_paths.iter().any(|p| p == &seed) {
+        rdl_paths.push(seed);
+    }
 
-    let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
     reader()
         .inputs(&rdl_paths)
-        .output(&winmd)
+        .output(winmd)
         .write()
         .unwrap_or_else(|e| panic!("failed to merge into `{winmd}`: {e}"));
+}
 
-    println!(
-        "Wrote {winmd} ({} partition(s))",
-        rdl_paths.len().saturating_sub(1)
-    );
-    println!("Finished in {:.2}s", time.elapsed().as_secs_f32());
+/// Counts the committed partition files (excluding the metadata seed) in a directory.
+fn count_rdl(dir: &str) -> usize {
+    std::fs::read_dir(dir).map_or(0, |rd| {
+        rd.filter_map(|e| e.ok())
+            .filter(|e| e.path().extension().is_some_and(|x| x == "rdl"))
+            .count()
+            .saturating_sub(1)
+    })
 }
 
 /// Splits a search-path environment variable (`INCLUDE`/`LIB`) into directories.

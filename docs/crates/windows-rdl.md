@@ -1411,8 +1411,13 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
    arch-duplicate symbols ([#4186](https://github.com/microsoft/windows-rs/issues/4186)),
    and nested-type reconstruction ([#4167](https://github.com/microsoft/windows-rs/issues/4167)).
    These only appear at scale and gate everything downstream.
-2. **Single-arch parse.** `merge()` supports per-arch `SupportedArchitecture`, but the
-   driver runs one x64 target; windows-sys needs arm64/x86 merged.
+2. **Single-arch parse — DONE (opt-in arch-merge).** `tool_win32` now takes an `archs`
+   manifest key; `["x64","arm64","x86"]` scrapes each clang triple to a throwaway winmd and
+   folds them with `metadata::merge().arch_input(bits)`. Committed RDL stays x64-canonical;
+   the x64↔arm64 delta is one file (`winnt.rdl`, ~80 names: `CONTEXT`/`DISPATCHER_CONTEXT`
+   shapes, `ARM64_*`, differing `CONTEXT_*` values). The merge tags 12 type-level deltas with
+   `SupportedArchitecture`. **Caveat:** arch-divergent *constants* (`CONTEXT_ALL=…`) are apis
+   fields, not TypeDefs, so the Merger leaves them x64-only — a remaining limitation.
 3. **Nominal-layer policy is an unmade *decision*, not code.** Either re-collapse aliases
    and re-synthesize the flag/enum groupings downstream to keep `windows`/`windows-sys`
    diffs small, or adopt the faithful spelling as the new baseline (one large mechanical
@@ -1452,7 +1457,8 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
    **39,996 top-level defs, 0 cross-file collisions** — flat-namespace + USR dedup holds at
    scale, so the §7 blockers (#4166 overloads, #4186 arch-dupes) are confirmed *multi-arch
    merge* concerns, not single-arch scrape concerns.
-3. **Multi-arch merge** (gap 2) — x64 + arm64 (+ x86) → `SupportedArchitecture`.
+3. **Multi-arch merge — DONE.** `archs` manifest key + per-arch scrape + arch-merge wired;
+   x64+arm64 tagged. Next: arch-divergent constant tagging + a multi-arch winmd CI run.
 4. **Get a user decision on the nominal-layer policy** (gap 3) — a judgment call that gates
    the flip.
 
@@ -1511,3 +1517,17 @@ one-definition-per-name, so the anticipated #4186-class arch-duplicate collision
 manifest in a single-arch scrape — they are strictly a *multi-arch merge* concern. The
 corpus stays idempotent and the slice harness compiles. Conclusion: breadth scaling is safe
 to continue; the real next blocker is multi-arch merge (gap 2), not name collisions.
+
+#### Multi-arch merge
+
+`tool_win32` accepts `archs = ["x64", "arm64", "x86"]`. x64 is canonical: it writes the
+committed `metadata/win32/*.rdl` snapshot and the base winmd. Each extra arch is scraped to a
+throwaway RDL dir + winmd (its own clang triple — `aarch64-…`, `i686-…`), then all are folded
+with `metadata::merge().arch_input(path, bits)`, which tags any type present on only a subset
+of arches with `SupportedArchitecture` and de-dups the rest. The committed corpus never grows
+per-arch — multi-arch is a *build-time winmd* concern. Whole-corpus x64↔arm64 delta at the
+current breadth is **one file** (`winnt.rdl`): CPU `CONTEXT`/`DISPATCHER_CONTEXT` shapes,
+`ARM64_*` registers, and ~30 `CONTEXT_*` values. A x64+arm64 run tags **12** type-level
+deltas. **Known limitation:** the Merger annotates only TypeDefs, so arch-divergent *constants*
+(apis fields, e.g. `CONTEXT_ALL`) silently keep the x64 value — matching win32metadata's
+practical behaviour, but a true-fidelity gap to revisit if windows-sys needs per-arch consts.
