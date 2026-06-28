@@ -1,0 +1,67 @@
+//! Downstream validation for the in-house Win32 metadata.
+//!
+//! `tool_win32` scrapes the Windows SDK headers into the committed
+//! `metadata/win32/*.rdl` corpus (flat `Windows.Win32` namespace, one file per
+//! defining header). This test feeds that committed corpus back through
+//! `windows-bindgen` for a bounded, self-contained slice and writes the result
+//! to `expected/slice.rs`, which `build.rs` then compile-checks. It keeps header
+//! surface growth honest: if a scrape change produces metadata that no longer
+//! lowers to compilable bindings, this fails on the regenerated golden.
+//!
+//! The slice is deliberately narrow. The full closure contains ~4.5k functions
+//! whose exporting `.lib` is not in the dev `import-libs` set; those get an empty
+//! `link!("")` (`E0454`) by design, so a whole-namespace filter would not
+//! compile. The names below are chosen to (a) resolve to a real DLL the dev
+//! manifest lists (`gdi32`) and (b) exercise the converter paths most prone to
+//! regression: forced over-alignment, `packed` + nested `align`, `typedef void`,
+//! opaque handles, and `link!` lowering.
+
+/// Regenerate `expected/slice.rs` from the committed `metadata/win32` corpus.
+#[test]
+fn slice() {
+    let manifest = env!("CARGO_MANIFEST_DIR");
+    let rdl_dir = format!("{manifest}/../../../../metadata/win32");
+    let scratch = format!("{}/win32", env!("OUT_DIR"));
+    std::fs::create_dir_all(&scratch).unwrap();
+
+    // Compile the whole committed corpus to one winmd (no libclang/SDK needed).
+    let winmd = format!("{scratch}/Windows.Win32.winmd");
+    windows_rdl::reader()
+        .input(&rdl_dir)
+        .output(&winmd)
+        .write()
+        .unwrap();
+
+    // Lower the bounded slice to flat `--sys` bindings, written straight to the
+    // golden so `git diff` surfaces any change.
+    let out_rs = format!("{manifest}/expected/slice.rs");
+    let mut cli: Vec<String> = vec!["--in".into(), winmd, "--out".into(), out_rs];
+    cli.push("--filter".into());
+    cli.extend(FILTER.iter().map(|name| (*name).to_string()));
+    cli.push("--sys".into());
+    cli.push("--flat".into());
+
+    windows_bindgen::bindgen(cli);
+}
+
+/// A self-contained slice: every function resolves to `gdi32` (a listed
+/// `import-lib`) and the structs/typedefs cover the converter edges most prone
+/// to regression.
+const FILTER: &[&str] = &[
+    // Forced over-alignment (`__declspec(align(16))`) — must keep `#[repr(align(16))]`.
+    "M128A",
+    // `#[repr(C, packed(1))]` transitively containing the 8-aligned `STRRET`
+    // union — a regression here (spurious `#[align]` on `STRRET`) makes Rust
+    // reject the packed parent (`E0588`).
+    "SHELLDETAILS",
+    // `typedef void` — must lower to `core::ffi::c_void`, not a by-value struct.
+    "MENUTEMPLATEA",
+    // `gdi32` functions: exercise `link!` lowering and opaque handle params
+    // (`HDC`/`HGDIOBJ`/`HBITMAP` → `*mut c_void`).
+    "BitBlt",
+    "CreateCompatibleBitmap",
+    "CreateCompatibleDC",
+    "DeleteDC",
+    "DeleteObject",
+    "SelectObject",
+];

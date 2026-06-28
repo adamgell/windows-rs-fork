@@ -725,9 +725,21 @@ converter edges above — the core-type class is **eliminated, not deferred**. (
 + flat matching in `remap` is transitional; once `tool_win32` is the source of truth the
 win32metadata-specific entries can collapse to one path.)
 
-There is **no automated harness** yet that compiles bindings generated from the in-house winmd. Adding
-one (a small test crate that runs bindgen over `target/win32/Windows.Win32.winmd` for a bounded,
-self-contained namespace and compiles the result) is the natural next guard so surface growth stays
+**Automated downstream guard (`test_win32_metadata`).** A small test crate
+(`crates/tests/libs/win32_metadata`) closes the loop: it compiles the committed
+`metadata/win32/*.rdl` corpus to one winmd (pure RDL — no libclang or SDK needed,
+so it runs in normal CI), runs `windows-bindgen --sys --flat` over a bounded,
+self-contained slice, and writes the result to `expected/slice.rs`, which
+`build.rs` then compile-checks. The slice is deliberately narrow: the full closure
+contains ~4.5 k functions whose exporting `.lib` is not in the dev `import-libs`
+set and so get an empty `link!("")` (E0454) *by design*, which a whole-namespace
+filter would not compile. The chosen names instead resolve to a listed import lib
+(`gdi32`) and exercise the converter paths most prone to regression — forced
+over-alignment (`M128A` keeps `#[repr(align(16))]`), `packed` + nested `align`
+(`SHELLDETAILS`/`STRRET`, the E0588 edge), `typedef void` (`MENUTEMPLATEA` →
+`c_void`), opaque handles, and `link!` lowering. Regeneration is idempotent, so a
+scrape change that breaks lowering surfaces as a golden diff and a failing
+compile-check. Growing the slice as the header surface grows keeps the guard
 honest.
 
 #### 6. IDL as the COM source of truth *(medium, strategic)*
