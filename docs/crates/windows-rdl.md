@@ -688,15 +688,27 @@ shape `windows-sys` consumes) confirms the win: the **~219 cross-header duplicat
 gone** (USR dedup), and the GUID `Copy`/conflicting-impl cascade collapsed. The bindings compile down
 to a small, well-understood residue:
 
-- **Empty `link!("" …)`** (the bulk) — functions whose import `.lib` is not in the dev manifest get an
-  empty DLL *by design*; this shrinks as `import-libs` grows (the dev manifest currently resolves ~5.6 k
-  of 6.8 k functions across 20 import libs). Not a metadata defect. A substantial part of the remainder is
-  the **C runtime** (`malloc`, `strcpy`, the `corecrt_*`/`stdlib`/`string`/`vcruntime` headers), pulled
-  into the closure transitively by `windows.h`. These are kept **faithfully**, not excluded: faithful
-  capture of what the headers declare is the guiding principle, and a CRT header also defines types the OS
-  surface depends on (`size_t` in `vcruntime.h`, `va_list` in `vadefs.h`, `wchar_t`), so a blanket
-  header-exclude would dangle those references. The empty CRT `link!("")` is harmless (it never links
-  unless called) and preferable to dropping or re-homing source-declared symbols.
+- **Empty `link!("" …)`** — functions that resolve to no DLL. Growing `import-libs` has driven this set
+  down to ~1.16 k of 6.8 k functions (~28 import libs), but the remainder is now dominated by symbols that
+  are **correctly empty** — genuinely unexported, with no `.lib` that could resolve them. There are two
+  distinct categories, and only the first shrinks by adding libs:
+  - *Lib-pending* — a real exported function whose import `.lib` is not yet in the dev manifest. Adding the
+    lib flips `#[library("")]` → `#[library("REAL.dll")]`. (e.g. this batch added `msimg32`/`opengl32`/
+    `glu32`/`lz32`, resolving `AlphaBlend`/`GradientFill`/`TransparentBlt`, the `wgl*` calls, and lzexpand:
+    1195 → 1161.)
+  - *Correctly empty* — symbols that have no exporting DLL at all and never will: the **C runtime**
+    (`malloc`, `strcpy`, the `corecrt_*`/`stdlib`/`string`/`vcruntime` headers, pulled into the closure
+    transitively by `windows.h`), the **MIDL marshalers** (~128 `*_UserMarshal`/`*_UserFree`/`*_UserSize`/
+    `*_Unmarshal` helpers in `objidl`/`oaidl` — generated into each consumer's proxy/stub, never exported),
+    and **CPU intrinsics / unresolved `Rtl*`** in `winnt`. These are kept **faithfully**, not excluded:
+    faithful capture of what the headers declare is the guiding principle, a CRT header also defines types
+    the OS surface depends on (`size_t` in `vcruntime.h`, `va_list` in `vadefs.h`, `wchar_t`) so a blanket
+    header-exclude would dangle those references, and an empty `link!("")` is harmless (it never links
+    unless called). Not a metadata defect — preferable to dropping or re-homing source-declared symbols.
+  - *Deferred* — the modern kernelbase APIs (`CreateFileMapping2`, `MapViewOfFile3` in `memoryapi`/
+    `fileapifromapp`) are resolvable via `kernelbase.lib` but left out pending the apiset-vs-host decision:
+    `kernelbase.lib` could re-home classic `kernel32` forwarded exports, which the per-DLL `#[library]`
+    rule wants to avoid.
 - **Two long-standing converter edges** (not flat-pivot regressions, previously masked by the
   duplicate noise) — **now fixed, with regression coverage**: a `typedef void MENUTEMPLATE` used to be
   emitted as a struct wrapping `c_void` by value (can't derive `Copy`/`Clone`/`Default`); it now renders
