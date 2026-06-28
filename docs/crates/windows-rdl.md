@@ -1447,7 +1447,11 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
    below). Breadth is now the unambiguous critical path.
 2. **Scale the manifest breadth deliberately to trigger the §7 blockers early** (gap 1) —
    add headers known to carry overloads + A/W + arch variants, while the corpus is still
-   diffable.
+   diffable. **Started:** the COM automation set (`objidl`/`oaidl`/`ocidl`) is now in the
+   manifest; a precise top-level cross-file collision scan over the full corpus shows
+   **39,996 top-level defs, 0 cross-file collisions** — flat-namespace + USR dedup holds at
+   scale, so the §7 blockers (#4166 overloads, #4186 arch-dupes) are confirmed *multi-arch
+   merge* concerns, not single-arch scrape concerns.
 3. **Multi-arch merge** (gap 2) — x64 + arm64 (+ x86) → `SupportedArchitecture`.
 4. **Get a user decision on the nominal-layer policy** (gap 3) — a judgment call that gates
    the flip.
@@ -1493,3 +1497,17 @@ slice still lowers and compiles; `test_clang` covers it headlessly with
 type while its unreferenced siblings are swept). The same predicate generalizes to 3rd-party
 targets (e.g. WebView2.h as the scope; the in-house `Windows.Win32.winmd` as a `--reference`
 rather than re-emitted).
+
+#### Breadth probe: COM automation set + collision baseline
+
+Added the classic COM automation headers (`objidl`, `oaidl`, `ocidl`) to the manifest to
+stress the flat-namespace strategy with interface-heavy, nested-union, propget/propput
+surface. `objidl`/`oaidl` were already in the `windows.h` closure transitively; only
+`ocidl` was net-new (135 → 136 partitions). A precise top-level cross-file collision scan
+(brace-depth-aware, counting only depth-2 definitions in the `Win32` body — interface
+*methods* live at depth 3 and are correctly ignored) reports **39,996 top-level defs, 0
+cross-file collisions**. USR dedup eliminates redeclarations and the flat namespace forces
+one-definition-per-name, so the anticipated #4186-class arch-duplicate collisions do **not**
+manifest in a single-arch scrape — they are strictly a *multi-arch merge* concern. The
+corpus stays idempotent and the slice harness compiles. Conclusion: breadth scaling is safe
+to continue; the real next blocker is multi-arch merge (gap 2), not name collisions.
