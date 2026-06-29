@@ -1,0 +1,391 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[guid(0x7815cbba_ddf7_478c_a46c_7b6c738b7978)]
+        interface IUIAnimationInterpolator: IUnknown {
+            fn SetInitialValueAndVelocity(&self, initialValue: DOUBLE, initialVelocity: DOUBLE) -> HRESULT;
+            fn SetDuration(&self, duration: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn GetDuration(&self, duration: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+            fn GetFinalValue(&self, value: *mut DOUBLE) -> HRESULT;
+            fn InterpolateValue(&self, offset: UI_ANIMATION_SECONDS, value: *mut DOUBLE) -> HRESULT;
+            fn InterpolateVelocity(&self, offset: UI_ANIMATION_SECONDS, velocity: *mut DOUBLE) -> HRESULT;
+            fn GetDependencies(&self, initialValueDependencies: *mut UI_ANIMATION_DEPENDENCIES, initialVelocityDependencies: *mut UI_ANIMATION_DEPENDENCIES, durationDependencies: *mut UI_ANIMATION_DEPENDENCIES) -> HRESULT;
+        }
+        #[guid(0xea76aff8_ea22_4a23_a0ef_a6a966703518)]
+        interface IUIAnimationInterpolator2: IUnknown {
+            fn GetDimension(&self, dimension: *mut UINT) -> HRESULT;
+            fn SetInitialValueAndVelocity(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] initialValue: *mut DOUBLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] initialVelocity: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn SetDuration(&self, duration: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn GetDuration(&self, duration: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+            fn GetFinalValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn InterpolateValue(&self, offset: UI_ANIMATION_SECONDS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] value: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn InterpolateVelocity(&self, offset: UI_ANIMATION_SECONDS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] velocity: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn GetPrimitiveInterpolation(&self, interpolation: IUIAnimationPrimitiveInterpolation, cDimension: UINT) -> HRESULT;
+            fn GetDependencies(&self, initialValueDependencies: *mut UI_ANIMATION_DEPENDENCIES, initialVelocityDependencies: *mut UI_ANIMATION_DEPENDENCIES, durationDependencies: *mut UI_ANIMATION_DEPENDENCIES) -> HRESULT;
+        }
+        #[guid(0x2d3b15a4_4762_47ab_a030_b23221df3ae0)]
+        interface IUIAnimationLoopIterationChangeHandler2: IUnknown {
+            fn OnLoopIterationChanged(&self, storyboard: IUIAnimationStoryboard2, id: UINT_PTR, newIterationCount: UINT32, oldIterationCount: UINT32) -> HRESULT;
+        }
+        #[guid(0x9169896c_ac8d_4e7d_94e5_67fa4dc2f2e8)]
+        interface IUIAnimationManager: IUnknown {
+            fn CreateAnimationVariable(&self, initialValue: DOUBLE, #[retval] variable: *mut IUIAnimationVariable) -> HRESULT;
+            fn ScheduleTransition(&self, variable: IUIAnimationVariable, transition: IUIAnimationTransition, timeNow: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn CreateStoryboard(&self, #[retval] storyboard: *mut IUIAnimationStoryboard) -> HRESULT;
+            fn FinishAllStoryboards(&self, completionDeadline: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn AbandonAllStoryboards(&self,) -> HRESULT;
+            fn Update(&self, timeNow: UI_ANIMATION_SECONDS, #[opt] updateResult: *mut UI_ANIMATION_UPDATE_RESULT) -> HRESULT;
+            fn GetVariableFromTag(&self, #[opt] object: IUnknown, id: UINT32, #[retval] variable: *mut IUIAnimationVariable) -> HRESULT;
+            fn GetStoryboardFromTag(&self, #[opt] object: IUnknown, id: UINT32, #[retval] storyboard: *mut IUIAnimationStoryboard) -> HRESULT;
+            fn GetStatus(&self, status: *mut UI_ANIMATION_MANAGER_STATUS) -> HRESULT;
+            fn SetAnimationMode(&self, mode: UI_ANIMATION_MODE) -> HRESULT;
+            fn Pause(&self,) -> HRESULT;
+            fn Resume(&self,) -> HRESULT;
+            fn SetManagerEventHandler(&self, #[opt] handler: IUIAnimationManagerEventHandler) -> HRESULT;
+            fn SetCancelPriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison) -> HRESULT;
+            fn SetTrimPriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison) -> HRESULT;
+            fn SetCompressPriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison) -> HRESULT;
+            fn SetConcludePriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison) -> HRESULT;
+            fn SetDefaultLongestAcceptableDelay(&self, delay: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn Shutdown(&self,) -> HRESULT;
+        }
+        #[guid(0xd8b6f7d4_4109_4d3f_acee_879926968cb1)]
+        interface IUIAnimationManager2: IUnknown {
+            fn CreateAnimationVectorVariable(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] initialValue: *const DOUBLE, cDimension: UINT, #[retval] variable: *mut IUIAnimationVariable2) -> HRESULT;
+            fn CreateAnimationVariable(&self, initialValue: DOUBLE, #[retval] variable: *mut IUIAnimationVariable2) -> HRESULT;
+            fn ScheduleTransition(&self, variable: IUIAnimationVariable2, transition: IUIAnimationTransition2, timeNow: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn CreateStoryboard(&self, #[retval] storyboard: *mut IUIAnimationStoryboard2) -> HRESULT;
+            fn FinishAllStoryboards(&self, completionDeadline: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn AbandonAllStoryboards(&self,) -> HRESULT;
+            fn Update(&self, timeNow: UI_ANIMATION_SECONDS, #[opt] updateResult: *mut UI_ANIMATION_UPDATE_RESULT) -> HRESULT;
+            fn GetVariableFromTag(&self, #[opt] object: IUnknown, id: UINT32, #[retval] variable: *mut IUIAnimationVariable2) -> HRESULT;
+            fn GetStoryboardFromTag(&self, #[opt] object: IUnknown, id: UINT32, #[retval] storyboard: *mut IUIAnimationStoryboard2) -> HRESULT;
+            fn EstimateNextEventTime(&self, seconds: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+            fn GetStatus(&self, status: *mut UI_ANIMATION_MANAGER_STATUS) -> HRESULT;
+            fn SetAnimationMode(&self, mode: UI_ANIMATION_MODE) -> HRESULT;
+            fn Pause(&self,) -> HRESULT;
+            fn Resume(&self,) -> HRESULT;
+            fn SetManagerEventHandler(&self, #[opt] handler: IUIAnimationManagerEventHandler2, fRegisterForNextAnimationEvent: BOOL) -> HRESULT;
+            fn SetCancelPriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison2) -> HRESULT;
+            fn SetTrimPriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison2) -> HRESULT;
+            fn SetCompressPriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison2) -> HRESULT;
+            fn SetConcludePriorityComparison(&self, #[opt] comparison: IUIAnimationPriorityComparison2) -> HRESULT;
+            fn SetDefaultLongestAcceptableDelay(&self, delay: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn Shutdown(&self,) -> HRESULT;
+        }
+        #[guid(0x783321ed_78a3_4366_b574_6af607a64788)]
+        interface IUIAnimationManagerEventHandler: IUnknown {
+            fn OnManagerStatusChanged(&self, newStatus: UI_ANIMATION_MANAGER_STATUS, previousStatus: UI_ANIMATION_MANAGER_STATUS) -> HRESULT;
+        }
+        #[guid(0xf6e022ba_bff3_42ec_9033_e073f33e83c3)]
+        interface IUIAnimationManagerEventHandler2: IUnknown {
+            fn OnManagerStatusChanged(&self, newStatus: UI_ANIMATION_MANAGER_STATUS, previousStatus: UI_ANIMATION_MANAGER_STATUS) -> HRESULT;
+        }
+        #[guid(0xbab20d63_4361_45da_a24f_ab8508846b5b)]
+        interface IUIAnimationPrimitiveInterpolation: IUnknown {
+            fn AddCubic(&self, dimension: UINT, beginOffset: UI_ANIMATION_SECONDS, constantCoefficient: FLOAT, linearCoefficient: FLOAT, quadraticCoefficient: FLOAT, cubicCoefficient: FLOAT) -> HRESULT;
+            fn AddSinusoidal(&self, dimension: UINT, beginOffset: UI_ANIMATION_SECONDS, bias: FLOAT, amplitude: FLOAT, frequency: FLOAT, phase: FLOAT) -> HRESULT;
+        }
+        #[guid(0x83fa9b74_5f86_4618_bc6a_a2fac19b3f44)]
+        interface IUIAnimationPriorityComparison: IUnknown {
+            fn HasPriority(&self, scheduledStoryboard: IUIAnimationStoryboard, newStoryboard: IUIAnimationStoryboard, priorityEffect: UI_ANIMATION_PRIORITY_EFFECT) -> HRESULT;
+        }
+        #[guid(0x5b6d7a37_4621_467c_8b05_70131de62ddb)]
+        interface IUIAnimationPriorityComparison2: IUnknown {
+            fn HasPriority(&self, scheduledStoryboard: IUIAnimationStoryboard2, newStoryboard: IUIAnimationStoryboard2, priorityEffect: UI_ANIMATION_PRIORITY_EFFECT) -> HRESULT;
+        }
+        #[guid(0xa8ff128f_9bf9_4af1_9e67_e5e410defb84)]
+        interface IUIAnimationStoryboard: IUnknown {
+            fn AddTransition(&self, variable: IUIAnimationVariable, transition: IUIAnimationTransition) -> HRESULT;
+            fn AddKeyframeAtOffset(&self, existingKeyframe: UI_ANIMATION_KEYFRAME, offset: UI_ANIMATION_SECONDS, keyframe: *mut UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn AddKeyframeAfterTransition(&self, transition: IUIAnimationTransition, keyframe: *mut UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn AddTransitionAtKeyframe(&self, variable: IUIAnimationVariable, transition: IUIAnimationTransition, startKeyframe: UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn AddTransitionBetweenKeyframes(&self, variable: IUIAnimationVariable, transition: IUIAnimationTransition, startKeyframe: UI_ANIMATION_KEYFRAME, endKeyframe: UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn RepeatBetweenKeyframes(&self, startKeyframe: UI_ANIMATION_KEYFRAME, endKeyframe: UI_ANIMATION_KEYFRAME, repetitionCount: INT32) -> HRESULT;
+            fn HoldVariable(&self, variable: IUIAnimationVariable) -> HRESULT;
+            fn SetLongestAcceptableDelay(&self, delay: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn Schedule(&self, timeNow: UI_ANIMATION_SECONDS, #[opt] schedulingResult: *mut UI_ANIMATION_SCHEDULING_RESULT) -> HRESULT;
+            fn Conclude(&self,) -> HRESULT;
+            fn Finish(&self, completionDeadline: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn Abandon(&self,) -> HRESULT;
+            fn SetTag(&self, #[opt] object: IUnknown, id: UINT32) -> HRESULT;
+            fn GetTag(&self, object: *mut IUnknown, #[opt] id: *mut UINT32) -> HRESULT;
+            fn GetStatus(&self, status: *mut UI_ANIMATION_STORYBOARD_STATUS) -> HRESULT;
+            fn GetElapsedTime(&self, elapsedTime: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+            fn SetStoryboardEventHandler(&self, #[opt] handler: IUIAnimationStoryboardEventHandler) -> HRESULT;
+        }
+        #[guid(0xae289cd2_12d4_4945_9419_9e41be034df2)]
+        interface IUIAnimationStoryboard2: IUnknown {
+            fn AddTransition(&self, variable: IUIAnimationVariable2, transition: IUIAnimationTransition2) -> HRESULT;
+            fn AddKeyframeAtOffset(&self, existingKeyframe: UI_ANIMATION_KEYFRAME, offset: UI_ANIMATION_SECONDS, keyframe: *mut UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn AddKeyframeAfterTransition(&self, transition: IUIAnimationTransition2, keyframe: *mut UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn AddTransitionAtKeyframe(&self, variable: IUIAnimationVariable2, transition: IUIAnimationTransition2, startKeyframe: UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn AddTransitionBetweenKeyframes(&self, variable: IUIAnimationVariable2, transition: IUIAnimationTransition2, startKeyframe: UI_ANIMATION_KEYFRAME, endKeyframe: UI_ANIMATION_KEYFRAME) -> HRESULT;
+            fn RepeatBetweenKeyframes(&self, startKeyframe: UI_ANIMATION_KEYFRAME, endKeyframe: UI_ANIMATION_KEYFRAME, cRepetition: DOUBLE, repeatMode: UI_ANIMATION_REPEAT_MODE, #[opt] pIterationChangeHandler: IUIAnimationLoopIterationChangeHandler2, id: UINT_PTR, fRegisterForNextAnimationEvent: BOOL) -> HRESULT;
+            fn HoldVariable(&self, variable: IUIAnimationVariable2) -> HRESULT;
+            fn SetLongestAcceptableDelay(&self, delay: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn SetSkipDuration(&self, secondsDuration: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn Schedule(&self, timeNow: UI_ANIMATION_SECONDS, #[opt] schedulingResult: *mut UI_ANIMATION_SCHEDULING_RESULT) -> HRESULT;
+            fn Conclude(&self,) -> HRESULT;
+            fn Finish(&self, completionDeadline: UI_ANIMATION_SECONDS) -> HRESULT;
+            fn Abandon(&self,) -> HRESULT;
+            fn SetTag(&self, #[opt] object: IUnknown, id: UINT32) -> HRESULT;
+            fn GetTag(&self, object: *mut IUnknown, #[opt] id: *mut UINT32) -> HRESULT;
+            fn GetStatus(&self, status: *mut UI_ANIMATION_STORYBOARD_STATUS) -> HRESULT;
+            fn GetElapsedTime(&self, elapsedTime: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+            fn SetStoryboardEventHandler(&self, #[opt] handler: IUIAnimationStoryboardEventHandler2, fRegisterStatusChangeForNextAnimationEvent: BOOL, fRegisterUpdateForNextAnimationEvent: BOOL) -> HRESULT;
+        }
+        #[guid(0x3d5c9008_ec7c_4364_9f8a_9af3c58cbae6)]
+        interface IUIAnimationStoryboardEventHandler: IUnknown {
+            fn OnStoryboardStatusChanged(&self, storyboard: IUIAnimationStoryboard, newStatus: UI_ANIMATION_STORYBOARD_STATUS, previousStatus: UI_ANIMATION_STORYBOARD_STATUS) -> HRESULT;
+            fn OnStoryboardUpdated(&self, storyboard: IUIAnimationStoryboard) -> HRESULT;
+        }
+        #[guid(0xbac5f55a_ba7c_414c_b599_fbf850f553c6)]
+        interface IUIAnimationStoryboardEventHandler2: IUnknown {
+            fn OnStoryboardStatusChanged(&self, storyboard: IUIAnimationStoryboard2, newStatus: UI_ANIMATION_STORYBOARD_STATUS, previousStatus: UI_ANIMATION_STORYBOARD_STATUS) -> HRESULT;
+            fn OnStoryboardUpdated(&self, storyboard: IUIAnimationStoryboard2) -> HRESULT;
+        }
+        #[guid(0x6b0efad1_a053_41d6_9085_33a689144665)]
+        interface IUIAnimationTimer: IUnknown {
+            fn SetTimerUpdateHandler(&self, #[opt] updateHandler: IUIAnimationTimerUpdateHandler, idleBehavior: UI_ANIMATION_IDLE_BEHAVIOR) -> HRESULT;
+            fn SetTimerEventHandler(&self, #[opt] handler: IUIAnimationTimerEventHandler) -> HRESULT;
+            fn Enable(&self,) -> HRESULT;
+            fn Disable(&self,) -> HRESULT;
+            fn IsEnabled(&self,) -> HRESULT;
+            fn GetTime(&self, seconds: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+            fn SetFrameRateThreshold(&self, framesPerSecond: UINT32) -> HRESULT;
+        }
+        #[guid(0xbedb4db6_94fa_4bfb_a47f_ef2d9e408c25)]
+        interface IUIAnimationTimerClientEventHandler: IUnknown {
+            fn OnTimerClientStatusChanged(&self, newStatus: UI_ANIMATION_TIMER_CLIENT_STATUS, previousStatus: UI_ANIMATION_TIMER_CLIENT_STATUS) -> HRESULT;
+        }
+        #[guid(0x274a7dea_d771_4095_abbd_8df7abd23ce3)]
+        interface IUIAnimationTimerEventHandler: IUnknown {
+            fn OnPreUpdate(&self,) -> HRESULT;
+            fn OnPostUpdate(&self,) -> HRESULT;
+            fn OnRenderingTooSlow(&self, framesPerSecond: UINT32) -> HRESULT;
+        }
+        #[guid(0x195509b7_5d5e_4e3e_b278_ee3759b367ad)]
+        interface IUIAnimationTimerUpdateHandler: IUnknown {
+            fn OnUpdate(&self, timeNow: UI_ANIMATION_SECONDS, result: *mut UI_ANIMATION_UPDATE_RESULT) -> HRESULT;
+            fn SetTimerClientEventHandler(&self, handler: IUIAnimationTimerClientEventHandler) -> HRESULT;
+            fn ClearTimerClientEventHandler(&self,) -> HRESULT;
+        }
+        #[guid(0xdc6ce252_f731_41cf_b610_614b6ca049ad)]
+        interface IUIAnimationTransition: IUnknown {
+            fn SetInitialValue(&self, value: DOUBLE) -> HRESULT;
+            fn SetInitialVelocity(&self, velocity: DOUBLE) -> HRESULT;
+            fn IsDurationKnown(&self,) -> HRESULT;
+            fn GetDuration(&self, duration: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+        }
+        #[guid(0x62ff9123_a85a_4e9b_a218_435a93e268fd)]
+        interface IUIAnimationTransition2: IUnknown {
+            fn GetDimension(&self, dimension: *mut UINT) -> HRESULT;
+            fn SetInitialValue(&self, value: DOUBLE) -> HRESULT;
+            fn SetInitialVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *const DOUBLE, cDimension: UINT) -> HRESULT;
+            fn SetInitialVelocity(&self, velocity: DOUBLE) -> HRESULT;
+            fn SetInitialVectorVelocity(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] velocity: *const DOUBLE, cDimension: UINT) -> HRESULT;
+            fn IsDurationKnown(&self,) -> HRESULT;
+            fn GetDuration(&self, duration: *mut UI_ANIMATION_SECONDS) -> HRESULT;
+        }
+        #[guid(0xfcd91e03_3e3b_45ad_bbb1_6dfc8153743d)]
+        interface IUIAnimationTransitionFactory: IUnknown {
+            fn CreateTransition(&self, interpolator: IUIAnimationInterpolator, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+        }
+        #[guid(0x937d4916_c1a6_42d5_88d8_30344d6efe31)]
+        interface IUIAnimationTransitionFactory2: IUnknown {
+            fn CreateTransition(&self, interpolator: IUIAnimationInterpolator2, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+        }
+        #[guid(0xca5a14b1_d24f_48b8_8fe4_c78169ba954e)]
+        interface IUIAnimationTransitionLibrary: IUnknown {
+            fn CreateInstantaneousTransition(&self, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateConstantTransition(&self, duration: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateDiscreteTransition(&self, delay: UI_ANIMATION_SECONDS, finalValue: DOUBLE, hold: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateLinearTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateLinearTransitionFromSpeed(&self, speed: DOUBLE, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateSinusoidalTransitionFromVelocity(&self, duration: UI_ANIMATION_SECONDS, period: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateSinusoidalTransitionFromRange(&self, duration: UI_ANIMATION_SECONDS, minimumValue: DOUBLE, maximumValue: DOUBLE, period: UI_ANIMATION_SECONDS, slope: UI_ANIMATION_SLOPE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateAccelerateDecelerateTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, accelerationRatio: DOUBLE, decelerationRatio: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateReversalTransition(&self, duration: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateCubicTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, finalVelocity: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateSmoothStopTransition(&self, maximumDuration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+            fn CreateParabolicTransitionFromAcceleration(&self, finalValue: DOUBLE, finalVelocity: DOUBLE, acceleration: DOUBLE, #[retval] transition: *mut IUIAnimationTransition) -> HRESULT;
+        }
+        #[guid(0x03cfae53_9580_4ee3_b363_2ece51b4af6a)]
+        interface IUIAnimationTransitionLibrary2: IUnknown {
+            fn CreateInstantaneousTransition(&self, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateInstantaneousVectorTransition(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] finalValue: *const DOUBLE, cDimension: UINT, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateConstantTransition(&self, duration: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateDiscreteTransition(&self, delay: UI_ANIMATION_SECONDS, finalValue: DOUBLE, hold: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateDiscreteVectorTransition(&self, delay: UI_ANIMATION_SECONDS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const DOUBLE, cDimension: UINT, hold: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateLinearTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateLinearVectorTransition(&self, duration: UI_ANIMATION_SECONDS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const DOUBLE, cDimension: UINT, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateLinearTransitionFromSpeed(&self, speed: DOUBLE, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateLinearVectorTransitionFromSpeed(&self, speed: DOUBLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const DOUBLE, cDimension: UINT, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateSinusoidalTransitionFromVelocity(&self, duration: UI_ANIMATION_SECONDS, period: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateSinusoidalTransitionFromRange(&self, duration: UI_ANIMATION_SECONDS, minimumValue: DOUBLE, maximumValue: DOUBLE, period: UI_ANIMATION_SECONDS, slope: UI_ANIMATION_SLOPE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateAccelerateDecelerateTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, accelerationRatio: DOUBLE, decelerationRatio: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateReversalTransition(&self, duration: UI_ANIMATION_SECONDS, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateCubicTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, finalVelocity: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateCubicVectorTransition(&self, duration: UI_ANIMATION_SECONDS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] finalValue: *const DOUBLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] finalVelocity: *const DOUBLE, cDimension: UINT, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateSmoothStopTransition(&self, maximumDuration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateParabolicTransitionFromAcceleration(&self, finalValue: DOUBLE, finalVelocity: DOUBLE, acceleration: DOUBLE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateCubicBezierLinearTransition(&self, duration: UI_ANIMATION_SECONDS, finalValue: DOUBLE, x1: DOUBLE, y1: DOUBLE, x2: DOUBLE, y2: DOUBLE, ppTransition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateCubicBezierLinearVectorTransition(&self, duration: UI_ANIMATION_SECONDS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const DOUBLE, cDimension: UINT, x1: DOUBLE, y1: DOUBLE, x2: DOUBLE, y2: DOUBLE, ppTransition: *mut IUIAnimationTransition2) -> HRESULT;
+        }
+        #[guid(0x8ceeb155_2849_4ce5_9448_91ff70e1e4d9)]
+        interface IUIAnimationVariable: IUnknown {
+            fn GetValue(&self, value: *mut DOUBLE) -> HRESULT;
+            fn GetFinalValue(&self, finalValue: *mut DOUBLE) -> HRESULT;
+            fn GetPreviousValue(&self, previousValue: *mut DOUBLE) -> HRESULT;
+            fn GetIntegerValue(&self, value: *mut INT32) -> HRESULT;
+            fn GetFinalIntegerValue(&self, finalValue: *mut INT32) -> HRESULT;
+            fn GetPreviousIntegerValue(&self, previousValue: *mut INT32) -> HRESULT;
+            fn GetCurrentStoryboard(&self, #[retval] storyboard: *mut IUIAnimationStoryboard) -> HRESULT;
+            fn SetLowerBound(&self, bound: DOUBLE) -> HRESULT;
+            fn SetUpperBound(&self, bound: DOUBLE) -> HRESULT;
+            fn SetRoundingMode(&self, mode: UI_ANIMATION_ROUNDING_MODE) -> HRESULT;
+            fn SetTag(&self, #[opt] object: IUnknown, id: UINT32) -> HRESULT;
+            fn GetTag(&self, object: *mut IUnknown, #[opt] id: *mut UINT32) -> HRESULT;
+            fn SetVariableChangeHandler(&self, #[opt] handler: IUIAnimationVariableChangeHandler) -> HRESULT;
+            fn SetVariableIntegerChangeHandler(&self, #[opt] handler: IUIAnimationVariableIntegerChangeHandler) -> HRESULT;
+        }
+        #[guid(0x4914b304_96ab_44d9_9e77_d5109b7e7466)]
+        interface IUIAnimationVariable2: IUnknown {
+            fn GetDimension(&self, dimension: *mut UINT) -> HRESULT;
+            fn GetValue(&self, value: *mut DOUBLE) -> HRESULT;
+            fn GetVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn GetCurve(&self, animation: IDCompositionAnimation) -> HRESULT;
+            fn GetVectorCurve(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[r#in] animation: *mut IDCompositionAnimation, cDimension: UINT) -> HRESULT;
+            fn GetFinalValue(&self, finalValue: *mut DOUBLE) -> HRESULT;
+            fn GetFinalVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] finalValue: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn GetPreviousValue(&self, previousValue: *mut DOUBLE) -> HRESULT;
+            fn GetPreviousVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] previousValue: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+            fn GetIntegerValue(&self, value: *mut INT32) -> HRESULT;
+            fn GetIntegerVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *mut INT32, cDimension: UINT) -> HRESULT;
+            fn GetFinalIntegerValue(&self, finalValue: *mut INT32) -> HRESULT;
+            fn GetFinalIntegerVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] finalValue: *mut INT32, cDimension: UINT) -> HRESULT;
+            fn GetPreviousIntegerValue(&self, previousValue: *mut INT32) -> HRESULT;
+            fn GetPreviousIntegerVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] previousValue: *mut INT32, cDimension: UINT) -> HRESULT;
+            fn GetCurrentStoryboard(&self, #[retval] storyboard: *mut IUIAnimationStoryboard2) -> HRESULT;
+            fn SetLowerBound(&self, bound: DOUBLE) -> HRESULT;
+            fn SetLowerBoundVector(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] bound: *const DOUBLE, cDimension: UINT) -> HRESULT;
+            fn SetUpperBound(&self, bound: DOUBLE) -> HRESULT;
+            fn SetUpperBoundVector(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] bound: *const DOUBLE, cDimension: UINT) -> HRESULT;
+            fn SetRoundingMode(&self, mode: UI_ANIMATION_ROUNDING_MODE) -> HRESULT;
+            fn SetTag(&self, #[opt] object: IUnknown, id: UINT32) -> HRESULT;
+            fn GetTag(&self, object: *mut IUnknown, #[opt] id: *mut UINT32) -> HRESULT;
+            fn SetVariableChangeHandler(&self, #[opt] handler: IUIAnimationVariableChangeHandler2, fRegisterForNextAnimationEvent: BOOL) -> HRESULT;
+            fn SetVariableIntegerChangeHandler(&self, #[opt] handler: IUIAnimationVariableIntegerChangeHandler2, fRegisterForNextAnimationEvent: BOOL) -> HRESULT;
+            fn SetVariableCurveChangeHandler(&self, #[opt] handler: IUIAnimationVariableCurveChangeHandler2) -> HRESULT;
+        }
+        #[guid(0x6358b7ba_87d2_42d5_bf71_82e919dd5862)]
+        interface IUIAnimationVariableChangeHandler: IUnknown {
+            fn OnValueChanged(&self, storyboard: IUIAnimationStoryboard, variable: IUIAnimationVariable, newValue: DOUBLE, previousValue: DOUBLE) -> HRESULT;
+        }
+        #[guid(0x63acc8d2_6eae_4bb0_b879_586dd8cfbe42)]
+        interface IUIAnimationVariableChangeHandler2: IUnknown {
+            fn OnValueChanged(&self, storyboard: IUIAnimationStoryboard2, variable: IUIAnimationVariable2, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[r#in] newValue: *mut DOUBLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[r#in] previousValue: *mut DOUBLE, cDimension: UINT) -> HRESULT;
+        }
+        #[guid(0x72895e91_0145_4c21_9192_5aab40eddf80)]
+        interface IUIAnimationVariableCurveChangeHandler2: IUnknown {
+            fn OnCurveChanged(&self, variable: IUIAnimationVariable2) -> HRESULT;
+        }
+        #[guid(0xbb3e1550_356e_44b0_99da_85ac6017865e)]
+        interface IUIAnimationVariableIntegerChangeHandler: IUnknown {
+            fn OnIntegerValueChanged(&self, storyboard: IUIAnimationStoryboard, variable: IUIAnimationVariable, newValue: INT32, previousValue: INT32) -> HRESULT;
+        }
+        #[guid(0x829b6cf1_4f3a_4412_ae09_b243eb4c6b58)]
+        interface IUIAnimationVariableIntegerChangeHandler2: IUnknown {
+            fn OnIntegerValueChanged(&self, storyboard: IUIAnimationStoryboard2, variable: IUIAnimationVariable2, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[r#in] newValue: *mut INT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[r#in] previousValue: *mut INT32, cDimension: UINT) -> HRESULT;
+        }
+        #[repr(i32)]
+        #[flags]
+        enum UI_ANIMATION_DEPENDENCIES {
+            UI_ANIMATION_DEPENDENCY_NONE = 0,
+            UI_ANIMATION_DEPENDENCY_INTERMEDIATE_VALUES = 1,
+            UI_ANIMATION_DEPENDENCY_FINAL_VALUE = 2,
+            UI_ANIMATION_DEPENDENCY_FINAL_VELOCITY = 4,
+            UI_ANIMATION_DEPENDENCY_DURATION = 8,
+        }
+        const UI_ANIMATION_DIMENSION_UNKNOWN: u32 = 4294967295;
+        #[repr(i32)]
+        enum UI_ANIMATION_IDLE_BEHAVIOR {
+            UI_ANIMATION_IDLE_BEHAVIOR_CONTINUE = 0,
+            UI_ANIMATION_IDLE_BEHAVIOR_DISABLE = 1,
+        }
+        const UI_ANIMATION_ITERATION_NONE: u32 = 4294967295;
+        type UI_ANIMATION_KEYFRAME = *mut __MIDL___MIDL_itf_UIAnimation_0000_0002_0003;
+        const UI_ANIMATION_KEYFRAME_STORYBOARD_START: UI_ANIMATION_KEYFRAME = -1;
+        #[repr(i32)]
+        enum UI_ANIMATION_MANAGER_STATUS {
+            UI_ANIMATION_MANAGER_IDLE = 0,
+            UI_ANIMATION_MANAGER_BUSY = 1,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_MODE {
+            UI_ANIMATION_MODE_DISABLED = 0,
+            UI_ANIMATION_MODE_SYSTEM_DEFAULT = 1,
+            UI_ANIMATION_MODE_ENABLED = 2,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_PRIORITY_EFFECT {
+            UI_ANIMATION_PRIORITY_EFFECT_FAILURE = 0,
+            UI_ANIMATION_PRIORITY_EFFECT_DELAY = 1,
+        }
+        const UI_ANIMATION_REPEAT_INDEFINITELY: i32 = -1;
+        const UI_ANIMATION_REPEAT_INDEFINITELY_CONCLUDE_AT_END: i32 = -1;
+        const UI_ANIMATION_REPEAT_INDEFINITELY_CONCLUDE_AT_START: i32 = -2;
+        #[repr(i32)]
+        enum UI_ANIMATION_REPEAT_MODE {
+            UI_ANIMATION_REPEAT_MODE_NORMAL = 0,
+            UI_ANIMATION_REPEAT_MODE_ALTERNATE = 1,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_ROUNDING_MODE {
+            UI_ANIMATION_ROUNDING_NEAREST = 0,
+            UI_ANIMATION_ROUNDING_FLOOR = 1,
+            UI_ANIMATION_ROUNDING_CEILING = 2,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_SCHEDULING_RESULT {
+            UI_ANIMATION_SCHEDULING_UNEXPECTED_FAILURE = 0,
+            UI_ANIMATION_SCHEDULING_INSUFFICIENT_PRIORITY = 1,
+            UI_ANIMATION_SCHEDULING_ALREADY_SCHEDULED = 2,
+            UI_ANIMATION_SCHEDULING_SUCCEEDED = 3,
+            UI_ANIMATION_SCHEDULING_DEFERRED = 4,
+        }
+        type UI_ANIMATION_SECONDS = DOUBLE;
+        const UI_ANIMATION_SECONDS_EVENTUALLY: i32 = -1;
+        const UI_ANIMATION_SECONDS_INFINITE: i32 = -1;
+        #[repr(i32)]
+        enum UI_ANIMATION_SLOPE {
+            UI_ANIMATION_SLOPE_INCREASING = 0,
+            UI_ANIMATION_SLOPE_DECREASING = 1,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_STORYBOARD_STATUS {
+            UI_ANIMATION_STORYBOARD_BUILDING = 0,
+            UI_ANIMATION_STORYBOARD_SCHEDULED = 1,
+            UI_ANIMATION_STORYBOARD_CANCELLED = 2,
+            UI_ANIMATION_STORYBOARD_PLAYING = 3,
+            UI_ANIMATION_STORYBOARD_TRUNCATED = 4,
+            UI_ANIMATION_STORYBOARD_FINISHED = 5,
+            UI_ANIMATION_STORYBOARD_READY = 6,
+            UI_ANIMATION_STORYBOARD_INSUFFICIENT_PRIORITY = 7,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_TIMER_CLIENT_STATUS {
+            UI_ANIMATION_TIMER_CLIENT_IDLE = 0,
+            UI_ANIMATION_TIMER_CLIENT_BUSY = 1,
+        }
+        #[repr(i32)]
+        enum UI_ANIMATION_UPDATE_RESULT {
+            UI_ANIMATION_UPDATE_NO_CHANGE = 0,
+            UI_ANIMATION_UPDATE_VARIABLES_CHANGED = 1,
+        }
+        struct __MIDL___MIDL_itf_UIAnimation_0000_0002_0003 {
+            unused: i32,
+        }
+    }
+}
