@@ -866,6 +866,15 @@ impl Type {
                         .cloned()
                         .unwrap_or(tag_name)
                 };
+                // An inline anonymous enum used directly as a field/parameter type
+                // (e.g. `enum { ElementType, TextType } Type;` inside `_WSDXML_NODE`)
+                // has no name to reference — only a typedef or MIDL tag would have
+                // supplied one via the rename map above. Its constants are emitted
+                // separately as free constants, so the value itself is faithfully the
+                // enum's underlying integer type.
+                if self.kind() == CXType_Enum && is_anonymous_name(&name) {
+                    return decl.enum_repr().to_type(parser);
+                }
                 let ns = if parser.header_root.is_some() {
                     // Flat namespace: every in-closure record resolves to the single
                     // root namespace; the defining header only selects the output file.

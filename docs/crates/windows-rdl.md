@@ -1379,14 +1379,14 @@ fidelity regression on the covered surface — every delta is one of the three n
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **41.3% name coverage**
-(62,046 overlap vs 150,206; we emit 92,355 names, 30,309 ours-only). The major scrape bugs that
+names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **46.2% name coverage**
+(69,465 overlap vs 150,206; we emit 101,364 names, 31,899 ours-only). The major scrape bugs that
 blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
 over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
 `<name>__` value-struct drop); the remaining gap is simply that we traverse **~95 entry headers**
 (plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→41.3%
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→46.2%
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
 CNG crypto, RPC, UI Automation, text services, WFP), each umbrella family yielding ~0.3–2%. We are on
 track to **exceed** win32metadata parity on a design that is ~90 manifest lines + automatic closure
@@ -1399,8 +1399,8 @@ is "high fidelity on the scraped surface", and that surface is still ~41% of the
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~95 → 378 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 92,355 names; 62,046 overlap (**41.3%**); 30,309 ours-only | 150,206 |
+| Entry headers | ~140 → 436 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 101,364 names; 69,465 overlap (**46.2%**); 31,899 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1487,7 +1487,16 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    dummy when it has the macro's shape — empty or a single primitive-`int` field; structs with a
    record/typedef/multi field are kept under their de-underscored public name. Guarded by `test_clang
    handle_decl` (`THING_INFO0`). +1.7% coverage and unblocked WFP.
-7. **WDK winmd** — untouched. 8. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+7. **Inline anonymous enum as a field type — FIXED.** `wsdxmldom.h`'s `_WSDXML_NODE` types a member
+   as an inline unnamed enum (`enum { ElementType, TextType } Type;`). The converter tried to emit the
+   field by the enum's name, but an anonymous enum has none → the synthetic `"(unnamed enum at …)"`
+   spelling reached `write_ident` and panicked (`is not a valid Ident`), aborting the whole scrape and
+   blocking the WSD family. Fix is two faithful halves: (a) in `to_type`, an anonymous enum reaching a
+   value position resolves to the enum's *underlying integer type* (`enum_repr`); (b) `process_nested_types`
+   lifts the nested anonymous enum's enumerators to top-level constants, exactly as a file-scope
+   anonymous enum is — matching win32metadata, which emits `ElementType`/`TextType` as constants.
+   Guarded by `test_clang anon_enum_field`. Unblocked the wsdapi/searchapi/wia batch.
+8. **WDK winmd** — untouched. 9. struct-field SAL + IDL pointer-shape (iid_is/length_is).
 
 **Deferred headers (prerequisite/parse quirks, not yet worth the fix).**
 - `dxva.h` — a video-transfer-function enum builds its value with `DXVAColorMask(…)`, a `<<` that
@@ -1499,8 +1508,15 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
   break the entire C++ COM surface: `__declspec(uuid)`, interfaces, `enum class`/ScopedEnum). So
   `dxva.h` is a **satellite-TU** case (see "Single-TU scaling" below), not a flag tweak — the same
   overflow mechanism as the enum-collision ceiling, triggered here by a C++-constexpr-hostile C header.
-- `vsbackup.h` (VSS) — references `VSS_COMPONENT_TYPE` from `vss.h`/`vswriter.h`, which it does not
-  self-include; needs those C++-heavy prerequisites added ahead of it in the manifest.
+- `vsbackup.h` / `vswriter.h` (VSS writer/backup SDK) — `vss.h` (core VSS enums/types) emits clean and
+  is **included**, but the writer/backup headers are C++ *abstract-base-class* SDK headers meant to be
+  subclassed, not flat COM. They define interfaces by **multiple inheritance with no own members**
+  (`class IVssWriterComponentsExt : public IVssWriterComponents, public IUnknown {};`) and concrete
+  C++ base classes (`CVssWriter`/`CVssWriterEx`); our COM model emits a class as an interface only when
+  it has its own pure-virtual methods or a `uuid`, so these methodless multiple-inheritance interfaces
+  are dropped and then orphan the references to them (`type not found`). The faithful fix is to also
+  treat a class deriving (transitively) from a COM interface as an interface and pick its primary COM
+  base — a worthwhile future enhancement, but deferred as low-value (the VSS *writer* SDK is C++-only).
 
 **Single-TU scaling — measured, NOT a re-architecture trigger.** The tool parses one translation
 unit per arch: `PRELUDE` + every manifest header concatenated and parsed once (`main.rs:121`), then

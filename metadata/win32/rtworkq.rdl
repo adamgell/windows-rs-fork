@@ -1,0 +1,113 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[guid(0xa27003cf_2354_4f2a_8d6a_ab7cff15437e)]
+        interface IRtwqAsyncCallback: IUnknown {
+            fn GetParameters(&self, pdwFlags: *mut DWORD, pdwQueue: *mut DWORD) -> HRESULT;
+            fn Invoke(&self, pAsyncResult: IRtwqAsyncResult) -> HRESULT;
+        }
+        #[guid(0xac6b7889_0740_4d51_8619_905994a55cc6)]
+        interface IRtwqAsyncResult: IUnknown {
+            fn GetState(&self, ppunkState: *mut IUnknown) -> HRESULT;
+            fn GetStatus(&self,) -> HRESULT;
+            fn SetStatus(&self, hrStatus: HRESULT) -> HRESULT;
+            fn GetObjectA(&self, ppObject: *mut IUnknown) -> HRESULT;
+            fn GetStateNoAddRef(&self,) -> IUnknown;
+        }
+        #[guid(0x63d9255a_7ff1_4b61_8faf_ed6460dacf2b)]
+        interface IRtwqPlatformEvents: IUnknown {
+            fn InitializationComplete(&self,) -> HRESULT;
+            fn ShutdownStart(&self,) -> HRESULT;
+            fn ShutdownComplete(&self,) -> HRESULT;
+        }
+        struct RTWQASYNCRESULT {
+            Base: IRtwqAsyncResult,
+            overlapped: OVERLAPPED,
+            pCallback: IRtwqAsyncCallback,
+            hrStatusResult: HRESULT,
+            dwBytesTransferred: DWORD,
+            hEvent: HANDLE,
+        }
+        extern fn RTWQPERIODICCALLBACK(context: IUnknown);
+        type RTWQWORKITEM_KEY = u64;
+        const RTWQ_E_BUFFERTOOSMALL: i32 = -1072875855;
+        const RTWQ_E_INVALID_WORKQUEUE: i32 = -1072875777;
+        const RTWQ_E_NOT_FOUND: i32 = -1072875819;
+        const RTWQ_E_NOT_INITIALIZED: i32 = -1072875850;
+        const RTWQ_E_OPERATION_CANCELLED: i32 = -1072875795;
+        const RTWQ_E_SHUTDOWN: i32 = -1072873851;
+        const RTWQ_E_UNEXPECTED: i32 = -1072875845;
+        #[repr(i32)]
+        enum RTWQ_WORKQUEUE_TYPE {
+            RTWQ_STANDARD_WORKQUEUE = 0,
+            RTWQ_WINDOW_WORKQUEUE = 1,
+            RTWQ_MULTITHREADED_WORKQUEUE = 2,
+        }
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqAddPeriodicCallback(Callback: RTWQPERIODICCALLBACK, context: IUnknown, #[opt] key: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqAllocateSerialWorkQueue(workQueueIdIn: DWORD, workQueueIdOut: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqAllocateWorkQueue(WorkQueueType: RTWQ_WORKQUEUE_TYPE, workQueueId: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqBeginRegisterWorkQueueWithMMCSS(workQueueId: DWORD, usageClass: PCWSTR, dwTaskId: DWORD, lPriority: LONG, doneCallback: IRtwqAsyncCallback, doneState: IUnknown) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqBeginUnregisterWorkQueueWithMMCSS(workQueueId: DWORD, doneCallback: IRtwqAsyncCallback, doneState: IUnknown) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqCancelDeadline(pRequest: HANDLE) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqCancelWorkItem(Key: RTWQWORKITEM_KEY) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqCreateAsyncResult(appObject: IUnknown, callback: IRtwqAsyncCallback, appState: IUnknown, asyncResult: *mut IRtwqAsyncResult) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqEndRegisterWorkQueueWithMMCSS(result: IRtwqAsyncResult, taskId: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqGetWorkQueueMMCSSClass(workQueueId: DWORD, usageClass: PWSTR, #[r#in] #[out] usageClassLength: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqGetWorkQueueMMCSSPriority(workQueueId: DWORD, priority: *mut LONG) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqGetWorkQueueMMCSSTaskId(workQueueId: DWORD, taskId: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqInvokeCallback(result: IRtwqAsyncResult) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqJoinWorkQueue(workQueueId: DWORD, hFile: HANDLE, out: *mut HANDLE) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqLockPlatform() -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqLockSharedWorkQueue(usageClass: PCWSTR, basePriority: LONG, #[r#in] #[out] taskId: *mut DWORD, id: *mut DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqLockWorkQueue(workQueueId: DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqPutWaitingWorkItem(hEvent: HANDLE, lPriority: LONG, result: IRtwqAsyncResult, #[opt] key: *mut RTWQWORKITEM_KEY) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqPutWorkItem(dwQueue: DWORD, lPriority: LONG, result: IRtwqAsyncResult) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqRegisterPlatformEvents(platformEvents: IRtwqPlatformEvents) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqRegisterPlatformWithMMCSS(usageClass: PCWSTR, #[r#in] #[out] taskId: *mut DWORD, lPriority: LONG) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqRemovePeriodicCallback(dwKey: DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqScheduleWorkItem(result: IRtwqAsyncResult, Timeout: INT64, #[opt] key: *mut RTWQWORKITEM_KEY) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqSetDeadline(workQueueId: DWORD, deadlineInHNS: LONGLONG, pRequest: *mut HANDLE) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqSetDeadline2(workQueueId: DWORD, deadlineInHNS: LONGLONG, preDeadlineInHNS: LONGLONG, pRequest: *mut HANDLE) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqSetLongRunning(workQueueId: DWORD, enable: BOOL) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqShutdown() -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqStartup() -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqUnjoinWorkQueue(workQueueId: DWORD, hFile: HANDLE) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqUnlockPlatform() -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqUnlockWorkQueue(workQueueId: DWORD) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqUnregisterPlatformEvents(platformEvents: IRtwqPlatformEvents) -> HRESULT;
+        #[library("RTWorkQ.DLL")]
+        extern "system" fn RtwqUnregisterPlatformFromMMCSS() -> HRESULT;
+    }
+}

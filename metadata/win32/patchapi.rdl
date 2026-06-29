@@ -1,0 +1,172 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        const APPLY_OPTION_FAIL_IF_CLOSE: i32 = 2;
+        const APPLY_OPTION_FAIL_IF_EXACT: i32 = 1;
+        const APPLY_OPTION_TEST_ONLY: i32 = 4;
+        const APPLY_OPTION_VALID_FLAGS: i32 = 7;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileA(PatchFileName: LPCSTR, #[opt] OldFileName: LPCSTR, NewFileName: LPCSTR, ApplyOptionFlags: ULONG) -> BOOL;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileByBuffers(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] PatchFileMapped: PBYTE, PatchFileSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] OldFileMapped: PBYTE, OldFileSize: ULONG, #[r#in] #[out] NewFileBuffer: *mut PBYTE, NewFileBufferSize: ULONG, #[opt] NewFileActualSize: *mut ULONG, #[opt] NewFileTime: *mut FILETIME, ApplyOptionFlags: ULONG, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileByHandles(PatchFileHandle: HANDLE, #[opt] OldFileHandle: HANDLE, NewFileHandle: HANDLE, ApplyOptionFlags: ULONG) -> BOOL;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileByHandlesEx(PatchFileHandle: HANDLE, #[opt] OldFileHandle: HANDLE, NewFileHandle: HANDLE, ApplyOptionFlags: ULONG, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileExA(PatchFileName: LPCSTR, #[opt] OldFileName: LPCSTR, NewFileName: LPCSTR, ApplyOptionFlags: ULONG, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileExW(PatchFileName: LPCWSTR, #[opt] OldFileName: LPCWSTR, NewFileName: LPCWSTR, ApplyOptionFlags: ULONG, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("")]
+        extern "system" fn ApplyPatchToFileW(PatchFileName: LPCWSTR, #[opt] OldFileName: LPCWSTR, NewFileName: LPCWSTR, ApplyOptionFlags: ULONG) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn CreatePatchFileA(#[opt] OldFileName: LPCSTR, NewFileName: LPCSTR, PatchFileName: LPCSTR, OptionFlags: ULONG, #[opt] OptionData: PPATCH_OPTION_DATA) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn CreatePatchFileByHandles(#[opt] OldFileHandle: HANDLE, NewFileHandle: HANDLE, PatchFileHandle: HANDLE, OptionFlags: ULONG, #[opt] OptionData: PPATCH_OPTION_DATA) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn CreatePatchFileByHandlesEx(OldFileCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] OldFileInfoArray: PPATCH_OLD_FILE_INFO_H, NewFileHandle: HANDLE, PatchFileHandle: HANDLE, OptionFlags: ULONG, #[opt] OptionData: PPATCH_OPTION_DATA, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn CreatePatchFileExA(OldFileCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] OldFileInfoArray: PPATCH_OLD_FILE_INFO_A, NewFileName: LPCSTR, PatchFileName: LPCSTR, OptionFlags: ULONG, #[opt] OptionData: PPATCH_OPTION_DATA, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn CreatePatchFileExW(OldFileCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] OldFileInfoArray: PPATCH_OLD_FILE_INFO_W, NewFileName: LPCWSTR, PatchFileName: LPCWSTR, OptionFlags: ULONG, #[opt] OptionData: PPATCH_OPTION_DATA, #[opt] ProgressCallback: PPATCH_PROGRESS_CALLBACK, #[opt] CallbackContext: PVOID) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn CreatePatchFileW(#[opt] OldFileName: LPCWSTR, NewFileName: LPCWSTR, PatchFileName: LPCWSTR, OptionFlags: ULONG, #[opt] OptionData: PPATCH_OPTION_DATA) -> BOOL;
+        const ERROR_PATCH_BIGGER_THAN_COMPRESSED: u32 = 3222155525;
+        const ERROR_PATCH_CORRUPT: u32 = 3222159618;
+        const ERROR_PATCH_DECODE_FAILURE: u32 = 3222159617;
+        const ERROR_PATCH_ENCODE_FAILURE: u32 = 3222155521;
+        const ERROR_PATCH_IMAGEHLP_FAILURE: u32 = 3222155526;
+        const ERROR_PATCH_INVALID_OPTIONS: u32 = 3222155522;
+        const ERROR_PATCH_NEWER_FORMAT: u32 = 3222159619;
+        const ERROR_PATCH_NOT_AVAILABLE: u32 = 3222159622;
+        const ERROR_PATCH_NOT_NECESSARY: u32 = 3222159621;
+        const ERROR_PATCH_RETAIN_RANGES_DIFFER: u32 = 3222155524;
+        const ERROR_PATCH_SAME_FILE: u32 = 3222155523;
+        const ERROR_PATCH_WRONG_FILE: u32 = 3222159620;
+        #[library("mspatchc.dll")]
+        extern "system" fn ExtractPatchHeaderToFileA(PatchFileName: LPCSTR, PatchHeaderFileName: LPCSTR) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn ExtractPatchHeaderToFileByHandles(PatchFileHandle: HANDLE, PatchHeaderFileHandle: HANDLE) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn ExtractPatchHeaderToFileW(PatchFileName: LPCWSTR, PatchHeaderFileName: LPCWSTR) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn GetFilePatchSignatureA(FileName: LPCSTR, OptionFlags: ULONG, #[opt] OptionData: PVOID, IgnoreRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] IgnoreRangeArray: PPATCH_IGNORE_RANGE, RetainRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] RetainRangeArray: PPATCH_RETAIN_RANGE, SignatureBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[out] SignatureBuffer: LPSTR) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn GetFilePatchSignatureByBuffer(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[r#in] #[out] FileBufferWritable: PBYTE, FileSize: ULONG, OptionFlags: ULONG, #[opt] OptionData: PVOID, IgnoreRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] IgnoreRangeArray: PPATCH_IGNORE_RANGE, RetainRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] RetainRangeArray: PPATCH_RETAIN_RANGE, SignatureBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 8)] #[out] SignatureBuffer: LPSTR) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn GetFilePatchSignatureByHandle(FileHandle: HANDLE, OptionFlags: ULONG, #[opt] OptionData: PVOID, IgnoreRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] IgnoreRangeArray: PPATCH_IGNORE_RANGE, RetainRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] RetainRangeArray: PPATCH_RETAIN_RANGE, SignatureBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[out] SignatureBuffer: LPSTR) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn GetFilePatchSignatureW(FileName: LPCWSTR, OptionFlags: ULONG, #[opt] OptionData: PVOID, IgnoreRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] IgnoreRangeArray: PPATCH_IGNORE_RANGE, RetainRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] RetainRangeArray: PPATCH_RETAIN_RANGE, SignatureBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[out] SignatureBuffer: LPWSTR) -> BOOL;
+        #[library("mspatchc.dll")]
+        extern "system" fn NormalizeFileForPatchSignature(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[r#in] #[out] FileBuffer: PVOID, FileSize: ULONG, OptionFlags: ULONG, #[r#in] #[opt] OptionData: *mut PATCH_OPTION_DATA, NewFileCoffBase: ULONG, NewFileCoffTime: ULONG, IgnoreRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] IgnoreRangeArray: PPATCH_IGNORE_RANGE, RetainRangeCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[opt] RetainRangeArray: PPATCH_RETAIN_RANGE) -> INT;
+        struct PATCH_IGNORE_RANGE {
+            OffsetInOldFile: ULONG,
+            LengthInBytes: ULONG,
+        }
+        struct PATCH_INTERLEAVE_MAP {
+            CountRanges: ULONG,
+            Range: [PATCH_INTERLEAVE_MAP_0; 1],
+        }
+        struct PATCH_INTERLEAVE_MAP_0 {
+            OldOffset: ULONG,
+            OldLength: ULONG,
+            NewLength: ULONG,
+        }
+        struct PATCH_OLD_FILE_INFO {
+            SizeOfThisStruct: ULONG,
+            Anonymous: PATCH_OLD_FILE_INFO_0,
+            IgnoreRangeCount: ULONG,
+            IgnoreRangeArray: PPATCH_IGNORE_RANGE,
+            RetainRangeCount: ULONG,
+            RetainRangeArray: PPATCH_RETAIN_RANGE,
+        }
+        union PATCH_OLD_FILE_INFO_0 {
+            OldFileNameA: LPCSTR,
+            OldFileNameW: LPCWSTR,
+            OldFileHandle: HANDLE,
+        }
+        struct PATCH_OLD_FILE_INFO_A {
+            SizeOfThisStruct: ULONG,
+            OldFileName: LPCSTR,
+            IgnoreRangeCount: ULONG,
+            IgnoreRangeArray: PPATCH_IGNORE_RANGE,
+            RetainRangeCount: ULONG,
+            RetainRangeArray: PPATCH_RETAIN_RANGE,
+        }
+        struct PATCH_OLD_FILE_INFO_H {
+            SizeOfThisStruct: ULONG,
+            OldFileHandle: HANDLE,
+            IgnoreRangeCount: ULONG,
+            IgnoreRangeArray: PPATCH_IGNORE_RANGE,
+            RetainRangeCount: ULONG,
+            RetainRangeArray: PPATCH_RETAIN_RANGE,
+        }
+        struct PATCH_OLD_FILE_INFO_W {
+            SizeOfThisStruct: ULONG,
+            OldFileName: LPCWSTR,
+            IgnoreRangeCount: ULONG,
+            IgnoreRangeArray: PPATCH_IGNORE_RANGE,
+            RetainRangeCount: ULONG,
+            RetainRangeArray: PPATCH_RETAIN_RANGE,
+        }
+        struct PATCH_OPTION_DATA {
+            SizeOfThisStruct: ULONG,
+            SymbolOptionFlags: ULONG,
+            NewFileSymbolPath: LPCSTR,
+            OldFileSymbolPathArray: *mut LPCSTR,
+            ExtendedOptionFlags: ULONG,
+            SymLoadCallback: PPATCH_SYMLOAD_CALLBACK,
+            SymLoadContext: PVOID,
+            InterleaveMapArray: *mut PPATCH_INTERLEAVE_MAP,
+            MaxLzxWindowSize: ULONG,
+        }
+        const PATCH_OPTION_FAIL_IF_BIGGER: i32 = 1048576;
+        const PATCH_OPTION_FAIL_IF_SAME_FILE: i32 = 524288;
+        const PATCH_OPTION_INTERLEAVE_FILES: i32 = 1073741824;
+        const PATCH_OPTION_NO_BINDFIX: i32 = 65536;
+        const PATCH_OPTION_NO_CHECKSUM: i32 = 2097152;
+        const PATCH_OPTION_NO_LOCKFIX: i32 = 131072;
+        const PATCH_OPTION_NO_REBASE: i32 = 262144;
+        const PATCH_OPTION_NO_RESTIMEFIX: i32 = 4194304;
+        const PATCH_OPTION_NO_TIMESTAMP: i32 = 8388608;
+        const PATCH_OPTION_RESERVED1: u32 = 2147483648;
+        const PATCH_OPTION_SIGNATURE_MD5: i32 = 16777216;
+        const PATCH_OPTION_USE_BEST: i32 = 0;
+        const PATCH_OPTION_USE_LZX_A: i32 = 1;
+        const PATCH_OPTION_USE_LZX_B: i32 = 2;
+        const PATCH_OPTION_USE_LZX_BEST: i32 = 3;
+        const PATCH_OPTION_USE_LZX_LARGE: i32 = 4;
+        const PATCH_OPTION_VALID_FLAGS: u32 = 3237937159;
+        extern fn PATCH_PROGRESS_CALLBACK(CallbackContext: PVOID, CurrentPosition: ULONG, MaximumPosition: ULONG) -> BOOL;
+        struct PATCH_RETAIN_RANGE {
+            OffsetInOldFile: ULONG,
+            LengthInBytes: ULONG,
+            OffsetInNewFile: ULONG,
+        }
+        const PATCH_SYMBOL_NO_FAILURES: i32 = 2;
+        const PATCH_SYMBOL_NO_IMAGEHLP: i32 = 1;
+        const PATCH_SYMBOL_RESERVED1: u32 = 2147483648;
+        const PATCH_SYMBOL_UNDECORATED_TOO: i32 = 4;
+        extern fn PATCH_SYMLOAD_CALLBACK(WhichFile: ULONG, SymbolFileName: LPCSTR, SymType: ULONG, SymbolFileCheckSum: ULONG, SymbolFileTimeDate: ULONG, ImageFileCheckSum: ULONG, ImageFileTimeDate: ULONG, CallbackContext: PVOID) -> BOOL;
+        const PATCH_TRANSFORM_PE_IRELOC_2: i32 = 512;
+        const PATCH_TRANSFORM_PE_RESOURCE_2: i32 = 256;
+        type PPATCH_IGNORE_RANGE = *mut PATCH_IGNORE_RANGE;
+        type PPATCH_INTERLEAVE_MAP = *mut PATCH_INTERLEAVE_MAP;
+        type PPATCH_OLD_FILE_INFO = *mut PATCH_OLD_FILE_INFO;
+        type PPATCH_OLD_FILE_INFO_A = *mut PATCH_OLD_FILE_INFO_A;
+        type PPATCH_OLD_FILE_INFO_H = *mut PATCH_OLD_FILE_INFO_H;
+        type PPATCH_OLD_FILE_INFO_W = *mut PATCH_OLD_FILE_INFO_W;
+        type PPATCH_OPTION_DATA = *mut PATCH_OPTION_DATA;
+        extern fn PPATCH_PROGRESS_CALLBACK(param_0: PVOID, param_1: ULONG, param_2: ULONG) -> BOOL;
+        type PPATCH_RETAIN_RANGE = *mut PATCH_RETAIN_RANGE;
+        extern fn PPATCH_SYMLOAD_CALLBACK(param_0: ULONG, param_1: LPCSTR, param_2: ULONG, param_3: ULONG, param_4: ULONG, param_5: ULONG, param_6: ULONG, param_7: PVOID) -> BOOL;
+        #[library("")]
+        extern "system" fn TestApplyPatchToFileA(PatchFileName: LPCSTR, OldFileName: LPCSTR, ApplyOptionFlags: ULONG) -> BOOL;
+        #[library("")]
+        extern "system" fn TestApplyPatchToFileByBuffers(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] PatchFileBuffer: PBYTE, PatchFileSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] OldFileBuffer: PBYTE, OldFileSize: ULONG, #[opt] NewFileSize: *mut ULONG, ApplyOptionFlags: ULONG) -> BOOL;
+        #[library("")]
+        extern "system" fn TestApplyPatchToFileByHandles(PatchFileHandle: HANDLE, OldFileHandle: HANDLE, ApplyOptionFlags: ULONG) -> BOOL;
+        #[library("")]
+        extern "system" fn TestApplyPatchToFileW(PatchFileName: LPCWSTR, OldFileName: LPCWSTR, ApplyOptionFlags: ULONG) -> BOOL;
+    }
+}

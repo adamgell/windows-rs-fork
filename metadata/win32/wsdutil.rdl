@@ -1,0 +1,44 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        const WSDAPI_OPTION_MAX_INBOUND_MESSAGE_SIZE: i32 = 1;
+        const WSDAPI_OPTION_TRACE_XML_TO_DEBUGGER: i32 = 2;
+        const WSDAPI_OPTION_TRACE_XML_TO_FILE: i32 = 3;
+        #[library("")]
+        extern "system" fn WSDAllocateLinkedMemory(pParent: *mut void, cbSize: size_t) -> *mut void;
+        #[library("")]
+        extern "system" fn WSDAttachLinkedMemory(pParent: *mut void, pChild: *mut void);
+        #[library("")]
+        extern "system" fn WSDDetachLinkedMemory(pVoid: *mut void);
+        #[library("")]
+        extern "system" fn WSDFreeLinkedMemory(pVoid: *mut void);
+        #[library("")]
+        extern "system" fn WSDGenerateFault(pszCode: LPCWSTR, #[opt] pszSubCode: LPCWSTR, pszReason: LPCWSTR, #[opt] pszDetail: LPCWSTR, pContext: IWSDXMLContext, ppFault: *mut *mut WSD_SOAP_FAULT) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDGenerateFaultEx(#[r#in] pCode: *mut WSDXML_NAME, #[r#in] #[opt] pSubCode: *mut WSDXML_NAME, #[r#in] pReasons: *mut WSD_LOCALIZED_STRING_LIST, #[opt] pszDetail: LPCWSTR, ppFault: *mut *mut WSD_SOAP_FAULT) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDGetConfigurationOption(dwOption: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] pVoid: LPVOID, cbOutBuffer: DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDSetConfigurationOption(dwOption: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pVoid: LPVOID, cbInBuffer: DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDUriDecode(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] source: LPCWSTR, cchSource: DWORD, destOut: *mut LPWSTR, #[opt] cchDestOut: *mut DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDUriEncode(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] source: LPCWSTR, cchSource: DWORD, destOut: *mut LPWSTR, #[opt] cchDestOut: *mut DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDXMLAddChild(pParent: *mut WSDXML_ELEMENT, pChild: *mut WSDXML_ELEMENT) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDXMLAddSibling(pFirst: *mut WSDXML_ELEMENT, pSecond: *mut WSDXML_ELEMENT) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDXMLBuildAnyForSingleElement(pElementName: *mut WSDXML_NAME, #[opt] pszText: LPCWSTR, ppAny: *mut *mut WSDXML_ELEMENT) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDXMLCleanupElement(pAny: *mut WSDXML_ELEMENT) -> HRESULT;
+        #[library("")]
+        extern "system" fn WSDXMLGetValueFromAny(pszNamespace: LPCWSTR, pszName: LPCWSTR, pAny: *mut WSDXML_ELEMENT, ppszValue: *mut LPCWSTR) -> HRESULT;
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const WSD_DEFAULT_EVENTING_ADDRESS: String = "http://*:5357/";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const WSD_DEFAULT_HOSTING_ADDRESS: String = "http://*:5357/";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const WSD_DEFAULT_SECURE_HOSTING_ADDRESS: String = "https://*:5358/";
+    }
+}

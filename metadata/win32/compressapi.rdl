@@ -1,0 +1,55 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        type COMPRESSOR_HANDLE = *mut void;
+        const COMPRESS_ALGORITHM_INVALID: i32 = 0;
+        const COMPRESS_ALGORITHM_LZMS: i32 = 5;
+        const COMPRESS_ALGORITHM_MAX: i32 = 6;
+        const COMPRESS_ALGORITHM_MSZIP: i32 = 2;
+        const COMPRESS_ALGORITHM_NULL: i32 = 1;
+        const COMPRESS_ALGORITHM_XPRESS: i32 = 3;
+        const COMPRESS_ALGORITHM_XPRESS_HUFF: i32 = 4;
+        struct COMPRESS_ALLOCATION_ROUTINES {
+            Allocate: PFN_COMPRESS_ALLOCATE,
+            Free: PFN_COMPRESS_FREE,
+            UserContext: PVOID,
+        }
+        #[repr(i32)]
+        enum COMPRESS_INFORMATION_CLASS {
+            COMPRESS_INFORMATION_CLASS_INVALID = 0,
+            COMPRESS_INFORMATION_CLASS_BLOCK_SIZE = 1,
+            COMPRESS_INFORMATION_CLASS_LEVEL = 2,
+        }
+        const COMPRESS_RAW: i32 = 536870912;
+        #[library("Cabinet.dll")]
+        extern "system" fn CloseCompressor(CompressorHandle: COMPRESSOR_HANDLE) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn CloseDecompressor(DecompressorHandle: DECOMPRESSOR_HANDLE) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn Compress(CompressorHandle: COMPRESSOR_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] UncompressedData: LPCVOID, UncompressedDataSize: SIZE_T, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[out] #[opt] CompressedBuffer: PVOID, CompressedBufferSize: SIZE_T, #[out] CompressedDataSize: PSIZE_T) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn CreateCompressor(Algorithm: DWORD, #[opt] AllocationRoutines: PCOMPRESS_ALLOCATION_ROUTINES, #[out] CompressorHandle: PCOMPRESSOR_HANDLE) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn CreateDecompressor(Algorithm: DWORD, #[opt] AllocationRoutines: PCOMPRESS_ALLOCATION_ROUTINES, #[out] DecompressorHandle: PDECOMPRESSOR_HANDLE) -> BOOL;
+        type DECOMPRESSOR_HANDLE = COMPRESSOR_HANDLE;
+        #[library("Cabinet.dll")]
+        extern "system" fn Decompress(DecompressorHandle: DECOMPRESSOR_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] CompressedData: LPCVOID, CompressedDataSize: SIZE_T, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[out] #[opt] UncompressedBuffer: PVOID, UncompressedBufferSize: SIZE_T, #[out] #[opt] UncompressedDataSize: PSIZE_T) -> BOOL;
+        type PCOMPRESSOR_HANDLE = *mut COMPRESSOR_HANDLE;
+        type PCOMPRESS_ALLOCATION_ROUTINES = *mut COMPRESS_ALLOCATION_ROUTINES;
+        type PDECOMPRESSOR_HANDLE = *mut COMPRESSOR_HANDLE;
+        extern fn PFN_COMPRESS_ALLOCATE(UserContext: PVOID, Size: SIZE_T) -> PVOID;
+        extern fn PFN_COMPRESS_FREE(UserContext: PVOID, Memory: PVOID);
+        #[library("Cabinet.dll")]
+        extern "system" fn QueryCompressorInformation(CompressorHandle: COMPRESSOR_HANDLE, CompressInformationClass: COMPRESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] CompressInformation: PVOID, CompressInformationSize: SIZE_T) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn QueryDecompressorInformation(DecompressorHandle: DECOMPRESSOR_HANDLE, CompressInformationClass: COMPRESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] CompressInformation: PVOID, CompressInformationSize: SIZE_T) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn ResetCompressor(CompressorHandle: COMPRESSOR_HANDLE) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn ResetDecompressor(DecompressorHandle: DECOMPRESSOR_HANDLE) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn SetCompressorInformation(CompressorHandle: COMPRESSOR_HANDLE, CompressInformationClass: COMPRESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] CompressInformation: LPCVOID, CompressInformationSize: SIZE_T) -> BOOL;
+        #[library("Cabinet.dll")]
+        extern "system" fn SetDecompressorInformation(DecompressorHandle: DECOMPRESSOR_HANDLE, CompressInformationClass: COMPRESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] CompressInformation: LPCVOID, CompressInformationSize: SIZE_T) -> BOOL;
+    }
+}

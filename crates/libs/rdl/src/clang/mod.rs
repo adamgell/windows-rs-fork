@@ -396,6 +396,24 @@ impl<'a> Parser<'a> {
                 && nested.is_definition()
             {
                 self.process_cursor(nested, collector, extern_c)?;
+            } else if nested.kind() == CXCursor_EnumDecl && nested.is_definition() {
+                // A nested anonymous enum (e.g. `enum { ElementType, TextType } Type;`
+                // inside `_WSDXML_NODE`) leaks its enumerators into the enclosing scope.
+                // The field itself takes the enum's underlying integer type (see
+                // `to_type`); its enumerators are emitted as top-level constants, exactly
+                // as a file-scope anonymous enum is. A named nested enum keeps its own
+                // identity and is emitted when referenced, so only the nameless (or
+                // MIDL-synthesised) case is lifted here.
+                let e = Enum::parse(nested)?;
+                if is_anonymous_name(&e.name) || is_midl_anonymous_enum_name(&e.name) {
+                    for (name, value) in e.variants {
+                        let const_value = enum_variant_value(e.repr, value);
+                        collector.insert(Item::Const(Const {
+                            name,
+                            value: const_value,
+                        }));
+                    }
+                }
             }
         }
         Ok(())
