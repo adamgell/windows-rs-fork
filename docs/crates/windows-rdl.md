@@ -1537,3 +1537,24 @@ present on all arches: apis-class fields/methods are keyed by `(name, type/sig, 
 copies, so arch-divergent constants (`CONTEXT_ALL`'s x64 and arm64 values) and arch-only
 functions are each emitted once with a `SupportedArchitecture` tag rather than collapsing to
 x64. A x64+arm64 run tags ~193 fields. Regression-tested by `test_metadata::merge`.
+
+#### CONTEXT — full multi-arch layout validation (issue #3761)
+
+`CONTEXT` is the canonical hard case: it is `DECLSPEC_ALIGN(16)`, has a different *shape* per
+arch (a 46-field register struct on x64, a typedef of the 912-byte `ARM64_NT_CONTEXT` on
+arm64), and the wrong alignment causes random faults in `RtlCaptureContext` — unsolved
+upstream in win32metadata. Validated end to end:
+- **x64 alignment/layout.** Ground truth from clang: `sizeof 1232, alignof 16`. Our scrape
+  emits `#[align(16)]` only when a declspec raises *above* natural alignment
+  (`clang/struct.rs`); x64 `CONTEXT` already gets 16 from its `M128A` members, so the
+  generated `#[repr(C)]` struct is 1232/16 with no redundant attr. Locked by compile-time
+  `size_of/align_of` asserts in `test_win32_metadata` (CONTEXT + M128A added to the slice).
+- **arm64.** clang confirms `CONTEXT == ARM64_NT_CONTEXT`, 912 bytes / align 16; the scrape
+  carries the explicit `#[align(16)]` (natural is 8) and the `type CONTEXT = ARM64_NT_CONTEXT`
+  alias.
+- **arch merge.** The Merger now splits value types whose shape diverges across arches
+  (`type_sig` mismatch): the merged winmd carries **two** `CONTEXT` TypeDefs — the x64 struct
+  tagged `SupportedArchitecture(X64)` and the arm64 alias tagged `Arm64` — so bindgen emits the
+  correct per-arch type instead of forcing x64 everywhere. Regression-tested by
+  `test_metadata::merge::arch_merge_divergent_struct`. Conclusion: layout, alignment, and
+  per-arch shape are all represented faithfully — #3761 is solved by the in-house pipeline.

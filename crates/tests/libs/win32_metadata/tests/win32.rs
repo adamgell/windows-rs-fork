@@ -50,6 +50,9 @@ fn slice() {
 const FILTER: &[&str] = &[
     // Forced over-alignment (`__declspec(align(16))`) — must keep `#[repr(align(16))]`.
     "M128A",
+    // CONTEXT (#3761): x64 inherits align 16 from its M128A members; layout must be
+    // 1232 bytes / align 16. Asserted in lib.rs.
+    "CONTEXT",
     // `#[repr(C, packed(1))]` transitively containing the 8-aligned `STRRET`
     // union — a regression here (spurious `#[align]` on `STRRET`) makes Rust
     // reject the packed parent (`E0588`).

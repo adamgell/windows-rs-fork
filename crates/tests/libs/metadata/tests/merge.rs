@@ -72,3 +72,47 @@ fn arch_merge_constants() {
     let arm_only = consts.iter().find(|f| f.name() == "ARM_ONLY").unwrap();
     assert_eq!(arch_bits(*arm_only), Some(4));
 }
+
+#[test]
+fn arch_merge_divergent_struct() {
+    let dir = std::env::temp_dir().join("win_merge_div");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // CTX has a different shape per arch (the CONTEXT pattern): a 2-field struct on x64,
+    // a 1-field struct on arm64. It must NOT collapse — both copies survive, arch-tagged.
+    let x64 = winmd(
+        &dir,
+        "x64",
+        "#[win32] mod Test { struct CTX { a: i32, b: i32 } }",
+    );
+    let arm = winmd(&dir, "arm", "#[win32] mod Test { struct CTX { x: i32 } }");
+
+    let merged = dir.join("merged.winmd");
+    merge()
+        .arch_input(&x64, 2)
+        .arch_input(&arm, 4)
+        .output(merged.to_string_lossy().as_ref())
+        .merge()
+        .unwrap();
+
+    let index = reader::Index::read(merged.to_string_lossy().as_ref()).unwrap();
+    let ctx: Vec<_> = index.types().filter(|t| t.name() == "CTX").collect();
+    assert_eq!(ctx.len(), 2);
+    let mut tags: Vec<_> =
+        ctx.iter()
+            .map(|t| {
+                t.attributes()
+                    .find_map(|a| {
+                        (a.ctor().parent().name() == "SupportedArchitectureAttribute").then(|| {
+                            match a.value().first() {
+                                Some((_, Value::I32(v))) => *v,
+                                _ => 0,
+                            }
+                        })
+                    })
+                    .unwrap()
+            })
+            .collect();
+    tags.sort();
+    assert_eq!(tags, vec![2, 4]);
+}

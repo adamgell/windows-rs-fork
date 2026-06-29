@@ -126,13 +126,23 @@ impl Merger {
             for copies in groups.values() {
                 let present_mask = copies.iter().fold(0, |acc, (_, _, bits)| acc | bits);
                 let (idx, ty, _) = copies[0];
-                if present_mask == all_arches_mask {
-                    // Present on every arch: write once, but union members so arch-divergent
-                    // constants/functions (apis fields/methods) keep both copies, each tagged.
-                    write_type_arch_merged(&mut file, idx, ty, copies, all_arches_mask);
-                } else {
+                if present_mask != all_arches_mask {
                     // Present on a subset: tag the whole type with the arch union.
                     write_type(&mut file, idx, ty, None, Some(present_mask));
+                } else if ty.category() == reader::TypeCategory::Class {
+                    // The apis container (constants + functions): union members so
+                    // arch-divergent constants/functions are each kept and tagged.
+                    write_type_arch_merged(&mut file, idx, ty, copies, all_arches_mask);
+                } else if copies.iter().all(|(_, c, _)| type_sig(*c) == type_sig(ty)) {
+                    // A value type identical on every arch: write one arch-neutral copy.
+                    write_type(&mut file, idx, ty, None, Some(0));
+                } else {
+                    // A value type whose shape differs by arch (e.g. CONTEXT: a struct on
+                    // x64 vs a typedef of ARM64_NT_CONTEXT on arm64). Emit each whole-type
+                    // copy with its own SupportedArchitecture so bindgen picks per arch.
+                    for (cidx, c, bits) in copies {
+                        write_type(&mut file, cidx, *c, None, Some(*bits));
+                    }
                 }
             }
         }
@@ -414,6 +424,20 @@ fn write_type_arch_merged(
     for inner_def in index.nested(def) {
         write_type(file, index, inner_def, Some(type_def), Some(0));
     }
+}
+
+/// A structural signature for a value type: its fields (name + type), packing/size, and
+/// any forced over-alignment. Used to detect arch copies that diverge in shape (the
+/// CONTEXT class) so they are emitted per-arch instead of collapsed to one.
+fn type_sig(def: reader::TypeDef) -> String {
+    let fields: Vec<String> = def
+        .fields()
+        .map(|f| format!("{}:{:?}", f.name(), f.ty()))
+        .collect();
+    let layout = def
+        .class_layout()
+        .map(|l| (l.packing_size(), l.class_size()));
+    format!("{:?}|{:?}|{:?}", fields, layout, def.flags())
 }
 
 fn write_attributes<'a, R: HasAttributes<'a>>(
