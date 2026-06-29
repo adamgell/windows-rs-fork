@@ -1,0 +1,49 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        struct CATEGORYINFO {
+            catid: CATID,
+            lcid: LCID,
+            szDescription: [OLECHAR; 128],
+        }
+        type CATID = GUID;
+        #[guid(0x0002e013_0000_0000_c000_000000000046)]
+        interface ICatInformation: IUnknown {
+            fn EnumCategories(&self, lcid: LCID, ppenumCategoryInfo: *mut IEnumCATEGORYINFO) -> HRESULT;
+            fn GetCategoryDesc(&self, rcatid: REFCATID, lcid: LCID, pszDesc: *mut LPWSTR) -> HRESULT;
+            fn EnumClassesOfCategories(&self, cImplemented: ULONG, rgcatidImpl: [CATID; 0], cRequired: ULONG, rgcatidReq: [CATID; 0], ppenumClsid: *mut IEnumGUID) -> HRESULT;
+            fn IsClassOfCategories(&self, rclsid: &IID, cImplemented: ULONG, rgcatidImpl: [CATID; 0], cRequired: ULONG, rgcatidReq: [CATID; 0]) -> HRESULT;
+            fn EnumImplCategoriesOfClass(&self, rclsid: &IID, ppenumCatid: *mut IEnumGUID) -> HRESULT;
+            fn EnumReqCategoriesOfClass(&self, rclsid: &IID, ppenumCatid: *mut IEnumGUID) -> HRESULT;
+        }
+        #[guid(0x0002e012_0000_0000_c000_000000000046)]
+        interface ICatRegister: IUnknown {
+            fn RegisterCategories(&self, cCategories: ULONG, rgCategoryInfo: [CATEGORYINFO; 0]) -> HRESULT;
+            fn UnRegisterCategories(&self, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn RegisterClassImplCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn UnRegisterClassImplCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn RegisterClassReqCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn UnRegisterClassReqCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+        }
+        #[guid(0x0002e011_0000_0000_c000_000000000046)]
+        interface IEnumCATEGORYINFO: IUnknown {
+            fn Next(&self, celt: ULONG, rgelt: *mut CATEGORYINFO, pceltFetched: *mut ULONG) -> HRESULT;
+            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Reset(&self,) -> HRESULT;
+            fn Clone(&self, ppenum: *mut IEnumCATEGORYINFO) -> HRESULT;
+        }
+        #[guid(0x0002e000_0000_0000_c000_000000000046)]
+        interface IEnumGUID: IUnknown {
+            fn Next(&self, celt: ULONG, rgelt: *mut GUID, #[opt] pceltFetched: *mut ULONG) -> HRESULT;
+            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Reset(&self,) -> HRESULT;
+            fn Clone(&self, ppenum: *mut IEnumGUID) -> HRESULT;
+        }
+        type LPCATEGORYINFO = *mut CATEGORYINFO;
+        type LPCATINFORMATION = ICatInformation;
+        type LPCATREGISTER = ICatRegister;
+        type LPENUMCATEGORYINFO = IEnumCATEGORYINFO;
+        type LPENUMGUID = IEnumGUID;
+        type REFCATID = &GUID;
+    }
+}

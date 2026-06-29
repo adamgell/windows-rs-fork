@@ -1377,19 +1377,20 @@ fidelity regression on the covered surface — every delta is one of the three n
 
 **Self-sustaining verdict: close in fidelity, far in breadth.** Within scraped headers we
 match or beat win32metadata (incl. CONTEXT/#3761), and already emit **19,672 names they lack**.
-The whole gap is now genuinely *breadth*: **23.7% name coverage** (55,457 vs 150,206). The major
-scrape bugs that blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT,
-multi-arch, CRT over-capture); the remaining gap is simply that we traverse **27 entry headers**
-(plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers / 323 namespaces**.
-Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever
-new scrape bug each family surfaces, re-measure. **Proven:** adding `d3d12.h` + `dxgi1_6.h` (2
-headers) pulled the full D3D12 + DXGI version chain and lifted coverage 23.0%→23.7% (+671 types)
-with a clean merge and a green slice-test — each umbrella family yields ~0.5–1%.
+The whole gap is now genuinely *breadth*: **36.6% name coverage** (54,967 overlap vs 150,206; we
+emit 82,023 names, 27,056 ours-only). The major scrape bugs that blocked whole header families are
+fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT over-capture, unnamed COM params,
+function-like-macro-as-const, `enum class`/ScopedEnum); the remaining gap is simply that we traverse
+**~70 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers
+/ 323 namespaces**. Closing it is a header-breadth campaign: add umbrella headers in API-family
+batches, fix whatever new scrape bug each family surfaces, re-measure. **Proven:** the campaign has
+lifted coverage 23.0%→36.6% across batches (DirectX, shell, Media Foundation, DirectShow,
+compositing, security, WMI, devices), each umbrella family yielding ~0.5–1.5%.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | 27 → 198 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 55,457 names (**23.7%**); 19,844 ours-only | 150,206 |
+| Entry headers | ~70 → 316 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 82,023 names; 54,967 overlap (**36.6%**); 27,056 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1399,13 +1400,12 @@ probe = `test_metadata::coverage_probe` (`#[ignore]`d; run with `--test coverage
 needs reference winmd at `winmd/Windows.Win32.winmd`).
 
 **Breadth campaign — IN PROGRESS.** Add big umbrella headers per API family (each pulls a large
-closure, like `windows.h` did) and fix the new scrape bug each surfaces. **First batch landed:**
-`d3d12.h` + `dxgi1_6.h` → full D3D12 + DXGI chain (23.0%→23.7%, clean). Remaining highest-yield
-missing families (by theirs-only volume): more DirectX (`d3d9.h`, `dcomp.h`, d2d effects),
-Media Foundation/DirectShow (`mfapi.h`, `mfidl.h`, `dshow.h`), shell (`shobjidl.h`, `shlobj.h`),
-PnP (`cfgmgr32.h`), security depth (`wintrust.h`, `authz.h`), networking (`http.h`), WMI
-(`wbemcli.h`), and device families (USB/HID/Bluetooth). Each batch: add header(s) → scrape →
-confirm no `type not found` → re-run coverage probe → slice-test a namespace through `bindgen --sys`.
+closure, like `windows.h` did) and fix the new scrape bug each surfaces. **Landed batches** (23.0%
+→ 36.6%, 316 partitions): DirectX (`d3d12`/`dxgi1_6`/`d3d11_4`/`d3d9`/`dxcore`), shell
+(`shobjidl`/`shlobj`/`shellapi`/`shlwapi`), Media Foundation (`mfapi`/`mfidl`/`mfreadwrite`),
+DirectShow + DirectDraw (`dshow`/`ddraw`/`dsound`), compositing (`dcomp`/`dwrite_3`/`d2d1_3`),
+security (`sspi`/`schannel`/`ntsecapi`), WMI, HTTP, device/PnP families. Each batch: add
+header(s) + import-libs → scrape → confirm no `type not found` → re-run coverage probe → slice-test.
 
 **Breadth blockers (in priority order).**
 1. **dwrite cross-header typedef alias — FIXED.** `dwrite.h` does `typedef interface
@@ -1422,7 +1422,29 @@ confirm no `type not found` → re-run coverage probe → slice-test a namespace
 2. **winsock2 ordering — FIXED.** Prelude now `#include <winsock2.h>` before `windows.h`
    (guard suppresses legacy winsock); networking headers (`ws2tcpip`/`iphlpapi`) land
    (157→190 partitions, 20.7%→22.9%).
-3. **WDK winmd** — untouched. 4. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+3. **Unnamed COM parameters — FIXED.** Old DirectDraw-style headers declare
+   `STDMETHOD(X)(THIS_ DWORD, LPFOO*, …)` with no parameter names; `clang/interface.rs` used
+   `param.name()` directly (empty → `write_ident` panics). Fix: `param{idx}` fallback mirroring
+   `fn.rs`. Unblocked `ddraw.h`/`dsound.h` (pulled by `dshow.h`).
+4. **Function-like macro mis-scraped as const — FIXED.** `#define ASSERT(exp) ((VOID)0)` —
+   `clang_Cursor_isMacroFunctionLike` unreliably returns false, so the const scraper parsed `exp`
+   as a type → `const ASSERT: exp = 0` → `type not found`. Fix: source-adjacency backstop
+   (`cx.rs::macro_is_function_like_by_source`) — function-like iff the token after the macro name is
+   `(` with no intervening whitespace. Unblocked `mswsockdef.h` (netmgmt).
+5. **C++ `enum class` / ScopedEnum — FIXED.** Modern headers (`dxcore_interface.h`) use
+   `enum class`; the writer emits `#[…Foundation::Metadata::ScopedEnum]`, but the hand-authored
+   seed `metadata/win32/metadata.rdl` lacked `ScopedEnumAttribute` → `attribute type not found`.
+   Fix: add the marker attribute to the seed. Writer path covered by `test_clang enum_scoped`.
+   (`uint32_t`/`uint64_t` from `<cstdint>` are NOT leaks — they emit as faithful `type uint32_t =
+   u32` aliases referenced by name, exactly like `DWORD`/`WORD` in flat mode.)
+6. **WDK winmd** — untouched. 7. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+
+**Architectural ceiling — single-TU enum-constant collision.** `NTSecAPI.h`
+(`SECURITY_LOGON_TYPE`) and `devicetopology.h` both define an enumerator `Network`; co-including
+them in one translation unit is a C redefinition error. This is the ceiling of single-TU parsing —
+the audio-endpoint headers (`endpointvolume`/`audiopolicy`/`devicetopology`) are held back for this
+reason. Scaling past it needs multi-TU / per-group parsing (a major architecture change), tracked
+for later; for now, do not co-include colliding headers.
 
 **Done (don't revisit):** scope sweep, multi-arch merge (type+member), CRT over-capture,
 pointer-sized typedefs, CONTEXT. Tool already clears non-seed rdl each run. bindgen's 4

@@ -1,0 +1,43 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[repr(i32)]
+        enum AVRT_PRIORITY {
+            AVRT_PRIORITY_VERYLOW = -2,
+            AVRT_PRIORITY_LOW = -1,
+            AVRT_PRIORITY_NORMAL = 0,
+            AVRT_PRIORITY_HIGH = 1,
+            AVRT_PRIORITY_CRITICAL = 2,
+        }
+        #[library("")]
+        extern "system" fn AvQuerySystemResponsiveness(AvrtHandle: HANDLE, #[out] SystemResponsivenessValue: PULONG) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRevertMmThreadCharacteristics(AvrtHandle: HANDLE) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtCreateThreadOrderingGroup(#[out] Context: PHANDLE, Period: PLARGE_INTEGER, #[r#in] #[out] ThreadOrderingGuid: *mut GUID, #[opt] Timeout: PLARGE_INTEGER) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtCreateThreadOrderingGroupExA(#[out] Context: PHANDLE, Period: PLARGE_INTEGER, #[r#in] #[out] ThreadOrderingGuid: *mut GUID, #[opt] Timeout: PLARGE_INTEGER, TaskName: LPCSTR) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtCreateThreadOrderingGroupExW(#[out] Context: PHANDLE, Period: PLARGE_INTEGER, #[r#in] #[out] ThreadOrderingGuid: *mut GUID, #[opt] Timeout: PLARGE_INTEGER, TaskName: LPCWSTR) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtDeleteThreadOrderingGroup(Context: HANDLE) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtJoinThreadOrderingGroup(#[out] Context: PHANDLE, #[r#in] ThreadOrderingGuid: *mut GUID, Before: BOOL) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtLeaveThreadOrderingGroup(Context: HANDLE) -> BOOL;
+        #[library("")]
+        extern "system" fn AvRtWaitOnThreadOrderingGroup(Context: HANDLE) -> BOOL;
+        #[library("")]
+        extern "system" fn AvSetMmMaxThreadCharacteristicsA(FirstTask: LPCSTR, SecondTask: LPCSTR, #[r#in] #[out] TaskIndex: LPDWORD) -> HANDLE;
+        #[library("")]
+        extern "system" fn AvSetMmMaxThreadCharacteristicsW(FirstTask: LPCWSTR, SecondTask: LPCWSTR, #[r#in] #[out] TaskIndex: LPDWORD) -> HANDLE;
+        #[library("")]
+        extern "system" fn AvSetMmThreadCharacteristicsA(TaskName: LPCSTR, #[r#in] #[out] TaskIndex: LPDWORD) -> HANDLE;
+        #[library("")]
+        extern "system" fn AvSetMmThreadCharacteristicsW(TaskName: LPCWSTR, #[r#in] #[out] TaskIndex: LPDWORD) -> HANDLE;
+        #[library("")]
+        extern "system" fn AvSetMmThreadPriority(AvrtHandle: HANDLE, Priority: AVRT_PRIORITY) -> BOOL;
+        type PAVRT_PRIORITY = *mut AVRT_PRIORITY;
+        const THREAD_ORDER_GROUP_INFINITE_TIMEOUT: i32 = -1;
+    }
+}

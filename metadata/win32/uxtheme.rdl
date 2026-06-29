@@ -1,0 +1,411 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        const BPBF_COMPOSITED: i32 = 2;
+        const BPPF_ERASE: i32 = 1;
+        const BPPF_NOCLIP: i32 = 2;
+        const BPPF_NONCLIENT: i32 = 4;
+        struct BP_ANIMATIONPARAMS {
+            cbSize: DWORD,
+            dwFlags: DWORD,
+            style: BP_ANIMATIONSTYLE,
+            dwDuration: DWORD,
+        }
+        #[repr(i32)]
+        enum BP_ANIMATIONSTYLE {
+            BPAS_NONE = 0,
+            BPAS_LINEAR = 1,
+            BPAS_CUBIC = 2,
+            BPAS_SINE = 3,
+        }
+        #[repr(i32)]
+        enum BP_BUFFERFORMAT {
+            BPBF_COMPATIBLEBITMAP = 0,
+            BPBF_DIB = 1,
+            BPBF_TOPDOWNDIB = 2,
+            BPBF_TOPDOWNMONODIB = 3,
+        }
+        struct BP_PAINTPARAMS {
+            cbSize: DWORD,
+            dwFlags: DWORD,
+            prcExclude: *const RECT,
+            pBlendFunction: *const BLENDFUNCTION,
+        }
+        #[library("UxTheme.dll")]
+        extern "system" fn BeginBufferedAnimation(hwnd: HWND, hdcTarget: HDC, prcTarget: *const RECT, dwFormat: BP_BUFFERFORMAT, #[r#in] #[opt] pPaintParams: *mut BP_PAINTPARAMS, #[r#in] pAnimationParams: *mut BP_ANIMATIONPARAMS, phdcFrom: *mut HDC, phdcTo: *mut HDC) -> HANIMATIONBUFFER;
+        #[library("UxTheme.dll")]
+        extern "system" fn BeginBufferedPaint(hdcTarget: HDC, prcTarget: *const RECT, dwFormat: BP_BUFFERFORMAT, #[r#in] #[opt] pPaintParams: *mut BP_PAINTPARAMS, phdc: *mut HDC) -> HPAINTBUFFER;
+        #[library("UxTheme.dll")]
+        extern "system" fn BeginPanningFeedback(hwnd: HWND) -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn BufferedPaintClear(hBufferedPaint: HPAINTBUFFER, #[opt] prc: *const RECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn BufferedPaintInit() -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn BufferedPaintRenderAnimation(hwnd: HWND, hdcTarget: HDC) -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn BufferedPaintSetAlpha(hBufferedPaint: HPAINTBUFFER, #[opt] prc: *const RECT, alpha: BYTE) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn BufferedPaintStopAllAnimations(hwnd: HWND) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn BufferedPaintUnInit() -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn CloseThemeData(hTheme: HTHEME) -> HRESULT;
+        struct DTBGOPTS {
+            dwSize: DWORD,
+            dwFlags: DWORD,
+            rcClip: RECT,
+        }
+        const DTBG_CLIPRECT: i32 = 1;
+        const DTBG_COMPUTINGREGION: i32 = 16;
+        const DTBG_DRAWSOLID: i32 = 2;
+        const DTBG_MIRRORDC: i32 = 32;
+        const DTBG_NOMIRROR: i32 = 64;
+        const DTBG_OMITBORDER: i32 = 4;
+        const DTBG_OMITCONTENT: i32 = 8;
+        const DTBG_VALIDBITS: i32 = 127;
+        const DTPB_USECTLCOLORSTATIC: i32 = 2;
+        const DTPB_USEERASEBKGND: i32 = 4;
+        const DTPB_WINDOWDC: i32 = 1;
+        struct DTTOPTS {
+            dwSize: DWORD,
+            dwFlags: DWORD,
+            crText: COLORREF,
+            crBorder: COLORREF,
+            crShadow: COLORREF,
+            iTextShadowType: i32,
+            ptShadowOffset: POINT,
+            iBorderSize: i32,
+            iFontPropId: i32,
+            iColorPropId: i32,
+            iStateId: i32,
+            fApplyOverlay: BOOL,
+            iGlowSize: i32,
+            pfnDrawTextCallback: DTT_CALLBACK_PROC,
+            lParam: LPARAM,
+        }
+        const DTT_APPLYOVERLAY: i32 = 1024;
+        const DTT_BORDERCOLOR: i32 = 2;
+        const DTT_BORDERSIZE: i32 = 32;
+        const DTT_CALCRECT: i32 = 512;
+        const DTT_CALLBACK: i32 = 4096;
+        extern fn DTT_CALLBACK_PROC(hdc: HDC, pszText: LPWSTR, cchText: i32, prc: LPRECT, dwFlags: UINT, lParam: LPARAM) -> i32;
+        const DTT_COLORPROP: i32 = 128;
+        const DTT_COMPOSITED: i32 = 8192;
+        const DTT_FLAGS2VALIDBITS: i32 = 1;
+        const DTT_FONTPROP: i32 = 64;
+        const DTT_GLOWSIZE: i32 = 2048;
+        const DTT_GRAYED: i32 = 1;
+        const DTT_SHADOWCOLOR: i32 = 4;
+        const DTT_SHADOWOFFSET: i32 = 16;
+        const DTT_SHADOWTYPE: i32 = 8;
+        const DTT_STATEID: i32 = 256;
+        const DTT_TEXTCOLOR: i32 = 1;
+        const DTT_VALIDBITS: i32 = 12287;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeBackground(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, pRect: LPCRECT, #[opt] pClipRect: LPCRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeBackgroundEx(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, pRect: LPCRECT, #[opt] pOptions: *const DTBGOPTS) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeEdge(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, pDestRect: LPCRECT, uEdge: UINT, uFlags: UINT, #[out] #[opt] pContentRect: LPRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeIcon(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, pRect: LPCRECT, himl: HIMAGELIST, iImageIndex: i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeParentBackground(hwnd: HWND, hdc: HDC, #[opt] prc: *const RECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeParentBackgroundEx(hwnd: HWND, hdc: HDC, dwFlags: DWORD, #[opt] prc: *const RECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeText(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] pszText: LPCWSTR, cchText: i32, dwTextFlags: DWORD, dwTextFlags2: DWORD, pRect: LPCRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn DrawThemeTextEx(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] pszText: LPCWSTR, cchText: i32, dwTextFlags: DWORD, #[r#in] #[out] pRect: LPRECT, #[opt] pOptions: *const DTTOPTS) -> HRESULT;
+        const ETDT_DISABLE: i32 = 1;
+        const ETDT_ENABLE: i32 = 2;
+        const ETDT_ENABLEAEROWIZARDTAB: i32 = 10;
+        const ETDT_ENABLETAB: i32 = 6;
+        const ETDT_USEAEROWIZARDTABTEXTURE: i32 = 8;
+        const ETDT_USETABTEXTURE: i32 = 4;
+        const ETDT_VALIDBITS: i32 = 15;
+        #[library("UxTheme.dll")]
+        extern "system" fn EnableThemeDialogTexture(hwnd: HWND, dwFlags: DWORD) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn EnableTheming(fEnable: BOOL) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn EndBufferedAnimation(hbpAnimation: HANIMATIONBUFFER, fUpdateTarget: BOOL) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn EndBufferedPaint(hBufferedPaint: HPAINTBUFFER, fUpdateTarget: BOOL) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn EndPanningFeedback(hwnd: HWND, fAnimateBack: BOOL) -> BOOL;
+        const GBF_COPY: i32 = 2;
+        const GBF_DIRECT: i32 = 1;
+        const GBF_VALIDBITS: i32 = 3;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetBufferedPaintBits(hBufferedPaint: HPAINTBUFFER, ppbBuffer: *mut *mut RGBQUAD, pcxRow: *mut i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetBufferedPaintDC(hBufferedPaint: HPAINTBUFFER) -> HDC;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetBufferedPaintTargetDC(hBufferedPaint: HPAINTBUFFER) -> HDC;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetBufferedPaintTargetRect(hBufferedPaint: HPAINTBUFFER, prc: *mut RECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetCurrentThemeName(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszThemeFileName: LPWSTR, cchMaxNameChars: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] pszColorBuff: LPWSTR, cchMaxColorChars: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] #[opt] pszSizeBuff: LPWSTR, cchMaxSizeChars: i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeAnimationProperty(hTheme: HTHEME, iStoryboardId: i32, iTargetId: i32, eProperty: TA_PROPERTY, pvProperty: *mut void, cbSize: DWORD, pcbSizeOut: *mut DWORD) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeAnimationTransform(hTheme: HTHEME, iStoryboardId: i32, iTargetId: i32, dwTransformIndex: DWORD, pTransform: *mut TA_TRANSFORM, cbSize: DWORD, pcbSizeOut: *mut DWORD) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeAppProperties() -> DWORD;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeBackgroundContentRect(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, pBoundingRect: LPCRECT, #[out] pContentRect: LPRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeBackgroundExtent(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, pContentRect: LPCRECT, #[out] pExtentRect: LPRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeBackgroundRegion(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, pRect: LPCRECT, pRegion: *mut HRGN) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeBitmap(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, dwFlags: ULONG, phBitmap: *mut HBITMAP) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeBool(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, pfVal: *mut BOOL) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeColor(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, pColor: *mut COLORREF) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeDocumentationProperty(pszThemeName: LPCWSTR, pszPropertyName: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszValueBuff: LPWSTR, cchMaxValChars: i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeEnumValue(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, piVal: *mut i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeFilename(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] pszThemeFileName: LPWSTR, cchMaxBuffChars: i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeFont(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, iPropId: i32, pFont: *mut LOGFONTW) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeInt(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, piVal: *mut i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeIntList(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, pIntList: *mut INTLIST) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeMargins(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, iPropId: i32, #[opt] prc: LPCRECT, pMargins: *mut MARGINS) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeMetric(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, iPropId: i32, piVal: *mut i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemePartSize(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, #[opt] prc: LPCRECT, eSize: THEMESIZE, psz: *mut SIZE) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemePosition(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, pPoint: *mut POINT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemePropertyOrigin(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, pOrigin: *mut PROPERTYORIGIN) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeRect(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, #[out] pRect: LPRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeStream(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, ppvStream: *mut *mut void, #[opt] pcbStream: *mut DWORD, #[opt] hInst: HINSTANCE) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeString(hTheme: HTHEME, iPartId: i32, iStateId: i32, iPropId: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] pszBuff: LPWSTR, cchMaxBuffChars: i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysBool(#[opt] hTheme: HTHEME, iBoolId: i32) -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysColor(#[opt] hTheme: HTHEME, iColorId: i32) -> COLORREF;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysColorBrush(#[opt] hTheme: HTHEME, iColorId: i32) -> HBRUSH;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysFont(#[opt] hTheme: HTHEME, iFontId: i32, plf: *mut LOGFONTW) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysInt(hTheme: HTHEME, iIntId: i32, piValue: *mut i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysSize(#[opt] hTheme: HTHEME, iSizeId: i32) -> i32;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeSysString(hTheme: HTHEME, iStringId: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszStringBuff: LPWSTR, cchMaxStringChars: i32) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeTextExtent(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] pszText: LPCWSTR, cchCharCount: i32, dwTextFlags: DWORD, #[opt] pBoundingRect: LPCRECT, #[out] pExtentRect: LPRECT) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeTextMetrics(hTheme: HTHEME, hdc: HDC, iPartId: i32, iStateId: i32, ptm: *mut TEXTMETRICW) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeTimingFunction(hTheme: HTHEME, iTimingFunctionId: i32, pTimingFunction: *mut TA_TIMINGFUNCTION, cbSize: DWORD, pcbSizeOut: *mut DWORD) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetThemeTransitionDuration(hTheme: HTHEME, iPartId: i32, iStateIdFrom: i32, iStateIdTo: i32, iPropId: i32, pdwDuration: *mut DWORD) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn GetWindowTheme(hwnd: HWND) -> HTHEME;
+        type HANIMATIONBUFFER = HANDLE;
+        type HPAINTBUFFER = HANDLE;
+        const HTTB_BACKGROUNDSEG: i32 = 0;
+        const HTTB_CAPTION: i32 = 4;
+        const HTTB_FIXEDBORDER: i32 = 2;
+        const HTTB_RESIZINGBORDER: i32 = 240;
+        const HTTB_RESIZINGBORDER_BOTTOM: i32 = 128;
+        const HTTB_RESIZINGBORDER_LEFT: i32 = 16;
+        const HTTB_RESIZINGBORDER_RIGHT: i32 = 64;
+        const HTTB_RESIZINGBORDER_TOP: i32 = 32;
+        const HTTB_SIZINGTEMPLATE: i32 = 256;
+        const HTTB_SYSTEMSIZINGMARGINS: i32 = 512;
+        #[library("UxTheme.dll")]
+        extern "system" fn HitTestThemeBackground(hTheme: HTHEME, #[opt] hdc: HDC, iPartId: i32, iStateId: i32, dwOptions: DWORD, pRect: LPCRECT, #[opt] hrgn: HRGN, ptTest: POINT, pwHitTestCode: *mut WORD) -> HRESULT;
+        struct INTLIST {
+            iValueCount: i32,
+            iValues: [i32; 402],
+        }
+        #[library("UxTheme.dll")]
+        extern "system" fn IsAppThemed() -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn IsCompositionActive() -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn IsThemeActive() -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn IsThemeBackgroundPartiallyTransparent(hTheme: HTHEME, iPartId: i32, iStateId: i32) -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn IsThemeDialogTextureEnabled(hwnd: HWND) -> BOOL;
+        #[library("UxTheme.dll")]
+        extern "system" fn IsThemePartDefined(hTheme: HTHEME, iPartId: i32, iStateId: i32) -> BOOL;
+        struct MARGINS {
+            cxLeftWidth: i32,
+            cxRightWidth: i32,
+            cyTopHeight: i32,
+            cyBottomHeight: i32,
+        }
+        const MAX_INTLIST_COUNT: i32 = 402;
+        const MAX_THEMECOLOR: i32 = 64;
+        const MAX_THEMESIZE: i32 = 64;
+        const OTD_FORCE_RECT_SIZING: i32 = 1;
+        const OTD_NONCLIENT: i32 = 2;
+        const OTD_VALIDBITS: i32 = 3;
+        #[library("UxTheme.dll")]
+        extern "system" fn OpenThemeData(#[opt] hwnd: HWND, pszClassList: LPCWSTR) -> HTHEME;
+        #[library("UxTheme.dll")]
+        extern "system" fn OpenThemeDataEx(#[opt] hwnd: HWND, pszClassList: LPCWSTR, dwFlags: DWORD) -> HTHEME;
+        #[library("UxTheme.dll")]
+        extern "system" fn OpenThemeDataForDpi(#[opt] hwnd: HWND, pszClassList: LPCWSTR, dpi: UINT) -> HTHEME;
+        type PBP_ANIMATIONPARAMS = *mut BP_ANIMATIONPARAMS;
+        type PBP_PAINTPARAMS = *mut BP_PAINTPARAMS;
+        type PDTBGOPTS = *mut DTBGOPTS;
+        type PDTTOPTS = *mut DTTOPTS;
+        type PINTLIST = *mut INTLIST;
+        type PMARGINS = *mut MARGINS;
+        #[repr(i32)]
+        enum PROPERTYORIGIN {
+            PO_STATE = 0,
+            PO_PART = 1,
+            PO_CLASS = 2,
+            PO_GLOBAL = 3,
+            PO_NOTFOUND = 4,
+        }
+        type PTA_CUBIC_BEZIER = *mut TA_CUBIC_BEZIER;
+        type PTA_TIMINGFUNCTION = *mut TA_TIMINGFUNCTION;
+        type PTA_TRANSFORM = *mut TA_TRANSFORM;
+        type PTA_TRANSFORM_2D = *mut TA_TRANSFORM_2D;
+        type PTA_TRANSFORM_CLIP = *mut TA_TRANSFORM_CLIP;
+        type PTA_TRANSFORM_OPACITY = *mut TA_TRANSFORM_OPACITY;
+        type PWTA_OPTIONS = *mut WTA_OPTIONS;
+        const STAP_ALLOW_CONTROLS: i32 = 2;
+        const STAP_ALLOW_NONCLIENT: i32 = 1;
+        const STAP_ALLOW_WEBCONTENT: i32 = 4;
+        const STAP_VALIDBITS: i32 = 7;
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SZ_THDOCPROP_AUTHOR: String = "author";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SZ_THDOCPROP_CANONICALNAME: String = "ThemeName";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SZ_THDOCPROP_DISPLAYNAME: String = "DisplayName";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SZ_THDOCPROP_TOOLTIP: String = "ToolTip";
+        #[library("UxTheme.dll")]
+        extern "system" fn SetThemeAppProperties(dwFlags: DWORD);
+        #[library("UxTheme.dll")]
+        extern "system" fn SetWindowTheme(hwnd: HWND, #[opt] pszSubAppName: LPCWSTR, #[opt] pszSubIdList: LPCWSTR) -> HRESULT;
+        #[library("UxTheme.dll")]
+        extern "system" fn SetWindowThemeAttribute(hwnd: HWND, eAttribute: WINDOWTHEMEATTRIBUTETYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pvAttribute: PVOID, cbAttribute: DWORD) -> HRESULT;
+        struct TA_CUBIC_BEZIER {
+            header: TA_TIMINGFUNCTION,
+            rX0: f32,
+            rY0: f32,
+            rX1: f32,
+            rY1: f32,
+        }
+        #[repr(i32)]
+        enum TA_PROPERTY {
+            TAP_FLAGS = 0,
+            TAP_TRANSFORMCOUNT = 1,
+            TAP_STAGGERDELAY = 2,
+            TAP_STAGGERDELAYCAP = 3,
+            TAP_STAGGERDELAYFACTOR = 4,
+            TAP_ZORDER = 5,
+        }
+        #[repr(i32)]
+        #[flags]
+        enum TA_PROPERTY_FLAG {
+            TAPF_NONE = 0,
+            TAPF_HASSTAGGER = 1,
+            TAPF_ISRTLAWARE = 2,
+            TAPF_ALLOWCOLLECTION = 4,
+            TAPF_HASBACKGROUND = 8,
+            TAPF_HASPERSPECTIVE = 16,
+        }
+        struct TA_TIMINGFUNCTION {
+            eTimingFunctionType: TA_TIMINGFUNCTION_TYPE,
+        }
+        #[repr(i32)]
+        enum TA_TIMINGFUNCTION_TYPE {
+            TTFT_UNDEFINED = 0,
+            TTFT_CUBIC_BEZIER = 1,
+        }
+        struct TA_TRANSFORM {
+            eTransformType: TA_TRANSFORM_TYPE,
+            dwTimingFunctionId: DWORD,
+            dwStartTime: DWORD,
+            dwDurationTime: DWORD,
+            eFlags: TA_TRANSFORM_FLAG,
+        }
+        struct TA_TRANSFORM_2D {
+            header: TA_TRANSFORM,
+            rX: f32,
+            rY: f32,
+            rInitialX: f32,
+            rInitialY: f32,
+            rOriginX: f32,
+            rOriginY: f32,
+        }
+        struct TA_TRANSFORM_CLIP {
+            header: TA_TRANSFORM,
+            rLeft: f32,
+            rTop: f32,
+            rRight: f32,
+            rBottom: f32,
+            rInitialLeft: f32,
+            rInitialTop: f32,
+            rInitialRight: f32,
+            rInitialBottom: f32,
+        }
+        #[repr(i32)]
+        #[flags]
+        enum TA_TRANSFORM_FLAG {
+            TATF_NONE = 0,
+            TATF_TARGETVALUES_USER = 1,
+            TATF_HASINITIALVALUES = 2,
+            TATF_HASORIGINVALUES = 4,
+        }
+        struct TA_TRANSFORM_OPACITY {
+            header: TA_TRANSFORM,
+            rOpacity: f32,
+            rInitialOpacity: f32,
+        }
+        #[repr(i32)]
+        enum TA_TRANSFORM_TYPE {
+            TATT_TRANSLATE_2D = 0,
+            TATT_SCALE_2D = 1,
+            TATT_OPACITY = 2,
+            TATT_CLIP = 3,
+        }
+        #[repr(i32)]
+        enum THEMESIZE {
+            TS_MIN = 0,
+            TS_TRUE = 1,
+            TS_DRAW = 2,
+        }
+        #[library("UxTheme.dll")]
+        extern "system" fn UpdatePanningFeedback(hwnd: HWND, lTotalOverpanOffsetX: LONG, lTotalOverpanOffsetY: LONG, fInInertia: BOOL) -> BOOL;
+        #[repr(i32)]
+        enum WINDOWTHEMEATTRIBUTETYPE {
+            WTA_NONCLIENT = 1,
+        }
+        struct WTA_OPTIONS {
+            dwFlags: DWORD,
+            dwMask: DWORD,
+        }
+        const WTNCA_NODRAWCAPTION: i32 = 1;
+        const WTNCA_NODRAWICON: i32 = 2;
+        const WTNCA_NOMIRRORHELP: i32 = 8;
+        const WTNCA_NOSYSMENU: i32 = 4;
+        const WTNCA_VALIDBITS: i32 = 15;
+    }
+}

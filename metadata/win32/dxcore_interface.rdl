@@ -1,0 +1,221 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        const DXCORE_ADAPTER_ATTRIBUTE_D3D11_GRAPHICS: GUID = 0x8c47866b_7583_450d_f0f0_6bada895af4b;
+        const DXCORE_ADAPTER_ATTRIBUTE_D3D12_CORE_COMPUTE: GUID = 0x248e2800_a793_4724_abaa_23a6de1be090;
+        const DXCORE_ADAPTER_ATTRIBUTE_D3D12_GENERIC_MEDIA: GUID = 0x8eb2c848_82f6_4b49_aa87_aecfcf0174c6;
+        const DXCORE_ADAPTER_ATTRIBUTE_D3D12_GENERIC_ML: GUID = 0xb71b0d41_1088_422f_a27c_0250b7d3a988;
+        const DXCORE_ADAPTER_ATTRIBUTE_D3D12_GRAPHICS: GUID = 0x0c9ece4d_2f6e_4f01_8c96_e89e331b47b1;
+        const DXCORE_HARDWARE_TYPE_ATTRIBUTE_COMPUTE_ACCELERATOR: GUID = 0xe0b195da_58ef_4a22_90f1_1f28169cab8d;
+        const DXCORE_HARDWARE_TYPE_ATTRIBUTE_GPU: GUID = 0xb69eb219_3ded_4464_979f_a00bd4687006;
+        const DXCORE_HARDWARE_TYPE_ATTRIBUTE_MEDIA_ACCELERATOR: GUID = 0x66bdb96a_050b_44c7_a4fd_d144ce0ab443;
+        const DXCORE_HARDWARE_TYPE_ATTRIBUTE_NPU: GUID = 0xd46140c4_add7_451b_9e56_06fe8c3b58ed;
+        struct DXCoreAdapterEngineIndex {
+            physicalAdapterIndex: uint32_t,
+            engineIndex: uint32_t,
+        }
+        struct DXCoreAdapterMemoryBudget {
+            budget: uint64_t,
+            currentUsage: uint64_t,
+            availableForReservation: uint64_t,
+            currentReservation: uint64_t,
+        }
+        struct DXCoreAdapterMemoryBudgetNodeSegmentGroup {
+            nodeIndex: uint32_t,
+            segmentGroup: DXCoreSegmentGroup,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreAdapterPreference {
+            Hardware = 0,
+            MinimumPower = 1,
+            HighPerformance = 2,
+        }
+        struct DXCoreAdapterProcessSetQueryInput {
+            arraySize: uint32_t,
+            processIds: *mut uint32_t,
+        }
+        struct DXCoreAdapterProcessSetQueryOutput {
+            processesWritten: uint32_t,
+            processesTotal: uint32_t,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreAdapterProperty {
+            InstanceLuid = 0,
+            DriverVersion = 1,
+            DriverDescription = 2,
+            HardwareID = 3,
+            KmdModelVersion = 4,
+            ComputePreemptionGranularity = 5,
+            GraphicsPreemptionGranularity = 6,
+            DedicatedAdapterMemory = 7,
+            DedicatedSystemMemory = 8,
+            SharedSystemMemory = 9,
+            AcgCompatible = 10,
+            IsHardware = 11,
+            IsIntegrated = 12,
+            IsDetachable = 13,
+            HardwareIDParts = 14,
+            PhysicalAdapterCount = 15,
+            AdapterEngineCount = 16,
+            AdapterEngineName = 17,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreAdapterState {
+            IsDriverUpdateInProgress = 0,
+            AdapterMemoryBudget = 1,
+            AdapterMemoryUsageBytes = 2,
+            AdapterMemoryUsageByProcessBytes = 3,
+            AdapterEngineRunningTimeMicroseconds = 4,
+            AdapterEngineRunningTimeByProcessMicroseconds = 5,
+            AdapterTemperatureCelsius = 6,
+            AdapterInUseProcessCount = 7,
+            AdapterInUseProcessSet = 8,
+            AdapterEngineFrequencyHertz = 9,
+            AdapterMemoryFrequencyHertz = 10,
+        }
+        struct DXCoreEngineNamePropertyInput {
+            adapterEngineIndex: DXCoreAdapterEngineIndex,
+            engineNameLength: uint32_t,
+            engineName: *mut u16,
+        }
+        struct DXCoreEngineNamePropertyOutput {
+            engineNameLength: uint32_t,
+        }
+        struct DXCoreEngineQueryInput {
+            adapterEngineIndex: DXCoreAdapterEngineIndex,
+            processId: uint32_t,
+        }
+        struct DXCoreEngineQueryOutput {
+            runningTime: uint64_t,
+            processQuerySucceeded: bool,
+        }
+        struct DXCoreFrequencyQueryOutput {
+            frequency: uint64_t,
+            maxFrequency: uint64_t,
+            maxOverclockedFrequency: uint64_t,
+        }
+        struct DXCoreHardwareID {
+            vendorID: uint32_t,
+            deviceID: uint32_t,
+            subSysID: uint32_t,
+            revision: uint32_t,
+        }
+        struct DXCoreHardwareIDParts {
+            vendorID: uint32_t,
+            deviceID: uint32_t,
+            subSystemID: uint32_t,
+            subVendorID: uint32_t,
+            revisionID: uint32_t,
+        }
+        #[repr(i32)]
+        #[flags]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreHardwareTypeFilterFlags {
+            None = 0,
+            GPU = 1,
+            ComputeAccelerator = 2,
+            NPU = 4,
+            MediaAccelerator = 8,
+        }
+        struct DXCoreMemoryQueryInput {
+            physicalAdapterIndex: uint32_t,
+            memoryType: DXCoreMemoryType,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreMemoryType {
+            Dedicated = 0,
+            Shared = 1,
+        }
+        struct DXCoreMemoryUsage {
+            committed: uint64_t,
+            resident: uint64_t,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreNotificationType {
+            AdapterListStale = 0,
+            AdapterNoLongerValid = 1,
+            AdapterBudgetChange = 2,
+            AdapterHardwareContentProtectionTeardown = 3,
+        }
+        struct DXCoreProcessMemoryQueryInput {
+            physicalAdapterIndex: uint32_t,
+            memoryType: DXCoreMemoryType,
+            processId: uint32_t,
+        }
+        struct DXCoreProcessMemoryQueryOutput {
+            memoryUsage: DXCoreMemoryUsage,
+            processQuerySucceeded: bool,
+        }
+        #[repr(i32)]
+        #[flags]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreRuntimeFilterFlags {
+            None = 0,
+            D3D11 = 1,
+            D3D12 = 2,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreSegmentGroup {
+            Local = 0,
+            NonLocal = 1,
+        }
+        #[repr(i32)]
+        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        enum DXCoreWorkload {
+            Graphics = 0,
+            Compute = 1,
+            Media = 2,
+            MachineLearning = 3,
+        }
+        #[guid(0xf0db4c7f_fe5a_42a2_bd62_f2a6cf6fc83e)]
+        interface IDXCoreAdapter: IUnknown {
+            fn IsValid(&self,) -> bool;
+            fn IsAttributeSupported(&self, attributeGUID: &GUID) -> bool;
+            fn IsPropertySupported(&self, property: DXCoreAdapterProperty) -> bool;
+            fn GetProperty(&self, property: DXCoreAdapterProperty, bufferSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] propertyData: *mut void) -> HRESULT;
+            fn GetPropertySize(&self, property: DXCoreAdapterProperty, bufferSize: *mut size_t) -> HRESULT;
+            fn IsQueryStateSupported(&self, property: DXCoreAdapterState) -> bool;
+            fn QueryState(&self, state: DXCoreAdapterState, inputStateDetailsSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputStateDetails: *const void, outputBufferSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] outputBuffer: *mut void) -> HRESULT;
+            fn IsSetStateSupported(&self, property: DXCoreAdapterState) -> bool;
+            fn SetState(&self, state: DXCoreAdapterState, inputStateDetailsSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputStateDetails: *const void, inputDataSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] inputData: *const void) -> HRESULT;
+            fn GetFactory(&self, riid: &IID, ppvFactory: *mut *mut void) -> HRESULT;
+        }
+        #[guid(0xa0783366_cfa3_43be_9d79_55b2da97c63c)]
+        interface IDXCoreAdapter1: IDXCoreAdapter {
+            fn GetPropertyWithInput(&self, property: DXCoreAdapterProperty, inputPropertyDetailsSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputPropertyDetails: *const void, outputBufferSize: size_t, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] outputBuffer: *mut void) -> HRESULT;
+        }
+        #[guid(0x78ee5945_c36e_4b13_a669_005dd11c0f06)]
+        interface IDXCoreAdapterFactory: IUnknown {
+            fn CreateAdapterList(&self, numAttributes: uint32_t, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] filterAttributes: *const GUID, riid: &IID, ppvAdapterList: *mut *mut void) -> HRESULT;
+            fn GetAdapterByLuid(&self, adapterLUID: &LUID, riid: &IID, ppvAdapter: *mut *mut void) -> HRESULT;
+            fn IsNotificationTypeSupported(&self, notificationType: DXCoreNotificationType) -> bool;
+            fn RegisterEventNotification(&self, dxCoreObject: IUnknown, notificationType: DXCoreNotificationType, callbackFunction: PFN_DXCORE_NOTIFICATION_CALLBACK, #[r#in] #[opt] callbackContext: *mut void, eventCookie: *mut uint32_t) -> HRESULT;
+            fn UnregisterEventNotification(&self, eventCookie: uint32_t) -> HRESULT;
+        }
+        #[guid(0xd5682e19_6d21_401c_827a_9a51a4ea35d7)]
+        interface IDXCoreAdapterFactory1: IDXCoreAdapterFactory {
+            fn CreateAdapterListByWorkload(&self, workload: DXCoreWorkload, runtimeFilter: DXCoreRuntimeFilterFlags, hardwareTypeFilter: DXCoreHardwareTypeFilterFlags, riid: &IID, ppvAdapterList: *mut *mut void) -> HRESULT;
+        }
+        #[guid(0x526c7776_40e9_459b_b711_f32ad76dfc28)]
+        interface IDXCoreAdapterList: IUnknown {
+            fn GetAdapter(&self, index: uint32_t, riid: &IID, ppvAdapter: *mut *mut void) -> HRESULT;
+            fn GetAdapterCount(&self,) -> uint32_t;
+            fn IsStale(&self,) -> bool;
+            fn GetFactory(&self, riid: &IID, ppvFactory: *mut *mut void) -> HRESULT;
+            fn Sort(&self, numPreferences: uint32_t, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] preferences: *const DXCoreAdapterPreference) -> HRESULT;
+            fn IsAdapterPreferenceSupported(&self, preference: DXCoreAdapterPreference) -> bool;
+        }
+        const IID_IDXCoreAdapter: GUID = 0xf0db4c7f_fe5a_42a2_bd62_f2a6cf6fc83e;
+        const IID_IDXCoreAdapter1: GUID = 0xa0783366_cfa3_43be_9d79_55b2da97c63c;
+        const IID_IDXCoreAdapterFactory: GUID = 0x78ee5945_c36e_4b13_a669_005dd11c0f06;
+        const IID_IDXCoreAdapterFactory1: GUID = 0xd5682e19_6d21_401c_827a_9a51a4ea35d7;
+        const IID_IDXCoreAdapterList: GUID = 0x526c7776_40e9_459b_b711_f32ad76dfc28;
+        extern fn PFN_DXCORE_NOTIFICATION_CALLBACK(notificationType: DXCoreNotificationType, object: IUnknown, context: *mut void);
+    }
+}

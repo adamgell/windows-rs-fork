@@ -1,0 +1,277 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        struct BLUETOOTH_ADDRESS_STRUCT {
+            Anonymous: BLUETOOTH_ADDRESS_STRUCT_0,
+        }
+        union BLUETOOTH_ADDRESS_STRUCT_0 {
+            ullLong: BTH_ADDR,
+            rgBytes: [BYTE; 6],
+        }
+        struct BLUETOOTH_AUTHENTICATE_RESPONSE {
+            bthAddressRemote: BLUETOOTH_ADDRESS_STRUCT,
+            authMethod: BLUETOOTH_AUTHENTICATION_METHOD,
+            Anonymous: BLUETOOTH_AUTHENTICATE_RESPONSE_0,
+            negativeResponse: UCHAR,
+        }
+        union BLUETOOTH_AUTHENTICATE_RESPONSE_0 {
+            pinInfo: BLUETOOTH_PIN_INFO,
+            oobInfo: BLUETOOTH_OOB_DATA_INFO,
+            numericCompInfo: BLUETOOTH_NUMERIC_COMPARISON_INFO,
+            passkeyInfo: BLUETOOTH_PASSKEY_INFO,
+        }
+        struct BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS {
+            deviceInfo: BLUETOOTH_DEVICE_INFO_STRUCT,
+            authenticationMethod: BLUETOOTH_AUTHENTICATION_METHOD,
+            ioCapability: BLUETOOTH_IO_CAPABILITY,
+            authenticationRequirements: BLUETOOTH_AUTHENTICATION_REQUIREMENTS,
+            Anonymous: BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS_0,
+        }
+        union BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS_0 {
+            Numeric_Value: ULONG,
+            Passkey: ULONG,
+        }
+        #[repr(i32)]
+        enum BLUETOOTH_AUTHENTICATION_METHOD {
+            BLUETOOTH_AUTHENTICATION_METHOD_LEGACY = 1,
+            BLUETOOTH_AUTHENTICATION_METHOD_OOB = 2,
+            BLUETOOTH_AUTHENTICATION_METHOD_NUMERIC_COMPARISON = 3,
+            BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY_NOTIFICATION = 4,
+            BLUETOOTH_AUTHENTICATION_METHOD_PASSKEY = 5,
+        }
+        #[repr(i32)]
+        enum BLUETOOTH_AUTHENTICATION_REQUIREMENTS {
+            BLUETOOTH_MITM_ProtectionNotRequired = 0,
+            BLUETOOTH_MITM_ProtectionRequired = 1,
+            BLUETOOTH_MITM_ProtectionNotRequiredBonding = 2,
+            BLUETOOTH_MITM_ProtectionRequiredBonding = 3,
+            BLUETOOTH_MITM_ProtectionNotRequiredGeneralBonding = 4,
+            BLUETOOTH_MITM_ProtectionRequiredGeneralBonding = 5,
+            BLUETOOTH_MITM_ProtectionNotDefined = 255,
+        }
+        struct BLUETOOTH_COD_PAIRS {
+            ulCODMask: ULONG,
+            pcszDescription: LPCWSTR,
+        }
+        struct BLUETOOTH_DEVICE_INFO_STRUCT {
+            dwSize: DWORD,
+            Address: BLUETOOTH_ADDRESS_STRUCT,
+            ulClassofDevice: ULONG,
+            fConnected: BOOL,
+            fRemembered: BOOL,
+            fAuthenticated: BOOL,
+            stLastSeen: SYSTEMTIME,
+            stLastUsed: SYSTEMTIME,
+            szName: [WCHAR; 248],
+        }
+        const BLUETOOTH_DEVICE_NAME_SIZE: i32 = 256;
+        struct BLUETOOTH_DEVICE_SEARCH_PARAMS {
+            dwSize: DWORD,
+            fReturnAuthenticated: BOOL,
+            fReturnRemembered: BOOL,
+            fReturnUnknown: BOOL,
+            fReturnConnected: BOOL,
+            fIssueInquiry: BOOL,
+            cTimeoutMultiplier: UCHAR,
+            hRadio: HANDLE,
+        }
+        struct BLUETOOTH_FIND_RADIO_PARAMS {
+            dwSize: DWORD,
+        }
+        #[repr(i32)]
+        enum BLUETOOTH_IO_CAPABILITY {
+            BLUETOOTH_IO_CAPABILITY_DISPLAYONLY = 0,
+            BLUETOOTH_IO_CAPABILITY_DISPLAYYESNO = 1,
+            BLUETOOTH_IO_CAPABILITY_KEYBOARDONLY = 2,
+            BLUETOOTH_IO_CAPABILITY_NOINPUTNOOUTPUT = 3,
+            BLUETOOTH_IO_CAPABILITY_UNDEFINED = 255,
+        }
+        struct BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT {
+            Enabled: BOOL,
+            btAddr: BLUETOOTH_ADDRESS_STRUCT,
+            szName: [WCHAR; 256],
+            szDeviceString: [WCHAR; 256],
+        }
+        const BLUETOOTH_MAX_NAME_SIZE: i32 = 248;
+        const BLUETOOTH_MAX_PASSKEY_BUFFER_SIZE: i32 = 17;
+        const BLUETOOTH_MAX_PASSKEY_SIZE: i32 = 16;
+        const BLUETOOTH_MAX_SERVICE_NAME_SIZE: i32 = 256;
+        const BLUETOOTH_NULL_ADDRESS: u64 = 0;
+        struct BLUETOOTH_NUMERIC_COMPARISON_INFO {
+            NumericValue: ULONG,
+        }
+        struct BLUETOOTH_OOB_DATA_INFO {
+            C: [UCHAR; 16],
+            R: [UCHAR; 16],
+        }
+        struct BLUETOOTH_PASSKEY_INFO {
+            passkey: ULONG,
+        }
+        struct BLUETOOTH_PIN_INFO {
+            pin: [UCHAR; 16],
+            pinLength: UCHAR,
+        }
+        struct BLUETOOTH_RADIO_INFO {
+            dwSize: DWORD,
+            address: BLUETOOTH_ADDRESS_STRUCT,
+            szName: [WCHAR; 248],
+            ulClassofDevice: ULONG,
+            lmpSubversion: USHORT,
+            manufacturer: USHORT,
+        }
+        struct BLUETOOTH_SELECT_DEVICE_PARAMS {
+            dwSize: DWORD,
+            cNumOfClasses: ULONG,
+            prgClassOfDevices: *mut BLUETOOTH_COD_PAIRS,
+            pszInfo: LPWSTR,
+            hwndParent: HWND,
+            fForceAuthentication: BOOL,
+            fShowAuthenticated: BOOL,
+            fShowRemembered: BOOL,
+            fShowUnknown: BOOL,
+            fAddNewDeviceWizard: BOOL,
+            fSkipServicesPage: BOOL,
+            pfnDeviceCallback: PFN_DEVICE_CALLBACK,
+            pvParam: LPVOID,
+            cNumDevices: DWORD,
+            pDevices: PBLUETOOTH_DEVICE_INFO,
+        }
+        const BLUETOOTH_SERVICE_DISABLE: i32 = 0;
+        const BLUETOOTH_SERVICE_ENABLE: i32 = 1;
+        const BLUETOOTH_SERVICE_MASK: i32 = 1;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothAuthenticateDevice(#[opt] hwndParent: HWND, #[opt] hRadio: HANDLE, #[r#in] #[out] pbtbi: *mut BLUETOOTH_DEVICE_INFO_STRUCT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pszPasskey: PWSTR, ulPasskeyLength: ULONG) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothAuthenticateDeviceEx(#[opt] hwndParentIn: HWND, #[opt] hRadioIn: HANDLE, #[r#in] #[out] pbtdiInout: *mut BLUETOOTH_DEVICE_INFO_STRUCT, #[opt] pbtOobData: PBLUETOOTH_OOB_DATA_INFO, authenticationRequirement: AUTHENTICATION_REQUIREMENTS) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothAuthenticateMultipleDevices(#[opt] hwndParent: HWND, #[opt] hRadio: HANDLE, cDevices: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] #[out] rgbtdi: *mut BLUETOOTH_DEVICE_INFO_STRUCT) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothDisplayDeviceProperties(#[opt] hwndParent: HWND, #[r#in] #[out] pbtdi: *mut BLUETOOTH_DEVICE_INFO_STRUCT) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothEnableDiscovery(#[opt] hRadio: HANDLE, fEnabled: BOOL) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothEnableIncomingConnections(#[opt] hRadio: HANDLE, fEnabled: BOOL) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothEnumerateInstalledServices(#[opt] hRadio: HANDLE, pbtdi: *const BLUETOOTH_DEVICE_INFO_STRUCT, #[r#in] #[out] pcServiceInout: *mut DWORD, pGuidServices: *mut GUID) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothFindDeviceClose(hFind: HBLUETOOTH_DEVICE_FIND) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothFindFirstDevice(pbtsp: *const BLUETOOTH_DEVICE_SEARCH_PARAMS, #[r#in] #[out] pbtdi: *mut BLUETOOTH_DEVICE_INFO_STRUCT) -> HBLUETOOTH_DEVICE_FIND;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothFindFirstRadio(pbtfrp: *const BLUETOOTH_FIND_RADIO_PARAMS, phRadio: *mut HANDLE) -> HBLUETOOTH_RADIO_FIND;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothFindNextDevice(hFind: HBLUETOOTH_DEVICE_FIND, #[r#in] #[out] pbtdi: *mut BLUETOOTH_DEVICE_INFO_STRUCT) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothFindNextRadio(hFind: HBLUETOOTH_RADIO_FIND, phRadio: *mut HANDLE) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothFindRadioClose(hFind: HBLUETOOTH_RADIO_FIND) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothGetDeviceInfo(#[opt] hRadio: HANDLE, #[r#in] #[out] pbtdi: *mut BLUETOOTH_DEVICE_INFO_STRUCT) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothGetRadioInfo(hRadio: HANDLE, #[r#in] #[out] pRadioInfo: PBLUETOOTH_RADIO_INFO) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothIsConnectable(#[opt] hRadio: HANDLE) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothIsDiscoverable(#[opt] hRadio: HANDLE) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothIsVersionAvailable(MajorVersion: UCHAR, MinorVersion: UCHAR) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothRegisterForAuthentication(#[opt] pbtdi: *const BLUETOOTH_DEVICE_INFO_STRUCT, phRegHandle: *mut HBLUETOOTH_AUTHENTICATION_REGISTRATION, #[opt] pfnCallback: PFN_AUTHENTICATION_CALLBACK, #[opt] pvParam: PVOID) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothRegisterForAuthenticationEx(#[opt] pbtdiIn: *const BLUETOOTH_DEVICE_INFO_STRUCT, phRegHandleOut: *mut HBLUETOOTH_AUTHENTICATION_REGISTRATION, #[opt] pfnCallbackIn: PFN_AUTHENTICATION_CALLBACK_EX, #[opt] pvParam: PVOID) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothRemoveDevice(pAddress: *const BLUETOOTH_ADDRESS_STRUCT) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSdpEnumAttributes(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSDPStream: LPBYTE, cbStreamSize: ULONG, pfnCallback: PFN_BLUETOOTH_ENUM_ATTRIBUTES_CALLBACK, pvParam: LPVOID) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSdpGetAttributeValue(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pRecordStream: LPBYTE, cbRecordLength: ULONG, usAttributeId: USHORT, #[out] pAttributeData: PSDP_ELEMENT_DATA) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSdpGetContainerElementData(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pContainerStream: LPBYTE, cbContainerLength: ULONG, #[r#in] #[out] pElement: *mut HBLUETOOTH_CONTAINER_ELEMENT, #[out] pData: PSDP_ELEMENT_DATA) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSdpGetElementData(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSdpStream: LPBYTE, cbSdpStreamLength: ULONG, #[out] pData: PSDP_ELEMENT_DATA) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSdpGetString(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pRecordStream: LPBYTE, cbRecordLength: ULONG, #[opt] pStringData: PSDP_STRING_TYPE_DATA, usStringOffset: USHORT, pszString: PWSTR, #[r#in] #[out] pcchStringLength: PULONG) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSelectDevices(#[r#in] #[out] pbtsdp: *mut BLUETOOTH_SELECT_DEVICE_PARAMS) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSelectDevicesFree(#[r#in] #[out] pbtsdp: *mut BLUETOOTH_SELECT_DEVICE_PARAMS) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSendAuthenticationResponse(#[opt] hRadio: HANDLE, pbtdi: *const BLUETOOTH_DEVICE_INFO_STRUCT, pszPasskey: LPCWSTR) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSendAuthenticationResponseEx(#[opt] hRadioIn: HANDLE, pauthResponse: PBLUETOOTH_AUTHENTICATE_RESPONSE) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSetLocalServiceInfo(#[opt] hRadioIn: HANDLE, pClassGuid: *const GUID, ulInstance: ULONG, pServiceInfoIn: *const BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothSetServiceState(#[opt] hRadio: HANDLE, pbtdi: *const BLUETOOTH_DEVICE_INFO_STRUCT, pGuidService: *const GUID, dwServiceFlags: DWORD) -> DWORD;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothUnregisterAuthentication(hRegHandle: HBLUETOOTH_AUTHENTICATION_REGISTRATION) -> BOOL;
+        #[library("bthprops.cpl")]
+        extern "system" fn BluetoothUpdateDeviceRecord(pbtdi: *const BLUETOOTH_DEVICE_INFO_STRUCT) -> DWORD;
+        type HBLUETOOTH_AUTHENTICATION_REGISTRATION = HANDLE;
+        type HBLUETOOTH_CONTAINER_ELEMENT = HANDLE;
+        type HBLUETOOTH_DEVICE_FIND = HANDLE;
+        type HBLUETOOTH_RADIO_FIND = HANDLE;
+        type PBLUETOOTH_AUTHENTICATE_RESPONSE = *mut BLUETOOTH_AUTHENTICATE_RESPONSE;
+        type PBLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS = *mut BLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS;
+        type PBLUETOOTH_AUTHENTICATION_METHOD = *mut BLUETOOTH_AUTHENTICATION_METHOD;
+        type PBLUETOOTH_DEVICE_INFO = *mut BLUETOOTH_DEVICE_INFO_STRUCT;
+        type PBLUETOOTH_LOCAL_SERVICE_INFO = *mut BLUETOOTH_LOCAL_SERVICE_INFO_STRUCT;
+        type PBLUETOOTH_NUMERIC_COMPARISON_INFO = *mut BLUETOOTH_NUMERIC_COMPARISON_INFO;
+        type PBLUETOOTH_OOB_DATA_INFO = *mut BLUETOOTH_OOB_DATA_INFO;
+        type PBLUETOOTH_PASSKEY_INFO = *mut BLUETOOTH_PASSKEY_INFO;
+        type PBLUETOOTH_PIN_INFO = *mut BLUETOOTH_PIN_INFO;
+        type PBLUETOOTH_RADIO_INFO = *mut BLUETOOTH_RADIO_INFO;
+        extern fn PFN_AUTHENTICATION_CALLBACK(pvParam: LPVOID, pDevice: PBLUETOOTH_DEVICE_INFO) -> BOOL;
+        extern fn PFN_AUTHENTICATION_CALLBACK_EX(pvParam: LPVOID, pAuthCallbackParams: PBLUETOOTH_AUTHENTICATION_CALLBACK_PARAMS) -> BOOL;
+        extern fn PFN_BLUETOOTH_ENUM_ATTRIBUTES_CALLBACK(uAttribId: ULONG, pValueStream: LPBYTE, cbStreamSize: ULONG, pvParam: LPVOID) -> BOOL;
+        extern fn PFN_DEVICE_CALLBACK(pvParam: LPVOID, pDevice: *const BLUETOOTH_DEVICE_INFO_STRUCT) -> BOOL;
+        type PSDP_ELEMENT_DATA = *mut SDP_ELEMENT_DATA;
+        type PSDP_STRING_TYPE_DATA = *mut SDP_STRING_TYPE_DATA;
+        struct SDP_ELEMENT_DATA {
+            r#type: SDP_TYPE,
+            specificType: SDP_SPECIFICTYPE,
+            data: SDP_ELEMENT_DATA_0,
+        }
+        union SDP_ELEMENT_DATA_0 {
+            int128: SDP_LARGE_INTEGER_16,
+            int64: LONGLONG,
+            int32: LONG,
+            int16: SHORT,
+            int8: CHAR,
+            uint128: SDP_ULARGE_INTEGER_16,
+            uint64: ULONGLONG,
+            uint32: ULONG,
+            uint16: USHORT,
+            uint8: UCHAR,
+            booleanVal: UCHAR,
+            uuid128: GUID,
+            uuid32: ULONG,
+            uuid16: USHORT,
+            string: SDP_ELEMENT_DATA_0_0,
+            url: SDP_ELEMENT_DATA_0_1,
+            sequence: SDP_ELEMENT_DATA_0_2,
+            alternative: SDP_ELEMENT_DATA_0_3,
+        }
+        struct SDP_ELEMENT_DATA_0_0 {
+            value: LPBYTE,
+            length: ULONG,
+        }
+        struct SDP_ELEMENT_DATA_0_1 {
+            value: LPBYTE,
+            length: ULONG,
+        }
+        struct SDP_ELEMENT_DATA_0_2 {
+            value: LPBYTE,
+            length: ULONG,
+        }
+        struct SDP_ELEMENT_DATA_0_3 {
+            value: LPBYTE,
+            length: ULONG,
+        }
+        struct SDP_STRING_TYPE_DATA {
+            encoding: USHORT,
+            mibeNum: USHORT,
+            attributeId: USHORT,
+        }
+    }
+}

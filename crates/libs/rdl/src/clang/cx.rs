@@ -282,6 +282,50 @@ impl TranslationUnit {
             result
         }
     }
+
+    /// Returns `true` when a `CXCursor_MacroDefinition` is function-like by source
+    /// adjacency — its name is immediately followed by `(` with no intervening
+    /// whitespace (`#define FOO(x) ...`). This is a robust backstop for
+    /// `clang_Cursor_isMacroFunctionLike`, which can misreport some macros (e.g.
+    /// `#define ASSERT(exp) ((VOID)0)` in `mswsockdef.h`) as object-like, causing
+    /// the parameter name to leak into the constant scraper as a bogus type.
+    pub fn macro_is_function_like_by_source(&self, range: CXSourceRange) -> bool {
+        unsafe {
+            let mut tokens: *mut CXToken = std::ptr::null_mut();
+            let mut n_tokens: u32 = 0;
+            clang_tokenize(self.0, range, &mut tokens, &mut n_tokens);
+            if n_tokens < 2 {
+                if !tokens.is_null() {
+                    clang_disposeTokens(self.0, tokens, n_tokens);
+                }
+                return false;
+            }
+
+            let offset = |token: CXToken, end: bool| -> u32 {
+                let ext = clang_getTokenExtent(self.0, token);
+                let loc = if end {
+                    clang_getRangeEnd(ext)
+                } else {
+                    clang_getRangeStart(ext)
+                };
+                let mut file: CXFile = std::ptr::null_mut();
+                let mut line: u32 = 0;
+                let mut col: u32 = 0;
+                let mut off: u32 = 0;
+                clang_getSpellingLocation(loc, &mut file, &mut line, &mut col, &mut off);
+                off
+            };
+
+            let name_end = offset(*tokens.add(0), true);
+            let second = *tokens.add(1);
+            let second_spelling = to_string(clang_getTokenSpelling(self.0, second));
+            let second_start = offset(second, false);
+            let function_like = second_spelling == "(" && second_start == name_end;
+
+            clang_disposeTokens(self.0, tokens, n_tokens);
+            function_like
+        }
+    }
 }
 
 impl Drop for TranslationUnit {

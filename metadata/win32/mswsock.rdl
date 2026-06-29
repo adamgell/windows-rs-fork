@@ -1,0 +1,221 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[library("MSWSOCK.dll")]
+        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, #[out] lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, #[out] lpdwBytesReceived: LPDWORD, #[r#in] #[out] lpOverlapped: LPOVERLAPPED) -> BOOL;
+        const DE_REUSE_SOCKET: i32 = 2;
+        #[library("MSWSOCK.dll")]
+        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, #[out] LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, #[out] RemoteSockaddrLength: LPINT);
+        extern fn LPFN_ACCEPTEX(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, lpdwBytesReceived: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn LPFN_CONNECTEX(s: SOCKET, name: *const SOCKADDR, namelen: i32, lpSendBuffer: PVOID, dwSendDataLength: DWORD, lpdwBytesSent: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn LPFN_DISCONNECTEX(s: SOCKET, lpOverlapped: LPOVERLAPPED, dwFlags: DWORD, dwReserved: DWORD) -> BOOL;
+        extern fn LPFN_GETACCEPTEXSOCKADDRS(lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: LPINT);
+        extern fn LPFN_RIOCLOSECOMPLETIONQUEUE(CQ: RIO_CQ);
+        extern fn LPFN_RIOCREATECOMPLETIONQUEUE(QueueSize: DWORD, NotificationCompletion: PRIO_NOTIFICATION_COMPLETION) -> RIO_CQ;
+        extern fn LPFN_RIOCREATEREQUESTQUEUE(Socket: SOCKET, MaxOutstandingReceive: ULONG, MaxReceiveDataBuffers: ULONG, MaxOutstandingSend: ULONG, MaxSendDataBuffers: ULONG, ReceiveCQ: RIO_CQ, SendCQ: RIO_CQ, SocketContext: PVOID) -> RIO_RQ;
+        extern fn LPFN_RIODEQUEUECOMPLETION(CQ: RIO_CQ, Array: PRIORESULT, ArraySize: ULONG) -> ULONG;
+        extern fn LPFN_RIODEREGISTERBUFFER(BufferId: RIO_BUFFERID);
+        extern fn LPFN_RIONOTIFY(CQ: RIO_CQ) -> INT;
+        extern fn LPFN_RIORECEIVE(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, Flags: DWORD, RequestContext: PVOID) -> BOOL;
+        extern fn LPFN_RIORECEIVEEX(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, pLocalAddress: PRIO_BUF, pRemoteAddress: PRIO_BUF, pControlContext: PRIO_BUF, pFlags: PRIO_BUF, Flags: DWORD, RequestContext: PVOID) -> i32;
+        extern fn LPFN_RIOREGISTERBUFFER(DataBuffer: PCHAR, DataLength: DWORD) -> RIO_BUFFERID;
+        extern fn LPFN_RIORESIZECOMPLETIONQUEUE(CQ: RIO_CQ, QueueSize: DWORD) -> BOOL;
+        extern fn LPFN_RIORESIZEREQUESTQUEUE(RQ: RIO_RQ, MaxOutstandingReceive: DWORD, MaxOutstandingSend: DWORD) -> BOOL;
+        extern fn LPFN_RIOSEND(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, Flags: DWORD, RequestContext: PVOID) -> BOOL;
+        extern fn LPFN_RIOSENDEX(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, pLocalAddress: PRIO_BUF, pRemoteAddress: PRIO_BUF, pControlContext: PRIO_BUF, pFlags: PRIO_BUF, Flags: DWORD, RequestContext: PVOID) -> BOOL;
+        extern fn LPFN_TRANSMITFILE(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, lpOverlapped: LPOVERLAPPED, lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
+        extern fn LPFN_TRANSMITPACKETS(hSocket: SOCKET, lpPacketArray: LPTRANSMIT_PACKETS_ELEMENT, nElementCount: DWORD, nSendSize: DWORD, lpOverlapped: LPOVERLAPPED, dwFlags: DWORD) -> BOOL;
+        extern fn LPFN_WSAPOLL(fdarray: LPWSAPOLLFD, nfds: ULONG, timeout: INT) -> INT;
+        extern fn LPFN_WSARECVMSG(s: SOCKET, lpMsg: LPWSAMSG, lpdwNumberOfBytesRecvd: LPDWORD, lpOverlapped: LPWSAOVERLAPPED, lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> INT;
+        extern fn LPFN_WSASENDMSG(s: SOCKET, lpMsg: LPWSAMSG, dwFlags: DWORD, lpNumberOfBytesSent: LPDWORD, lpOverlapped: LPWSAOVERLAPPED, lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> INT;
+        type LPNLA_BLOB = *mut NLA_BLOB;
+        type LPTRANSMIT_FILE_BUFFERS = *mut TRANSMIT_FILE_BUFFERS;
+        type LPTRANSMIT_PACKETS_ELEMENT = *mut TRANSMIT_PACKETS_ELEMENT;
+        type LPWSAPOLLDATA = *mut WSAPOLLDATA;
+        type LPWSASENDMSG = *mut WSASENDMSG;
+        const NLA_ALLUSERS_NETWORK: i32 = 1;
+        struct NLA_BLOB {
+            header: NLA_BLOB_0,
+            data: NLA_BLOB_1,
+        }
+        struct NLA_BLOB_0 {
+            r#type: NLA_BLOB_DATA_TYPE,
+            dwSize: DWORD,
+            nextOffset: DWORD,
+        }
+        union NLA_BLOB_1 {
+            rawData: [CHAR; 1],
+            interfaceData: NLA_BLOB_1_0,
+            locationData: NLA_BLOB_1_1,
+            connectivity: NLA_BLOB_1_2,
+            ICS: NLA_BLOB_1_3,
+        }
+        struct NLA_BLOB_1_0 {
+            dwType: DWORD,
+            dwSpeed: DWORD,
+            adapterName: [CHAR; 1],
+        }
+        struct NLA_BLOB_1_1 {
+            information: [CHAR; 1],
+        }
+        struct NLA_BLOB_1_2 {
+            r#type: NLA_CONNECTIVITY_TYPE,
+            internet: NLA_INTERNET,
+        }
+        struct NLA_BLOB_1_3 {
+            remote: NLA_BLOB_1_3_0,
+        }
+        struct NLA_BLOB_1_3_0 {
+            speed: DWORD,
+            r#type: DWORD,
+            state: DWORD,
+            machineName: [WCHAR; 256],
+            sharedAdapterName: [WCHAR; 256],
+        }
+        #[repr(i32)]
+        enum NLA_BLOB_DATA_TYPE {
+            NLA_RAW_DATA = 0,
+            NLA_INTERFACE = 1,
+            NLA_802_1X_LOCATION = 2,
+            NLA_CONNECTIVITY = 3,
+            NLA_ICS = 4,
+        }
+        #[repr(i32)]
+        enum NLA_CONNECTIVITY_TYPE {
+            NLA_NETWORK_AD_HOC = 0,
+            NLA_NETWORK_MANAGED = 1,
+            NLA_NETWORK_UNMANAGED = 2,
+            NLA_NETWORK_UNKNOWN = 3,
+        }
+        const NLA_FRIENDLY_NAME: i32 = 2;
+        #[repr(i32)]
+        enum NLA_INTERNET {
+            NLA_INTERNET_UNKNOWN = 0,
+            NLA_INTERNET_NO = 1,
+            NLA_INTERNET_YES = 2,
+        }
+        type PNLA_BLOB = *mut NLA_BLOB;
+        type PNLA_BLOB_DATA_TYPE = *mut NLA_BLOB_DATA_TYPE;
+        type PNLA_CONNECTIVITY_TYPE = *mut NLA_CONNECTIVITY_TYPE;
+        type PNLA_INTERNET = *mut NLA_INTERNET;
+        type PRIO_EXTENSION_FUNCTION_TABLE = *mut RIO_EXTENSION_FUNCTION_TABLE;
+        type PRIO_NOTIFICATION_COMPLETION = *mut RIO_NOTIFICATION_COMPLETION;
+        type PRIO_NOTIFICATION_COMPLETION_TYPE = *mut RIO_NOTIFICATION_COMPLETION_TYPE;
+        type PTRANSMIT_FILE_BUFFERS = *mut TRANSMIT_FILE_BUFFERS;
+        type PTRANSMIT_PACKETS_ELEMENT = *mut TRANSMIT_PACKETS_ELEMENT;
+        struct RIO_EXTENSION_FUNCTION_TABLE {
+            cbSize: DWORD,
+            RIOReceive: LPFN_RIORECEIVE,
+            RIOReceiveEx: LPFN_RIORECEIVEEX,
+            RIOSend: LPFN_RIOSEND,
+            RIOSendEx: LPFN_RIOSENDEX,
+            RIOCloseCompletionQueue: LPFN_RIOCLOSECOMPLETIONQUEUE,
+            RIOCreateCompletionQueue: LPFN_RIOCREATECOMPLETIONQUEUE,
+            RIOCreateRequestQueue: LPFN_RIOCREATEREQUESTQUEUE,
+            RIODequeueCompletion: LPFN_RIODEQUEUECOMPLETION,
+            RIODeregisterBuffer: LPFN_RIODEREGISTERBUFFER,
+            RIONotify: LPFN_RIONOTIFY,
+            RIORegisterBuffer: LPFN_RIOREGISTERBUFFER,
+            RIOResizeCompletionQueue: LPFN_RIORESIZECOMPLETIONQUEUE,
+            RIOResizeRequestQueue: LPFN_RIORESIZEREQUESTQUEUE,
+        }
+        struct RIO_NOTIFICATION_COMPLETION {
+            Type: RIO_NOTIFICATION_COMPLETION_TYPE,
+            Anonymous: RIO_NOTIFICATION_COMPLETION_0,
+        }
+        union RIO_NOTIFICATION_COMPLETION_0 {
+            Event: RIO_NOTIFICATION_COMPLETION_0_0,
+            Iocp: RIO_NOTIFICATION_COMPLETION_0_1,
+        }
+        struct RIO_NOTIFICATION_COMPLETION_0_0 {
+            EventHandle: HANDLE,
+            NotifyReset: BOOL,
+        }
+        struct RIO_NOTIFICATION_COMPLETION_0_1 {
+            IocpHandle: HANDLE,
+            CompletionKey: PVOID,
+            Overlapped: PVOID,
+        }
+        #[repr(i32)]
+        enum RIO_NOTIFICATION_COMPLETION_TYPE {
+            RIO_EVENT_COMPLETION = 1,
+            RIO_IOCP_COMPLETION = 2,
+        }
+        const SIO_BASE_HANDLE: i32 = 1207959586;
+        const SIO_BSP_HANDLE: i32 = 1207959579;
+        const SIO_BSP_HANDLE_POLL: i32 = 1207959581;
+        const SIO_BSP_HANDLE_SELECT: i32 = 1207959580;
+        const SIO_EXT_POLL: i32 = -939524065;
+        const SIO_EXT_SELECT: i32 = -939524066;
+        const SIO_EXT_SENDMSG: i32 = -939524064;
+        const SIO_UDP_CONNRESET: i32 = -1744830452;
+        const SIO_UDP_NETRESET: i32 = -1744830449;
+        const SO_CONNDATA: i32 = 28672;
+        const SO_CONNDATALEN: i32 = 28676;
+        const SO_CONNECT_TIME: i32 = 28684;
+        const SO_CONNOPT: i32 = 28673;
+        const SO_CONNOPTLEN: i32 = 28677;
+        const SO_DISCDATA: i32 = 28674;
+        const SO_DISCDATALEN: i32 = 28678;
+        const SO_DISCOPT: i32 = 28675;
+        const SO_DISCOPTLEN: i32 = 28679;
+        const SO_MAXDG: i32 = 28681;
+        const SO_MAXPATHDG: i32 = 28682;
+        const SO_OPENTYPE: i32 = 28680;
+        const SO_SYNCHRONOUS_ALERT: i32 = 16;
+        const SO_SYNCHRONOUS_NONALERT: i32 = 32;
+        const SO_UPDATE_ACCEPT_CONTEXT: i32 = 28683;
+        const SO_UPDATE_CONNECT_CONTEXT: i32 = 28688;
+        const TCP_BSDURGENT: i32 = 28672;
+        const TF_DISCONNECT: i32 = 1;
+        const TF_REUSE_SOCKET: i32 = 2;
+        const TF_USE_DEFAULT_WORKER: i32 = 0;
+        const TF_USE_KERNEL_APC: i32 = 32;
+        const TF_USE_SYSTEM_THREAD: i32 = 16;
+        const TF_WRITE_BEHIND: i32 = 4;
+        const TP_DISCONNECT: i32 = 1;
+        const TP_ELEMENT_EOP: i32 = 4;
+        const TP_ELEMENT_FILE: i32 = 2;
+        const TP_ELEMENT_MEMORY: i32 = 1;
+        const TP_REUSE_SOCKET: i32 = 2;
+        const TP_USE_DEFAULT_WORKER: i32 = 0;
+        const TP_USE_KERNEL_APC: i32 = 32;
+        const TP_USE_SYSTEM_THREAD: i32 = 16;
+        struct TRANSMIT_FILE_BUFFERS {
+            Head: LPVOID,
+            HeadLength: DWORD,
+            Tail: LPVOID,
+            TailLength: DWORD,
+        }
+        struct TRANSMIT_PACKETS_ELEMENT {
+            dwElFlags: ULONG,
+            cLength: ULONG,
+            Anonymous: TRANSMIT_PACKETS_ELEMENT_0,
+        }
+        union TRANSMIT_PACKETS_ELEMENT_0 {
+            Anonymous: TRANSMIT_PACKETS_ELEMENT_0_0,
+            pBuffer: PVOID,
+        }
+        struct TRANSMIT_PACKETS_ELEMENT_0_0 {
+            nFileOffset: LARGE_INTEGER,
+            hFile: HANDLE,
+        }
+        #[library("MSWSOCK.dll")]
+        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, #[r#in] #[out] #[opt] lpOverlapped: LPOVERLAPPED, #[opt] lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
+        struct WSAPOLLDATA {
+            result: i32,
+            fds: ULONG,
+            timeout: INT,
+            fdArray: [WSAPOLLFD; 0],
+        }
+        #[library("MSWSOCK.dll")]
+        extern "C" fn WSARecvEx(s: SOCKET, buf: *mut CHAR, len: INT, #[r#in] #[out] flags: *mut INT) -> INT;
+        struct WSASENDMSG {
+            lpMsg: LPWSAMSG,
+            dwFlags: DWORD,
+            lpNumberOfBytesSent: LPDWORD,
+            lpOverlapped: LPWSAOVERLAPPED,
+            lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE,
+        }
+    }
+}

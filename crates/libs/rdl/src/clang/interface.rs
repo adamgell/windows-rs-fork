@@ -92,7 +92,10 @@ impl Interface {
                 if param.kind() != CXCursor_ParmDecl {
                     continue;
                 }
-                let param_name = param.name();
+                let mut param_name = param.name();
+                if param_name.is_empty() {
+                    param_name = format!("param{param_idx}");
+                }
                 let param_ty = param.ty().to_type(parser);
                 let sal_annotation = extract_param_annotation(&param, parser.tu);
                 let annotation = if sal_annotation.is_annotated() {

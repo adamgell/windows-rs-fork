@@ -19,8 +19,13 @@ impl Const {
         if cursor.is_macro_builtin() {
             return Ok(None);
         }
-        // Skip function-like macros (e.g. `#define FOO(x) ...`).
-        if cursor.is_macro_function_like() {
+        // Skip function-like macros (e.g. `#define FOO(x) ...`). `is_macro_function_like`
+        // is the primary check, with a source-adjacency backstop for macros it
+        // misreports (e.g. `#define ASSERT(exp) ((VOID)0)`), which would otherwise leak
+        // the parameter name into the constant as a bogus type.
+        if cursor.is_macro_function_like()
+            || parser.tu.macro_is_function_like_by_source(cursor.extent())
+        {
             return Ok(None);
         }
 

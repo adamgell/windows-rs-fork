@@ -35,7 +35,9 @@ const SAL_SHIM: &str = "crates/tools/win32/src/sal.h";
 /// its include guard suppresses the legacy `winsock.h` that `windows.h` would otherwise
 /// pull (avoiding the `sockaddr` redefinition); most SDK headers then assume the
 /// fundamental types (`HANDLE`, `DWORD`, `HWND`, …) are in scope via `windows.h`.
-const PRELUDE: &str = "#include <winsock2.h>\n#include <windows.h>";
+/// `SECURITY_WIN32` selects the user-mode SSPI surface so `sspi.h` (and the headers
+/// that include it) compile rather than `#error`-ing on an undefined security package.
+const PRELUDE: &str = "#define SECURITY_WIN32\n#include <winsock2.h>\n#include <windows.h>";
 
 /// The orchestration manifest: a small, mechanical description of which SDK headers
 /// to emit (partitioned by their defining header) and the import libraries that

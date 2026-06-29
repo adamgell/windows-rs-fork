@@ -1,0 +1,383 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[repr(i32)]
+        enum DECODING_SOURCE {
+            DecodingSourceXMLFile = 0,
+            DecodingSourceWbem = 1,
+            DecodingSourceWPP = 2,
+            DecodingSourceTlg = 3,
+            DecodingSourceMax = 4,
+        }
+        #[repr(i32)]
+        enum EVENT_FIELD_TYPE {
+            EventKeywordInformation = 0,
+            EventLevelInformation = 1,
+            EventChannelInformation = 2,
+            EventTaskInformation = 3,
+            EventOpcodeInformation = 4,
+            EventInformationMax = 5,
+        }
+        struct EVENT_MAP_ENTRY {
+            OutputOffset: ULONG,
+            Anonymous: EVENT_MAP_ENTRY_0,
+        }
+        union EVENT_MAP_ENTRY_0 {
+            Value: ULONG,
+            InputOffset: ULONG,
+        }
+        struct EVENT_MAP_INFO {
+            NameOffset: ULONG,
+            Flag: MAP_FLAGS,
+            EntryCount: ULONG,
+            Anonymous: EVENT_MAP_INFO_0,
+            MapEntryArray: [EVENT_MAP_ENTRY; 1],
+        }
+        union EVENT_MAP_INFO_0 {
+            MapEntryValueType: MAP_VALUETYPE,
+            FormatStringOffset: ULONG,
+        }
+        struct EVENT_PROPERTY_INFO {
+            Flags: PROPERTY_FLAGS,
+            NameOffset: ULONG,
+            Anonymous: EVENT_PROPERTY_INFO_0,
+            Anonymous2: EVENT_PROPERTY_INFO_1,
+            Anonymous3: EVENT_PROPERTY_INFO_2,
+            Anonymous4: EVENT_PROPERTY_INFO_3,
+        }
+        union EVENT_PROPERTY_INFO_0 {
+            nonStructType: EVENT_PROPERTY_INFO_0_0,
+            structType: EVENT_PROPERTY_INFO_0_1,
+            customSchemaType: EVENT_PROPERTY_INFO_0_2,
+        }
+        struct EVENT_PROPERTY_INFO_0_0 {
+            InType: USHORT,
+            OutType: USHORT,
+            MapNameOffset: ULONG,
+        }
+        struct EVENT_PROPERTY_INFO_0_1 {
+            StructStartIndex: USHORT,
+            NumOfStructMembers: USHORT,
+            padding: ULONG,
+        }
+        struct EVENT_PROPERTY_INFO_0_2 {
+            InType: USHORT,
+            OutType: USHORT,
+            CustomSchemaOffset: ULONG,
+        }
+        union EVENT_PROPERTY_INFO_1 {
+            count: USHORT,
+            countPropertyIndex: USHORT,
+        }
+        union EVENT_PROPERTY_INFO_2 {
+            length: USHORT,
+            lengthPropertyIndex: USHORT,
+        }
+        union EVENT_PROPERTY_INFO_3 {
+            Reserved: ULONG,
+            Anonymous: EVENT_PROPERTY_INFO_3_0,
+        }
+        struct EVENT_PROPERTY_INFO_3_0 {
+            _bitfield: ULONG,
+        }
+        #[repr(i32)]
+        enum MAP_FLAGS {
+            EVENTMAP_INFO_FLAG_MANIFEST_VALUEMAP = 1,
+            EVENTMAP_INFO_FLAG_MANIFEST_BITMAP = 2,
+            EVENTMAP_INFO_FLAG_MANIFEST_PATTERNMAP = 4,
+            EVENTMAP_INFO_FLAG_WBEM_VALUEMAP = 8,
+            EVENTMAP_INFO_FLAG_WBEM_BITMAP = 16,
+            EVENTMAP_INFO_FLAG_WBEM_FLAG = 32,
+            EVENTMAP_INFO_FLAG_WBEM_NO_MAP = 64,
+        }
+        #[repr(i32)]
+        enum MAP_VALUETYPE {
+            EVENTMAP_ENTRY_VALUETYPE_ULONG = 0,
+            EVENTMAP_ENTRY_VALUETYPE_STRING = 1,
+        }
+        const MAX_PAYLOAD_PREDICATES: i32 = 8;
+        struct PAYLOAD_FILTER_PREDICATE {
+            FieldName: LPWSTR,
+            CompareOp: USHORT,
+            Value: LPWSTR,
+        }
+        #[repr(i32)]
+        enum PAYLOAD_OPERATOR {
+            PAYLOADFIELD_EQ = 0,
+            PAYLOADFIELD_NE = 1,
+            PAYLOADFIELD_LE = 2,
+            PAYLOADFIELD_GT = 3,
+            PAYLOADFIELD_LT = 4,
+            PAYLOADFIELD_GE = 5,
+            PAYLOADFIELD_BETWEEN = 6,
+            PAYLOADFIELD_NOTBETWEEN = 7,
+            PAYLOADFIELD_MODULO = 8,
+            PAYLOADFIELD_CONTAINS = 20,
+            PAYLOADFIELD_DOESNTCONTAIN = 21,
+            PAYLOADFIELD_IS = 30,
+            PAYLOADFIELD_ISNOT = 31,
+            PAYLOADFIELD_INVALID = 32,
+        }
+        type PEVENT_MAP_ENTRY = *mut EVENT_MAP_ENTRY;
+        type PEVENT_MAP_INFO = *mut EVENT_MAP_INFO;
+        type PEVENT_PROPERTY_INFO = *mut EVENT_PROPERTY_INFO;
+        type PPAYLOAD_FILTER_PREDICATE = *mut PAYLOAD_FILTER_PREDICATE;
+        type PPROPERTY_DATA_DESCRIPTOR = *mut PROPERTY_DATA_DESCRIPTOR;
+        type PPROVIDER_ENUMERATION_INFO = *mut PROVIDER_ENUMERATION_INFO;
+        type PPROVIDER_EVENT_INFO = *mut PROVIDER_EVENT_INFO;
+        type PPROVIDER_FIELD_INFO = *mut PROVIDER_FIELD_INFO;
+        type PPROVIDER_FIELD_INFOARRAY = *mut PROVIDER_FIELD_INFOARRAY;
+        type PPROVIDER_FILTER_INFO = *mut PROVIDER_FILTER_INFO;
+        struct PROPERTY_DATA_DESCRIPTOR {
+            PropertyName: ULONGLONG,
+            ArrayIndex: ULONG,
+            Reserved: ULONG,
+        }
+        #[repr(i32)]
+        enum PROPERTY_FLAGS {
+            PropertyStruct = 1,
+            PropertyParamLength = 2,
+            PropertyParamCount = 4,
+            PropertyWBEMXmlFragment = 8,
+            PropertyParamFixedLength = 16,
+            PropertyParamFixedCount = 32,
+            PropertyHasTags = 64,
+            PropertyHasCustomSchema = 128,
+        }
+        struct PROVIDER_ENUMERATION_INFO {
+            NumberOfProviders: ULONG,
+            Reserved: ULONG,
+            TraceProviderInfoArray: [TRACE_PROVIDER_INFO; 1],
+        }
+        struct PROVIDER_EVENT_INFO {
+            NumberOfEvents: ULONG,
+            Reserved: ULONG,
+            EventDescriptorsArray: [EVENT_DESCRIPTOR; 1],
+        }
+        struct PROVIDER_FIELD_INFO {
+            NameOffset: ULONG,
+            DescriptionOffset: ULONG,
+            Value: ULONGLONG,
+        }
+        struct PROVIDER_FIELD_INFOARRAY {
+            NumberOfElements: ULONG,
+            FieldType: EVENT_FIELD_TYPE,
+            FieldInfoArray: [PROVIDER_FIELD_INFO; 1],
+        }
+        struct PROVIDER_FILTER_INFO {
+            Id: UCHAR,
+            Version: UCHAR,
+            MessageOffset: ULONG,
+            Reserved: ULONG,
+            PropertyCount: ULONG,
+            EventPropertyInfoArray: [EVENT_PROPERTY_INFO; 1],
+        }
+        type PTDH_CONTEXT = *mut TDH_CONTEXT;
+        type PTDH_HANDLE = *mut HANDLE;
+        type PTRACE_EVENT_INFO = *mut TRACE_EVENT_INFO;
+        type PTRACE_PROVIDER_INFO = *mut TRACE_PROVIDER_INFO;
+        type TDHSTATUS = ULONG;
+        struct TDH_CONTEXT {
+            ParameterValue: ULONGLONG,
+            ParameterType: TDH_CONTEXT_TYPE,
+            ParameterSize: ULONG,
+        }
+        #[repr(i32)]
+        enum TDH_CONTEXT_TYPE {
+            TDH_CONTEXT_WPP_TMFFILE = 0,
+            TDH_CONTEXT_WPP_TMFSEARCHPATH = 1,
+            TDH_CONTEXT_WPP_GMT = 2,
+            TDH_CONTEXT_POINTERSIZE = 3,
+            TDH_CONTEXT_PDB_PATH = 4,
+            TDH_CONTEXT_MAXIMUM = 5,
+        }
+        type TDH_HANDLE = HANDLE;
+        const TDH_OUTYTPE_ERRORCODE: i32 = 29;
+        #[repr(i32)]
+        enum TEMPLATE_FLAGS {
+            TEMPLATE_EVENT_DATA = 1,
+            TEMPLATE_USER_DATA = 2,
+            TEMPLATE_CONTROL_GUID = 4,
+        }
+        struct TRACE_EVENT_INFO {
+            ProviderGuid: GUID,
+            EventGuid: GUID,
+            EventDescriptor: EVENT_DESCRIPTOR,
+            DecodingSource: DECODING_SOURCE,
+            ProviderNameOffset: ULONG,
+            LevelNameOffset: ULONG,
+            ChannelNameOffset: ULONG,
+            KeywordsNameOffset: ULONG,
+            TaskNameOffset: ULONG,
+            OpcodeNameOffset: ULONG,
+            EventMessageOffset: ULONG,
+            ProviderMessageOffset: ULONG,
+            BinaryXMLOffset: ULONG,
+            BinaryXMLSize: ULONG,
+            Anonymous: TRACE_EVENT_INFO_0,
+            Anonymous2: TRACE_EVENT_INFO_1,
+            PropertyCount: ULONG,
+            TopLevelPropertyCount: ULONG,
+            Anonymous3: TRACE_EVENT_INFO_2,
+            EventPropertyInfoArray: [EVENT_PROPERTY_INFO; 1],
+        }
+        union TRACE_EVENT_INFO_0 {
+            EventNameOffset: ULONG,
+            ActivityIDNameOffset: ULONG,
+        }
+        union TRACE_EVENT_INFO_1 {
+            EventAttributesOffset: ULONG,
+            RelatedActivityIDNameOffset: ULONG,
+        }
+        union TRACE_EVENT_INFO_2 {
+            Flags: TEMPLATE_FLAGS,
+            Anonymous: TRACE_EVENT_INFO_2_0,
+        }
+        struct TRACE_EVENT_INFO_2_0 {
+            _bitfield: ULONG,
+        }
+        struct TRACE_PROVIDER_INFO {
+            ProviderGuid: GUID,
+            SchemaSource: ULONG,
+            ProviderNameOffset: ULONG,
+        }
+        #[library("tdh.dll")]
+        extern "system" fn TdhAggregatePayloadFilters(PayloadFilterCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[r#in] PayloadFilterPtrs: *mut PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] EventMatchALLFlags: PBOOLEAN, #[out] EventFilterDescriptor: PEVENT_FILTER_DESCRIPTOR) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhCleanupPayloadEventFilterDescriptor(#[r#in] #[out] EventFilterDescriptor: PEVENT_FILTER_DESCRIPTOR) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhCloseDecodingHandle(Handle: TDH_HANDLE) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhCreatePayloadFilter(ProviderGuid: LPCGUID, EventDescriptor: PCEVENT_DESCRIPTOR, EventMatchANY: BOOLEAN, PayloadPredicateCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] PayloadPredicates: PPAYLOAD_FILTER_PREDICATE, PayloadFilter: *mut PVOID) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhDeletePayloadFilter(#[r#in] #[out] PayloadFilter: *mut PVOID) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhEnumerateManifestProviderEvents(ProviderGuid: LPGUID, #[out] #[opt] Buffer: PPROVIDER_EVENT_INFO, #[r#in] #[out] BufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhEnumerateProviderFieldInformation(pGuid: LPGUID, EventFieldType: EVENT_FIELD_TYPE, #[out] #[opt] pBuffer: PPROVIDER_FIELD_INFOARRAY, #[r#in] #[out] pBufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhEnumerateProviderFilters(Guid: LPGUID, TdhContextCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] TdhContext: PTDH_CONTEXT, FilterCount: *mut ULONG, #[opt] Buffer: *mut PPROVIDER_FILTER_INFO, #[r#in] #[out] BufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhEnumerateProviders(#[out] #[opt] pBuffer: PPROVIDER_ENUMERATION_INFO, #[r#in] #[out] pBufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhEnumerateProvidersForDecodingSource(filter: DECODING_SOURCE, buffer: *mut PROVIDER_ENUMERATION_INFO, bufferSize: ULONG, bufferRequired: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhFormatProperty(EventInfo: PTRACE_EVENT_INFO, #[opt] MapInfo: PEVENT_MAP_INFO, PointerSize: ULONG, PropertyInType: USHORT, PropertyOutType: USHORT, PropertyLength: USHORT, UserDataLength: USHORT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] UserData: PBYTE, #[r#in] #[out] BufferSize: PULONG, #[out] #[opt] Buffer: PWCHAR, #[out] UserDataConsumed: PUSHORT) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetDecodingParameter(Handle: TDH_HANDLE, #[r#in] #[out] TdhContext: PTDH_CONTEXT) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetEventInformation(Event: PEVENT_RECORD, TdhContextCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] TdhContext: PTDH_CONTEXT, #[out] #[opt] Buffer: PTRACE_EVENT_INFO, #[r#in] #[out] BufferSize: PULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetEventMapInformation(pEvent: PEVENT_RECORD, pMapName: PWSTR, #[out] #[opt] pBuffer: PEVENT_MAP_INFO, #[r#in] #[out] pBufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetManifestEventInformation(ProviderGuid: LPGUID, EventDescriptor: PEVENT_DESCRIPTOR, #[out] #[opt] Buffer: PTRACE_EVENT_INFO, #[r#in] #[out] BufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetProperty(pEvent: PEVENT_RECORD, TdhContextCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pTdhContext: PTDH_CONTEXT, PropertyDataCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] pPropertyData: PPROPERTY_DATA_DESCRIPTOR, BufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[out] pBuffer: PBYTE) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetPropertySize(pEvent: PEVENT_RECORD, TdhContextCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pTdhContext: PTDH_CONTEXT, PropertyDataCount: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] pPropertyData: PPROPERTY_DATA_DESCRIPTOR, pPropertySize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetWppMessage(Handle: TDH_HANDLE, EventRecord: PEVENT_RECORD, #[r#in] #[out] BufferSize: PULONG, #[out] Buffer: PBYTE) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhGetWppProperty(Handle: TDH_HANDLE, EventRecord: PEVENT_RECORD, PropertyName: PWSTR, #[r#in] #[out] BufferSize: PULONG, #[out] Buffer: PBYTE) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhLoadManifest(Manifest: PWSTR) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhLoadManifestFromBinary(BinaryPath: PWSTR) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhLoadManifestFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: LPCVOID, cbData: ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhOpenDecodingHandle(#[out] Handle: PTDH_HANDLE) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhQueryProviderFieldInformation(pGuid: LPGUID, EventFieldValue: ULONGLONG, EventFieldType: EVENT_FIELD_TYPE, #[out] #[opt] pBuffer: PPROVIDER_FIELD_INFOARRAY, #[r#in] #[out] pBufferSize: *mut ULONG) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhSetDecodingParameter(Handle: TDH_HANDLE, TdhContext: PTDH_CONTEXT) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhUnloadManifest(Manifest: PWSTR) -> TDHSTATUS;
+        #[library("tdh.dll")]
+        extern "system" fn TdhUnloadManifestFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: LPCVOID, cbData: ULONG) -> TDHSTATUS;
+        #[repr(i32)]
+        enum _TDH_IN_TYPE {
+            TDH_INTYPE_NULL = 0,
+            TDH_INTYPE_UNICODESTRING = 1,
+            TDH_INTYPE_ANSISTRING = 2,
+            TDH_INTYPE_INT8 = 3,
+            TDH_INTYPE_UINT8 = 4,
+            TDH_INTYPE_INT16 = 5,
+            TDH_INTYPE_UINT16 = 6,
+            TDH_INTYPE_INT32 = 7,
+            TDH_INTYPE_UINT32 = 8,
+            TDH_INTYPE_INT64 = 9,
+            TDH_INTYPE_UINT64 = 10,
+            TDH_INTYPE_FLOAT = 11,
+            TDH_INTYPE_DOUBLE = 12,
+            TDH_INTYPE_BOOLEAN = 13,
+            TDH_INTYPE_BINARY = 14,
+            TDH_INTYPE_GUID = 15,
+            TDH_INTYPE_POINTER = 16,
+            TDH_INTYPE_FILETIME = 17,
+            TDH_INTYPE_SYSTEMTIME = 18,
+            TDH_INTYPE_SID = 19,
+            TDH_INTYPE_HEXINT32 = 20,
+            TDH_INTYPE_HEXINT64 = 21,
+            TDH_INTYPE_MANIFEST_COUNTEDSTRING = 22,
+            TDH_INTYPE_MANIFEST_COUNTEDANSISTRING = 23,
+            TDH_INTYPE_RESERVED24 = 24,
+            TDH_INTYPE_MANIFEST_COUNTEDBINARY = 25,
+            TDH_INTYPE_COUNTEDSTRING = 300,
+            TDH_INTYPE_COUNTEDANSISTRING = 301,
+            TDH_INTYPE_REVERSEDCOUNTEDSTRING = 302,
+            TDH_INTYPE_REVERSEDCOUNTEDANSISTRING = 303,
+            TDH_INTYPE_NONNULLTERMINATEDSTRING = 304,
+            TDH_INTYPE_NONNULLTERMINATEDANSISTRING = 305,
+            TDH_INTYPE_UNICODECHAR = 306,
+            TDH_INTYPE_ANSICHAR = 307,
+            TDH_INTYPE_SIZET = 308,
+            TDH_INTYPE_HEXDUMP = 309,
+            TDH_INTYPE_WBEMSID = 310,
+        }
+        #[repr(i32)]
+        enum _TDH_OUT_TYPE {
+            TDH_OUTTYPE_NULL = 0,
+            TDH_OUTTYPE_STRING = 1,
+            TDH_OUTTYPE_DATETIME = 2,
+            TDH_OUTTYPE_BYTE = 3,
+            TDH_OUTTYPE_UNSIGNEDBYTE = 4,
+            TDH_OUTTYPE_SHORT = 5,
+            TDH_OUTTYPE_UNSIGNEDSHORT = 6,
+            TDH_OUTTYPE_INT = 7,
+            TDH_OUTTYPE_UNSIGNEDINT = 8,
+            TDH_OUTTYPE_LONG = 9,
+            TDH_OUTTYPE_UNSIGNEDLONG = 10,
+            TDH_OUTTYPE_FLOAT = 11,
+            TDH_OUTTYPE_DOUBLE = 12,
+            TDH_OUTTYPE_BOOLEAN = 13,
+            TDH_OUTTYPE_GUID = 14,
+            TDH_OUTTYPE_HEXBINARY = 15,
+            TDH_OUTTYPE_HEXINT8 = 16,
+            TDH_OUTTYPE_HEXINT16 = 17,
+            TDH_OUTTYPE_HEXINT32 = 18,
+            TDH_OUTTYPE_HEXINT64 = 19,
+            TDH_OUTTYPE_PID = 20,
+            TDH_OUTTYPE_TID = 21,
+            TDH_OUTTYPE_PORT = 22,
+            TDH_OUTTYPE_IPV4 = 23,
+            TDH_OUTTYPE_IPV6 = 24,
+            TDH_OUTTYPE_SOCKETADDRESS = 25,
+            TDH_OUTTYPE_CIMDATETIME = 26,
+            TDH_OUTTYPE_ETWTIME = 27,
+            TDH_OUTTYPE_XML = 28,
+            TDH_OUTTYPE_ERRORCODE = 29,
+            TDH_OUTTYPE_WIN32ERROR = 30,
+            TDH_OUTTYPE_NTSTATUS = 31,
+            TDH_OUTTYPE_HRESULT = 32,
+            TDH_OUTTYPE_CULTURE_INSENSITIVE_DATETIME = 33,
+            TDH_OUTTYPE_JSON = 34,
+            TDH_OUTTYPE_UTF8 = 35,
+            TDH_OUTTYPE_PKCS7_WITH_TYPE_INFO = 36,
+            TDH_OUTTYPE_CODE_POINTER = 37,
+            TDH_OUTTYPE_DATETIME_UTC = 38,
+            TDH_OUTTYPE_REDUCEDSTRING = 300,
+            TDH_OUTTYPE_NOPRINT = 301,
+        }
+    }
+}
