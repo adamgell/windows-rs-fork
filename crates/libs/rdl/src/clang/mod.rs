@@ -706,7 +706,6 @@ impl Clang {
                 &mut scope_in,
                 MacroEval {
                     source: MacroSource::File(input),
-                    index: &index,
                     args: &args,
                 },
             )?;
@@ -720,7 +719,6 @@ impl Clang {
                 &mut scope_in,
                 MacroEval {
                     source: MacroSource::Str(content),
-                    index: &index,
                     args: &args,
                 },
             )?;
@@ -889,16 +887,12 @@ impl Clang {
 
         // Emit macro constants, skipping any name already owned by a real entity or an
         // earlier file (BTreeMap iteration keeps file order stable, so the winner is
-        // deterministic).
-        for (stem, pending) in all_consts {
-            let consts = match eval.source {
-                MacroSource::File(input) => {
-                    Const::evaluate_macros(input, &pending, eval.index, eval.args)?
-                }
-                MacroSource::Str(content) => {
-                    Const::evaluate_macros_str(content, &pending, eval.index, eval.args)?
-                }
-            };
+        // deterministic). Each per-stem evaluation re-parses the synthetic translation
+        // unit and is independent of the others, so they run concurrently; the results
+        // are merged back in the original `all_consts` order to keep the first-owner-wins
+        // resolution byte-for-byte identical to a sequential pass.
+        let evaluated = evaluate_macros_parallel(&all_consts, eval.source, eval.args)?;
+        for ((stem, _pending), consts) in all_consts.into_iter().zip(evaluated) {
             let collector = collectors.entry(stem).or_default();
             for c in consts {
                 if global_names.insert(c.name.clone()) {
@@ -1467,12 +1461,82 @@ enum MacroSource<'a> {
     Str(&'a str),
 }
 
+/// Evaluate every stem's pending macro names concurrently, returning one result vector
+/// per input entry in the original order.
+///
+/// Each per-stem evaluation re-parses a synthetic translation unit (the header closure
+/// plus one enum per candidate macro); these parses dominate the scrape's wall time yet
+/// are fully independent, so they are distributed across worker threads. A libclang
+/// `CXIndex` must not be shared across threads, but independent indexes parse
+/// concurrently safely, so every worker owns its own [`Index`]. Results are written back
+/// by input position, leaving the deterministic first-owner-wins merge untouched.
+fn evaluate_macros_parallel(
+    all_consts: &[(String, Vec<String>)],
+    source: MacroSource<'_>,
+    args: &[&str],
+) -> Result<Vec<Vec<Const>>, Error> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let n = all_consts.len();
+    if n == 0 {
+        return Ok(vec![]);
+    }
+
+    let next = AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |p| p.get())
+        .min(n);
+
+    std::thread::scope(|scope| -> Result<Vec<Vec<Const>>, Error> {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                scope.spawn(|| -> Result<Vec<(usize, Vec<Const>)>, Error> {
+                    // clang-sys loads `libclang` into thread-local storage, so each worker
+                    // must load it before use; the guard unloads it when the thread ends.
+                    let _library = Library::new()?;
+                    // One index per worker: created and dropped on this thread, never shared.
+                    let index = Index::new()?;
+                    let mut local = vec![];
+                    loop {
+                        let i = next.fetch_add(1, Ordering::Relaxed);
+                        if i >= n {
+                            break;
+                        }
+                        let pending = &all_consts[i].1;
+                        let consts = match source {
+                            MacroSource::File(input) => {
+                                Const::evaluate_macros(input, pending, &index, args)?
+                            }
+                            MacroSource::Str(content) => {
+                                Const::evaluate_macros_str(content, pending, &index, args)?
+                            }
+                        };
+                        local.push((i, consts));
+                    }
+                    Ok(local)
+                })
+            })
+            .collect();
+
+        let mut out: Vec<Vec<Const>> = (0..n).map(|_| Vec::new()).collect();
+        for handle in handles {
+            let local = handle
+                .join()
+                .map_err(|_| Error::new("macro evaluation worker panicked", "", 0, 0))??;
+            for (i, consts) in local {
+                out[i] = consts;
+            }
+        }
+        Ok(out)
+    })
+}
+
 /// The context the per-header walk needs to run the macro second-pass evaluator: the
-/// translation-unit source plus the shared libclang index and argument list.
+/// translation-unit source and argument list. Each evaluation creates its own libclang
+/// index so the per-stem passes can run concurrently (see [`evaluate_macros_parallel`]).
 #[derive(Clone, Copy)]
 struct MacroEval<'a> {
     source: MacroSource<'a>,
-    index: &'a Index,
     args: &'a [&'a str],
 }
 

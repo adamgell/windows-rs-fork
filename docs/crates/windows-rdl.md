@@ -1440,6 +1440,26 @@ and the diff shows exactly what moved. **Local regen:** restore the packages
 `dotnet restore` produces) or the `packages.config` flat layout (`<Id>.<Version>/`, what CI's `nuget
 restore -PackagesDirectory` produces), so both reproduce byte-for-byte.
 
+**Scrape performance — parallel macro evaluation.** Profiling the full `windows.h`-closure scrape
+showed the libclang *parse* is cheap (~0.7 s for the whole closure); the wall time was dominated
+(~85%) by the macro **second pass**. The scraper cannot fold complex `#define`s (`(A|B)`,
+casts, …) from tokens alone, so for each defining-header partition it builds a synthetic TU
+(the header closure plus one `enum { __rdl_eval_NAME = NAME };` per candidate macro) and reads the
+evaluated enumerator values. With a few hundred partitions carrying macros, that was a few hundred
+*full re-parses* of the closure, run sequentially. These per-partition evaluations are independent,
+so they now run **concurrently** (`evaluate_macros_parallel`, `std::thread::scope` with
+`available_parallelism` workers; no new dependency). Each worker owns its own libclang `Index` and
+loads `libclang` into its thread (clang-sys keeps the handle in thread-local storage), since a
+`CXIndex` must not be shared across threads but independent indexes parse safely in parallel
+(stress-verified). Results are written back **by input position**, so the deterministic
+first-owner-wins merge is untouched and the emitted corpus is **byte-identical** to the sequential
+pass — verified by an empty `git diff` after regeneration. End-to-end scrape time dropped ~3× (from
+~890 s to ~290 s on an 8-thread box); the win scales with cores. Note that batching all candidates
+into *one* shared eval TU is **not** equivalent: clang's diagnostic cap and error-recovery *cascade*
+silently corrupt valid neighbouring macros (both the error attribution that drops non-constant
+macros and the constant-folding of adjacent valid ones), so per-partition isolation — which
+naturally groups each header's all-good or all-bad macro families apart — must be preserved.
+
 **Breadth campaign — IN PROGRESS.** Add big umbrella headers per API family (each pulls a large
 closure, like `windows.h` did) and fix the new scrape bug each surfaces. **Landed batches** (23.0%
 → 36.6%, 316 partitions): DirectX (`d3d12`/`dxgi1_6`/`d3d11_4`/`d3d9`/`dxcore`), shell
