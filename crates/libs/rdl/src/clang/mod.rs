@@ -1524,7 +1524,22 @@ fn collect_typedef_renames(cursor: Cursor, map: &mut HashMap<String, String>) {
     if inner.kind() == CXType_Record || inner.kind() == CXType_Enum {
         let tag_name = inner.ty().name();
         let typedef_name = cursor.name();
-        if !tag_name.is_empty() && typedef_name != tag_name {
+        // Collapse the tag→typedef idiom when this typedef defines the record/enum inline
+        // (`typedef struct _T {...} T;`) or aliases a private tag named with the `_`/`tag`
+        // prefix idiom (`struct tagVARIANT {...}; typedef struct tagVARIANT VARIANT;`). A
+        // typedef aliasing an already-public tag from elsewhere (e.g. dwrite's `typedef
+        // interface ID2D1SimplifiedGeometrySink IDWriteGeometrySink;`) is a distinct alias,
+        // not a rename: hijacking it would orphan every reference to that interface.
+        let defines_inline = cursor.children().iter().any(|c| {
+            matches!(
+                c.kind(),
+                CXCursor_StructDecl | CXCursor_UnionDecl | CXCursor_EnumDecl
+            ) && c.is_definition()
+        });
+        if !tag_name.is_empty()
+            && typedef_name != tag_name
+            && (defines_inline || tag_name.starts_with('_') || tag_name.starts_with("tag"))
+        {
             // First typedef wins (for `typedef struct _T {} T, *PT;`, `T` is
             // registered because it appears before the pointer typedef `PT`).
             map.entry(tag_name).or_insert(typedef_name);

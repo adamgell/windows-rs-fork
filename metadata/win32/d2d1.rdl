@@ -330,7 +330,6 @@ mod Windows {
             D2D1_WINDOW_STATE_OCCLUDED = 1,
             D2D1_WINDOW_STATE_FORCE_DWORD = -1,
         }
-        struct DWRITE_GLYPH_RUN {}
         #[guid(0xa2296057_ea42_4099_983b_539fb6505426)]
         interface ID2D1Bitmap: ID2D1Image {
             fn GetSize(&self,) -> D2D1_SIZE_F;
@@ -371,8 +370,8 @@ mod Windows {
         interface ID2D1DrawingStateBlock: ID2D1Resource {
             fn GetDescription(&self, stateDescription: *mut D2D1_DRAWING_STATE_DESCRIPTION);
             fn SetDescription(&self, stateDescription: *const D2D1_DRAWING_STATE_DESCRIPTION);
-            fn SetTextRenderingParams(&self, #[r#in] #[opt] textRenderingParams: *mut IDWriteRenderingParams);
-            fn GetTextRenderingParams(&self, textRenderingParams: *mut *mut IDWriteRenderingParams);
+            fn SetTextRenderingParams(&self, #[opt] textRenderingParams: IDWriteRenderingParams);
+            fn GetTextRenderingParams(&self, textRenderingParams: *mut IDWriteRenderingParams);
         }
         #[guid(0x2cd906a4_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1EllipseGeometry: ID2D1Geometry {
@@ -389,7 +388,7 @@ mod Windows {
             fn CreateTransformedGeometry(&self, sourceGeometry: ID2D1Geometry, transform: *const D2D1_MATRIX_3X2_F, transformedGeometry: *mut ID2D1TransformedGeometry) -> HRESULT;
             fn CreatePathGeometry(&self, pathGeometry: *mut ID2D1PathGeometry) -> HRESULT;
             fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] dashes: *const FLOAT, dashesCount: UINT32, strokeStyle: *mut ID2D1StrokeStyle) -> HRESULT;
-            fn CreateDrawingStateBlock(&self, #[opt] drawingStateDescription: *const D2D1_DRAWING_STATE_DESCRIPTION, #[r#in] #[opt] textRenderingParams: *mut IDWriteRenderingParams, drawingStateBlock: *mut ID2D1DrawingStateBlock) -> HRESULT;
+            fn CreateDrawingStateBlock(&self, #[opt] drawingStateDescription: *const D2D1_DRAWING_STATE_DESCRIPTION, #[opt] textRenderingParams: IDWriteRenderingParams, drawingStateBlock: *mut ID2D1DrawingStateBlock) -> HRESULT;
             fn CreateWicBitmapRenderTarget(&self, target: IWICBitmap, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, renderTarget: *mut ID2D1RenderTarget) -> HRESULT;
             fn CreateHwndRenderTarget(&self, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, hwndRenderTargetProperties: *const D2D1_HWND_RENDER_TARGET_PROPERTIES, hwndRenderTarget: *mut ID2D1HwndRenderTarget) -> HRESULT;
             fn CreateDxgiSurfaceRenderTarget(&self, dxgiSurface: IDXGISurface, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, renderTarget: *mut ID2D1RenderTarget) -> HRESULT;
@@ -509,8 +508,8 @@ mod Windows {
             fn FillMesh(&self, mesh: ID2D1Mesh, brush: ID2D1Brush);
             fn FillOpacityMask(&self, opacityMask: ID2D1Bitmap, brush: ID2D1Brush, content: D2D1_OPACITY_MASK_CONTENT, #[opt] destinationRectangle: *const D2D1_RECT_F, #[opt] sourceRectangle: *const D2D1_RECT_F);
             fn DrawBitmap(&self, bitmap: ID2D1Bitmap, #[opt] destinationRectangle: *const D2D1_RECT_F, opacity: FLOAT, interpolationMode: D2D1_BITMAP_INTERPOLATION_MODE, #[opt] sourceRectangle: *const D2D1_RECT_F);
-            fn DrawTextA(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] string: *const WCHAR, stringLength: UINT32, #[r#in] textFormat: *mut IDWriteTextFormat, layoutRect: *const D2D1_RECT_F, defaultFillBrush: ID2D1Brush, options: D2D1_DRAW_TEXT_OPTIONS, measuringMode: DWRITE_MEASURING_MODE);
-            fn DrawTextLayout(&self, origin: D2D1_POINT_2F, #[r#in] textLayout: *mut IDWriteTextLayout, defaultFillBrush: ID2D1Brush, options: D2D1_DRAW_TEXT_OPTIONS);
+            fn DrawTextA(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] string: *const WCHAR, stringLength: UINT32, textFormat: IDWriteTextFormat, layoutRect: *const D2D1_RECT_F, defaultFillBrush: ID2D1Brush, options: D2D1_DRAW_TEXT_OPTIONS, measuringMode: DWRITE_MEASURING_MODE);
+            fn DrawTextLayout(&self, origin: D2D1_POINT_2F, textLayout: IDWriteTextLayout, defaultFillBrush: ID2D1Brush, options: D2D1_DRAW_TEXT_OPTIONS);
             fn DrawGlyphRun(&self, baselineOrigin: D2D1_POINT_2F, glyphRun: *const DWRITE_GLYPH_RUN, foregroundBrush: ID2D1Brush, measuringMode: DWRITE_MEASURING_MODE);
             fn SetTransform(&self, transform: *const D2D1_MATRIX_3X2_F);
             fn GetTransform(&self, transform: *mut D2D1_MATRIX_3X2_F);
@@ -518,8 +517,8 @@ mod Windows {
             fn GetAntialiasMode(&self,) -> D2D1_ANTIALIAS_MODE;
             fn SetTextAntialiasMode(&self, textAntialiasMode: D2D1_TEXT_ANTIALIAS_MODE);
             fn GetTextAntialiasMode(&self,) -> D2D1_TEXT_ANTIALIAS_MODE;
-            fn SetTextRenderingParams(&self, #[r#in] #[opt] textRenderingParams: *mut IDWriteRenderingParams);
-            fn GetTextRenderingParams(&self, textRenderingParams: *mut *mut IDWriteRenderingParams);
+            fn SetTextRenderingParams(&self, #[opt] textRenderingParams: IDWriteRenderingParams);
+            fn GetTextRenderingParams(&self, textRenderingParams: *mut IDWriteRenderingParams);
             fn SetTags(&self, tag1: D2D1_TAG, tag2: D2D1_TAG);
             fn GetTags(&self, #[opt] tag1: *mut D2D1_TAG, #[opt] tag2: *mut D2D1_TAG);
             fn PushLayer(&self, layerParameters: *const D2D1_LAYER_PARAMETERS, #[opt] layer: ID2D1Layer);
@@ -585,8 +584,5 @@ mod Windows {
             fn GetSourceGeometry(&self, sourceGeometry: *mut ID2D1Geometry);
             fn GetTransform(&self, transform: *mut D2D1_MATRIX_3X2_F);
         }
-        struct IDWriteRenderingParams {}
-        struct IDWriteTextFormat {}
-        struct IDWriteTextLayout {}
     }
 }

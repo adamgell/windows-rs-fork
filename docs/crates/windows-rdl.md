@@ -1391,10 +1391,17 @@ parity proven. **CI gate landed:** `tool_win32` in the `gen` matrix (idempotent-
 probe = `test_metadata::coverage_probe` (`#[ignore]`d, needs reference winmd).
 
 **Breadth blockers (in priority order).**
-1. **dwrite fwd-decl dedup** — `dwrite.h` forward-declares `ID2D1SimplifiedGeometrySink`; the
-   def is chosen and inserted into the d2d1 collector but disappears before write (not the
-   sweep), dropping the d2d1 base → `type not found`. d2d1+d3d11+wincodec clean. Needs
-   interactive debugging of `write_by_header` collector lifetime. Repro: add `dwrite.h`.
+1. **dwrite cross-header typedef alias — FIXED.** `dwrite.h` does `typedef interface
+   ID2D1SimplifiedGeometrySink IDWriteGeometrySink;`. `collect_typedef_renames`
+   (`build_tag_rename_map`) treated this like the `typedef struct _T {} T;` private-tag idiom and
+   adopted the alias as the canonical name, emitting the interface as `IDWriteGeometrySink` and
+   orphaning d2d1's `: ID2D1SimplifiedGeometrySink` base → `type not found`. Fix: only collapse
+   tag→typedef when the typedef *defines* the record/enum inline, or aliases a private `_`/`tag`
+   prefixed tag; a typedef aliasing an already-public tag from elsewhere keeps the tag's name and
+   emits a distinct `type Alias = Tag`. This is strictly more faithful — canonical names now match
+   the defining typedef (ID3DInclude over ID3D10Include, DOT11_EXTSTA over DOT11_EXTAP,
+   IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY over ARM64_RUNTIME_FUNCTION). d2d1/d3d11/wincodec/dwrite all
+   merge clean (191 partitions). Guarded by `test_clang typedef_struct` (`PublicAlias`).
 2. **winsock2 ordering — FIXED.** Prelude now `#include <winsock2.h>` before `windows.h`
    (guard suppresses legacy winsock); networking headers (`ws2tcpip`/`iphlpapi`) land
    (157→190 partitions, 20.7%→22.9%).
