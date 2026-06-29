@@ -1390,13 +1390,27 @@ fn flatten_decls(parent: Cursor, in_linkage: bool, out: &mut Vec<(Cursor, bool)>
     }
 }
 
-/// True for a `DECLARE_HANDLE` tag struct: a struct/union definition whose name ends
-/// in `__` (e.g. `HWND__`). These one-off empty tags exist only as the pointee of an
-/// opaque handle typedef and are never emitted as types of their own.
+/// True for a `DECLARE_HANDLE` tag struct: the dummy `struct X__ { int unused; }` that
+/// backs an opaque handle typedef (e.g. `HWND`). `DECLARE_HANDLE(X)` expands to
+/// `struct X__ { int unused; }; typedef struct X__ *X`, so the genuine tag is empty or
+/// has a single primitive-`int` field and is never emitted as a type of its own (the
+/// handle typedef itself emits `*mut void`). MIDL also tags real *value* structs with the
+/// same `<name>__` convention (`typedef struct X__ { … } X`), but those carry
+/// record/typedef/multiple fields — keep them so the `<name>` typedef they back resolves.
 fn is_handle_tag_struct(child: &Cursor) -> bool {
-    matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
-        && child.is_definition()
-        && child.name().ends_with("__")
+    if !matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
+        || !child.is_definition()
+        || !child.name().ends_with("__")
+    {
+        return false;
+    }
+    let field_kinds: Vec<CXTypeKind> = child
+        .children()
+        .into_iter()
+        .filter(|c| c.kind() == CXCursor_FieldDecl)
+        .map(|c| c.ty().kind())
+        .collect();
+    field_kinds.is_empty() || (field_kinds.len() == 1 && field_kinds[0] == CXType_Int)
 }
 
 /// MIDL generates a pair of per-method marshaling thunks for every COM interface

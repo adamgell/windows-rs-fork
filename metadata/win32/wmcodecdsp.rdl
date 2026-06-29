@@ -1,0 +1,655 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[repr(i32)]
+        enum AEC_INPUT_STREAM {
+            AEC_CAPTURE_STREAM = 0,
+            AEC_REFERENCE_STREAM = 1,
+        }
+        const AEC_MAX_SYSTEM_MODES: i32 = 6;
+        #[repr(i32)]
+        enum AEC_SYSTEM_MODE {
+            SINGLE_CHANNEL_AEC = 0,
+            ADAPTIVE_ARRAY_ONLY = 1,
+            OPTIBEAM_ARRAY_ONLY = 2,
+            ADAPTIVE_ARRAY_AND_AEC = 3,
+            OPTIBEAM_ARRAY_AND_AEC = 4,
+            SINGLE_CHANNEL_NSAGC = 5,
+            MODE_NOT_SET = 6,
+        }
+        #[repr(i32)]
+        enum AEC_VAD_MODE {
+            AEC_VAD_DISABLED = 0,
+            AEC_VAD_NORMAL = 1,
+            AEC_VAD_FOR_AGC = 2,
+            AEC_VAD_FOR_SILENCE_SUPPRESSION = 3,
+        }
+        struct AecQualityMetrics_Struct {
+            i64Timestamp: LONGLONG,
+            ConvergenceFlag: BYTE,
+            MicClippedFlag: BYTE,
+            MicSilenceFlag: BYTE,
+            PstvFeadbackFlag: BYTE,
+            SpkClippedFlag: BYTE,
+            SpkMuteFlag: BYTE,
+            GlitchFlag: BYTE,
+            DoubleTalkFlag: BYTE,
+            uGlitchCount: ULONG,
+            uMicClipCount: ULONG,
+            fDuration: f32,
+            fTSVariance: f32,
+            fTSDriftRate: f32,
+            fVoiceLevel: f32,
+            fNoiseLevel: f32,
+            fERLE: f32,
+            fAvgERLE: f32,
+            dwReserved: DWORD,
+        }
+        const CLSID_CAsfTocParser: GUID = 0x9b77c0f2_8735_46c5_b90f_5f0b303ef6ab;
+        const CLSID_CAviTocParser: GUID = 0x3adce5cc_13c8_4573_b328_ed438eb694f9;
+        const CLSID_CClusterDetectorEx: GUID = 0x47354492_827e_4b8a_b318_c80eba1381f0;
+        const CLSID_CFileClient: GUID = 0xbfccd195_1244_4840_ab44_480975c4ffe4;
+        const CLSID_CFileIo: GUID = 0x11993195_1244_4840_ab44_480975c4ffe4;
+        const CLSID_CToc: GUID = 0x4fe24495_28ce_4920_a4c4_e556e1f0df2a;
+        const CLSID_CTocCollection: GUID = 0x5058292d_a244_4840_ab44_480975c4ffe4;
+        const CLSID_CTocEntry: GUID = 0xf22f5e05_585c_4def_8523_6555cfbc0cb3;
+        const CLSID_CTocEntryList: GUID = 0x3a8cccbc_0efd_43a3_b838_f38a552ba237;
+        const CLSID_CTocParser: GUID = 0x499eaeea_2737_4849_8bb6_47f107eaf358;
+        type ChMtxType = f32;
+        #[library("")]
+        extern "system" fn CreateFileIo(ppFileIo: *mut IFileIo) -> HRESULT;
+        #[library("")]
+        extern "system" fn CreateToc(ppTableOfContents: *mut IToc) -> HRESULT;
+        #[library("")]
+        extern "system" fn CreateTocCollection(ppTocCollection: *mut ITocCollection) -> HRESULT;
+        #[library("")]
+        extern "system" fn CreateTocEntry(ppTocEntry: *mut ITocEntry) -> HRESULT;
+        #[library("")]
+        extern "system" fn CreateTocEntryList(ppTocEntryList: *mut ITocEntryList) -> HRESULT;
+        #[library("")]
+        extern "system" fn CreateTocParser(ppTocParser: *mut ITocParser) -> HRESULT;
+        const E_TOCPARSER_INVALIDASFFILE: i32 = -1728053247;
+        const E_TOCPARSER_INVALIDRIFFFILE: i32 = -1728053246;
+        #[repr(i32)]
+        enum FILE_ACCESSMODE {
+            ACCESSMODE_READ = 1,
+            ACCESSMODE_WRITE = 2,
+            ACCESSMODE_READWRITE = 3,
+            ACCESSMODE_WRITE_EXCLUSIVE = 4,
+        }
+        #[repr(i32)]
+        enum FILE_OPENMODE {
+            OPENMODE_FAIL_IF_NOT_EXIST = 0,
+            OPENMODE_FAIL_IF_EXIST = 1,
+            OPENMODE_RESET_IF_EXIST = 2,
+            OPENMODE_APPEND_IF_EXIST = 3,
+            OPENMODE_DELETE_IF_EXIST = 4,
+        }
+        #[guid(0x3f07f7b7_c680_41d9_9423_915107ec9ff9)]
+        interface IClusterDetector: IUnknown {
+            fn Initialize(&self, wBaseEntryLevel: WORD, wClusterEntryLevel: WORD) -> HRESULT;
+            fn Detect(&self, dwMaxNumClusters: DWORD, fMinClusterDuration: FLOAT, fMaxClusterDuration: FLOAT, pSrcToc: IToc, ppDstToc: *mut IToc) -> HRESULT;
+        }
+        #[guid(0xbfccd196_1244_4840_ab44_480975c4ffe4)]
+        interface IFileClient: IUnknown {
+            fn GetObjectDiskSize(&self, pqwSize: *mut QWORD) -> HRESULT;
+            fn Write(&self, pFio: IFileIo) -> HRESULT;
+            fn Read(&self, pFio: IFileIo) -> HRESULT;
+        }
+        #[guid(0x11993196_1244_4840_ab44_480975c4ffe4)]
+        interface IFileIo: IUnknown {
+            fn Initialize(&self, eAccessMode: FILE_ACCESSMODE, eOpenMode: FILE_OPENMODE, pwszFileName: LPCWSTR) -> HRESULT;
+            fn GetLength(&self, pqwLength: *mut QWORD) -> HRESULT;
+            fn SetLength(&self, qwLength: QWORD) -> HRESULT;
+            fn GetCurrentPosition(&self, pqwPosition: *mut QWORD) -> HRESULT;
+            fn SetCurrentPosition(&self, qwPosition: QWORD) -> HRESULT;
+            fn IsEndOfStream(&self, pbEndOfStream: *mut BOOL) -> HRESULT;
+            fn Read(&self, #[r#in] pbt: *mut BYTE, ul: ULONG, pulRead: *mut ULONG) -> HRESULT;
+            fn Write(&self, #[r#in] pbt: *mut BYTE, ul: ULONG, pulWritten: *mut ULONG) -> HRESULT;
+            fn Seek(&self, eSeekOrigin: SEEK_ORIGIN, qwSeekOffset: QWORD, dwSeekFlags: DWORD, pqwCurrentPosition: *mut QWORD) -> HRESULT;
+            fn Close(&self,) -> HRESULT;
+        }
+        #[guid(0xd6f05441_a919_423b_91a0_89d5b4a8ab77)]
+        interface IToc: IUnknown {
+            fn SetDescriptor(&self, #[r#in] pDescriptor: *mut TOC_DESCRIPTOR) -> HRESULT;
+            fn GetDescriptor(&self, pDescriptor: *mut TOC_DESCRIPTOR) -> HRESULT;
+            fn SetDescription(&self, pwszDescription: LPCWSTR) -> HRESULT;
+            fn GetDescription(&self, #[r#in] #[out] pwDescriptionSize: *mut WORD, #[out] #[opt] pwszDescription: LPWSTR) -> HRESULT;
+            fn SetContext(&self, dwContextSize: DWORD, #[r#in] pbtContext: *mut BYTE) -> HRESULT;
+            fn GetContext(&self, #[r#in] #[out] pdwContextSize: *mut DWORD, pbtContext: *mut BYTE) -> HRESULT;
+            fn GetEntryListCount(&self, pwCount: *mut WORD) -> HRESULT;
+            fn GetEntryListByIndex(&self, wEntryListIndex: WORD, ppEntryList: *mut ITocEntryList) -> HRESULT;
+            fn AddEntryList(&self, pEntryList: ITocEntryList, pwEntryListIndex: *mut WORD) -> HRESULT;
+            fn AddEntryListByIndex(&self, wEntryListIndex: WORD, pEntryList: ITocEntryList) -> HRESULT;
+            fn RemoveEntryListByIndex(&self, wEntryListIndex: WORD) -> HRESULT;
+        }
+        #[guid(0x23fee831_ae96_42df_b170_25a04847a3ca)]
+        interface ITocCollection: IUnknown {
+            fn GetEntryCount(&self, pdwEntryCount: *mut DWORD) -> HRESULT;
+            fn GetEntryByIndex(&self, dwEntryIndex: DWORD, ppToc: *mut IToc) -> HRESULT;
+            fn AddEntry(&self, pToc: IToc, pdwEntryIndex: *mut DWORD) -> HRESULT;
+            fn AddEntryByIndex(&self, dwEntryIndex: DWORD, pToc: IToc) -> HRESULT;
+            fn RemoveEntryByIndex(&self, dwEntryIndex: DWORD) -> HRESULT;
+        }
+        #[guid(0xf22f5e06_585c_4def_8523_6555cfbc0cb3)]
+        interface ITocEntry: IUnknown {
+            fn SetTitle(&self, pwszTitle: LPCWSTR) -> HRESULT;
+            fn GetTitle(&self, #[r#in] #[out] pwTitleSize: *mut WORD, #[out] #[opt] pwszTitle: LPWSTR) -> HRESULT;
+            fn SetDescriptor(&self, #[r#in] pDescriptor: *mut TOC_ENTRY_DESCRIPTOR) -> HRESULT;
+            fn GetDescriptor(&self, pDescriptor: *mut TOC_ENTRY_DESCRIPTOR) -> HRESULT;
+            fn SetSubEntries(&self, dwNumSubEntries: DWORD, #[r#in] pwSubEntryIndices: *mut WORD) -> HRESULT;
+            fn GetSubEntries(&self, #[r#in] #[out] pdwNumSubEntries: *mut DWORD, pwSubEntryIndices: *mut WORD) -> HRESULT;
+            fn SetDescriptionData(&self, dwDescriptionDataSize: DWORD, #[r#in] pbtDescriptionData: *mut BYTE, #[r#in] pguidType: *mut GUID) -> HRESULT;
+            fn GetDescriptionData(&self, #[r#in] #[out] pdwDescriptionDataSize: *mut DWORD, pbtDescriptionData: *mut BYTE, pGuidType: *mut GUID) -> HRESULT;
+        }
+        #[guid(0x3a8cccbd_0efd_43a3_b838_f38a552ba237)]
+        interface ITocEntryList: IUnknown {
+            fn GetEntryCount(&self, pdwEntryCount: *mut DWORD) -> HRESULT;
+            fn GetEntryByIndex(&self, dwEntryIndex: DWORD, ppEntry: *mut ITocEntry) -> HRESULT;
+            fn AddEntry(&self, pEntry: ITocEntry, pdwEntryIndex: *mut DWORD) -> HRESULT;
+            fn AddEntryByIndex(&self, dwEntryIndex: DWORD, pEntry: ITocEntry) -> HRESULT;
+            fn RemoveEntryByIndex(&self, dwEntryIndex: DWORD) -> HRESULT;
+        }
+        #[guid(0xecfb9a55_9298_4f49_887f_0b36206599d2)]
+        interface ITocParser: IUnknown {
+            fn Init(&self, pwszFileName: LPCWSTR) -> HRESULT;
+            fn GetTocCount(&self, enumTocPosType: TOC_POS_TYPE, pdwTocCount: *mut DWORD) -> HRESULT;
+            fn GetTocByIndex(&self, enumTocPosType: TOC_POS_TYPE, dwTocIndex: DWORD, ppToc: *mut IToc) -> HRESULT;
+            fn GetTocByType(&self, enumTocPosType: TOC_POS_TYPE, guidTocType: GUID, ppTocs: *mut ITocCollection) -> HRESULT;
+            fn AddToc(&self, enumTocPosType: TOC_POS_TYPE, pToc: IToc, pdwTocIndex: *mut DWORD) -> HRESULT;
+            fn RemoveTocByIndex(&self, enumTocPosType: TOC_POS_TYPE, dwTocIndex: DWORD) -> HRESULT;
+            fn RemoveTocByType(&self, enumTocPosType: TOC_POS_TYPE, guidTocType: GUID) -> HRESULT;
+            fn Commit(&self,) -> HRESULT;
+        }
+        #[guid(0x04a578b2_e778_422a_a805_b3ee54d90bd9)]
+        interface IValidateBinding: IUnknown {
+            fn GetIdentifier(&self, guidLicensorID: GUID, #[r#in] pbEphemeron: *mut BYTE, cbEphemeron: DWORD, ppbBlobValidationID: *mut *mut BYTE, pcbBlobSize: *mut DWORD) -> HRESULT;
+        }
+        #[guid(0xa81ba647_6227_43b7_b231_c7b15135dd7d)]
+        interface IWMCodecLeakyBucket: IUnknown {
+            fn SetBufferSizeBits(&self, ulBufferSize: ULONG) -> HRESULT;
+            fn GetBufferSizeBits(&self, pulBufferSize: *mut ULONG) -> HRESULT;
+            fn SetBufferFullnessBits(&self, ulBufferFullness: ULONG) -> HRESULT;
+            fn GetBufferFullnessBits(&self, pulBufferFullness: *mut ULONG) -> HRESULT;
+        }
+        #[guid(0xb72adf95_7adc_4a72_bc05_577d8ea6bf68)]
+        interface IWMCodecOutputTimestamp: IUnknown {
+            fn GetNextOutputTime(&self, prtTime: *mut REFERENCE_TIME) -> HRESULT;
+        }
+        #[guid(0x73f0be8e_57f7_4f01_aa66_9f57340cfe0e)]
+        interface IWMCodecPrivateData: IUnknown {
+            fn SetPartialOutputType(&self, #[r#in] pmt: *mut DMO_MEDIA_TYPE) -> HRESULT;
+            fn GetPrivateData(&self, #[r#in] #[out] pbData: *mut BYTE, #[r#in] #[out] pcbData: *mut ULONG) -> HRESULT;
+        }
+        #[guid(0x2573e11a_f01a_4fdd_a98d_63b8e0ba9589)]
+        interface IWMCodecProps: IUnknown {
+            fn GetFormatProp(&self, #[r#in] pmt: *mut DMO_MEDIA_TYPE, pszName: LPCWSTR, pType: *mut WMT_PROP_DATATYPE, #[r#in] #[out] pValue: *mut BYTE, #[r#in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetCodecProp(&self, dwFormat: DWORD, pszName: LPCWSTR, pType: *mut WMT_PROP_DATATYPE, #[r#in] #[out] pValue: *mut BYTE, #[r#in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+        }
+        #[guid(0xa7b2504b_e58a_47fb_958b_cac7165a057d)]
+        interface IWMCodecStrings: IUnknown {
+            fn GetName(&self, #[r#in] pmt: *mut DMO_MEDIA_TYPE, cchLength: ULONG, #[r#in] #[out] szName: LPWSTR, pcchLength: *mut ULONG) -> HRESULT;
+            fn GetDescription(&self, #[r#in] pmt: *mut DMO_MEDIA_TYPE, cchLength: ULONG, #[r#in] #[out] szDescription: LPWSTR, pcchLength: *mut ULONG) -> HRESULT;
+        }
+        #[guid(0xe6a49e22_c099_421d_aad3_c061fb4ae85b)]
+        interface IWMColorConvProps: IUnknown {
+            fn SetMode(&self, lMode: LONG) -> HRESULT;
+            fn SetFullCroppingParam(&self, lSrcCropLeft: LONG, lSrcCropTop: LONG, lDstCropLeft: LONG, lDstCropTop: LONG, lCropWidth: LONG, lCropHeight: LONG) -> HRESULT;
+        }
+        #[guid(0x776c93b3_b72d_4508_b6d0_208785f553e7)]
+        interface IWMColorLegalizerProps: IUnknown {
+            fn SetColorLegalizerQuality(&self, lquality: LONG) -> HRESULT;
+        }
+        #[guid(0x4c06bb9b_626c_4614_8329_cc6a21b93fa0)]
+        interface IWMFrameInterpProps: IUnknown {
+            fn SetFrameRateIn(&self, lFrameRate: LONG, lScale: LONG) -> HRESULT;
+            fn SetFrameRateOut(&self, lFrameRate: LONG, lScale: LONG) -> HRESULT;
+            fn SetFrameInterpEnabled(&self, bFIEnabled: BOOL) -> HRESULT;
+            fn SetComplexityLevel(&self, iComplexity: i32) -> HRESULT;
+        }
+        #[guid(0x7b12e5d1_bd22_48ea_bc06_98e893221c89)]
+        interface IWMInterlaceProps: IUnknown {
+            fn SetProcessType(&self, iProcessType: i32) -> HRESULT;
+            fn SetInitInverseTeleCinePattern(&self, iInitPattern: i32) -> HRESULT;
+            fn SetLastFrame(&self,) -> HRESULT;
+        }
+        #[guid(0xe7e9984f_f09f_4da4_903f_6e2e0efe56b5)]
+        interface IWMResamplerProps: IUnknown {
+            fn SetHalfFilterLength(&self, lhalfFilterLen: LONG) -> HRESULT;
+            fn SetUserChannelMtx(&self, #[r#in] userChannelMtx: *mut ChMtxType) -> HRESULT;
+        }
+        #[guid(0x57665d4c_0414_4faa_905b_10e546f81c33)]
+        interface IWMResizerProps: IUnknown {
+            fn SetResizerQuality(&self, lquality: LONG) -> HRESULT;
+            fn SetInterlaceMode(&self, lmode: LONG) -> HRESULT;
+            fn SetClipRegion(&self, lClipOriXSrc: LONG, lClipOriYSrc: LONG, lClipWidthSrc: LONG, lClipHeightSrc: LONG) -> HRESULT;
+            fn SetFullCropRegion(&self, lClipOriXSrc: LONG, lClipOriYSrc: LONG, lClipWidthSrc: LONG, lClipHeightSrc: LONG, lClipOriXDst: LONG, lClipOriYDst: LONG, lClipWidthDst: LONG, lClipHeightDst: LONG) -> HRESULT;
+            fn GetFullCropRegion(&self, lClipOriXSrc: *mut LONG, lClipOriYSrc: *mut LONG, lClipWidthSrc: *mut LONG, lClipHeightSrc: *mut LONG, lClipOriXDst: *mut LONG, lClipOriYDst: *mut LONG, lClipWidthDst: *mut LONG, lClipHeightDst: *mut LONG) -> HRESULT;
+        }
+        #[guid(0x9bca9884_0604_4c2a_87da_793ff4d586c3)]
+        interface IWMSampleExtensionSupport: IUnknown {
+            fn SetUseSampleExtensions(&self, fUseExtensions: BOOL) -> HRESULT;
+        }
+        #[guid(0xcee3def2_3808_414d_be66_fafd472210bc)]
+        interface IWMValidate: IUnknown {
+            fn SetIdentifier(&self, guidValidationID: GUID) -> HRESULT;
+        }
+        #[guid(0x352bb3bd_2d4d_4323_9e71_dcdcfbd53ca6)]
+        interface IWMVideoDecoderHurryup: IUnknown {
+            fn SetHurryup(&self, lHurryup: LONG) -> HRESULT;
+            fn GetHurryup(&self, plHurryup: *mut LONG) -> HRESULT;
+        }
+        #[guid(0x45bda2ac_88e2_4923_98ba_3949080711a3)]
+        interface IWMVideoDecoderReconBuffer: IUnknown {
+            fn GetReconstructedVideoFrameSize(&self, pdwSize: *mut DWORD) -> HRESULT;
+            fn GetReconstructedVideoFrame(&self, #[out] pBuf: IMediaBuffer) -> HRESULT;
+            fn SetReconstructedVideoFrame(&self, pBuf: IMediaBuffer) -> HRESULT;
+        }
+        #[guid(0x9f8496be_5b9a_41b9_a9e8_f21cd80596c2)]
+        interface IWMVideoForceKeyFrame: IUnknown {
+            fn SetKeyFrame(&self,) -> HRESULT;
+        }
+        const MEDIASUBTYPE_AVC1: GUID = 0x31435641_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_DOLBY_DDPLUS: GUID = 0xa7fb87af_2d02_42fb_a4d4_05cd93843bdd;
+        const MEDIASUBTYPE_DOLBY_TRUEHD: GUID = 0xeb27cec4_163e_4ca3_8b74_8e25f91b517e;
+        const MEDIASUBTYPE_DTS2: GUID = 0x00002001_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_DTS_HD: GUID = 0xa2e58eb7_0fa9_48bb_a40c_fa0e156d0645;
+        const MEDIASUBTYPE_DTS_HD_HRA: GUID = 0xa61ac364_ad0e_4744_89ff_213ce0df8804;
+        const MEDIASUBTYPE_DVM: GUID = 0x00002000_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_I420: GUID = 0x30323449_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_M4S2: GUID = 0x3253344d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MP42: GUID = 0x3234504d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MP43: GUID = 0x3334504d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MP4S: GUID = 0x5334504d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MPEG_ADTS_AAC: GUID = 0x00001600_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MPEG_HEAAC: GUID = 0x00001610_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MPEG_LOAS: GUID = 0x00001602_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MPEG_RAW_AAC: GUID = 0x00001601_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MPG4: GUID = 0x3447504d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MSAUDIO1: GUID = 0x00000160_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MSS1: GUID = 0x3153534d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_MSS2: GUID = 0x3253534d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_NOKIA_MPEG_ADTS_AAC: GUID = 0x00001608_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_NOKIA_MPEG_RAW_AAC: GUID = 0x00001609_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_RAW_AAC1: GUID = 0x000000ff_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_V216: GUID = 0x36313256_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_V410: GUID = 0x30313456_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_VODAFONE_MPEG_ADTS_AAC: GUID = 0x0000160a_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_VODAFONE_MPEG_RAW_AAC: GUID = 0x0000160b_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMASPDIF: GUID = 0x00000164_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMAUDIO2: GUID = 0x00000161_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMAUDIO3: GUID = 0x00000162_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMAUDIO4: GUID = 0x00000168_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMAUDIO_LOSSLESS: GUID = 0x00000163_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMV1: GUID = 0x31564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMV2: GUID = 0x32564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMV3: GUID = 0x33564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMVA: GUID = 0x41564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMVB: GUID = 0x42564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMVP: GUID = 0x50564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WMVR: GUID = 0x52564d57_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WVC1: GUID = 0x31435657_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_WVP2: GUID = 0x32505657_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_X264: GUID = 0x34363258_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_Y41T: GUID = 0x54313459_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_Y42T: GUID = 0x54323459_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_h264: GUID = 0x34363268_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_m4s2: GUID = 0x3273346d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_mp42: GUID = 0x3234706d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_mp43: GUID = 0x3334706d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_mp4s: GUID = 0x7334706d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_mpg4: GUID = 0x3467706d_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_v210: GUID = 0x30313276_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmv1: GUID = 0x31766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmv2: GUID = 0x32766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmv3: GUID = 0x33766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmva: GUID = 0x61766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmvb: GUID = 0x62766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmvp: GUID = 0x70766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wmvr: GUID = 0x72766d77_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wvc1: GUID = 0x31637677_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_wvp2: GUID = 0x32707677_0000_0010_8000_00aa00389b71;
+        const MEDIASUBTYPE_x264: GUID = 0x34363278_0000_0010_8000_00aa00389b71;
+        const MFSampleExtension_VideoDSPMode: GUID = 0xc12d55cb_d7d9_476d_81f3_69117f163ea0;
+        #[repr(i32)]
+        enum MFVideoDSPMode {
+            MFVideoDSPMode_Passthrough = 1,
+            MFVideoDSPMode_Stabilization = 4,
+        }
+        #[repr(i32)]
+        enum MF_AUVRHP_ROOMMODEL {
+            VRHP_SMALLROOM = 0,
+            VRHP_MEDIUMROOM = 1,
+            VRHP_BIGROOM = 2,
+            VRHP_CUSTUMIZEDROOM = 3,
+        }
+        const MF_VIDEODSP_MODE: GUID = 0x16d720f0_768c_11de_8a39_0800200c9a66;
+        #[repr(i32)]
+        enum MIC_ARRAY_MODE {
+            MICARRAY_SINGLE_CHAN = 0,
+            MICARRAY_SIMPLE_SUM = 256,
+            MICARRAY_SINGLE_BEAM = 512,
+            MICARRAY_FIXED_BEAM = 1024,
+            MICARRAY_EXTERN_BEAM = 2048,
+        }
+        #[repr(i32)]
+        enum SEEK_ORIGIN {
+            _msoBegin = 0,
+            _msoCurrent = 1,
+        }
+        const SYSFXUI_DONOTSHOW_BASSBOOST: i32 = 8;
+        const SYSFXUI_DONOTSHOW_BASSMANAGEMENT: i32 = 4;
+        const SYSFXUI_DONOTSHOW_CHANNELPHANTOMING: i32 = 128;
+        const SYSFXUI_DONOTSHOW_HEADPHONEVIRTUALIZATION: i32 = 16;
+        const SYSFXUI_DONOTSHOW_LOUDNESSEQUALIZATION: i32 = 1;
+        const SYSFXUI_DONOTSHOW_ROOMCORRECTION: i32 = 2;
+        const SYSFXUI_DONOTSHOW_SPEAKERFILLING: i32 = 64;
+        const SYSFXUI_DONOTSHOW_VIRTUALSURROUND: i32 = 32;
+        struct TOC_DESCRIPTOR {
+            guidID: GUID,
+            wStreamNumber: WORD,
+            guidType: GUID,
+            wLanguageIndex: WORD,
+        }
+        struct TOC_ENTRY_DESCRIPTOR {
+            qwStartTime: QWORD,
+            qwEndTime: QWORD,
+            qwStartPacketOffset: QWORD,
+            qwEndPacketOffset: QWORD,
+            qwRepresentativeFrameTime: QWORD,
+        }
+        const TOC_ENTRY_MAX_TITLE_SIZE: i32 = 65535;
+        const TOC_MAX_DESCRIPTION_SIZE: i32 = 65535;
+        #[repr(i32)]
+        enum TOC_POS_TYPE {
+            TOC_POS_INHEADER = 0,
+            TOC_POS_TOPLEVELOBJECT = 1,
+        }
+        const WMAAECMA_E_NO_ACTIVE_RENDER_STREAM: u32 = 2278293514;
+        #[repr(i32)]
+        enum WMT_PROP_DATATYPE {
+            WMT_PROP_TYPE_DWORD = 0,
+            WMT_PROP_TYPE_STRING = 1,
+            WMT_PROP_TYPE_BINARY = 2,
+            WMT_PROP_TYPE_BOOL = 3,
+            WMT_PROP_TYPE_QWORD = 4,
+            WMT_PROP_TYPE_WORD = 5,
+            WMT_PROP_TYPE_GUID = 6,
+        }
+        #[repr(i32)]
+        enum WMV_DYNAMIC_FLAGS {
+            WMV_DYNAMIC_BITRATE = 1,
+            WMV_DYNAMIC_RESOLUTION = 2,
+            WMV_DYNAMIC_COMPLEXITY = 4,
+        }
+        const WM_CODEC_ONEPASS_CBR: i32 = 1;
+        const WM_CODEC_ONEPASS_VBR: i32 = 2;
+        const WM_CODEC_TWOPASS_CBR: i32 = 4;
+        const WM_CODEC_TWOPASS_VBR_PEAKCONSTRAINED: i32 = 16;
+        const WM_CODEC_TWOPASS_VBR_UNCONSTRAINED: i32 = 8;
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszSpeechFormatCaps: String = "SpeechFormatCap";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACAvgBytesPerSec: String = "AvgBytesPerSec";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACAvgPCMValue: String = "AverageLevel";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACDRCSetting: String = "DynamicRangeControl";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACHiResOutput: String = "_HIRESOUTPUT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACIncludeNumPasses: String = "_INCLUDENUMPASSES";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACInputFormatName: String = "_INPUTFORMATNAME";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACMixTable: String = "MixTable";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACMusicSpeechClassMode: String = "MusicSpeechClassMode";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACOriginalWaveFormat: String = "_ORIGINALWAVEFORMAT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACPeakPCMValue: String = "PeakValue";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACSourceFormatTag: String = "_SOURCEFORMATTAG";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACSpeakerConfig: String = "SpeakerConfig";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACVoiceBuffer: String = "BufferWindow";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMACVoiceEDL: String = "_EDL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMADRCAverageReference: String = "WMADRCAverageReference";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMADRCAverageTarget: String = "WMADRCAverageTarget";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMADRCPeakReference: String = "WMADRCPeakReference";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMADRCPeakTarget: String = "WMADRCPeakTarget";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVAspectHorizSize: String = "_AspectHorizSize";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVAspectVertSize: String = "_AspectVertSize";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCAdaptiveResolution: String = "_ADAPTIVERESOLUTION";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCAvgBitrate: String = "_RAVG";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCAvgFrameRate: String = "_AVGFRAMERATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCBAvg: String = "_BAVG";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCBDeltaQP: String = "_BDELTAQP";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCBMax: String = "_BMAX";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCBufferFullnessInFirstByte: String = "_BUFFERFULLNESSINFIRSTBYTE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCChangeBitRate: String = "_CHANGEBITRATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCChangeFrameRate: String = "_CHANGEFRAMERATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCChangeMaxBitRate: String = "_CHANGEMAXBITRATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCClosedEntryPoint: String = "_CLOSEDENTRYPOINT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCCodedFrames: String = "_CODEDFRAMES";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCComplexityEx: String = "_COMPLEXITYEX";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCComplexityLive: String = "_COMPLEXITYEXLIVE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCComplexityMax: String = "_COMPLEXITYEXMAX";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCComplexityMode: String = "_COMPLEXITY";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCComplexityOffline: String = "_COMPLEXITYEXOFFLINE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCCompressionOptimizationType: String = "_COMPRESSIONOPTIMIZATIONTYPE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCCrisp: String = "_CRISP";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDatarate: String = "_DATARATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDecoderComplexityProfile: String = "_DECODERCOMPLEXITYPROFILE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDecoderComplexityRequested: String = "_DECODERCOMPLEXITYREQUESTED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDecoderDeinterlacing: String = "_DECODERDEINTERLACING";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDecoderForceNoResizeOutput: String = "_FORCENORESIZE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDefaultCrisp: String = "_DEFAULTCRISP";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDeltaMVRangeIndex: String = "_DELTAMVRANGEINDEX";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDenoiseOption: String = "_DENOISEOPTION";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDquantOption: String = "_DQUANTOPTION";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDquantStrength: String = "_DQUANTSTRENGTH";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDynComplexityLevel: String = "_DYNCOMPLEXLEVEL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDynamicEncoderMode: String = "_DYNENCMODE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCDynamicVideoResolution: String = "_SETDYNVIDRES";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCEncodedHeight_Dec: String = "_ENCODEDHEIGHT_DEC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCEncodedWidth_Dec: String = "_ENCODEDWIDTH_DEC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCEncodercomplexity: String = "_ENCODERCOMPLEXITY";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCEncodingHeight: String = "_ENCODINGHEIGHT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCEncodingWidth: String = "_ENCODINGWIDTH";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCEndOfPass: String = "_ENDOFPASS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCFOURCC: String = "_FOURCC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCForceFrameHeight: String = "_FORCEFRAMEHEIGHT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCForceFrameWidth: String = "_FORCEFRAMEWIDTH";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCForceMedianSetting: String = "_FORCEMEDIANSETTING";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCForceOverlap: String = "_FORCEOVERLAP";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCForcePostProcessMode: String = "_POSTPROCESSMODE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCFrameCount: String = "_FRAMECOUNT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCFrameInterpolationEnabled: String = "_FRAMEINTERPOLATIONENABLED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCFrameInterpolationSupported: String = "_FRAMEINTERPOLATIONSUPPORTED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCFullFrameRate: String = "_FULLFRAMERATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCHonorKeyFrameSettings: String = "_HONORKEYSETTINGS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCHonorTSFrameQP: String = "_HONORTSFRAMEQP";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCInterlacedCodingEnabled: String = "_INTERLACEDCODINGENABLED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCInverseTelecinedInput: String = "_INVERSETELECINEDINPUT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCKeyframeDistance: String = "_KEYDIST";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCLegacy411InterlacedFormat: String = "_LEGACY411INTERLACEDFORMAT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCLetterboxpresent: String = "_LETTERBOXPRESENT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCLiveEncode: String = "_LIVEENCODE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCLookAhead: String = "_LOOKAHEAD";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCLookaheadRC: String = "_LOOKAHEADRC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCLoopFilter: String = "_LOOPFILTER";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMacroblockModeCostMethod: String = "_MACROBLOCKMODECOSTMETHOD";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMaxBitrate: String = "_RMAX";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMirrorDisplayOn: String = "_MIRRORDISPLAYON";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMotionMatchMethod: String = "_MOTIONMATCHMETHOD";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMotionSearchLevel: String = "_MOTIONSEARCHLEVEL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMotionSearchRange: String = "_MOTIONSEARCHRANGE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCMotionVectorCostMethod: String = "_MOTIONVECTORCOSTMETHOD";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCNeedsDrain: String = "_DECODERNEEDSDRAIN";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCNoiseEdgeRemoval: String = "_NOISEEDGEREMOVAL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCNumBFrames: String = "_NUMBFRAMES";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCNumThreads: String = "_NUMTHREADS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCNumThreadsDec: String = "_NUMTHREADSDEC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCPacketOverhead: String = "_ASFOVERHEADPERFRAME";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCPassesRecommended: String = "_PASSESRECOMMENDED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCPassesUsed: String = "_PASSESUSED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCPerceptualOptLevel: String = "_PERCEPTUALOPTLEVEL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCPeriodicalSPDistance: String = "_PERIODICALSPDISTANCE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCProduceDummyFrames: String = "_PRODUCEDUMMYFRAMES";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCQPPerFrame: String = "_QPPERFRAME";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCQueryTimeStampTag: String = "_QUERYTIMESTAMPTAG";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCQueryTimeStampTagDec: String = "_QUERYTIMESTAMPTAGDEC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCRDSubpixelSearch: String = "_RDSUBPIXELSEARCH";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCRangeRedux: String = "_RANGEREDUX";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCReencDuration: String = "_REENCDURATION";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCReencEndBufferSize: String = "_REENCENDBUFFERSIZE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCReencQPRef: String = "_REENCQPREF";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCReencStartBufferSize: String = "_REENCSTARTBUFFERSIZE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCSceneChangeI: String = "_SCENECHANGEI";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCScenechange: String = "_SCENECHANGE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCSupportOneInMultiOut: String = "_SUPPORTONEINMULTIOUT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCSupportOneInMultiOut_Dec: String = "_SUPPORTONEINMULTIOUT_DEC";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCTargetEncodeDelta: String = "_TARGETENCDELTA";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCTargetEncodeRate: String = "_TARGETENCRATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCThreadAffinityMask: String = "_THREADAFFINITYMASK";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCTotalFrames: String = "_TOTALFRAMES";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCTotalWindow: String = "_TOTALWINDOW";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCUserdatasize: String = "_USERDATASIZE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCVBREnabled: String = "_VBRENABLED";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCVBRQuality: String = "_VBRQUALITY";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCVType: String = "_VTYPE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCVariableGOP: String = "_VARIABLEGOP";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCVideoScaling: String = "_VIDEOSCALING";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCVideoWIndow: String = "_VIDEOWINDOW";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCWatermarkConfig: String = "WatermarkConfig";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVCWatermarkDelay: String = "WatermarkDelay";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVDisplayHeight: String = "_DisplayHeight";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVDisplayWidth: String = "_DisplayWidth";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVEncodeHeight: String = "_EncodeHeight";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVEncodeWidth: String = "_EncodeWidth";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVForceStartCode: String = "_FORCESTARTCODE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVTimeStampFixed: String = "TSFixed";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const g_wszWMVTranscodeMode: String = "_TranscodeMode";
+    }
+}

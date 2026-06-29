@@ -1375,29 +1375,42 @@ Pipeline proven end-to-end: `clang → rdl → winmd → bindgen --sys → compi
 landed; §6 (IDL/COM) partial via the SAL shim; §7 (round-trip) untouched. No structural
 fidelity regression on the covered surface — every delta is one of the three nominal patterns.
 
-**Self-sustaining verdict: close in fidelity, far in breadth.** Within scraped headers we
-match or beat win32metadata (incl. CONTEXT/#3761), and already emit **19,672 names they lack**.
-The whole gap is now genuinely *breadth*: **36.6% name coverage** (54,967 overlap vs 150,206; we
-emit 82,023 names, 27,056 ours-only). The major scrape bugs that blocked whole header families are
-fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT over-capture, unnamed COM params,
-function-like-macro-as-const, `enum class`/ScopedEnum); the remaining gap is simply that we traverse
-**~70 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers
-/ 323 namespaces**. Closing it is a header-breadth campaign: add umbrella headers in API-family
-batches, fix whatever new scrape bug each family surfaces, re-measure. **Proven:** the campaign has
-lifted coverage 23.0%→36.6% across batches (DirectX, shell, Media Foundation, DirectShow,
-compositing, security, WMI, devices), each umbrella family yielding ~0.5–1.5%.
+**Self-sustaining verdict: close in fidelity, far in breadth, and the design scales.** Within
+scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
+they lack**. The last open *architectural* question — whether the single-TU model has a scaling
+ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
+names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **40.9% name coverage**
+(61,364 overlap vs 150,206; we emit 91,389 names, 30,025 ours-only). The major scrape bugs that
+blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
+over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
+`<name>__` value-struct drop); the remaining gap is simply that we traverse **~95 entry headers**
+(plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers / 323 namespaces**.
+Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→40.9%
+across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
+CNG crypto, RPC, UI Automation, text services, WFP), each umbrella family yielding ~0.3–2%. We are on
+track to **exceed** win32metadata parity on a design that is ~90 manifest lines + automatic closure
+rather than 336 config/`.rsp`/manual-`.cs` files. To be precise about the fidelity claim: on the
+headers we have scraped — including the hard cases win32metadata gets wrong or omits (CONTEXT/#3761,
+multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~30k
+names they drop. We have **not** asserted blanket field-by-field parity across all ~150k overlapping
+names; the intersection diffs (below) show only the documented *nominal* deltas, but the honest scope
+is "high fidelity on the scraped surface", and that surface is still ~41% of theirs.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~70 → 316 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 82,023 names; 54,967 overlap (**36.6%**); 27,056 ours-only | 150,206 |
+| Entry headers | ~95 → 369 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 91,389 names; 61,364 overlap (**40.9%**); 30,025 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
 **Decisions.** Nominal-layer → adopt faithful spelling (Option B), **deferred** until breadth
-parity proven. **CI gate landed:** `tool_win32` in the `gen` matrix (idempotent-regen). Coverage
-probe = `test_metadata::coverage_probe` (`#[ignore]`d; run with `--test coverage_probe -- --ignored`,
-needs reference winmd at `winmd/Windows.Win32.winmd`).
+parity proven. **Single-TU model → keep** (the enum-collision ceiling is a measured 9 names, not a
+re-architecture trigger — see *Single-TU scaling* below). **CI gate landed:** `tool_win32` in the
+`gen` matrix (idempotent-regen). Two `#[ignore]`d probes against the reference winmd
+(`winmd/Windows.Win32.winmd`): `test_metadata::coverage_probe` (name-overlap %) and
+`test_metadata::collision_probe` (the bounded single-TU enum-collision set). Run with
+`--test <probe> -- --ignored`.
 
 **Breadth campaign — IN PROGRESS.** Add big umbrella headers per API family (each pulls a large
 closure, like `windows.h` did) and fix the new scrape bug each surfaces. **Landed batches** (23.0%
@@ -1437,14 +1450,61 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    Fix: add the marker attribute to the seed. Writer path covered by `test_clang enum_scoped`.
    (`uint32_t`/`uint64_t` from `<cstdint>` are NOT leaks — they emit as faithful `type uint32_t =
    u32` aliases referenced by name, exactly like `DWORD`/`WORD` in flat mode.)
-6. **WDK winmd** — untouched. 7. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+6. **MIDL `<name>__` value-struct wrongly dropped — FIXED.** `is_handle_tag_struct` dropped *any*
+   struct definition whose tag ends in `__`, assuming the `DECLARE_HANDLE(X)` idiom
+   (`struct X__ { int unused; }; typedef struct X__ *X`). But MIDL-generated headers tag real *value*
+   structs the same way (`typedef struct IKEEXT_PRESHARED_KEY_AUTHENTICATION0__ { FWP_BYTE_BLOB …; }
+   IKEEXT_PRESHARED_KEY_AUTHENTICATION0;`), so those vanished corpus-wide → `type not found` on the
+   unions that reference them (`fwpmu.h`/`iketypes.h`/WFP). Fix: only treat a `__` tag as a handle
+   dummy when it has the macro's shape — empty or a single primitive-`int` field; structs with a
+   record/typedef/multi field are kept under their de-underscored public name. Guarded by `test_clang
+   handle_decl` (`THING_INFO0`). +1.7% coverage and unblocked WFP.
+7. **WDK winmd** — untouched. 8. struct-field SAL + IDL pointer-shape (iid_is/length_is).
 
-**Architectural ceiling — single-TU enum-constant collision.** `NTSecAPI.h`
-(`SECURITY_LOGON_TYPE`) and `devicetopology.h` both define an enumerator `Network`; co-including
-them in one translation unit is a C redefinition error. This is the ceiling of single-TU parsing —
-the audio-endpoint headers (`endpointvolume`/`audiopolicy`/`devicetopology`) are held back for this
-reason. Scaling past it needs multi-TU / per-group parsing (a major architecture change), tracked
-for later; for now, do not co-include colliding headers.
+**Deferred headers (prerequisite/parse quirks, not yet worth the fix).**
+- `dxva.h` — a video-transfer-function enum builds its value with `DXVAColorMask(…)`, a `<<` that
+  shifts into the sign bit; rejected as a non-integral constant expression under our `-x c++` parse
+  (legal in C/MSVC). **Investigated and ruled out a clang-args fix:** `-fms-compatibility` is already
+  implied by the default `*-windows-msvc` target and does *not* relax it, and neither does `-fwrapv`,
+  `-Wno-shift-negative-value`, nor any `-std=c++NN` — clang firmly rejects signed-shift UB in a C++
+  constant expression. Only `-x c` accepts it, which cannot be applied to the shared TU (it would
+  break the entire C++ COM surface: `__declspec(uuid)`, interfaces, `enum class`/ScopedEnum). So
+  `dxva.h` is a **satellite-TU** case (see "Single-TU scaling" below), not a flag tweak — the same
+  overflow mechanism as the enum-collision ceiling, triggered here by a C++-constexpr-hostile C header.
+- `vsbackup.h` (VSS) — references `VSS_COMPONENT_TYPE` from `vss.h`/`vswriter.h`, which it does not
+  self-include; needs those C++-heavy prerequisites added ahead of it in the manifest.
+
+**Single-TU scaling — measured, NOT a re-architecture trigger.** The tool parses one translation
+unit per arch: `PRELUDE` + every manifest header concatenated and parsed once (`main.rs:121`), then
+each declaration is routed to its defining-header partition. The known failure mode is that C
+enumerators live in the *TU-global* scope, so two distinct plain-C enums that declare the same
+enumerator name are a hard clang redefinition error (e.g. `Network` in `NTSecAPI.h`'s
+`SECURITY_LOGON_TYPE` vs `devicetopology.h`'s `EndpointFormFactor`). The open question was whether
+this scales — does parity mean hundreds of irreconcilable header pairs?
+
+**It does not.** `test_metadata::collision_probe` (`#[ignore]`d) measures the *entire*
+win32metadata reference surface: of **7,789 enum types / 67,595 distinct enumerator names, only 9
+names collide across 2+ enums, implicating 20 enum types** (worst fan-out: `None` in 8). That is the
+complete population of potential single-TU enum collisions at full parity — a bounded, enumerable
+handful, not a combinatorial wall. The collision count does **not** grow with breadth; it is a fixed
+property of the SDK. Therefore the single-TU automatic-closure backbone stays — adopting
+win32metadata's 323-partition multi-TU model (its `.rsp`-per-partition sprawl) to dodge 9 names would
+trade our core simplicity advantage for nothing.
+
+**Chosen design — minimal "satellite TU" overflow (deferred until a second case earns it).** For the
+bounded set of headers that genuinely cannot join the main TU — the ~9 enum-collision groups; the
+harder long-tail of *mutually-exclusive preprocessor state* (headers that `#error`/redefine when
+co-included; we already manage the benign cases via prelude ordering + `SECURITY_WIN32`); and
+*C++-constexpr-hostile C headers* like `dxva.h` (legal-in-C enum arithmetic that the shared `-x c++`
+TU rejects, and which no clang flag relaxes — see the deferred-headers note above) — parse each in its
+own isolated satellite TU (in the appropriate language mode, e.g. `-x c` for `dxva.h`) and keep only
+*its own* defining-header partitions (the shared closure is already emitted by the main TU; the winmd
+merge dedups). N satellites is single-digit and fully data-driven: `collision_probe` enumerates the
+enum-collision set, and the other triggers surface one header at a time. This is strictly simpler than
+323 partitions and scales to full parity. Today only the audio-endpoint headers
+(`endpointvolume`/`audiopolicy`/`devicetopology`, over the single name `Network`) and `dxva.h` are
+blocked; neither is yet worth the machinery, so they stay held back until the second such case
+justifies building the one shared satellite path that serves all three trigger classes.
 
 **Done (don't revisit):** scope sweep, multi-arch merge (type+member), CRT over-capture,
 pointer-sized typedefs, CONTEXT. Tool already clears non-seed rdl each run. bindgen's 4

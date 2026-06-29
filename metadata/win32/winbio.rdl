@@ -1,0 +1,278 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        extern fn PWINBIO_ASYNC_COMPLETION_CALLBACK(AsyncResult: PWINBIO_ASYNC_RESULT);
+        type PWINBIO_ASYNC_NOTIFICATION_METHOD = *mut WINBIO_ASYNC_NOTIFICATION_METHOD;
+        type PWINBIO_ASYNC_RESULT = *mut WINBIO_ASYNC_RESULT;
+        extern fn PWINBIO_CAPTURE_CALLBACK(CaptureCallbackContext: PVOID, OperationStatus: HRESULT, UnitId: WINBIO_UNIT_ID, Sample: PWINBIO_BIR, SampleSize: SIZE_T, RejectDetail: WINBIO_REJECT_DETAIL);
+        extern fn PWINBIO_ENROLL_CAPTURE_CALLBACK(EnrollCallbackContext: PVOID, OperationStatus: HRESULT, RejectDetail: WINBIO_REJECT_DETAIL);
+        extern fn PWINBIO_EVENT_CALLBACK(EventCallbackContext: PVOID, OperationStatus: HRESULT, Event: PWINBIO_EVENT);
+        extern fn PWINBIO_IDENTIFY_CALLBACK(IdentifyCallbackContext: PVOID, OperationStatus: HRESULT, UnitId: WINBIO_UNIT_ID, Identity: *mut WINBIO_IDENTITY, SubFactor: WINBIO_BIOMETRIC_SUBTYPE, RejectDetail: WINBIO_REJECT_DETAIL);
+        extern fn PWINBIO_LOCATE_SENSOR_CALLBACK(LocateCallbackContext: PVOID, OperationStatus: HRESULT, UnitId: WINBIO_UNIT_ID);
+        extern fn PWINBIO_VERIFY_CALLBACK(VerifyCallbackContext: PVOID, OperationStatus: HRESULT, UnitId: WINBIO_UNIT_ID, Match: BOOLEAN, RejectDetail: WINBIO_REJECT_DETAIL);
+        #[repr(i32)]
+        enum WINBIO_ASYNC_NOTIFICATION_METHOD {
+            WINBIO_ASYNC_NOTIFY_NONE = 0,
+            WINBIO_ASYNC_NOTIFY_CALLBACK = 1,
+            WINBIO_ASYNC_NOTIFY_MESSAGE = 2,
+            WINBIO_ASYNC_NOTIFY_MAXIMUM_VALUE = 3,
+        }
+        struct WINBIO_ASYNC_RESULT {
+            SessionHandle: WINBIO_SESSION_HANDLE,
+            Operation: WINBIO_OPERATION_TYPE,
+            SequenceNumber: ULONGLONG,
+            TimeStamp: LONGLONG,
+            ApiStatus: HRESULT,
+            UnitId: WINBIO_UNIT_ID,
+            UserData: PVOID,
+            Parameters: WINBIO_ASYNC_RESULT_0,
+        }
+        union WINBIO_ASYNC_RESULT_0 {
+            Verify: WINBIO_ASYNC_RESULT_0_0,
+            Identify: WINBIO_ASYNC_RESULT_0_1,
+            EnrollBegin: WINBIO_ASYNC_RESULT_0_2,
+            EnrollCapture: WINBIO_ASYNC_RESULT_0_3,
+            EnrollCommit: WINBIO_ASYNC_RESULT_0_4,
+            EnumEnrollments: WINBIO_ASYNC_RESULT_0_5,
+            CaptureSample: WINBIO_ASYNC_RESULT_0_6,
+            DeleteTemplate: WINBIO_ASYNC_RESULT_0_7,
+            GetProperty: WINBIO_ASYNC_RESULT_0_8,
+            SetProperty: WINBIO_ASYNC_RESULT_0_9,
+            GetEvent: WINBIO_ASYNC_RESULT_0_10,
+            ControlUnit: WINBIO_ASYNC_RESULT_0_11,
+            EnumServiceProviders: WINBIO_ASYNC_RESULT_0_12,
+            EnumBiometricUnits: WINBIO_ASYNC_RESULT_0_13,
+            EnumDatabases: WINBIO_ASYNC_RESULT_0_14,
+            VerifyAndReleaseTicket: WINBIO_ASYNC_RESULT_0_15,
+            IdentifyAndReleaseTicket: WINBIO_ASYNC_RESULT_0_16,
+            EnrollSelect: WINBIO_ASYNC_RESULT_0_17,
+            MonitorPresence: WINBIO_ASYNC_RESULT_0_18,
+            GetProtectionPolicy: WINBIO_ASYNC_RESULT_0_19,
+            NotifyUnitStatusChange: WINBIO_ASYNC_RESULT_0_20,
+        }
+        struct WINBIO_ASYNC_RESULT_0_0 {
+            Match: BOOLEAN,
+            RejectDetail: WINBIO_REJECT_DETAIL,
+        }
+        struct WINBIO_ASYNC_RESULT_0_1 {
+            Identity: WINBIO_IDENTITY,
+            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+            RejectDetail: WINBIO_REJECT_DETAIL,
+        }
+        struct WINBIO_ASYNC_RESULT_0_10 {
+            Event: WINBIO_EVENT,
+        }
+        struct WINBIO_ASYNC_RESULT_0_11 {
+            Component: WINBIO_COMPONENT,
+            ControlCode: ULONG,
+            OperationStatus: ULONG,
+            SendBuffer: PUCHAR,
+            SendBufferSize: SIZE_T,
+            ReceiveBuffer: PUCHAR,
+            ReceiveBufferSize: SIZE_T,
+            ReceiveDataSize: SIZE_T,
+        }
+        struct WINBIO_ASYNC_RESULT_0_12 {
+            BspCount: SIZE_T,
+            BspSchemaArray: *mut WINBIO_BSP_SCHEMA,
+        }
+        struct WINBIO_ASYNC_RESULT_0_13 {
+            UnitCount: SIZE_T,
+            UnitSchemaArray: *mut WINBIO_UNIT_SCHEMA,
+        }
+        struct WINBIO_ASYNC_RESULT_0_14 {
+            StorageCount: SIZE_T,
+            StorageSchemaArray: *mut WINBIO_STORAGE_SCHEMA,
+        }
+        struct WINBIO_ASYNC_RESULT_0_15 {
+            Match: BOOLEAN,
+            RejectDetail: WINBIO_REJECT_DETAIL,
+            Ticket: WINBIO_PROTECTION_TICKET,
+        }
+        struct WINBIO_ASYNC_RESULT_0_16 {
+            Identity: WINBIO_IDENTITY,
+            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+            RejectDetail: WINBIO_REJECT_DETAIL,
+            Ticket: WINBIO_PROTECTION_TICKET,
+        }
+        struct WINBIO_ASYNC_RESULT_0_17 {
+            SelectorValue: ULONGLONG,
+        }
+        struct WINBIO_ASYNC_RESULT_0_18 {
+            ChangeType: WINBIO_PRESENCE_CHANGE,
+            PresenceCount: SIZE_T,
+            PresenceArray: *mut WINBIO_PRESENCE,
+        }
+        struct WINBIO_ASYNC_RESULT_0_19 {
+            Identity: WINBIO_IDENTITY,
+            Policy: WINBIO_PROTECTION_POLICY,
+        }
+        struct WINBIO_ASYNC_RESULT_0_2 {
+            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+        }
+        struct WINBIO_ASYNC_RESULT_0_20 {
+            ExtendedStatus: WINBIO_EXTENDED_UNIT_STATUS,
+        }
+        struct WINBIO_ASYNC_RESULT_0_3 {
+            RejectDetail: WINBIO_REJECT_DETAIL,
+        }
+        struct WINBIO_ASYNC_RESULT_0_4 {
+            Identity: WINBIO_IDENTITY,
+            IsNewTemplate: BOOLEAN,
+        }
+        struct WINBIO_ASYNC_RESULT_0_5 {
+            Identity: WINBIO_IDENTITY,
+            SubFactorCount: SIZE_T,
+            SubFactorArray: *mut WINBIO_BIOMETRIC_SUBTYPE,
+        }
+        struct WINBIO_ASYNC_RESULT_0_6 {
+            Sample: PWINBIO_BIR,
+            SampleSize: SIZE_T,
+            RejectDetail: WINBIO_REJECT_DETAIL,
+        }
+        struct WINBIO_ASYNC_RESULT_0_7 {
+            Identity: WINBIO_IDENTITY,
+            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+        }
+        struct WINBIO_ASYNC_RESULT_0_8 {
+            PropertyType: WINBIO_PROPERTY_TYPE,
+            PropertyId: WINBIO_PROPERTY_ID,
+            Identity: WINBIO_IDENTITY,
+            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+            PropertyBufferSize: SIZE_T,
+            PropertyBuffer: PVOID,
+        }
+        struct WINBIO_ASYNC_RESULT_0_9 {
+            PropertyType: WINBIO_PROPERTY_TYPE,
+            PropertyId: WINBIO_PROPERTY_ID,
+            Identity: WINBIO_IDENTITY,
+            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+            PropertyBufferSize: SIZE_T,
+            PropertyBuffer: PVOID,
+        }
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAcquireFocus() -> HRESULT;
+        #[library("")]
+        extern "system" fn WinBioAreEnhancedSignInSecurityRequirementsMet(AreRequirementsMet: *mut BOOL) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAsyncEnumBiometricUnits(FrameworkHandle: WINBIO_FRAMEWORK_HANDLE, Factor: WINBIO_BIOMETRIC_TYPE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAsyncEnumDatabases(FrameworkHandle: WINBIO_FRAMEWORK_HANDLE, Factor: WINBIO_BIOMETRIC_TYPE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAsyncEnumServiceProviders(FrameworkHandle: WINBIO_FRAMEWORK_HANDLE, Factor: WINBIO_BIOMETRIC_TYPE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAsyncMonitorFrameworkChanges(FrameworkHandle: WINBIO_FRAMEWORK_HANDLE, ChangeTypes: WINBIO_FRAMEWORK_CHANGE_TYPE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAsyncOpenFramework(NotificationMethod: WINBIO_ASYNC_NOTIFICATION_METHOD, #[opt] TargetWindow: HWND, #[opt] MessageCode: UINT, #[opt] CallbackRoutine: PWINBIO_ASYNC_COMPLETION_CALLBACK, #[opt] UserData: PVOID, AsynchronousOpen: BOOL, #[opt] FrameworkHandle: *mut WINBIO_FRAMEWORK_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioAsyncOpenSession(Factor: WINBIO_BIOMETRIC_TYPE, PoolType: WINBIO_POOL_TYPE, Flags: WINBIO_SESSION_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[r#in] #[opt] UnitArray: *mut WINBIO_UNIT_ID, #[opt] UnitCount: SIZE_T, #[r#in] #[opt] DatabaseId: *mut GUID, NotificationMethod: WINBIO_ASYNC_NOTIFICATION_METHOD, #[opt] TargetWindow: HWND, #[opt] MessageCode: UINT, #[opt] CallbackRoutine: PWINBIO_ASYNC_COMPLETION_CALLBACK, #[opt] UserData: PVOID, AsynchronousOpen: BOOL, #[opt] SessionHandle: *mut WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioCancel(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioCaptureSample(SessionHandle: WINBIO_SESSION_HANDLE, Purpose: WINBIO_BIR_PURPOSE, Flags: WINBIO_BIR_DATA_FLAGS, #[opt] UnitId: *mut WINBIO_UNIT_ID, Sample: *mut PWINBIO_BIR, #[opt] SampleSize: *mut SIZE_T, #[opt] RejectDetail: *mut WINBIO_REJECT_DETAIL) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioCaptureSampleWithCallback(SessionHandle: WINBIO_SESSION_HANDLE, Purpose: WINBIO_BIR_PURPOSE, Flags: WINBIO_BIR_DATA_FLAGS, CaptureCallback: PWINBIO_CAPTURE_CALLBACK, #[opt] CaptureCallbackContext: PVOID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioCloseFramework(FrameworkHandle: WINBIO_FRAMEWORK_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioCloseSession(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioControlUnit(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID, Component: WINBIO_COMPONENT, ControlCode: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] SendBuffer: PUCHAR, SendBufferSize: SIZE_T, ReceiveBuffer: PUCHAR, ReceiveBufferSize: SIZE_T, ReceiveDataSize: *mut SIZE_T, #[opt] OperationStatus: *mut ULONG) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioControlUnitPrivileged(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID, Component: WINBIO_COMPONENT, ControlCode: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] SendBuffer: PUCHAR, SendBufferSize: SIZE_T, ReceiveBuffer: PUCHAR, ReceiveBufferSize: SIZE_T, ReceiveDataSize: *mut SIZE_T, #[opt] OperationStatus: *mut ULONG) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioDeleteTemplate(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID, #[r#in] Identity: *mut WINBIO_IDENTITY, SubFactor: WINBIO_BIOMETRIC_SUBTYPE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnrollBegin(SessionHandle: WINBIO_SESSION_HANDLE, SubFactor: WINBIO_BIOMETRIC_SUBTYPE, UnitId: WINBIO_UNIT_ID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnrollCapture(SessionHandle: WINBIO_SESSION_HANDLE, #[opt] RejectDetail: *mut WINBIO_REJECT_DETAIL) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnrollCaptureWithCallback(SessionHandle: WINBIO_SESSION_HANDLE, EnrollCallback: PWINBIO_ENROLL_CAPTURE_CALLBACK, #[opt] EnrollCallbackContext: PVOID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnrollCommit(SessionHandle: WINBIO_SESSION_HANDLE, #[opt] Identity: *mut WINBIO_IDENTITY, #[opt] IsNewTemplate: *mut BOOLEAN) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnrollDiscard(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnrollSelect(SessionHandle: WINBIO_SESSION_HANDLE, SelectorValue: ULONGLONG) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnumBiometricUnits(Factor: WINBIO_BIOMETRIC_TYPE, UnitSchemaArray: *mut *mut WINBIO_UNIT_SCHEMA, UnitCount: *mut SIZE_T) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnumDatabases(Factor: WINBIO_BIOMETRIC_TYPE, StorageSchemaArray: *mut *mut WINBIO_STORAGE_SCHEMA, StorageCount: *mut SIZE_T) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnumEnrollments(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID, #[r#in] Identity: *mut WINBIO_IDENTITY, SubFactorArray: *mut *mut WINBIO_BIOMETRIC_SUBTYPE, #[opt] SubFactorCount: *mut SIZE_T) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioEnumServiceProviders(Factor: WINBIO_BIOMETRIC_TYPE, BspSchemaArray: *mut *mut WINBIO_BSP_SCHEMA, BspCount: *mut SIZE_T) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioFree(Address: PVOID) -> HRESULT;
+        #[library("")]
+        extern "system" fn WinBioGetConnectedSensors(SensorCount: *mut SIZE_T, ConnectedSensors: *mut *mut WINBIO_CONNECTED_SENSOR) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioGetCredentialState(Identity: WINBIO_IDENTITY, Type: WINBIO_CREDENTIAL_TYPE, CredentialState: *mut WINBIO_CREDENTIAL_STATE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioGetDomainLogonSetting(Value: *mut BOOLEAN, #[out] Source: PWINBIO_SETTING_SOURCE_TYPE);
+        #[library("winbio.dll")]
+        extern "system" fn WinBioGetEnabledSetting(Value: *mut BOOLEAN, #[out] Source: PWINBIO_SETTING_SOURCE_TYPE);
+        #[library("")]
+        extern "system" fn WinBioGetEnhancedSignInSecurityEnrolledFactors(#[r#in] Identity: *mut WINBIO_IDENTITY, EnhancedSignInSecurityEnrolledFactors: *mut WINBIO_BIOMETRIC_TYPE) -> HRESULT;
+        #[library("")]
+        extern "system" fn WinBioGetEnhancedSignInSecurityStateSource(Source: *mut WINBIO_POLICY_SOURCE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioGetEnrolledFactors(#[r#in] AccountOwner: *mut WINBIO_IDENTITY, EnrolledFactors: *mut WINBIO_BIOMETRIC_TYPE) -> HRESULT;
+        #[library("")]
+        extern "system" fn WinBioGetEssState(#[out] EssState: PWINBIO_ESS_STATE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioGetLogonSetting(Value: *mut BOOLEAN, #[out] Source: PWINBIO_SETTING_SOURCE_TYPE);
+        #[library("winbio.dll")]
+        extern "system" fn WinBioGetProperty(SessionHandle: WINBIO_SESSION_HANDLE, PropertyType: WINBIO_PROPERTY_TYPE, PropertyId: WINBIO_PROPERTY_ID, #[opt] UnitId: WINBIO_UNIT_ID, #[r#in] #[opt] Identity: *mut WINBIO_IDENTITY, #[opt] SubFactor: WINBIO_BIOMETRIC_SUBTYPE, PropertyBuffer: *mut PVOID, #[opt] PropertyBufferSize: *mut SIZE_T) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioIdentify(SessionHandle: WINBIO_SESSION_HANDLE, #[opt] UnitId: *mut WINBIO_UNIT_ID, #[opt] Identity: *mut WINBIO_IDENTITY, #[opt] SubFactor: *mut WINBIO_BIOMETRIC_SUBTYPE, #[opt] RejectDetail: *mut WINBIO_REJECT_DETAIL) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioIdentifyWithCallback(SessionHandle: WINBIO_SESSION_HANDLE, IdentifyCallback: PWINBIO_IDENTIFY_CALLBACK, #[opt] IdentifyCallbackContext: PVOID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioImproveBegin(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioImproveEnd(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("")]
+        extern "system" fn WinBioIsDeviceEnhancedSignInSecurityCapable(IsCapable: *mut BOOL) -> HRESULT;
+        #[library("")]
+        extern "system" fn WinBioIsDeviceEnhancedSignInSecurityEnabled(IsEnabled: *mut BOOL) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioIsESSCapable(Value: *mut BOOLEAN) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioLocateSensor(SessionHandle: WINBIO_SESSION_HANDLE, #[opt] UnitId: *mut WINBIO_UNIT_ID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioLocateSensorWithCallback(SessionHandle: WINBIO_SESSION_HANDLE, LocateCallback: PWINBIO_LOCATE_SENSOR_CALLBACK, #[opt] LocateCallbackContext: PVOID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioLockUnit(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioLogonIdentifiedUser(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioMonitorPresence(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioOpenSession(Factor: WINBIO_BIOMETRIC_TYPE, PoolType: WINBIO_POOL_TYPE, Flags: WINBIO_SESSION_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[r#in] #[opt] UnitArray: *mut WINBIO_UNIT_ID, #[opt] UnitCount: SIZE_T, #[r#in] #[opt] DatabaseId: *mut GUID, SessionHandle: *mut WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioRegisterEventMonitor(SessionHandle: WINBIO_SESSION_HANDLE, EventMask: WINBIO_EVENT_TYPE, EventCallback: PWINBIO_EVENT_CALLBACK, #[opt] EventCallbackContext: PVOID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioReleaseFocus() -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioRemoveAllCredentials() -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioRemoveAllDomainCredentials() -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioRemoveCredential(Identity: WINBIO_IDENTITY, Type: WINBIO_CREDENTIAL_TYPE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioSetCredential(Type: WINBIO_CREDENTIAL_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Credential: PUCHAR, CredentialSize: SIZE_T, Format: WINBIO_CREDENTIAL_FORMAT) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioSetProperty(SessionHandle: WINBIO_SESSION_HANDLE, PropertyType: WINBIO_PROPERTY_TYPE, PropertyId: WINBIO_PROPERTY_ID, #[opt] UnitId: WINBIO_UNIT_ID, #[r#in] #[opt] Identity: *mut WINBIO_IDENTITY, #[opt] SubFactor: WINBIO_BIOMETRIC_SUBTYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] PropertyBuffer: PVOID, PropertyBufferSize: SIZE_T) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioUnlockUnit(SessionHandle: WINBIO_SESSION_HANDLE, UnitId: WINBIO_UNIT_ID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioUnregisterEventMonitor(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioVerify(SessionHandle: WINBIO_SESSION_HANDLE, #[r#in] Identity: *mut WINBIO_IDENTITY, SubFactor: WINBIO_BIOMETRIC_SUBTYPE, #[opt] UnitId: *mut WINBIO_UNIT_ID, #[opt] Match: *mut BOOLEAN, #[opt] RejectDetail: *mut WINBIO_REJECT_DETAIL) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioVerifyWithCallback(SessionHandle: WINBIO_SESSION_HANDLE, #[r#in] Identity: *mut WINBIO_IDENTITY, SubFactor: WINBIO_BIOMETRIC_SUBTYPE, VerifyCallback: PWINBIO_VERIFY_CALLBACK, #[opt] VerifyCallbackContext: PVOID) -> HRESULT;
+        #[library("winbio.dll")]
+        extern "system" fn WinBioWait(SessionHandle: WINBIO_SESSION_HANDLE) -> HRESULT;
+    }
+}

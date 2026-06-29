@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
-use windows_metadata::*;
+use windows_metadata::reader::Index;
 
 fn names(path: &str) -> (BTreeSet<String>, usize, usize, usize) {
-    let index = windows_metadata::reader::Index::read(path).unwrap();
+    let index = Index::read(path).unwrap();
     let mut all = BTreeSet::new();
     let mut types = 0;
     let mut funcs = 0;
