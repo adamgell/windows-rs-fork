@@ -1558,3 +1558,29 @@ upstream in win32metadata. Validated end to end:
   correct per-arch type instead of forcing x64 everywhere. Regression-tested by
   `test_metadata::merge::arch_merge_divergent_struct`. Conclusion: layout, alignment, and
   per-arch shape are all represented faithfully — #3761 is solved by the in-house pipeline.
+
+#### Coverage vs win32metadata + breadth bottleneck (litmus)
+
+A name-overlap probe (`test_metadata::coverage_probe`, `#[ignore]`d — needs the reference
+`winmd/Windows.Win32.winmd` + a full scrape) compares the in-house winmd against the
+win32metadata reference, **ignoring namespace**: ours 46,721 names (8,883 types / 6,044 fns /
+31,794 consts) vs theirs 150,206 (34,802 / 18,315 / 97,402) — **~19.6% name coverage**, with
+17,316 ours-only (the nominal-layer extras: faithful typedef aliases + un-collapsed
+constants). Fidelity *within* covered headers is high; the gap is pure breadth.
+
+**Key finding: breadth is not gated by the header list.** Adding 8 system/crypto headers
+(`wincrypt`/`fileapi`/`processthreadsapi`/`sysinfoapi`/`memoryapi`/`psapi`/`winreg`/`winsvc`)
+grew the corpus by only +80 names — they were already in the `windows.h` closure. The remaining
+~80% is gated by **scrape bugs that crash on COM-heavy / networking headers**:
+1. **Winsock ordering** — `winsock2.h` after the `windows.h` prelude → `redefinition of
+   'sockaddr'` (winsock.h vs winsock2.h). Needs `WIN32_LEAN_AND_MEAN` / pre-include ordering.
+2. **COM base-interface drop** — `d2d1.h` (and shell/propsys) reference a parent interface
+   (`ID2D1SimplifiedGeometrySink`) that is never emitted, so the rdl→winmd build fails with
+   `type not found`. Base capture works (`interface.rs`), but the base's own definition is
+   missing — likely only its forward decl is seen at the include point. **This is the real
+   breadth blocker** and the next focus.
+3. WDK winmd still untouched.
+
+**CI gate landed:** `tool_win32` added to the `gen` workflow matrix (with the LLVM/SDK setup
+the `webview` tool already uses) — CI now fails if the committed `metadata/win32` corpus is
+out of date, the same idempotency contract as every other generator.

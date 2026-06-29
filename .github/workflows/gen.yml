@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: [bindings, package, reactor, webview, yml, license, workspace, features]
+        tool: [bindings, package, reactor, webview, win32, yml, license, workspace, features]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,17 +41,17 @@ jobs:
       - name: Install rustfmt
         run: rustup component add rustfmt
       - name: Configure Windows SDK include paths
-        if: matrix.tool == 'webview'
+        if: matrix.tool == 'webview' || matrix.tool == 'win32'
         uses: ./.github/actions/fix-environment
         with:
           update-packages: false
       - name: Install LLVM and Clang
-        if: matrix.tool == 'webview'
+        if: matrix.tool == 'webview' || matrix.tool == 'win32'
         uses: KyleMayes/install-llvm-action@v2
         with:
           version: "18"
       - name: Set LIBCLANG_PATH
-        if: matrix.tool == 'webview'
+        if: matrix.tool == 'webview' || matrix.tool == 'win32'
         run: echo "LIBCLANG_PATH=${{ env.LLVM_PATH }}/bin" >> "$GITHUB_ENV"
         shell: bash
       - uses: Swatinem/rust-cache@v2
