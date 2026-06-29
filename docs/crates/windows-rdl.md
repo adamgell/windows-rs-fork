@@ -1376,19 +1376,36 @@ landed; §6 (IDL/COM) partial via the SAL shim; §7 (round-trip) untouched. No s
 fidelity regression on the covered surface — every delta is one of the three nominal patterns.
 
 **Self-sustaining verdict: close in fidelity, far in breadth.** Within scraped headers we
-match or beat win32metadata (incl. CONTEXT/#3761). The whole gap is *breadth*: **20.7% name
-coverage** (49,434 vs 150,206), gated by a handful of scrape bugs, not header curation.
+match or beat win32metadata (incl. CONTEXT/#3761), and already emit **19,672 names they lack**.
+The whole gap is now genuinely *breadth*: **23.7% name coverage** (55,457 vs 150,206). The major
+scrape bugs that blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT,
+multi-arch, CRT over-capture); the remaining gap is simply that we traverse **27 entry headers**
+(plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers / 323 namespaces**.
+Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever
+new scrape bug each family surfaces, re-measure. **Proven:** adding `d3d12.h` + `dxgi1_6.h` (2
+headers) pulled the full D3D12 + DXGI version chain and lifted coverage 23.0%→23.7% (+671 types)
+with a clean merge and a green slice-test — each umbrella family yields ~0.5–1%.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | 16 → 190 partitions (rest pulled via `windows.h` closure) | ~2,365 headers / 323 namespaces |
-| Coverage | 54,128 names (**22.9%**) | 150,206 |
+| Entry headers | 27 → 198 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 55,457 names (**23.7%**); 19,844 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
 **Decisions.** Nominal-layer → adopt faithful spelling (Option B), **deferred** until breadth
 parity proven. **CI gate landed:** `tool_win32` in the `gen` matrix (idempotent-regen). Coverage
-probe = `test_metadata::coverage_probe` (`#[ignore]`d, needs reference winmd).
+probe = `test_metadata::coverage_probe` (`#[ignore]`d; run with `--test coverage_probe -- --ignored`,
+needs reference winmd at `winmd/Windows.Win32.winmd`).
+
+**Breadth campaign — IN PROGRESS.** Add big umbrella headers per API family (each pulls a large
+closure, like `windows.h` did) and fix the new scrape bug each surfaces. **First batch landed:**
+`d3d12.h` + `dxgi1_6.h` → full D3D12 + DXGI chain (23.0%→23.7%, clean). Remaining highest-yield
+missing families (by theirs-only volume): more DirectX (`d3d9.h`, `dcomp.h`, d2d effects),
+Media Foundation/DirectShow (`mfapi.h`, `mfidl.h`, `dshow.h`), shell (`shobjidl.h`, `shlobj.h`),
+PnP (`cfgmgr32.h`), security depth (`wintrust.h`, `authz.h`), networking (`http.h`), WMI
+(`wbemcli.h`), and device families (USB/HID/Bluetooth). Each batch: add header(s) → scrape →
+confirm no `type not found` → re-run coverage probe → slice-test a namespace through `bindgen --sys`.
 
 **Breadth blockers (in priority order).**
 1. **dwrite cross-header typedef alias — FIXED.** `dwrite.h` does `typedef interface
