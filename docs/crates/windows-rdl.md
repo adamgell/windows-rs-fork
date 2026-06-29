@@ -1379,14 +1379,14 @@ fidelity regression on the covered surface — every delta is one of the three n
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **40.9% name coverage**
-(61,364 overlap vs 150,206; we emit 91,389 names, 30,025 ours-only). The major scrape bugs that
+names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **41.3% name coverage**
+(62,046 overlap vs 150,206; we emit 92,355 names, 30,309 ours-only). The major scrape bugs that
 blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
 over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
 `<name>__` value-struct drop); the remaining gap is simply that we traverse **~95 entry headers**
 (plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→40.9%
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→41.3%
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
 CNG crypto, RPC, UI Automation, text services, WFP), each umbrella family yielding ~0.3–2%. We are on
 track to **exceed** win32metadata parity on a design that is ~90 manifest lines + automatic closure
@@ -1399,8 +1399,8 @@ is "high fidelity on the scraped surface", and that surface is still ~41% of the
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~95 → 369 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 91,389 names; 61,364 overlap (**40.9%**); 30,025 ours-only | 150,206 |
+| Entry headers | ~95 → 378 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 92,355 names; 62,046 overlap (**41.3%**); 30,309 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1411,6 +1411,34 @@ re-architecture trigger — see *Single-TU scaling* below). **CI gate landed:** 
 (`winmd/Windows.Win32.winmd`): `test_metadata::coverage_probe` (name-overlap %) and
 `test_metadata::collision_probe` (the bounded single-TU enum-collision set). Run with
 `--test <probe> -- --ignored`.
+
+**Reproducible toolchain — PINNED.** The committed `metadata/win32` corpus is a function of two
+floating inputs that must be pinned for the `gen` gate (`git diff --exit-code` after regeneration) to
+pass on any machine:
+
+- **Windows SDK headers + import libs.** The marketing folder name (`10.0.26100.0`) hides *servicing*
+  differences — two boxes with "the same" SDK installed can ship headers that differ in content (a
+  newer 26100 serviced build adds constants like `EXTENDED_ERROR_CODES` an older one lacks). So
+  `tool_win32` does **not** read whatever SDK is installed under `C:\Program Files`; it resolves
+  headers and libs from the `Microsoft.Windows.SDK.CPP`(+`.x64`/`.x86`/`.arm64`) NuGet packages pinned
+  in `crates/tools/win32/packages.config` at an exact version (`SDK_VERSION` in `main.rs`, the single
+  source of truth). This mirrors win32metadata, which likewise pins `Microsoft.Windows.SDK.CPP` rather
+  than trusting the system SDK. The package layout is self-contained (`c/Include/...`, `c/<arch>/...`),
+  so the scrape needs no Visual Studio dev environment — `assert_libclang_version` and the package
+  resolvers run before a single header is parsed.
+- **libclang.** clang's macro-capture behavior shifts across major versions, so the corpus is pinned to
+  libclang **18.1.1** (`LIBCLANG_VERSION`), installed from the reproducible PyPI `libclang` wheel
+  (`pip install libclang==18.1.1`). `main()` asserts the loaded libclang matches before scraping.
+
+Bumping either pin is a deliberate, reviewable change: update the version, restore/install, regenerate,
+and the diff shows exactly what moved. **Local regen:** restore the packages
+(`nuget restore crates/tools/win32/packages.config -PackagesDirectory "$env:USERPROFILE\.nuget\packages"`),
+`pip install libclang==18.1.1`, point `LIBCLANG_PATH` at the wheel's `clang/native` dir, then
+`cargo run -p tool_win32`. The `gen` workflow's `win32` job does exactly this (NuGet restore + pinned
+`pip` libclang) instead of the system-SDK + `install-llvm-action` path the `webview` job still uses.
+`pinned_package` accepts either the global-cache layout (`<id>/<version>/`, what a local cache or
+`dotnet restore` produces) or the `packages.config` flat layout (`<Id>.<Version>/`, what CI's `nuget
+restore -PackagesDirectory` produces), so both reproduce byte-for-byte.
 
 **Breadth campaign — IN PROGRESS.** Add big umbrella headers per API family (each pulls a large
 closure, like `windows.h` did) and fix the new scrape bug each surfaces. **Landed batches** (23.0%

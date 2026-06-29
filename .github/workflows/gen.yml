@@ -41,19 +41,30 @@ jobs:
       - name: Install rustfmt
         run: rustup component add rustfmt
       - name: Configure Windows SDK include paths
-        if: matrix.tool == 'webview' || matrix.tool == 'win32'
+        if: matrix.tool == 'webview'
         uses: ./.github/actions/fix-environment
         with:
           update-packages: false
       - name: Install LLVM and Clang
-        if: matrix.tool == 'webview' || matrix.tool == 'win32'
+        if: matrix.tool == 'webview'
         uses: KyleMayes/install-llvm-action@v2
         with:
           version: "18"
       - name: Set LIBCLANG_PATH
-        if: matrix.tool == 'webview' || matrix.tool == 'win32'
+        if: matrix.tool == 'webview'
         run: echo "LIBCLANG_PATH=${{ env.LLVM_PATH }}/bin" >> "$GITHUB_ENV"
         shell: bash
+      - name: Restore pinned Windows SDK packages
+        if: matrix.tool == 'win32'
+        shell: pwsh
+        run: nuget restore crates/tools/win32/packages.config -PackagesDirectory "$env:USERPROFILE\.nuget\packages"
+      - name: Install pinned libclang
+        if: matrix.tool == 'win32'
+        shell: pwsh
+        run: |
+          pip install "libclang==18.1.1"
+          $native = python -c "import clang, os; print(os.path.join(os.path.dirname(clang.__file__), 'native'))"
+          echo "LIBCLANG_PATH=$native" >> $env:GITHUB_ENV
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.tool }}

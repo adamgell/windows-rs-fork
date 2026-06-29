@@ -18,6 +18,7 @@ mod Windows {
         type PSCHANNEL_CERT_HASH_STORE = *mut SCHANNEL_CERT_HASH_STORE;
         type PSCHANNEL_CLIENT_SIGNATURE = *mut SCHANNEL_CLIENT_SIGNATURE;
         type PSCHANNEL_CRED = *mut SCHANNEL_CRED;
+        type PSCH_COPY_EXTS_DATA = *mut SCH_COPY_EXTS_DATA;
         type PSCH_CRED = *mut SCH_CRED;
         type PSCH_CRED_PUBLIC_CERTCHAIN = *mut SCH_CRED_PUBLIC_CERTCHAIN;
         type PSCH_CRED_SECRET_CAPI = *mut SCH_CRED_SECRET_CAPI;
@@ -117,6 +118,13 @@ mod Windows {
         }
         const SCHANNEL_SHUTDOWN: i32 = 1;
         const SCH_ALLOW_NULL_ENCRYPTION: i32 = 33554432;
+        struct SCH_COPY_EXTS_DATA {
+            ExtensionType: WORD,
+            Found: BOOLEAN,
+            ExtDataSizeActual: WORD,
+            ExtDataSizeAllocated: WORD,
+            ExtData: PBYTE,
+        }
         struct SCH_CRED {
             dwVersion: DWORD,
             cCreds: DWORD,
@@ -284,6 +292,12 @@ mod Windows {
         }
         #[repr(i32)]
         #[flags]
+        enum SchCopyExtsOptions {
+            SCH_COPY_EXTS_OPTIONS_NONE = 0,
+            SCH_COPY_EXTS_CLIENT_AUTH = 1,
+        }
+        #[repr(i32)]
+        #[flags]
         enum SchGetExtensionsOptions {
             SCH_EXTENSIONS_OPTIONS_NONE = 0,
             SCH_NO_RECORD_HEADER = 1,
@@ -428,6 +442,9 @@ mod Windows {
         struct SecPkgContext_UiInfo {
             hParentWindow: HWND,
         }
+        #[library("")]
+        extern "system" fn SslCopyTlsExtensions(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] inputBuffer: *const BYTE, inputBufferSize: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[r#in] #[out] extensions: PSCH_COPY_EXTS_DATA, extensionsCount: BYTE, #[out] bytesToRead: PDWORD, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
+        extern fn SslCopyTlsExtensionsFn(inputBuffer: *const BYTE, inputBufferSize: DWORD, extensions: PSCH_COPY_EXTS_DATA, extensionsCount: BYTE, bytesToRead: PDWORD, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
         #[library("")]
         extern "system" fn SslCrackCertificate(pbCertificate: PUCHAR, cbCertificate: DWORD, dwFlags: DWORD, ppCertificate: *mut PX509Certificate) -> BOOL;
         #[library("")]
