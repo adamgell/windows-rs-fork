@@ -1371,99 +1371,41 @@ metadata. Some confirm the direction; some are gaps to close.
 
 ### Status review — 2026-06
 
-A whole-project review against the current `rdl-future` state. The numbers below are the
-honest baseline for "how far from self-sustaining".
+Pipeline proven end-to-end: `clang → rdl → winmd → bindgen --sys → compiles`. Roadmap §1–§5
+landed; §6 (IDL/COM) partial via the SAL shim; §7 (round-trip) untouched. No structural
+fidelity regression on the covered surface — every delta is one of the three nominal patterns.
 
-**Where we stand.** The pipeline is proven end-to-end — `clang → rdl → winmd → bindgen
---sys → compiles` on real slices (HiDpi, ToolHelp, Gdi flat-API; WebView2 COM). Roadmap
-§1–§5 are landed; §6 (IDL/COM) is partially covered via the SAL shim; §7 (round-trip
-prerequisites) is the untouched future. A whole-corpus intersection diff (47,445 in-house
-items vs bundled win32metadata) shows **no structural fidelity regression**: every delta
-reduces to the three documented nominal patterns plus the known COM gap.
-
-**Delta vs win32metadata.** Fidelity is at or above parity on the covered surface; the
-dominant remaining gap is now *breadth*, and curation has been essentially eliminated:
+**Self-sustaining verdict: close in fidelity, far in breadth.** Within scraped headers we
+match or beat win32metadata (incl. CONTEXT/#3761). The whole gap is *breadth*: **20.7% name
+coverage** (49,434 vs 150,206), gated by a handful of scrape bugs, not header curation.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | **8** (→ 135 in-scope defining-header partitions) | ~2,365 headers / **323** namespaces |
-| Items | 47,260 (CRT/compiler noise swept by scope) | full 24 MB `Windows.Win32.winmd` |
-| Hand-curated config | `win32.toml` (~90 lines, incl. `scope`) — no seed allowlist | **336** manual config / `.rsp` / manual-`.cs` files |
-| Synthetic attributes | dropped | `RAIIFree` / `AlsoUsableFor` / `InvalidHandleValue` / … |
+| Entry headers | 16 → 190 partitions (rest pulled via `windows.h` closure) | ~2,365 headers / 323 namespaces |
+| Coverage | 54,128 names (**22.9%**) | 150,206 |
+| Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
+| Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
-**Patterns and recurring risks.**
-- The **flat namespace + USR dedup** is the load-bearing simplification — it makes the
-  output canonical and erased a whole class of spurious cross-namespace diffs.
-- **Faithful capture is consistently *less* code than curation** (no owner tables, no
-  synthetic attrs) *and* surfaces real bugs (the intersection diff found the C++
-  base-class subobject bug).
-- **The signature failure mode of the approach is "clang parses then silently drops".**
-  Both the SAL-was-dead discovery and the skipped C++ base specifier were this: anything
-  not surfaced as a libclang cursor child vanishes with **no error and no failing test**.
-  This warrants a defensive habit — corpus-level non-zero assertions on high-value
-  signals (e.g. "NativeArrayInfo count > 0", "every COM interface has a base").
-- **bindgen reads a tiny, almost-entirely source-expressed attribute set** — the strongest
-  evidence we don't need win32metadata's attribute breadth.
+**Decisions.** Nominal-layer → adopt faithful spelling (Option B), **deferred** until breadth
+parity proven. **CI gate landed:** `tool_win32` in the `gen` matrix (idempotent-regen). Coverage
+probe = `test_metadata::coverage_probe` (`#[ignore]`d, needs reference winmd).
 
-**Remaining gaps (real, not nominal).**
-1. **Breadth + §7 round-trip blockers — the critical path.** Scaling past curated slices
-   immediately hits overloads ([#4166](https://github.com/microsoft/windows-rs/issues/4166)),
-   arch-duplicate symbols ([#4186](https://github.com/microsoft/windows-rs/issues/4186)),
-   and nested-type reconstruction ([#4167](https://github.com/microsoft/windows-rs/issues/4167)).
-   These only appear at scale and gate everything downstream.
-2. **Single-arch parse — DONE (opt-in arch-merge, type + member level).** `tool_win32` takes
-   an `archs` manifest key; `["x64","arm64","x86"]` scrapes each clang triple to a throwaway
-   winmd and folds them with `metadata::merge().arch_input(bits)`. Committed RDL stays
-   x64-canonical; the x64↔arm64 delta is one file (`winnt.rdl`, ~80 names). The merge tags
-   type-level deltas *and* unions apis members so arch-divergent constants (`CONTEXT_ALL`'s two
-   values) and arch-only functions are each kept and tagged with `SupportedArchitecture`
-   (193 fields tagged on a x64+arm64 run). Covered by `test_metadata::merge::arch_merge_constants`.
-3. **Nominal-layer policy is an unmade *decision*, not code.** Either re-collapse aliases
-   and re-synthesize the flag/enum groupings downstream to keep `windows`/`windows-sys`
-   diffs small, or adopt the faithful spelling as the new baseline (one large mechanical
-   diff). This gates the actual flip away from win32metadata.
-4. **CRT / compiler-runtime over-capture — DONE (reachability-by-reference).** The
-   `windows.h` prelude transitively pulls in the C-runtime and compiler headers (`ucrt`,
-   the MSVC toolset `include`), so the raw closure captured ~456 `extern "C"` (cdecl) CRT
-   functions and ~453 CRT constants that are **not the Windows API**. This is now solved
-   in-pipeline: a `scope = ["um", "shared"]` predicate in `win32.toml` marks the SDK API
-   directories in-scope, and `write_by_header` runs a type-graph mark-and-sweep
-   (`sweep_unreferenced` in `clang/mod.rs`) that keeps an out-of-scope declaration only
-   when an in-scope declaration transitively references it. No seed-allowlist — the
-   cross-over types survive automatically. See the "Reachability-scope" subsection below
-   for the live result. (The pointer-sized half was done earlier: `size_t` and the other
-   ABI pointer-sized typedefs resolve to `usize`/`isize` rather than leaking as
-   `u64`/`i64` — see the typedef-preservation note above.)
-5. **bindgen still hard-requires 4 synthetic attributes** (`RAIIFree`, `AlsoUsableFor`,
-   `InvalidHandleValue`, `CanReturnMultipleSuccessValues`) — but these are read **only by
-   the rich `windows` projection**; the `--sys` path that the in-house pipeline targets
-   today short-circuits handles to `pub type X = Y` (`cpp_handle.rs`) and never reads
-   them. So decoupling them (move RAII-close / handle-convertibility / invalid-value into
-   the hand-written projection layer) only matters once we generate the **full** `windows`
-   crate in-house — lower-urgency than first assessed.
-6. **WDK winmd** (`Windows.Wdk.winmd`) is completely untouched.
-7. **Long-tail fidelity:** struct-field SAL (`_Field_size_` → `NativeArrayInfo(CountFieldName)`,
-   no annotation path in `clang/field.rs`) and the genuinely IDL-only COM pointer-shape
-   attributes (`iid_is` / `unique` / `length_is`).
+**Breadth blockers (in priority order).**
+1. **dwrite fwd-decl dedup** — `dwrite.h` forward-declares `ID2D1SimplifiedGeometrySink`; the
+   def is chosen and inserted into the d2d1 collector but disappears before write (not the
+   sweep), dropping the d2d1 base → `type not found`. d2d1+d3d11+wincodec clean. Needs
+   interactive debugging of `write_by_header` collector lifetime. Repro: add `dwrite.h`.
+2. **winsock2 ordering — FIXED.** Prelude now `#include <winsock2.h>` before `windows.h`
+   (guard suppresses legacy winsock); networking headers (`ws2tcpip`/`iphlpapi`) land
+   (157→190 partitions, 20.7%→22.9%).
+3. **WDK winmd** — untouched. 4. struct-field SAL + IDL pointer-shape (iid_is/length_is).
 
-**Recommended focus order.**
-1. **CRT / compiler-runtime over-capture filter — DONE.** Both halves landed: the
-   pointer-sized typedef fix, and the reachability-by-reference scope sweep (live result
-   below). Breadth is now the unambiguous critical path.
-2. **Scale the manifest breadth deliberately to trigger the §7 blockers early** (gap 1) —
-   add headers known to carry overloads + A/W + arch variants, while the corpus is still
-   diffable. **Started:** the COM automation set (`objidl`/`oaidl`/`ocidl`) is now in the
-   manifest; a precise top-level cross-file collision scan over the full corpus shows
-   **39,996 top-level defs, 0 cross-file collisions** — flat-namespace + USR dedup holds at
-   scale, so the §7 blockers (#4166 overloads, #4186 arch-dupes) are confirmed *multi-arch
-   merge* concerns, not single-arch scrape concerns.
-3. **Multi-arch merge — DONE (type + member level).** `archs` manifest key + per-arch scrape +
-   arch-merge; x64+arm64 tags type and apis-member deltas (constants/functions). Next: a CI run.
-4. **Get a user decision on the nominal-layer policy** (gap 3) — a judgment call that gates
-   the flip.
+**Done (don't revisit):** scope sweep, multi-arch merge (type+member), CRT over-capture,
+pointer-sized typedefs, CONTEXT. Tool already clears non-seed rdl each run. bindgen's 4
+synthetic attrs only matter for the full `windows` projection, not `--sys`.
 
-Decoupling bindgen from the synthetic handle attributes (gap 5), WDK, struct-field SAL,
-and IDL pointer-shape attrs are correct as follow-ons, not blockers.
+**Key risk:** clang "parses then silently drops" (SAL-dead, C++ base, dwrite base were all
+this). Defensive habit: corpus-level non-zero asserts (e.g. every COM interface has a base).
 
 #### Reachability-scope (CRT/compiler over-capture)
 
@@ -1559,30 +1501,10 @@ upstream in win32metadata. Validated end to end:
   `test_metadata::merge::arch_merge_divergent_struct`. Conclusion: layout, alignment, and
   per-arch shape are all represented faithfully — #3761 is solved by the in-house pipeline.
 
-#### Coverage vs win32metadata + breadth bottleneck (litmus)
+#### Coverage vs win32metadata (litmus)
 
-A name-overlap probe (`test_metadata::coverage_probe`, `#[ignore]`d — needs the reference
-`winmd/Windows.Win32.winmd` + a full scrape) compares the in-house winmd against the
-win32metadata reference, **ignoring namespace**: ours 47,647 names (9,326 types / 6,080 fns /
-32,241 consts) vs theirs 150,206 — **~20.1% name coverage**, with 17,522 ours-only (the
-nominal-layer extras: faithful typedef aliases + un-collapsed constants). Fidelity *within*
-covered headers is high; the gap is pure breadth.
-
-**Key finding: breadth is not gated by the header list.** Adding 8 system/crypto headers
-grew the corpus by only +80 names — already in the `windows.h` closure. `d2d1.h` adds ~926
-(20.1% coverage). The remaining ~80% is gated by **scrape bugs on COM-heavy / networking
-headers**:
-1. **Winsock ordering** — `winsock2.h` after the `windows.h` prelude → `redefinition of
-   'sockaddr'`. Needs `WIN32_LEAN_AND_MEAN` / pre-include ordering.
-2. **Multi-header COM base drop** — `d2d1.h` alone scrapes clean (base
-   `ID2D1SimplifiedGeometrySink` emitted, 153 partitions). Adding `d3d11`+`dxgi`+`dwrite`+
-   `wincodec`+`shlobj`+`propsys` together makes that base vanish (defined nowhere) → rdl→winmd
-   `type not found`. `ref_map` is empty in flat mode, so it's not the cross-winmd guard; the
-   cause is partition/scope-sweep interaction across overlapping graphics includes. **Next
-   focus.** Also: stale partial-run `.rdl` files poison reruns — the tool should clear its
-   output dir before scraping.
-3. WDK winmd still untouched.
-
-**CI gate landed:** `tool_win32` added to the `gen` workflow matrix (with the LLVM/SDK setup
-the `webview` tool already uses) — CI now fails if the committed `metadata/win32` corpus is
-out of date, the same idempotency contract as every other generator.
+`test_metadata::coverage_probe` (`#[ignore]`d — needs the reference `winmd/Windows.Win32.winmd`)
+diffs names ignoring namespace. Current: 49,434 vs 150,206 = **20.7%**, fidelity high within
+covered headers. Adding 8 system/crypto headers grew the corpus only +80 (already in the
+`windows.h` closure) — breadth is gated by scrape bugs, not the header list. See the Status
+review scoreboard above for the live numbers, blockers, and decisions.

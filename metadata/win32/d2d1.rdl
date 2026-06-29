@@ -204,6 +204,7 @@ mod Windows {
         const D2D1_INTERPOLATION_MODE_DEFINITION_MIPMAP_LINEAR: i32 = 7;
         const D2D1_INTERPOLATION_MODE_DEFINITION_MULTI_SAMPLE_LINEAR: i32 = 3;
         const D2D1_INTERPOLATION_MODE_DEFINITION_NEAREST_NEIGHBOR: i32 = 0;
+        const D2D1_INVALID_TAG: i32 = -1;
         #[repr(i32)]
         #[flags]
         enum D2D1_LAYER_OPTIONS {
@@ -389,7 +390,7 @@ mod Windows {
             fn CreatePathGeometry(&self, pathGeometry: *mut ID2D1PathGeometry) -> HRESULT;
             fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] dashes: *const FLOAT, dashesCount: UINT32, strokeStyle: *mut ID2D1StrokeStyle) -> HRESULT;
             fn CreateDrawingStateBlock(&self, #[opt] drawingStateDescription: *const D2D1_DRAWING_STATE_DESCRIPTION, #[r#in] #[opt] textRenderingParams: *mut IDWriteRenderingParams, drawingStateBlock: *mut ID2D1DrawingStateBlock) -> HRESULT;
-            fn CreateWicBitmapRenderTarget(&self, #[r#in] target: *mut IWICBitmap, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, renderTarget: *mut ID2D1RenderTarget) -> HRESULT;
+            fn CreateWicBitmapRenderTarget(&self, target: IWICBitmap, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, renderTarget: *mut ID2D1RenderTarget) -> HRESULT;
             fn CreateHwndRenderTarget(&self, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, hwndRenderTargetProperties: *const D2D1_HWND_RENDER_TARGET_PROPERTIES, hwndRenderTarget: *mut ID2D1HwndRenderTarget) -> HRESULT;
             fn CreateDxgiSurfaceRenderTarget(&self, dxgiSurface: IDXGISurface, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, renderTarget: *mut ID2D1RenderTarget) -> HRESULT;
             fn CreateDCRenderTarget(&self, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES, dcRenderTarget: *mut ID2D1DCRenderTarget) -> HRESULT;
@@ -486,7 +487,7 @@ mod Windows {
         #[guid(0x2cd90694_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1RenderTarget: ID2D1Resource {
             fn CreateBitmap(&self, size: D2D1_SIZE_U, #[opt] srcData: *const void, pitch: UINT32, bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
-            fn CreateBitmapFromWicBitmap(&self, #[r#in] wicBitmapSource: *mut IWICBitmapSource, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
+            fn CreateBitmapFromWicBitmap(&self, wicBitmapSource: IWICBitmapSource, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
             fn CreateSharedBitmap(&self, riid: &IID, #[r#in] #[out] data: *mut void, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
             fn CreateBitmapBrush(&self, #[opt] bitmap: ID2D1Bitmap, #[opt] bitmapBrushProperties: *const D2D1_BITMAP_BRUSH_PROPERTIES, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, bitmapBrush: *mut ID2D1BitmapBrush) -> HRESULT;
             fn CreateSolidColorBrush(&self, color: *const D2D1_COLOR_F, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, solidColorBrush: *mut ID2D1SolidColorBrush) -> HRESULT;
@@ -587,7 +588,5 @@ mod Windows {
         struct IDWriteRenderingParams {}
         struct IDWriteTextFormat {}
         struct IDWriteTextLayout {}
-        struct IWICBitmap {}
-        struct IWICBitmapSource {}
     }
 }

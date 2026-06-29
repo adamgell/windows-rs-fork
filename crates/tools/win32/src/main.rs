@@ -31,11 +31,11 @@ const CLANG_ARGS: [&str; 2] = ["-x", "c++"];
 /// scraper can read. See the file header in `sal.h` for details.
 const SAL_SHIM: &str = "crates/tools/win32/src/sal.h";
 
-/// Prelude included ahead of every API header. Most SDK headers assume the
-/// fundamental types (`HANDLE`, `DWORD`, `HWND`, …) are already in scope via
-/// `windows.h`; parsing the headers as a single translation unit with this prelude
-/// satisfies those prerequisites.
-const PRELUDE: &str = "#include <windows.h>";
+/// Prelude included ahead of every API header. `winsock2.h` precedes `windows.h` so
+/// its include guard suppresses the legacy `winsock.h` that `windows.h` would otherwise
+/// pull (avoiding the `sockaddr` redefinition); most SDK headers then assume the
+/// fundamental types (`HANDLE`, `DWORD`, `HWND`, …) are in scope via `windows.h`.
+const PRELUDE: &str = "#include <winsock2.h>\n#include <windows.h>";
 
 /// The orchestration manifest: a small, mechanical description of which SDK headers
 /// to emit (partitioned by their defining header) and the import libraries that
