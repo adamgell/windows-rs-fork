@@ -1411,13 +1411,13 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
    arch-duplicate symbols ([#4186](https://github.com/microsoft/windows-rs/issues/4186)),
    and nested-type reconstruction ([#4167](https://github.com/microsoft/windows-rs/issues/4167)).
    These only appear at scale and gate everything downstream.
-2. **Single-arch parse — DONE (opt-in arch-merge).** `tool_win32` now takes an `archs`
-   manifest key; `["x64","arm64","x86"]` scrapes each clang triple to a throwaway winmd and
-   folds them with `metadata::merge().arch_input(bits)`. Committed RDL stays x64-canonical;
-   the x64↔arm64 delta is one file (`winnt.rdl`, ~80 names: `CONTEXT`/`DISPATCHER_CONTEXT`
-   shapes, `ARM64_*`, differing `CONTEXT_*` values). The merge tags 12 type-level deltas with
-   `SupportedArchitecture`. **Caveat:** arch-divergent *constants* (`CONTEXT_ALL=…`) are apis
-   fields, not TypeDefs, so the Merger leaves them x64-only — a remaining limitation.
+2. **Single-arch parse — DONE (opt-in arch-merge, type + member level).** `tool_win32` takes
+   an `archs` manifest key; `["x64","arm64","x86"]` scrapes each clang triple to a throwaway
+   winmd and folds them with `metadata::merge().arch_input(bits)`. Committed RDL stays
+   x64-canonical; the x64↔arm64 delta is one file (`winnt.rdl`, ~80 names). The merge tags
+   type-level deltas *and* unions apis members so arch-divergent constants (`CONTEXT_ALL`'s two
+   values) and arch-only functions are each kept and tagged with `SupportedArchitecture`
+   (193 fields tagged on a x64+arm64 run). Covered by `test_metadata::merge::arch_merge_constants`.
 3. **Nominal-layer policy is an unmade *decision*, not code.** Either re-collapse aliases
    and re-synthesize the flag/enum groupings downstream to keep `windows`/`windows-sys`
    diffs small, or adopt the faithful spelling as the new baseline (one large mechanical
@@ -1457,8 +1457,8 @@ dominant remaining gap is now *breadth*, and curation has been essentially elimi
    **39,996 top-level defs, 0 cross-file collisions** — flat-namespace + USR dedup holds at
    scale, so the §7 blockers (#4166 overloads, #4186 arch-dupes) are confirmed *multi-arch
    merge* concerns, not single-arch scrape concerns.
-3. **Multi-arch merge — DONE.** `archs` manifest key + per-arch scrape + arch-merge wired;
-   x64+arm64 tagged. Next: arch-divergent constant tagging + a multi-arch winmd CI run.
+3. **Multi-arch merge — DONE (type + member level).** `archs` manifest key + per-arch scrape +
+   arch-merge; x64+arm64 tags type and apis-member deltas (constants/functions). Next: a CI run.
 4. **Get a user decision on the nominal-layer policy** (gap 3) — a judgment call that gates
    the flip.
 
@@ -1531,3 +1531,9 @@ current breadth is **one file** (`winnt.rdl`): CPU `CONTEXT`/`DISPATCHER_CONTEXT
 deltas. **Known limitation:** the Merger annotates only TypeDefs, so arch-divergent *constants*
 (apis fields, e.g. `CONTEXT_ALL`) silently keep the x64 value — matching win32metadata's
 practical behaviour, but a true-fidelity gap to revisit if windows-sys needs per-arch consts.
+
+**Update — member-level arch tagging landed.** The Merger now unions the members of types
+present on all arches: apis-class fields/methods are keyed by `(name, type/sig, value)` across
+copies, so arch-divergent constants (`CONTEXT_ALL`'s x64 and arm64 values) and arch-only
+functions are each emitted once with a `SupportedArchitecture` tag rather than collapsing to
+x64. A x64+arm64 run tags ~193 fields. Regression-tested by `test_metadata::merge`.
