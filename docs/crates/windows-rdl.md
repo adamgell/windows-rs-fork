@@ -1386,35 +1386,54 @@ landed; §6 (IDL/COM) partial via the SAL shim; §7 (round-trip) untouched. No s
 fidelity regression on the covered surface — every delta is one of the three nominal patterns.
 
 **Self-sustaining verdict: close in fidelity, far in breadth, and the design scales.** Within
-scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
+scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **20,975 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **52.7% name coverage**
-(79,085 overlap vs 150,206; we emit 115,171 names, 36,086 ours-only). The major scrape bugs that
+names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **65.5% name coverage**
+(142,668 overlap vs 217,947; we emit 163,643 names, 20,975 ours-only). This figure counts enum
+*members* on both sides (see the metric note below) — win32metadata groups ~67k constants as enum
+fields that we emit flat in `Apis`, so an `Apis`-only comparison badly understates parity. The major
+scrape bugs that
 blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
 over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
 `<name>__` value-struct drop, variadic function-pointer typedef, the device-driver `DEFINE_GUID` wall
 via a satellite TU); the remaining gap is simply that we
-traverse **~100 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique
+traverse **~110 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique
 headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→52.7%
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage to **65.5%**
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
 CNG crypto, RPC, UI Automation, text services, WFP, kernel streaming, BDA broadcast, WebAuthn/APPX/
-FSRM/PLA, spatial audio, transactional NTFS), each umbrella family yielding ~0.3–2%. We are on
-track to **exceed** win32metadata parity on a design that is ~90 manifest lines + automatic closure
+FSRM/PLA, spatial audio, transactional NTFS, NTSTATUS, ODBC, ESE/JET, VDS, NVMe, MSHTML+DISPID,
+MSXML, Windows Media Player, OpenGL, Web Services), each umbrella family yielding ~0.3–6%. We are on
+track to **exceed** win32metadata parity on a design that is ~110 manifest lines + automatic closure
 rather than 336 config/`.rsp`/manual-`.cs` files. To be precise about the fidelity claim: on the
 headers we have scraped — including the hard cases win32metadata gets wrong or omits (CONTEXT/#3761,
-multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~30k
-names they drop. We have **not** asserted blanket field-by-field parity across all ~150k overlapping
+multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~21k
+names they drop. We have **not** asserted blanket field-by-field parity across all ~143k overlapping
 names; the intersection diffs (below) show only the documented *nominal* deltas, but the honest scope
-is "high fidelity on the scraped surface", and that surface is now ~52% of theirs.
+is "high fidelity on the scraped surface", and that surface is now ~66% of theirs.
+
+**Metric note — count enum members on both sides.** `coverage_probe` treats every constant-valued
+field of a non-`Apis` type as a name (not just `Apis` methods/fields). This matters because the two
+projections place constants differently: win32metadata folds thousands of `#define`s into typed
+enums (e.g. `FILE_ATTRIBUTE_NORMAL` is a member of `FILE_FLAGS_AND_ATTRIBUTES`), while we emit many of
+the same constants flat in `Apis`. An `Apis`-only name set would count ours but not theirs, so a
+categorization of the raw `Apis`-only "ours-only" names showed **12,705 of them are in fact
+win32metadata enum members** — real, matched constants, not divergence. Counting members symmetrically
+gives the honest figure and shrinks true ours-only to ~21k (dominated by **~7,700 pointer-type
+aliases** `type PFOO = *mut FOO` that win32metadata inlines, plus A/W struct variants, versioned
+structs, and real enum tags they rename — all faithful, not noise). Genuine junk is negligible (~8
+`WINAPI_FAMILY` version macros); the scope/reachability sweep already removed the CRT/internal noise.
+One faithful gap remains on the *theirs* side: string-valued `#define`s (e.g. `REGSTR_*`, some `WPD_*`)
+that our integer-only macro-eval path cannot fold — a separate, lower-priority string-const recovery
+task, not noise.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~210 → 544 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 115,171 names; 79,085 overlap (**52.7%**); 36,086 ours-only | 150,206 |
-| Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
+| Entry headers | ~250 → 563 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 163,643 names; 142,668 overlap (**65.5%**); 20,975 ours-only | 217,947 |
+| Curation | `win32.toml` ~110 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
 **Decisions.** Nominal-layer → adopt faithful spelling (Option B), **deferred** until breadth
@@ -1453,39 +1472,59 @@ and the diff shows exactly what moved. **Local regen:** restore the packages
 `dotnet restore` produces) or the `packages.config` flat layout (`<Id>.<Version>/`, what CI's `nuget
 restore -PackagesDirectory` produces), so both reproduce byte-for-byte.
 
-**Scrape performance — parallel macro evaluation.** Profiling the full `windows.h`-closure scrape
-showed the libclang *parse* is cheap (~0.7 s for the whole closure); the wall time was dominated
-(~85%) by the macro **second pass**. The scraper cannot fold complex `#define`s (`(A|B)`,
-casts, …) from tokens alone, so for each defining-header partition it builds a synthetic TU
-(the header closure plus one `enum { __rdl_eval_NAME = NAME };` per candidate macro) and reads the
-evaluated enumerator values. With a few hundred partitions carrying macros, that was a few hundred
-*full re-parses* of the closure, run sequentially. These per-partition evaluations are independent,
-so they now run **concurrently** (`evaluate_macros_parallel`, `std::thread::scope` with
-`available_parallelism` workers; no new dependency). Each worker owns its own libclang `Index` and
-loads `libclang` into its thread (clang-sys keeps the handle in thread-local storage), since a
-`CXIndex` must not be shared across threads but independent indexes parse safely in parallel
-(stress-verified). Results are written back **by input position**, so the deterministic
-first-owner-wins merge is untouched and the emitted corpus is **byte-identical** to the sequential
-pass — verified by an empty `git diff` after regeneration. End-to-end scrape time dropped ~3× (from
-~890 s to ~290 s on an 8-thread box); the win scales with cores. Note that batching all candidates
-into *one* shared eval TU is **not** equivalent: clang's diagnostic cap and error-recovery *cascade*
-silently corrupt valid neighbouring macros (both the error attribution that drops non-constant
-macros and the constant-folding of adjacent valid ones), so per-partition isolation — which
-naturally groups each header's all-good or all-bad macro families apart — must be preserved.
+**Scrape performance — union-batched macro evaluation.** Profiling the full `windows.h`-closure
+scrape showed the libclang *parse* is cheap (~0.7 s for the whole closure); the wall time was
+dominated (~85%) by the macro **second pass**. The scraper cannot fold complex `#define`s (`(A|B)`,
+casts, …) from tokens alone, so it builds a synthetic TU (the header closure plus one
+`enum { __rdl_eval_NAME = NAME };` per candidate macro) and reads the evaluated enumerator values.
+The original design did this **per defining-header partition** — a few hundred *full re-parses* of
+the closure. Because a macro's value is partition-independent (the synthetic TU always embeds the
+whole closure), the partition split only decides *which file owns* the constant, never its value. So
+`evaluate_macros_parallel` now evaluates the **deduplicated union** of every partition's pending
+macros, split into one contiguous chunk per worker (`std::thread::scope`, `available_parallelism`
+workers; no new dependency), i.e. just `num_workers` synthetic TUs total instead of one-per-partition.
+Each `Const` is then routed to its first-owning partition by draining a `name → Const` map in
+input-position order (`map.remove`), so the deterministic **first-owner-wins** merge is preserved and
+the corpus is idempotent (stable MD5 across repeated regenerations, verified by an empty `git diff`).
+Each worker owns its own libclang `Index` and loads `libclang` into its thread (clang-sys keeps the
+handle in thread-local storage), since a `CXIndex` must not be shared across threads but independent
+indexes parse safely in parallel. End-to-end scrape time dropped a further ~2× (≈390 s → ≈193 s on an
+8-thread box) on top of the earlier parallelisation.
 
-**Scrape cost & scalability — the second pass grows with breadth.** Because the macro second pass
-does one full closure re-parse per *macro-bearing* partition, total scrape time scales roughly with
-(number of such partitions) × (closure parse cost), and the closure parse cost itself creeps up as
-more umbrella headers are added. Concretely, across one breadth session the wall time grew ~300 s →
-~410 s as partitions went 461 → 544. Two facts bound the worry: (1) a **release build does not help**
-— the scrape is libclang(native)-bound, not Rust-bound (a release `tool_win32` measured 298 s vs
-296 s debug), so the only Rust-side lever (parallelism) is already taken; (2) the cost is still well
-inside win32metadata's own baseline (below). The next perf lever, if the second pass becomes the
-bottleneck, is to **cache the closure parse as a clang preamble/PCH and reparse only the small
-per-partition macro block** instead of the whole closure each time — promising (PCH reuse was ~17×
-faster per stem in a probe) but it changed clang's diagnostic results vs a full reparse, so it must
-be re-validated against the byte-identical gate before adoption. It is recorded as a future
-optimization, not a committed plan.
+**Batching is only safe with `-ferror-limit=0`.** Packing hundreds of candidate macros into one eval
+TU blows past clang's default diagnostic cap (~19 errors), after which clang stops *reporting* errors
+— so a non-constant macro beyond the cap (a function-style alias like `#define SetEntriesInAcl
+SetEntriesInAclW`, or a wide-string `#define`) would produce no diagnostic, slip past the
+error-attribution filter, and leak as a bogus `const X = 0`. Both synthetic eval functions therefore
+pass **`-ferror-limit=0`** (unlimited): error-limit only governs which *errors* are reported, never
+which valid integer macros get values, so an unlimited limit can only drop *more* bad macros, never a
+good one. This directly reverses the earlier worry that batching corrupts neighbours — with the cap
+removed, every non-constant macro in the batch is reported and dropped, exactly as in the isolated
+case. Fixing this also exposed a **latent bug in the per-partition code**: it *already* leaked bogus
+`=0` consts wherever a single big header (winnt, certsrv, cfgmgr32, …) carried more than ~19
+non-constant macros in its pending set. Enabling the unlimited limit removed **4,578 bogus consts**
+(~4,495 uppercase function-alias macros + ~49 wide-string macros) — a fidelity improvement, not a
+loss: those names were never integer constants. win32metadata emits the function aliases as
+*functions*; the wide-string `#define`s (some of which are token-concatenations of other string
+macros, e.g. `wszA wszB`) remain a separate, lower-priority *string-const* recovery task.
+
+**Scrape cost & scalability — now bounded by worker count, not partition count.** With union-batching
+the closure is re-parsed only `num_workers` times per scrape regardless of how many partitions carry
+macros, so total second-pass time no longer grows linearly with breadth — only each worker's macro
+block lengthens as more umbrella headers are added. Two facts bound the residual cost: (1) a **release
+build does not help** — the scrape is libclang(native)-bound, not Rust-bound (a release `tool_win32`
+measured within ~1% of debug), so the only Rust-side lever (parallelism) is already taken; (2) the
+cost is still well inside win32metadata's own baseline (below). The next perf lever, if the second
+pass becomes the bottleneck again, is to **cache the closure parse as a clang preamble/PCH and reparse
+only the small per-worker macro block** — promising (PCH reuse was ~17× faster per stem in a probe)
+but it changed clang's diagnostic results vs a full reparse, so it must be re-validated against the
+idempotency gate before adoption. It is recorded as a future optimization, not a committed plan.
+One concrete data point on the closure-parse term: adding `mshtml.h` (the HTML DOM, the single
+heaviest umbrella header — it pulled in ~6,200 `DISPID_` constants and the full HTML interface set for
+a +5.8% coverage jump) raised the local scrape from ~193 s to ~250–320 s. That is a worthwhile
+trade for the coverage, but it is the clearest example of the closure-parse cost (not the macro pass)
+being the term that grows with breadth, and the first candidate to revisit if CI wall time becomes a
+concern.
 
 **Baseline — win32metadata's own build is 25–30 min.** For calibration: win32metadata's
 `CONTRIBUTING.md` states a full build takes **25–30 minutes**, its Azure/GitHub pipelines set

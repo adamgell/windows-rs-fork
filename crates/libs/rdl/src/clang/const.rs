@@ -165,8 +165,14 @@ impl Const {
         let synthetic = format!("{input}.__rdl_eval__.cpp");
 
         // Parse with KeepGoing so that macros that are not valid integer
-        // constant expressions (e.g. string macros) don't abort the TU.
-        let tu = index.parse_unsaved(&synthetic, &source, args, CXTranslationUnit_KeepGoing)?;
+        // constant expressions (e.g. string macros) don't abort the TU, and with
+        // an unlimited error count (`-ferror-limit=0`) so that *every* bad macro is
+        // reported as an error and dropped — clang's default limit (~19) would
+        // silently stop reporting once a batch of candidates exceeds it, leaking the
+        // error-recovered `0` values of the un-reported macros.
+        let eval_args: Vec<&str> = args.iter().copied().chain(["-ferror-limit=0"]).collect();
+        let tu =
+            index.parse_unsaved(&synthetic, &source, &eval_args, CXTranslationUnit_KeepGoing)?;
 
         let mut results = collect_eval_results(&tu)?;
         let bad = errored_macro_names(&tu, &synthetic, &line_of_name);
@@ -209,7 +215,12 @@ impl Const {
 
         const SYNTHETIC: &str = "__rdl_input_str_eval__.cpp";
 
-        let tu = index.parse_unsaved(SYNTHETIC, &source, args, CXTranslationUnit_KeepGoing)?;
+        // `-ferror-limit=0` (unlimited) so every non-constant macro in the batch is
+        // reported and dropped; clang's default limit would let macros past the cutoff
+        // leak their error-recovered `0` value. See [`Const::evaluate_macros`].
+        let eval_args: Vec<&str> = args.iter().copied().chain(["-ferror-limit=0"]).collect();
+        let tu =
+            index.parse_unsaved(SYNTHETIC, &source, &eval_args, CXTranslationUnit_KeepGoing)?;
 
         let mut results = collect_eval_results(&tu)?;
         let bad = errored_macro_names(&tu, SYNTHETIC, &line_of_name);

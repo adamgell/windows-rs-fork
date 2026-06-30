@@ -21,6 +21,15 @@ fn names(path: &str) -> (BTreeSet<String>, usize, usize, usize) {
         } else {
             all.insert(n.to_string());
             types += 1;
+            // Count enum members too: win32metadata groups thousands of constants
+            // as enum fields while we may emit them flat in Apis. Counting member
+            // names on both sides keeps the parity metric apples-to-apples.
+            for f in ty.fields() {
+                if f.constant().is_some() {
+                    all.insert(f.name().to_string());
+                    consts += 1;
+                }
+            }
         }
     }
     (all, types, funcs, consts)

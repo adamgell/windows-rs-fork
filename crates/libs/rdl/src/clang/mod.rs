@@ -1476,71 +1476,110 @@ enum MacroSource<'a> {
 /// Evaluate every stem's pending macro names concurrently, returning one result vector
 /// per input entry in the original order.
 ///
-/// Each per-stem evaluation re-parses a synthetic translation unit (the header closure
-/// plus one enum per candidate macro); these parses dominate the scrape's wall time yet
-/// are fully independent, so they are distributed across worker threads. A libclang
-/// `CXIndex` must not be shared across threads, but independent indexes parse
-/// concurrently safely, so every worker owns its own [`Index`]. Results are written back
-/// by input position, leaving the deterministic first-owner-wins merge untouched.
+/// Evaluate the macro second pass for every partition, but parse the header closure as
+/// few times as possible.
+///
+/// A macro's *value* does not depend on which partition referenced it: every synthetic
+/// evaluation TU `#include`s the **whole** closure, so a given `#define` resolves to one
+/// translation-unit-wide value regardless of the file it is attributed to. The
+/// per-partition split only decides *which file owns* the emitted const (first-owner-wins).
+/// So instead of re-parsing the full closure once per macro-bearing partition (the dominant
+/// cost of the scrape — hundreds of redundant full-closure parses), the deduplicated
+/// **union** of all pending macro names is evaluated in a handful of synthetic TUs — one
+/// per worker thread — and the results are routed back to the first partition that
+/// requested each name, leaving the deterministic first-owner-wins merge byte-for-byte
+/// identical to a per-partition pass.
+///
+/// A libclang `CXIndex` must not be shared across threads, but independent indexes parse
+/// concurrently safely, so every worker owns its own [`Index`].
 fn evaluate_macros_parallel(
     all_consts: &[(String, Vec<String>)],
     source: MacroSource<'_>,
     args: &[&str],
 ) -> Result<Vec<Vec<Const>>, Error> {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-
     let n = all_consts.len();
     if n == 0 {
         return Ok(vec![]);
     }
 
-    let next = AtomicUsize::new(0);
-    let workers = std::thread::available_parallelism()
-        .map_or(1, |p| p.get())
-        .min(n);
-
-    std::thread::scope(|scope| -> Result<Vec<Vec<Const>>, Error> {
-        let handles: Vec<_> = (0..workers)
-            .map(|_| {
-                scope.spawn(|| -> Result<Vec<(usize, Vec<Const>)>, Error> {
-                    // clang-sys loads `libclang` into thread-local storage, so each worker
-                    // must load it before use; the guard unloads it when the thread ends.
-                    let _library = Library::new()?;
-                    // One index per worker: created and dropped on this thread, never shared.
-                    let index = Index::new()?;
-                    let mut local = vec![];
-                    loop {
-                        let i = next.fetch_add(1, Ordering::Relaxed);
-                        if i >= n {
-                            break;
-                        }
-                        let pending = &all_consts[i].1;
-                        let consts = match source {
-                            MacroSource::File(input) => {
-                                Const::evaluate_macros(input, pending, &index, args)?
-                            }
-                            MacroSource::Str(content) => {
-                                Const::evaluate_macros_str(content, pending, &index, args)?
-                            }
-                        };
-                        local.push((i, consts));
-                    }
-                    Ok(local)
-                })
-            })
-            .collect();
-
-        let mut out: Vec<Vec<Const>> = (0..n).map(|_| Vec::new()).collect();
-        for handle in handles {
-            let local = handle
-                .join()
-                .map_err(|_| Error::new("macro evaluation worker panicked", "", 0, 0))??;
-            for (i, consts) in local {
-                out[i] = consts;
+    // The deduplicated union of every partition's pending macro names, in first-seen order.
+    // Evaluating each name once (rather than once per partition that references it) is what
+    // collapses the redundant full-closure re-parses.
+    let mut seen = HashSet::new();
+    let mut union: Vec<String> = vec![];
+    for (_, names) in all_consts {
+        for name in names {
+            if seen.insert(name.as_str()) {
+                union.push(name.clone());
             }
         }
-        Ok(out)
-    })
+    }
+
+    // Evaluate the union, split into one contiguous chunk per worker. Each chunk is a single
+    // synthetic TU (the closure plus that chunk's evaluation enums), so the closure is parsed
+    // `workers` times total instead of once per partition.
+    let evaluated_union: Vec<Const> = if union.is_empty() {
+        vec![]
+    } else {
+        let workers = std::thread::available_parallelism()
+            .map_or(1, |p| p.get())
+            .min(union.len());
+        let chunk_size = union.len().div_ceil(workers);
+
+        std::thread::scope(|scope| -> Result<Vec<Const>, Error> {
+            let handles: Vec<_> = union
+                .chunks(chunk_size)
+                .map(|chunk| {
+                    scope.spawn(move || -> Result<Vec<Const>, Error> {
+                        // clang-sys loads `libclang` into thread-local storage, so each
+                        // worker must load it before use; the guard unloads it at thread end.
+                        let _library = Library::new()?;
+                        // One index per worker: created and dropped on this thread, never shared.
+                        let index = Index::new()?;
+                        match source {
+                            MacroSource::File(input) => {
+                                Const::evaluate_macros(input, chunk, &index, args)
+                            }
+                            MacroSource::Str(content) => {
+                                Const::evaluate_macros_str(content, chunk, &index, args)
+                            }
+                        }
+                    })
+                })
+                .collect();
+
+            let mut all = vec![];
+            for handle in handles {
+                all.extend(
+                    handle
+                        .join()
+                        .map_err(|_| Error::new("macro evaluation worker panicked", "", 0, 0))??,
+                );
+            }
+            Ok(all)
+        })?
+    };
+
+    // Route each evaluated const back to the *first* partition (in `all_consts` order) whose
+    // pending list requested it: `remove` hands the value to that partition and leaves later
+    // partitions with `None`, exactly reproducing the first-owner-wins selection a
+    // per-partition pass would make. Names that failed to evaluate are absent from the map
+    // and dropped everywhere, as before.
+    let mut map: HashMap<String, Const> = evaluated_union
+        .into_iter()
+        .map(|c| (c.name.clone(), c))
+        .collect();
+    let mut out: Vec<Vec<Const>> = Vec::with_capacity(n);
+    for (_, names) in all_consts {
+        let mut consts = vec![];
+        for name in names {
+            if let Some(c) = map.remove(name) {
+                consts.push(c);
+            }
+        }
+        out.push(consts);
+    }
+    Ok(out)
 }
 
 /// The context the per-header walk needs to run the macro second-pass evaluator: the
