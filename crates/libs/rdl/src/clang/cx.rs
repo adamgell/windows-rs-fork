@@ -845,6 +845,8 @@ impl Type {
             // MSVC `long double` is 64-bit (identical to `double`).
             CXType_LongDouble => metadata::Type::F64,
             CXType_WChar => metadata::Type::U16,
+            CXType_Char16 => metadata::Type::U16,
+            CXType_Char32 => metadata::Type::U32,
             CXType_Enum | CXType_Record => {
                 let decl = self.ty();
                 let tag_name = decl.name();
@@ -1042,6 +1044,8 @@ fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
             | CXType_Float
             | CXType_Double
             | CXType_WChar
+            | CXType_Char16
+            | CXType_Char32
     )
     .then(|| scalar_kind_to_type(canonical.kind()))
 }
@@ -1070,8 +1074,8 @@ fn scalar_kind_to_type(kind: CXTypeKind) -> metadata::Type {
     match kind {
         CXType_Bool => metadata::Type::Bool,
         CXType_Char_U | CXType_UChar => metadata::Type::U8,
-        CXType_UShort | CXType_WChar => metadata::Type::U16,
-        CXType_UInt | CXType_ULong => metadata::Type::U32,
+        CXType_UShort | CXType_WChar | CXType_Char16 => metadata::Type::U16,
+        CXType_UInt | CXType_ULong | CXType_Char32 => metadata::Type::U32,
         CXType_ULongLong => metadata::Type::U64,
         CXType_Char_S | CXType_SChar => metadata::Type::I8,
         CXType_Short => metadata::Type::I16,

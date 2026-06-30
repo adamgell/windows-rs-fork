@@ -1,0 +1,143 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        struct DSREG_JOIN_INFO {
+            joinType: DSREG_JOIN_TYPE,
+            pJoinCertificate: PCCERT_CONTEXT,
+            pszDeviceId: LPWSTR,
+            pszIdpDomain: LPWSTR,
+            pszTenantId: LPWSTR,
+            pszJoinUserEmail: LPWSTR,
+            pszTenantDisplayName: LPWSTR,
+            pszMdmEnrollmentUrl: LPWSTR,
+            pszMdmTermsOfUseUrl: LPWSTR,
+            pszMdmComplianceUrl: LPWSTR,
+            pszUserSettingSyncUrl: LPWSTR,
+            pUserInfo: *mut DSREG_USER_INFO,
+        }
+        #[repr(i32)]
+        enum DSREG_JOIN_TYPE {
+            DSREG_UNKNOWN_JOIN = 0,
+            DSREG_DEVICE_JOIN = 1,
+            DSREG_WORKPLACE_JOIN = 2,
+        }
+        struct DSREG_USER_INFO {
+            pszUserEmail: LPWSTR,
+            pszUserKeyId: LPWSTR,
+            pszUserKeyName: LPWSTR,
+        }
+        const NETSETUP_ACCT_CREATE: i32 = 2;
+        const NETSETUP_ACCT_DELETE: i32 = 4;
+        const NETSETUP_ALT_SAMACCOUNTNAME: i32 = 131072;
+        const NETSETUP_AMBIGUOUS_DC: i32 = 4096;
+        const NETSETUP_DEFER_SPN_SET: i32 = 256;
+        const NETSETUP_DNS_NAME_CHANGES_ONLY: i32 = 4096;
+        const NETSETUP_DOMAIN_JOIN_IF_JOINED: i32 = 32;
+        const NETSETUP_DONT_CONTROL_SERVICES: i32 = 16384;
+        const NETSETUP_FORCE_SPN_SET: i32 = 65536;
+        const NETSETUP_IGNORE_UNSUPPORTED_FLAGS: i32 = 268435456;
+        const NETSETUP_INSTALL_INVOCATION: i32 = 262144;
+        const NETSETUP_JOIN_DC_ACCOUNT: i32 = 512;
+        const NETSETUP_JOIN_DOMAIN: i32 = 1;
+        const NETSETUP_JOIN_READONLY: i32 = 2048;
+        #[repr(i32)]
+        enum NETSETUP_JOIN_STATUS {
+            NetSetupUnknownStatus = 0,
+            NetSetupUnjoined = 1,
+            NetSetupWorkgroupName = 2,
+            NetSetupDomainName = 3,
+        }
+        const NETSETUP_JOIN_UNSECURE: i32 = 64;
+        const NETSETUP_JOIN_WITH_NEW_NAME: i32 = 1024;
+        const NETSETUP_MACHINE_PWD_PASSED: i32 = 128;
+        #[repr(i32)]
+        enum NETSETUP_NAME_TYPE {
+            NetSetupUnknown = 0,
+            NetSetupMachine = 1,
+            NetSetupWorkgroup = 2,
+            NetSetupDomain = 3,
+            NetSetupNonExistentDomain = 4,
+            NetSetupDnsMachine = 5,
+        }
+        const NETSETUP_NO_ACCT_REUSE: i32 = 131072;
+        const NETSETUP_NO_NETLOGON_CACHE: i32 = 8192;
+        const NETSETUP_PROCESS_OFFLINE_FLAGS: i32 = 17569;
+        struct NETSETUP_PROVISIONING_PARAMS {
+            dwVersion: DWORD,
+            lpDomain: LPCWSTR,
+            lpHostName: LPCWSTR,
+            lpMachineAccountOU: LPCWSTR,
+            lpDcName: LPCWSTR,
+            dwProvisionOptions: DWORD,
+            aCertTemplateNames: *mut LPCWSTR,
+            cCertTemplateNames: DWORD,
+            aMachinePolicyNames: *mut LPCWSTR,
+            cMachinePolicyNames: DWORD,
+            aMachinePolicyPaths: *mut LPCWSTR,
+            cMachinePolicyPaths: DWORD,
+            lpNetbiosName: LPWSTR,
+            lpSiteName: LPWSTR,
+            lpPrimaryDNSDomain: LPWSTR,
+        }
+        const NETSETUP_PROVISIONING_PARAMS_CURRENT_VERSION: i32 = 2;
+        const NETSETUP_PROVISIONING_PARAMS_WIN8_VERSION: i32 = 1;
+        const NETSETUP_PROVISION_CHECK_PWD_ONLY: u32 = 2147483648;
+        const NETSETUP_PROVISION_DOWNLEVEL_PRIV_SUPPORT: i32 = 1;
+        const NETSETUP_PROVISION_ONLINE_CALLER: i32 = 1073741824;
+        const NETSETUP_PROVISION_PERSISTENTSITE: i32 = 32;
+        const NETSETUP_PROVISION_REUSE_ACCOUNT: i32 = 2;
+        const NETSETUP_PROVISION_ROOT_CA_CERTS: i32 = 16;
+        const NETSETUP_PROVISION_SKIP_ACCOUNT_SEARCH: i32 = 8;
+        const NETSETUP_PROVISION_USE_DEFAULT_PASSWORD: i32 = 4;
+        const NETSETUP_SET_MACHINE_NAME: i32 = 32768;
+        const NETSETUP_VALID_UNJOIN_FLAGS: i32 = 268435972;
+        const NETSETUP_WIN9X_UPGRADE: i32 = 16;
+        #[repr(i32)]
+        enum NET_COMPUTER_NAME_TYPE {
+            NetPrimaryComputerName = 0,
+            NetAlternateComputerNames = 1,
+            NetAllComputerNames = 2,
+            NetComputerNameTypeMax = 3,
+        }
+        const NET_IGNORE_UNSUPPORTED_FLAGS: i32 = 1;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetAddAlternateComputerName(#[opt] Server: LPCWSTR, AlternateName: LPCWSTR, #[opt] DomainAccount: LPCWSTR, #[opt] DomainAccountPassword: LPCWSTR, Reserved: ULONG) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetCreateProvisioningPackage(pProvisioningParams: PNETSETUP_PROVISIONING_PARAMS, ppPackageBinData: *mut PBYTE, #[opt] pdwPackageBinDataSize: *mut DWORD, ppPackageTextData: *mut LPWSTR) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetEnumerateComputerNames(#[opt] Server: LPCWSTR, NameType: NET_COMPUTER_NAME_TYPE, Reserved: ULONG, #[out] EntryCount: PDWORD, ComputerNames: *mut *mut LPWSTR) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetFreeAadJoinInformation(#[opt] pJoinInfo: PDSREG_JOIN_INFO);
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetGetAadJoinInformation(#[opt] pcszTenantId: LPCWSTR, ppJoinInfo: *mut PDSREG_JOIN_INFO) -> HRESULT;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetGetJoinInformation(#[opt] lpServer: LPCWSTR, lpNameBuffer: *mut LPWSTR, #[out] BufferType: PNETSETUP_JOIN_STATUS) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetGetJoinableOUs(lpServer: LPCWSTR, lpDomain: LPCWSTR, #[opt] lpAccount: LPCWSTR, #[opt] lpPassword: LPCWSTR, OUCount: *mut DWORD, OUs: *mut *mut LPWSTR) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetJoinDomain(#[opt] lpServer: LPCWSTR, lpDomain: LPCWSTR, #[opt] lpMachineAccountOU: LPCWSTR, #[opt] lpAccount: LPCWSTR, #[opt] lpPassword: LPCWSTR, fJoinOptions: DWORD) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetProvisionComputerAccount(lpDomain: LPCWSTR, lpMachineName: LPCWSTR, #[opt] lpMachineAccountOU: LPCWSTR, #[opt] lpDcName: LPCWSTR, dwOptions: DWORD, pProvisionBinData: *mut PBYTE, #[opt] pdwProvisionBinDataSize: *mut DWORD, pProvisionTextData: *mut LPWSTR) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetRemoveAlternateComputerName(#[opt] Server: LPCWSTR, AlternateName: LPCWSTR, #[opt] DomainAccount: LPCWSTR, #[opt] DomainAccountPassword: LPCWSTR, Reserved: ULONG) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetRenameMachineInDomain(#[opt] lpServer: LPCWSTR, #[opt] lpNewMachineName: LPCWSTR, #[opt] lpAccount: LPCWSTR, #[opt] lpPassword: LPCWSTR, fRenameOptions: DWORD) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetRequestOfflineDomainJoin(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[r#in] pProvisionBinData: *mut BYTE, cbProvisionBinDataSize: DWORD, dwOptions: DWORD, lpWindowsPath: LPCWSTR) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetRequestProvisioningPackageInstall(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[r#in] pPackageBinData: *mut BYTE, dwPackageBinDataSize: DWORD, dwProvisionOptions: DWORD, lpWindowsPath: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: PVOID) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetSetPrimaryComputerName(#[opt] Server: LPCWSTR, PrimaryName: LPCWSTR, #[opt] DomainAccount: LPCWSTR, #[opt] DomainAccountPassword: LPCWSTR, Reserved: ULONG) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetUnjoinDomain(#[opt] lpServer: LPCWSTR, #[opt] lpAccount: LPCWSTR, #[opt] lpPassword: LPCWSTR, fUnjoinOptions: DWORD) -> DWORD;
+        #[library("NETAPI32.dll")]
+        extern "system" fn NetValidateName(#[opt] lpServer: LPCWSTR, lpName: LPCWSTR, #[opt] lpAccount: LPCWSTR, #[opt] lpPassword: LPCWSTR, NameType: NETSETUP_NAME_TYPE) -> DWORD;
+        type PDSREG_JOIN_INFO = *mut DSREG_JOIN_INFO;
+        type PDSREG_JOIN_TYPE = *mut DSREG_JOIN_TYPE;
+        type PDSREG_USER_INFO = *mut DSREG_USER_INFO;
+        type PNETSETUP_JOIN_STATUS = *mut NETSETUP_JOIN_STATUS;
+        type PNETSETUP_NAME_TYPE = *mut NETSETUP_NAME_TYPE;
+        type PNETSETUP_PROVISIONING_PARAMS = *mut NETSETUP_PROVISIONING_PARAMS;
+        type PNET_COMPUTER_NAME_TYPE = *mut NET_COMPUTER_NAME_TYPE;
+    }
+}

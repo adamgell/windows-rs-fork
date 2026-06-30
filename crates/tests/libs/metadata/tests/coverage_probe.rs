@@ -1,6 +1,24 @@
 use std::collections::BTreeSet;
 use windows_metadata::reader::Index;
 
+/// Namespaces windows-rs deliberately drops from the win32metadata winmd (see
+/// `crates/tools/package/src/windows.txt`). We exclude them on both sides so the
+/// parity metric reflects the surface windows-rs actually ships — chiefly the very
+/// large, very old MsHtml (HTML DOM) API, which we likewise do not scrape.
+const EXCLUDED: &[&str] = &[
+    "Windows.Win32.Foundation.Metadata",
+    "Windows.Win32.System.Diagnostics.Debug.WebApp",
+    "Windows.Win32.System.WinRT.Xaml",
+    "Windows.Win32.UI.Xaml",
+    "Windows.Win32.Web.MsHtml",
+];
+
+fn excluded(ns: &str) -> bool {
+    EXCLUDED
+        .iter()
+        .any(|e| ns == *e || ns.starts_with(&format!("{e}.")))
+}
+
 fn names(path: &str) -> (BTreeSet<String>, usize, usize, usize) {
     let index = Index::read(path).unwrap();
     let mut all = BTreeSet::new();
@@ -8,6 +26,9 @@ fn names(path: &str) -> (BTreeSet<String>, usize, usize, usize) {
     let mut funcs = 0;
     let mut consts = 0;
     for ty in index.types() {
+        if excluded(ty.namespace()) {
+            continue;
+        }
         let n = ty.name();
         if n == "Apis" {
             for m in ty.methods() {

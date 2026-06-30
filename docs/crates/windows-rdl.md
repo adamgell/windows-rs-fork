@@ -1389,8 +1389,8 @@ fidelity regression on the covered surface — every delta is one of the three n
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **20,975 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **65.5% name coverage**
-(142,668 overlap vs 217,947; we emit 163,643 names, 20,975 ours-only). This figure counts enum
+names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **67.5% name coverage**
+(140,421 overlap vs 208,076; we emit 162,172 names, 21,751 ours-only). This figure counts enum
 *members* on both sides (see the metric note below) — win32metadata groups ~67k constants as enum
 fields that we emit flat in `Apis`, so an `Apis`-only comparison badly understates parity. The major
 scrape bugs that
@@ -1401,18 +1401,44 @@ via a satellite TU); the remaining gap is simply that we
 traverse **~110 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique
 headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage to **65.5%**
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage to **67.5%**
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
 CNG crypto, RPC, UI Automation, text services, WFP, kernel streaming, BDA broadcast, WebAuthn/APPX/
-FSRM/PLA, spatial audio, transactional NTFS, NTSTATUS, ODBC, ESE/JET, VDS, NVMe, MSHTML+DISPID,
-MSXML, Windows Media Player, OpenGL, Web Services), each umbrella family yielding ~0.3–6%. We are on
-track to **exceed** win32metadata parity on a design that is ~110 manifest lines + automatic closure
+FSRM/PLA, spatial audio, transactional NTFS, NTSTATUS, ODBC, ESE/JET, VDS, NVMe, MSXML, Windows Media
+Player, OpenGL, Web Services, DXVA2, MF capture/CDM/spatial-audio, portable devices, debugger
+extensions, LAN Manager, IIS), each umbrella family yielding ~0.3–6%. We are on
+track to **exceed** win32metadata parity on a design that is ~125 manifest lines + automatic closure
 rather than 336 config/`.rsp`/manual-`.cs` files. To be precise about the fidelity claim: on the
 headers we have scraped — including the hard cases win32metadata gets wrong or omits (CONTEXT/#3761,
-multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~21k
-names they drop. We have **not** asserted blanket field-by-field parity across all ~143k overlapping
+multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~22k
+names they drop. We have **not** asserted blanket field-by-field parity across all ~140k overlapping
 names; the intersection diffs (below) show only the documented *nominal* deltas, but the honest scope
-is "high fidelity on the scraped surface", and that surface is now ~66% of theirs.
+is "high fidelity on the scraped surface", and that surface is now ~67% of theirs.
+
+**Diminishing-returns tail — the remaining gap is increasingly low-value.** Once the modern,
+high-relevance families are captured, the residual theirs-only names cluster in three buckets that are
+*not* worth grinding through purely for a higher percentage:
+
+- **Huge old / deprecated APIs — exclusion candidates (the "MSHTML class").** windows-rs already
+  excludes `Web.MsHtml` in `crates/tools/package/src/windows.txt`; we dropped `mshtml.h` to match.
+  The same treatment applies to the other large, obsolete families that still inflate the theirs-only
+  count: **Tapi** (~2,098), **DirectShow.Tv** (~1,738), **AllJoyn** (~1,147, a deprecated IoT bus),
+  **DirectShow** (~1,041), **DirectDraw** (~902), and **InternetExplorer** — and **MSXML** is in the
+  same class (huge, old; windows-rs currently still ships it, so we *keep* it for now but flag it as a
+  future pruning candidate). Excluding these on *both* sides (manifest drop + `coverage_probe`
+  namespace exclusion, as already done for MSHTML) *raises* the honest metric rather than lowering it,
+  because we stop being charged for surface neither projection wants.
+- **C++-heavy headers.** **GdiPlus** (~1,936) is C++ classes, not flat C; faithful capture needs the
+  flat `gdiplusflat` entry points and is comparatively risky/low-yield.
+- **Thin spread + interface-method-dense families.** Search, MediaFoundation, UI.Controls,
+  EnhancedStorage, Display, etc. — the residual here is spread across many small headers and COM
+  interface methods, so each new header yields fractions of a percent.
+
+The practical read: pure-breadth grinding past ~67% trades steeply increasing effort for
+decreasing, lower-value surface. This is the natural point to **pivot to stabilising and validating
+the in-house winmd against real `windows`/`windows-sys` crate generation**, and to revisit the
+exclusion list (Tapi / DirectShow.Tv / AllJoyn / MSXML) as a deliberate scope decision rather than a
+coverage chase.
 
 **Metric note — count enum members on both sides.** `coverage_probe` treats every constant-valued
 field of a non-`Apis` type as a name (not just `Apis` methods/fields). This matters because the two
@@ -1431,8 +1457,8 @@ task, not noise.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~250 → 563 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 163,643 names; 142,668 overlap (**65.5%**); 20,975 ours-only | 217,947 |
+| Entry headers | ~250 → 591 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 162,172 names; 140,421 overlap (**67.5%**); 21,751 ours-only | 208,076 |
 | Curation | `win32.toml` ~110 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1646,7 +1672,14 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    for the variadic case (matching the inline function-pointer convention in `to_type`); non-variadic
    typedefs stay delegates. Guarded by `test_clang callback` (`DbgPrint`). Unblocked the
    LDAP/MSMQ/Hyper-V/WebSocket batch.
-9. **WDK winmd** — untouched. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+9. **`char16_t` / `char32_t` unhandled type kind — FIXED.** ICU's `UChar` is `char16_t` (and some
+   headers use `char32_t`). The converter had no arm for `CXType_Char16` / `CXType_Char32`, so the
+   first such field reached the `rest => panic!("{rest:?}")` fallback in `to_type` and aborted the whole
+   scrape (the panic prints the raw kind number `6`). Fix is purely additive: map `Char16 → U16` and
+   `Char32 → U32` at all three type-mapping sites in `cx.rs` (the main `to_type` match, the
+   scalar-collapse `matches!` list, and `scalar_kind_to_type`) — the same fixed-width treatment as
+   `WCHAR`. Guarded by `test_clang char16_field`. Unblocked the ICU header.
+10. **WDK winmd** — untouched. struct-field SAL + IDL pointer-shape (iid_is/length_is).
 
 **Deferred headers (prerequisite/parse quirks, not yet worth the fix).**
 - `dxva.h` — a video-transfer-function enum builds its value with `DXVAColorMask(…)`, a `<<` that
