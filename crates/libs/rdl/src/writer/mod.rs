@@ -357,16 +357,24 @@ fn write_const_value(
     let name = write_ident(item.name());
     let constant = item.constant();
     let ty = write_type(namespace, &item.ty());
-    let custom_attrs = write_custom_attributes(item.attributes(), namespace, item.index())?;
+    let arch_attr = write_arch_attr(item.arches());
+    let custom_attrs = write_custom_attributes_except(
+        item.attributes(),
+        namespace,
+        item.index(),
+        &["SupportedArchitectureAttribute"],
+    )?;
 
     Ok(if let Some(constant) = constant {
         let value = write_value(namespace, &constant.value());
         quote! {
+            #arch_attr
             #(#custom_attrs)*
             const #name: #ty = #value;
         }
     } else {
         quote! {
+            #arch_attr
             #(#custom_attrs)*
             const #name: #ty;
         }

@@ -1643,10 +1643,11 @@ concern.
 `CONTRIBUTING.md` states a full build takes **25–30 minutes**, its Azure/GitHub pipelines set
 **60-minute** timeouts, and it splits work across **three** per-architecture scrape jobs
 (`scrape_x64`/`_x86`/`_arm64`), each running ClangSharp **per-partition** (`Parallel.ForEach` over
-323 partition `.rsp`s) before a separate `EmitWinmd` job. So our single `tool_win32` job — which
-emits the whole multi-arch-aware winmd in ~25 min on CI from one parse + parallel macro pass — is at
-parity on wall time while doing in one job what they spread across three, with ~90 manifest lines
-instead of 323 partition configs. The practicality goal is therefore not "beat 25 min" but "keep it
+323 partition `.rsp`s) before a separate `EmitWinmd` job. So our single `tool_win32` job — which scrapes
+in ~25 min on CI (one clang parse per requested arch + a parallel macro pass, then a winmd-level
+arch-merge) — is at parity on wall time while doing in one job what they spread across three, with ~90
+manifest lines instead of 323 partition configs. (The committed corpus is currently x64-only; the extra
+per-arch passes are opt-in.) The practicality goal is therefore not "beat 25 min" but "keep it
 off the critical path for the ~95% of PRs that don't touch the scraper."
 
 **CI practicality — path-gate the `win32` gen job (recommended; policy decision).** The `gen`
@@ -1971,6 +1972,27 @@ the arm64 `CONTEXT_ARM64_*` constants; and the merge folds them into the expecte
 `CONTEXT` TypeDefs. `ARM64_NT_CONTEXT` correctly comes through as *two* arch-tagged copies rather than
 one neutral copy — not a merge defect but faithful capture: its `V` member's element type is named
 `ARM64_NT_NEON128` on x64 vs `NEON128` on arm64, so the shapes genuinely differ by arch.
+
+**Pipeline shape — winmd-level merge, then `Writer`→RDL (decided).** Two arrangements were possible:
+(A) scrape each arch to its own winmd, arch-merge at the *winmd* level (`metadata::merge`), then decompile
+the merged winmd back to the committed RDL with the `windows-rdl` `Writer`; or (B) scrape per-arch RDL and
+fold it at the *RDL* level. **(A) is chosen** because the arch-fold logic (`type_sig` divergence detection,
+`SupportedArchitecture` tagging, per-member Apis-class union) already exists and is proven on winmd; (B)
+would re-implement that fold from scratch. So the merged winmd is the source of truth and the committed RDL
+directory is its faithful text view — `metadata/win32/*.rdl` become *post-merge* (every arch, with
+`#[arch(...)]`), x64 staying the trivial single-arch case.
+
+For (A) to be lossless the `Writer`/`Reader` must agree on the arch attribute form. A round-trip probe
+(`test_metadata::arch_survives_winmd_rdl_roundtrip`) found one gap: structs/fns emitted the clean
+`#[arch(X64)]` sugar, but **constants** leaked the raw long-form
+`#[Windows…Metadata::SupportedArchitecture(N)]`, which the `Reader` then rejected (`attribute type not
+found`) — so an arch-tagged constant (the `CONTEXT_ARM64_*` pattern) did not survive winmd→RDL→winmd. Fixed
+by making `write_const_value` emit the `#[arch(...)]` sugar from `field.arches()` (excluding the raw
+attribute) and teaching the const `Reader` path to map `#[arch]` → `SupportedArchitectureAttribute`, exactly
+as struct/union/fn already do. The probe is now a permanent regression test: per-arch winmd → arch-merge →
+RDL → winmd preserves every tag (divergent `CTX` → X64+Arm64, split `CTX_ALL` → X64+Arm64, plus the
+arch-only constants). Net: the full multi-arch *merge + RDL round-trip* is verified correct; only the
+toolchain gap below stops us from turning the per-arch scrape on.
 
 The **only** blocker to enabling multi-arch is a toolchain gap, not the pipeline. The pinned libclang
 PyPI wheel ships only `libclang.dll`, with **no clang builtin resource headers** (`lib/clang/<ver>/include`).
