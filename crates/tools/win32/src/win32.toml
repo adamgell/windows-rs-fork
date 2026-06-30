@@ -353,8 +353,14 @@ headers = [
     "weakreference.h",
     "winstring.h",
     "rometadata.h",
-    "RoMetadataApi.h",
     "roparameterizediid.h",
+    # Excluded WinRT interop headers: `RoMetadataApi.h` and `rometadataresolution.h`
+    # `#include <cor.h>`, the CLR unmanaged-metadata header, which ships only in the
+    # NETFXSDK (not the pinned Windows SDK NuGet) — pulling it in would make the scrape
+    # depend on a non-pinned, system-autodetected header and break the hermetic CI build.
+    # `RoMetadataApi.h`'s `IMetaData*` reader interfaces are low-value CLR plumbing, so the
+    # header is dropped rather than dragging in the .NET metadata surface. `roregistrationapi.h`
+    # is likewise excluded (its closure references the `ABI::Windows::Foundation` projection).
 ]
 
 # Headers parsed in their own satellite translation unit (see `Manifest::satellite_headers`).

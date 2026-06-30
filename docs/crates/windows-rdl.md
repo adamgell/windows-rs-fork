@@ -1491,14 +1491,20 @@ projection headers (`windows.*.h`) stay out of scope unless also named.
 **WinRT C-ABI interop header set.** The named `winrt\` interop headers are
 `roerrorapi.h`, `activation.h`, `corewindow.h`, `hstring.h`, `inspectable.h`, `memorybuffer.h`,
 `roapi.h`, `robuffer.h`, `shcore.h`, `weakreference.h`, `winstring.h` (System.WinRT) and
-`rometadata.h`, `RoMetadataApi.h`, `roparameterizediid.h` (System.WinRT.Metadata) — the same `winrt\`
-set win32metadata `--traverse`s, **minus** two deliberate omissions: (i) `rometadataresolution.h`,
-which `#include`s the C++ projection (`windows.foundation.h`/`windows.storage.streams.h`) and so cannot
-parse in our flat `-x c++` TU; and (ii) `roregistrationapi.h`, whose closure
-(`activationregistration.h`) references the `ABI::Windows::Foundation::AsyncStatus`/`IAsyncInfo`
-**projection** types (members of `Windows.winmd`, out of scope) — its headline `RoGetActivatableClass`
-APIs are low-value (win32metadata itself `--exclude`s `RoGetActivatableClassRegistration`). The C++
-template libraries (`wrl.h`/`WinRTBase.h`/`WinRTRTTI.h`) and the `cppwinrt\` projection are never named.
+`rometadata.h`, `roparameterizediid.h` (System.WinRT.Metadata) — the `winrt\` set win32metadata
+`--traverse`s, **minus** three deliberate omissions: (i) `rometadataresolution.h`, which `#include`s
+the C++ projection (`windows.foundation.h`/`windows.storage.streams.h`) and so cannot parse in our flat
+`-x c++` TU; (ii) `roregistrationapi.h`, whose closure (`activationregistration.h`) references the
+`ABI::Windows::Foundation::AsyncStatus`/`IAsyncInfo` **projection** types (members of `Windows.winmd`,
+out of scope) — its headline `RoGetActivatableClass` APIs are low-value (win32metadata itself
+`--exclude`s `RoGetActivatableClassRegistration`); and (iii) `RoMetadataApi.h`, which `#include`s
+`cor.h`, the CLR unmanaged-metadata header that ships **only** in the NETFXSDK — *not* the pinned
+Windows SDK NuGet. Pulling it in made the scrape silently depend on a system-autodetected header
+(found locally via libclang's MSVC toolchain detection at `NETFXSDK\…\um\cor.h`) that is absent on the
+hermetic CI runner, so the gen job failed with `'cor.h' file not found`. `RoMetadataApi.h`'s
+`IMetaData*` reader interfaces are low-value CLR plumbing, so the header is dropped rather than dragging
+the .NET metadata surface (and its non-hermetic dependency) into the corpus. The C++ template libraries
+(`wrl.h`/`WinRTBase.h`/`WinRTRTTI.h`) and the `cppwinrt\` projection are never named.
 
 **Namespaced interop interfaces are flattened.** Two of these interop interfaces are declared inside
 hand-authored C++ namespaces rather than the global scope — `Windows::Storage::Streams::IBufferByteAccess`
@@ -1508,7 +1514,7 @@ hand-authored C++ namespaces rather than the global scope — `Windows::Storage:
 WinRT namespace placement (these are COM interop types that were only editorially filed under WinRT;
 win32metadata likewise re-homes them to `Windows.Win32.System.WinRT`). The `ABI` projection namespace and
 every other top-level namespace (`std`/`Concurrency`/`Microsoft` C++ support) are left alone, so the
-projection tree is never walked. Net: the interop set adds 14 partitions, 595 → **609**.
+projection tree is never walked. Net: the interop set adds partitions to the closure.
 
 **SAL-wrapped handle collapse.** Making the interop headers roots pulled `HSTRING`, which exposed a latent
 `is_handle_tag` bug: the `DECLARE_HANDLE` idiom `typedef struct X__ *X` collapses to `*mut void` (and
@@ -1538,7 +1544,7 @@ task, not noise.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~250 → 609 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Entry headers | ~250 → 606 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
 | Coverage | 162,381 names; 140,515 overlap (**67.5%**); 21,866 ours-only | 208,076 |
 | Curation | `win32.toml` ~110 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
@@ -1954,6 +1960,42 @@ upstream in win32metadata. Validated end to end:
   correct per-arch type instead of forcing x64 everywhere. Regression-tested by
   `test_metadata::merge::arch_merge_divergent_struct`. Conclusion: layout, alignment, and
   per-arch shape are all represented faithfully — #3761 is solved by the in-house pipeline.
+
+**End-to-end multi-arch scrape — validated, and the one remaining blocker.** A full `x64 + arm64`
+run (manifest `archs`) confirms the scrape *and* merge are correct per-arch end to end. Against the
+reference winmd (`arch_probe.rs` dumps `CONTEXT`/`ARM64_NT_CONTEXT` per-arch plus an arch-tag
+histogram from any winmd): the in-house x64 `CONTEXT` matches the reference exactly (46 fields,
+P1Home…Rip); the arm64 scrape — driven by `--target=aarch64-pc-windows-msvc`, which correctly
+activates winnt.h's `_ARM64_` path — emits the faithful `type CONTEXT = ARM64_NT_CONTEXT` alias plus
+the arm64 `CONTEXT_ARM64_*` constants; and the merge folds them into the expected two arch-tagged
+`CONTEXT` TypeDefs. `ARM64_NT_CONTEXT` correctly comes through as *two* arch-tagged copies rather than
+one neutral copy — not a merge defect but faithful capture: its `V` member's element type is named
+`ARM64_NT_NEON128` on x64 vs `NEON128` on arm64, so the shapes genuinely differ by arch.
+
+The **only** blocker to enabling multi-arch is a toolchain gap, not the pipeline. The pinned libclang
+PyPI wheel ships only `libclang.dll`, with **no clang builtin resource headers** (`lib/clang/<ver>/include`).
+On x64 nothing in the closure needs them; on aarch64, MSVC's `intrin.h` declares
+`void __cdecl __prefetch(const void*)`, which conflicts with clang's aarch64 *compiler builtin* of the
+same name — and clang's own `intrin.h` (which normally sits ahead of MSVC's via the resource dir and
+reconciles this with an identical declaration + `#include_next`) is absent, so the parse aborts with
+`conflicting types for '__prefetch'`. This is **not** a clang-version-currency bug (clang 19 declares
+`__prefetch` identically; *upgrading* would only break the deterministic 18.1.1 pin) and **not** a
+"just add any headers" fix — a *skewed* pair (clang-19 resource headers + libclang 18.1.1) still
+conflicts, relocated into clang's own `intrin.h`. It must be a **version-matched** lib+headers pair; a
+matched clang-19 pair scrapes arm64 cleanly. The fix is therefore to supply clang 18.1.1's resource
+headers, version-matched, **retrieved on demand via a pinned package** (not vendored into the repo) and
+passed with `-resource-dir`. Because the committed corpus is x64-only and multi-arch is opt-in, this is
+deferred dev-tooling, not a CI blocker.
+
+**Hermeticity note.** Both this `__prefetch` gap and the `cor.h` CI failure (see the WinRT-interop
+section) share one root cause: the scrape is only *partially* hermetic. `main.rs` passes `-isystem` for
+the pinned NuGet SDK (`um`/`shared`/`winrt`/`ucrt`) but relies on libclang's **MSVC auto-detection** for
+the compiler/CRT headers — and that autodetection silently supplies system-only headers (the NETFXSDK
+`cor.h`, the MSVC toolset `intrin.h`) that are absent or differ on CI. A future hardening pass would
+disable autodetection (`-nostdinc -nobuiltininc`) and provide every include dir explicitly from
+pinned/on-demand sources, so a missing header fails loudly *everywhere* (local == CI) instead of only on
+the hermetic runner. The Windows SDK (343 MB) stays a NuGet pin; only the small unpinned pieces (clang
+builtins; the now-eliminated NETFXSDK) need an on-demand package.
 
 #### Coverage vs win32metadata (litmus)
 
