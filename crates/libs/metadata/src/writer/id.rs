@@ -27,6 +27,12 @@ identifiers! {
     AssemblyRef
     Param
 
+    Property
+    PropertyMap
+    Event
+    EventMap
+    MethodSemantics
+
     BlobId
     StringId
 }
