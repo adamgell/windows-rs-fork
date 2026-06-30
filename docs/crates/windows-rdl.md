@@ -885,6 +885,16 @@ principle:
   `CLSID_*`, `IID_*`). The validation harness slice compile-checks `GUID_DEVINTERFACE_CDROM`
   lowering to a `GUID { data1: 0x53f56308, … }` initializer end-to-end. test_clang fixture:
   `guid_const.h`.
+- **Interface IID association from `DEFINE_GUID(IID_<Interface>)` — RESOLVED.** A COM interface declared
+  without an inline `__declspec(uuid(...))` (the `DECLARE_INTERFACE_` idiom) gets its IID from a separate
+  `DEFINE_GUID(IID_<Interface>, …)`. Previously that association only worked when an *initialized*
+  `IID_<Interface>` variable existed (INITGUID definition mode); without it the interface emitted
+  `#[no_guid]`. The `CXCursor_MacroExpansion` arm now also populates the `iid_vars` map from the macro
+  arguments when the GUID name strips the `IID_` prefix, so `apply_iid_vars` associates it regardless of
+  definition mode. This recovered the IIDs of **58** interfaces (`IDirectSound` →
+  `279afa83-4981-11ce-a521-0020af0be560`, D3D10/DirectDraw/DirectSound, …) with no regression to the
+  wrapper-macro path (`vfw.h` interfaces keep their initialized-variable IIDs). test_clang fixture:
+  `iid_var_macro.h`.
 - **C++ base-class structs (`struct tagFOOEX : public tagFOO`) — RESOLVED.** The Win32 SDK builds
   its `*EX`/`*2`/`*3` extension structs by C++ inheritance — `MONITORINFOEXA : public MONITORINFO`,
   `MOUSEHOOKSTRUCTEX`, `BIND_OPTS2`/`BIND_OPTS3`, `TOUCHPAD_PARAMETERS_V2`. Because the scrape parses
@@ -1379,15 +1389,16 @@ fidelity regression on the covered surface — every delta is one of the three n
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **52.4% name coverage**
-(78,651 overlap vs 150,206; we emit 114,477 names, 35,826 ours-only). The major scrape bugs that
+names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **52.7% name coverage**
+(79,085 overlap vs 150,206; we emit 115,171 names, 36,086 ours-only). The major scrape bugs that
 blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
 over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
-`<name>__` value-struct drop, variadic function-pointer typedef); the remaining gap is simply that we
+`<name>__` value-struct drop, variadic function-pointer typedef, the device-driver `DEFINE_GUID` wall
+via a satellite TU); the remaining gap is simply that we
 traverse **~100 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique
 headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→52.4%
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→52.7%
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
 CNG crypto, RPC, UI Automation, text services, WFP, kernel streaming, BDA broadcast, WebAuthn/APPX/
 FSRM/PLA, spatial audio, transactional NTFS), each umbrella family yielding ~0.3–2%. We are on
@@ -1401,8 +1412,8 @@ is "high fidelity on the scraped surface", and that surface is now ~52% of their
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~210 → 536 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 114,477 names; 78,651 overlap (**52.4%**); 35,826 ours-only | 150,206 |
+| Entry headers | ~210 → 544 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 115,171 names; 79,085 overlap (**52.7%**); 36,086 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1466,7 +1477,7 @@ naturally groups each header's all-good or all-bad macro families apart — must
 does one full closure re-parse per *macro-bearing* partition, total scrape time scales roughly with
 (number of such partitions) × (closure parse cost), and the closure parse cost itself creeps up as
 more umbrella headers are added. Concretely, across one breadth session the wall time grew ~300 s →
-~410 s as partitions went 461 → 536. Two facts bound the worry: (1) a **release build does not help**
+~410 s as partitions went 461 → 544. Two facts bound the worry: (1) a **release build does not help**
 — the scrape is libclang(native)-bound, not Rust-bound (a release `tool_win32` measured 298 s vs
 296 s debug), so the only Rust-side lever (parallelism) is already taken; (2) the cost is still well
 inside win32metadata's own baseline (below). The next perf lever, if the second pass becomes the
@@ -1500,18 +1511,24 @@ unilaterally.
 
 **Is it "all breadth" now? Mostly — with two non-breadth tracks.** Coverage % is driven by breadth,
 but two gaps are *not* solved by adding more headers:
-- **Device-driver GUID/enum collisions block a whole family.** The `ntdd*` / `*class.h` /
+- **Device-driver GUID collisions — RESOLVED via a satellite TU.** The `ntdd*` / `*class.h` /
   `usbiodef.h` device-driver headers deliberately place `DEFINE_GUID` blocks **outside** their include
   guards (so a downstream TU can `#include <initguid.h>` then re-include to *instantiate* the GUIDs).
-  Pulling many of them into our single TU produces `redefinition of 'GUID_DEVINTERFACE_DISK'`-class
-  errors, and some (e.g. `devicetopology.h`) additionally collide on unscoped **enumerator** names
-  (`redefinition of 'Network'`). This is a closure-wide interaction, not one bad header (bisected with
-  direct `clang -fsyntax-only`, which is far faster than a 6-min scrape for triage). Unlocking this
-  family — a large slice of the remaining ~72k theirs-only names — needs a scrape-side normalization
-  pass (force `DEFINE_GUID` to its declaration form / dedupe GUID definitions, and isolate enumerator
-  namespaces), or per-family TU isolation like win32metadata's per-partition model. This is the single
-  highest-leverage breadth *and* fidelity item left and should be tackled as a focused unlock rather
-  than worked around batch-by-batch.
+  The main TU runs `DEFINE_GUID` in its *definition* mode (an included header — `winusb.h` via
+  `initguid.h` — turns `INITGUID` on and never turns it off), so pulling these headers in produces
+  `redefinition of 'GUID_DEVINTERFACE_DISK'`-class `__declspec(selectany)` errors; clang accepts no flag
+  to dedupe identical `selectany` definitions in one TU (`-fms-compatibility`/`-fms-extensions`/
+  `-Wno-everything` all still error). **Forcing the *whole* main TU to declaration mode is not the
+  answer**: it would lose the GUID values of *wrapper* macros (`vfw.h`'s `DEFINE_AVIGUID`, the media/
+  Bluetooth wrappers — 9 across the SDK) whose values exist only in the expanded initializer and use
+  token-paste/arithmetic that no faithful textual re-expansion can recover. Instead these headers are
+  parsed in their own **satellite TU** (`satellite-headers` in `win32.toml`), in isolation with
+  `INITGUID` held off, so each `DEFINE_GUID` block is a harmless repeated *declaration* and the values
+  come from the macro arguments; clang's USR deduplicates the shared `windows.h` closure against the
+  main TU so only the new device partitions (`ntddstor`, `usbiodef`, `poclass`, `hidclass`, …) are
+  added. This is the first realized satellite TU (see *Single-TU scaling*). The unscoped-**enumerator**
+  collision class (`devicetopology.h`'s `Network`) is a *separate* trigger for the same satellite
+  mechanism and remains deferred until a header worth its own satellite needs it.
 - **Function→DLL mapping fidelity.** Several families had functions emitted with empty
   `#[library("")]` because the relevant import lib wasn't listed (e.g. KS funcs without `ksuser.lib`,
   cert-admin funcs without `certadm.lib`). Adding the lib resolves them to the real DLL
@@ -1629,20 +1646,23 @@ property of the SDK. Therefore the single-TU automatic-closure backbone stays �
 win32metadata's 323-partition multi-TU model (its `.rsp`-per-partition sprawl) to dodge 9 names would
 trade our core simplicity advantage for nothing.
 
-**Chosen design — minimal "satellite TU" overflow (deferred until a second case earns it).** For the
-bounded set of headers that genuinely cannot join the main TU — the ~9 enum-collision groups; the
-harder long-tail of *mutually-exclusive preprocessor state* (headers that `#error`/redefine when
-co-included; we already manage the benign cases via prelude ordering + `SECURITY_WIN32`); and
-*C++-constexpr-hostile C headers* like `dxva.h` (legal-in-C enum arithmetic that the shared `-x c++`
-TU rejects, and which no clang flag relaxes — see the deferred-headers note above) — parse each in its
-own isolated satellite TU (in the appropriate language mode, e.g. `-x c` for `dxva.h`) and keep only
-*its own* defining-header partitions (the shared closure is already emitted by the main TU; the winmd
-merge dedups). N satellites is single-digit and fully data-driven: `collision_probe` enumerates the
-enum-collision set, and the other triggers surface one header at a time. This is strictly simpler than
-323 partitions and scales to full parity. Today only the audio-endpoint headers
-(`endpointvolume`/`audiopolicy`/`devicetopology`, over the single name `Network`) and `dxva.h` are
-blocked; neither is yet worth the machinery, so they stay held back until the second such case
-justifies building the one shared satellite path that serves all three trigger classes.
+**Chosen design — minimal "satellite TU" overflow (now realized for the device-driver GUID family).**
+For the bounded set of headers that genuinely cannot join the main TU — the device-driver `DEFINE_GUID`
+families (`ntddstor`/`usbiodef`/`poclass`/… — the `selectany` redefinition wall described above); the
+~9 enum-collision groups; the harder long-tail of *mutually-exclusive preprocessor state* (headers that
+`#error`/redefine when co-included; we already manage the benign cases via prelude ordering +
+`SECURITY_WIN32`); and *C++-constexpr-hostile C headers* like `dxva.h` (legal-in-C enum arithmetic that
+the shared `-x c++` TU rejects, and which no clang flag relaxes — see the deferred-headers note above) —
+parse each in its own isolated satellite TU (in the appropriate language mode, e.g. `-x c` for `dxva.h`)
+and keep only *its own* defining-header partitions (the shared closure is already emitted by the main
+TU; the winmd merge dedups by clang USR). N satellites is single-digit and fully data-driven:
+`collision_probe` enumerates the enum-collision set, and the other triggers surface one header at a time.
+This is strictly simpler than 323 partitions and scales to full parity. **Realized:** the device-driver
+GUID family is now a satellite TU (`satellite-headers` in `win32.toml`; `Manifest::satellite_headers` →
+a second `input_str` parsed in declaration mode). The remaining triggers — the audio-endpoint headers
+(`endpointvolume`/`audiopolicy`/`devicetopology`, over the single name `Network`) and `dxva.h` — reuse
+the *same* multi-TU plumbing (`parse_and_emit_by_header` already iterates every `input_str` and merges
+by USR); each just needs its own satellite source string when it earns one.
 
 **Done (don't revisit):** scope sweep, multi-arch merge (type+member), CRT over-capture,
 pointer-sized typedefs, CONTEXT. Tool already clears non-seed rdl each run. bindgen's 4

@@ -340,8 +340,20 @@ impl<'a> Parser<'a> {
                 let ole = child.name() == "DEFINE_OLEGUID";
                 let tokens = self.tu.tokenize(child.extent());
                 if let Some((name, uuid)) = parse_define_guid_tokens(&tokens, ole) {
-                    if !name.is_empty() && !self.ref_map.contains_key(&name) {
-                        collector.insert(Item::GuidConst(GuidConst { name, uuid }));
+                    if !name.is_empty() {
+                        // An `IID_<Interface>` GUID associates a UUID with an interface
+                        // whose C++ declaration carries no `__declspec(uuid(...))`. Reading
+                        // it here (from the macro arguments) keeps the association
+                        // independent of `INITGUID`/definition mode — the same UUID the
+                        // initialized-variable path below would see, but always available.
+                        if let Some(iface_name) = name.strip_prefix("IID_") {
+                            self.iid_vars
+                                .entry(iface_name.to_string())
+                                .or_insert_with(|| uuid.clone());
+                        }
+                        if !self.ref_map.contains_key(&name) {
+                            collector.insert(Item::GuidConst(GuidConst { name, uuid }));
+                        }
                     }
                 }
             }

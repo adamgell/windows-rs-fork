@@ -59,6 +59,23 @@ const SAL_SHIM: &str = "crates/tools/win32/src/sal.h";
 /// that include it) compile rather than `#error`-ing on an undefined security package.
 const PRELUDE: &str = "#define SECURITY_WIN32\n#include <winsock2.h>\n#include <windows.h>";
 
+/// Reset emitted after the prelude and after every header *in a satellite translation
+/// unit* (see [`Manifest::satellite_headers`]) to keep `DEFINE_GUID` in its declaration
+/// form.
+///
+/// Device-driver headers (`ntddstor.h`, `poclass.h`, …) place their `DEFINE_GUID` blocks
+/// *outside* their include guards, so a header pulled in more than once re-runs the block.
+/// In `INITGUID` *definition* mode that second pass is a `__declspec(selectany)`
+/// re-definition that clang rejects — which is why these headers cannot join the main
+/// translation unit (where `winusb.h` → `initguid.h` leaves `INITGUID` defined). Parsed in
+/// their own satellite TU with this reset after every include, `INITGUID` stays undefined
+/// and `guiddef.h` re-derives `DEFINE_GUID` as a plain `extern const GUID` declaration that
+/// is harmless to repeat. The faithful GUID values are read from the `DEFINE_GUID` macro
+/// arguments, so the declaration/definition distinction does not affect the captured
+/// metadata. (The main TU keeps definition mode so its wrapper-macro GUIDs — `vfw.h`'s
+/// `DEFINE_AVIGUID`, … — whose values live only in the expanded initializer are preserved.)
+const GUID_RESET: &str = "\n#undef INITGUID\n#include <guiddef.h>";
+
 /// The orchestration manifest: a small, mechanical description of which SDK headers
 /// to emit (partitioned by their defining header) and the import libraries that
 /// record which DLL exports each function. See `win32.toml` for the documented
@@ -74,6 +91,14 @@ struct Manifest {
     /// prelude) is emitted as its own partition — there is no separate list of
     /// foundational headers to maintain, and no allowlist: the closure is automatic.
     headers: Vec<String>,
+    /// Headers parsed in their own *satellite* translation unit instead of the main one.
+    /// Reserved for headers that cannot co-exist in the main TU — the device-driver
+    /// families (`ntddstor.h`, `usbiodef.h`, …) whose `DEFINE_GUID` blocks sit outside
+    /// their include guards and collide under definition mode. Parsed in isolation (with
+    /// `INITGUID` held off) they emit cleanly; every shared declaration is deduplicated
+    /// against the main TU by clang USR, so only their own device partitions are added.
+    #[serde(default)]
+    satellite_headers: Vec<String>,
     /// Import libraries (resolved against the pinned Windows SDK x64 lib tree) read to
     /// recover the faithful function → DLL mapping the headers do not carry. This is the
     /// default `desktop` profile: the per-DLL host libraries (`kernel32.lib` → `KERNEL32.dll`)
@@ -143,12 +168,33 @@ fn main() {
     std::fs::create_dir_all(RDL_DIR)
         .unwrap_or_else(|e| panic!("failed to create `{RDL_DIR}`: {e}"));
 
-    // Build a single translation unit: the prelude (windows.h) followed by every API
+    // Build the main translation unit: the prelude (windows.h) followed by every API
     // header. The SDK headers are parsed ONCE; every declaration is routed to its
-    // defining-header partition.
+    // defining-header partition. This TU keeps `DEFINE_GUID` in its definition mode (an
+    // included header turns `INITGUID` on), so wrapper-macro GUIDs whose values exist only
+    // in the expanded initializer (`vfw.h`'s `DEFINE_AVIGUID`, …) are captured.
     let mut source = String::from(PRELUDE);
     for header in &manifest.headers {
         source.push_str(&format!("\n#include <{header}>"));
+    }
+
+    // Build a satellite translation unit for headers that cannot join the main TU because
+    // they place `DEFINE_GUID` blocks outside their include guards and collide under
+    // definition mode (the device-driver families). Parsed in isolation with `GUID_RESET`
+    // after every include, `INITGUID` stays undefined so the repeated blocks are harmless
+    // declarations; their plain `DEFINE_GUID` values come from the macro arguments. The
+    // satellite re-parses the prelude closure too, but every shared declaration is
+    // deduplicated against the main TU by clang USR, so only the new device partitions are
+    // added. Omitted entirely when no satellite headers are configured.
+    let mut sources = vec![source.as_str()];
+    let mut satellite = String::from(PRELUDE);
+    if !manifest.satellite_headers.is_empty() {
+        satellite.push_str(GUID_RESET);
+        for header in &manifest.satellite_headers {
+            satellite.push_str(&format!("\n#include <{header}>"));
+            satellite.push_str(GUID_RESET);
+        }
+        sources.push(satellite.as_str());
     }
 
     // The canonical x64 scrape: write the committed RDL snapshot and merge it into the
@@ -156,7 +202,7 @@ fn main() {
     let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
     scrape_to_winmd(
         X64,
-        &source,
+        &sources,
         &include_args,
         &import_libs,
         &lib_dirs,
@@ -180,7 +226,7 @@ fn main() {
             let out = format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name);
             scrape_to_winmd(
                 arch,
-                &source,
+                &sources,
                 &include_args,
                 &import_libs,
                 &lib_dirs,
@@ -246,7 +292,7 @@ const ARCHES: [Arch; 3] = [
 #[allow(clippy::too_many_arguments)]
 fn scrape_to_winmd(
     arch: &Arch,
-    source: &str,
+    sources: &[&str],
     include_args: &[String],
     import_libs: &[String],
     lib_dirs: &[String],
@@ -273,8 +319,10 @@ fn scrape_to_winmd(
         .args(CLANG_ARGS)
         .args(["-include", SAL_SHIM])
         .args(include_args)
-        .scope(&manifest.scope)
-        .input_str(source);
+        .scope(&manifest.scope);
+    for source in sources {
+        clang.input_str(source);
+    }
 
     for lib in import_libs {
         clang

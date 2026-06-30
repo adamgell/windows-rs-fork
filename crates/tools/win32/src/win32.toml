@@ -287,6 +287,24 @@ headers = [
     "spatialaudioclient.h",
 ]
 
+# Headers parsed in their own satellite translation unit (see `Manifest::satellite_headers`).
+# These device-driver families place their `DEFINE_GUID` blocks outside the include guards,
+# so they collide under the main TU's definition mode; parsed in isolation with `INITGUID`
+# held off they emit cleanly, and clang USR deduplicates their shared closure against the
+# main TU so only the new device partitions are added.
+satellite-headers = [
+    "ntddstor.h",
+    "ntddcdrm.h",
+    "ntddtape.h",
+    "ntddser.h",
+    "ntddkbd.h",
+    "ntddmou.h",
+    "usbiodef.h",
+    "poclass.h",
+    "batclass.h",
+    "hidclass.h",
+]
+
 # Import libraries (resolved against the `LIB` environment) read to recover the
 # faithful function -> DLL mapping. This list is the default `desktop` profile: the
 # per-DLL host libraries, so a symbol resolves to its real DLL (`kernel32.lib` ->
