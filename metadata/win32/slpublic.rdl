@@ -1,0 +1,307 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        type HSLC = PVOID;
+        type HSLP = PVOID;
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const ID_CAP_SLAPI: String = "slapiQueryLicenseValue";
+        type PSL_SYSTEM_POLICY_INFORMATION = *mut SL_SYSTEM_POLICY_INFORMATION;
+        #[library("")]
+        extern "system" fn SLAcquireGenuineTicket(ppTicketBlob: *mut *mut void, pcbTicketBlob: *mut UINT, pwszTemplateId: PCWSTR, pwszServerUrl: PCWSTR, #[opt] pwszClientToken: PCWSTR) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLActivateProduct(hSLC: HSLC, pProductSkuId: *const SLID, #[opt] cbAppSpecificData: UINT, #[opt] pvAppSpecificData: PVOID, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, #[opt] pwszProxyServer: PCWSTR, #[opt] wProxyPort: WORD) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLClose(hSLC: HSLC) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLConsumeRight(hSLC: HSLC, pAppId: *const SLID, #[opt] pProductSkuId: *const SLID, #[opt] pwszRightName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: PVOID) -> HRESULT;
+        #[repr(i32)]
+        enum SLDATATYPE {
+            SL_DATA_NONE = 0,
+            SL_DATA_SZ = 1,
+            SL_DATA_DWORD = 4,
+            SL_DATA_BINARY = 3,
+            SL_DATA_MULTI_SZ = 7,
+            SL_DATA_SUM = 100,
+        }
+        #[library("")]
+        extern "system" fn SLDepositMigrationBlob(hFile: HANDLE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLDepositOfflineConfirmationId(hSLC: HSLC, pProductSkuId: *const SLID, pwszInstallationId: PCWSTR, pwszConfirmationId: PCWSTR) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLDepositOfflineConfirmationIdEx(hSLC: HSLC, #[opt] pProductSkuId: *const SLID, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, pwszInstallationId: PCWSTR, pwszConfirmationId: PCWSTR) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLDepositStoreToken(hSLC: HSLC, cbValue: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbValue: *const BYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLFireEvent(hSLC: HSLC, pwszEventId: PCWSTR, pApplicationId: *const SLID) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGatherMigrationBlob(bMigratableOnly: BOOL, #[opt] pwszEncryptorUri: LPCWSTR, hFile: HANDLE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGatherMigrationBlobEx(dwFlags: DWORD, pwszEncryptorUri: LPCWSTR, hFile: HANDLE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGenerateOfflineInstallationId(hSLC: HSLC, pProductSkuId: *const SLID, ppwszInstallationId: *mut PWSTR) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGenerateOfflineInstallationIdEx(hSLC: HSLC, #[opt] pProductSkuId: *const SLID, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, ppwszInstallationId: *mut PWSTR) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGetActiveLicenseInfo(hSLC: HSLC, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const SLID, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetApplicationInformation(hSLC: HSLC, pApplicationId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGetApplicationPolicy(hPolicyContext: HSLP, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGetAuthenticationResult(hSLC: HSLC, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetGenuineInformation(pQueryId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut *mut BYTE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGetGenuineInformationEx(pAppId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut *mut BYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetInstalledProductKeyIds(hSLC: HSLC, pProductSkuId: *const SLID, pnProductKeyIds: *mut UINT, ppProductKeyIds: *mut *mut SLID) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetLicense(hSLC: HSLC, pLicenseFileId: *const SLID, pcbLicenseFile: *mut UINT, ppbLicenseFile: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetLicenseFileId(hSLC: HSLC, cbLicenseBlob: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbLicenseBlob: *const BYTE, pLicenseFileId: *mut SLID) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetLicenseInformation(hSLC: HSLC, pSLLicenseId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetLicensingStatusInformation(hSLC: HSLC, #[opt] pAppID: *const SLID, #[opt] pProductSkuId: *const SLID, #[opt] pwszRightName: PCWSTR, pnStatusCount: *mut UINT, ppLicensingStatus: *mut *mut SL_LICENSING_STATUS) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetPKeyId(hSLC: HSLC, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbPKeySpecificData: *const BYTE, pPKeyId: *mut SLID) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetPKeyInformation(hSLC: HSLC, pPKeyId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetPolicyInformation(hSLC: HSLC, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetPolicyInformationDWORD(hSLC: HSLC, pwszValueName: PCWSTR, pdwValue: *mut DWORD) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetProductSkuInformation(hSLC: HSLC, pProductSkuId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGetReferralInformation(hSLC: HSLC, eReferralType: SLREFERRALTYPE, pSkuOrAppId: *const SLID, pwszValueName: PCWSTR, ppwszValue: *mut PWSTR) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetSLIDList(hSLC: HSLC, eQueryIdType: SLIDTYPE, #[opt] pQueryId: *const SLID, eReturnIdType: SLIDTYPE, pnReturnIds: *mut UINT, ppReturnIds: *mut *mut SLID) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLGetServerStatus(pwszServerURL: PCWSTR, pwszAcquisitionType: PCWSTR, #[opt] pwszProxyServer: PCWSTR, #[opt] wProxyPort: WORD, phrStatus: *mut HRESULT) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetServiceInformation(hSLC: HSLC, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetWindowsInformation(pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLGetWindowsInformationDWORD(pwszValueName: PCWSTR, pdwValue: *mut DWORD) -> HRESULT;
+        type SLID = GUID;
+        #[repr(i32)]
+        enum SLIDTYPE {
+            SL_ID_APPLICATION = 0,
+            SL_ID_PRODUCT_SKU = 1,
+            SL_ID_LICENSE_FILE = 2,
+            SL_ID_LICENSE = 3,
+            SL_ID_PKEY = 4,
+            SL_ID_ALL_LICENSES = 5,
+            SL_ID_ALL_LICENSE_FILES = 6,
+            SL_ID_STORE_TOKEN = 7,
+            SL_ID_LAST = 8,
+        }
+        #[library("SLC.dll")]
+        extern "system" fn SLInstallLicense(hSLC: HSLC, cbLicenseBlob: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbLicenseBlob: *const BYTE, pLicenseFileId: *mut SLID) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLInstallProofOfPurchase(hSLC: HSLC, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbPKeySpecificData: PBYTE, pPkeyId: *mut SLID) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLInstallProofOfPurchaseEx(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbPKeySpecificData: PBYTE, pPkeyId: *mut SLID) -> HRESULT;
+        #[library("SLWGA.dll")]
+        extern "system" fn SLIsGenuineLocal(pAppId: *const SLID, pGenuineState: *mut SL_GENUINE_STATE, #[r#in] #[out] #[opt] pUIOptions: *mut SL_NONGENUINE_UI_OPTIONS) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLIsGenuineLocalEx(pAppId: *const SLID, #[opt] pSkuId: *const SLID, pGenuineState: *mut SL_GENUINE_STATE) -> HRESULT;
+        #[repr(i32)]
+        enum SLLICENSINGSTATUS {
+            SL_LICENSING_STATUS_UNLICENSED = 0,
+            SL_LICENSING_STATUS_LICENSED = 1,
+            SL_LICENSING_STATUS_IN_GRACE_PERIOD = 2,
+            SL_LICENSING_STATUS_NOTIFICATION = 3,
+            SL_LICENSING_STATUS_LAST = 4,
+        }
+        #[library("")]
+        extern "system" fn SLLoadApplicationPolicies(pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, dwFlags: DWORD, phPolicyContext: *mut HSLP) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLOpen(phSLC: *mut HSLC) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLPersistApplicationPolicies(pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, dwFlags: DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLPersistRTSPayloadOverride(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[r#in] pbData: *mut BYTE, cbData: DWORD) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLQueryLicenseValueFromApp(valueName: PCWSTR, #[opt] valueType: *mut ULONG, dataBuffer: PVOID, dataSize: ULONG, resultDataSize: *mut ULONG) -> HRESULT;
+        #[repr(i32)]
+        enum SLREFERRALTYPE {
+            SL_REFERRALTYPE_SKUID = 0,
+            SL_REFERRALTYPE_APPID = 1,
+            SL_REFERRALTYPE_OVERRIDE_SKUID = 2,
+            SL_REFERRALTYPE_OVERRIDE_APPID = 3,
+            SL_REFERRALTYPE_BEST_MATCH = 4,
+        }
+        #[library("")]
+        extern "system" fn SLReArm(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, dwFlags: DWORD) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLRegisterEvent(#[opt] hSLC: HSLC, pwszEventId: PCWSTR, pApplicationId: *const SLID, hEvent: HANDLE) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLSetAuthenticationData(hSLC: HSLC, #[opt] cbValue: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbValue: *const BYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLSetCurrentProductKey(hSLC: HSLC, pProductSkuId: *const SLID, pProductKeyId: *const SLID) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLSetGenuineInformation(pQueryId: *const SLID, pwszValueName: PCWSTR, eDataType: SLDATATYPE, #[opt] cbValue: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbValue: *const BYTE) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLUninstallLicense(hSLC: HSLC, pLicenseFileId: *const SLID) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLUninstallProofOfPurchase(hSLC: HSLC, pPKeyId: *const SLID) -> HRESULT;
+        #[library("")]
+        extern "system" fn SLUnloadApplicationPolicies(hPolicyContext: HSLP, dwFlags: DWORD) -> HRESULT;
+        #[library("SLC.dll")]
+        extern "system" fn SLUnregisterEvent(#[opt] hSLC: HSLC, pwszEventId: PCWSTR, pApplicationId: *const SLID, hEvent: HANDLE) -> HRESULT;
+        struct SL_ACTIVATION_INFO_HEADER {
+            cbSize: DWORD,
+            r#type: SL_ACTIVATION_TYPE,
+        }
+        #[repr(i32)]
+        enum SL_ACTIVATION_TYPE {
+            SL_ACTIVATION_TYPE_DEFAULT = 0,
+            SL_ACTIVATION_TYPE_ACTIVE_DIRECTORY = 1,
+        }
+        struct SL_AD_ACTIVATION_INFO {
+            header: SL_ACTIVATION_INFO_HEADER,
+            pwszProductKey: PCWSTR,
+            pwszActivationObjectName: PCWSTR,
+        }
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_DEFAULT_MIGRATION_ENCRYPTOR_URI: String = "msft:spp/migrationencryptor/tokenact/1.0";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_EVENT_LICENSING_STATE_CHANGED: String = "msft:rm/event/licensingstatechanged";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_EVENT_POLICY_CHANGED: String = "msft:rm/event/policychanged";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_EVENT_USER_NOTIFICATION: String = "msft:rm/event/usernotification";
+        #[repr(i32)]
+        enum SL_GENUINE_STATE {
+            SL_GEN_STATE_IS_GENUINE = 0,
+            SL_GEN_STATE_INVALID_LICENSE = 1,
+            SL_GEN_STATE_TAMPERED = 2,
+            SL_GEN_STATE_OFFLINE = 3,
+            SL_GEN_STATE_LAST = 4,
+        }
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_ACTIVE_PLUGINS: String = "ActivePlugins";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_AUTHOR: String = "Author";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_BIOS_OA2_MINOR_VERSION: String = "BiosOA2MinorVersion";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_BIOS_PKEY: String = "BiosProductKey";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_BIOS_PKEY_DESCRIPTION: String = "BiosProductKeyDescription";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_BIOS_PKEY_PKPN: String = "BiosProductKeyPkPn";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_BIOS_SLIC_STATE: String = "BiosSlicState";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_CHANNEL: String = "Channel";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_DESCRIPTION: String = "Description";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_DIGITAL_PID: String = "DigitalPID";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_DIGITAL_PID2: String = "DigitalPID2";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_IS_KMS: String = "IsKeyManagementService";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_IS_PRS: String = "IsPRS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_CURRENT_COUNT: String = "KeyManagementServiceCurrentCount";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_FAILED_REQUESTS: String = "KeyManagementServiceFailedRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_LICENSED_REQUESTS: String = "KeyManagementServiceLicensedRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_NON_GENUINE_GRACE_REQUESTS: String = "KeyManagementServiceNonGenuineGraceRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_NOTIFICATION_REQUESTS: String = "KeyManagementServiceNotificationRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_OOB_GRACE_REQUESTS: String = "KeyManagementServiceOOBGraceRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_OOT_GRACE_REQUESTS: String = "KeyManagementServiceOOTGraceRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_REQUIRED_CLIENT_COUNT: String = "KeyManagementServiceRequiredClientCount";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_TOTAL_REQUESTS: String = "KeyManagementServiceTotalRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_KMS_UNLICENSED_REQUESTS: String = "KeyManagementServiceUnlicensedRequests";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_LICENSE_TYPE: String = "LicenseType";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_LICENSOR_URL: String = "LicensorUrl";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_NAME: String = "Name";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_PARTIAL_PRODUCT_KEY: String = "PartialProductKey";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_PRODUCT_KEY_ACTIVATION_URL: String = "PKCURL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_PRODUCT_SKU_ID: String = "ProductSkuId";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_RIGHT_ACCOUNT_ACTIVATION_URL: String = "RACURL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_SECURE_PROCESSOR_ACTIVATION_URL: String = "SPCURL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_SECURE_STORE_ID: String = "SecureStoreId";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_SYSTEM_STATE: String = "SystemState";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_USE_LICENSE_ACTIVATION_URL: String = "EULURL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_INFO_KEY_VERSION: String = "Version";
+        struct SL_LICENSING_STATUS {
+            SkuId: SLID,
+            eStatus: SLLICENSINGSTATUS,
+            dwGraceTime: DWORD,
+            dwTotalGraceDays: DWORD,
+            hrReason: HRESULT,
+            qwValidityExpiration: UINT64,
+        }
+        struct SL_NONGENUINE_UI_OPTIONS {
+            cbSize: DWORD,
+            pComponentId: *const SLID,
+            hResultUI: HRESULT,
+        }
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PKEY_DETECT: String = "msft:rm/algorithm/pkey/detect";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PKEY_MS2005: String = "msft:rm/algorithm/pkey/2005";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PKEY_MS2009: String = "msft:rm/algorithm/pkey/2009";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_POLICY_EVALUATION_MODE_ENABLED: String = "Security-SPP-EvaluationModeEnabled";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_ACTIVATION_VALIDATION_IN_PROGRESS: String = "SL_ACTIVATION_VALIDATION_IN_PROGRESS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_BRT_COMMIT: String = "SL_BRT_COMMIT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_BRT_DATA: String = "SL_BRT_DATA";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_GENUINE_RESULT: String = "SL_GENUINE_RESULT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_GET_GENUINE_AUTHZ: String = "SL_GET_GENUINE_AUTHZ";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_GET_GENUINE_SERVER_AUTHZ: String = "SL_GET_GENUINE_SERVER_AUTHZ";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_LAST_ACT_ATTEMPT_HRESULT: String = "SL_LAST_ACT_ATTEMPT_HRESULT";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_LAST_ACT_ATTEMPT_SERVER_FLAGS: String = "SL_LAST_ACT_ATTEMPT_SERVER_FLAGS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_LAST_ACT_ATTEMPT_TIME: String = "SL_LAST_ACT_ATTEMPT_TIME";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const SL_PROP_NONGENUINE_GRACE_FLAG: String = "SL_NONGENUINE_GRACE_FLAG";
+        const SL_REARM_REBOOT_REQUIRED: i32 = 1;
+        struct SL_SYSTEM_POLICY_INFORMATION {
+            Reserved1: [PVOID; 2],
+            Reserved2: [ULONG; 3],
+        }
+        const SL_SYSTEM_STATE_REBOOT_POLICY_FOUND: i32 = 1;
+        const SL_SYSTEM_STATE_TAMPERED: i32 = 2;
+        const SPP_MIGRATION_GATHER_ACTIVATED_WINDOWS_STATE: i32 = 2;
+        const SPP_MIGRATION_GATHER_ALL: u32 = 4294967295;
+        const SPP_MIGRATION_GATHER_MIGRATABLE_APPS: i32 = 1;
+    }
+}

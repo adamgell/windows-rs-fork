@@ -1,0 +1,74 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const MS_KEY_PROTECTION_PROVIDER: String = "Microsoft Key Protection Provider";
+        type NCRYPT_DESCRIPTOR_HANDLE = *mut void;
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_DESCR_DELIMITER_AND: String = "AND";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_DESCR_DELIMITER_OR: String = "OR";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_DESCR_EQUAL: String = "=";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_ALGORITHM_CERTIFICATE: String = "CERTIFICATE";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_ALGORITHM_LOCAL: String = "LOCAL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_ALGORITHM_LOCKEDCREDENTIALS: String = "LOCKEDCREDENTIALS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_ALGORITHM_SDDL: String = "SDDL";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_ALGORITHM_SID: String = "SID";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_ALGORITHM_WEBCREDENTIALS: String = "WEBCREDENTIALS";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_CERT_CERTBLOB: String = "CertBlob";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_CERT_HASHID: String = "HashId";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_LOCAL_LOGON: String = "logon";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_LOCAL_MACHINE: String = "machine";
+        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        const NCRYPT_KEY_PROTECTION_LOCAL_USER: String = "user";
+        const NCRYPT_NAMED_DESCRIPTOR_FLAG: i32 = 1;
+        const NCRYPT_PROTECTION_INFO_TYPE_DESCRIPTOR_STRING: i32 = 1;
+        struct NCRYPT_PROTECT_STREAM_INFO {
+            pfnStreamOutput: PFNCryptStreamOutputCallback,
+            pvCallbackCtxt: *mut void,
+        }
+        struct NCRYPT_PROTECT_STREAM_INFO_EX {
+            pfnStreamOutput: PFNCryptStreamOutputCallbackEx,
+            pvCallbackCtxt: *mut void,
+        }
+        type NCRYPT_STREAM_HANDLE = *mut void;
+        const NCRYPT_UNPROTECT_NO_DECRYPT: i32 = 1;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptCloseProtectionDescriptor(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptCreateProtectionDescriptor(pwszDescriptorString: LPCWSTR, dwFlags: DWORD, phDescriptor: *mut NCRYPT_DESCRIPTOR_HANDLE) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptGetProtectionDescriptorInfo(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, dwInfoType: DWORD, ppvInfo: *mut *mut void) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptProtectSecret(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbData: *const BYTE, cbData: ULONG, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, #[opt] hWnd: HWND, ppbProtectedBlob: *mut *mut BYTE, pcbProtectedBlob: *mut ULONG) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptQueryProtectionDescriptorName(pwszName: LPCWSTR, pwszDescriptorString: LPWSTR, #[r#in] #[out] pcDescriptorString: *mut SIZE_T, dwFlags: DWORD) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptRegisterProtectionDescriptorName(pwszName: LPCWSTR, #[opt] pwszDescriptorString: LPCWSTR, dwFlags: DWORD) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptStreamClose(hStream: NCRYPT_STREAM_HANDLE) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptStreamOpenToProtect(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, dwFlags: DWORD, #[opt] hWnd: HWND, #[r#in] pStreamInfo: *mut NCRYPT_PROTECT_STREAM_INFO, phStream: *mut NCRYPT_STREAM_HANDLE) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptStreamOpenToUnprotect(#[r#in] pStreamInfo: *mut NCRYPT_PROTECT_STREAM_INFO, dwFlags: DWORD, #[opt] hWnd: HWND, phStream: *mut NCRYPT_STREAM_HANDLE) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptStreamOpenToUnprotectEx(#[r#in] pStreamInfo: *mut NCRYPT_PROTECT_STREAM_INFO_EX, dwFlags: DWORD, #[opt] hWnd: HWND, phStream: *mut NCRYPT_STREAM_HANDLE) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptStreamUpdate(hStream: NCRYPT_STREAM_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbData: *const BYTE, cbData: SIZE_T, fFinal: BOOL) -> SECURITY_STATUS;
+        #[library("ncrypt.dll")]
+        extern "system" fn NCryptUnprotectSecret(#[opt] phDescriptor: *mut NCRYPT_DESCRIPTOR_HANDLE, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbProtectedBlob: *const BYTE, cbProtectedBlob: ULONG, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, #[opt] hWnd: HWND, ppbData: *mut *mut BYTE, pcbData: *mut ULONG) -> SECURITY_STATUS;
+        extern fn PFNCryptStreamOutputCallback(pvCallbackCtxt: *mut void, pbData: *const BYTE, cbData: SIZE_T, fFinal: BOOL) -> SECURITY_STATUS;
+        extern fn PFNCryptStreamOutputCallbackEx(pvCallbackCtxt: *mut void, pbData: *const BYTE, cbData: SIZE_T, hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, fFinal: BOOL) -> SECURITY_STATUS;
+    }
+}

@@ -1,0 +1,33 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        #[repr(i32)]
+        enum EXTENDED_NAME_FORMAT {
+            NameUnknown = 0,
+            NameFullyQualifiedDN = 1,
+            NameSamCompatible = 2,
+            NameDisplay = 3,
+            NameUniqueId = 6,
+            NameCanonical = 7,
+            NameUserPrincipal = 8,
+            NameCanonicalEx = 9,
+            NameServicePrincipal = 10,
+            NameDnsDomain = 12,
+            NameGivenName = 13,
+            NameSurname = 14,
+        }
+        #[library("Secur32.dll")]
+        extern "system" fn GetComputerObjectNameA(NameFormat: EXTENDED_NAME_FORMAT, lpNameBuffer: LPSTR, #[r#in] #[out] nSize: PULONG) -> BOOLEAN;
+        #[library("Secur32.dll")]
+        extern "system" fn GetComputerObjectNameW(NameFormat: EXTENDED_NAME_FORMAT, lpNameBuffer: LPWSTR, #[r#in] #[out] nSize: PULONG) -> BOOLEAN;
+        #[library("Secur32.dll")]
+        extern "system" fn GetUserNameExA(NameFormat: EXTENDED_NAME_FORMAT, lpNameBuffer: LPSTR, #[r#in] #[out] nSize: PULONG) -> BOOLEAN;
+        #[library("Secur32.dll")]
+        extern "system" fn GetUserNameExW(NameFormat: EXTENDED_NAME_FORMAT, lpNameBuffer: LPWSTR, #[r#in] #[out] nSize: PULONG) -> BOOLEAN;
+        type PEXTENDED_NAME_FORMAT = *mut EXTENDED_NAME_FORMAT;
+        #[library("Secur32.dll")]
+        extern "system" fn TranslateNameA(lpAccountName: LPCSTR, AccountNameFormat: EXTENDED_NAME_FORMAT, DesiredNameFormat: EXTENDED_NAME_FORMAT, lpTranslatedName: LPSTR, #[r#in] #[out] nSize: PULONG) -> BOOLEAN;
+        #[library("Secur32.dll")]
+        extern "system" fn TranslateNameW(lpAccountName: LPCWSTR, AccountNameFormat: EXTENDED_NAME_FORMAT, DesiredNameFormat: EXTENDED_NAME_FORMAT, lpTranslatedName: LPWSTR, #[r#in] #[out] nSize: PULONG) -> BOOLEAN;
+    }
+}
