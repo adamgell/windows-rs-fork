@@ -1379,14 +1379,15 @@ fidelity regression on the covered surface — every delta is one of the three n
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **47.1% name coverage**
-(70,678 overlap vs 150,206; we emit 102,791 names, 32,113 ours-only). The major scrape bugs that
+names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **48.1% name coverage**
+(72,250 overlap vs 150,206; we emit 105,134 names, 32,884 ours-only). The major scrape bugs that
 blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
 over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
-`<name>__` value-struct drop); the remaining gap is simply that we traverse **~95 entry headers**
-(plus the `windows.h` closure) versus win32metadata's **~1,565 unique headers / 323 namespaces**.
+`<name>__` value-struct drop, variadic function-pointer typedef); the remaining gap is simply that we
+traverse **~100 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique
+headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→47.1%
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→48.1%
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
 CNG crypto, RPC, UI Automation, text services, WFP), each umbrella family yielding ~0.3–2%. We are on
 track to **exceed** win32metadata parity on a design that is ~90 manifest lines + automatic closure
@@ -1395,12 +1396,12 @@ headers we have scraped — including the hard cases win32metadata gets wrong or
 multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~30k
 names they drop. We have **not** asserted blanket field-by-field parity across all ~150k overlapping
 names; the intersection diffs (below) show only the documented *nominal* deltas, but the honest scope
-is "high fidelity on the scraped surface", and that surface is still ~47% of theirs.
+is "high fidelity on the scraped surface", and that surface is still ~48% of theirs.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~150 → 452 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 102,791 names; 70,678 overlap (**47.1%**); 32,113 ours-only | 150,206 |
+| Entry headers | ~160 → 461 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 105,134 names; 72,250 overlap (**48.1%**); 32,884 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1516,7 +1517,16 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    lifts the nested anonymous enum's enumerators to top-level constants, exactly as a file-scope
    anonymous enum is — matching win32metadata, which emits `ElementType`/`TextType` as constants.
    Guarded by `test_clang anon_enum_field`. Unblocked the wsdapi/searchapi/wia batch.
-8. **WDK winmd** — untouched. 9. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+8. **Variadic function-pointer typedef wrongly dropped — FIXED.** `winldap.h` declares
+   `typedef ULONG (*DBGPRINT)(PCCH Format, ...);` and `ldap_set_dbg_routine(DBGPRINT)`. A variadic
+   function pointer cannot be a metadata delegate, so `Callback::parse` skips it — but `Typedef::parse`
+   *also* skipped every function-pointer typedef (its comment wrongly assumed Callback always handled
+   them), so `DBGPRINT` was emitted by neither and `ldap_set_dbg_routine` dangled → `type not found`,
+   aborting the merge. Fix: `Typedef::parse` now emits a faithful opaque alias `type DBGPRINT = *mut u8`
+   for the variadic case (matching the inline function-pointer convention in `to_type`); non-variadic
+   typedefs stay delegates. Guarded by `test_clang callback` (`DbgPrint`). Unblocked the
+   LDAP/MSMQ/Hyper-V/WebSocket batch.
+9. **WDK winmd** — untouched. struct-field SAL + IDL pointer-shape (iid_is/length_is).
 
 **Deferred headers (prerequisite/parse quirks, not yet worth the fix).**
 - `dxva.h` — a video-transfer-function enum builds its value with `DXVAColorMask(…)`, a `<<` that

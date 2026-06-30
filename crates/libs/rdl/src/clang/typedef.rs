@@ -51,8 +51,18 @@ impl Typedef {
             return Ok(Some(Self { name, ty }));
         }
 
-        // Skip function-pointer typedefs — those are collected as callbacks.
+        // Function-pointer typedefs are normally emitted as named callbacks
+        // (`Callback::parse`). Variadic ones cannot be represented as metadata
+        // delegates, so `Callback::parse` skips them; emit a faithful opaque alias
+        // here instead so functions that take the typedef still resolve (matching the
+        // inline function-pointer convention, an opaque `*mut u8`).
         if underlying.is_function_pointer() {
+            if let Some(fn_ty) = underlying.function_pointee() {
+                if fn_ty.is_variadic() {
+                    let ty = underlying.to_type(parser);
+                    return Ok(Some(Self { name, ty }));
+                }
+            }
             return Ok(None);
         }
 
