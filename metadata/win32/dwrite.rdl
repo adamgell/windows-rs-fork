@@ -436,8 +436,8 @@ mod Windows {
         #[guid(0x5e5a32a3_8dff_4773_9ff6_0696eab77267)]
         interface IDWriteBitmapRenderTarget: IUnknown {
             fn DrawGlyphRun(&self, baselineOriginX: FLOAT, baselineOriginY: FLOAT, measuringMode: DWRITE_MEASURING_MODE, glyphRun: *const DWRITE_GLYPH_RUN, renderingParams: IDWriteRenderingParams, textColor: COLORREF, #[opt] blackBoxRect: *mut RECT) -> HRESULT;
-            fn GetMemoryDC(&self,) -> HDC;
-            fn GetPixelsPerDip(&self,) -> FLOAT;
+            fn GetMemoryDC(&self) -> HDC;
+            fn GetPixelsPerDip(&self) -> FLOAT;
             fn SetPixelsPerDip(&self, pixelsPerDip: FLOAT) -> HRESULT;
             fn GetCurrentTransform(&self, transform: *mut DWRITE_MATRIX) -> HRESULT;
             fn SetCurrentTransform(&self, #[opt] transform: *const DWRITE_MATRIX) -> HRESULT;
@@ -471,20 +471,20 @@ mod Windows {
         #[guid(0xacd16696_8c14_4f5d_877e_fe3fc1d32737)]
         interface IDWriteFont: IUnknown {
             fn GetFontFamily(&self, fontFamily: *mut IDWriteFontFamily) -> HRESULT;
-            fn GetWeight(&self,) -> DWRITE_FONT_WEIGHT;
-            fn GetStretch(&self,) -> DWRITE_FONT_STRETCH;
-            fn GetStyle(&self,) -> DWRITE_FONT_STYLE;
-            fn IsSymbolFont(&self,) -> BOOL;
+            fn GetWeight(&self) -> DWRITE_FONT_WEIGHT;
+            fn GetStretch(&self) -> DWRITE_FONT_STRETCH;
+            fn GetStyle(&self) -> DWRITE_FONT_STYLE;
+            fn IsSymbolFont(&self) -> BOOL;
             fn GetFaceNames(&self, names: *mut IDWriteLocalizedStrings) -> HRESULT;
             fn GetInformationalStrings(&self, informationalStringID: DWRITE_INFORMATIONAL_STRING_ID, informationalStrings: *mut IDWriteLocalizedStrings, exists: *mut BOOL) -> HRESULT;
-            fn GetSimulations(&self,) -> DWRITE_FONT_SIMULATIONS;
+            fn GetSimulations(&self) -> DWRITE_FONT_SIMULATIONS;
             fn GetMetrics(&self, fontMetrics: *mut DWRITE_FONT_METRICS);
             fn HasCharacter(&self, unicodeValue: UINT32, exists: *mut BOOL) -> HRESULT;
             fn CreateFontFace(&self, fontFace: *mut IDWriteFontFace) -> HRESULT;
         }
         #[guid(0xa84cee02_3eea_4eee_a827_87c1a02a0fcc)]
         interface IDWriteFontCollection: IUnknown {
-            fn GetFontFamilyCount(&self,) -> UINT32;
+            fn GetFontFamilyCount(&self) -> UINT32;
             fn GetFontFamily(&self, index: UINT32, fontFamily: *mut IDWriteFontFamily) -> HRESULT;
             fn FindFamilyName(&self, familyName: *const WCHAR, index: *mut UINT32, exists: *mut BOOL) -> HRESULT;
             fn GetFontFromFontFace(&self, fontFace: IDWriteFontFace, font: *mut IDWriteFont) -> HRESULT;
@@ -495,17 +495,17 @@ mod Windows {
         }
         #[guid(0x5f49804d_7024_4d43_bfa9_d25984f53849)]
         interface IDWriteFontFace: IUnknown {
-            fn GetType(&self,) -> DWRITE_FONT_FACE_TYPE;
-            fn GetFiles(&self, #[r#in] #[out] numberOfFiles: *mut UINT32, #[opt] fontFiles: *mut IDWriteFontFile) -> HRESULT;
-            fn GetIndex(&self,) -> UINT32;
-            fn GetSimulations(&self,) -> DWRITE_FONT_SIMULATIONS;
-            fn IsSymbolFont(&self,) -> BOOL;
+            fn GetType(&self) -> DWRITE_FONT_FACE_TYPE;
+            fn GetFiles(&self, #[in] #[out] numberOfFiles: *mut UINT32, #[opt] fontFiles: *mut IDWriteFontFile) -> HRESULT;
+            fn GetIndex(&self) -> UINT32;
+            fn GetSimulations(&self) -> DWRITE_FONT_SIMULATIONS;
+            fn IsSymbolFont(&self) -> BOOL;
             fn GetMetrics(&self, fontFaceMetrics: *mut DWRITE_FONT_METRICS);
-            fn GetGlyphCount(&self,) -> UINT16;
+            fn GetGlyphCount(&self) -> UINT16;
             fn GetDesignGlyphMetrics(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] glyphIndices: *const UINT16, glyphCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] glyphMetrics: *mut DWRITE_GLYPH_METRICS, isSideways: BOOL) -> HRESULT;
             fn GetGlyphIndicesA(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] codePoints: *const UINT32, codePointCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] glyphIndices: *mut UINT16) -> HRESULT;
-            fn TryGetFontTable(&self, openTypeTableTag: UINT32, tableData: *mut *const void, tableSize: *mut UINT32, tableContext: *mut *mut void, exists: *mut BOOL) -> HRESULT;
-            fn ReleaseFontTable(&self, #[r#in] tableContext: *mut void);
+            fn TryGetFontTable(&self, openTypeTableTag: UINT32, tableData: *const *const void, tableSize: *mut UINT32, tableContext: *mut *mut void, exists: *mut BOOL) -> HRESULT;
+            fn ReleaseFontTable(&self, #[in] tableContext: *mut void);
             fn GetGlyphRunOutline(&self, emSize: FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] glyphIndices: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] glyphAdvances: *const FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] glyphOffsets: *const DWRITE_GLYPH_OFFSET, glyphCount: UINT32, isSideways: BOOL, isRightToLeft: BOOL, geometrySink: IDWriteGeometrySink) -> HRESULT;
             fn GetRecommendedRenderingMode(&self, emSize: FLOAT, pixelsPerDip: FLOAT, measuringMode: DWRITE_MEASURING_MODE, renderingParams: IDWriteRenderingParams, renderingMode: *mut DWRITE_RENDERING_MODE) -> HRESULT;
             fn GetGdiCompatibleMetrics(&self, emSize: FLOAT, pixelsPerDip: FLOAT, #[opt] transform: *const DWRITE_MATRIX, fontFaceMetrics: *mut DWRITE_FONT_METRICS) -> HRESULT;
@@ -519,7 +519,7 @@ mod Windows {
         }
         #[guid(0x739d886a_cef5_47dc_8769_1a8b41bebbb0)]
         interface IDWriteFontFile: IUnknown {
-            fn GetReferenceKey(&self, fontFileReferenceKey: *mut *const void, fontFileReferenceKeySize: *mut UINT32) -> HRESULT;
+            fn GetReferenceKey(&self, fontFileReferenceKey: *const *const void, fontFileReferenceKeySize: *mut UINT32) -> HRESULT;
             fn GetLoader(&self, fontFileLoader: *mut IDWriteFontFileLoader) -> HRESULT;
             fn Analyze(&self, isSupportedFontType: *mut BOOL, fontFileType: *mut DWRITE_FONT_FILE_TYPE, #[opt] fontFaceType: *mut DWRITE_FONT_FACE_TYPE, numberOfFaces: *mut UINT32) -> HRESULT;
         }
@@ -534,7 +534,7 @@ mod Windows {
         }
         #[guid(0x6d4865fe_0ab8_4d91_8f62_5dd6be34a3e0)]
         interface IDWriteFontFileStream: IUnknown {
-            fn ReadFileFragment(&self, fragmentStart: *mut *const void, fileOffset: UINT64, fragmentSize: UINT64, fragmentContext: *mut *mut void) -> HRESULT;
+            fn ReadFileFragment(&self, fragmentStart: *const *const void, fileOffset: UINT64, fragmentSize: UINT64, fragmentContext: *mut *mut void) -> HRESULT;
             fn ReleaseFileFragment(&self, fragmentContext: *mut void);
             fn GetFileSize(&self, fileSize: *mut UINT64) -> HRESULT;
             fn GetLastWriteTime(&self, lastWriteTime: *mut UINT64) -> HRESULT;
@@ -542,7 +542,7 @@ mod Windows {
         #[guid(0x1a0d8438_1d97_4ec1_aef9_a2fb86ed6acb)]
         interface IDWriteFontList: IUnknown {
             fn GetFontCollection(&self, fontCollection: *mut IDWriteFontCollection) -> HRESULT;
-            fn GetFontCount(&self,) -> UINT32;
+            fn GetFontCount(&self) -> UINT32;
             fn GetFont(&self, index: UINT32, font: *mut IDWriteFont) -> HRESULT;
         }
         #[guid(0x1edd9491_9853_4299_898f_6432983b6f3a)]
@@ -562,7 +562,7 @@ mod Windows {
         }
         #[guid(0x8339fde3_106f_47ab_8373_1c6295eb10b3)]
         interface IDWriteInlineObject: IUnknown {
-            fn Draw(&self, #[r#in] #[opt] clientDrawingContext: *mut void, renderer: IDWriteTextRenderer, originX: FLOAT, originY: FLOAT, isSideways: BOOL, isRightToLeft: BOOL, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
+            fn Draw(&self, #[in] #[opt] clientDrawingContext: *mut void, renderer: IDWriteTextRenderer, originX: FLOAT, originY: FLOAT, isSideways: BOOL, isRightToLeft: BOOL, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
             fn GetMetrics(&self, metrics: *mut DWRITE_INLINE_OBJECT_METRICS) -> HRESULT;
             fn GetOverhangMetrics(&self, overhangs: *mut DWRITE_OVERHANG_METRICS) -> HRESULT;
             fn GetBreakConditions(&self, breakConditionBefore: *mut DWRITE_BREAK_CONDITION, breakConditionAfter: *mut DWRITE_BREAK_CONDITION) -> HRESULT;
@@ -575,7 +575,7 @@ mod Windows {
         }
         #[guid(0x08256209_099a_4b34_b86d_c22b110e7771)]
         interface IDWriteLocalizedStrings: IUnknown {
-            fn GetCount(&self,) -> UINT32;
+            fn GetCount(&self) -> UINT32;
             fn FindLocaleName(&self, localeName: *const WCHAR, index: *mut UINT32, exists: *mut BOOL) -> HRESULT;
             fn GetLocaleNameLength(&self, index: UINT32, length: *mut UINT32) -> HRESULT;
             fn GetLocaleName(&self, index: UINT32, localeName: *mut WCHAR, size: UINT32) -> HRESULT;
@@ -586,31 +586,31 @@ mod Windows {
         interface IDWriteNumberSubstitution: IUnknown {}
         #[guid(0xeaf3a2da_ecf4_4d24_b644_b34f6842024b)]
         interface IDWritePixelSnapping: IUnknown {
-            fn IsPixelSnappingDisabled(&self, #[r#in] #[opt] clientDrawingContext: *mut void, isDisabled: *mut BOOL) -> HRESULT;
-            fn GetCurrentTransform(&self, #[r#in] #[opt] clientDrawingContext: *mut void, transform: *mut DWRITE_MATRIX) -> HRESULT;
-            fn GetPixelsPerDip(&self, #[r#in] #[opt] clientDrawingContext: *mut void, pixelsPerDip: *mut FLOAT) -> HRESULT;
+            fn IsPixelSnappingDisabled(&self, #[in] #[opt] clientDrawingContext: *mut void, isDisabled: *mut BOOL) -> HRESULT;
+            fn GetCurrentTransform(&self, #[in] #[opt] clientDrawingContext: *mut void, transform: *mut DWRITE_MATRIX) -> HRESULT;
+            fn GetPixelsPerDip(&self, #[in] #[opt] clientDrawingContext: *mut void, pixelsPerDip: *mut FLOAT) -> HRESULT;
         }
         #[guid(0x2f0da53a_2add_47cd_82ee_d9ec34688e75)]
         interface IDWriteRenderingParams: IUnknown {
-            fn GetGamma(&self,) -> FLOAT;
-            fn GetEnhancedContrast(&self,) -> FLOAT;
-            fn GetClearTypeLevel(&self,) -> FLOAT;
-            fn GetPixelGeometry(&self,) -> DWRITE_PIXEL_GEOMETRY;
-            fn GetRenderingMode(&self,) -> DWRITE_RENDERING_MODE;
+            fn GetGamma(&self) -> FLOAT;
+            fn GetEnhancedContrast(&self) -> FLOAT;
+            fn GetClearTypeLevel(&self) -> FLOAT;
+            fn GetPixelGeometry(&self) -> DWRITE_PIXEL_GEOMETRY;
+            fn GetRenderingMode(&self) -> DWRITE_RENDERING_MODE;
         }
         #[guid(0x5810cd44_0ca0_4701_b3fa_bec5182ae4f6)]
         interface IDWriteTextAnalysisSink: IUnknown {
             fn SetScriptAnalysis(&self, textPosition: UINT32, textLength: UINT32, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS) -> HRESULT;
             fn SetLineBreakpoints(&self, textPosition: UINT32, textLength: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lineBreakpoints: *const DWRITE_LINE_BREAKPOINT) -> HRESULT;
             fn SetBidiLevel(&self, textPosition: UINT32, textLength: UINT32, explicitLevel: UINT8, resolvedLevel: UINT8) -> HRESULT;
-            fn SetNumberSubstitution(&self, textPosition: UINT32, textLength: UINT32, #[r#in] numberSubstitution: *mut IDWriteNumberSubstitution) -> HRESULT;
+            fn SetNumberSubstitution(&self, textPosition: UINT32, textLength: UINT32, #[in] numberSubstitution: *mut IDWriteNumberSubstitution) -> HRESULT;
         }
         #[guid(0x688e1a58_5094_47c8_adc8_fbcea60ae92b)]
         interface IDWriteTextAnalysisSource: IUnknown {
-            fn GetTextAtPosition(&self, textPosition: UINT32, textString: *mut *const WCHAR, textLength: *mut UINT32) -> HRESULT;
-            fn GetTextBeforePosition(&self, textPosition: UINT32, textString: *mut *const WCHAR, textLength: *mut UINT32) -> HRESULT;
-            fn GetParagraphReadingDirection(&self,) -> DWRITE_READING_DIRECTION;
-            fn GetLocaleName(&self, textPosition: UINT32, textLength: *mut UINT32, localeName: *mut *const WCHAR) -> HRESULT;
+            fn GetTextAtPosition(&self, textPosition: UINT32, textString: *const *const WCHAR, textLength: *mut UINT32) -> HRESULT;
+            fn GetTextBeforePosition(&self, textPosition: UINT32, textString: *const *const WCHAR, textLength: *mut UINT32) -> HRESULT;
+            fn GetParagraphReadingDirection(&self) -> DWRITE_READING_DIRECTION;
+            fn GetLocaleName(&self, textPosition: UINT32, textLength: *mut UINT32, localeName: *const *const WCHAR) -> HRESULT;
             fn GetNumberSubstitution(&self, textPosition: UINT32, textLength: *mut UINT32, numberSubstitution: *mut *mut IDWriteNumberSubstitution) -> HRESULT;
         }
         #[guid(0xb7e6163e_7f46_43b4_84b3_e4e6249c365d)]
@@ -619,9 +619,9 @@ mod Windows {
             fn AnalyzeBidi(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: UINT32, textLength: UINT32, analysisSink: IDWriteTextAnalysisSink) -> HRESULT;
             fn AnalyzeNumberSubstitution(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: UINT32, textLength: UINT32, analysisSink: IDWriteTextAnalysisSink) -> HRESULT;
             fn AnalyzeLineBreakpoints(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: UINT32, textLength: UINT32, analysisSink: IDWriteTextAnalysisSink) -> HRESULT;
-            fn GetGlyphs(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] textString: *const WCHAR, textLength: UINT32, fontFace: IDWriteFontFace, isSideways: BOOL, isRightToLeft: BOOL, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, #[r#in] #[opt] numberSubstitution: *mut IDWriteNumberSubstitution, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 10)] #[r#in] #[opt] features: *mut *const DWRITE_TYPOGRAPHIC_FEATURES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 10)] #[opt] featureRangeLengths: *const UINT32, featureRanges: UINT32, maxGlyphCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] clusterMap: *mut UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] textProps: *mut DWRITE_SHAPING_TEXT_PROPERTIES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] glyphIndices: *mut UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] glyphProps: *mut DWRITE_SHAPING_GLYPH_PROPERTIES, actualGlyphCount: *mut UINT32) -> HRESULT;
-            fn GetGlyphPlacements(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] textString: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] clusterMap: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[r#in] #[out] textProps: *mut DWRITE_SHAPING_TEXT_PROPERTIES, textLength: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphIndices: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphProps: *const DWRITE_SHAPING_GLYPH_PROPERTIES, glyphCount: UINT32, fontFace: IDWriteFontFace, fontEmSize: FLOAT, isSideways: BOOL, isRightToLeft: BOOL, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 15)] #[r#in] #[opt] features: *mut *const DWRITE_TYPOGRAPHIC_FEATURES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 15)] #[opt] featureRangeLengths: *const UINT32, featureRanges: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphAdvances: *mut FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphOffsets: *mut DWRITE_GLYPH_OFFSET) -> HRESULT;
-            fn GetGdiCompatibleGlyphPlacements(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] textString: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] clusterMap: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[r#in] textProps: *mut DWRITE_SHAPING_TEXT_PROPERTIES, textLength: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphIndices: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphProps: *const DWRITE_SHAPING_GLYPH_PROPERTIES, glyphCount: UINT32, fontFace: IDWriteFontFace, fontEmSize: FLOAT, pixelsPerDip: FLOAT, #[opt] transform: *const DWRITE_MATRIX, useGdiNatural: BOOL, isSideways: BOOL, isRightToLeft: BOOL, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 18)] #[r#in] #[opt] features: *mut *const DWRITE_TYPOGRAPHIC_FEATURES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 18)] #[opt] featureRangeLengths: *const UINT32, featureRanges: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphAdvances: *mut FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphOffsets: *mut DWRITE_GLYPH_OFFSET) -> HRESULT;
+            fn GetGlyphs(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] textString: *const WCHAR, textLength: UINT32, fontFace: IDWriteFontFace, isSideways: BOOL, isRightToLeft: BOOL, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, #[in] #[opt] numberSubstitution: *mut IDWriteNumberSubstitution, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 10)] #[opt] features: *const *const DWRITE_TYPOGRAPHIC_FEATURES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 10)] #[opt] featureRangeLengths: *const UINT32, featureRanges: UINT32, maxGlyphCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] clusterMap: *mut UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] textProps: *mut DWRITE_SHAPING_TEXT_PROPERTIES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] glyphIndices: *mut UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] glyphProps: *mut DWRITE_SHAPING_GLYPH_PROPERTIES, actualGlyphCount: *mut UINT32) -> HRESULT;
+            fn GetGlyphPlacements(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] textString: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] clusterMap: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] textProps: *mut DWRITE_SHAPING_TEXT_PROPERTIES, textLength: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphIndices: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphProps: *const DWRITE_SHAPING_GLYPH_PROPERTIES, glyphCount: UINT32, fontFace: IDWriteFontFace, fontEmSize: FLOAT, isSideways: BOOL, isRightToLeft: BOOL, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 15)] #[opt] features: *const *const DWRITE_TYPOGRAPHIC_FEATURES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 15)] #[opt] featureRangeLengths: *const UINT32, featureRanges: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphAdvances: *mut FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphOffsets: *mut DWRITE_GLYPH_OFFSET) -> HRESULT;
+            fn GetGdiCompatibleGlyphPlacements(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] textString: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] clusterMap: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] textProps: *mut DWRITE_SHAPING_TEXT_PROPERTIES, textLength: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphIndices: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphProps: *const DWRITE_SHAPING_GLYPH_PROPERTIES, glyphCount: UINT32, fontFace: IDWriteFontFace, fontEmSize: FLOAT, pixelsPerDip: FLOAT, #[opt] transform: *const DWRITE_MATRIX, useGdiNatural: BOOL, isSideways: BOOL, isRightToLeft: BOOL, scriptAnalysis: *const DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 18)] #[opt] features: *const *const DWRITE_TYPOGRAPHIC_FEATURES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 18)] #[opt] featureRangeLengths: *const UINT32, featureRanges: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphAdvances: *mut FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] glyphOffsets: *mut DWRITE_GLYPH_OFFSET) -> HRESULT;
         }
         #[guid(0x9c906818_31d7_4fd3_a151_7c5e225db55a)]
         interface IDWriteTextFormat: IUnknown {
@@ -633,22 +633,22 @@ mod Windows {
             fn SetIncrementalTabStop(&self, incrementalTabStop: FLOAT) -> HRESULT;
             fn SetTrimming(&self, trimmingOptions: *const DWRITE_TRIMMING, #[opt] trimmingSign: IDWriteInlineObject) -> HRESULT;
             fn SetLineSpacing(&self, lineSpacingMethod: DWRITE_LINE_SPACING_METHOD, lineSpacing: FLOAT, baseline: FLOAT) -> HRESULT;
-            fn GetTextAlignment(&self,) -> DWRITE_TEXT_ALIGNMENT;
-            fn GetParagraphAlignment(&self,) -> DWRITE_PARAGRAPH_ALIGNMENT;
-            fn GetWordWrapping(&self,) -> DWRITE_WORD_WRAPPING;
-            fn GetReadingDirection(&self,) -> DWRITE_READING_DIRECTION;
-            fn GetFlowDirection(&self,) -> DWRITE_FLOW_DIRECTION;
-            fn GetIncrementalTabStop(&self,) -> FLOAT;
+            fn GetTextAlignment(&self) -> DWRITE_TEXT_ALIGNMENT;
+            fn GetParagraphAlignment(&self) -> DWRITE_PARAGRAPH_ALIGNMENT;
+            fn GetWordWrapping(&self) -> DWRITE_WORD_WRAPPING;
+            fn GetReadingDirection(&self) -> DWRITE_READING_DIRECTION;
+            fn GetFlowDirection(&self) -> DWRITE_FLOW_DIRECTION;
+            fn GetIncrementalTabStop(&self) -> FLOAT;
             fn GetTrimming(&self, trimmingOptions: *mut DWRITE_TRIMMING, trimmingSign: *mut IDWriteInlineObject) -> HRESULT;
             fn GetLineSpacing(&self, lineSpacingMethod: *mut DWRITE_LINE_SPACING_METHOD, lineSpacing: *mut FLOAT, baseline: *mut FLOAT) -> HRESULT;
             fn GetFontCollection(&self, fontCollection: *mut IDWriteFontCollection) -> HRESULT;
-            fn GetFontFamilyNameLength(&self,) -> UINT32;
+            fn GetFontFamilyNameLength(&self) -> UINT32;
             fn GetFontFamilyName(&self, fontFamilyName: *mut WCHAR, nameSize: UINT32) -> HRESULT;
-            fn GetFontWeight(&self,) -> DWRITE_FONT_WEIGHT;
-            fn GetFontStyle(&self,) -> DWRITE_FONT_STYLE;
-            fn GetFontStretch(&self,) -> DWRITE_FONT_STRETCH;
-            fn GetFontSize(&self,) -> FLOAT;
-            fn GetLocaleNameLength(&self,) -> UINT32;
+            fn GetFontWeight(&self) -> DWRITE_FONT_WEIGHT;
+            fn GetFontStyle(&self) -> DWRITE_FONT_STYLE;
+            fn GetFontStretch(&self) -> DWRITE_FONT_STRETCH;
+            fn GetFontSize(&self) -> FLOAT;
+            fn GetLocaleNameLength(&self) -> UINT32;
             fn GetLocaleName(&self, localeName: *mut WCHAR, nameSize: UINT32) -> HRESULT;
         }
         #[guid(0x53737037_6d14_410b_9bfe_0b182bb70961)]
@@ -667,8 +667,8 @@ mod Windows {
             fn SetInlineObject(&self, inlineObject: IDWriteInlineObject, textRange: DWRITE_TEXT_RANGE) -> HRESULT;
             fn SetTypography(&self, typography: IDWriteTypography, textRange: DWRITE_TEXT_RANGE) -> HRESULT;
             fn SetLocaleName(&self, localeName: *const WCHAR, textRange: DWRITE_TEXT_RANGE) -> HRESULT;
-            fn GetMaxWidth(&self,) -> FLOAT;
-            fn GetMaxHeight(&self,) -> FLOAT;
+            fn GetMaxWidth(&self) -> FLOAT;
+            fn GetMaxHeight(&self) -> FLOAT;
             fn GetFontCollection(&self, currentPosition: UINT32, fontCollection: *mut IDWriteFontCollection, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetFontFamilyNameLength(&self, currentPosition: UINT32, nameLength: *mut UINT32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetFontFamilyName(&self, currentPosition: UINT32, fontFamilyName: *mut WCHAR, nameSize: UINT32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
@@ -683,7 +683,7 @@ mod Windows {
             fn GetTypography(&self, currentPosition: UINT32, typography: *mut IDWriteTypography, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetLocaleNameLength(&self, currentPosition: UINT32, nameLength: *mut UINT32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetLocaleName(&self, currentPosition: UINT32, localeName: *mut WCHAR, nameSize: UINT32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
-            fn Draw(&self, #[r#in] #[opt] clientDrawingContext: *mut void, renderer: IDWriteTextRenderer, originX: FLOAT, originY: FLOAT) -> HRESULT;
+            fn Draw(&self, #[in] #[opt] clientDrawingContext: *mut void, renderer: IDWriteTextRenderer, originX: FLOAT, originY: FLOAT) -> HRESULT;
             fn GetLineMetrics(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] lineMetrics: *mut DWRITE_LINE_METRICS, maxLineCount: UINT32, actualLineCount: *mut UINT32) -> HRESULT;
             fn GetMetrics(&self, textMetrics: *mut DWRITE_TEXT_METRICS) -> HRESULT;
             fn GetOverhangMetrics(&self, overhangs: *mut DWRITE_OVERHANG_METRICS) -> HRESULT;
@@ -695,15 +695,15 @@ mod Windows {
         }
         #[guid(0xef8a8135_5cc6_45fe_8825_c5a0724eb819)]
         interface IDWriteTextRenderer: IDWritePixelSnapping {
-            fn DrawGlyphRun(&self, #[r#in] #[opt] clientDrawingContext: *mut void, baselineOriginX: FLOAT, baselineOriginY: FLOAT, measuringMode: DWRITE_MEASURING_MODE, glyphRun: *const DWRITE_GLYPH_RUN, glyphRunDescription: *const DWRITE_GLYPH_RUN_DESCRIPTION, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
-            fn DrawUnderline(&self, #[r#in] #[opt] clientDrawingContext: *mut void, baselineOriginX: FLOAT, baselineOriginY: FLOAT, underline: *const DWRITE_UNDERLINE, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
-            fn DrawStrikethrough(&self, #[r#in] #[opt] clientDrawingContext: *mut void, baselineOriginX: FLOAT, baselineOriginY: FLOAT, strikethrough: *const DWRITE_STRIKETHROUGH, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
-            fn DrawInlineObject(&self, #[r#in] #[opt] clientDrawingContext: *mut void, originX: FLOAT, originY: FLOAT, inlineObject: IDWriteInlineObject, isSideways: BOOL, isRightToLeft: BOOL, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
+            fn DrawGlyphRun(&self, #[in] #[opt] clientDrawingContext: *mut void, baselineOriginX: FLOAT, baselineOriginY: FLOAT, measuringMode: DWRITE_MEASURING_MODE, glyphRun: *const DWRITE_GLYPH_RUN, glyphRunDescription: *const DWRITE_GLYPH_RUN_DESCRIPTION, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
+            fn DrawUnderline(&self, #[in] #[opt] clientDrawingContext: *mut void, baselineOriginX: FLOAT, baselineOriginY: FLOAT, underline: *const DWRITE_UNDERLINE, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
+            fn DrawStrikethrough(&self, #[in] #[opt] clientDrawingContext: *mut void, baselineOriginX: FLOAT, baselineOriginY: FLOAT, strikethrough: *const DWRITE_STRIKETHROUGH, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
+            fn DrawInlineObject(&self, #[in] #[opt] clientDrawingContext: *mut void, originX: FLOAT, originY: FLOAT, inlineObject: IDWriteInlineObject, isSideways: BOOL, isRightToLeft: BOOL, #[opt] clientDrawingEffect: IUnknown) -> HRESULT;
         }
         #[guid(0x55f1112b_1dc2_4b3c_9541_f46894ed85b6)]
         interface IDWriteTypography: IUnknown {
             fn AddFontFeature(&self, fontFeature: DWRITE_FONT_FEATURE) -> HRESULT;
-            fn GetFontFeatureCount(&self,) -> UINT32;
+            fn GetFontFeatureCount(&self) -> UINT32;
             fn GetFontFeature(&self, fontFeatureIndex: UINT32, fontFeature: *mut DWRITE_FONT_FEATURE) -> HRESULT;
         }
     }

@@ -4,7 +4,7 @@ mod Windows {
         #[guid(0x6338b23a_3042_49d2_a3ea_ec0fed815407)]
         interface IMFCameraSyncObject: IUnknown {
             fn WaitOnSignal(&self, timeOutInMs: DWORD) -> HRESULT;
-            fn Shutdown(&self,);
+            fn Shutdown(&self);
         }
         #[guid(0x1c08a864_ef6c_4c75_af59_5f2d68da9563)]
         interface IMFVirtualCamera: IMFAttributes {
@@ -12,18 +12,18 @@ mod Windows {
             fn AddProperty(&self, pKey: *const DEVPROPKEY, Type: DEVPROPTYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbData: *const BYTE, cbData: ULONG) -> HRESULT;
             fn AddRegistryEntry(&self, EntryName: LPCWSTR, #[opt] SubkeyPath: LPCWSTR, dwRegType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pbData: *const BYTE, cbData: ULONG) -> HRESULT;
             fn Start(&self, #[opt] pCallback: IMFAsyncCallback) -> HRESULT;
-            fn Stop(&self,) -> HRESULT;
-            fn Remove(&self,) -> HRESULT;
+            fn Stop(&self) -> HRESULT;
+            fn Remove(&self) -> HRESULT;
             fn GetMediaSource(&self, ppMediaSource: *mut IMFMediaSource) -> HRESULT;
-            fn SendCameraProperty(&self, propertySet: &GUID, propertyId: ULONG, propertyFlags: ULONG, #[r#in] propertyPayload: *mut void, propertyPayloadLength: ULONG, #[r#in] data: *mut void, dataLength: ULONG, dataWritten: *mut ULONG) -> HRESULT;
+            fn SendCameraProperty(&self, propertySet: &GUID, propertyId: ULONG, propertyFlags: ULONG, #[in] propertyPayload: *mut void, propertyPayloadLength: ULONG, #[in] data: *mut void, dataLength: ULONG, dataWritten: *mut ULONG) -> HRESULT;
             fn CreateSyncEvent(&self, kseventSet: &GUID, kseventId: ULONG, kseventFlags: ULONG, eventHandle: HANDLE, cameraSyncObject: *mut IMFCameraSyncObject) -> HRESULT;
             fn CreateSyncSemaphore(&self, kseventSet: &GUID, kseventId: ULONG, kseventFlags: ULONG, semaphoreHandle: HANDLE, semaphoreAdjustment: LONG, cameraSyncObject: *mut IMFCameraSyncObject) -> HRESULT;
-            fn Shutdown(&self,) -> HRESULT;
+            fn Shutdown(&self) -> HRESULT;
         }
         #[library("MFSENSORGROUP.dll")]
-        extern "system" fn MFCreateVirtualCamera(r#type: MFVirtualCameraType, lifetime: MFVirtualCameraLifetime, access: MFVirtualCameraAccess, friendlyName: LPCWSTR, sourceId: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] categories: *const GUID, categoryCount: ULONG, virtualCamera: *mut IMFVirtualCamera) -> HRESULT;
+        extern fn MFCreateVirtualCamera(r#type: MFVirtualCameraType, lifetime: MFVirtualCameraLifetime, access: MFVirtualCameraAccess, friendlyName: LPCWSTR, sourceId: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] categories: *const GUID, categoryCount: ULONG, virtualCamera: *mut IMFVirtualCamera) -> HRESULT;
         #[library("MFSENSORGROUP.dll")]
-        extern "system" fn MFIsVirtualCameraTypeSupported(r#type: MFVirtualCameraType, supported: *mut BOOL) -> HRESULT;
+        extern fn MFIsVirtualCameraTypeSupported(r#type: MFVirtualCameraType, supported: *mut BOOL) -> HRESULT;
         #[repr(i32)]
         enum MFVirtualCameraAccess {
             MFVirtualCameraAccess_CurrentUser = 0,

@@ -9,7 +9,7 @@ mod Windows {
         interface IMXAttributes: IDispatch {
             fn addAttribute(&self, strURI: BSTR, strLocalName: BSTR, strQName: BSTR, strType: BSTR, strValue: BSTR) -> HRESULT;
             fn addAttributeFromIndex(&self, varAtts: VARIANT, nIndex: i32) -> HRESULT;
-            fn clear(&self,) -> HRESULT;
+            fn clear(&self) -> HRESULT;
             fn removeAttribute(&self, nIndex: i32) -> HRESULT;
             fn setAttribute(&self, nIndex: i32, strURI: BSTR, strLocalName: BSTR, strQName: BSTR, strType: BSTR, strValue: BSTR) -> HRESULT;
             fn setAttributes(&self, varAtts: VARIANT) -> HRESULT;
@@ -23,14 +23,14 @@ mod Windows {
         interface IMXNamespaceManager: IUnknown {
             fn putAllowOverride(&self, fOverride: VARIANT_BOOL) -> HRESULT;
             fn getAllowOverride(&self, #[retval] fOverride: *mut VARIANT_BOOL) -> HRESULT;
-            fn reset(&self,) -> HRESULT;
-            fn pushContext(&self,) -> HRESULT;
+            fn reset(&self) -> HRESULT;
+            fn pushContext(&self) -> HRESULT;
             fn pushNodeContext(&self, contextNode: IXMLDOMNode, fDeep: VARIANT_BOOL) -> HRESULT;
-            fn popContext(&self,) -> HRESULT;
+            fn popContext(&self) -> HRESULT;
             fn declarePrefix(&self, prefix: LPCWSTR, namespaceURI: LPCWSTR) -> HRESULT;
-            fn getDeclaredPrefix(&self, nIndex: i32, #[r#in] #[out] pwchPrefix: *mut u16, #[r#in] #[out] pcchPrefix: *mut i32) -> HRESULT;
-            fn getPrefix(&self, pwszNamespaceURI: LPCWSTR, nIndex: i32, #[r#in] #[out] pwchPrefix: *mut u16, #[r#in] #[out] pcchPrefix: *mut i32) -> HRESULT;
-            fn getURI(&self, pwchPrefix: LPCWSTR, pContextNode: IXMLDOMNode, #[r#in] #[out] pwchUri: *mut u16, #[r#in] #[out] pcchUri: *mut i32) -> HRESULT;
+            fn getDeclaredPrefix(&self, nIndex: i32, #[in] #[out] pwchPrefix: *mut u16, #[in] #[out] pcchPrefix: *mut i32) -> HRESULT;
+            fn getPrefix(&self, pwszNamespaceURI: LPCWSTR, nIndex: i32, #[in] #[out] pwchPrefix: *mut u16, #[in] #[out] pcchPrefix: *mut i32) -> HRESULT;
+            fn getURI(&self, pwchPrefix: LPCWSTR, pContextNode: IXMLDOMNode, #[in] #[out] pwchUri: *mut u16, #[in] #[out] pcchUri: *mut i32) -> HRESULT;
         }
         #[guid(0xc90352f4_643c_4fbc_bb23_e996eb2d51fd)]
         interface IMXNamespacePrefixes: IDispatch {
@@ -43,9 +43,9 @@ mod Windows {
         }
         #[guid(0x808f4e35_8d5a_4fbe_8466_33a41279ed30)]
         interface IMXReaderControl: IDispatch {
-            fn abort(&self,) -> HRESULT;
-            fn resume(&self,) -> HRESULT;
-            fn suspend(&self,) -> HRESULT;
+            fn abort(&self) -> HRESULT;
+            fn resume(&self) -> HRESULT;
+            fn suspend(&self) -> HRESULT;
         }
         #[guid(0xfa4bb38c_faf9_4cca_9302_d1dd0fe520db)]
         interface IMXSchemaDeclHandler: IDispatch {
@@ -85,7 +85,7 @@ mod Windows {
             fn put_disableOutputEscaping(&self, fValue: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_disableOutputEscaping(&self, #[retval] fValue: *mut VARIANT_BOOL) -> HRESULT;
-            fn flush(&self,) -> HRESULT;
+            fn flush(&self) -> HRESULT;
         }
         #[guid(0xc90352f7_643c_4fbc_bb23_e996eb2d51fd)]
         interface IMXXMLFilter: IDispatch {
@@ -109,24 +109,24 @@ mod Windows {
         #[guid(0xf078abe1_45d2_4832_91ea_4466ce2f25c9)]
         interface ISAXAttributes: IUnknown {
             fn getLength(&self, #[retval] pnLength: *mut i32) -> HRESULT;
-            fn getURI(&self, nIndex: i32, ppwchUri: *mut *const u16, pcchUri: *mut i32) -> HRESULT;
-            fn getLocalName(&self, nIndex: i32, ppwchLocalName: *mut *const u16, pcchLocalName: *mut i32) -> HRESULT;
-            fn getQName(&self, nIndex: i32, ppwchQName: *mut *const u16, pcchQName: *mut i32) -> HRESULT;
-            fn getName(&self, nIndex: i32, ppwchUri: *mut *const u16, pcchUri: *mut i32, ppwchLocalName: *mut *const u16, pcchLocalName: *mut i32, ppwchQName: *mut *const u16, pcchQName: *mut i32) -> HRESULT;
+            fn getURI(&self, nIndex: i32, ppwchUri: *const *const u16, pcchUri: *mut i32) -> HRESULT;
+            fn getLocalName(&self, nIndex: i32, ppwchLocalName: *const *const u16, pcchLocalName: *mut i32) -> HRESULT;
+            fn getQName(&self, nIndex: i32, ppwchQName: *const *const u16, pcchQName: *mut i32) -> HRESULT;
+            fn getName(&self, nIndex: i32, ppwchUri: *const *const u16, pcchUri: *mut i32, ppwchLocalName: *const *const u16, pcchLocalName: *mut i32, ppwchQName: *const *const u16, pcchQName: *mut i32) -> HRESULT;
             fn getIndexFromName(&self, pwchUri: *const u16, cchUri: i32, pwchLocalName: *const u16, cchLocalName: i32, #[retval] pnIndex: *mut i32) -> HRESULT;
             fn getIndexFromQName(&self, pwchQName: *const u16, cchQName: i32, #[retval] pnIndex: *mut i32) -> HRESULT;
-            fn getType(&self, nIndex: i32, ppwchType: *mut *const u16, pcchType: *mut i32) -> HRESULT;
-            fn getTypeFromName(&self, pwchUri: *const u16, cchUri: i32, pwchLocalName: *const u16, cchLocalName: i32, ppwchType: *mut *const u16, pcchType: *mut i32) -> HRESULT;
-            fn getTypeFromQName(&self, pwchQName: *const u16, cchQName: i32, ppwchType: *mut *const u16, pcchType: *mut i32) -> HRESULT;
-            fn getValue(&self, nIndex: i32, ppwchValue: *mut *const u16, pcchValue: *mut i32) -> HRESULT;
-            fn getValueFromName(&self, pwchUri: *const u16, cchUri: i32, pwchLocalName: *const u16, cchLocalName: i32, ppwchValue: *mut *const u16, pcchValue: *mut i32) -> HRESULT;
-            fn getValueFromQName(&self, pwchQName: *const u16, cchQName: i32, ppwchValue: *mut *const u16, pcchValue: *mut i32) -> HRESULT;
+            fn getType(&self, nIndex: i32, ppwchType: *const *const u16, pcchType: *mut i32) -> HRESULT;
+            fn getTypeFromName(&self, pwchUri: *const u16, cchUri: i32, pwchLocalName: *const u16, cchLocalName: i32, ppwchType: *const *const u16, pcchType: *mut i32) -> HRESULT;
+            fn getTypeFromQName(&self, pwchQName: *const u16, cchQName: i32, ppwchType: *const *const u16, pcchType: *mut i32) -> HRESULT;
+            fn getValue(&self, nIndex: i32, ppwchValue: *const *const u16, pcchValue: *mut i32) -> HRESULT;
+            fn getValueFromName(&self, pwchUri: *const u16, cchUri: i32, pwchLocalName: *const u16, cchLocalName: i32, ppwchValue: *const *const u16, pcchValue: *mut i32) -> HRESULT;
+            fn getValueFromQName(&self, pwchQName: *const u16, cchQName: i32, ppwchValue: *const *const u16, pcchValue: *mut i32) -> HRESULT;
         }
         #[guid(0x1545cdfa_9e4e_4497_a8a4_2bf7d0112c44)]
         interface ISAXContentHandler: IUnknown {
             fn putDocumentLocator(&self, pLocator: ISAXLocator) -> HRESULT;
-            fn startDocument(&self,) -> HRESULT;
-            fn endDocument(&self,) -> HRESULT;
+            fn startDocument(&self) -> HRESULT;
+            fn endDocument(&self) -> HRESULT;
             fn startPrefixMapping(&self, pwchPrefix: *const u16, cchPrefix: i32, pwchUri: *const u16, cchUri: i32) -> HRESULT;
             fn endPrefixMapping(&self, pwchPrefix: *const u16, cchPrefix: i32) -> HRESULT;
             fn startElement(&self, pwchNamespaceUri: *const u16, cchNamespaceUri: i32, pwchLocalName: *const u16, cchLocalName: i32, pwchQName: *const u16, cchQName: i32, pAttributes: ISAXAttributes) -> HRESULT;
@@ -161,19 +161,19 @@ mod Windows {
         #[guid(0x7f85d5f5_47a8_4497_bda5_84ba04819ea6)]
         interface ISAXLexicalHandler: IUnknown {
             fn startDTD(&self, pwchName: *const u16, cchName: i32, pwchPublicId: *const u16, cchPublicId: i32, pwchSystemId: *const u16, cchSystemId: i32) -> HRESULT;
-            fn endDTD(&self,) -> HRESULT;
+            fn endDTD(&self) -> HRESULT;
             fn startEntity(&self, pwchName: *const u16, cchName: i32) -> HRESULT;
             fn endEntity(&self, pwchName: *const u16, cchName: i32) -> HRESULT;
-            fn startCDATA(&self,) -> HRESULT;
-            fn endCDATA(&self,) -> HRESULT;
+            fn startCDATA(&self) -> HRESULT;
+            fn endCDATA(&self) -> HRESULT;
             fn comment(&self, pwchChars: *const u16, cchChars: i32) -> HRESULT;
         }
         #[guid(0x9b7e472a_0de4_4640_bff3_84d38a051c31)]
         interface ISAXLocator: IUnknown {
             fn getColumnNumber(&self, #[retval] pnColumn: *mut i32) -> HRESULT;
             fn getLineNumber(&self, #[retval] pnLine: *mut i32) -> HRESULT;
-            fn getPublicId(&self, #[retval] ppwchPublicId: *mut *const u16) -> HRESULT;
-            fn getSystemId(&self, #[retval] ppwchSystemId: *mut *const u16) -> HRESULT;
+            fn getPublicId(&self, #[retval] ppwchPublicId: *const *const u16) -> HRESULT;
+            fn getSystemId(&self, #[retval] ppwchSystemId: *const *const u16) -> HRESULT;
         }
         #[guid(0x70409222_ca09_4475_acb8_40312fe8d145)]
         interface ISAXXMLFilter: ISAXXMLReader {
@@ -194,9 +194,9 @@ mod Windows {
             fn putDTDHandler(&self, pHandler: ISAXDTDHandler) -> HRESULT;
             fn getErrorHandler(&self, #[retval] ppHandler: *mut ISAXErrorHandler) -> HRESULT;
             fn putErrorHandler(&self, pHandler: ISAXErrorHandler) -> HRESULT;
-            fn getBaseURL(&self, #[retval] ppwchBaseUrl: *mut *const u16) -> HRESULT;
+            fn getBaseURL(&self, #[retval] ppwchBaseUrl: *const *const u16) -> HRESULT;
             fn putBaseURL(&self, pwchBaseUrl: *const u16) -> HRESULT;
-            fn getSecureBaseURL(&self, #[retval] ppwchSecureBaseUrl: *mut *const u16) -> HRESULT;
+            fn getSecureBaseURL(&self, #[retval] ppwchSecureBaseUrl: *const *const u16) -> HRESULT;
             fn putSecureBaseURL(&self, pwchSecureBaseUrl: *const u16) -> HRESULT;
             fn parse(&self, #[opt] varInput: VARIANT) -> HRESULT;
             fn parseURL(&self, pwchUrl: *const u16) -> HRESULT;
@@ -409,10 +409,10 @@ mod Windows {
             fn put_allowOverride(&self, fOverride: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_allowOverride(&self, #[retval] fOverride: *mut VARIANT_BOOL) -> HRESULT;
-            fn reset(&self,) -> HRESULT;
-            fn pushContext(&self,) -> HRESULT;
+            fn reset(&self) -> HRESULT;
+            fn pushContext(&self) -> HRESULT;
             fn pushNodeContext(&self, contextNode: IXMLDOMNode, fDeep: VARIANT_BOOL) -> HRESULT;
-            fn popContext(&self,) -> HRESULT;
+            fn popContext(&self) -> HRESULT;
             fn declarePrefix(&self, prefix: BSTR, namespaceURI: BSTR) -> HRESULT;
             fn getDeclaredPrefixes(&self, #[retval] prefixes: *mut IMXNamespacePrefixes) -> HRESULT;
             fn getPrefixes(&self, namespaceURI: BSTR, #[retval] prefixes: *mut IMXNamespacePrefixes) -> HRESULT;
@@ -438,48 +438,48 @@ mod Windows {
         #[guid(0x2ed7290a_4dd5_4b46_bb26_4e4155e77faa)]
         interface IVBSAXContentHandler: IDispatch {
             fn putref_documentLocator(&self, oLocator: IVBSAXLocator) -> HRESULT;
-            fn startDocument(&self,) -> HRESULT;
-            fn endDocument(&self,) -> HRESULT;
-            fn startPrefixMapping(&self, #[r#in] #[out] strPrefix: *mut BSTR, #[r#in] #[out] strURI: *mut BSTR) -> HRESULT;
-            fn endPrefixMapping(&self, #[r#in] #[out] strPrefix: *mut BSTR) -> HRESULT;
-            fn startElement(&self, #[r#in] #[out] strNamespaceURI: *mut BSTR, #[r#in] #[out] strLocalName: *mut BSTR, #[r#in] #[out] strQName: *mut BSTR, oAttributes: IVBSAXAttributes) -> HRESULT;
-            fn endElement(&self, #[r#in] #[out] strNamespaceURI: *mut BSTR, #[r#in] #[out] strLocalName: *mut BSTR, #[r#in] #[out] strQName: *mut BSTR) -> HRESULT;
-            fn characters(&self, #[r#in] #[out] strChars: *mut BSTR) -> HRESULT;
-            fn ignorableWhitespace(&self, #[r#in] #[out] strChars: *mut BSTR) -> HRESULT;
-            fn processingInstruction(&self, #[r#in] #[out] strTarget: *mut BSTR, #[r#in] #[out] strData: *mut BSTR) -> HRESULT;
-            fn skippedEntity(&self, #[r#in] #[out] strName: *mut BSTR) -> HRESULT;
+            fn startDocument(&self) -> HRESULT;
+            fn endDocument(&self) -> HRESULT;
+            fn startPrefixMapping(&self, #[in] #[out] strPrefix: *mut BSTR, #[in] #[out] strURI: *mut BSTR) -> HRESULT;
+            fn endPrefixMapping(&self, #[in] #[out] strPrefix: *mut BSTR) -> HRESULT;
+            fn startElement(&self, #[in] #[out] strNamespaceURI: *mut BSTR, #[in] #[out] strLocalName: *mut BSTR, #[in] #[out] strQName: *mut BSTR, oAttributes: IVBSAXAttributes) -> HRESULT;
+            fn endElement(&self, #[in] #[out] strNamespaceURI: *mut BSTR, #[in] #[out] strLocalName: *mut BSTR, #[in] #[out] strQName: *mut BSTR) -> HRESULT;
+            fn characters(&self, #[in] #[out] strChars: *mut BSTR) -> HRESULT;
+            fn ignorableWhitespace(&self, #[in] #[out] strChars: *mut BSTR) -> HRESULT;
+            fn processingInstruction(&self, #[in] #[out] strTarget: *mut BSTR, #[in] #[out] strData: *mut BSTR) -> HRESULT;
+            fn skippedEntity(&self, #[in] #[out] strName: *mut BSTR) -> HRESULT;
         }
         #[guid(0x24fb3297_302d_4620_ba39_3a732d850558)]
         interface IVBSAXDTDHandler: IDispatch {
-            fn notationDecl(&self, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] strPublicId: *mut BSTR, #[r#in] #[out] strSystemId: *mut BSTR) -> HRESULT;
-            fn unparsedEntityDecl(&self, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] strPublicId: *mut BSTR, #[r#in] #[out] strSystemId: *mut BSTR, #[r#in] #[out] strNotationName: *mut BSTR) -> HRESULT;
+            fn notationDecl(&self, #[in] #[out] strName: *mut BSTR, #[in] #[out] strPublicId: *mut BSTR, #[in] #[out] strSystemId: *mut BSTR) -> HRESULT;
+            fn unparsedEntityDecl(&self, #[in] #[out] strName: *mut BSTR, #[in] #[out] strPublicId: *mut BSTR, #[in] #[out] strSystemId: *mut BSTR, #[in] #[out] strNotationName: *mut BSTR) -> HRESULT;
         }
         #[guid(0xe8917260_7579_4be1_b5dd_7afbfa6f077b)]
         interface IVBSAXDeclHandler: IDispatch {
-            fn elementDecl(&self, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] strModel: *mut BSTR) -> HRESULT;
-            fn attributeDecl(&self, #[r#in] #[out] strElementName: *mut BSTR, #[r#in] #[out] strAttributeName: *mut BSTR, #[r#in] #[out] strType: *mut BSTR, #[r#in] #[out] strValueDefault: *mut BSTR, #[r#in] #[out] strValue: *mut BSTR) -> HRESULT;
-            fn internalEntityDecl(&self, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] strValue: *mut BSTR) -> HRESULT;
-            fn externalEntityDecl(&self, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] strPublicId: *mut BSTR, #[r#in] #[out] strSystemId: *mut BSTR) -> HRESULT;
+            fn elementDecl(&self, #[in] #[out] strName: *mut BSTR, #[in] #[out] strModel: *mut BSTR) -> HRESULT;
+            fn attributeDecl(&self, #[in] #[out] strElementName: *mut BSTR, #[in] #[out] strAttributeName: *mut BSTR, #[in] #[out] strType: *mut BSTR, #[in] #[out] strValueDefault: *mut BSTR, #[in] #[out] strValue: *mut BSTR) -> HRESULT;
+            fn internalEntityDecl(&self, #[in] #[out] strName: *mut BSTR, #[in] #[out] strValue: *mut BSTR) -> HRESULT;
+            fn externalEntityDecl(&self, #[in] #[out] strName: *mut BSTR, #[in] #[out] strPublicId: *mut BSTR, #[in] #[out] strSystemId: *mut BSTR) -> HRESULT;
         }
         #[guid(0x0c05d096_f45b_4aca_ad1a_aa0bc25518dc)]
         interface IVBSAXEntityResolver: IDispatch {
-            fn resolveEntity(&self, #[r#in] #[out] strPublicId: *mut BSTR, #[r#in] #[out] strSystemId: *mut BSTR, #[retval] varInput: *mut VARIANT) -> HRESULT;
+            fn resolveEntity(&self, #[in] #[out] strPublicId: *mut BSTR, #[in] #[out] strSystemId: *mut BSTR, #[retval] varInput: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xd963d3fe_173c_4862_9095_b92f66995f52)]
         interface IVBSAXErrorHandler: IDispatch {
-            fn error(&self, oLocator: IVBSAXLocator, #[r#in] #[out] strErrorMessage: *mut BSTR, nErrorCode: i32) -> HRESULT;
-            fn fatalError(&self, oLocator: IVBSAXLocator, #[r#in] #[out] strErrorMessage: *mut BSTR, nErrorCode: i32) -> HRESULT;
-            fn ignorableWarning(&self, oLocator: IVBSAXLocator, #[r#in] #[out] strErrorMessage: *mut BSTR, nErrorCode: i32) -> HRESULT;
+            fn error(&self, oLocator: IVBSAXLocator, #[in] #[out] strErrorMessage: *mut BSTR, nErrorCode: i32) -> HRESULT;
+            fn fatalError(&self, oLocator: IVBSAXLocator, #[in] #[out] strErrorMessage: *mut BSTR, nErrorCode: i32) -> HRESULT;
+            fn ignorableWarning(&self, oLocator: IVBSAXLocator, #[in] #[out] strErrorMessage: *mut BSTR, nErrorCode: i32) -> HRESULT;
         }
         #[guid(0x032aac35_8c0e_4d9d_979f_e3b702935576)]
         interface IVBSAXLexicalHandler: IDispatch {
-            fn startDTD(&self, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] strPublicId: *mut BSTR, #[r#in] #[out] strSystemId: *mut BSTR) -> HRESULT;
-            fn endDTD(&self,) -> HRESULT;
-            fn startEntity(&self, #[r#in] #[out] strName: *mut BSTR) -> HRESULT;
-            fn endEntity(&self, #[r#in] #[out] strName: *mut BSTR) -> HRESULT;
-            fn startCDATA(&self,) -> HRESULT;
-            fn endCDATA(&self,) -> HRESULT;
-            fn comment(&self, #[r#in] #[out] strChars: *mut BSTR) -> HRESULT;
+            fn startDTD(&self, #[in] #[out] strName: *mut BSTR, #[in] #[out] strPublicId: *mut BSTR, #[in] #[out] strSystemId: *mut BSTR) -> HRESULT;
+            fn endDTD(&self) -> HRESULT;
+            fn startEntity(&self, #[in] #[out] strName: *mut BSTR) -> HRESULT;
+            fn endEntity(&self, #[in] #[out] strName: *mut BSTR) -> HRESULT;
+            fn startCDATA(&self) -> HRESULT;
+            fn endCDATA(&self) -> HRESULT;
+            fn comment(&self, #[in] #[out] strChars: *mut BSTR) -> HRESULT;
         }
         #[guid(0x796e7ac5_5aa2_4eff_acad_3faaf01a3288)]
         interface IVBSAXLocator: IDispatch {
@@ -561,7 +561,7 @@ mod Windows {
             fn get_length(&self, #[retval] length: *mut i32) -> HRESULT;
             #[special]
             fn get_next(&self, #[retval] error: *mut IXMLDOMParseError2) -> HRESULT;
-            fn reset(&self,) -> HRESULT;
+            fn reset(&self) -> HRESULT;
             #[special]
             fn get__newEnum(&self, #[retval] ppunk: *mut IUnknown) -> HRESULT;
         }
@@ -580,7 +580,7 @@ mod Windows {
         }
         #[guid(0x50ea08b0_dd1b_4664_9a50_c2f40f4bd79a)]
         interface IXMLDOMSchemaCollection2: IXMLDOMSchemaCollection {
-            fn validate(&self,) -> HRESULT;
+            fn validate(&self) -> HRESULT;
             #[special]
             fn put_validateOnLoad(&self, validateOnLoad: VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -600,7 +600,7 @@ mod Windows {
             fn peekNode(&self, #[retval] ppNode: *mut IXMLDOMNode) -> HRESULT;
             fn matches(&self, pNode: IXMLDOMNode, #[retval] ppNode: *mut IXMLDOMNode) -> HRESULT;
             fn removeNext(&self, #[retval] ppNode: *mut IXMLDOMNode) -> HRESULT;
-            fn removeAll(&self,) -> HRESULT;
+            fn removeAll(&self) -> HRESULT;
             fn clone(&self, #[retval] ppNode: *mut IXMLDOMSelection) -> HRESULT;
             fn getProperty(&self, name: BSTR, #[retval] value: *mut VARIANT) -> HRESULT;
             fn setProperty(&self, name: BSTR, value: VARIANT) -> HRESULT;
@@ -612,7 +612,7 @@ mod Windows {
             fn getResponseHeader(&self, bstrHeader: BSTR, #[retval] pbstrValue: *mut BSTR) -> HRESULT;
             fn getAllResponseHeaders(&self, #[retval] pbstrHeaders: *mut BSTR) -> HRESULT;
             fn send(&self, #[opt] varBody: VARIANT) -> HRESULT;
-            fn abort(&self,) -> HRESULT;
+            fn abort(&self) -> HRESULT;
             #[special]
             fn get_status(&self, #[retval] plStatus: *mut i32) -> HRESULT;
             #[special]
@@ -634,7 +634,7 @@ mod Windows {
         interface IXMLHTTPRequest2: IUnknown {
             fn Open(&self, pwszMethod: *const WCHAR, pwszUrl: *const WCHAR, pStatusCallback: IXMLHTTPRequest2Callback, pwszUserName: *const WCHAR, pwszPassword: *const WCHAR, pwszProxyUserName: *const WCHAR, pwszProxyPassword: *const WCHAR) -> HRESULT;
             fn Send(&self, pBody: ISequentialStream, cbBody: ULONGLONG) -> HRESULT;
-            fn Abort(&self,) -> HRESULT;
+            fn Abort(&self) -> HRESULT;
             fn SetCookie(&self, pCookie: *const XHR_COOKIE, pdwCookieState: *mut DWORD) -> HRESULT;
             fn SetCustomResponseStream(&self, pSequentialStream: ISequentialStream) -> HRESULT;
             fn SetProperty(&self, eProperty: XHR_PROPERTY, ullValue: ULONGLONG) -> HRESULT;
@@ -658,7 +658,7 @@ mod Windows {
         #[guid(0xb9e57830_8c6c_4a6f_9c13_47772bb047bb)]
         interface IXMLHTTPRequest3Callback: IXMLHTTPRequest2Callback {
             fn OnServerCertificateReceived(&self, pXHR: IXMLHTTPRequest3, dwCertificateErrors: DWORD, cServerCertificateChain: DWORD, rgServerCertificateChain: *const XHR_CERT) -> HRESULT;
-            fn OnClientCertificateRequested(&self, pXHR: IXMLHTTPRequest3, cIssuerList: DWORD, #[r#in] rgpwszIssuerList: *mut *const WCHAR) -> HRESULT;
+            fn OnClientCertificateRequested(&self, pXHR: IXMLHTTPRequest3, cIssuerList: DWORD, rgpwszIssuerList: *const *const WCHAR) -> HRESULT;
         }
         #[guid(0x2933bf92_7b36_11d2_b20e_00c04f983e60)]
         interface IXSLProcessor: IDispatch {
@@ -678,7 +678,7 @@ mod Windows {
             #[special]
             fn get_output(&self, #[retval] pOutput: *mut VARIANT) -> HRESULT;
             fn transform(&self, #[retval] pDone: *mut VARIANT_BOOL) -> HRESULT;
-            fn reset(&self,) -> HRESULT;
+            fn reset(&self) -> HRESULT;
             #[special]
             fn get_readyState(&self, #[retval] pReadyState: *mut i32) -> HRESULT;
             fn addParameter(&self, baseName: BSTR, parameter: VARIANT, namespaceURI: BSTR) -> HRESULT;

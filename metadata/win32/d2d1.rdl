@@ -2,15 +2,15 @@
 mod Windows {
     mod Win32 {
         #[library("")]
-        extern "system" fn D2D1CreateFactory(factoryType: D2D1_FACTORY_TYPE, riid: &IID, #[opt] pFactoryOptions: *const D2D1_FACTORY_OPTIONS, ppIFactory: *mut *mut void) -> HRESULT;
+        extern fn D2D1CreateFactory(factoryType: D2D1_FACTORY_TYPE, riid: &IID, #[opt] pFactoryOptions: *const D2D1_FACTORY_OPTIONS, ppIFactory: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern "system" fn D2D1InvertMatrix(#[r#in] #[out] matrix: *mut D2D1_MATRIX_3X2_F) -> BOOL;
+        extern fn D2D1InvertMatrix(#[in] #[out] matrix: *mut D2D1_MATRIX_3X2_F) -> BOOL;
         #[library("")]
-        extern "system" fn D2D1IsMatrixInvertible(matrix: *const D2D1_MATRIX_3X2_F) -> BOOL;
+        extern fn D2D1IsMatrixInvertible(matrix: *const D2D1_MATRIX_3X2_F) -> BOOL;
         #[library("")]
-        extern "system" fn D2D1MakeRotateMatrix(angle: FLOAT, center: D2D1_POINT_2F, matrix: *mut D2D1_MATRIX_3X2_F);
+        extern fn D2D1MakeRotateMatrix(angle: FLOAT, center: D2D1_POINT_2F, matrix: *mut D2D1_MATRIX_3X2_F);
         #[library("")]
-        extern "system" fn D2D1MakeSkewMatrix(angleX: FLOAT, angleY: FLOAT, center: D2D1_POINT_2F, matrix: *mut D2D1_MATRIX_3X2_F);
+        extern fn D2D1MakeSkewMatrix(angleX: FLOAT, angleY: FLOAT, center: D2D1_POINT_2F, matrix: *mut D2D1_MATRIX_3X2_F);
         #[repr(i32)]
         enum D2D1_ANTIALIAS_MODE {
             D2D1_ANTIALIAS_MODE_PER_PRIMITIVE = 0,
@@ -332,9 +332,9 @@ mod Windows {
         }
         #[guid(0xa2296057_ea42_4099_983b_539fb6505426)]
         interface ID2D1Bitmap: ID2D1Image {
-            fn GetSize(&self,) -> D2D1_SIZE_F;
-            fn GetPixelSize(&self,) -> D2D1_SIZE_U;
-            fn GetPixelFormat(&self,) -> D2D1_PIXEL_FORMAT;
+            fn GetSize(&self) -> D2D1_SIZE_F;
+            fn GetPixelSize(&self) -> D2D1_SIZE_U;
+            fn GetPixelFormat(&self) -> D2D1_PIXEL_FORMAT;
             fn GetDpi(&self, dpiX: *mut FLOAT, dpiY: *mut FLOAT);
             fn CopyFromBitmap(&self, #[opt] destPoint: *const D2D1_POINT_2U, bitmap: ID2D1Bitmap, #[opt] srcRect: *const D2D1_RECT_U) -> HRESULT;
             fn CopyFromRenderTarget(&self, #[opt] destPoint: *const D2D1_POINT_2U, renderTarget: ID2D1RenderTarget, #[opt] srcRect: *const D2D1_RECT_U) -> HRESULT;
@@ -346,9 +346,9 @@ mod Windows {
             fn SetExtendModeY(&self, extendModeY: D2D1_EXTEND_MODE);
             fn SetInterpolationMode(&self, interpolationMode: D2D1_BITMAP_INTERPOLATION_MODE);
             fn SetBitmap(&self, #[opt] bitmap: ID2D1Bitmap);
-            fn GetExtendModeX(&self,) -> D2D1_EXTEND_MODE;
-            fn GetExtendModeY(&self,) -> D2D1_EXTEND_MODE;
-            fn GetInterpolationMode(&self,) -> D2D1_BITMAP_INTERPOLATION_MODE;
+            fn GetExtendModeX(&self) -> D2D1_EXTEND_MODE;
+            fn GetExtendModeY(&self) -> D2D1_EXTEND_MODE;
+            fn GetInterpolationMode(&self) -> D2D1_BITMAP_INTERPOLATION_MODE;
             fn GetBitmap(&self, bitmap: *mut ID2D1Bitmap);
         }
         #[guid(0x2cd90695_12e2_11dc_9fed_001143a055f9)]
@@ -359,7 +359,7 @@ mod Windows {
         interface ID2D1Brush: ID2D1Resource {
             fn SetOpacity(&self, opacity: FLOAT);
             fn SetTransform(&self, transform: *const D2D1_MATRIX_3X2_F);
-            fn GetOpacity(&self,) -> FLOAT;
+            fn GetOpacity(&self) -> FLOAT;
             fn GetTransform(&self, transform: *mut D2D1_MATRIX_3X2_F);
         }
         #[guid(0x1c51bc64_de61_46fd_9899_63a5d8f03950)]
@@ -379,12 +379,12 @@ mod Windows {
         }
         #[guid(0x06152247_6f50_465a_9245_118bfd3b6007)]
         interface ID2D1Factory: IUnknown {
-            fn ReloadSystemMetrics(&self,) -> HRESULT;
+            fn ReloadSystemMetrics(&self) -> HRESULT;
             fn GetDesktopDpi(&self, dpiX: *mut FLOAT, dpiY: *mut FLOAT);
             fn CreateRectangleGeometry(&self, rectangle: *const D2D1_RECT_F, rectangleGeometry: *mut ID2D1RectangleGeometry) -> HRESULT;
             fn CreateRoundedRectangleGeometry(&self, roundedRectangle: *const D2D1_ROUNDED_RECT, roundedRectangleGeometry: *mut ID2D1RoundedRectangleGeometry) -> HRESULT;
             fn CreateEllipseGeometry(&self, ellipse: *const D2D1_ELLIPSE, ellipseGeometry: *mut ID2D1EllipseGeometry) -> HRESULT;
-            fn CreateGeometryGroup(&self, fillMode: D2D1_FILL_MODE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] geometries: *mut ID2D1Geometry, geometriesCount: UINT32, geometryGroup: *mut ID2D1GeometryGroup) -> HRESULT;
+            fn CreateGeometryGroup(&self, fillMode: D2D1_FILL_MODE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] geometries: *mut ID2D1Geometry, geometriesCount: UINT32, geometryGroup: *mut ID2D1GeometryGroup) -> HRESULT;
             fn CreateTransformedGeometry(&self, sourceGeometry: ID2D1Geometry, transform: *const D2D1_MATRIX_3X2_F, transformedGeometry: *mut ID2D1TransformedGeometry) -> HRESULT;
             fn CreatePathGeometry(&self, pathGeometry: *mut ID2D1PathGeometry) -> HRESULT;
             fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] dashes: *const FLOAT, dashesCount: UINT32, strokeStyle: *mut ID2D1StrokeStyle) -> HRESULT;
@@ -417,8 +417,8 @@ mod Windows {
         }
         #[guid(0x2cd906a6_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1GeometryGroup: ID2D1Geometry {
-            fn GetFillMode(&self,) -> D2D1_FILL_MODE;
-            fn GetSourceGeometryCount(&self,) -> UINT32;
+            fn GetFillMode(&self) -> D2D1_FILL_MODE;
+            fn GetSourceGeometryCount(&self) -> UINT32;
             fn GetSourceGeometries(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] geometries: *mut ID2D1Geometry, geometriesCount: UINT32);
         }
         #[guid(0x2cd9069f_12e2_11dc_9fed_001143a055f9)]
@@ -431,29 +431,29 @@ mod Windows {
         }
         #[guid(0x2cd906a7_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1GradientStopCollection: ID2D1Resource {
-            fn GetGradientStopCount(&self,) -> UINT32;
+            fn GetGradientStopCount(&self) -> UINT32;
             fn GetGradientStops(&self, gradientStops: *mut D2D1_GRADIENT_STOP, gradientStopsCount: UINT32);
-            fn GetColorInterpolationGamma(&self,) -> D2D1_GAMMA;
-            fn GetExtendMode(&self,) -> D2D1_EXTEND_MODE;
+            fn GetColorInterpolationGamma(&self) -> D2D1_GAMMA;
+            fn GetExtendMode(&self) -> D2D1_EXTEND_MODE;
         }
         #[guid(0x2cd90698_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1HwndRenderTarget: ID2D1RenderTarget {
-            fn CheckWindowState(&self,) -> D2D1_WINDOW_STATE;
+            fn CheckWindowState(&self) -> D2D1_WINDOW_STATE;
             fn Resize(&self, pixelSize: *const D2D1_SIZE_U) -> HRESULT;
-            fn GetHwnd(&self,) -> HWND;
+            fn GetHwnd(&self) -> HWND;
         }
         #[guid(0x65019f75_8da2_497c_b32c_dfa34e48ede6)]
         interface ID2D1Image: ID2D1Resource {}
         #[guid(0x2cd9069b_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1Layer: ID2D1Resource {
-            fn GetSize(&self,) -> D2D1_SIZE_F;
+            fn GetSize(&self) -> D2D1_SIZE_F;
         }
         #[guid(0x2cd906ab_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1LinearGradientBrush: ID2D1Brush {
             fn SetStartPoint(&self, startPoint: D2D1_POINT_2F);
             fn SetEndPoint(&self, endPoint: D2D1_POINT_2F);
-            fn GetStartPoint(&self,) -> D2D1_POINT_2F;
-            fn GetEndPoint(&self,) -> D2D1_POINT_2F;
+            fn GetStartPoint(&self) -> D2D1_POINT_2F;
+            fn GetEndPoint(&self) -> D2D1_POINT_2F;
             fn GetGradientStopCollection(&self, gradientStopCollection: *mut ID2D1GradientStopCollection);
         }
         #[guid(0x2cd906c2_12e2_11dc_9fed_001143a055f9)]
@@ -473,10 +473,10 @@ mod Windows {
             fn SetGradientOriginOffset(&self, gradientOriginOffset: D2D1_POINT_2F);
             fn SetRadiusX(&self, radiusX: FLOAT);
             fn SetRadiusY(&self, radiusY: FLOAT);
-            fn GetCenter(&self,) -> D2D1_POINT_2F;
-            fn GetGradientOriginOffset(&self,) -> D2D1_POINT_2F;
-            fn GetRadiusX(&self,) -> FLOAT;
-            fn GetRadiusY(&self,) -> FLOAT;
+            fn GetCenter(&self) -> D2D1_POINT_2F;
+            fn GetGradientOriginOffset(&self) -> D2D1_POINT_2F;
+            fn GetRadiusX(&self) -> FLOAT;
+            fn GetRadiusY(&self) -> FLOAT;
             fn GetGradientStopCollection(&self, gradientStopCollection: *mut ID2D1GradientStopCollection);
         }
         #[guid(0x2cd906a2_12e2_11dc_9fed_001143a055f9)]
@@ -487,7 +487,7 @@ mod Windows {
         interface ID2D1RenderTarget: ID2D1Resource {
             fn CreateBitmap(&self, size: D2D1_SIZE_U, #[opt] srcData: *const void, pitch: UINT32, bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
             fn CreateBitmapFromWicBitmap(&self, wicBitmapSource: IWICBitmapSource, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
-            fn CreateSharedBitmap(&self, riid: &IID, #[r#in] #[out] data: *mut void, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
+            fn CreateSharedBitmap(&self, riid: &IID, #[in] #[out] data: *mut void, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
             fn CreateBitmapBrush(&self, #[opt] bitmap: ID2D1Bitmap, #[opt] bitmapBrushProperties: *const D2D1_BITMAP_BRUSH_PROPERTIES, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, bitmapBrush: *mut ID2D1BitmapBrush) -> HRESULT;
             fn CreateSolidColorBrush(&self, color: *const D2D1_COLOR_F, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, solidColorBrush: *mut ID2D1SolidColorBrush) -> HRESULT;
             fn CreateGradientStopCollection(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] gradientStops: *const D2D1_GRADIENT_STOP, gradientStopsCount: UINT32, colorInterpolationGamma: D2D1_GAMMA, extendMode: D2D1_EXTEND_MODE, gradientStopCollection: *mut ID2D1GradientStopCollection) -> HRESULT;
@@ -514,29 +514,29 @@ mod Windows {
             fn SetTransform(&self, transform: *const D2D1_MATRIX_3X2_F);
             fn GetTransform(&self, transform: *mut D2D1_MATRIX_3X2_F);
             fn SetAntialiasMode(&self, antialiasMode: D2D1_ANTIALIAS_MODE);
-            fn GetAntialiasMode(&self,) -> D2D1_ANTIALIAS_MODE;
+            fn GetAntialiasMode(&self) -> D2D1_ANTIALIAS_MODE;
             fn SetTextAntialiasMode(&self, textAntialiasMode: D2D1_TEXT_ANTIALIAS_MODE);
-            fn GetTextAntialiasMode(&self,) -> D2D1_TEXT_ANTIALIAS_MODE;
+            fn GetTextAntialiasMode(&self) -> D2D1_TEXT_ANTIALIAS_MODE;
             fn SetTextRenderingParams(&self, #[opt] textRenderingParams: IDWriteRenderingParams);
             fn GetTextRenderingParams(&self, textRenderingParams: *mut IDWriteRenderingParams);
             fn SetTags(&self, tag1: D2D1_TAG, tag2: D2D1_TAG);
             fn GetTags(&self, #[opt] tag1: *mut D2D1_TAG, #[opt] tag2: *mut D2D1_TAG);
             fn PushLayer(&self, layerParameters: *const D2D1_LAYER_PARAMETERS, #[opt] layer: ID2D1Layer);
-            fn PopLayer(&self,);
+            fn PopLayer(&self);
             fn Flush(&self, #[opt] tag1: *mut D2D1_TAG, #[opt] tag2: *mut D2D1_TAG) -> HRESULT;
-            fn SaveDrawingState(&self, #[r#in] #[out] drawingStateBlock: ID2D1DrawingStateBlock);
+            fn SaveDrawingState(&self, #[in] #[out] drawingStateBlock: ID2D1DrawingStateBlock);
             fn RestoreDrawingState(&self, drawingStateBlock: ID2D1DrawingStateBlock);
             fn PushAxisAlignedClip(&self, clipRect: *const D2D1_RECT_F, antialiasMode: D2D1_ANTIALIAS_MODE);
-            fn PopAxisAlignedClip(&self,);
+            fn PopAxisAlignedClip(&self);
             fn Clear(&self, #[opt] clearColor: *const D2D1_COLOR_F);
-            fn BeginDraw(&self,);
+            fn BeginDraw(&self);
             fn EndDraw(&self, #[opt] tag1: *mut D2D1_TAG, #[opt] tag2: *mut D2D1_TAG) -> HRESULT;
-            fn GetPixelFormat(&self,) -> D2D1_PIXEL_FORMAT;
+            fn GetPixelFormat(&self) -> D2D1_PIXEL_FORMAT;
             fn SetDpi(&self, dpiX: FLOAT, dpiY: FLOAT);
             fn GetDpi(&self, dpiX: *mut FLOAT, dpiY: *mut FLOAT);
-            fn GetSize(&self,) -> D2D1_SIZE_F;
-            fn GetPixelSize(&self,) -> D2D1_SIZE_U;
-            fn GetMaximumBitmapSize(&self,) -> UINT32;
+            fn GetSize(&self) -> D2D1_SIZE_F;
+            fn GetPixelSize(&self) -> D2D1_SIZE_U;
+            fn GetMaximumBitmapSize(&self) -> UINT32;
             fn IsSupported(&self, renderTargetProperties: *const D2D1_RENDER_TARGET_PROPERTIES) -> BOOL;
         }
         #[guid(0x2cd90691_12e2_11dc_9fed_001143a055f9)]
@@ -555,29 +555,29 @@ mod Windows {
             fn AddLines(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] points: *const D2D1_POINT_2F, pointsCount: UINT32);
             fn AddBeziers(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] beziers: *const D2D1_BEZIER_SEGMENT, beziersCount: UINT32);
             fn EndFigure(&self, figureEnd: D2D1_FIGURE_END);
-            fn Close(&self,) -> HRESULT;
+            fn Close(&self) -> HRESULT;
         }
         #[guid(0x2cd906a9_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1SolidColorBrush: ID2D1Brush {
             fn SetColor(&self, color: *const D2D1_COLOR_F);
-            fn GetColor(&self,) -> D2D1_COLOR_F;
+            fn GetColor(&self) -> D2D1_COLOR_F;
         }
         #[guid(0x2cd9069d_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1StrokeStyle: ID2D1Resource {
-            fn GetStartCap(&self,) -> D2D1_CAP_STYLE;
-            fn GetEndCap(&self,) -> D2D1_CAP_STYLE;
-            fn GetDashCap(&self,) -> D2D1_CAP_STYLE;
-            fn GetMiterLimit(&self,) -> FLOAT;
-            fn GetLineJoin(&self,) -> D2D1_LINE_JOIN;
-            fn GetDashOffset(&self,) -> FLOAT;
-            fn GetDashStyle(&self,) -> D2D1_DASH_STYLE;
-            fn GetDashesCount(&self,) -> UINT32;
+            fn GetStartCap(&self) -> D2D1_CAP_STYLE;
+            fn GetEndCap(&self) -> D2D1_CAP_STYLE;
+            fn GetDashCap(&self) -> D2D1_CAP_STYLE;
+            fn GetMiterLimit(&self) -> FLOAT;
+            fn GetLineJoin(&self) -> D2D1_LINE_JOIN;
+            fn GetDashOffset(&self) -> FLOAT;
+            fn GetDashStyle(&self) -> D2D1_DASH_STYLE;
+            fn GetDashesCount(&self) -> UINT32;
             fn GetDashes(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] dashes: *mut FLOAT, dashesCount: UINT32);
         }
         #[guid(0x2cd906c1_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1TessellationSink: IUnknown {
             fn AddTriangles(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] triangles: *const D2D1_TRIANGLE, trianglesCount: UINT32);
-            fn Close(&self,) -> HRESULT;
+            fn Close(&self) -> HRESULT;
         }
         #[guid(0x2cd906bb_12e2_11dc_9fed_001143a055f9)]
         interface ID2D1TransformedGeometry: ID2D1Geometry {

@@ -762,6 +762,17 @@ mod Windows {
             Stack: MINIDUMP_MEMORY_DESCRIPTOR,
             ThreadContext: MINIDUMP_LOCATION_DESCRIPTOR,
         }
+        #[arch(Arm64)]
+        struct MINIDUMP_THREAD_CALLBACK {
+            ThreadId: ULONG,
+            ThreadHandle: HANDLE,
+            Pad: ULONG,
+            Context: CONTEXT,
+            SizeOfContext: ULONG,
+            StackBase: ULONG64,
+            StackEnd: ULONG64,
+        }
+        #[arch(X64)]
         struct MINIDUMP_THREAD_CALLBACK {
             ThreadId: ULONG,
             ThreadHandle: HANDLE,
@@ -781,6 +792,19 @@ mod Windows {
             ThreadContext: MINIDUMP_LOCATION_DESCRIPTOR,
             BackingStore: MINIDUMP_MEMORY_DESCRIPTOR,
         }
+        #[arch(Arm64)]
+        struct MINIDUMP_THREAD_EX_CALLBACK {
+            ThreadId: ULONG,
+            ThreadHandle: HANDLE,
+            Pad: ULONG,
+            Context: CONTEXT,
+            SizeOfContext: ULONG,
+            StackBase: ULONG64,
+            StackEnd: ULONG64,
+            BackingStoreBase: ULONG64,
+            BackingStoreEnd: ULONG64,
+        }
+        #[arch(X64)]
         struct MINIDUMP_THREAD_EX_CALLBACK {
             ThreadId: ULONG,
             ThreadHandle: HANDLE,
@@ -934,9 +958,9 @@ mod Windows {
             ModuleWriteCodeSegs = 64,
         }
         #[library("dbghelp.dll")]
-        extern "system" fn MiniDumpReadDumpStream(BaseOfDump: PVOID, StreamNumber: ULONG, Dir: *mut PMINIDUMP_DIRECTORY, StreamPointer: *mut PVOID, #[opt] StreamSize: *mut ULONG) -> BOOL;
+        extern fn MiniDumpReadDumpStream(BaseOfDump: PVOID, StreamNumber: ULONG, Dir: *mut PMINIDUMP_DIRECTORY, StreamPointer: *mut PVOID, #[opt] StreamSize: *mut ULONG) -> BOOL;
         #[library("dbghelp.dll")]
-        extern "system" fn MiniDumpWriteDump(hProcess: HANDLE, ProcessId: DWORD, hFile: HANDLE, DumpType: MINIDUMP_TYPE, #[opt] ExceptionParam: PMINIDUMP_EXCEPTION_INFORMATION, #[opt] UserStreamParam: PMINIDUMP_USER_STREAM_INFORMATION, #[opt] CallbackParam: PMINIDUMP_CALLBACK_INFORMATION) -> BOOL;
+        extern fn MiniDumpWriteDump(hProcess: HANDLE, ProcessId: DWORD, hFile: HANDLE, DumpType: MINIDUMP_TYPE, #[opt] ExceptionParam: PMINIDUMP_EXCEPTION_INFORMATION, #[opt] UserStreamParam: PMINIDUMP_USER_STREAM_INFORMATION, #[opt] CallbackParam: PMINIDUMP_CALLBACK_INFORMATION) -> BOOL;
         type PCPU_INFORMATION = *mut CPU_INFORMATION;
         type PMINIDUMP_CALLBACK_INFORMATION = *mut MINIDUMP_CALLBACK_INFORMATION;
         type PMINIDUMP_CALLBACK_INPUT = *mut MINIDUMP_CALLBACK_INPUT;

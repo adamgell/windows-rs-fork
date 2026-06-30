@@ -26,7 +26,7 @@ mod Windows {
         }
         #[guid(0x027947e1_d731_11ce_a357_000000000001)]
         interface IEnumWbemClassObject: IUnknown {
-            fn Reset(&self,) -> HRESULT;
+            fn Reset(&self) -> HRESULT;
             fn Next(&self, lTimeout: i32, uCount: ULONG, apObjects: *mut IWbemClassObject, puReturned: *mut ULONG) -> HRESULT;
             fn NextAsync(&self, uCount: ULONG, pSink: IWbemObjectSink) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumWbemClassObject) -> HRESULT;
@@ -34,9 +34,9 @@ mod Windows {
         }
         #[guid(0x6daf974e_2e37_11d2_aec9_00c04fb68820)]
         interface IMofCompiler: IUnknown {
-            fn CompileFile(&self, FileName: LPWSTR, ServerAndNamespace: LPWSTR, User: LPWSTR, Authority: LPWSTR, Password: LPWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[r#in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
-            fn CompileBuffer(&self, BuffSize: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] #[r#in] pBuffer: *mut BYTE, ServerAndNamespace: LPWSTR, User: LPWSTR, Authority: LPWSTR, Password: LPWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[r#in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
-            fn CreateBMOF(&self, TextFileName: LPWSTR, BMOFFileName: LPWSTR, ServerAndNamespace: LPWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[r#in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
+            fn CompileFile(&self, FileName: LPWSTR, ServerAndNamespace: LPWSTR, User: LPWSTR, Authority: LPWSTR, Password: LPWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
+            fn CompileBuffer(&self, BuffSize: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] #[in] pBuffer: *mut BYTE, ServerAndNamespace: LPWSTR, User: LPWSTR, Authority: LPWSTR, Password: LPWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
+            fn CreateBMOF(&self, TextFileName: LPWSTR, BMOFFileName: LPWSTR, ServerAndNamespace: LPWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
         }
         #[guid(0x1cfaba8c_1523_11d1_ad79_00c04fd8fdff)]
         interface IUnsecuredApartment: IUnknown {
@@ -49,8 +49,8 @@ mod Windows {
         }
         #[guid(0xa359dec5_e813_4834_8a2a_ba7f1d777d76)]
         interface IWbemBackupRestoreEx: IWbemBackupRestore {
-            fn Pause(&self,) -> HRESULT;
-            fn Resume(&self,) -> HRESULT;
+            fn Pause(&self) -> HRESULT;
+            fn Resume(&self) -> HRESULT;
         }
         #[guid(0x44aca675_e8fc_11d0_a07c_00c04fb68820)]
         interface IWbemCallResult: IUnknown {
@@ -62,13 +62,13 @@ mod Windows {
         #[guid(0xdc12a681_737f_11cf_884d_00aa004b2e24)]
         interface IWbemClassObject: IUnknown {
             fn GetQualifierSet(&self, ppQualSet: *mut IWbemQualifierSet) -> HRESULT;
-            fn Get(&self, wszName: LPCWSTR, lFlags: i32, #[r#in] #[out] pVal: *mut VARIANT, #[r#in] #[out] pType: *mut CIMTYPE, #[r#in] #[out] plFlavor: *mut i32) -> HRESULT;
-            fn Put(&self, wszName: LPCWSTR, lFlags: i32, #[r#in] pVal: *mut VARIANT, Type: CIMTYPE) -> HRESULT;
+            fn Get(&self, wszName: LPCWSTR, lFlags: i32, #[in] #[out] pVal: *mut VARIANT, #[in] #[out] pType: *mut CIMTYPE, #[in] #[out] plFlavor: *mut i32) -> HRESULT;
+            fn Put(&self, wszName: LPCWSTR, lFlags: i32, #[in] pVal: *mut VARIANT, Type: CIMTYPE) -> HRESULT;
             fn Delete(&self, wszName: LPCWSTR) -> HRESULT;
-            fn GetNames(&self, wszQualifierName: LPCWSTR, lFlags: i32, #[r#in] pQualifierVal: *mut VARIANT, pNames: *mut *mut SAFEARRAY) -> HRESULT;
+            fn GetNames(&self, wszQualifierName: LPCWSTR, lFlags: i32, #[in] pQualifierVal: *mut VARIANT, pNames: *mut *mut SAFEARRAY) -> HRESULT;
             fn BeginEnumeration(&self, lEnumFlags: i32) -> HRESULT;
-            fn Next(&self, lFlags: i32, #[r#in] #[out] strName: *mut BSTR, #[r#in] #[out] pVal: *mut VARIANT, #[r#in] #[out] pType: *mut CIMTYPE, #[r#in] #[out] plFlavor: *mut i32) -> HRESULT;
-            fn EndEnumeration(&self,) -> HRESULT;
+            fn Next(&self, lFlags: i32, #[in] #[out] strName: *mut BSTR, #[in] #[out] pVal: *mut VARIANT, #[in] #[out] pType: *mut CIMTYPE, #[in] #[out] plFlavor: *mut i32) -> HRESULT;
+            fn EndEnumeration(&self) -> HRESULT;
             fn GetPropertyQualifierSet(&self, wszProperty: LPCWSTR, ppQualSet: *mut IWbemQualifierSet) -> HRESULT;
             fn Clone(&self, ppCopy: *mut IWbemClassObject) -> HRESULT;
             fn GetObjectText(&self, lFlags: i32, pstrObjectText: *mut BSTR) -> HRESULT;
@@ -81,18 +81,18 @@ mod Windows {
             fn PutMethod(&self, wszName: LPCWSTR, lFlags: i32, pInSignature: IWbemClassObject, pOutSignature: IWbemClassObject) -> HRESULT;
             fn DeleteMethod(&self, wszName: LPCWSTR) -> HRESULT;
             fn BeginMethodEnumeration(&self, lEnumFlags: i32) -> HRESULT;
-            fn NextMethod(&self, lFlags: i32, #[r#in] #[out] pstrName: *mut BSTR, #[r#in] #[out] ppInSignature: *mut IWbemClassObject, #[r#in] #[out] ppOutSignature: *mut IWbemClassObject) -> HRESULT;
-            fn EndMethodEnumeration(&self,) -> HRESULT;
+            fn NextMethod(&self, lFlags: i32, #[in] #[out] pstrName: *mut BSTR, #[in] #[out] ppInSignature: *mut IWbemClassObject, #[in] #[out] ppOutSignature: *mut IWbemClassObject) -> HRESULT;
+            fn EndMethodEnumeration(&self) -> HRESULT;
             fn GetMethodQualifierSet(&self, wszMethod: LPCWSTR, ppQualSet: *mut IWbemQualifierSet) -> HRESULT;
             fn GetMethodOrigin(&self, wszMethodName: LPCWSTR, pstrClassName: *mut BSTR) -> HRESULT;
         }
         #[guid(0x49353c92_516b_11d1_aea6_00c04fb68820)]
         interface IWbemConfigureRefresher: IUnknown {
-            fn AddObjectByPath(&self, pNamespace: IWbemServices, wszPath: LPCWSTR, lFlags: i32, pContext: IWbemContext, ppRefreshable: *mut IWbemClassObject, #[r#in] #[out] plId: *mut i32) -> HRESULT;
-            fn AddObjectByTemplate(&self, pNamespace: IWbemServices, pTemplate: IWbemClassObject, lFlags: i32, pContext: IWbemContext, ppRefreshable: *mut IWbemClassObject, #[r#in] #[out] plId: *mut i32) -> HRESULT;
-            fn AddRefresher(&self, pRefresher: IWbemRefresher, lFlags: i32, #[r#in] #[out] plId: *mut i32) -> HRESULT;
+            fn AddObjectByPath(&self, pNamespace: IWbemServices, wszPath: LPCWSTR, lFlags: i32, pContext: IWbemContext, ppRefreshable: *mut IWbemClassObject, #[in] #[out] plId: *mut i32) -> HRESULT;
+            fn AddObjectByTemplate(&self, pNamespace: IWbemServices, pTemplate: IWbemClassObject, lFlags: i32, pContext: IWbemContext, ppRefreshable: *mut IWbemClassObject, #[in] #[out] plId: *mut i32) -> HRESULT;
+            fn AddRefresher(&self, pRefresher: IWbemRefresher, lFlags: i32, #[in] #[out] plId: *mut i32) -> HRESULT;
             fn Remove(&self, lId: i32, lFlags: i32) -> HRESULT;
-            fn AddEnum(&self, pNamespace: IWbemServices, wszClassName: LPCWSTR, lFlags: i32, pContext: IWbemContext, ppEnum: *mut IWbemHiPerfEnum, #[r#in] #[out] plId: *mut i32) -> HRESULT;
+            fn AddEnum(&self, pNamespace: IWbemServices, wszClassName: LPCWSTR, lFlags: i32, pContext: IWbemContext, ppEnum: *mut IWbemHiPerfEnum, #[in] #[out] plId: *mut i32) -> HRESULT;
         }
         #[guid(0x44aca674_e8fc_11d0_a07c_00c04fb68820)]
         interface IWbemContext: IUnknown {
@@ -100,16 +100,16 @@ mod Windows {
             fn GetNames(&self, lFlags: i32, pNames: *mut *mut SAFEARRAY) -> HRESULT;
             fn BeginEnumeration(&self, lFlags: i32) -> HRESULT;
             fn Next(&self, lFlags: i32, pstrName: *mut BSTR, pValue: *mut VARIANT) -> HRESULT;
-            fn EndEnumeration(&self,) -> HRESULT;
-            fn SetValue(&self, wszName: LPCWSTR, lFlags: i32, #[r#in] pValue: *mut VARIANT) -> HRESULT;
+            fn EndEnumeration(&self) -> HRESULT;
+            fn SetValue(&self, wszName: LPCWSTR, lFlags: i32, #[in] pValue: *mut VARIANT) -> HRESULT;
             fn GetValue(&self, wszName: LPCWSTR, lFlags: i32, pValue: *mut VARIANT) -> HRESULT;
             fn DeleteValue(&self, wszName: LPCWSTR, lFlags: i32) -> HRESULT;
-            fn DeleteAll(&self,) -> HRESULT;
+            fn DeleteAll(&self) -> HRESULT;
         }
         #[guid(0x2705c288_79ae_11d2_b348_00105a1f8177)]
         interface IWbemHiPerfEnum: IUnknown {
-            fn AddObjects(&self, lFlags: i32, uNumObjects: ULONG, #[r#in] apIds: *mut i32, #[r#in] apObj: *mut IWbemObjectAccess) -> HRESULT;
-            fn RemoveObjects(&self, lFlags: i32, uNumObjects: ULONG, #[r#in] apIds: *mut i32) -> HRESULT;
+            fn AddObjects(&self, lFlags: i32, uNumObjects: ULONG, #[in] apIds: *mut i32, #[in] apObj: *mut IWbemObjectAccess) -> HRESULT;
+            fn RemoveObjects(&self, lFlags: i32, uNumObjects: ULONG, #[in] apIds: *mut i32) -> HRESULT;
             fn GetObjects(&self, lFlags: i32, uNumObjects: ULONG, apObj: *mut IWbemObjectAccess, puReturned: *mut ULONG) -> HRESULT;
             fn RemoveAll(&self, lFlags: i32) -> HRESULT;
         }
@@ -132,7 +132,7 @@ mod Windows {
         }
         #[guid(0x7c857801_7381_11cf_884d_00aa004b2e24)]
         interface IWbemObjectSink: IUnknown {
-            fn Indicate(&self, lObjectCount: i32, #[r#in] apObjArray: *mut IWbemClassObject) -> HRESULT;
+            fn Indicate(&self, lObjectCount: i32, #[in] apObjArray: *mut IWbemClassObject) -> HRESULT;
             fn SetStatus(&self, lFlags: i32, hResult: HRESULT, strParam: BSTR, pObjParam: IWbemClassObject) -> HRESULT;
         }
         #[guid(0xe7d35cfa_348b_485e_b524_252725d697ca)]
@@ -141,7 +141,7 @@ mod Windows {
             fn WriteError(&self, pObjError: IWbemClassObject, puReturned: *mut u8) -> HRESULT;
             fn PromptUser(&self, strMessage: BSTR, uPromptType: u8, puReturned: *mut u8) -> HRESULT;
             fn WriteProgress(&self, strActivity: BSTR, strCurrentOperation: BSTR, strStatusDescription: BSTR, uPercentComplete: ULONG, uSecondsRemaining: ULONG) -> HRESULT;
-            fn WriteStreamParameter(&self, strName: BSTR, #[r#in] vtValue: *mut VARIANT, ulType: ULONG, ulFlags: ULONG) -> HRESULT;
+            fn WriteStreamParameter(&self, strName: BSTR, #[in] vtValue: *mut VARIANT, ulType: ULONG, ulFlags: ULONG) -> HRESULT;
         }
         #[guid(0xbfbf883a_cad7_11d3_a11b_00105a1f515a)]
         interface IWbemObjectTextSrc: IUnknown {
@@ -150,13 +150,13 @@ mod Windows {
         }
         #[guid(0xdc12a680_737f_11cf_884d_00aa004b2e24)]
         interface IWbemQualifierSet: IUnknown {
-            fn Get(&self, wszName: LPCWSTR, lFlags: i32, #[r#in] #[out] pVal: *mut VARIANT, #[r#in] #[out] plFlavor: *mut i32) -> HRESULT;
-            fn Put(&self, wszName: LPCWSTR, #[r#in] pVal: *mut VARIANT, lFlavor: i32) -> HRESULT;
+            fn Get(&self, wszName: LPCWSTR, lFlags: i32, #[in] #[out] pVal: *mut VARIANT, #[in] #[out] plFlavor: *mut i32) -> HRESULT;
+            fn Put(&self, wszName: LPCWSTR, #[in] pVal: *mut VARIANT, lFlavor: i32) -> HRESULT;
             fn Delete(&self, wszName: LPCWSTR) -> HRESULT;
             fn GetNames(&self, lFlags: i32, pNames: *mut *mut SAFEARRAY) -> HRESULT;
             fn BeginEnumeration(&self, lFlags: i32) -> HRESULT;
-            fn Next(&self, lFlags: i32, #[r#in] #[out] pstrName: *mut BSTR, #[r#in] #[out] pVal: *mut VARIANT, #[r#in] #[out] plFlavor: *mut i32) -> HRESULT;
-            fn EndEnumeration(&self,) -> HRESULT;
+            fn Next(&self, lFlags: i32, #[in] #[out] pstrName: *mut BSTR, #[in] #[out] pVal: *mut VARIANT, #[in] #[out] plFlavor: *mut i32) -> HRESULT;
+            fn EndEnumeration(&self) -> HRESULT;
         }
         #[guid(0x49353c99_516b_11d1_aea6_00c04fb68820)]
         interface IWbemRefresher: IUnknown {
@@ -164,20 +164,20 @@ mod Windows {
         }
         #[guid(0x9556dc99_828c_11cf_a37e_00aa003240c7)]
         interface IWbemServices: IUnknown {
-            fn OpenNamespace(&self, strNamespace: BSTR, lFlags: i32, pCtx: IWbemContext, #[r#in] #[out] ppWorkingNamespace: *mut IWbemServices, #[r#in] #[out] ppResult: *mut IWbemCallResult) -> HRESULT;
+            fn OpenNamespace(&self, strNamespace: BSTR, lFlags: i32, pCtx: IWbemContext, #[in] #[out] ppWorkingNamespace: *mut IWbemServices, #[in] #[out] ppResult: *mut IWbemCallResult) -> HRESULT;
             fn CancelAsyncCall(&self, pSink: IWbemObjectSink) -> HRESULT;
             fn QueryObjectSink(&self, lFlags: i32, ppResponseHandler: *mut IWbemObjectSink) -> HRESULT;
             fn GetObjectA(&self, strObjectPath: BSTR, lFlags: i32, pCtx: IWbemContext, ppObject: *mut IWbemClassObject, ppCallResult: *mut IWbemCallResult) -> HRESULT;
             fn GetObjectAsync(&self, strObjectPath: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
-            fn PutClass(&self, pObject: IWbemClassObject, lFlags: i32, pCtx: IWbemContext, #[r#in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
+            fn PutClass(&self, pObject: IWbemClassObject, lFlags: i32, pCtx: IWbemContext, #[in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
             fn PutClassAsync(&self, pObject: IWbemClassObject, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
-            fn DeleteClass(&self, strClass: BSTR, lFlags: i32, pCtx: IWbemContext, #[r#in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
+            fn DeleteClass(&self, strClass: BSTR, lFlags: i32, pCtx: IWbemContext, #[in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
             fn DeleteClassAsync(&self, strClass: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
             fn CreateClassEnum(&self, strSuperclass: BSTR, lFlags: i32, pCtx: IWbemContext, ppEnum: *mut IEnumWbemClassObject) -> HRESULT;
             fn CreateClassEnumAsync(&self, strSuperclass: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
-            fn PutInstance(&self, pInst: IWbemClassObject, lFlags: i32, pCtx: IWbemContext, #[r#in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
+            fn PutInstance(&self, pInst: IWbemClassObject, lFlags: i32, pCtx: IWbemContext, #[in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
             fn PutInstanceAsync(&self, pInst: IWbemClassObject, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
-            fn DeleteInstance(&self, strObjectPath: BSTR, lFlags: i32, pCtx: IWbemContext, #[r#in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
+            fn DeleteInstance(&self, strObjectPath: BSTR, lFlags: i32, pCtx: IWbemContext, #[in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
             fn DeleteInstanceAsync(&self, strObjectPath: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
             fn CreateInstanceEnum(&self, strFilter: BSTR, lFlags: i32, pCtx: IWbemContext, ppEnum: *mut IEnumWbemClassObject) -> HRESULT;
             fn CreateInstanceEnumAsync(&self, strFilter: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
@@ -185,7 +185,7 @@ mod Windows {
             fn ExecQueryAsync(&self, strQueryLanguage: BSTR, strQuery: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
             fn ExecNotificationQuery(&self, strQueryLanguage: BSTR, strQuery: BSTR, lFlags: i32, pCtx: IWbemContext, ppEnum: *mut IEnumWbemClassObject) -> HRESULT;
             fn ExecNotificationQueryAsync(&self, strQueryLanguage: BSTR, strQuery: BSTR, lFlags: i32, pCtx: IWbemContext, pResponseHandler: IWbemObjectSink) -> HRESULT;
-            fn ExecMethod(&self, strObjectPath: BSTR, strMethodName: BSTR, lFlags: i32, pCtx: IWbemContext, pInParams: IWbemClassObject, #[r#in] #[out] ppOutParams: *mut IWbemClassObject, #[r#in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
+            fn ExecMethod(&self, strObjectPath: BSTR, strMethodName: BSTR, lFlags: i32, pCtx: IWbemContext, pInParams: IWbemClassObject, #[in] #[out] ppOutParams: *mut IWbemClassObject, #[in] #[out] ppCallResult: *mut IWbemCallResult) -> HRESULT;
             fn ExecMethodAsync(&self, strObjectPath: BSTR, strMethodName: BSTR, lFlags: i32, pCtx: IWbemContext, pInParams: IWbemClassObject, pResponseHandler: IWbemObjectSink) -> HRESULT;
         }
         #[guid(0xb7b31df9_d515_11d3_a11c_00105a1f515a)]

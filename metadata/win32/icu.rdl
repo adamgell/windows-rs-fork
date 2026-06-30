@@ -448,7 +448,7 @@ mod Windows {
         const UCNV_VALUE_SEP_STRING: String = "=";
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const UCNV_VERSION_OPTION_STRING: String = ",version=";
-        const UCOL_NULLORDER: int32_t = 4294967295;
+        const UCOL_NULLORDER: int32_t = -1;
         const UCONFIG_ENABLE_PLUGINS: i32 = 0;
         const UCONFIG_HAVE_PARSEALLINPUT: i32 = 1;
         const UCONFIG_NO_BREAK_ITERATION: i32 = 0;
@@ -2905,7 +2905,7 @@ mod Windows {
         const U_TITLECASE_NO_LOWERCASE: i32 = 256;
         const U_TITLECASE_SENTENCES: i32 = 64;
         const U_TITLECASE_WHOLE_STRING: i32 = 32;
-        const U_UINT64_MAX: uint64_t = -1;
+        const U_UINT64_MAX: uint64_t = 18446744073709551615;
         #[library("")]
         extern "C" fn u_UCharsToChars(us: *const UChar, cs: *mut i8, length: int32_t);
         #[library("")]
@@ -3202,7 +3202,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ubidi_getBaseDirection(text: *const UChar, length: int32_t) -> UBiDiDirection;
         #[library("")]
-        extern "C" fn ubidi_getClassCallback(pBiDi: *mut UBiDi, r#fn: *mut *mut u8, context: *mut *const void);
+        extern "C" fn ubidi_getClassCallback(pBiDi: *mut UBiDi, r#fn: *mut *mut u8, context: *const *const void);
         #[library("")]
         extern "C" fn ubidi_getCustomizedClass(pBiDi: *mut UBiDi, c: UChar32) -> UCharDirection;
         #[library("")]
@@ -3258,7 +3258,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ubidi_reorderVisual(levels: *const UBiDiLevel, length: int32_t, indexMap: *mut int32_t);
         #[library("")]
-        extern "C" fn ubidi_setClassCallback(pBiDi: *mut UBiDi, newFn: *mut u8, newContext: *const void, oldFn: *mut *mut u8, oldContext: *mut *const void, pErrorCode: *mut UErrorCode);
+        extern "C" fn ubidi_setClassCallback(pBiDi: *mut UBiDi, newFn: *mut u8, newContext: *const void, oldFn: *mut *mut u8, oldContext: *const *const void, pErrorCode: *mut UErrorCode);
         #[library("")]
         extern "C" fn ubidi_setContext(pBiDi: *mut UBiDi, prologue: *const UChar, proLength: int32_t, epilogue: *const UChar, epiLength: int32_t, pErrorCode: *mut UErrorCode);
         #[library("")]
@@ -3478,7 +3478,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_cbFromUWriteSub(args: *mut UConverterFromUnicodeArgs, offsetIndex: int32_t, err: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucnv_cbFromUWriteUChars(args: *mut UConverterFromUnicodeArgs, source: *mut *const UChar, sourceLimit: *const UChar, offsetIndex: int32_t, err: *mut UErrorCode);
+        extern "C" fn ucnv_cbFromUWriteUChars(args: *mut UConverterFromUnicodeArgs, source: *const *const UChar, sourceLimit: *const UChar, offsetIndex: int32_t, err: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_cbToUWriteSub(args: *mut UConverterToUnicodeArgs, offsetIndex: int32_t, err: *mut UErrorCode);
         #[library("")]
@@ -3492,7 +3492,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_convert(toConverterName: *const i8, fromConverterName: *const i8, target: *mut i8, targetCapacity: int32_t, source: *const i8, sourceLength: int32_t, pErrorCode: *mut UErrorCode) -> int32_t;
         #[library("")]
-        extern "C" fn ucnv_convertEx(targetCnv: *mut UConverter, sourceCnv: *mut UConverter, target: *mut *mut i8, targetLimit: *const i8, source: *mut *const i8, sourceLimit: *const i8, pivotStart: *mut UChar, pivotSource: *mut *mut UChar, pivotTarget: *mut *mut UChar, pivotLimit: *const UChar, reset: UBool, flush: UBool, pErrorCode: *mut UErrorCode);
+        extern "C" fn ucnv_convertEx(targetCnv: *mut UConverter, sourceCnv: *mut UConverter, target: *mut *mut i8, targetLimit: *const i8, source: *const *const i8, sourceLimit: *const i8, pivotStart: *mut UChar, pivotSource: *mut *mut UChar, pivotTarget: *mut *mut UChar, pivotLimit: *const UChar, reset: UBool, flush: UBool, pErrorCode: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_countAliases(alias: *const i8, pErrorCode: *mut UErrorCode) -> uint16_t;
         #[library("")]
@@ -3512,11 +3512,11 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_fromUCountPending(cnv: *const UConverter, status: *mut UErrorCode) -> int32_t;
         #[library("")]
-        extern "C" fn ucnv_fromUnicode(converter: *mut UConverter, target: *mut *mut i8, targetLimit: *const i8, source: *mut *const UChar, sourceLimit: *const UChar, offsets: *mut int32_t, flush: UBool, err: *mut UErrorCode);
+        extern "C" fn ucnv_fromUnicode(converter: *mut UConverter, target: *mut *mut i8, targetLimit: *const i8, source: *const *const UChar, sourceLimit: *const UChar, offsets: *mut int32_t, flush: UBool, err: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_getAlias(alias: *const i8, n: uint16_t, pErrorCode: *mut UErrorCode) -> *const i8;
         #[library("")]
-        extern "C" fn ucnv_getAliases(alias: *const i8, aliases: *mut *const i8, pErrorCode: *mut UErrorCode);
+        extern "C" fn ucnv_getAliases(alias: *const i8, aliases: *const *const i8, pErrorCode: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_getAvailableName(n: int32_t) -> *const i8;
         #[library("")]
@@ -3528,7 +3528,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_getDisplayName(converter: *const UConverter, displayLocale: *const i8, displayName: *mut UChar, displayNameCapacity: int32_t, err: *mut UErrorCode) -> int32_t;
         #[library("")]
-        extern "C" fn ucnv_getFromUCallBack(converter: *const UConverter, action: *mut UConverterFromUCallback, context: *mut *const void);
+        extern "C" fn ucnv_getFromUCallBack(converter: *const UConverter, action: *mut UConverterFromUCallback, context: *const *const void);
         #[library("")]
         extern "C" fn ucnv_getInvalidChars(converter: *const UConverter, errBytes: *mut i8, len: *mut int8_t, err: *mut UErrorCode);
         #[library("")]
@@ -3540,7 +3540,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_getName(converter: *const UConverter, err: *mut UErrorCode) -> *const i8;
         #[library("")]
-        extern "C" fn ucnv_getNextUChar(converter: *mut UConverter, source: *mut *const i8, sourceLimit: *const i8, err: *mut UErrorCode) -> UChar32;
+        extern "C" fn ucnv_getNextUChar(converter: *mut UConverter, source: *const *const i8, sourceLimit: *const i8, err: *mut UErrorCode) -> UChar32;
         #[library("")]
         extern "C" fn ucnv_getPlatform(converter: *const UConverter, err: *mut UErrorCode) -> UConverterPlatform;
         #[library("")]
@@ -3552,7 +3552,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_getSubstChars(converter: *const UConverter, subChars: *mut i8, len: *mut int8_t, err: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucnv_getToUCallBack(converter: *const UConverter, action: *mut UConverterToUCallback, context: *mut *const void);
+        extern "C" fn ucnv_getToUCallBack(converter: *const UConverter, action: *mut UConverterToUCallback, context: *const *const void);
         #[library("")]
         extern "C" fn ucnv_getType(converter: *const UConverter) -> UConverterType;
         #[library("")]
@@ -3586,13 +3586,13 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_setFallback(cnv: *mut UConverter, usesFallback: UBool);
         #[library("")]
-        extern "C" fn ucnv_setFromUCallBack(converter: *mut UConverter, newAction: UConverterFromUCallback, newContext: *const void, oldAction: *mut UConverterFromUCallback, oldContext: *mut *const void, err: *mut UErrorCode);
+        extern "C" fn ucnv_setFromUCallBack(converter: *mut UConverter, newAction: UConverterFromUCallback, newContext: *const void, oldAction: *mut UConverterFromUCallback, oldContext: *const *const void, err: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_setSubstChars(converter: *mut UConverter, subChars: *const i8, len: int8_t, err: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_setSubstString(cnv: *mut UConverter, s: *const UChar, length: int32_t, err: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucnv_setToUCallBack(converter: *mut UConverter, newAction: UConverterToUCallback, newContext: *const void, oldAction: *mut UConverterToUCallback, oldContext: *mut *const void, err: *mut UErrorCode);
+        extern "C" fn ucnv_setToUCallBack(converter: *mut UConverter, newAction: UConverterToUCallback, newContext: *const void, oldAction: *mut UConverterToUCallback, oldContext: *const *const void, err: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_toAlgorithmic(algorithmicType: UConverterType, cnv: *mut UConverter, target: *mut i8, targetCapacity: int32_t, source: *const i8, sourceLength: int32_t, pErrorCode: *mut UErrorCode) -> int32_t;
         #[library("")]
@@ -3600,7 +3600,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucnv_toUCountPending(cnv: *const UConverter, status: *mut UErrorCode) -> int32_t;
         #[library("")]
-        extern "C" fn ucnv_toUnicode(converter: *mut UConverter, target: *mut *mut UChar, targetLimit: *const UChar, source: *mut *const i8, sourceLimit: *const i8, offsets: *mut int32_t, flush: UBool, err: *mut UErrorCode);
+        extern "C" fn ucnv_toUnicode(converter: *mut UConverter, target: *mut *mut UChar, targetLimit: *const UChar, source: *const *const i8, sourceLimit: *const i8, offsets: *mut int32_t, flush: UBool, err: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucnv_usesFallback(cnv: *const UConverter) -> UBool;
         #[library("")]
@@ -3754,7 +3754,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucsdet_detect(ucsd: *mut UCharsetDetector, status: *mut UErrorCode) -> *const UCharsetMatch;
         #[library("")]
-        extern "C" fn ucsdet_detectAll(ucsd: *mut UCharsetDetector, matchesFound: *mut int32_t, status: *mut UErrorCode) -> *mut *const UCharsetMatch;
+        extern "C" fn ucsdet_detectAll(ucsd: *mut UCharsetDetector, matchesFound: *mut int32_t, status: *mut UErrorCode) -> *const *const UCharsetMatch;
         #[library("")]
         extern "C" fn ucsdet_enableInputFilter(ucsd: *mut UCharsetDetector, filter: UBool) -> UBool;
         #[library("")]
@@ -4074,7 +4074,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ulistfmt_resultAsValue(uresult: *const UFormattedList, ec: *mut UErrorCode) -> *const UFormattedValue;
         #[library("")]
-        extern "C" fn uloc_acceptLanguage(result: *mut i8, resultAvailable: int32_t, outResult: *mut UAcceptResult, acceptList: *mut *const i8, acceptListCount: int32_t, availableLocales: *mut UEnumeration, status: *mut UErrorCode) -> int32_t;
+        extern "C" fn uloc_acceptLanguage(result: *mut i8, resultAvailable: int32_t, outResult: *mut UAcceptResult, acceptList: *const *const i8, acceptListCount: int32_t, availableLocales: *mut UEnumeration, status: *mut UErrorCode) -> int32_t;
         #[library("")]
         extern "C" fn uloc_acceptLanguageFromHTTP(result: *mut i8, resultAvailable: int32_t, outResult: *mut UAcceptResult, httpAcceptLanguage: *const i8, availableLocales: *mut UEnumeration, status: *mut UErrorCode) -> int32_t;
         #[library("")]
@@ -4428,9 +4428,9 @@ mod Windows {
         #[library("")]
         extern "C" fn uregex_flags(regexp: *const URegularExpression, status: *mut UErrorCode) -> int32_t;
         #[library("")]
-        extern "C" fn uregex_getFindProgressCallback(regexp: *const URegularExpression, callback: *mut *mut u8, context: *mut *const void, status: *mut UErrorCode);
+        extern "C" fn uregex_getFindProgressCallback(regexp: *const URegularExpression, callback: *mut *mut u8, context: *const *const void, status: *mut UErrorCode);
         #[library("")]
-        extern "C" fn uregex_getMatchCallback(regexp: *const URegularExpression, callback: *mut *mut u8, context: *mut *const void, status: *mut UErrorCode);
+        extern "C" fn uregex_getMatchCallback(regexp: *const URegularExpression, callback: *mut *mut u8, context: *const *const void, status: *mut UErrorCode);
         #[library("")]
         extern "C" fn uregex_getStackLimit(regexp: *const URegularExpression, status: *mut UErrorCode) -> int32_t;
         #[library("")]
@@ -4592,7 +4592,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ures_getNextResource(resourceBundle: *mut UResourceBundle, fillIn: *mut UResourceBundle, status: *mut UErrorCode) -> *mut UResourceBundle;
         #[library("")]
-        extern "C" fn ures_getNextString(resourceBundle: *mut UResourceBundle, len: *mut int32_t, key: *mut *const i8, status: *mut UErrorCode) -> *const UChar;
+        extern "C" fn ures_getNextString(resourceBundle: *mut UResourceBundle, len: *mut int32_t, key: *const *const i8, status: *mut UErrorCode) -> *const UChar;
         #[library("")]
         extern "C" fn ures_getSize(resourceBundle: *const UResourceBundle) -> int32_t;
         #[library("")]
@@ -4958,7 +4958,7 @@ mod Windows {
         #[library("")]
         extern "C" fn utrace_functionName(fnNumber: int32_t) -> *const i8;
         #[library("")]
-        extern "C" fn utrace_getFunctions(context: *mut *const void, e: *mut *mut u8, x: *mut *mut u8, d: *mut *mut u8);
+        extern "C" fn utrace_getFunctions(context: *const *const void, e: *mut *mut u8, x: *mut *mut u8, d: *mut *mut u8);
         #[library("")]
         extern "C" fn utrace_getLevel() -> int32_t;
         #[library("")]

@@ -2,9 +2,9 @@
 mod Windows {
     mod Win32 {
         #[library("dxgi.dll")]
-        extern "system" fn CreateDXGIFactory2(Flags: UINT, riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
+        extern fn CreateDXGIFactory2(Flags: UINT, riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
         #[library("dxgi.dll")]
-        extern "system" fn DXGIGetDebugInterface1(Flags: UINT, riid: &IID, pDebug: *mut *mut void) -> HRESULT;
+        extern fn DXGIGetDebugInterface1(Flags: UINT, riid: &IID, pDebug: *mut *mut void) -> HRESULT;
         const DXGI_CREATE_FACTORY_DEBUG: i32 = 1;
         struct DXGI_DECODE_SWAP_CHAIN_DESC {
             Flags: UINT,
@@ -54,24 +54,24 @@ mod Windows {
             fn GetTargetRect(&self, pRect: *mut RECT) -> HRESULT;
             fn GetDestSize(&self, pWidth: *mut UINT, pHeight: *mut UINT) -> HRESULT;
             fn SetColorSpace(&self, ColorSpace: DXGI_MULTIPLANE_OVERLAY_YCbCr_FLAGS) -> HRESULT;
-            fn GetColorSpace(&self,) -> DXGI_MULTIPLANE_OVERLAY_YCbCr_FLAGS;
+            fn GetColorSpace(&self) -> DXGI_MULTIPLANE_OVERLAY_YCbCr_FLAGS;
         }
         #[guid(0x6007896c_3244_4afd_bf18_a6d3beda5023)]
         interface IDXGIDevice3: IDXGIDevice2 {
-            fn Trim(&self,);
+            fn Trim(&self);
         }
         #[guid(0x25483823_cd46_4c7d_86ca_47aa95b837bd)]
         interface IDXGIFactory3: IDXGIFactory2 {
-            fn GetCreationFlags(&self,) -> UINT;
+            fn GetCreationFlags(&self) -> UINT;
         }
         #[guid(0x41e7d1f2_a591_4f7b_a2e5_fa9c843e1c12)]
         interface IDXGIFactoryMedia: IUnknown {
             fn CreateSwapChainForCompositionSurfaceHandle(&self, pDevice: IUnknown, #[opt] hSurface: HANDLE, pDesc: *const DXGI_SWAP_CHAIN_DESC1, #[opt] pRestrictToOutput: IDXGIOutput, ppSwapChain: *mut IDXGISwapChain1) -> HRESULT;
-            fn CreateDecodeSwapChainForCompositionSurfaceHandle(&self, pDevice: IUnknown, #[opt] hSurface: HANDLE, #[r#in] pDesc: *mut DXGI_DECODE_SWAP_CHAIN_DESC, pYuvDecodeBuffers: IDXGIResource, #[opt] pRestrictToOutput: IDXGIOutput, ppSwapChain: *mut IDXGIDecodeSwapChain) -> HRESULT;
+            fn CreateDecodeSwapChainForCompositionSurfaceHandle(&self, pDevice: IUnknown, #[opt] hSurface: HANDLE, #[in] pDesc: *mut DXGI_DECODE_SWAP_CHAIN_DESC, pYuvDecodeBuffers: IDXGIResource, #[opt] pRestrictToOutput: IDXGIOutput, ppSwapChain: *mut IDXGIDecodeSwapChain) -> HRESULT;
         }
         #[guid(0x595e39d1_2724_4663_99b1_da969de28364)]
         interface IDXGIOutput2: IDXGIOutput1 {
-            fn SupportsOverlays(&self,) -> BOOL;
+            fn SupportsOverlays(&self) -> BOOL;
         }
         #[guid(0x8a6bb301_7e7e_41f4_a8e0_5b32f7f99b18)]
         interface IDXGIOutput3: IDXGIOutput2 {
@@ -83,7 +83,7 @@ mod Windows {
             fn GetSourceSize(&self, pWidth: *mut UINT, pHeight: *mut UINT) -> HRESULT;
             fn SetMaximumFrameLatency(&self, MaxLatency: UINT) -> HRESULT;
             fn GetMaximumFrameLatency(&self, pMaxLatency: *mut UINT) -> HRESULT;
-            fn GetFrameLatencyWaitableObject(&self,) -> HANDLE;
+            fn GetFrameLatencyWaitableObject(&self) -> HANDLE;
             fn SetMatrixTransform(&self, pMatrix: *const DXGI_MATRIX_3X2_F) -> HRESULT;
             fn GetMatrixTransform(&self, pMatrix: *mut DXGI_MATRIX_3X2_F) -> HRESULT;
         }

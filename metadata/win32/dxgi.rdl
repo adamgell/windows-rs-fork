@@ -2,9 +2,9 @@
 mod Windows {
     mod Win32 {
         #[library("dxgi.dll")]
-        extern "system" fn CreateDXGIFactory(riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
+        extern fn CreateDXGIFactory(riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
         #[library("dxgi.dll")]
-        extern "system" fn CreateDXGIFactory1(riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
+        extern fn CreateDXGIFactory1(riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
         struct DXGI_ADAPTER_DESC {
             Description: [WCHAR; 128],
             VendorId: UINT,
@@ -139,7 +139,7 @@ mod Windows {
         const DXGI_USAGE_UNORDERED_ACCESS: u32 = 1024;
         #[guid(0x2411e7e1_12ac_4ccf_bd14_9798e8534dc0)]
         interface IDXGIAdapter: IDXGIObject {
-            fn EnumOutputs(&self, Output: UINT, #[r#in] #[out] ppOutput: *mut IDXGIOutput) -> HRESULT;
+            fn EnumOutputs(&self, Output: UINT, #[in] #[out] ppOutput: *mut IDXGIOutput) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut DXGI_ADAPTER_DESC) -> HRESULT;
             fn CheckInterfaceSupport(&self, InterfaceName: &GUID, pUMDVersion: *mut LARGE_INTEGER) -> HRESULT;
         }
@@ -169,13 +169,13 @@ mod Windows {
             fn EnumAdapters(&self, Adapter: UINT, ppAdapter: *mut IDXGIAdapter) -> HRESULT;
             fn MakeWindowAssociation(&self, WindowHandle: HWND, Flags: UINT) -> HRESULT;
             fn GetWindowAssociation(&self, pWindowHandle: *mut HWND) -> HRESULT;
-            fn CreateSwapChain(&self, pDevice: IUnknown, #[r#in] pDesc: *mut DXGI_SWAP_CHAIN_DESC, ppSwapChain: *mut IDXGISwapChain) -> HRESULT;
+            fn CreateSwapChain(&self, pDevice: IUnknown, #[in] pDesc: *mut DXGI_SWAP_CHAIN_DESC, ppSwapChain: *mut IDXGISwapChain) -> HRESULT;
             fn CreateSoftwareAdapter(&self, Module: HMODULE, ppAdapter: *mut IDXGIAdapter) -> HRESULT;
         }
         #[guid(0x770aae78_f26f_4dba_a829_253c83d1b387)]
         interface IDXGIFactory1: IDXGIFactory {
             fn EnumAdapters1(&self, Adapter: UINT, ppAdapter: *mut IDXGIAdapter1) -> HRESULT;
-            fn IsCurrent(&self,) -> BOOL;
+            fn IsCurrent(&self) -> BOOL;
         }
         #[guid(0x9d8e1289_d7b3_465f_8126_250e349af85d)]
         interface IDXGIKeyedMutex: IDXGIDeviceSubObject {
@@ -186,17 +186,17 @@ mod Windows {
         interface IDXGIObject: IUnknown {
             fn SetPrivateData(&self, Name: &GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void) -> HRESULT;
             fn SetPrivateDataInterface(&self, Name: &GUID, #[opt] pUnknown: IUnknown) -> HRESULT;
-            fn GetPrivateData(&self, Name: &GUID, #[r#in] #[out] pDataSize: *mut UINT, pData: *mut void) -> HRESULT;
+            fn GetPrivateData(&self, Name: &GUID, #[in] #[out] pDataSize: *mut UINT, pData: *mut void) -> HRESULT;
             fn GetParent(&self, riid: &IID, #[retval] ppParent: *mut *mut void) -> HRESULT;
         }
         #[guid(0xae02eedb_c735_4690_8d52_5a8dc20213aa)]
         interface IDXGIOutput: IDXGIObject {
             fn GetDesc(&self, pDesc: *mut DXGI_OUTPUT_DESC) -> HRESULT;
-            fn GetDisplayModeList(&self, EnumFormat: DXGI_FORMAT, Flags: UINT, #[r#in] #[out] pNumModes: *mut UINT, pDesc: *mut DXGI_MODE_DESC) -> HRESULT;
+            fn GetDisplayModeList(&self, EnumFormat: DXGI_FORMAT, Flags: UINT, #[in] #[out] pNumModes: *mut UINT, pDesc: *mut DXGI_MODE_DESC) -> HRESULT;
             fn FindClosestMatchingMode(&self, pModeToMatch: *const DXGI_MODE_DESC, pClosestMatch: *mut DXGI_MODE_DESC, #[opt] pConcernedDevice: IUnknown) -> HRESULT;
-            fn WaitForVBlank(&self,) -> HRESULT;
+            fn WaitForVBlank(&self) -> HRESULT;
             fn TakeOwnership(&self, pDevice: IUnknown, Exclusive: BOOL) -> HRESULT;
-            fn ReleaseOwnership(&self,);
+            fn ReleaseOwnership(&self);
             fn GetGammaControlCapabilities(&self, pGammaCaps: *mut DXGI_GAMMA_CONTROL_CAPABILITIES) -> HRESULT;
             fn SetGammaControl(&self, pArray: *const DXGI_GAMMA_CONTROL) -> HRESULT;
             fn GetGammaControl(&self, pArray: *mut DXGI_GAMMA_CONTROL) -> HRESULT;
@@ -215,17 +215,17 @@ mod Windows {
         interface IDXGISurface: IDXGIDeviceSubObject {
             fn GetDesc(&self, pDesc: *mut DXGI_SURFACE_DESC) -> HRESULT;
             fn Map(&self, pLockedRect: *mut DXGI_MAPPED_RECT, MapFlags: UINT) -> HRESULT;
-            fn Unmap(&self,) -> HRESULT;
+            fn Unmap(&self) -> HRESULT;
         }
         #[guid(0x4ae63092_6327_4c1b_80ae_bfe12ea32b86)]
         interface IDXGISurface1: IDXGISurface {
             fn GetDC(&self, Discard: BOOL, phdc: *mut HDC) -> HRESULT;
-            fn ReleaseDC(&self, #[r#in] #[opt] pDirtyRect: *mut RECT) -> HRESULT;
+            fn ReleaseDC(&self, #[in] #[opt] pDirtyRect: *mut RECT) -> HRESULT;
         }
         #[guid(0x310d36a0_d2e7_4c0a_aa04_6a9d23b8886a)]
         interface IDXGISwapChain: IDXGIDeviceSubObject {
             fn Present(&self, SyncInterval: UINT, Flags: UINT) -> HRESULT;
-            fn GetBuffer(&self, Buffer: UINT, riid: &IID, #[r#in] #[out] ppSurface: *mut *mut void) -> HRESULT;
+            fn GetBuffer(&self, Buffer: UINT, riid: &IID, #[in] #[out] ppSurface: *mut *mut void) -> HRESULT;
             fn SetFullscreenState(&self, Fullscreen: BOOL, #[opt] pTarget: IDXGIOutput) -> HRESULT;
             fn GetFullscreenState(&self, #[opt] pFullscreen: *mut BOOL, ppTarget: *mut IDXGIOutput) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut DXGI_SWAP_CHAIN_DESC) -> HRESULT;

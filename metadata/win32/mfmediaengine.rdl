@@ -3,17 +3,17 @@ mod Windows {
     mod Win32 {
         #[guid(0xebbaf249_afc2_4582_91c6_b60df2e84954)]
         interface IAudioSourceProvider: IUnknown {
-            fn ProvideInput(&self, dwSampleCount: DWORD, #[r#in] #[out] pdwChannelCount: *mut DWORD, #[opt] pInterleavedAudioData: *mut f32) -> HRESULT;
+            fn ProvideInput(&self, dwSampleCount: DWORD, #[in] #[out] pdwChannelCount: *mut DWORD, #[opt] pInterleavedAudioData: *mut f32) -> HRESULT;
         }
         #[guid(0x24cd47f7_81d8_4785_adb2_af697a963cd2)]
         interface IMFBufferListNotify: IUnknown {
-            fn OnAddSourceBuffer(&self,);
-            fn OnRemoveSourceBuffer(&self,);
+            fn OnAddSourceBuffer(&self);
+            fn OnRemoveSourceBuffer(&self);
         }
         #[guid(0x7a5645d2_43bd_47fd_87b7_dcd24cc7d692)]
         interface IMFCdmSuspendNotify: IUnknown {
-            fn Begin(&self,) -> HRESULT;
-            fn End(&self,) -> HRESULT;
+            fn Begin(&self) -> HRESULT;
+            fn End(&self) -> HRESULT;
         }
         #[guid(0x332ec562_3758_468d_a784_e38f23552128)]
         interface IMFExtendedDRMTypeSupport: IUnknown {
@@ -21,7 +21,7 @@ mod Windows {
         }
         #[guid(0xde400f54_5bf1_40cf_8964_0bea136b1e3d)]
         interface IMFHDCPStatus: IUnknown {
-            fn Query(&self, #[r#in] #[out] pStatus: *mut MF_HDCP_STATUS, #[r#in] #[out] pfStatus: *mut BOOL) -> HRESULT;
+            fn Query(&self, #[in] #[out] pStatus: *mut MF_HDCP_STATUS, #[in] #[out] pfStatus: *mut BOOL) -> HRESULT;
             fn Set(&self, status: MF_HDCP_STATUS) -> HRESULT;
         }
         #[guid(0x98a1b0bb_03eb_4935_ae7c_93c1fa0e1c93)]
@@ -31,41 +31,41 @@ mod Windows {
             fn SetSourceElements(&self, pSrcElements: IMFMediaEngineSrcElements) -> HRESULT;
             fn SetSource(&self, pUrl: BSTR) -> HRESULT;
             fn GetCurrentSource(&self, ppUrl: *mut BSTR) -> HRESULT;
-            fn GetNetworkState(&self,) -> USHORT;
-            fn GetPreload(&self,) -> MF_MEDIA_ENGINE_PRELOAD;
+            fn GetNetworkState(&self) -> USHORT;
+            fn GetPreload(&self) -> MF_MEDIA_ENGINE_PRELOAD;
             fn SetPreload(&self, Preload: MF_MEDIA_ENGINE_PRELOAD) -> HRESULT;
             fn GetBuffered(&self, ppBuffered: *mut IMFMediaTimeRange) -> HRESULT;
-            fn Load(&self,) -> HRESULT;
+            fn Load(&self) -> HRESULT;
             fn CanPlayType(&self, r#type: BSTR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
-            fn GetReadyState(&self,) -> USHORT;
-            fn IsSeeking(&self,) -> BOOL;
-            fn GetCurrentTime(&self,) -> f64;
+            fn GetReadyState(&self) -> USHORT;
+            fn IsSeeking(&self) -> BOOL;
+            fn GetCurrentTime(&self) -> f64;
             fn SetCurrentTime(&self, seekTime: f64) -> HRESULT;
-            fn GetStartTime(&self,) -> f64;
-            fn GetDuration(&self,) -> f64;
-            fn IsPaused(&self,) -> BOOL;
-            fn GetDefaultPlaybackRate(&self,) -> f64;
+            fn GetStartTime(&self) -> f64;
+            fn GetDuration(&self) -> f64;
+            fn IsPaused(&self) -> BOOL;
+            fn GetDefaultPlaybackRate(&self) -> f64;
             fn SetDefaultPlaybackRate(&self, Rate: f64) -> HRESULT;
-            fn GetPlaybackRate(&self,) -> f64;
+            fn GetPlaybackRate(&self) -> f64;
             fn SetPlaybackRate(&self, Rate: f64) -> HRESULT;
             fn GetPlayed(&self, ppPlayed: *mut IMFMediaTimeRange) -> HRESULT;
             fn GetSeekable(&self, ppSeekable: *mut IMFMediaTimeRange) -> HRESULT;
-            fn IsEnded(&self,) -> BOOL;
-            fn GetAutoPlay(&self,) -> BOOL;
+            fn IsEnded(&self) -> BOOL;
+            fn GetAutoPlay(&self) -> BOOL;
             fn SetAutoPlay(&self, AutoPlay: BOOL) -> HRESULT;
-            fn GetLoop(&self,) -> BOOL;
+            fn GetLoop(&self) -> BOOL;
             fn SetLoop(&self, Loop: BOOL) -> HRESULT;
-            fn Play(&self,) -> HRESULT;
-            fn Pause(&self,) -> HRESULT;
-            fn GetMuted(&self,) -> BOOL;
+            fn Play(&self) -> HRESULT;
+            fn Pause(&self) -> HRESULT;
+            fn GetMuted(&self) -> BOOL;
             fn SetMuted(&self, Muted: BOOL) -> HRESULT;
-            fn GetVolume(&self,) -> f64;
+            fn GetVolume(&self) -> f64;
             fn SetVolume(&self, Volume: f64) -> HRESULT;
-            fn HasVideo(&self,) -> BOOL;
-            fn HasAudio(&self,) -> BOOL;
+            fn HasVideo(&self) -> BOOL;
+            fn HasAudio(&self) -> BOOL;
             fn GetNativeVideoSize(&self, #[opt] cx: *mut DWORD, #[opt] cy: *mut DWORD) -> HRESULT;
             fn GetVideoAspectRatio(&self, #[opt] cx: *mut DWORD, #[opt] cy: *mut DWORD) -> HRESULT;
-            fn Shutdown(&self,) -> HRESULT;
+            fn Shutdown(&self) -> HRESULT;
             fn TransferVideoFrame(&self, pDstSurf: IUnknown, #[opt] pSrc: *const MFVideoNormalizedRect, pDst: *const RECT, #[opt] pBorderClr: *const MFARGB) -> HRESULT;
             fn OnVideoStreamTick(&self, pPts: *mut LONGLONG) -> HRESULT;
         }
@@ -106,14 +106,14 @@ mod Windows {
         #[guid(0x9e184d15_cdb7_4f86_b49e_566689f4a601)]
         interface IMFMediaEngineEMENotify: IUnknown {
             fn Encrypted(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbInitData: *const BYTE, cb: DWORD, bstrInitDataType: BSTR);
-            fn WaitingForKey(&self,);
+            fn WaitingForKey(&self);
         }
         #[guid(0x83015ead_b1e6_40d0_a98a_37145ffe1ad1)]
         interface IMFMediaEngineEx: IMFMediaEngine {
             fn SetSourceFromByteStream(&self, pByteStream: IMFByteStream, pURL: BSTR) -> HRESULT;
             fn GetStatistics(&self, StatisticID: MF_MEDIA_ENGINE_STATISTIC, pStatistic: *mut PROPVARIANT) -> HRESULT;
             fn UpdateVideoStream(&self, #[opt] pSrc: *const MFVideoNormalizedRect, #[opt] pDst: *const RECT, #[opt] pBorderClr: *const MFARGB) -> HRESULT;
-            fn GetBalance(&self,) -> f64;
+            fn GetBalance(&self) -> f64;
             fn SetBalance(&self, balance: f64) -> HRESULT;
             fn IsPlaybackRateSupported(&self, rate: f64) -> BOOL;
             fn FrameStep(&self, Forward: BOOL) -> HRESULT;
@@ -123,15 +123,15 @@ mod Windows {
             fn GetStreamAttribute(&self, dwStreamIndex: DWORD, guidMFAttribute: &GUID, pvValue: *mut PROPVARIANT) -> HRESULT;
             fn GetStreamSelection(&self, dwStreamIndex: DWORD, pEnabled: *mut BOOL) -> HRESULT;
             fn SetStreamSelection(&self, dwStreamIndex: DWORD, Enabled: BOOL) -> HRESULT;
-            fn ApplyStreamSelections(&self,) -> HRESULT;
+            fn ApplyStreamSelections(&self) -> HRESULT;
             fn IsProtected(&self, pProtected: *mut BOOL) -> HRESULT;
             fn InsertVideoEffect(&self, pEffect: IUnknown, fOptional: BOOL) -> HRESULT;
             fn InsertAudioEffect(&self, pEffect: IUnknown, fOptional: BOOL) -> HRESULT;
-            fn RemoveAllEffects(&self,) -> HRESULT;
+            fn RemoveAllEffects(&self) -> HRESULT;
             fn SetTimelineMarkerTimer(&self, timeToFire: f64) -> HRESULT;
             fn GetTimelineMarkerTimer(&self, pTimeToFire: *mut f64) -> HRESULT;
-            fn CancelTimelineMarkerTimer(&self,) -> HRESULT;
-            fn IsStereo3D(&self,) -> BOOL;
+            fn CancelTimelineMarkerTimer(&self) -> HRESULT;
+            fn IsStereo3D(&self) -> BOOL;
             fn GetStereo3DFramePackingMode(&self, packMode: *mut MF_MEDIA_ENGINE_S3D_PACKING_MODE) -> HRESULT;
             fn SetStereo3DFramePackingMode(&self, packMode: MF_MEDIA_ENGINE_S3D_PACKING_MODE) -> HRESULT;
             fn GetStereo3DRenderMode(&self, outputType: *mut MF3DVideoOutputType) -> HRESULT;
@@ -178,12 +178,12 @@ mod Windows {
         }
         #[guid(0x7a5e5354_b114_4c72_b991_3131d75032ea)]
         interface IMFMediaEngineSrcElements: IUnknown {
-            fn GetLength(&self,) -> DWORD;
+            fn GetLength(&self) -> DWORD;
             fn GetURL(&self, index: DWORD, pURL: *mut BSTR) -> HRESULT;
             fn GetType(&self, index: DWORD, pType: *mut BSTR) -> HRESULT;
             fn GetMedia(&self, index: DWORD, pMedia: *mut BSTR) -> HRESULT;
             fn AddElement(&self, #[opt] pURL: BSTR, #[opt] pType: BSTR, #[opt] pMedia: BSTR) -> HRESULT;
-            fn RemoveAllElements(&self,) -> HRESULT;
+            fn RemoveAllElements(&self) -> HRESULT;
         }
         #[guid(0x654a6bb3_e1a3_424a_9908_53a43a0dfda0)]
         interface IMFMediaEngineSrcElementsEx: IMFMediaEngineSrcElements {
@@ -202,14 +202,14 @@ mod Windows {
         }
         #[guid(0xba2743a1_07e0_48ef_84b6_9a2ed023ca6c)]
         interface IMFMediaEngineWebSupport: IUnknown {
-            fn ShouldDelayTheLoadEvent(&self,) -> BOOL;
+            fn ShouldDelayTheLoadEvent(&self) -> BOOL;
             fn ConnectWebAudio(&self, dwSampleRate: DWORD, ppSourceProvider: *mut IAudioSourceProvider) -> HRESULT;
-            fn DisconnectWebAudio(&self,) -> HRESULT;
+            fn DisconnectWebAudio(&self) -> HRESULT;
         }
         #[guid(0xfc0e10d2_ab2a_4501_a951_06bb1075184c)]
         interface IMFMediaError: IUnknown {
-            fn GetErrorCode(&self,) -> USHORT;
-            fn GetExtendedErrorCode(&self,) -> HRESULT;
+            fn GetErrorCode(&self) -> USHORT;
+            fn GetExtendedErrorCode(&self) -> HRESULT;
             fn SetErrorCode(&self, error: MF_MEDIA_ENGINE_ERR) -> HRESULT;
             fn SetExtendedErrorCode(&self, error: HRESULT) -> HRESULT;
         }
@@ -219,7 +219,7 @@ mod Windows {
             fn get_KeySystem(&self, keySystem: *mut BSTR) -> HRESULT;
             fn get_SessionId(&self, sessionId: *mut BSTR) -> HRESULT;
             fn Update(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] key: *const BYTE, cb: DWORD) -> HRESULT;
-            fn Close(&self,) -> HRESULT;
+            fn Close(&self) -> HRESULT;
         }
         #[guid(0xe9707e05_6d55_4636_b185_3de21210bd75)]
         interface IMFMediaKeySession2: IMFMediaKeySession {
@@ -227,19 +227,19 @@ mod Windows {
             fn Load(&self, bstrSessionId: BSTR, pfLoaded: *mut BOOL) -> HRESULT;
             fn GenerateRequest(&self, initDataType: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbInitData: *const BYTE, cb: DWORD) -> HRESULT;
             fn get_Expiration(&self, dblExpiration: *mut f64) -> HRESULT;
-            fn Remove(&self,) -> HRESULT;
-            fn Shutdown(&self,) -> HRESULT;
+            fn Remove(&self) -> HRESULT;
+            fn Shutdown(&self) -> HRESULT;
         }
         #[guid(0x6a0083f9_8947_4c1d_9ce0_cdee22b23135)]
         interface IMFMediaKeySessionNotify: IUnknown {
             fn KeyMessage(&self, #[opt] destinationURL: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] message: *const BYTE, cb: DWORD);
-            fn KeyAdded(&self,);
+            fn KeyAdded(&self);
             fn KeyError(&self, code: USHORT, systemCode: DWORD);
         }
         #[guid(0xc3a9e92a_da88_46b0_a110_6cf953026cb9)]
         interface IMFMediaKeySessionNotify2: IMFMediaKeySessionNotify {
             fn KeyMessage2(&self, eMessageType: MF_MEDIAKEYSESSION_MESSAGETYPE, #[opt] destinationURL: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbMessage: *const BYTE, cbMessage: DWORD);
-            fn KeyStatusChange(&self,);
+            fn KeyStatusChange(&self);
         }
         #[guid(0xaec63fda_7a97_4944_b35c_6c6df8085cc3)]
         interface IMFMediaKeySystemAccess: IUnknown {
@@ -251,7 +251,7 @@ mod Windows {
         interface IMFMediaKeys: IUnknown {
             fn CreateSession(&self, #[opt] mimeType: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] initData: *const BYTE, #[opt] cb: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] customData: *const BYTE, cbCustomData: DWORD, notify: IMFMediaKeySessionNotify, ppSession: *mut IMFMediaKeySession) -> HRESULT;
             fn get_KeySystem(&self, keySystem: *mut BSTR) -> HRESULT;
-            fn Shutdown(&self,) -> HRESULT;
+            fn Shutdown(&self) -> HRESULT;
             fn GetSuspendNotify(&self, notify: *mut IMFCdmSuspendNotify) -> HRESULT;
         }
         #[guid(0x45892507_ad66_4de2_83a2_acbb13cd8d43)]
@@ -262,10 +262,10 @@ mod Windows {
         }
         #[guid(0xe467b94e_a713_4562_a802_816a42e9008a)]
         interface IMFMediaSourceExtension: IUnknown {
-            fn GetSourceBuffers(&self,) -> IMFSourceBufferList;
-            fn GetActiveSourceBuffers(&self,) -> IMFSourceBufferList;
-            fn GetReadyState(&self,) -> MF_MSE_READY;
-            fn GetDuration(&self,) -> f64;
+            fn GetSourceBuffers(&self) -> IMFSourceBufferList;
+            fn GetActiveSourceBuffers(&self) -> IMFSourceBufferList;
+            fn GetReadyState(&self) -> MF_MSE_READY;
+            fn GetDuration(&self) -> f64;
             fn SetDuration(&self, duration: f64) -> HRESULT;
             fn AddSourceBuffer(&self, r#type: BSTR, pNotify: IMFSourceBufferNotify, ppSourceBuffer: *mut IMFSourceBuffer) -> HRESULT;
             fn RemoveSourceBuffer(&self, pSourceBuffer: IMFSourceBuffer) -> HRESULT;
@@ -276,55 +276,55 @@ mod Windows {
         #[guid(0x5d1abfd6_450a_4d92_9efc_d6b6cbc1f4da)]
         interface IMFMediaSourceExtensionLiveSeekableRange: IUnknown {
             fn SetLiveSeekableRange(&self, start: f64, end: f64) -> HRESULT;
-            fn ClearLiveSeekableRange(&self,) -> HRESULT;
+            fn ClearLiveSeekableRange(&self) -> HRESULT;
         }
         #[guid(0xa7901327_05dd_4469_a7b7_0e01979e361d)]
         interface IMFMediaSourceExtensionNotify: IUnknown {
-            fn OnSourceOpen(&self,);
-            fn OnSourceEnded(&self,);
-            fn OnSourceClose(&self,);
+            fn OnSourceOpen(&self);
+            fn OnSourceEnded(&self);
+            fn OnSourceClose(&self);
         }
         #[guid(0xdb71a2fc_078a_414e_9df9_8c2531b0aa6c)]
         interface IMFMediaTimeRange: IUnknown {
-            fn GetLength(&self,) -> DWORD;
+            fn GetLength(&self) -> DWORD;
             fn GetStart(&self, index: DWORD, pStart: *mut f64) -> HRESULT;
             fn GetEnd(&self, index: DWORD, pEnd: *mut f64) -> HRESULT;
             fn ContainsTime(&self, time: f64) -> BOOL;
             fn AddRange(&self, startTime: f64, endTime: f64) -> HRESULT;
-            fn Clear(&self,) -> HRESULT;
+            fn Clear(&self) -> HRESULT;
         }
         #[guid(0xe2cd3a4b_af25_4d3d_9110_da0e6f8ee877)]
         interface IMFSourceBuffer: IUnknown {
-            fn GetUpdating(&self,) -> BOOL;
+            fn GetUpdating(&self) -> BOOL;
             fn GetBuffered(&self, ppBuffered: *mut IMFMediaTimeRange) -> HRESULT;
-            fn GetTimeStampOffset(&self,) -> f64;
+            fn GetTimeStampOffset(&self) -> f64;
             fn SetTimeStampOffset(&self, offset: f64) -> HRESULT;
-            fn GetAppendWindowStart(&self,) -> f64;
+            fn GetAppendWindowStart(&self) -> f64;
             fn SetAppendWindowStart(&self, time: f64) -> HRESULT;
-            fn GetAppendWindowEnd(&self,) -> f64;
+            fn GetAppendWindowEnd(&self) -> f64;
             fn SetAppendWindowEnd(&self, time: f64) -> HRESULT;
             fn Append(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const BYTE, len: DWORD) -> HRESULT;
-            fn AppendByteStream(&self, pStream: IMFByteStream, #[r#in] #[opt] pMaxLen: *mut DWORDLONG) -> HRESULT;
-            fn Abort(&self,) -> HRESULT;
+            fn AppendByteStream(&self, pStream: IMFByteStream, #[in] #[opt] pMaxLen: *mut DWORDLONG) -> HRESULT;
+            fn Abort(&self) -> HRESULT;
             fn Remove(&self, start: f64, end: f64) -> HRESULT;
         }
         #[guid(0x19666fb4_babe_4c55_bc03_0a074da37e2a)]
         interface IMFSourceBufferAppendMode: IUnknown {
-            fn GetAppendMode(&self,) -> MF_MSE_APPEND_MODE;
+            fn GetAppendMode(&self) -> MF_MSE_APPEND_MODE;
             fn SetAppendMode(&self, mode: MF_MSE_APPEND_MODE) -> HRESULT;
         }
         #[guid(0x249981f8_8325_41f3_b80c_3b9e3aad0cbe)]
         interface IMFSourceBufferList: IUnknown {
-            fn GetLength(&self,) -> DWORD;
+            fn GetLength(&self) -> DWORD;
             fn GetSourceBuffer(&self, index: DWORD) -> IMFSourceBuffer;
         }
         #[guid(0x87e47623_2ceb_45d6_9b88_d8520c4dcbbc)]
         interface IMFSourceBufferNotify: IUnknown {
-            fn OnUpdateStart(&self,);
-            fn OnAbort(&self,);
+            fn OnUpdateStart(&self);
+            fn OnAbort(&self);
             fn OnError(&self, hr: HRESULT);
-            fn OnUpdate(&self,);
-            fn OnUpdateEnd(&self,);
+            fn OnUpdate(&self);
+            fn OnUpdateEnd(&self);
         }
         #[guid(0x1f2a94c9_a3df_430d_9d0f_acd85ddc29af)]
         interface IMFTimedText: IUnknown {
@@ -341,11 +341,11 @@ mod Windows {
             fn GetTextTracks(&self, textTracks: *mut IMFTimedTextTrackList) -> HRESULT;
             fn GetMetadataTracks(&self, metadataTracks: *mut IMFTimedTextTrackList) -> HRESULT;
             fn SetInBandEnabled(&self, enabled: BOOL) -> HRESULT;
-            fn IsInBandEnabled(&self,) -> BOOL;
+            fn IsInBandEnabled(&self) -> BOOL;
         }
         #[guid(0x4ae3a412_0545_43c4_bf6f_6b97a5c6c432)]
         interface IMFTimedTextBinary: IUnknown {
-            fn GetData(&self, data: *mut *const BYTE, length: *mut DWORD) -> HRESULT;
+            fn GetData(&self, data: *const *const BYTE, length: *mut DWORD) -> HRESULT;
         }
         #[guid(0x3c5f3e8a_90c0_464e_8136_898d2975f847)]
         interface IMFTimedTextBouten: IUnknown {
@@ -355,21 +355,21 @@ mod Windows {
         }
         #[guid(0x1e560447_9a2b_43e1_a94c_b0aaabfbfbc9)]
         interface IMFTimedTextCue: IUnknown {
-            fn GetId(&self,) -> DWORD;
+            fn GetId(&self) -> DWORD;
             fn GetOriginalId(&self, originalId: *mut LPWSTR) -> HRESULT;
-            fn GetCueKind(&self,) -> MF_TIMED_TEXT_TRACK_KIND;
-            fn GetStartTime(&self,) -> f64;
-            fn GetDuration(&self,) -> f64;
-            fn GetTrackId(&self,) -> DWORD;
+            fn GetCueKind(&self) -> MF_TIMED_TEXT_TRACK_KIND;
+            fn GetStartTime(&self) -> f64;
+            fn GetDuration(&self) -> f64;
+            fn GetTrackId(&self) -> DWORD;
             fn GetData(&self, data: *mut IMFTimedTextBinary) -> HRESULT;
             fn GetRegion(&self, region: *mut IMFTimedTextRegion) -> HRESULT;
             fn GetStyle(&self, style: *mut IMFTimedTextStyle) -> HRESULT;
-            fn GetLineCount(&self,) -> DWORD;
+            fn GetLineCount(&self) -> DWORD;
             fn GetLine(&self, index: DWORD, line: *mut IMFTimedTextFormattedText) -> HRESULT;
         }
         #[guid(0xad128745_211b_40a0_9981_fe65f166d0fd)]
         interface IMFTimedTextCueList: IUnknown {
-            fn GetLength(&self,) -> DWORD;
+            fn GetLength(&self) -> DWORD;
             fn GetCueByIndex(&self, index: DWORD, cue: *mut IMFTimedTextCue) -> HRESULT;
             fn GetCueById(&self, id: DWORD, cue: *mut IMFTimedTextCue) -> HRESULT;
             fn GetCueByOriginalId(&self, originalId: LPCWSTR, cue: *mut IMFTimedTextCue) -> HRESULT;
@@ -380,7 +380,7 @@ mod Windows {
         #[guid(0xe13af3c1_4d47_4354_b1f5_e83ae0ecae60)]
         interface IMFTimedTextFormattedText: IUnknown {
             fn GetText(&self, text: *mut LPWSTR) -> HRESULT;
-            fn GetSubformattingCount(&self,) -> DWORD;
+            fn GetSubformattingCount(&self) -> DWORD;
             fn GetSubformatting(&self, index: DWORD, firstChar: *mut DWORD, charLength: *mut DWORD, style: *mut IMFTimedTextStyle) -> HRESULT;
         }
         #[guid(0xdf6b87b6_ce12_45db_aba7_432fe054e57d)]
@@ -391,7 +391,7 @@ mod Windows {
             fn TrackReadyStateChanged(&self, trackId: DWORD);
             fn Error(&self, errorCode: MF_TIMED_TEXT_ERROR_CODE, extendedErrorCode: HRESULT, sourceTrackId: DWORD);
             fn Cue(&self, cueEvent: MF_TIMED_TEXT_CUE_EVENT, currentTime: f64, #[opt] cue: IMFTimedTextCue);
-            fn Reset(&self,);
+            fn Reset(&self);
         }
         #[guid(0xc8d22afc_bc47_4bdf_9b04_787e49ce3f58)]
         interface IMFTimedTextRegion: IUnknown {
@@ -418,7 +418,7 @@ mod Windows {
         #[guid(0x09b2455d_b834_4f01_a347_9052e21c450e)]
         interface IMFTimedTextStyle: IUnknown {
             fn GetName(&self, name: *mut LPWSTR) -> HRESULT;
-            fn IsExternal(&self,) -> BOOL;
+            fn IsExternal(&self) -> BOOL;
             fn GetFontFamily(&self, fontFamily: *mut LPWSTR) -> HRESULT;
             fn GetFontSize(&self, fontSize: *mut f64, unitType: *mut MF_TIMED_TEXT_UNIT_TYPE) -> HRESULT;
             fn GetColor(&self, color: *mut MFARGB) -> HRESULT;
@@ -440,23 +440,23 @@ mod Windows {
         }
         #[guid(0x8822c32d_654e_4233_bf21_d7f2e67d30d4)]
         interface IMFTimedTextTrack: IUnknown {
-            fn GetId(&self,) -> DWORD;
+            fn GetId(&self) -> DWORD;
             fn GetLabel(&self, label: *mut LPWSTR) -> HRESULT;
             fn SetLabel(&self, label: LPCWSTR) -> HRESULT;
             fn GetLanguage(&self, language: *mut LPWSTR) -> HRESULT;
-            fn GetTrackKind(&self,) -> MF_TIMED_TEXT_TRACK_KIND;
-            fn IsInBand(&self,) -> BOOL;
+            fn GetTrackKind(&self) -> MF_TIMED_TEXT_TRACK_KIND;
+            fn IsInBand(&self) -> BOOL;
             fn GetInBandMetadataTrackDispatchType(&self, dispatchType: *mut LPWSTR) -> HRESULT;
-            fn IsActive(&self,) -> BOOL;
-            fn GetErrorCode(&self,) -> MF_TIMED_TEXT_ERROR_CODE;
-            fn GetExtendedErrorCode(&self,) -> HRESULT;
+            fn IsActive(&self) -> BOOL;
+            fn GetErrorCode(&self) -> MF_TIMED_TEXT_ERROR_CODE;
+            fn GetExtendedErrorCode(&self) -> HRESULT;
             fn GetDataFormat(&self, format: *mut GUID) -> HRESULT;
-            fn GetReadyState(&self,) -> MF_TIMED_TEXT_TRACK_READY_STATE;
+            fn GetReadyState(&self) -> MF_TIMED_TEXT_TRACK_READY_STATE;
             fn GetCueList(&self, cues: *mut IMFTimedTextCueList) -> HRESULT;
         }
         #[guid(0x23ff334c_442c_445f_bccc_edc438aa11e2)]
         interface IMFTimedTextTrackList: IUnknown {
-            fn GetLength(&self,) -> DWORD;
+            fn GetLength(&self) -> DWORD;
             fn GetTrack(&self, index: DWORD, track: *mut IMFTimedTextTrack) -> HRESULT;
             fn GetTrackById(&self, trackId: DWORD, track: *mut IMFTimedTextTrack) -> HRESULT;
         }

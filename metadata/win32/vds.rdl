@@ -54,16 +54,16 @@ mod Windows {
         interface IEnumVdsObject: IUnknown {
             fn Next(&self, celt: ULONG, ppObjectArray: *mut IUnknown, pcFetched: *mut ULONG) -> HRESULT;
             fn Skip(&self, celt: ULONG) -> HRESULT;
-            fn Reset(&self,) -> HRESULT;
+            fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
         }
         #[guid(0x6e6f6b40_977c_4069_bddd_ac710059f8c0)]
         interface IVdsAdvancedDisk: IUnknown {
             fn GetPartitionProperties(&self, ullOffset: ULONGLONG, pPartitionProp: *mut VDS_PARTITION_PROP) -> HRESULT;
             fn QueryPartitions(&self, ppPartitionPropArray: *mut *mut VDS_PARTITION_PROP, plNumberOfPartitions: *mut LONG) -> HRESULT;
-            fn CreatePartition(&self, ullOffset: ULONGLONG, ullSize: ULONGLONG, #[r#in] para: *mut CREATE_PARTITION_PARAMETERS, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn CreatePartition(&self, ullOffset: ULONGLONG, ullSize: ULONGLONG, #[in] para: *mut CREATE_PARTITION_PARAMETERS, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn DeletePartition(&self, ullOffset: ULONGLONG, bForce: BOOL, bForceProtected: BOOL) -> HRESULT;
-            fn ChangeAttributes(&self, ullOffset: ULONGLONG, #[r#in] para: *mut CHANGE_ATTRIBUTES_PARAMETERS) -> HRESULT;
+            fn ChangeAttributes(&self, ullOffset: ULONGLONG, #[in] para: *mut CHANGE_ATTRIBUTES_PARAMETERS) -> HRESULT;
             fn AssignDriveLetter(&self, ullOffset: ULONGLONG, wcLetter: WCHAR) -> HRESULT;
             fn DeleteDriveLetter(&self, ullOffset: ULONGLONG, wcLetter: WCHAR) -> HRESULT;
             fn GetDriveLetter(&self, ullOffset: ULONGLONG, pwcLetter: *mut WCHAR) -> HRESULT;
@@ -72,7 +72,7 @@ mod Windows {
         }
         #[guid(0x9723f420_9355_42de_ab66_e31bb15beeac)]
         interface IVdsAdvancedDisk2: IUnknown {
-            fn ChangePartitionType(&self, ullOffset: ULONGLONG, bForce: BOOL, #[r#in] para: *mut CHANGE_PARTITION_TYPE_PARAMETERS) -> HRESULT;
+            fn ChangePartitionType(&self, ullOffset: ULONGLONG, bForce: BOOL, #[in] para: *mut CHANGE_PARTITION_TYPE_PARAMETERS) -> HRESULT;
         }
         #[guid(0x3858c0d5_0f35_4bf5_9714_69874963bc36)]
         interface IVdsAdvancedDisk3: IUnknown {
@@ -81,11 +81,11 @@ mod Windows {
         }
         #[guid(0x8326cd1d_cf59_4936_b786_5efc08798e25)]
         interface IVdsAdviseSink: IUnknown {
-            fn OnNotify(&self, lNumberOfNotifications: LONG, #[r#in] pNotificationArray: *mut VDS_NOTIFICATION) -> HRESULT;
+            fn OnNotify(&self, lNumberOfNotifications: LONG, #[in] pNotificationArray: *mut VDS_NOTIFICATION) -> HRESULT;
         }
         #[guid(0xd5d23b6d_5a55_4492_9889_397a3c2d2dbc)]
         interface IVdsAsync: IUnknown {
-            fn Cancel(&self,) -> HRESULT;
+            fn Cancel(&self) -> HRESULT;
             fn Wait(&self, pHrResult: *mut HRESULT, pAsyncOut: *mut VDS_ASYNC_OUTPUT) -> HRESULT;
             fn QueryStatus(&self, pHrResult: *mut HRESULT, pulPercentCompleted: *mut ULONG) -> HRESULT;
         }
@@ -94,9 +94,9 @@ mod Windows {
             fn GetProperties(&self, pControllerProp: *mut VDS_CONTROLLER_PROP) -> HRESULT;
             fn GetSubSystem(&self, ppSubSystem: *mut IVdsSubSystem) -> HRESULT;
             fn GetPortProperties(&self, sPortNumber: SHORT, pPortProp: *mut VDS_PORT_PROP) -> HRESULT;
-            fn FlushCache(&self,) -> HRESULT;
-            fn InvalidateCache(&self,) -> HRESULT;
-            fn Reset(&self,) -> HRESULT;
+            fn FlushCache(&self) -> HRESULT;
+            fn InvalidateCache(&self) -> HRESULT;
+            fn Reset(&self) -> HRESULT;
             fn QueryAssociatedLuns(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn SetStatus(&self, status: VDS_CONTROLLER_STATUS) -> HRESULT;
         }
@@ -109,12 +109,12 @@ mod Windows {
             fn GetProperties(&self, pPortProp: *mut VDS_PORT_PROP) -> HRESULT;
             fn GetController(&self, ppController: *mut IVdsController) -> HRESULT;
             fn QueryAssociatedLuns(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn Reset(&self,) -> HRESULT;
+            fn Reset(&self) -> HRESULT;
             fn SetStatus(&self, status: VDS_PORT_STATUS) -> HRESULT;
         }
         #[guid(0x9882f547_cfc3_420b_9750_00dfbec50662)]
         interface IVdsCreatePartitionEx: IUnknown {
-            fn CreatePartitionEx(&self, ullOffset: ULONGLONG, ullSize: ULONGLONG, ulAlign: ULONG, #[r#in] para: *mut CREATE_PARTITION_PARAMETERS, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn CreatePartitionEx(&self, ullOffset: ULONGLONG, ullSize: ULONGLONG, ulAlign: ULONG, #[in] para: *mut CREATE_PARTITION_PARAMETERS, ppAsync: *mut IVdsAsync) -> HRESULT;
         }
         #[guid(0x07e5c822_f00c_47a1_8fce_b244da56fd06)]
         interface IVdsDisk: IUnknown {
@@ -137,8 +137,8 @@ mod Windows {
         }
         #[guid(0x90681b1d_6a7f_48e8_9061_31b7aa125322)]
         interface IVdsDiskOnline: IUnknown {
-            fn Online(&self,) -> HRESULT;
-            fn Offline(&self,) -> HRESULT;
+            fn Online(&self) -> HRESULT;
+            fn Offline(&self) -> HRESULT;
         }
         #[guid(0x538684e0_ba3d_4bc0_aca9_164aff85c2a9)]
         interface IVdsDiskPartitionMF: IUnknown {
@@ -172,14 +172,14 @@ mod Windows {
         #[guid(0xd99bdaae_b13a_4178_9fdb_e27f16b4603e)]
         interface IVdsHwProvider: IUnknown {
             fn QuerySubSystems(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn Reenumerate(&self,) -> HRESULT;
-            fn Refresh(&self,) -> HRESULT;
+            fn Reenumerate(&self) -> HRESULT;
+            fn Refresh(&self) -> HRESULT;
         }
         #[guid(0xd5b5937a_f188_4c79_b86c_11c920ad11b8)]
         interface IVdsHwProviderStoragePools: IUnknown {
-            fn QueryStoragePools(&self, ulFlags: ULONG, ullRemainingFreeSpace: ULONGLONG, #[r#in] pPoolAttributes: *mut VDS_POOL_ATTRIBUTES, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn CreateLunInStoragePool(&self, r#type: VDS_LUN_TYPE, ullSizeInBytes: ULONGLONG, StoragePoolId: VDS_OBJECT_ID, pwszUnmaskingList: LPWSTR, #[r#in] pHints2: *mut VDS_HINTS2, ppAsync: *mut IVdsAsync) -> HRESULT;
-            fn QueryMaxLunCreateSizeInStoragePool(&self, r#type: VDS_LUN_TYPE, StoragePoolId: VDS_OBJECT_ID, #[r#in] pHints2: *mut VDS_HINTS2, pullMaxLunSize: *mut ULONGLONG) -> HRESULT;
+            fn QueryStoragePools(&self, ulFlags: ULONG, ullRemainingFreeSpace: ULONGLONG, #[in] pPoolAttributes: *mut VDS_POOL_ATTRIBUTES, ppEnum: *mut IEnumVdsObject) -> HRESULT;
+            fn CreateLunInStoragePool(&self, r#type: VDS_LUN_TYPE, ullSizeInBytes: ULONGLONG, StoragePoolId: VDS_OBJECT_ID, pwszUnmaskingList: LPWSTR, #[in] pHints2: *mut VDS_HINTS2, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn QueryMaxLunCreateSizeInStoragePool(&self, r#type: VDS_LUN_TYPE, StoragePoolId: VDS_OBJECT_ID, #[in] pHints2: *mut VDS_HINTS2, pullMaxLunSize: *mut ULONGLONG) -> HRESULT;
         }
         #[guid(0x3e0f5166_542d_4fc6_947a_012174240b7e)]
         interface IVdsHwProviderType: IUnknown {
@@ -200,9 +200,9 @@ mod Windows {
         interface IVdsIscsiInitiatorPortal: IUnknown {
             fn GetProperties(&self, pInitiatorPortalProp: *mut VDS_ISCSI_INITIATOR_PORTAL_PROP) -> HRESULT;
             fn GetInitiatorAdapter(&self, ppInitiatorAdapter: *mut IVdsIscsiInitiatorAdapter) -> HRESULT;
-            fn SetIpsecTunnelAddress(&self, #[r#in] pTunnelAddress: *mut VDS_IPADDRESS, #[r#in] pDestinationAddress: *mut VDS_IPADDRESS) -> HRESULT;
+            fn SetIpsecTunnelAddress(&self, #[in] pTunnelAddress: *mut VDS_IPADDRESS, #[in] pDestinationAddress: *mut VDS_IPADDRESS) -> HRESULT;
             fn GetIpsecSecurity(&self, targetPortalId: VDS_OBJECT_ID, pullSecurityFlags: *mut ULONGLONG) -> HRESULT;
-            fn SetIpsecSecurity(&self, targetPortalId: VDS_OBJECT_ID, ullSecurityFlags: ULONGLONG, #[r#in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
+            fn SetIpsecSecurity(&self, targetPortalId: VDS_OBJECT_ID, ullSecurityFlags: ULONGLONG, #[in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
         }
         #[guid(0x7fa1499d_ec85_4a8a_a47b_ff69201fcd34)]
         interface IVdsIscsiPortal: IUnknown {
@@ -210,9 +210,9 @@ mod Windows {
             fn GetSubSystem(&self, ppSubSystem: *mut IVdsSubSystem) -> HRESULT;
             fn QueryAssociatedPortalGroups(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn SetStatus(&self, status: VDS_ISCSI_PORTAL_STATUS) -> HRESULT;
-            fn SetIpsecTunnelAddress(&self, #[r#in] pTunnelAddress: *mut VDS_IPADDRESS, #[r#in] pDestinationAddress: *mut VDS_IPADDRESS) -> HRESULT;
-            fn GetIpsecSecurity(&self, #[r#in] pInitiatorPortalAddress: *mut VDS_IPADDRESS, pullSecurityFlags: *mut ULONGLONG) -> HRESULT;
-            fn SetIpsecSecurity(&self, #[r#in] pInitiatorPortalAddress: *mut VDS_IPADDRESS, ullSecurityFlags: ULONGLONG, #[r#in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
+            fn SetIpsecTunnelAddress(&self, #[in] pTunnelAddress: *mut VDS_IPADDRESS, #[in] pDestinationAddress: *mut VDS_IPADDRESS) -> HRESULT;
+            fn GetIpsecSecurity(&self, #[in] pInitiatorPortalAddress: *mut VDS_IPADDRESS, pullSecurityFlags: *mut ULONGLONG) -> HRESULT;
+            fn SetIpsecSecurity(&self, #[in] pInitiatorPortalAddress: *mut VDS_IPADDRESS, ullSecurityFlags: ULONGLONG, #[in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
         }
         #[guid(0xfef5f89d_a3dd_4b36_bf28_e7dde045c593)]
         interface IVdsIscsiPortalGroup: IUnknown {
@@ -225,7 +225,7 @@ mod Windows {
         }
         #[guid(0xad837c28_52c1_421d_bf04_fae7da665396)]
         interface IVdsIscsiPortalLocal: IUnknown {
-            fn SetIpsecSecurityLocal(&self, ullSecurityFlags: ULONGLONG, #[r#in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
+            fn SetIpsecSecurityLocal(&self, ullSecurityFlags: ULONGLONG, #[in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
         }
         #[guid(0xaa8f5055_83e5_4bcc_aa73_19851a36a849)]
         interface IVdsIscsiTarget: IUnknown {
@@ -236,8 +236,8 @@ mod Windows {
             fn CreatePortalGroup(&self, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn Delete(&self, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn SetFriendlyName(&self, pwszFriendlyName: LPWSTR) -> HRESULT;
-            fn SetSharedSecret(&self, #[r#in] pTargetSharedSecret: *mut VDS_ISCSI_SHARED_SECRET, pwszInitiatorName: LPWSTR) -> HRESULT;
-            fn RememberInitiatorSharedSecret(&self, pwszInitiatorName: LPWSTR, #[r#in] pInitiatorSharedSecret: *mut VDS_ISCSI_SHARED_SECRET) -> HRESULT;
+            fn SetSharedSecret(&self, #[in] pTargetSharedSecret: *mut VDS_ISCSI_SHARED_SECRET, pwszInitiatorName: LPWSTR) -> HRESULT;
+            fn RememberInitiatorSharedSecret(&self, pwszInitiatorName: LPWSTR, #[in] pInitiatorSharedSecret: *mut VDS_ISCSI_SHARED_SECRET) -> HRESULT;
             fn GetConnectedInitiators(&self, pppwszInitiatorList: *mut *mut LPWSTR, plNumberOfInitiators: *mut LONG) -> HRESULT;
         }
         #[guid(0x3540a9c7_e60f_4111_a840_8bba6c2c83d8)]
@@ -246,40 +246,40 @@ mod Windows {
             fn GetSubSystem(&self, ppSubSystem: *mut IVdsSubSystem) -> HRESULT;
             fn GetIdentificationData(&self, pLunInfo: *mut VDS_LUN_INFORMATION) -> HRESULT;
             fn QueryActiveControllers(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn Extend(&self, ullNumberOfBytesToAdd: ULONGLONG, #[r#in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn Extend(&self, ullNumberOfBytesToAdd: ULONGLONG, #[in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn Shrink(&self, ullNumberOfBytesToRemove: ULONGLONG, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn QueryPlexes(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn AddPlex(&self, lunId: VDS_OBJECT_ID, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn RemovePlex(&self, plexId: VDS_OBJECT_ID, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn Recover(&self, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn SetMask(&self, pwszUnmaskingList: LPWSTR) -> HRESULT;
-            fn Delete(&self,) -> HRESULT;
-            fn AssociateControllers(&self, #[r#in] pActiveControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfActiveControllers: LONG, #[r#in] pInactiveControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfInactiveControllers: LONG) -> HRESULT;
+            fn Delete(&self) -> HRESULT;
+            fn AssociateControllers(&self, #[in] pActiveControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfActiveControllers: LONG, #[in] pInactiveControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfInactiveControllers: LONG) -> HRESULT;
             fn QueryHints(&self, pHints: *mut VDS_HINTS) -> HRESULT;
-            fn ApplyHints(&self, #[r#in] pHints: *mut VDS_HINTS) -> HRESULT;
+            fn ApplyHints(&self, #[in] pHints: *mut VDS_HINTS) -> HRESULT;
             fn SetStatus(&self, status: VDS_LUN_STATUS) -> HRESULT;
-            fn QueryMaxLunExtendSize(&self, #[r#in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, pullMaxBytesToBeAdded: *mut ULONGLONG) -> HRESULT;
+            fn QueryMaxLunExtendSize(&self, #[in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, pullMaxBytesToBeAdded: *mut ULONGLONG) -> HRESULT;
         }
         #[guid(0xe5b3a735_9efb_499a_8071_4394d9ee6fcb)]
         interface IVdsLun2: IUnknown {
             fn QueryHints2(&self, pHints2: *mut VDS_HINTS2) -> HRESULT;
-            fn ApplyHints2(&self, #[r#in] pHints2: *mut VDS_HINTS2) -> HRESULT;
+            fn ApplyHints2(&self, #[in] pHints2: *mut VDS_HINTS2) -> HRESULT;
         }
         #[guid(0x451fe266_da6d_406a_bb60_82e534f85aeb)]
         interface IVdsLunControllerPorts: IUnknown {
-            fn AssociateControllerPorts(&self, #[r#in] pActiveControllerPortIdArray: *mut VDS_OBJECT_ID, lNumberOfActiveControllerPorts: LONG, #[r#in] pInactiveControllerPortIdArray: *mut VDS_OBJECT_ID, lNumberOfInactiveControllerPorts: LONG) -> HRESULT;
+            fn AssociateControllerPorts(&self, #[in] pActiveControllerPortIdArray: *mut VDS_OBJECT_ID, lNumberOfActiveControllerPorts: LONG, #[in] pInactiveControllerPortIdArray: *mut VDS_OBJECT_ID, lNumberOfInactiveControllerPorts: LONG) -> HRESULT;
             fn QueryActiveControllerPorts(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
         }
         #[guid(0x0d7c1e64_b59b_45ae_b86a_2c2cc6a42067)]
         interface IVdsLunIscsi: IUnknown {
-            fn AssociateTargets(&self, #[r#in] pTargetIdArray: *mut VDS_OBJECT_ID, lNumberOfTargets: LONG) -> HRESULT;
+            fn AssociateTargets(&self, #[in] pTargetIdArray: *mut VDS_OBJECT_ID, lNumberOfTargets: LONG) -> HRESULT;
             fn QueryAssociatedTargets(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
         }
         #[guid(0x7c5fbae3_333a_48a1_a982_33c15788cde3)]
         interface IVdsLunMpio: IUnknown {
             fn GetPathInfo(&self, ppPaths: *mut *mut VDS_PATH_INFO, plNumberOfPaths: *mut LONG) -> HRESULT;
             fn GetLoadBalancePolicy(&self, pPolicy: *mut VDS_LOADBALANCE_POLICY_ENUM, ppPaths: *mut *mut VDS_PATH_POLICY, plNumberOfPaths: *mut LONG) -> HRESULT;
-            fn SetLoadBalancePolicy(&self, policy: VDS_LOADBALANCE_POLICY_ENUM, #[r#in] pPaths: *mut VDS_PATH_POLICY, lNumberOfPaths: LONG) -> HRESULT;
+            fn SetLoadBalancePolicy(&self, policy: VDS_LOADBALANCE_POLICY_ENUM, #[in] pPaths: *mut VDS_PATH_POLICY, lNumberOfPaths: LONG) -> HRESULT;
             fn GetSupportedLbPolicies(&self, pulLbFlags: *mut ULONG) -> HRESULT;
         }
         #[guid(0x907504cb_6b4e_4d88_a34d_17ba661fbb06)]
@@ -296,7 +296,7 @@ mod Windows {
             fn GetLun(&self, ppLun: *mut IVdsLun) -> HRESULT;
             fn QueryExtents(&self, ppExtentArray: *mut *mut VDS_DRIVE_EXTENT, plNumberOfExtents: *mut LONG) -> HRESULT;
             fn QueryHints(&self, pHints: *mut VDS_HINTS) -> HRESULT;
-            fn ApplyHints(&self, #[r#in] pHints: *mut VDS_HINTS) -> HRESULT;
+            fn ApplyHints(&self, #[in] pHints: *mut VDS_HINTS) -> HRESULT;
         }
         #[guid(0xdaebeef3_8523_47ed_a2b9_05cecce2a1ae)]
         interface IVdsMaintenance: IUnknown {
@@ -319,16 +319,16 @@ mod Windows {
             fn GetProvider(&self, ppProvider: *mut IVdsProvider) -> HRESULT;
             fn QueryVolumes(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn QueryDisks(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn CreateVolume(&self, r#type: VDS_VOLUME_TYPE, #[r#in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ulStripeSize: ULONG, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn CreateVolume(&self, r#type: VDS_VOLUME_TYPE, #[in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ulStripeSize: ULONG, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn AddDisk(&self, DiskId: VDS_OBJECT_ID, PartitionStyle: VDS_PARTITION_STYLE, bAsHotSpare: BOOL) -> HRESULT;
-            fn MigrateDisks(&self, #[r#in] pDiskArray: *mut VDS_OBJECT_ID, lNumberOfDisks: LONG, TargetPack: VDS_OBJECT_ID, bForce: BOOL, bQueryOnly: BOOL, pResults: *mut HRESULT, pbRebootNeeded: *mut BOOL) -> HRESULT;
+            fn MigrateDisks(&self, #[in] pDiskArray: *mut VDS_OBJECT_ID, lNumberOfDisks: LONG, TargetPack: VDS_OBJECT_ID, bForce: BOOL, bQueryOnly: BOOL, pResults: *mut HRESULT, pbRebootNeeded: *mut BOOL) -> HRESULT;
             fn ReplaceDisk(&self, OldDiskId: VDS_OBJECT_ID, NewDiskId: VDS_OBJECT_ID, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn RemoveMissingDisk(&self, DiskId: VDS_OBJECT_ID) -> HRESULT;
             fn Recover(&self, ppAsync: *mut IVdsAsync) -> HRESULT;
         }
         #[guid(0x13b50bff_290a_47dd_8558_b7c58db1a71a)]
         interface IVdsPack2: IUnknown {
-            fn CreateVolume2(&self, r#type: VDS_VOLUME_TYPE, #[r#in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ulStripeSize: ULONG, ulAlign: ULONG, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn CreateVolume2(&self, r#type: VDS_VOLUME_TYPE, #[in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ulStripeSize: ULONG, ulAlign: ULONG, ppAsync: *mut IVdsAsync) -> HRESULT;
         }
         #[guid(0x10c5e575_7984_4e81_a56b_431f5f92ae42)]
         interface IVdsProvider: IUnknown {
@@ -340,13 +340,13 @@ mod Windows {
         }
         #[guid(0x0316560b_5db4_4ed9_bbb5_213436ddc0d9)]
         interface IVdsRemovable: IUnknown {
-            fn QueryMedia(&self,) -> HRESULT;
-            fn Eject(&self,) -> HRESULT;
+            fn QueryMedia(&self) -> HRESULT;
+            fn Eject(&self) -> HRESULT;
         }
         #[guid(0x0818a8ef_9ba9_40d8_a6f9_e22833cc771e)]
         interface IVdsService: IUnknown {
-            fn IsServiceReady(&self,) -> HRESULT;
-            fn WaitForServiceReady(&self,) -> HRESULT;
+            fn IsServiceReady(&self) -> HRESULT;
+            fn WaitForServiceReady(&self) -> HRESULT;
             fn GetProperties(&self, pServiceProp: *mut VDS_SERVICE_PROP) -> HRESULT;
             fn QueryProviders(&self, masks: DWORD, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn QueryMaskedDisks(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
@@ -354,12 +354,12 @@ mod Windows {
             fn GetObjectA(&self, ObjectId: VDS_OBJECT_ID, r#type: VDS_OBJECT_TYPE, ppObjectUnk: *mut IUnknown) -> HRESULT;
             fn QueryDriveLetters(&self, wcFirstLetter: WCHAR, count: DWORD, pDriveLetterPropArray: *mut VDS_DRIVE_LETTER_PROP) -> HRESULT;
             fn QueryFileSystemTypes(&self, ppFileSystemTypeProps: *mut *mut VDS_FILE_SYSTEM_TYPE_PROP, plNumberOfFileSystems: *mut LONG) -> HRESULT;
-            fn Reenumerate(&self,) -> HRESULT;
-            fn Refresh(&self,) -> HRESULT;
-            fn CleanupObsoleteMountPoints(&self,) -> HRESULT;
+            fn Reenumerate(&self) -> HRESULT;
+            fn Refresh(&self) -> HRESULT;
+            fn CleanupObsoleteMountPoints(&self) -> HRESULT;
             fn Advise(&self, pSink: IVdsAdviseSink, pdwCookie: *mut DWORD) -> HRESULT;
             fn Unadvise(&self, dwCookie: DWORD) -> HRESULT;
-            fn Reboot(&self,) -> HRESULT;
+            fn Reboot(&self) -> HRESULT;
             fn SetFlags(&self, ulFlags: ULONG) -> HRESULT;
             fn ClearFlags(&self, ulFlags: ULONG) -> HRESULT;
         }
@@ -375,11 +375,11 @@ mod Windows {
         interface IVdsServiceIscsi: IUnknown {
             fn GetInitiatorName(&self, ppwszIscsiName: *mut LPWSTR) -> HRESULT;
             fn QueryInitiatorAdapters(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn SetIpsecGroupPresharedKey(&self, #[r#in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
-            fn SetAllIpsecTunnelAddresses(&self, #[r#in] pTunnelAddress: *mut VDS_IPADDRESS, #[r#in] pDestinationAddress: *mut VDS_IPADDRESS) -> HRESULT;
-            fn SetAllIpsecSecurity(&self, targetPortalId: VDS_OBJECT_ID, ullSecurityFlags: ULONGLONG, #[r#in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
-            fn SetInitiatorSharedSecret(&self, #[r#in] pInitiatorSharedSecret: *mut VDS_ISCSI_SHARED_SECRET, targetId: VDS_OBJECT_ID) -> HRESULT;
-            fn RememberTargetSharedSecret(&self, targetId: VDS_OBJECT_ID, #[r#in] pTargetSharedSecret: *mut VDS_ISCSI_SHARED_SECRET) -> HRESULT;
+            fn SetIpsecGroupPresharedKey(&self, #[in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
+            fn SetAllIpsecTunnelAddresses(&self, #[in] pTunnelAddress: *mut VDS_IPADDRESS, #[in] pDestinationAddress: *mut VDS_IPADDRESS) -> HRESULT;
+            fn SetAllIpsecSecurity(&self, targetPortalId: VDS_OBJECT_ID, ullSecurityFlags: ULONGLONG, #[in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
+            fn SetInitiatorSharedSecret(&self, #[in] pInitiatorSharedSecret: *mut VDS_ISCSI_SHARED_SECRET, targetId: VDS_OBJECT_ID) -> HRESULT;
+            fn RememberTargetSharedSecret(&self, targetId: VDS_OBJECT_ID, #[in] pTargetSharedSecret: *mut VDS_ISCSI_SHARED_SECRET) -> HRESULT;
         }
         #[guid(0xe0393303_90d4_4a97_ab71_e9b671ee2729)]
         interface IVdsServiceLoader: IUnknown {
@@ -396,8 +396,8 @@ mod Windows {
         }
         #[guid(0xb6b22da8_f903_4be7_b492_c09d875ac9da)]
         interface IVdsServiceUninstallDisk: IUnknown {
-            fn GetDiskIdFromLunInfo(&self, #[r#in] pLunInfo: *mut VDS_LUN_INFORMATION, pDiskId: *mut VDS_OBJECT_ID) -> HRESULT;
-            fn UninstallDisks(&self, #[r#in] pDiskIdArray: *mut VDS_OBJECT_ID, ulCount: ULONG, bForce: BOOLEAN, pbReboot: *mut BOOLEAN, pResults: *mut HRESULT) -> HRESULT;
+            fn GetDiskIdFromLunInfo(&self, #[in] pLunInfo: *mut VDS_LUN_INFORMATION, pDiskId: *mut VDS_OBJECT_ID) -> HRESULT;
+            fn UninstallDisks(&self, #[in] pDiskIdArray: *mut VDS_OBJECT_ID, ulCount: ULONG, bForce: BOOLEAN, pbReboot: *mut BOOLEAN, pResults: *mut HRESULT) -> HRESULT;
         }
         #[guid(0x932ca8cf_0eb3_4ba8_9620_22665d7f8450)]
         interface IVdsStoragePool: IUnknown {
@@ -416,19 +416,19 @@ mod Windows {
             fn QueryLuns(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn QueryDrives(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn GetDrive(&self, sBusNumber: SHORT, sSlotNumber: SHORT, ppDrive: *mut IVdsDrive) -> HRESULT;
-            fn Reenumerate(&self,) -> HRESULT;
-            fn SetControllerStatus(&self, #[r#in] pOnlineControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfOnlineControllers: LONG, #[r#in] pOfflineControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfOfflineControllers: LONG) -> HRESULT;
-            fn CreateLun(&self, r#type: VDS_LUN_TYPE, ullSizeInBytes: ULONGLONG, #[r#in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, pwszUnmaskingList: LPWSTR, #[r#in] pHints: *mut VDS_HINTS, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn Reenumerate(&self) -> HRESULT;
+            fn SetControllerStatus(&self, #[in] pOnlineControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfOnlineControllers: LONG, #[in] pOfflineControllerIdArray: *mut VDS_OBJECT_ID, lNumberOfOfflineControllers: LONG) -> HRESULT;
+            fn CreateLun(&self, r#type: VDS_LUN_TYPE, ullSizeInBytes: ULONGLONG, #[in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, pwszUnmaskingList: LPWSTR, #[in] pHints: *mut VDS_HINTS, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn ReplaceDrive(&self, DriveToBeReplaced: VDS_OBJECT_ID, ReplacementDrive: VDS_OBJECT_ID) -> HRESULT;
             fn SetStatus(&self, status: VDS_SUB_SYSTEM_STATUS) -> HRESULT;
-            fn QueryMaxLunCreateSize(&self, r#type: VDS_LUN_TYPE, #[r#in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, #[r#in] pHints: *mut VDS_HINTS, pullMaxLunSize: *mut ULONGLONG) -> HRESULT;
+            fn QueryMaxLunCreateSize(&self, r#type: VDS_LUN_TYPE, #[in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, #[in] pHints: *mut VDS_HINTS, pullMaxLunSize: *mut ULONGLONG) -> HRESULT;
         }
         #[guid(0xbe666735_7800_4a77_9d9c_40f85b87e292)]
         interface IVdsSubSystem2: IUnknown {
             fn GetProperties2(&self, pSubSystemProp2: *mut VDS_SUB_SYSTEM_PROP2) -> HRESULT;
             fn GetDrive2(&self, sBusNumber: SHORT, sSlotNumber: SHORT, ulEnclosureNumber: ULONG, ppDrive: *mut IVdsDrive) -> HRESULT;
-            fn CreateLun2(&self, r#type: VDS_LUN_TYPE, ullSizeInBytes: ULONGLONG, #[r#in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, pwszUnmaskingList: LPWSTR, #[r#in] pHints2: *mut VDS_HINTS2, ppAsync: *mut IVdsAsync) -> HRESULT;
-            fn QueryMaxLunCreateSize2(&self, r#type: VDS_LUN_TYPE, #[r#in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, #[r#in] pHints2: *mut VDS_HINTS2, pullMaxLunSize: *mut ULONGLONG) -> HRESULT;
+            fn CreateLun2(&self, r#type: VDS_LUN_TYPE, ullSizeInBytes: ULONGLONG, #[in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, pwszUnmaskingList: LPWSTR, #[in] pHints2: *mut VDS_HINTS2, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn QueryMaxLunCreateSize2(&self, r#type: VDS_LUN_TYPE, #[in] pDriveIdArray: *mut VDS_OBJECT_ID, lNumberOfDrives: LONG, #[in] pHints2: *mut VDS_HINTS2, pullMaxLunSize: *mut ULONGLONG) -> HRESULT;
         }
         #[guid(0x83bfb87f_43fb_4903_baa6_127f01029eec)]
         interface IVdsSubSystemImportTarget: IUnknown {
@@ -444,7 +444,7 @@ mod Windows {
             fn QueryTargets(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn QueryPortals(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn CreateTarget(&self, pwszIscsiName: LPWSTR, pwszFriendlyName: LPWSTR, ppAsync: *mut IVdsAsync) -> HRESULT;
-            fn SetIpsecGroupPresharedKey(&self, #[r#in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
+            fn SetIpsecGroupPresharedKey(&self, #[in] pIpsecKey: *mut VDS_ISCSI_IPSEC_KEY) -> HRESULT;
         }
         #[guid(0x0d70faa3_9cd4_4900_aa20_6981b6aafc75)]
         interface IVdsSubSystemNaming: IUnknown {
@@ -465,8 +465,8 @@ mod Windows {
         #[guid(0xb481498c_8354_45f9_84a0_0bdd2832a91f)]
         interface IVdsVdProvider: IUnknown {
             fn QueryVDisks(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn CreateVDisk(&self, VirtualDeviceType: PVIRTUAL_STORAGE_TYPE, pPath: LPWSTR, pStringSecurityDescriptor: LPWSTR, Flags: CREATE_VIRTUAL_DISK_FLAG, ProviderSpecificFlags: ULONG, Reserved: ULONG, pCreateDiskParameters: PVDS_CREATE_VDISK_PARAMETERS, #[r#in] #[out] ppAsync: *mut IVdsAsync) -> HRESULT;
-            fn AddVDisk(&self, VirtualDeviceType: PVIRTUAL_STORAGE_TYPE, pPath: LPWSTR, #[r#in] #[out] ppVDisk: *mut IVdsVDisk) -> HRESULT;
+            fn CreateVDisk(&self, VirtualDeviceType: PVIRTUAL_STORAGE_TYPE, pPath: LPWSTR, pStringSecurityDescriptor: LPWSTR, Flags: CREATE_VIRTUAL_DISK_FLAG, ProviderSpecificFlags: ULONG, Reserved: ULONG, pCreateDiskParameters: PVDS_CREATE_VDISK_PARAMETERS, #[in] #[out] ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn AddVDisk(&self, VirtualDeviceType: PVIRTUAL_STORAGE_TYPE, pPath: LPWSTR, #[in] #[out] ppVDisk: *mut IVdsVDisk) -> HRESULT;
             fn GetDiskFromVDisk(&self, pVDisk: IVdsVDisk, ppDisk: *mut IVdsDisk) -> HRESULT;
             fn GetVDiskFromDisk(&self, pDisk: IVdsDisk, ppVDisk: *mut IVdsVDisk) -> HRESULT;
         }
@@ -475,7 +475,7 @@ mod Windows {
             fn GetProperties(&self, pVolumeProperties: *mut VDS_VOLUME_PROP) -> HRESULT;
             fn GetPack(&self, ppPack: *mut IVdsPack) -> HRESULT;
             fn QueryPlexes(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
-            fn Extend(&self, #[r#in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn Extend(&self, #[in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn Shrink(&self, ullNumberOfBytesToRemove: ULONGLONG, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn AddPlex(&self, VolumeId: VDS_OBJECT_ID, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn BreakPlex(&self, plexId: VDS_OBJECT_ID, ppAsync: *mut IVdsAsync) -> HRESULT;
@@ -496,7 +496,7 @@ mod Windows {
             fn QueryAccessPaths(&self, pwszPathArray: *mut *mut LPWSTR, plNumberOfAccessPaths: *mut LONG) -> HRESULT;
             fn QueryReparsePoints(&self, ppReparsePointProps: *mut *mut VDS_REPARSE_POINT_PROP, plNumberOfReparsePointProps: *mut LONG) -> HRESULT;
             fn DeleteAccessPath(&self, pwszPath: LPWSTR, bForce: BOOL) -> HRESULT;
-            fn Mount(&self,) -> HRESULT;
+            fn Mount(&self) -> HRESULT;
             fn Dismount(&self, bForce: BOOL, bPermanent: BOOL) -> HRESULT;
             fn SetFileSystemFlags(&self, ulFlags: ULONG) -> HRESULT;
             fn ClearFileSystemFlags(&self, ulFlags: ULONG) -> HRESULT;
@@ -511,18 +511,18 @@ mod Windows {
         interface IVdsVolumeMF3: IUnknown {
             fn QueryVolumeGuidPathnames(&self, pwszPathArray: *mut *mut LPWSTR, pulNumberOfPaths: *mut ULONG) -> HRESULT;
             fn FormatEx2(&self, pwszFileSystemTypeName: LPWSTR, usFileSystemRevision: USHORT, ulDesiredUnitAllocationSize: ULONG, pwszLabel: LPWSTR, Options: DWORD, ppAsync: *mut IVdsAsync) -> HRESULT;
-            fn OfflineVolume(&self,) -> HRESULT;
+            fn OfflineVolume(&self) -> HRESULT;
         }
         #[guid(0x1be2275a_b315_4f70_9e44_879b3a2a53f2)]
         interface IVdsVolumeOnline: IUnknown {
-            fn Online(&self,) -> HRESULT;
+            fn Online(&self) -> HRESULT;
         }
         #[guid(0x4daa0135_e1d1_40f1_aaa5_3cc1e53221c3)]
         interface IVdsVolumePlex: IUnknown {
             fn GetProperties(&self, pPlexProperties: *mut VDS_VOLUME_PLEX_PROP) -> HRESULT;
             fn GetVolume(&self, ppVolume: *mut IVdsVolume) -> HRESULT;
             fn QueryExtents(&self, ppExtentArray: *mut *mut VDS_DISK_EXTENT, plNumberOfExtents: *mut LONG) -> HRESULT;
-            fn Repair(&self, #[r#in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn Repair(&self, #[in] pInputDiskArray: *mut VDS_INPUT_DISK, lNumberOfDisks: LONG, ppAsync: *mut IVdsAsync) -> HRESULT;
         }
         #[guid(0xd68168c9_82a2_4f85_b6e9_74707c49a58f)]
         interface IVdsVolumeShrink: IUnknown {

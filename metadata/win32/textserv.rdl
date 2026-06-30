@@ -26,11 +26,11 @@ mod Windows {
             CN_NEWREDO = 4,
         }
         #[library("")]
-        extern "system" fn CreateTextServices(punkOuter: IUnknown, pITextHost: ITextHost, ppUnk: *mut IUnknown) -> HRESULT;
+        extern fn CreateTextServices(punkOuter: IUnknown, pITextHost: ITextHost, ppUnk: *mut IUnknown) -> HRESULT;
         #[guid(0x23969a9d_8546_4032_a1bb_73750cbf3333)]
         interface IRichEditUiaInformation: IUnknown {
             fn GetBoundaryRectangle(&self, pUiaRect: *mut UiaRect) -> HRESULT;
-            fn IsVisible(&self,) -> HRESULT;
+            fn IsVisible(&self) -> HRESULT;
         }
         #[no_guid]
         interface IRicheditUiaOverrides: IUnknown {
@@ -42,7 +42,7 @@ mod Windows {
         }
         #[no_guid]
         interface ITextHost: IUnknown {
-            fn TxGetDC(&self,) -> HDC;
+            fn TxGetDC(&self) -> HDC;
             fn TxReleaseDC(&self, hdc: HDC) -> INT;
             fn TxShowScrollBar(&self, fnBar: INT, fShow: BOOL) -> BOOL;
             fn TxEnableScrollBar(&self, fuSBFlags: INT, fuArrowflags: INT) -> BOOL;
@@ -57,7 +57,7 @@ mod Windows {
             fn TxKillTimer(&self, idTimer: UINT);
             fn TxScrollWindowEx(&self, dx: INT, dy: INT, lprcScroll: LPCRECT, lprcClip: LPCRECT, hrgnUpdate: HRGN, lprcUpdate: LPRECT, fuScroll: UINT);
             fn TxSetCapture(&self, fCapture: BOOL);
-            fn TxSetFocus(&self,);
+            fn TxSetFocus(&self);
             fn TxSetCursor(&self, hcur: HCURSOR, fText: BOOL);
             fn TxScreenToClient(&self, lppt: LPPOINT) -> BOOL;
             fn TxClientToScreen(&self, lppt: LPPOINT) -> BOOL;
@@ -65,8 +65,8 @@ mod Windows {
             fn TxDeactivate(&self, lNewState: LONG) -> HRESULT;
             fn TxGetClientRect(&self, prc: LPRECT) -> HRESULT;
             fn TxGetViewInset(&self, prc: LPRECT) -> HRESULT;
-            fn TxGetCharFormat(&self, ppCF: *mut *const CHARFORMATW) -> HRESULT;
-            fn TxGetParaFormat(&self, ppPF: *mut *const PARAFORMAT) -> HRESULT;
+            fn TxGetCharFormat(&self, ppCF: *const *const CHARFORMATW) -> HRESULT;
+            fn TxGetParaFormat(&self, ppPF: *const *const PARAFORMAT) -> HRESULT;
             fn TxGetSysColor(&self, nIndex: i32) -> COLORREF;
             fn TxGetBackStyle(&self, pstyle: *mut TXTBACKSTYLE) -> HRESULT;
             fn TxGetMaxLength(&self, plength: *mut DWORD) -> HRESULT;
@@ -78,23 +78,23 @@ mod Windows {
             fn OnTxParaFormatChange(&self, pPF: *const PARAFORMAT) -> HRESULT;
             fn TxGetPropertyBits(&self, dwMask: DWORD, pdwBits: *mut DWORD) -> HRESULT;
             fn TxNotify(&self, iNotify: DWORD, pv: *mut void) -> HRESULT;
-            fn TxImmGetContext(&self,) -> HIMC;
+            fn TxImmGetContext(&self) -> HIMC;
             fn TxImmReleaseContext(&self, himc: HIMC);
             fn TxGetSelectionBarWidth(&self, lSelBarWidth: *mut LONG) -> HRESULT;
         }
         #[no_guid]
         interface ITextHost2: ITextHost {
-            fn TxIsDoubleClickPending(&self,) -> BOOL;
+            fn TxIsDoubleClickPending(&self) -> BOOL;
             fn TxGetWindow(&self, phwnd: *mut HWND) -> HRESULT;
-            fn TxSetForegroundWindow(&self,) -> HRESULT;
-            fn TxGetPalette(&self,) -> HPALETTE;
+            fn TxSetForegroundWindow(&self) -> HRESULT;
+            fn TxGetPalette(&self) -> HPALETTE;
             fn TxGetEastAsianFlags(&self, pFlags: *mut LONG) -> HRESULT;
             fn TxSetCursor2(&self, hcur: HCURSOR, bText: BOOL) -> HCURSOR;
-            fn TxFreeTextServicesNotification(&self,);
+            fn TxFreeTextServicesNotification(&self);
             fn TxGetEditStyle(&self, dwItem: DWORD, pdwData: *mut DWORD) -> HRESULT;
             fn TxGetWindowStyles(&self, pdwStyle: *mut DWORD, pdwExStyle: *mut DWORD) -> HRESULT;
             fn TxShowDropCaret(&self, fShow: BOOL, hdc: HDC, prc: LPCRECT) -> HRESULT;
-            fn TxDestroyCaret(&self,) -> HRESULT;
+            fn TxDestroyCaret(&self) -> HRESULT;
             fn TxGetHorzExtent(&self, plHorzExtent: *mut LONG) -> HRESULT;
         }
         #[no_guid]
@@ -106,9 +106,9 @@ mod Windows {
             fn OnTxSetCursor(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcClient: LPCRECT, x: INT, y: INT) -> HRESULT;
             fn TxQueryHitPoint(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcClient: LPCRECT, x: INT, y: INT, pHitResult: *mut DWORD) -> HRESULT;
             fn OnTxInPlaceActivate(&self, prcClient: LPCRECT) -> HRESULT;
-            fn OnTxInPlaceDeactivate(&self,) -> HRESULT;
-            fn OnTxUIActivate(&self,) -> HRESULT;
-            fn OnTxUIDeactivate(&self,) -> HRESULT;
+            fn OnTxInPlaceDeactivate(&self) -> HRESULT;
+            fn OnTxUIActivate(&self) -> HRESULT;
+            fn OnTxUIDeactivate(&self) -> HRESULT;
             fn TxGetText(&self, pbstrText: *mut BSTR) -> HRESULT;
             fn TxSetText(&self, pszText: LPCWSTR) -> HRESULT;
             fn TxGetCurTargetX(&self, param0: *mut LONG) -> HRESULT;
@@ -127,7 +127,7 @@ mod Windows {
         extern fn PShutdownTextServices(pTextServices: IUnknown) -> HRESULT;
         const S_MSG_KEY_IGNORED: i32 = 262657;
         #[library("")]
-        extern "system" fn ShutdownTextServices(pTextServices: IUnknown) -> HRESULT;
+        extern fn ShutdownTextServices(pTextServices: IUnknown) -> HRESULT;
         const TXES_ISDIALOG: i32 = 1;
         #[repr(i32)]
         enum TXTBACKSTYLE {
