@@ -1379,29 +1379,30 @@ fidelity regression on the covered surface — every delta is one of the three n
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **30,025 names
 they lack**. The last open *architectural* question — whether the single-TU model has a scaling
 ceiling — is now measured and answered: it does not (the entire-surface enum-collision set is 9
-names; see *Single-TU scaling*). So the remaining gap is purely *breadth*: **50.8% name coverage**
-(76,299 overlap vs 150,206; we emit 111,381 names, 35,082 ours-only). The major scrape bugs that
+names; see *Single-TU scaling*). So the remaining gap is mostly *breadth*: **52.4% name coverage**
+(78,651 overlap vs 150,206; we emit 114,477 names, 35,826 ours-only). The major scrape bugs that
 blocked whole header families are fixed (dwrite alias, winsock ordering, CONTEXT, multi-arch, CRT
 over-capture, unnamed COM params, function-like-macro-as-const, `enum class`/ScopedEnum, MIDL
 `<name>__` value-struct drop, variadic function-pointer typedef); the remaining gap is simply that we
 traverse **~100 entry headers** (plus the `windows.h` closure) versus win32metadata's **~1,565 unique
 headers / 323 namespaces**.
 Closing it is a header-breadth campaign: add umbrella headers in API-family batches, fix whatever new
-scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→50.8%
+scrape bug each family surfaces, re-measure. **Proven:** the campaign has lifted coverage 23.0%→52.4%
 across batches (DirectX, shell, Media Foundation, DirectShow, compositing, security, WMI, devices,
-CNG crypto, RPC, UI Automation, text services, WFP), each umbrella family yielding ~0.3–2%. We are on
+CNG crypto, RPC, UI Automation, text services, WFP, kernel streaming, BDA broadcast, WebAuthn/APPX/
+FSRM/PLA, spatial audio, transactional NTFS), each umbrella family yielding ~0.3–2%. We are on
 track to **exceed** win32metadata parity on a design that is ~90 manifest lines + automatic closure
 rather than 336 config/`.rsp`/manual-`.cs` files. To be precise about the fidelity claim: on the
 headers we have scraped — including the hard cases win32metadata gets wrong or omits (CONTEXT/#3761,
 multi-arch shape, struct layout/alignment) — our metadata is faithful and we additionally emit ~30k
 names they drop. We have **not** asserted blanket field-by-field parity across all ~150k overlapping
 names; the intersection diffs (below) show only the documented *nominal* deltas, but the honest scope
-is "high fidelity on the scraped surface", and that surface is now ~51% of theirs.
+is "high fidelity on the scraped surface", and that surface is now ~52% of theirs.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~185 → 494 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 111,381 names; 76,299 overlap (**50.8%**); 35,082 ours-only | 150,206 |
+| Entry headers | ~210 → 536 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 114,477 names; 78,651 overlap (**52.4%**); 35,826 ours-only | 150,206 |
 | Curation | `win32.toml` ~90 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
@@ -1460,6 +1461,69 @@ into *one* shared eval TU is **not** equivalent: clang's diagnostic cap and erro
 silently corrupt valid neighbouring macros (both the error attribution that drops non-constant
 macros and the constant-folding of adjacent valid ones), so per-partition isolation — which
 naturally groups each header's all-good or all-bad macro families apart — must be preserved.
+
+**Scrape cost & scalability — the second pass grows with breadth.** Because the macro second pass
+does one full closure re-parse per *macro-bearing* partition, total scrape time scales roughly with
+(number of such partitions) × (closure parse cost), and the closure parse cost itself creeps up as
+more umbrella headers are added. Concretely, across one breadth session the wall time grew ~300 s →
+~410 s as partitions went 461 → 536. Two facts bound the worry: (1) a **release build does not help**
+— the scrape is libclang(native)-bound, not Rust-bound (a release `tool_win32` measured 298 s vs
+296 s debug), so the only Rust-side lever (parallelism) is already taken; (2) the cost is still well
+inside win32metadata's own baseline (below). The next perf lever, if the second pass becomes the
+bottleneck, is to **cache the closure parse as a clang preamble/PCH and reparse only the small
+per-partition macro block** instead of the whole closure each time — promising (PCH reuse was ~17×
+faster per stem in a probe) but it changed clang's diagnostic results vs a full reparse, so it must
+be re-validated against the byte-identical gate before adoption. It is recorded as a future
+optimization, not a committed plan.
+
+**Baseline — win32metadata's own build is 25–30 min.** For calibration: win32metadata's
+`CONTRIBUTING.md` states a full build takes **25–30 minutes**, its Azure/GitHub pipelines set
+**60-minute** timeouts, and it splits work across **three** per-architecture scrape jobs
+(`scrape_x64`/`_x86`/`_arm64`), each running ClangSharp **per-partition** (`Parallel.ForEach` over
+323 partition `.rsp`s) before a separate `EmitWinmd` job. So our single `tool_win32` job — which
+emits the whole multi-arch-aware winmd in ~25 min on CI from one parse + parallel macro pass — is at
+parity on wall time while doing in one job what they spread across three, with ~90 manifest lines
+instead of 323 partition configs. The practicality goal is therefore not "beat 25 min" but "keep it
+off the critical path for the ~95% of PRs that don't touch the scraper."
+
+**CI practicality — path-gate the `win32` gen job (recommended; policy decision).** The `gen`
+workflow currently runs the `win32` matrix entry on *every* non-docs PR, so unrelated changes (UI
+crates, core, samples) pay the full scrape. The committed corpus is a pure function of a small,
+in-repo input set — `crates/tools/win32/**` (manifest, SAL shim, `main.rs` pins), `crates/libs/rdl/**`
+(the scraper), `metadata/win32/**` (the output, so hand-edits still get caught as drift), and the
+workflow file — so the job only needs to run when one of those changes. Splitting `win32` into a
+dedicated workflow with an `on.pull_request.paths:` filter would skip the 25-min job for most PRs
+with no loss of determinism. The one caveat is branch-protection: a *required* check that is skipped
+shows as pending and can block merges, so this is a maintainer policy decision (either drop it from
+required checks, or add a trivial always-run "skipped-ok" companion). Flagged here rather than changed
+unilaterally.
+
+**Is it "all breadth" now? Mostly — with two non-breadth tracks.** Coverage % is driven by breadth,
+but two gaps are *not* solved by adding more headers:
+- **Device-driver GUID/enum collisions block a whole family.** The `ntdd*` / `*class.h` /
+  `usbiodef.h` device-driver headers deliberately place `DEFINE_GUID` blocks **outside** their include
+  guards (so a downstream TU can `#include <initguid.h>` then re-include to *instantiate* the GUIDs).
+  Pulling many of them into our single TU produces `redefinition of 'GUID_DEVINTERFACE_DISK'`-class
+  errors, and some (e.g. `devicetopology.h`) additionally collide on unscoped **enumerator** names
+  (`redefinition of 'Network'`). This is a closure-wide interaction, not one bad header (bisected with
+  direct `clang -fsyntax-only`, which is far faster than a 6-min scrape for triage). Unlocking this
+  family — a large slice of the remaining ~72k theirs-only names — needs a scrape-side normalization
+  pass (force `DEFINE_GUID` to its declaration form / dedupe GUID definitions, and isolate enumerator
+  namespaces), or per-family TU isolation like win32metadata's per-partition model. This is the single
+  highest-leverage breadth *and* fidelity item left and should be tackled as a focused unlock rather
+  than worked around batch-by-batch.
+- **Function→DLL mapping fidelity.** Several families had functions emitted with empty
+  `#[library("")]` because the relevant import lib wasn't listed (e.g. KS funcs without `ksuser.lib`,
+  cert-admin funcs without `certadm.lib`). Adding the lib resolves them to the real DLL
+  (`ksuser.dll`, `certadm.dll`). Worth a sweep: cross-check every emitted `extern` function against the
+  import-lib set and report empty mappings.
+
+**Triage workflow — clang first, scrape second.** A full scrape is ~6 min; a `clang -fsyntax-only`
+of the whole concatenated header set is seconds. New breadth batches are now pre-validated by
+compiling `prelude + existing-headers + candidate-headers` with the pinned clang before committing a
+scrape, and failing combinations are bisected the same way. This caught the device-driver GUID wall,
+the `devicetopology` enum collision, and `tapi3.h` transitively pulling the deferred `tapi.h`
+(`#if WIN32`) without burning scrape cycles.
 
 **Breadth campaign — IN PROGRESS.** Add big umbrella headers per API family (each pulls a large
 closure, like `windows.h` did) and fix the new scrape bug each surfaces. **Landed batches** (23.0%
