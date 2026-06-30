@@ -1440,6 +1440,39 @@ the in-house winmd against real `windows`/`windows-sys` crate generation**, and 
 exclusion list (Tapi / DirectShow.Tv / AllJoyn / MSXML) as a deliberate scope decision rather than a
 coverage chase.
 
+**Validation — the in-house winmd drives real crate codegen and compiles (the pivot delivered).**
+Textual identity with win32metadata's output is the *wrong* success criterion — we are deliberately
+*more* faithful. The right criteria are: **(a)** every needed symbol is present, **(b)** the generated
+Rust compiles, **(c)** it is semantically equivalent. All three were exercised:
+
+- **Crate-gen harness.** Regenerating the small pure-Win32 `--sys` crates (`strings`, `registry`,
+  `threading`, `services`) from the in-house winmd (`bindgen --in target/win32/Windows.Win32.winmd …`)
+  produces bindings that **compile clean against `windows-link`** (only `snake_case` lint warnings,
+  zero errors). The faithful typedef closure is self-contained and resolves to primitives
+  (`OLECHAR = WCHAR = u16`, `SIZE_T = ULONG_PTR = usize`, `LPVOID = *mut c_void`).
+- **Structural parity (`test_metadata::parity_probe`, `#[ignore]`d, name-keyed, namespace-agnostic).**
+  Of ~19,685 shared types, the genuine residuals are small: **~436 struct fields**, **50 enum members**,
+  **71 interface methods** missing on our side. These cluster into (i) SDK-version skew (newer D3D12
+  video-encoder flags in the reference winmd), (ii) **composite `#define` flag members** (`CLSCTX_ALL`,
+  `CLSCTX_SERVER` = an `OR` of other `CLSCTX` values) that our integer-only macro-eval cannot fold, and
+  (iii) closure gaps (defining header not yet in the manifest) — **not scrape bugs**. The large counts
+  (`type-mismatch ≈ 33,630`, `kind-mismatch = 66`, `signature-mismatch ≈ 11,807`) are **100% the
+  intended faithful-typedef divergence**: we preserve real C typedefs (`DWORD`, `WCHAR`, `LPWSTR`,
+  `LSTATUS`, `REGSAM`, `DXGI_USAGE`) and emit `pub type DWORD = u32;`, while win32metadata inlines them
+  to primitives *and* synthesizes flag-enums (`HEAP_FLAGS`, `REG_SAM_FLAGS`) that do not exist in the
+  headers. Both are layout-identical; ours is more faithful. (Our `type X = Y` is encoded as a 1-field
+  `NativeTypedef` struct, so the reader's `category()` returns `Struct` — hence the 66 kind-mismatches
+  are all our faithful aliases vs their synthesized/inlined forms.)
+- **Known scope boundaries (expected, not bugs).** `RtlGetVersion` (the `version` crate's only Win32
+  symbol) is declared in **no `um` SDK header** — it is a WDK/`km` symbol (`wdm.h`/`ntddk.h`) that
+  win32metadata cherry-picks into Win32; it will arrive only from a future **Windows.Wdk.winmd** scrape,
+  so the `version` gap is out of `um`-scope, not a scrape defect. `RoOriginateError[W]`
+  (`winrt\roerrorapi.h`, guarded by `WINAPI_FAMILY_PARTITION(APP | SYSTEM)`) is a narrow capture nuance
+  still under investigation; `roerrorapi.h` did land the valuable `IRestrictedErrorInfo` (transitively
+  via `restrictederrorinfo.h`), which the `result` crate needs. `winternl.h` was added as a
+  **satellite-header** (it collides with `ntsecapi`'s `_LSA_STRING` in the main TU) and contributes the
+  NT-internal surface (`NtClose`, `RtlInitUnicodeString`, PEB/TEB).
+
 **Metric note — count enum members on both sides.** `coverage_probe` treats every constant-valued
 field of a non-`Apis` type as a name (not just `Apis` methods/fields). This matters because the two
 projections place constants differently: win32metadata folds thousands of `#define`s into typed
@@ -1457,8 +1490,8 @@ task, not noise.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~250 → 591 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
-| Coverage | 162,172 names; 140,421 overlap (**67.5%**); 21,751 ours-only | 208,076 |
+| Entry headers | ~250 → 593 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Coverage | 162,381 names; 140,515 overlap (**67.5%**); 21,866 ours-only | 208,076 |
 | Curation | `win32.toml` ~110 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
 
