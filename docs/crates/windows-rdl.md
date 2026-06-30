@@ -1466,12 +1466,39 @@ Rust compiles, **(c)** it is semantically equivalent. All three were exercised:
 - **Known scope boundaries (expected, not bugs).** `RtlGetVersion` (the `version` crate's only Win32
   symbol) is declared in **no `um` SDK header** — it is a WDK/`km` symbol (`wdm.h`/`ntddk.h`) that
   win32metadata cherry-picks into Win32; it will arrive only from a future **Windows.Wdk.winmd** scrape,
-  so the `version` gap is out of `um`-scope, not a scrape defect. `RoOriginateError[W]`
-  (`winrt\roerrorapi.h`, guarded by `WINAPI_FAMILY_PARTITION(APP | SYSTEM)`) is a narrow capture nuance
-  still under investigation; `roerrorapi.h` did land the valuable `IRestrictedErrorInfo` (transitively
-  via `restrictederrorinfo.h`), which the `result` crate needs. `winternl.h` was added as a
+  so the `version` gap is out of `um`-scope, not a scrape defect. `RoOriginateError[W]` and the rest of
+  the **WinRT C-ABI interop** surface (`RoCaptureErrorContext`, `RoFailFastWithErrorContext`,
+  `GetRestrictedErrorInfo`, `SetRestrictedErrorInfo`) live in `winrt\roerrorapi.h`, which is **outside**
+  the `scope = ["um", "shared"]` directory set, so its free functions were dropped (only types survive
+  cross-reference; bare functions never do). **RESOLVED** via the `scope_headers` mechanism (below):
+  any header named explicitly in the manifest is treated as in-scope regardless of its directory, so
+  `roerrorapi.h` now emits all six interop functions while the bulk of `winrt\` (the winmd-generated C++
+  projection headers `windows.*.h`) stays out of scope. `winternl.h` was added as a
   **satellite-header** (it collides with `ntsecapi`'s `_LSA_STRING` in the main TU) and contributes the
   NT-internal surface (`NtClose`, `RtlInitUnicodeString`, PEB/TEB).
+
+**`scope_headers` — explicitly-named headers are in-scope regardless of directory.** `scope = ["um",
+"shared"]` classifies a partition as a sweep *root* (keep everything) by matching directory components;
+out-of-scope partitions keep only declarations transitively referenced by an in-scope decl, so bare
+functions in `winrt\` are always dropped. But the manifest `headers`/`satellite-headers` lists are the
+*deliberate* opt-in for "API surface I want," so a header named there should be a root even outside
+`um`/`shared`. `Clang::scope_headers(...)` (wired in `tool_win32` from `manifest.headers` +
+`satellite_headers`) OR-es the named-header stems into the scope classification. Only `winrt\`-named
+headers change behavior (`um`/`shared` ones are already in-scope → no-op); transitively-pulled
+projection headers (`windows.*.h`) stay out of scope unless also named. Surgical: `roerrorapi.h` added
+exactly its own six functions plus the `HSTRING` it references → exactly 2 new partitions
+(`roerrorapi`, `hstring`), 593 → **595**.
+
+**SAL-wrapped handle collapse.** Making `roerrorapi.h` a root pulled `HSTRING`, which exposed a latent
+`is_handle_tag` bug: the `DECLARE_HANDLE` idiom `typedef struct X__ *X` collapses to `*mut void` (and
+the dummy `struct X__` is dropped), but `HSTRING` uses the SAL-wrapped split form `typedef
+__RPC_unique_pointer HSTRING__* HSTRING`, where `__RPC_unique_pointer` → our SAL shim's
+`__attribute__((annotate(...)))` makes the typedef underlying a `CXType_Attributed` (not
+`CXType_Pointer`), so the old early-return missed it — yet the dummy `HSTRING__` struct was still
+dropped, leaving a dangling `*mut HSTRING__`. Fixed `is_handle_tag` (`clang/cx.rs`) to canonicalize
+first (`self.canonical_type()`), stripping the attribute/elaboration/typedef sugar so `struct X__ *` is
+visible. Now `HSTRING → *mut void` while `HWND` etc. are unchanged. Guarded by `test_clang`
+`handle_sal` (a raw `__attribute__((annotate))`-wrapped handle that must still collapse to `*mut void`).
 
 **Metric note — count enum members on both sides.** `coverage_probe` treats every constant-valued
 field of a non-`Apis` type as a name (not just `Apis` methods/fields). This matters because the two
@@ -1490,7 +1517,7 @@ task, not noise.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~250 → 593 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Entry headers | ~250 → 595 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
 | Coverage | 162,381 names; 140,515 overlap (**67.5%**); 21,866 ours-only | 208,076 |
 | Curation | `win32.toml` ~110 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |
@@ -1713,6 +1740,43 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    scalar-collapse `matches!` list, and `scalar_kind_to_type`) — the same fixed-width treatment as
    `WCHAR`. Guarded by `test_clang char16_field`. Unblocked the ICU header.
 10. **WDK winmd** — untouched. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+
+**WDK / `Windows.Wdk.winmd` — auto-restorable, pin like the SDK.** A handful of valuable user-mode
+symbols (`RtlGetVersion`, the `Rtl*` helpers, `NtQuerySystemInformation`, …) are declared only in WDK
+headers (`wdm.h`/`ntddk.h`, under `km\`) and are not in any `um` SDK header, so they cannot be captured
+from the current closure. The WDK ships as NuGet packages — `Microsoft.Windows.WDK.x64` (+`.arm64`/
+`.x86`), versioned in **lockstep with the SDK** (`10.0.26100.x`), with the km headers under `c\km\`.
+They restore identically to the pinned SDK packages (`packages.config` + a `WDK_VERSION` const resolved
+against the NuGet global cache), so **no manual install is required** and the build stays hermetic and
+reproducible. Two faithful options, both deferred until breadth/validation stabilizes: (a) a tightly
+**scoped WDK scrape** (a curated `km` header list, or `scope = ["km"]`) producing a separate
+`Windows.Wdk.winmd`; (b) a tiny **hand-authored supplemental** partition for just the few user-mode
+`Rtl*`/`Nt*` gems that user-mode crates actually need. (a) is the long-term parity path; (b) unblocks
+the `version` crate immediately. Re-homing these into `Windows.Win32` (what win32metadata does) is the
+curation we reject — they belong in the WDK namespace they are declared in.
+
+#### Go / no-go: when to retire win32metadata
+
+The flip is **not** textual identity with `Windows.Win32.winmd` — we are deliberately more faithful
+(real typedefs, no synthetic attrs/enums). The decision rests on three measurable criteria, applied
+crate-by-crate over the windows-rs consumers:
+
+1. **Symbol-complete** — every symbol a target crate's bindgen filter names is present in the in-house
+   winmd (checked by the `result`-crate-style filter audit: all filter names resolve to a partition).
+2. **Compiles** — bindgen `--sys` (and `--package`, with namespace mapping) over the in-house winmd
+   produces Rust that compiles against `windows-link`/`windows-core` (the `test_win32_metadata` harness
+   pattern, extended per crate).
+3. **Semantically equivalent** — `parity_probe` shows no genuine missing fields/members/methods (the
+   intended faithful-typedef divergence is expected and excluded); ABI layout matches.
+
+**Remaining blockers to a full flip** (tracked above): (i) WDK symbols (`RtlGetVersion` et al.) need
+the WDK winmd or a supplemental; (ii) genuine parity residuals (~436 struct fields / ~50 enum members /
+~71 interface methods — SDK-version skew + composite-`#define` flag members our integer macro-eval
+can't fold + closure gaps); (iii) namespace mapping for the `windows`/`windows-sys` umbrella crates (the
+in-house winmd is flat `Windows.Win32`; consumers expect the editorial 323-namespace taxonomy — a
+downstream grouping map, deferred). The small leaf crates (`strings`/`registry`/`threading`/`services`/
+`result`) already pass criteria 1–2 today; they are the natural first crates to flip.
+
 
 **Deferred headers (prerequisite/parse quirks, not yet worth the fix).**
 - `dxva.h` — a video-transfer-function enum builds its value with `DXVAColorMask(…)`, a `<<` that

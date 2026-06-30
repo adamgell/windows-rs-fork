@@ -454,6 +454,14 @@ pub struct Clang {
     /// declaration; unreferenced out-of-scope declarations (C-runtime / compiler-toolset
     /// noise) are swept. Empty (the default) emits the whole closure unchanged.
     scope: Vec<String>,
+    /// Explicitly requested headers (by stem) that are in-scope regardless of their SDK
+    /// directory. The directory-based [`scope`](Self::scope) covers the bulk `um`/`shared`
+    /// closure; a header named here is treated as in-scope even when it lives outside those
+    /// directories — e.g. the WinRT C-ABI interop headers under `winrt/` (`roerrorapi.h`,
+    /// `roapi.h`) — so its own declarations are emitted as roots rather than dropped by the
+    /// sweep. The projection headers such a header transitively pulls stay out of scope
+    /// unless named here too.
+    scope_headers: HashSet<String>,
 }
 
 impl Clang {
@@ -610,6 +618,26 @@ impl Clang {
     {
         for seg in scope {
             self.scope.push(seg.as_ref().to_string());
+        }
+        self
+    }
+
+    /// Marks specific headers (by file name; the stem is taken as in
+    /// [`write_by_header`](Self::write_by_header)) as in-scope regardless of their SDK
+    /// directory, complementing the directory-based [`scope`](Self::scope). Use this to
+    /// pull a hand-picked header out of an otherwise out-of-scope directory — e.g. the
+    /// WinRT interop ABI headers under `winrt/` (`roerrorapi.h`, `roapi.h`) — without
+    /// bringing the whole directory (the winmd-generated projection headers) into scope.
+    pub fn scope_headers<I, S>(&mut self, headers: I) -> &mut Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        for header in headers {
+            let stem = header_stem_to_namespace(header.as_ref());
+            if !stem.is_empty() {
+                self.scope_headers.insert(stem);
+            }
         }
         self
     }
@@ -846,8 +874,8 @@ impl Clang {
             // to a single header, so any cursor settles it; `or` keeps it in-scope if any
             // contributing cursor is in-scope (defensive against path quirks).
             if !self.scope.is_empty() {
-                let in_scope =
-                    header_path_of(&child).is_none_or(|p| header_in_scope(&p, &self.scope));
+                let in_scope = self.scope_headers.contains(&stem)
+                    || header_path_of(&child).is_none_or(|p| header_in_scope(&p, &self.scope));
                 scope_in
                     .entry(stem.clone())
                     .and_modify(|v| *v |= in_scope)

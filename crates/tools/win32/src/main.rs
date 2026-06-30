@@ -319,7 +319,8 @@ fn scrape_to_winmd(
         .args(CLANG_ARGS)
         .args(["-include", SAL_SHIM])
         .args(include_args)
-        .scope(&manifest.scope);
+        .scope(&manifest.scope)
+        .scope_headers(manifest.headers.iter().chain(&manifest.satellite_headers));
     for source in sources {
         clang.input_str(source);
     }

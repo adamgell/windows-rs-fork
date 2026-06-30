@@ -807,14 +807,18 @@ impl Type {
     /// typedefs carry no payload beyond identity and are emitted as opaque
     /// `*mut void` handles (matching the hand-authored `Foundation::HANDLE`),
     /// rather than as a pointer to a one-off empty tag struct.
+    ///
+    /// The underlying type is canonicalised first so a SAL-annotated handle
+    /// (`typedef __RPC_unique_pointer struct HSTRING__ *HSTRING`, where the SAL
+    /// macro expands to an `__attribute__((annotate(…)))` wrapper) is recognised
+    /// the same as the bare `DECLARE_HANDLE` form; canonicalisation also strips
+    /// the elaboration/typedef sugar on the pointee tag.
     pub fn is_handle_tag(&self, name: &str) -> bool {
-        if self.kind() != CXType_Pointer {
+        let canonical = self.canonical_type();
+        if canonical.kind() != CXType_Pointer {
             return false;
         }
-        let mut pointee = self.pointee_type();
-        if pointee.kind() == CXType_Elaborated {
-            pointee = pointee.underlying_type();
-        }
+        let pointee = canonical.pointee_type();
         if pointee.kind() != CXType_Record {
             return false;
         }
