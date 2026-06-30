@@ -1003,7 +1003,12 @@ impl Type {
             CXType_FunctionProto | CXType_FunctionNoProto => {
                 metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1)
             }
-            rest => panic!("{rest:?}"),
+            rest => panic!(
+                "unhandled type kind {rest:?}: spelling={:?} canonical={:?} decl_at={}",
+                self.spelling(),
+                self.canonical_type().spelling(),
+                self.ty().location_id()
+            ),
         }
     }
 }

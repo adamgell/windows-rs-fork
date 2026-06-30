@@ -1,0 +1,33 @@
+#[win32]
+mod Windows {
+    mod Win32 {
+        type APARTMENT_SHUTDOWN_REGISTRATION_COOKIE = *mut void;
+        extern fn PFNGETACTIVATIONFACTORY(param_0: HSTRING, param_1: *mut IActivationFactory) -> HRESULT;
+        #[repr(i32)]
+        enum RO_INIT_TYPE {
+            RO_INIT_SINGLETHREADED = 0,
+            RO_INIT_MULTITHREADED = 1,
+        }
+        type RO_REGISTRATION_COOKIE = *mut _RO_REGISTRATION_COOKIE;
+        #[library("")]
+        extern "system" fn RoActivateInstance(activatableClassId: HSTRING, instance: *mut IInspectable) -> HRESULT;
+        #[library("")]
+        extern "system" fn RoGetActivationFactory(activatableClassId: HSTRING, iid: &IID, factory: *mut *mut void) -> HRESULT;
+        #[library("")]
+        extern "system" fn RoGetApartmentIdentifier(apartmentIdentifier: *mut UINT64) -> HRESULT;
+        #[library("")]
+        extern "system" fn RoInitialize(initType: RO_INIT_TYPE) -> HRESULT;
+        #[library("")]
+        extern "system" fn RoRegisterActivationFactories(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] activatableClassIds: *mut HSTRING, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[r#in] activationFactoryCallbacks: *mut PFNGETACTIVATIONFACTORY, count: UINT32, cookie: *mut RO_REGISTRATION_COOKIE) -> HRESULT;
+        #[library("")]
+        extern "system" fn RoRegisterForApartmentShutdown(callbackObject: IApartmentShutdown, apartmentIdentifier: *mut UINT64, regCookie: *mut APARTMENT_SHUTDOWN_REGISTRATION_COOKIE) -> HRESULT;
+        #[library("")]
+        extern "system" fn RoRevokeActivationFactories(cookie: RO_REGISTRATION_COOKIE);
+        #[library("")]
+        extern "system" fn RoUninitialize();
+        #[library("")]
+        extern "system" fn RoUnregisterForApartmentShutdown(regCookie: APARTMENT_SHUTDOWN_REGISTRATION_COOKIE) -> HRESULT;
+        #[align(1)]
+        struct _RO_REGISTRATION_COOKIE {}
+    }
+}

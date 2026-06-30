@@ -1466,14 +1466,15 @@ Rust compiles, **(c)** it is semantically equivalent. All three were exercised:
 - **Known scope boundaries (expected, not bugs).** `RtlGetVersion` (the `version` crate's only Win32
   symbol) is declared in **no `um` SDK header** — it is a WDK/`km` symbol (`wdm.h`/`ntddk.h`) that
   win32metadata cherry-picks into Win32; it will arrive only from a future **Windows.Wdk.winmd** scrape,
-  so the `version` gap is out of `um`-scope, not a scrape defect. `RoOriginateError[W]` and the rest of
-  the **WinRT C-ABI interop** surface (`RoCaptureErrorContext`, `RoFailFastWithErrorContext`,
-  `GetRestrictedErrorInfo`, `SetRestrictedErrorInfo`) live in `winrt\roerrorapi.h`, which is **outside**
-  the `scope = ["um", "shared"]` directory set, so its free functions were dropped (only types survive
-  cross-reference; bare functions never do). **RESOLVED** via the `scope_headers` mechanism (below):
-  any header named explicitly in the manifest is treated as in-scope regardless of its directory, so
-  `roerrorapi.h` now emits all six interop functions while the bulk of `winrt\` (the winmd-generated C++
-  projection headers `windows.*.h`) stays out of scope. `winternl.h` was added as a
+  so the `version` gap is out of `um`-scope, not a scrape defect. The **WinRT C-ABI interop** surface
+  lives in `winrt\` (e.g. `roerrorapi.h`, `winstring.h`, `weakreference.h`, `roapi.h`, `activation.h`,
+  `inspectable.h`, `robuffer.h`, `memorybuffer.h`), which is **outside** the `scope = ["um", "shared"]`
+  directory set, so its free functions were dropped (only types survive cross-reference; bare functions
+  never do). **RESOLVED** via the `scope_headers` mechanism (below): the WinRT interop headers
+  win32metadata maps to `Windows.Win32.System.WinRT[.Metadata]` are named in the manifest and so become
+  in-scope roots, while the bulk of `winrt\` (the winmd-generated C++ projection headers `windows.*.h`,
+  plus the C++ template libraries `wrl.h`/`WinRTBase.h` and the whole `cppwinrt\` dir) stays excluded.
+  `winternl.h` was added as a
   **satellite-header** (it collides with `ntsecapi`'s `_LSA_STRING` in the main TU) and contributes the
   NT-internal surface (`NtClose`, `RtlInitUnicodeString`, PEB/TEB).
 
@@ -1485,11 +1486,31 @@ functions in `winrt\` are always dropped. But the manifest `headers`/`satellite-
 `um`/`shared`. `Clang::scope_headers(...)` (wired in `tool_win32` from `manifest.headers` +
 `satellite_headers`) OR-es the named-header stems into the scope classification. Only `winrt\`-named
 headers change behavior (`um`/`shared` ones are already in-scope → no-op); transitively-pulled
-projection headers (`windows.*.h`) stay out of scope unless also named. Surgical: `roerrorapi.h` added
-exactly its own six functions plus the `HSTRING` it references → exactly 2 new partitions
-(`roerrorapi`, `hstring`), 593 → **595**.
+projection headers (`windows.*.h`) stay out of scope unless also named.
 
-**SAL-wrapped handle collapse.** Making `roerrorapi.h` a root pulled `HSTRING`, which exposed a latent
+**WinRT C-ABI interop header set.** The named `winrt\` interop headers are
+`roerrorapi.h`, `activation.h`, `corewindow.h`, `hstring.h`, `inspectable.h`, `memorybuffer.h`,
+`roapi.h`, `robuffer.h`, `shcore.h`, `weakreference.h`, `winstring.h` (System.WinRT) and
+`rometadata.h`, `RoMetadataApi.h`, `roparameterizediid.h` (System.WinRT.Metadata) — the same `winrt\`
+set win32metadata `--traverse`s, **minus** two deliberate omissions: (i) `rometadataresolution.h`,
+which `#include`s the C++ projection (`windows.foundation.h`/`windows.storage.streams.h`) and so cannot
+parse in our flat `-x c++` TU; and (ii) `roregistrationapi.h`, whose closure
+(`activationregistration.h`) references the `ABI::Windows::Foundation::AsyncStatus`/`IAsyncInfo`
+**projection** types (members of `Windows.winmd`, out of scope) — its headline `RoGetActivatableClass`
+APIs are low-value (win32metadata itself `--exclude`s `RoGetActivatableClassRegistration`). The C++
+template libraries (`wrl.h`/`WinRTBase.h`/`WinRTRTTI.h`) and the `cppwinrt\` projection are never named.
+
+**Namespaced interop interfaces are flattened.** Two of these interop interfaces are declared inside
+hand-authored C++ namespaces rather than the global scope — `Windows::Storage::Streams::IBufferByteAccess`
+(robuffer.h) and `Windows::Foundation::IMemoryBufferByteAccess` (memorybuffer.h). `flatten_decls`
+(`clang/mod.rs`) recurses into a `CXCursor_Namespace` only when it is (or is nested under) a non-`ABI`
+`Windows` namespace, emitting the interface under the **flat** root with its real IID and discarding the
+WinRT namespace placement (these are COM interop types that were only editorially filed under WinRT;
+win32metadata likewise re-homes them to `Windows.Win32.System.WinRT`). The `ABI` projection namespace and
+every other top-level namespace (`std`/`Concurrency`/`Microsoft` C++ support) are left alone, so the
+projection tree is never walked. Net: the interop set adds 14 partitions, 595 → **609**.
+
+**SAL-wrapped handle collapse.** Making the interop headers roots pulled `HSTRING`, which exposed a latent
 `is_handle_tag` bug: the `DECLARE_HANDLE` idiom `typedef struct X__ *X` collapses to `*mut void` (and
 the dummy `struct X__` is dropped), but `HSTRING` uses the SAL-wrapped split form `typedef
 __RPC_unique_pointer HSTRING__* HSTRING`, where `__RPC_unique_pointer` → our SAL shim's
@@ -1517,7 +1538,7 @@ task, not noise.
 
 | Axis | In-house (`tool_win32`) | win32metadata |
 | --- | --- | --- |
-| Entry headers | ~250 → 595 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
+| Entry headers | ~250 → 609 partitions (rest pulled via `windows.h` closure) | ~1,565 headers / 323 namespaces |
 | Coverage | 162,381 names; 140,515 overlap (**67.5%**); 21,866 ours-only | 208,076 |
 | Curation | `win32.toml` ~110 lines, no allowlist | 336 config/`.rsp`/manual-`.cs` |
 | Synthetic attrs | dropped | RAIIFree / AlsoUsableFor / … |

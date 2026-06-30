@@ -828,7 +828,7 @@ impl Clang {
         // structs (`<name>__`, the DECLARE_HANDLE idiom) are dropped: they carry no payload
         // and the handle typedef itself emits an opaque `*mut void`.
         let mut decls = Vec::new();
-        flatten_decls(tu.cursor(), false, &mut decls);
+        flatten_decls(tu.cursor(), false, false, &mut decls);
 
         // Deduplicate by canonical identity. For each entity keep the most informative
         // cursor — a definition outranks a forward declaration — so a record routes to the
@@ -1431,10 +1431,28 @@ fn header_stem_to_namespace(file: &str) -> String {
 /// the block's. `extern_c` tracks whether the declaration sits inside a C linkage
 /// block (matching the per-child language test [`process_cursor`] applies when it
 /// recurses into a `CXCursor_LinkageSpec`).
-fn flatten_decls(parent: Cursor, in_linkage: bool, out: &mut Vec<(Cursor, bool)>) {
+fn flatten_decls(
+    parent: Cursor,
+    in_linkage: bool,
+    in_interop_ns: bool,
+    out: &mut Vec<(Cursor, bool)>,
+) {
     for child in parent.children() {
         if child.kind() == CXCursor_LinkageSpec {
-            flatten_decls(child, true, out);
+            flatten_decls(child, true, in_interop_ns, out);
+        } else if child.kind() == CXCursor_Namespace {
+            // Capture the flat WinRT interop interfaces that the SDK declares inside the
+            // hand-authored `Windows::*` C++ namespaces — e.g.
+            // `Windows::Storage::Streams::IBufferByteAccess` (robuffer.h) and
+            // `Windows::Foundation::IMemoryBufferByteAccess` (memorybuffer.h) — routing them
+            // to their defining-header partition under the flat root (matching how
+            // win32metadata maps them to `Windows.Win32.System.WinRT`). The `ABI` projection
+            // namespace is skipped: `ABI::Windows::*` is the C++/WinRT projection of
+            // `Windows.winmd` and is out of scope. Every other top-level namespace
+            // (`std`/`Concurrency`/`Microsoft` C++ support libraries) is likewise left alone.
+            if in_interop_ns || child.name() == "Windows" {
+                flatten_decls(child, in_linkage, true, out);
+            }
         } else {
             let extern_c = in_linkage && child.language() == CXLanguage_C;
             out.push((child, extern_c));
