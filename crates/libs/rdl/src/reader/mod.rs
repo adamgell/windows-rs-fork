@@ -205,6 +205,26 @@ impl Reader {
     }
 }
 
+/// Parses a single `.rdl` file and returns the names of every type, function, and constant
+/// it defines under `namespace`. This is a pure syntactic walk — cross-file references are
+/// not resolved — so it succeeds even on a partition that references types defined elsewhere.
+pub(crate) fn item_names(path: &str, namespace: &str) -> Result<Vec<String>, Error> {
+    let input = expand_rdl_files(std::slice::from_ref(&path.to_string()), &[])?;
+    let mut index = Index::new();
+    for file in &input {
+        for item in &file.items {
+            index.insert(file, "", item);
+        }
+    }
+    let mut names = vec![];
+    if let Some(ns) = index.namespaces.get(namespace) {
+        names.extend(ns.types.keys().cloned());
+        names.extend(ns.functions.keys().cloned());
+        names.extend(ns.constants.keys().cloned());
+    }
+    Ok(names)
+}
+
 /// Replace `#[in]` with `#[r#in]` so that syn can parse it and replace
 /// `//!` with `//` so that inner doc comments don't confuse the parser.
 fn preprocess_rdl(contents: &str) -> std::borrow::Cow<'_, str> {

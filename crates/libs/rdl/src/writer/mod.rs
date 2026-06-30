@@ -32,6 +32,7 @@ pub struct Writer {
     filter: Vec<String>,
     output: String,
     split: bool,
+    partition: Option<HashMap<String, String>>,
 }
 
 impl Writer {
@@ -98,6 +99,16 @@ impl Writer {
         self
     }
 
+    /// Partitions the output into one `<stem>.rdl` file per *defining header* rather than
+    /// per namespace, routing each item by an explicit item-name → header-stem map. The
+    /// `output` is treated as a directory. Items missing from the map are skipped. This is
+    /// how the arch-merged corpus is decompiled back to the per-header file layout that the
+    /// clang scraper produces (the winmd itself does not carry the defining header).
+    pub fn partition(&mut self, map: HashMap<String, String>) -> &mut Self {
+        self.partition = Some(map);
+        self
+    }
+
     /// Converts the inputs and writes the RDL to the configured output.
     pub fn write(&self) -> Result<(), Error> {
         let mut files = vec![];
@@ -111,6 +122,62 @@ impl Writer {
 
         let index = metadata::reader::Index::new(files);
         let rules = resolve_filter(&self.filter, &index);
+
+        if let Some(map) = &self.partition {
+            // Remove any stale rdl files from a previous run before writing.
+            if let Ok(entries) = std::fs::read_dir(&self.output) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("rdl"))
+                    {
+                        let _ = std::fs::remove_file(path);
+                    }
+                }
+            }
+
+            // Group items into one Layout per header stem, routing each by the supplied map.
+            let mut layouts: BTreeMap<String, Layout> = BTreeMap::new();
+            for namespace in index.namespaces() {
+                if namespace.is_empty() {
+                    continue;
+                }
+                for (name, item) in index.namespace_items(namespace) {
+                    if !item_included(&rules, namespace, name) {
+                        continue;
+                    }
+                    let Some(stem) = map.get(name) else {
+                        continue;
+                    };
+                    let layout = layouts.entry(stem.clone()).or_default();
+                    for (item_name, tokens) in write_items(namespace, item)? {
+                        layout.insert(namespace, &item_name, item_winrt(item), tokens.to_string());
+                    }
+                }
+            }
+
+            for (stem, layout) in &layouts {
+                let output = layout.to_string();
+                if output.is_empty() {
+                    continue;
+                }
+
+                let mut path = std::path::PathBuf::new();
+                path.push(&self.output);
+                path.push(format!("{stem}.rdl"));
+
+                let path_str = path
+                    .to_str()
+                    .ok_or_else(|| writer_err!("output path contains non-UTF-8 characters"))?;
+                write_to_file(
+                    path_str,
+                    formatter::format(&output).replace("#[r#in]", "#[in]"),
+                )?;
+            }
+
+            return Ok(());
+        }
 
         if self.split {
             // Remove any stale rdl files from a previous run before writing.
@@ -327,7 +394,8 @@ fn write_type_def_items(
                 .next()
                 .ok_or_else(|| writer_err!("typedef `{}` has no field", item.name()))?;
             let ty = write_type(namespace, &field.ty());
-            let tokens = quote! { type #name = #ty; };
+            let arch_attr = write_arch_attr(item.arches());
+            let tokens = quote! { #arch_attr type #name = #ty; };
             return Ok(vec![(item.name().to_string(), tokens)]);
         }
         write_struct_items(item)
@@ -342,11 +410,17 @@ fn write_type_def_items(
 }
 
 fn write_const(namespace: &str, item: &metadata::reader::Field) -> Result<TokenStream, Error> {
-    match item.ty() {
-        metadata::Type::ValueName(tn) if &tn == ("System", "Guid") => {
-            write_const_guid(namespace, item)
-        }
-        _ => write_const_value(namespace, item),
+    // A GUID-typed constant carries its value in a `GuidAttribute` (the faithful scrape types
+    // it as `Windows.Win32.GUID`; win32metadata types it as `System.Guid`). Either way, emit
+    // the inline `= 0x…` literal rather than the raw attribute.
+    let is_guid = match item.ty() {
+        metadata::Type::ValueName(tn) => &tn == ("System", "Guid") || tn.name == "GUID",
+        _ => false,
+    };
+    if is_guid && item.find_attribute("GuidAttribute").is_some() {
+        write_const_guid(namespace, item)
+    } else {
+        write_const_value(namespace, item)
     }
 }
 
@@ -386,6 +460,7 @@ fn write_const_guid(
     item: &metadata::reader::Field,
 ) -> Result<TokenStream, Error> {
     let name = write_ident(item.name());
+    let arch_attr = write_arch_attr(item.arches());
     let attribute = item
         .find_attribute("GuidAttribute")
         .ok_or_else(|| writer_err!("GUID constant `{}` has no `GuidAttribute`", item.name()))?;
@@ -414,7 +489,7 @@ fn write_const_guid(
     );
 
     let literal = syn::LitInt::new(&value, Span::call_site());
-    Ok(quote! { const #name: GUID = #literal; })
+    Ok(quote! { #arch_attr const #name: GUID = #literal; })
 }
 
 fn write_params(

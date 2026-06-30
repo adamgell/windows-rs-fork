@@ -42,6 +42,109 @@ pub fn clang_version() -> Result<String, Error> {
     Clang::version()
 }
 
+/// One architecture's scrape outputs: the per-header RDL directory it wrote, the winmd
+/// compiled from that directory, and the `SupportedArchitecture` bitmask for the arch
+/// (1=X86, 2=X64, 4=Arm64).
+pub struct ArchInput {
+    /// Directory of per-header `<stem>.rdl` files for this architecture.
+    pub rdl_dir: String,
+    /// The winmd compiled from `rdl_dir` (used as the merge input).
+    pub winmd: String,
+    /// Architecture bitmask: 1=X86, 2=X64, 4=Arm64.
+    pub bits: i32,
+}
+
+/// Arch-merges the per-architecture scrape outputs into a single merged RDL directory that
+/// faithfully describes every architecture, then leaves the unified winmd derivable by
+/// re-reading that directory.
+///
+/// The winmd carries no defining-header information, so the per-header file layout is
+/// recovered from the per-arch RDL directories: each item is routed back to the
+/// `<stem>.rdl` it came from, with `SupportedArchitecture` attributes on items that are
+/// absent on (or differ across) some architectures. `seed` is the hand-authored metadata
+/// vocabulary `.rdl` (attribute definitions); it is preserved verbatim in `output_dir` and
+/// is needed to compile each partition. The heavy lifting is done by [`Reader`], [`Writer`]
+/// and [`metadata::merge`]; the per-partition name discovery runs in parallel.
+pub fn merge_arch_rdl(inputs: &[ArchInput], seed: &str, output_dir: &str) -> Result<(), Error> {
+    if inputs.is_empty() {
+        return Err(writer_err!(
+            "merge_arch_rdl requires at least one arch input"
+        ));
+    }
+
+    // Preserve the hand-authored seed: the Writer clears `*.rdl` from the output directory
+    // (which is typically the committed corpus that already holds the seed) before writing.
+    let seed_name = std::path::Path::new(seed)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| writer_err!("invalid seed path `{seed}`"))?
+        .to_string();
+    let seed_text =
+        std::fs::read(seed).map_err(|e| writer_err!("failed to read seed `{seed}`: {e}"))?;
+
+    // 1. Arch-merge the per-arch winmds into one merged winmd with SupportedArchitecture.
+    let temp = std::env::temp_dir().join("win32-arch-merge");
+    std::fs::create_dir_all(&temp)
+        .map_err(|e| writer_err!("failed to create temp dir `{}`: {e}", temp.display()))?;
+    let merged = temp.join("Windows.Win32.merged.winmd");
+    let merged = merged.to_string_lossy().to_string();
+    let mut merger = metadata::merge();
+    for input in inputs {
+        merger.arch_input(&input.winmd, input.bits);
+    }
+    merger
+        .output(&merged)
+        .merge()
+        .map_err(|e| writer_err!("arch-merge failed: {e}"))?;
+
+    // 2. Build the item-name -> defining-header-stem map by parsing each per-arch
+    //    `<stem>.rdl` and reading back the names it defines. This is a pure syntactic walk
+    //    (cross-header references are not resolved), so a partition that references types
+    //    defined in another partition still parses cleanly. Names are unioned across
+    //    architectures (arch-divergent headers such as winnt.rdl define different names per
+    //    arch but share the stem).
+    let mut map = HashMap::<String, String>::new();
+    for input in inputs {
+        for entry in std::fs::read_dir(&input.rdl_dir)
+            .map_err(|e| writer_err!("failed to read `{}`: {e}", input.rdl_dir))?
+            .flatten()
+        {
+            let path = entry.path();
+            if !path.extension().is_some_and(|x| x == "rdl")
+                || path.file_name().and_then(|n| n.to_str()) == Some(seed_name.as_str())
+            {
+                continue;
+            }
+            let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            let rdl_path = path.to_string_lossy().to_string();
+            for name in reader::item_names(&rdl_path, "Windows.Win32")? {
+                map.entry(name).or_insert_with(|| stem.to_string());
+            }
+        }
+    }
+
+    // 3. Decompile the merged winmd into per-stem RDL files using the name->stem map.
+    writer()
+        .input(&merged)
+        .partition(map)
+        .output(output_dir)
+        .write()?;
+
+    // 4. Restore the hand-authored seed verbatim.
+    write_to_file(
+        std::path::Path::new(output_dir)
+            .join(&seed_name)
+            .to_str()
+            .ok_or_else(|| writer_err!("output path contains non-UTF-8 characters"))?,
+        seed_text,
+    )?;
+
+    let _ = std::fs::remove_dir_all(&temp);
+    Ok(())
+}
+
 fn expand_input_paths(
     inputs: &[String],
     ext1: &str,

@@ -1,7 +1,6 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use windows_metadata as metadata;
 use windows_rdl::*;
 
 /// Where the binary winmd artifact (the merged `Windows.Win32.winmd`) is written.
@@ -37,6 +36,18 @@ const SDK_INCLUDE_DIR: &str = "10.0.26100.0";
 /// macro-capture behavior shifts between major versions, so the version is asserted at
 /// startup against the loaded libclang to keep the scrape deterministic.
 const LIBCLANG_VERSION: &str = "18.1.1";
+
+/// Pinned LLVM release component that ships the clang builtin *resource headers*
+/// (`intrin.h`, the `__stddef`/`__stdarg`/x86/arm intrinsic headers, …), version-matched
+/// to [`LIBCLANG_VERSION`]. The reproducible `libclang` wheel ships only `libclang.dll`,
+/// with no resource headers; on x64 nothing in the closure needs them, but on `aarch64`
+/// MSVC's `intrin.h` declares `void __cdecl __prefetch(const void*)` which conflicts with
+/// clang's aarch64 compiler builtin of the same name — clang's own `intrin.h` (absent from
+/// the wheel) is what reconciles it. These headers are fetched on demand and cached, then
+/// passed as `-resource-dir` for the non-x64 arch passes. The component tarball (~22 MB) is
+/// pinned to the exact `llvmorg-<ver>` tag so the multi-arch scrape stays deterministic.
+const CLANG_RESOURCE_URL: &str =
+    "https://github.com/llvm/llvm-project/releases/download/llvmorg-18.1.1/clang-18.1.1.src.tar.xz";
 
 /// Clang arguments: parse as C++ so the SDK headers' `extern "C"` blocks,
 /// `__declspec`, and SAL annotations are all understood. The target triple is set
@@ -209,6 +220,7 @@ fn main() {
         &manifest,
         RDL_DIR,
         &winmd,
+        None,
     );
     let mut partition_count = count_rdl(RDL_DIR);
 
@@ -221,6 +233,14 @@ fn main() {
         .filter(|a| a.bits != X64.bits && manifest.archs.iter().any(|n| n == a.name))
         .collect();
     if !extra.is_empty() {
+        // The non-x64 passes need clang's version-matched builtin headers; resolve (and,
+        // on first use, fetch + cache) them once for every extra arch.
+        let resource_dir = clang_resource_dir();
+        let mut arch_inputs = vec![ArchInput {
+            rdl_dir: RDL_DIR.to_string(),
+            winmd: winmd.clone(),
+            bits: X64.bits,
+        }];
         for arch in &extra {
             let dir = format!("{OUT_DIR}/{}", arch.name);
             let out = format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name);
@@ -233,24 +253,28 @@ fn main() {
                 &manifest,
                 &dir,
                 &out,
+                Some(&resource_dir),
             );
+            arch_inputs.push(ArchInput {
+                rdl_dir: dir,
+                winmd: out,
+                bits: arch.bits,
+            });
         }
-        let mut merger = metadata::merge();
-        merger.arch_input(&winmd, X64.bits);
-        for arch in &extra {
-            merger.arch_input(
-                &format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name),
-                arch.bits,
-            );
-        }
-        let merged = format!("{OUT_DIR}/Windows.Win32.merged.winmd");
-        merger
-            .output(&merged)
-            .merge()
+        // Fold the per-arch RDL into the committed corpus: arch-merge the winmds, route every
+        // item back to its defining-header `<stem>.rdl` (tagging arch-divergent items with
+        // `SupportedArchitecture`), and leave the seed in place. The committed `metadata/win32`
+        // now describes all requested arches in text form.
+        let seed = format!("{RDL_DIR}/{METADATA_SEED}");
+        merge_arch_rdl(&arch_inputs, &seed, RDL_DIR)
             .unwrap_or_else(|e| panic!("arch-merge failed: {e}"));
-        std::fs::copy(&merged, &winmd)
-            .unwrap_or_else(|e| panic!("failed to install merged winmd: {e}"));
-        partition_count = 0;
+        // The merged RDL corpus is the source of truth; re-derive the unified winmd from it.
+        reader()
+            .input(RDL_DIR)
+            .output(&winmd)
+            .write()
+            .unwrap_or_else(|e| panic!("failed to compile merged winmd: {e}"));
+        partition_count = count_rdl(RDL_DIR);
         println!(
             "Arch-merged: x64 + {}",
             extra.iter().map(|a| a.name).collect::<Vec<_>>().join(" + ")
@@ -299,6 +323,7 @@ fn scrape_to_winmd(
     manifest: &Manifest,
     rdl_dir: &str,
     winmd: &str,
+    resource_dir: Option<&str>,
 ) {
     std::fs::create_dir_all(rdl_dir)
         .unwrap_or_else(|e| panic!("failed to create `{rdl_dir}`: {e}"));
@@ -321,6 +346,15 @@ fn scrape_to_winmd(
         .args(include_args)
         .scope(&manifest.scope)
         .scope_headers(manifest.headers.iter().chain(&manifest.satellite_headers));
+    // The non-x64 arch passes need clang's version-matched builtin resource headers so
+    // MSVC's `intrin.h` reconciles with the target's compiler builtins (e.g. the aarch64
+    // `__prefetch` conflict). x64 has no such conflict and stays resource-dir-free so its
+    // committed corpus is byte-identical to before this wiring.
+    if arch.bits != X64.bits
+        && let Some(dir) = resource_dir
+    {
+        clang.args(["-resource-dir", dir]);
+    }
     for source in sources {
         clang.input_str(source);
     }
@@ -449,8 +483,65 @@ fn sdk_lib_dirs() -> Vec<String> {
         .collect()
 }
 
-/// Resolves a bare file name against a set of search directories, returning the first
-/// match with forward slashes (libclang/RDL paths are normalized to `/`).
+/// Resolves a clang `-resource-dir` whose `include/` holds the version-matched
+/// [`LIBCLANG_VERSION`] builtin headers, fetching and caching them on first use. Used only
+/// for the non-x64 arch passes (x64 has no builtin conflict, so its committed corpus is
+/// generated without a resource dir and stays byte-identical). A `CLANG_RESOURCE_DIR`
+/// environment override is honored for air-gapped/offline machines that pre-stage the
+/// headers; otherwise the pinned [`CLANG_RESOURCE_URL`] component is downloaded with `curl`
+/// and extracted with `tar` into `target/win32/clang-resource/<ver>` (both tools ship with
+/// Windows). The cache is keyed by the pinned version, so a populated cache short-circuits.
+fn clang_resource_dir() -> String {
+    if let Ok(dir) = std::env::var("CLANG_RESOURCE_DIR") {
+        return dir.replace('\\', "/");
+    }
+    let cache = PathBuf::from(OUT_DIR)
+        .join("clang-resource")
+        .join(LIBCLANG_VERSION);
+    if !cache.join("include").join("intrin.h").is_file() {
+        fetch_clang_resource_headers(&cache);
+    }
+    cache.to_string_lossy().replace('\\', "/")
+}
+
+/// Downloads the pinned clang resource-header component and extracts its `lib/Headers`
+/// subtree straight into `<cache>/include`. Pure tooling glue around `curl` + `tar`; any
+/// failure panics with the command that failed so a developer can run it by hand.
+fn fetch_clang_resource_headers(cache: &std::path::Path) {
+    let include = cache.join("include");
+    std::fs::create_dir_all(&include)
+        .unwrap_or_else(|e| panic!("failed to create `{}`: {e}", include.display()));
+
+    let archive = std::env::temp_dir().join(format!("clang-{LIBCLANG_VERSION}.src.tar.xz"));
+    let status = std::process::Command::new("curl")
+        .args(["-sSL", CLANG_RESOURCE_URL, "-o"])
+        .arg(&archive)
+        .status()
+        .unwrap_or_else(|e| panic!("failed to run `curl` to fetch clang resource headers: {e}"));
+    assert!(
+        status.success(),
+        "curl failed to download {CLANG_RESOURCE_URL}"
+    );
+
+    // The component lays its builtin headers under `clang-<ver>.src/lib/Headers`; strip
+    // those three leading path components so they land directly in `<cache>/include`.
+    let subdir = format!("clang-{LIBCLANG_VERSION}.src/lib/Headers");
+    let status = std::process::Command::new("tar")
+        .arg("-xf")
+        .arg(&archive)
+        .arg("-C")
+        .arg(&include)
+        .arg("--strip-components=3")
+        .arg(&subdir)
+        .status()
+        .unwrap_or_else(|e| panic!("failed to run `tar` to extract clang resource headers: {e}"));
+    assert!(
+        status.success() && include.join("intrin.h").is_file(),
+        "tar failed to extract `{subdir}` into `{}`",
+        include.display()
+    );
+}
+
 fn resolve(name: &str, dirs: &[String], kind: &str, var: &str) -> String {
     for dir in dirs {
         let candidate = std::path::Path::new(dir).join(name);

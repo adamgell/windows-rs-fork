@@ -45,12 +45,12 @@ fn arch_survives_winmd_rdl_roundtrip() {
     let x64 = winmd(
         &dir,
         "x64",
-        "#[win32] mod Test { struct CTX { a: i32, b: i32 } extern \"C\" fn CB(a: i64) -> i32; const X64_ONLY: i32 = 1; const CTX_ALL: i32 = 100; }",
+        "#[win32] mod Test { struct CTX { a: i32, b: i32 } type AL = i32; extern \"C\" fn CB(a: i64) -> i32; const X64_ONLY: i32 = 1; const CTX_ALL: i32 = 100; }",
     );
     let arm = winmd(
         &dir,
         "arm",
-        "#[win32] mod Test { struct CTX { x: i32 } extern \"C\" fn CB(a: i32) -> i32; const ARM_ONLY: i32 = 2; const CTX_ALL: i32 = 200; }",
+        "#[win32] mod Test { struct CTX { x: i32 } type AL = i64; extern \"C\" fn CB(a: i32) -> i32; const ARM_ONLY: i32 = 2; const CTX_ALL: i32 = 200; }",
     );
 
     let merged = dir.join("merged.winmd");
@@ -116,6 +116,21 @@ fn arch_survives_winmd_rdl_roundtrip() {
         .collect();
     cb.sort();
     assert_eq!(cb, vec![2, 4], "CB callback arch tags lost on round-trip");
+
+    // AL: an arch-divergent `type X = Y` alias (NativeTypedef) with a different underlying
+    // type per arch. These decompile to the bare `type` form, which must carry `#[arch(...)]`
+    // through the writer and reader (otherwise arch-only pointer/scalar aliases lose their tag).
+    let mut al: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "AL")
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    al.sort();
+    assert_eq!(
+        al,
+        vec![2, 4],
+        "AL typedef alias arch tags lost on round-trip"
+    );
 
     // Constants: CTX_ALL split per arch, plus the arch-only constants.
     let apis = index.types().find(|t| t.name() == "Apis").unwrap();

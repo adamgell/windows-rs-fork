@@ -2006,17 +2006,135 @@ per-arch copies — only hashed *fields*, so two callbacks/delegates that differ
 `type_sig` now includes method signatures, so arch-divergent callbacks split correctly. The regression test
 covers an arch-divergent callback (`CB` → X64+Arm64) alongside the struct and constants.
 
-**Nested-struct fidelity — a known divergence, fixed by going direct-to-winmd (future).** Because the RDL
-grammar has no nested-type syntax, the clang scraper *hoists* every anonymous nested struct/union to a
+**The merged-RDL emitter, validated end to end.** `windows_rdl::merge_arch_rdl()` is the Option-A pipeline
+in one call: arch-merge the per-arch winmds (`metadata::merge`), then decompile the merged winmd back into the
+committed per-header layout via `Writer::partition(name → header-stem map)`, restoring the hand-authored seed
+verbatim. The name→stem map is built by a **pure syntactic parse** of each per-arch `<stem>.rdl`
+(`reader::item_names` → `expand_rdl_files` + `Index`, no encoding); compiling a stem in isolation does *not*
+work because the reader errors on unresolved cross-stem references, whereas parsing only needs the names a
+partition *defines*. Validated on a real x64+arm64 scrape: 607 partitions, the merged RDL recompiles cleanly,
+and its arch-tag histogram is **identical** to a direct global `metadata::merge` and to the reference winmd
+(263 tagged: 164 x64-only + 99 arm64-only, zero per-name diffs). Surfacing that exact match required two more
+round-trip fixes: (1) **GUID constants** — the merged winmd types them as the faithful `Windows.Win32.GUID`
+(not `System.Guid`), so `write_const` fell through to the value path and emitted a valueless `const X: GUID;`
+plus a raw `#[Guid]` attribute (recompile error). `write_const` now routes any `GUID`-named const with a
+`GuidAttribute` to `write_const_guid`, which inlines the `= 0x…` literal (and emits `#[arch]`). (2)
+**`NativeTypedef` aliases** (`type X = Y`, pointer aliases) — the alias writer path emitted no `#[arch]`, so
+arch-only/divergent aliases (`NEON128`, `XMM_SAVE_AREA32`, the arm64 `CONTEXT` alias copy, the `WHV_*` arm64/x64
+structs) silently lost their tag; the writer now prepends `write_arch_attr` and the reader's `encode_typedef`
+reads it back. The regression test adds an arch-divergent `type AL` alias (x64 `i32` / arm64 `i64`).
+
+**Nested-struct fidelity — a known divergence, fixed by teaching RDL a nested syntax (#4167).** Because the
+RDL grammar has no nested-type syntax, the clang scraper *hoists* every anonymous nested struct/union to a
 top-level sibling (`{Outer}_{n}`, with the parent carrying an `Anonymous` field of that lifted type); layout
 stays faithful but the structural shape does not. Measured against the reference (`nested_probe.rs`): the
 reference keeps **1,461 `NestedClass`** nested types, our corpus has **0** (and 2,941 hoisted siblings vs the
 reference's 420). The winmd model *and* the `Writer` already support true nesting (`NestedClass`); only the
-clang→RDL emit path and the RDL reader/grammar do not. The faithful fix is to have the scraper build the
-per-arch winmd **directly** (via the `windows-metadata` writer) instead of through RDL text — which also
-fits arrangement (A), where the winmd is the source of truth and the RDL is a (temporarily nesting-lossy)
-text view. Teaching `windows-rdl` a nested-struct syntax is the complementary future step that would make the
-RDL text view lossless too.
+clang→RDL emit path and the RDL reader/grammar do not.
+
+The faithful fix is to give `windows-rdl` itself a nested-struct syntax (the `#[nested(...)]` attribute, item 3
+below) so nesting survives the *existing, proven* clang→RDL→winmd pipeline and the RDL stays the source of
+truth. An alternative considered and **rejected** was a "direct-to-winmd" scraper rewrite (have clang build a
+`metadata::writer::File` directly, bypassing RDL text): it would reconstruct the same `NestedClass` output, but
+at the cost of **re-implementing the entire reader `Encoder` a second time** against the `clang::Item` model
+(every `encode_struct`/`encode_fn`/`encode_const`/…), and it would invert the project's guiding principle that
+the RDL is the complete text picture (it would make the winmd the source of truth and the RDL a lossy view).
+The nested-syntax route is a far smaller, additive diff and keeps RDL canonical. Note that the multi-arch
+post-merge pipeline (per-arch scrape → `metadata::merge` → `Writer`→RDL) needs **neither** rewrite — it runs on
+the existing clang→RDL→reader path; the only nested-specific work is item 3.
+The standalone analysis below (originally `docs/nesting.md`) captures the full recipe.
+
+[issue-4167]: https://github.com/microsoft/windows-rs/issues/4167
+
+### Nested-type round-tripping in `windows-rdl` (#4167)
+
+> Design/investigation notes for making `windows-rdl` preserve nested anonymous struct/union types through a
+> `winmd → rdl → winmd` round-trip, so the committed RDL text view is as faithful as the winmd. This makes
+> nesting survive the existing clang→RDL→reader pipeline without a direct-to-winmd rewrite. There are two
+> consumers of the same encoding core: the rdl **reader** (`rdl → winmd`) and, transitively, the **scraper**
+> (which emits `#[nested]` RDL instead of hoisting).
+
+**The problem.** Windows metadata models anonymous inner structs/unions as **nested types**: a `TypeDef` with
+`NestedPublic` visibility and an **empty namespace**, plus a `NestedClass` row linking the inner type to its
+enclosing type; the enclosing type has a field whose type *is* the nested type. `windows-rdl`'s **writer**
+(`winmd → rdl`) flattens each nested type into a sibling helper with a synthesized name (`Outer_0`, `Outer_1`,
+`Outer_0_0`, …) and rewrites the enclosing field to reference that flat name (`writer/struct.rs`:
+`write_struct_items`/`collect_nested` flatten; `write_field_flat`/`resolve_nested` rewrite refs). The
+**reader** (`rdl → winmd`) then re-encodes the helper as an independent, namespace-scoped `Public` `TypeDef` —
+there is currently **zero** nested handling in `reader/`, so the `NestedClass`/`NestedPublic` relationship is
+lost. This is purely a **metadata-parity** feature, not a projection fix: the flat sibling form projects fine
+in windows-rs (`bindgen` represents anonymous nested types as flat siblings anyway).
+
+**Writer support already exists in `windows-metadata`.** `metadata::writer::File` can emit both halves:
+`NestedClass(inner, outer)` (`writer/file/mod.rs:418`) and a nested-scoped `TypeRef` via a `/`-separated name
+convention — when a `TypeRef` name contains `/`, the writer `rsplit_once('/')`s, emits the leaf with an
+**empty namespace** + `ResolutionScope::TypeRef(enclosing)`, and recurses for the parent
+(`writer/file/mod.rs:160-202`), so `Outer/Outer_0/Outer_0_0` builds the full enclosing chain. This `/`
+convention is currently **writer-side only** — nested-type support (and the direct-to-winmd scraper) would be
+its first consumers.
+
+**The enclosing field ref must be empty-namespace + enclosing-scoped.** Two mechanisms require this: the
+metadata reader index **skips nested types** from the namespace `types` map (`reader/index.rs:60-61`) — they
+are reachable only via the `nested` map keyed by the enclosing `TypeDef` (`reader/index.rs:74-78,226`); and
+`windows-bindgen` resolves a nested field **only** when it is decoded with an `enclosing` type present **and**
+the field type's namespace is empty, looking it up by leaf in `outer.nested[name]`
+(`bindgen/src/types/mod.rs:291-295`, populated in `bindgen/src/winmd/reader.rs:113-125`, threaded in via
+`tables/field.rs:7-15`). A field that instead references `{ns: "…", name: "Outer_0"}` **dangles** once
+`Outer_0` is moved to an empty namespace.
+
+**The complete fidelity recipe (THREE parts).** To turn flat `Outer` + `Outer_0` back into faithful nested
+metadata the reader (and, equivalently, the direct-to-winmd emitter) must do **all three**:
+
+1. **Nested `TypeDef`** — emit the helper with an **empty namespace** + `NestedPublic` (not `Public` + the
+   real namespace).
+2. **`NestedClass` row** — `output.NestedClass(inner = Outer_0_def, outer = Outer_def)`; needs the outer's
+   `TypeDef` id, so the outer must be encoded first.
+3. **Field-reference rewrite** — the outer's `Anonymous: Outer_0` field must encode as
+   `value_named(ns, "Outer/Outer_0")` so the writer produces the empty-namespace, enclosing-scoped `TypeRef`;
+   nested-of-nested uses the full chain `Outer/Outer_0/Outer_0_0`.
+
+The prior proof-of-concept ([#4185][pr-4185]) did parts 1 and 2 but **not** part 3 — which left the enclosing
+field pointing at a now-nonexistent namespace-scoped name (a dangling ref `bindgen` cannot resolve through the
+`nested` map). Part 3 is the main thing this design adds.
+
+**Ordering is free.** The rdl reader indexes types in a `BTreeMap` and encodes in sorted key order
+(`reader/index.rs:10`, `reader/mod.rs:125-153`); a flat helper name is always the outer name plus a `_N`
+suffix, and a string sorts strictly before any string that extends it, so `Outer` always precedes `Outer_0`/
+`Outer_0_0`. A `typedef_ids: HashMap<String, TypeDef>` recorded as each type is encoded has the outer id
+available when a child is encoded.
+
+[pr-4185]: https://github.com/microsoft/windows-rs/pull/4185
+
+**Two RDL surface designs (the metadata-encoding core is identical for both).**
+
+- **Option A — `#[nested(Outer)]` attribute** (PoC direction, made faithful). RDL stays a flat list; each
+  helper carries a marker attribute (`#[nested(BTH_INFO_RSP)] union BTH_INFO_RSP_0 { … }`), with the
+  enclosing field text unchanged (`Anonymous: BTH_INFO_RSP_0`). Writer: one extra attribute in
+  `collect_nested`, excluded from the generic custom-attribute pass. Reader: a `read_nested` helper
+  (mirroring the just-landed `read_align`/`read_arch`/`read_packed`), a pre-pass building a `nested_children`
+  map, then the three-part recipe; add `"nested"` to the `encode_attrs` exclude lists in `reader/struct.rs`
+  and `reader/union.rs`. **Pros:** mirrors the `#[align]`/`#[arch]`/`#[packed]` machinery exactly — small,
+  additive, low-risk. **Cons:** two coupled sources of truth (the `_N` name *and* the attribute both encode
+  the parent); the flat name leaks as a real identifier (collision risk if a real `Outer_0` exists); needs a
+  global pre-pass to rewrite field refs; does not visually express containment.
+- **Option B — true nested syntax.** Declare the nested type inside the enclosing body alongside `name: Type`
+  fields; the body parses *either* a field (`ident: Type,`) *or* a nested item (`struct`/`union Ident {…}`),
+  peeking the keyword to disambiguate and reusing the `Struct`/`Union` parsers recursively. Keeping
+  `name: Type` fields intact avoids the `syn` "type-vs-item" friction that made an earlier attempt feel
+  overly complicated. **Pros:** single source of truth (structure == nesting), matches the metadata model,
+  local field rewrite, most readable. **Cons:** grammar change to the body parser; the encoder's field-type
+  resolution must consult body-local nested names; the writer must emit nested blocks instead of a flat list.
+
+**Recommendation:** start with **Option A made fully faithful** (add the part-3 field rewrite the PoC lacked)
+— smallest diff, mirrors the existing attribute machinery, fully achieves metadata fidelity, and is
+reversible (the encoding core is reused if we later adopt Option B's nicer syntax). The same three-part core
+is exactly what the **direct-to-winmd** emitter needs, so building it once serves both the scraper and the
+RDL round-trip.
+
+**Test plan:** rdl round-trip goldens (single nest, nested-of-nested, anonymous-union nest, `#[packed]`+nest,
+`#[arch]`+nest); a `winmd → rdl → winmd` check that `NestedClass` count and enclosing-field `TypeRef`
+resolution scopes match the source; a `bindgen` end-to-end check that the enclosing field resolves to the
+inner type via `outer.nested[leaf]`; then `cargo test -p test_rdl` and `-p test_bindgen`.
 
 The **only** blocker to enabling multi-arch is a toolchain gap, not the pipeline. The pinned libclang
 PyPI wheel ships only `libclang.dll`, with **no clang builtin resource headers** (`lib/clang/<ver>/include`).

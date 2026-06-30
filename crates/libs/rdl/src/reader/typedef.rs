@@ -42,6 +42,10 @@ impl Encoder<'_> {
         // Add the NativeTypedefAttribute.
         self.encode_native_typedef_attribute(metadata::writer::HasAttribute::TypeDef(type_def));
 
+        if let Some(arch_bits) = self.read_arch(&item.attrs)? {
+            self.emit_arch_attribute(metadata::writer::HasAttribute::TypeDef(type_def), arch_bits);
+        }
+
         Ok(())
     }
 }
