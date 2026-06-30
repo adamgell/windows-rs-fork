@@ -429,15 +429,23 @@ fn write_type_arch_merged(
 /// A structural signature for a value type: its fields (name + type), packing/size, and
 /// any forced over-alignment. Used to detect arch copies that diverge in shape (the
 /// CONTEXT class) so they are emitted per-arch instead of collapsed to one.
+///
+/// Methods are included so that reference TypeDefs whose divergence lives entirely in a
+/// method signature rather than in fields — Win32 callbacks and WinRT delegates, whose
+/// shape is the `Invoke` signature — are correctly detected as arch-divergent.
 fn type_sig(def: reader::TypeDef) -> String {
     let fields: Vec<String> = def
         .fields()
         .map(|f| format!("{}:{:?}", f.name(), f.ty()))
         .collect();
+    let methods: Vec<String> = def
+        .methods()
+        .map(|m| format!("{}:{:?}", m.name(), m.signature(&[])))
+        .collect();
     let layout = def
         .class_layout()
         .map(|l| (l.packing_size(), l.class_size()));
-    format!("{:?}|{:?}|{:?}", fields, layout, def.flags())
+    format!("{fields:?}|{methods:?}|{layout:?}|{:?}", def.flags())
 }
 
 fn write_attributes<'a, R: HasAttributes<'a>>(

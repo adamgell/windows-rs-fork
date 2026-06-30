@@ -45,12 +45,12 @@ fn arch_survives_winmd_rdl_roundtrip() {
     let x64 = winmd(
         &dir,
         "x64",
-        "#[win32] mod Test { struct CTX { a: i32, b: i32 } const X64_ONLY: i32 = 1; const CTX_ALL: i32 = 100; }",
+        "#[win32] mod Test { struct CTX { a: i32, b: i32 } extern \"C\" fn CB(a: i64) -> i32; const X64_ONLY: i32 = 1; const CTX_ALL: i32 = 100; }",
     );
     let arm = winmd(
         &dir,
         "arm",
-        "#[win32] mod Test { struct CTX { x: i32 } const ARM_ONLY: i32 = 2; const CTX_ALL: i32 = 200; }",
+        "#[win32] mod Test { struct CTX { x: i32 } extern \"C\" fn CB(a: i32) -> i32; const ARM_ONLY: i32 = 2; const CTX_ALL: i32 = 200; }",
     );
 
     let merged = dir.join("merged.winmd");
@@ -105,6 +105,17 @@ fn arch_survives_winmd_rdl_roundtrip() {
         .collect();
     ctx.sort();
     assert_eq!(ctx, vec![2, 4], "CTX struct arch tags lost on round-trip");
+
+    // CB: an arch-divergent Win32 callback (different signature per arch) must also
+    // survive as two arch-tagged copies — callbacks are reference TypeDefs, so this
+    // exercises the merge split + the callback #[arch] writer/reader path.
+    let mut cb: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "CB")
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    cb.sort();
+    assert_eq!(cb, vec![2, 4], "CB callback arch tags lost on round-trip");
 
     // Constants: CTX_ALL split per arch, plus the arch-only constants.
     let apis = index.types().find(|t| t.name() == "Apis").unwrap();

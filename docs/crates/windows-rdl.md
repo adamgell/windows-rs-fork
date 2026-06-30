@@ -1994,6 +1994,30 @@ RDL → winmd preserves every tag (divergent `CTX` → X64+Arm64, split `CTX_ALL
 arch-only constants). Net: the full multi-arch *merge + RDL round-trip* is verified correct; only the
 toolchain gap below stops us from turning the per-arch scrape on.
 
+**Every per-arch item kind, end to end.** A category census of the reference winmd shows what actually
+carries `SupportedArchitecture`: **509 structs**, **30 delegates** (Win32 callbacks — non-WinRT
+`TypeCategory::Delegate`), **153 functions**, and **0 constants/enums/interfaces/classes** (win32metadata
+leaves constants arch-neutral; our merge additionally tags arch-*only* constants, which is strictly more
+faithful to the headers). Two gaps surfaced and were fixed so all of these round-trip: (1) `write_callback`
+and `write_delegate` now emit the `#[arch(...)]` sugar (and the readers parse it), matching struct/fn; and
+(2) the merge's `type_sig` — which decides whether arch copies collapse to one neutral type or split into
+per-arch copies — only hashed *fields*, so two callbacks/delegates that differ only in their `Invoke`
+**signature** (callbacks have no fields) were wrongly seen as identical and collapsed to one untagged copy.
+`type_sig` now includes method signatures, so arch-divergent callbacks split correctly. The regression test
+covers an arch-divergent callback (`CB` → X64+Arm64) alongside the struct and constants.
+
+**Nested-struct fidelity — a known divergence, fixed by going direct-to-winmd (future).** Because the RDL
+grammar has no nested-type syntax, the clang scraper *hoists* every anonymous nested struct/union to a
+top-level sibling (`{Outer}_{n}`, with the parent carrying an `Anonymous` field of that lifted type); layout
+stays faithful but the structural shape does not. Measured against the reference (`nested_probe.rs`): the
+reference keeps **1,461 `NestedClass`** nested types, our corpus has **0** (and 2,941 hoisted siblings vs the
+reference's 420). The winmd model *and* the `Writer` already support true nesting (`NestedClass`); only the
+clang→RDL emit path and the RDL reader/grammar do not. The faithful fix is to have the scraper build the
+per-arch winmd **directly** (via the `windows-metadata` writer) instead of through RDL text — which also
+fits arrangement (A), where the winmd is the source of truth and the RDL is a (temporarily nesting-lossy)
+text view. Teaching `windows-rdl` a nested-struct syntax is the complementary future step that would make the
+RDL text view lossless too.
+
 The **only** blocker to enabling multi-arch is a toolchain gap, not the pipeline. The pinned libclang
 PyPI wheel ships only `libclang.dll`, with **no clang builtin resource headers** (`lib/clang/<ver>/include`).
 On x64 nothing in the closure needs them; on aarch64, MSVC's `intrin.h` declares
