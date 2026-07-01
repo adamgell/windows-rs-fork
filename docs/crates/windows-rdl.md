@@ -1381,6 +1381,30 @@ metadata. Some confirm the direction; some are gaps to close.
 
 ### Status review — 2026-06
 
+**Update 2026-06-30 (post arch-coalesce + nested-arch suppression).** Re-measured after the merge
+coalesce and the nested-`#[arch]` suppression landed and the corpus was regenerated (idempotent).
+- **win32metadata#1044 proven fixed on every arch.** See *CONTEXT — full multi-arch layout
+  validation*: clang ground truth (x64 1232/16, x86 716/4, arm64 912/16) is reproduced byte-exact
+  through the full RDL → winmd → bindgen → Rust pipeline, locked by cross-compiled `const` asserts
+  in `test_win32_metadata` for `x86_64`/`i686`/`aarch64` (negative control confirms they are live).
+- **Type-kind structural parity is essentially complete: 33,244 vs 33,264 types (99.94%).**
+  `coverage_probe`: ours names=161,442 (types 33,244 / funcs 14,397 / consts 114,290); theirs
+  names=208,076 (types 33,264 / funcs 18,312 / consts 156,832); overlap 140,691 = **67.6% of theirs**,
+  ours-only=20,751. The name gap is *breadth* (funcs ~79%, consts ~73%) — headers we do not yet
+  traverse and enum members win32metadata folds — not a scraper fidelity defect.
+- **`parity_probe` (name-keyed, ns-agnostic, 19,771 common types):** the 33,731 struct-field
+  "type mismatches" and 11,858 function-signature "mismatches" are **almost entirely benign and by
+  design** — we faithfully preserve the source typedef names (`DWORD`, `GUID`, `LPCWSTR`,
+  `SQLRETURN`, `MMRESULT`, `JET_COLUMNID`, `GLenum`) where win32metadata canonicalizes to primitives
+  (`U32`, `Guid`, `PWSTR`, `I16`, `F64`). This is the intended "faithful to the source" direction.
+- **The genuinely actionable residual is the 66 *kind* mismatches:** function-pointer typedefs we
+  emit as `struct` where win32metadata emits `delegate` (`WNDPROC`, `FONTENUMPROCA`,
+  `WAITORTIMERCALLBACK`, `PGET_RUNTIME_FUNCTION_CALLBACK`, …); integer typedefs win32metadata folds
+  into named `enum`s (`ALG_ID`, `POINTER_FLAGS`, `INTERNET_SCHEME`, `SECURITY_DESCRIPTOR_CONTROL`,
+  …); and a few COM interfaces still captured as `struct` (`IPrintDocumentPackageTarget`). Delegates
+  are the highest-value next item (they affect callback ergonomics); enum-folding is partly a
+  deliberate divergence from win32metadata's higher-level style and needs a policy decision.
+
 Pipeline proven end-to-end: `clang → rdl → winmd → bindgen --sys → compiles`. Roadmap §1–§5
 landed; §6 (IDL/COM) partial via the SAL shim; §7 (round-trip) untouched. No structural
 fidelity regression on the covered surface — every delta is one of the three nominal patterns.
@@ -1463,6 +1487,18 @@ Rust compiles, **(c)** it is semantically equivalent. All three were exercised:
   headers. Both are layout-identical; ours is more faithful. (Our `type X = Y` is encoded as a 1-field
   `NativeTypedef` struct, so the reader's `category()` returns `Struct` — hence the 66 kind-mismatches
   are all our faithful aliases vs their synthesized/inlined forms.)
+- **Delegate (function-pointer) parity (`test_metadata::delegate_probe`, `#[ignore]`d).** win32metadata
+  emits **2,988** function-pointer typedefs as `delegate`; a full breakdown against our corpus confirms
+  **zero genuine mis-emissions**: **1,186** direct callbacks match as delegates; **19** are faithful
+  `type X = <delegate>` / `type PX = *mut <delegate>` aliases (e.g. `FONTENUMPROCA = OLDFONTENUMPROCA`,
+  `WAITORTIMERCALLBACK`, `PGET_RUNTIME_FUNCTION_CALLBACK`) — the base callback is a delegate and we keep
+  *both* source names, where win32metadata collapses the alias/pointer into a single delegate; **2** are
+  faithfully opaque because they are **variadic** (`DBGPRINT`, `PWINDBG_OUTPUT_ROUTINE` — `(…, ...)`
+  cannot be a metadata delegate); and the remaining **1,781** are pure breadth (defining header not yet
+  scraped — `BCrypt*Fn`, `AVRF_*`, `APPLET_PROC`, …). The probe asserts our "real struct" bucket is
+  empty, so a future regression that drops a callback to a plain struct fails loudly. No scraper change
+  is warranted: converging the 19 aliases into delegates would *reduce* faithfulness (the source genuinely
+  declares two names).
 - **Known scope boundaries (expected, not bugs).** `RtlGetVersion` (the `version` crate's only Win32
   symbol) is declared in **no `um` SDK header** — it is a WDK/`km` symbol (`wdm.h`/`ntddk.h`) that
   win32metadata cherry-picks into Win32; it will arrive only from a future **Windows.Wdk.winmd** scrape,
@@ -1982,28 +2018,50 @@ winmd(arch on nested) → RDL(no arch on nested) → winmd(arch on nested) — a
 Regression-tested by `test_metadata::nested_roundtrip::nested_type_inherits_parent_arch` (the winmd
 nested type carries the parent's arch; the RDL emits exactly one `#[arch]`, on the top-level type).
 
-#### CONTEXT — full multi-arch layout validation (issue #3761)
+#### CONTEXT — full multi-arch layout validation (issue #3761, win32metadata#1044)
 
 `CONTEXT` is the canonical hard case: it is `DECLSPEC_ALIGN(16)`, has a different *shape* per
-arch (a 46-field register struct on x64, a typedef of the 912-byte `ARM64_NT_CONTEXT` on
-arm64), and the wrong alignment causes random faults in `RtlCaptureContext` — unsolved
-upstream in win32metadata. Validated end to end:
-- **x64 alignment/layout.** Ground truth from clang: `sizeof 1232, alignof 16`. Our scrape
-  emits `#[align(16)]` only when a declspec raises *above* natural alignment
-  (`clang/struct.rs`); x64 `CONTEXT` already gets 16 from its `M128A` members, so the
-  generated `#[repr(C)]` struct is 1232/16 with no redundant attr. Locked by compile-time
-  `size_of/align_of` asserts in `test_win32_metadata` (CONTEXT + M128A added to the slice).
-- **arm64.** clang confirms `CONTEXT == ARM64_NT_CONTEXT`, 912 bytes / align 16; the scrape
-  carries the explicit `#[align(16)]` (natural is 8) and the `type CONTEXT = ARM64_NT_CONTEXT`
-  alias.
-- **arch merge.** The Merger now splits value types whose shape diverges across arches
-  (`type_sig` mismatch): the merged winmd carries **two** `CONTEXT` TypeDefs — the x64 struct
-  tagged `SupportedArchitecture(X64)` and the arm64 alias tagged `Arm64` — so bindgen emits the
-  correct per-arch type instead of forcing x64 everywhere. Regression-tested by
-  `test_metadata::merge::arch_merge_divergent_struct`. Conclusion: layout, alignment, and
-  per-arch shape are all represented faithfully — #3761 is solved by the in-house pipeline.
+arch (a 46-field register struct on x64, a 716-byte register struct on x86, a typedef of the
+912-byte `ARM64_NT_CONTEXT` on arm64), and the wrong alignment causes `ERROR_NOACCESS` faults in
+`GetThreadContext`/`SetThreadContext`/`RtlCaptureContext`. **win32metadata#1044 has been open for
+years** — it drops the alignment (emitting a plain `#[repr(C)]`), which has caused projects to stop
+using windows-rs. The in-house pipeline fixes it faithfully and this is now *proven end to end on
+every architecture*.
 
-**End-to-end multi-arch scrape — validated, and the one remaining blocker.** A full `x64 + arm64`
+**Ground truth (clang `Type.get_size()/get_align()` on the pinned SDK headers, one parse per
+target triple):**
+
+| type | x64 | x86 | arm64 |
+| --- | --- | --- | --- |
+| `CONTEXT` | 1232 / 16 | 716 / 4 | 912 / 16 |
+| `M128A` | 16 / 16 | 16 / 16 | 16 / 16 |
+| `XSAVE_FORMAT` | 512 / 16 | 512 / 16 | 512 / 16 |
+| `ARM64_NT_CONTEXT` | 912 / 16 | 912 / 16 | 912 / 16 |
+
+**How the fix works.** The scrape emits `#[align(16)]` only when a declspec raises alignment *above*
+the natural value (`clang/struct.rs`). The key is `M128A`, which is itself `DECLSPEC_ALIGN(16)` and
+so carries `#[align(16)]` in the corpus. x64 `CONTEXT` contains `M128A` members, so it *inherits*
+align 16 naturally — the generated `#[repr(C)]` struct is 1232/16 with **no redundant attribute and
+no lost alignment** (exactly the fidelity win32metadata#1044 lacks). x86 `CONTEXT` has no 16-aligned
+member and no declspec, so it is faithfully 716/4. arm64 `CONTEXT` is the `type CONTEXT =
+ARM64_NT_CONTEXT` alias (912/16, the alias target carrying the explicit `#[align(16)]`).
+
+**End-to-end proof (RDL → winmd → `windows-bindgen` → Rust).** `test_win32_metadata` regenerates a
+bindgen slice containing `CONTEXT`/`M128A`/`ARM64_NT_CONTEXT` (arch-`#[cfg]`-gated three ways) and
+`lib.rs` carries `const { assert!(size_of/align_of …) }` blocks for **all three** targets matching
+the table above. Cross-compiling the crate for `x86_64-pc-windows-msvc`, `i686-pc-windows-msvc`, and
+`aarch64-pc-windows-msvc` evaluates those `const` asserts at compile time — all three build clean, and
+a negative control (912 → 999) fails with `E0080`, confirming the asserts are live rather than
+`#[cfg]`-ed out. So the layout, alignment, and per-arch shape are byte-exact on x64/x86/arm64 —
+**#3761 and win32metadata#1044 are both solved by the in-house pipeline, verified on every arch.**
+
+- **arch merge.** The Merger splits value types whose shape diverges across arches (`type_sig`
+  mismatch) and coalesces the ones that are byte-identical: the merged winmd carries the x64 struct
+  (`SupportedArchitecture(X64)`), the x86 struct (`X86`), and the arm64 alias (`Arm64`) as distinct
+  copies, so bindgen emits the correct per-arch type instead of forcing x64 everywhere.
+  Regression-tested by `test_metadata::merge::arch_merge_divergent_struct` and the CONTEXT asserts.
+
+**End-to-end multi-arch scrape — validated.** A full `x64 + arm64 + x86`
 run (manifest `archs`) confirms the scrape *and* merge are correct per-arch end to end. Against the
 reference winmd (`arch_probe.rs` dumps `CONTEXT`/`ARM64_NT_CONTEXT` per-arch plus an arch-tag
 histogram from any winmd): the in-house x64 `CONTEXT` matches the reference exactly (46 fields,
