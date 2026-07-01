@@ -62,22 +62,21 @@ impl Callback {
         // names on the base function-type declaration, not on the pointer typedef we
         // are visiting.  When the visited cursor has no named parameters, follow its
         // `TypeRef` child to the base declaration and read the names from there.
-        if param_names.iter().all(|n| n.is_empty()) {
-            if let Some(referenced) = cursor
+        if param_names.iter().all(|n| n.is_empty())
+            && let Some(referenced) = cursor
                 .children()
                 .into_iter()
                 .find(|c| c.kind() == CXCursor_TypeRef)
                 .map(|c| c.referenced())
-            {
-                let inherited: Vec<String> = referenced
-                    .children()
-                    .into_iter()
-                    .filter(|c| c.kind() == CXCursor_ParmDecl)
-                    .map(|c| c.name())
-                    .collect();
-                if inherited.iter().any(|n| !n.is_empty()) {
-                    param_names = inherited;
-                }
+        {
+            let inherited: Vec<String> = referenced
+                .children()
+                .into_iter()
+                .filter(|c| c.kind() == CXCursor_ParmDecl)
+                .map(|c| c.name())
+                .collect();
+            if inherited.iter().any(|n| !n.is_empty()) {
+                param_names = inherited;
             }
         }
 

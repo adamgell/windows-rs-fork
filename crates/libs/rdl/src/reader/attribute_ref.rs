@@ -75,10 +75,10 @@ impl Encoder<'_> {
                 .map(|len| parts[..len].join("."))
                 .collect();
             for use_item in &self.file.uses {
-                if let Some(ns) = glob_use_namespace(use_item) {
-                    if !nss.contains(&ns) {
-                        nss.push(ns);
-                    }
+                if let Some(ns) = glob_use_namespace(use_item)
+                    && !nss.contains(&ns)
+                {
+                    nss.push(ns);
                 }
             }
             nss
@@ -178,11 +178,12 @@ impl Encoder<'_> {
 
         for arg in args {
             if let syn::Expr::Assign(syn::ExprAssign { left, right, .. }) = arg {
-                if let syn::Expr::Path(syn::ExprPath { path, .. }) = left.as_ref() {
-                    if path.leading_colon.is_none() && path.segments.len() == 1 {
-                        named.push((path.segments[0].ident.to_string(), right.as_ref()));
-                        continue;
-                    }
+                if let syn::Expr::Path(syn::ExprPath { path, .. }) = left.as_ref()
+                    && path.leading_colon.is_none()
+                    && path.segments.len() == 1
+                {
+                    named.push((path.segments[0].ident.to_string(), right.as_ref()));
+                    continue;
                 }
                 return self.err(arg, "expected `name = value` for named attribute argument");
             }
@@ -280,12 +281,13 @@ impl Encoder<'_> {
                 _ => self.err(value, "expected type path"),
             },
             metadata::Type::ValueName(tn) | metadata::Type::ClassName(tn) => {
-                if let syn::Expr::Path(syn::ExprPath { path, .. }) = value {
-                    if path.leading_colon.is_none() && path.segments.len() == 1 {
-                        let variant_name = path.segments[0].ident.to_string();
-                        let inner = self.find_enum_variant_value(tn, &variant_name, value)?;
-                        return Ok(metadata::Value::EnumValue(tn.clone(), Box::new(inner)));
-                    }
+                if let syn::Expr::Path(syn::ExprPath { path, .. }) = value
+                    && path.leading_colon.is_none()
+                    && path.segments.len() == 1
+                {
+                    let variant_name = path.segments[0].ident.to_string();
+                    let inner = self.find_enum_variant_value(tn, &variant_name, value)?;
+                    return Ok(metadata::Value::EnumValue(tn.clone(), Box::new(inner)));
                 }
                 if self.enum_is_flags(tn) {
                     if let Some(names) = collect_bitor_variants(value) {
@@ -307,13 +309,12 @@ impl Encoder<'_> {
                         lit: syn::Lit::Int(int),
                         ..
                     }) = value
+                        && let Ok(v) = int.base10_parse::<i32>()
                     {
-                        if let Ok(v) = int.base10_parse::<i32>() {
-                            return Ok(metadata::Value::EnumValue(
-                                tn.clone(),
-                                Box::new(metadata::Value::I32(v)),
-                            ));
-                        }
+                        return Ok(metadata::Value::EnumValue(
+                            tn.clone(),
+                            Box::new(metadata::Value::I32(v)),
+                        ));
                     }
                 }
                 self.err(value, &format!("expected `{}` variant name", tn.name))
@@ -335,14 +336,12 @@ impl Encoder<'_> {
                 }
             }
         }
-        if let Some(ns) = self.index.namespaces.get(&tn.namespace) {
-            if let Some(variants) = ns.types.get(&tn.name) {
-                if let Some((_, Item::Enum(enum_item))) = variants.first() {
-                    if enum_item.attrs.iter().any(|a| a.path().is_ident("flags")) {
-                        return true;
-                    }
-                }
-            }
+        if let Some(ns) = self.index.namespaces.get(&tn.namespace)
+            && let Some(variants) = ns.types.get(&tn.name)
+            && let Some((_, Item::Enum(enum_item))) = variants.first()
+            && enum_item.attrs.iter().any(|a| a.path().is_ident("flags"))
+        {
+            return true;
         }
         false
     }
@@ -359,46 +358,42 @@ impl Encoder<'_> {
                     for field in typedef.fields() {
                         if field.flags().contains(metadata::FieldAttributes::Literal)
                             && field.name() == variant_name
+                            && let Some(constant) = field.constant()
                         {
-                            if let Some(constant) = field.constant() {
-                                return Ok(match constant.value() {
-                                    metadata::Value::I32(v) => metadata::Value::I32(v),
-                                    metadata::Value::U32(v) => metadata::Value::I32(v as i32),
-                                    other => {
-                                        return self.err(
-                                            spanned,
-                                            &format!("unsupported enum constant type: {other:?}"),
-                                        );
-                                    }
-                                });
-                            }
+                            return Ok(match constant.value() {
+                                metadata::Value::I32(v) => metadata::Value::I32(v),
+                                metadata::Value::U32(v) => metadata::Value::I32(v as i32),
+                                other => {
+                                    return self.err(
+                                        spanned,
+                                        &format!("unsupported enum constant type: {other:?}"),
+                                    );
+                                }
+                            });
                         }
                     }
                 }
             }
         }
 
-        if let Some(ns) = self.index.namespaces.get(&tn.namespace) {
-            if let Some(variants) = ns.types.get(&tn.name) {
-                if let Some((_, Item::Enum(enum_item))) = variants.first() {
-                    for variant in &enum_item.variants {
-                        if variant.ident == variant_name {
-                            if let Some((_, discriminant)) = &variant.discriminant {
-                                let result =
-                                    self.encode_value(&metadata::Type::I32, discriminant)
-                                        .or_else(|_| {
-                                            self.encode_value(&metadata::Type::U32, discriminant)
-                                                .map(|v| match v {
-                                                    metadata::Value::U32(n) => {
-                                                        metadata::Value::I32(n as i32)
-                                                    }
-                                                    other => other,
-                                                })
-                                        });
-                                return result;
-                            }
-                        }
-                    }
+        if let Some(ns) = self.index.namespaces.get(&tn.namespace)
+            && let Some(variants) = ns.types.get(&tn.name)
+            && let Some((_, Item::Enum(enum_item))) = variants.first()
+        {
+            for variant in &enum_item.variants {
+                if variant.ident == variant_name
+                    && let Some((_, discriminant)) = &variant.discriminant
+                {
+                    let result = self
+                        .encode_value(&metadata::Type::I32, discriminant)
+                        .or_else(|_| {
+                            self.encode_value(&metadata::Type::U32, discriminant)
+                                .map(|v| match v {
+                                    metadata::Value::U32(n) => metadata::Value::I32(n as i32),
+                                    other => other,
+                                })
+                        });
+                    return result;
                 }
             }
         }

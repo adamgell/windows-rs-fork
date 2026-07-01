@@ -232,10 +232,10 @@ impl Encoder<'_> {
                         params.iter().map(|param| param.ty.clone()).collect();
                     let return_type = self.encode_return_type(&method.sig.output)?;
 
-                    if item.winrt {
-                        if let syn::ReturnType::Type(_, return_syn_ty) = &method.sig.output {
-                            self.validate_type_is_winrt(return_syn_ty.as_ref(), &return_type)?;
-                        }
+                    if item.winrt
+                        && let syn::ReturnType::Type(_, return_syn_ty) = &method.sig.output
+                    {
+                        self.validate_type_is_winrt(return_syn_ty.as_ref(), &return_type)?;
                     }
 
                     if !already_has_guid {

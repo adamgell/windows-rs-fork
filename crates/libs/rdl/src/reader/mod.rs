@@ -355,13 +355,14 @@ fn read_winrt<S: Spanned>(
             start.line,
             start.column,
         ));
-    } else if !winrt && !win32 {
-        if let Some(parent) = parent {
-            if parent {
-                winrt = true;
-            } else {
-                win32 = true;
-            }
+    } else if !winrt
+        && !win32
+        && let Some(parent) = parent
+    {
+        if parent {
+            winrt = true;
+        } else {
+            win32 = true;
         }
     }
 
@@ -381,16 +382,17 @@ fn validate_use_declarations(
 ) -> Result<(), Error> {
     for file in input {
         for use_item in &file.uses {
-            if let Some(ns) = glob_use_namespace(use_item) {
-                if !index.namespaces.contains_key(&ns) && !reference.contains_namespace(&ns) {
-                    let start = use_item.span().start();
-                    return Err(Error::new(
-                        "use namespace not found",
-                        &file.source,
-                        start.line,
-                        start.column,
-                    ));
-                }
+            if let Some(ns) = glob_use_namespace(use_item)
+                && !index.namespaces.contains_key(&ns)
+                && !reference.contains_namespace(&ns)
+            {
+                let start = use_item.span().start();
+                return Err(Error::new(
+                    "use namespace not found",
+                    &file.source,
+                    start.line,
+                    start.column,
+                ));
             }
         }
     }
@@ -533,40 +535,41 @@ impl Encoder<'_> {
             return self.encode_type(ty);
         }
 
-        if let syn::Type::Path(type_path) = ty {
-            if type_path.qself.is_none() && type_path.path.leading_colon.is_none() {
-                let segs: Vec<String> = type_path
-                    .path
-                    .segments
-                    .iter()
-                    .map(|s| s.ident.to_string())
-                    .collect();
+        if let syn::Type::Path(type_path) = ty
+            && type_path.qself.is_none()
+            && type_path.path.leading_colon.is_none()
+        {
+            let segs: Vec<String> = type_path
+                .path
+                .segments
+                .iter()
+                .map(|s| s.ident.to_string())
+                .collect();
 
-                if !segs.is_empty() && !segs.iter().any(|s| s == "super") {
-                    let name = segs.last().unwrap();
-                    let candidate_ns = if segs.len() == 1 {
-                        attr_ns.to_string()
-                    } else {
-                        format!("{}.{}", attr_ns, segs[..segs.len() - 1].join("."))
+            if !segs.is_empty() && !segs.iter().any(|s| s == "super") {
+                let name = segs.last().unwrap();
+                let candidate_ns = if segs.len() == 1 {
+                    attr_ns.to_string()
+                } else {
+                    format!("{}.{}", attr_ns, segs[..segs.len() - 1].join("."))
+                };
+
+                if self.index.contains(&candidate_ns, name)
+                    || self
+                        .output
+                        .reference()
+                        .is_some_and(|r| r.contains(&candidate_ns, name))
+                {
+                    let tn = metadata::TypeName {
+                        namespace: candidate_ns.clone(),
+                        name: name.clone(),
+                        generics: vec![],
                     };
-
-                    if self.index.contains(&candidate_ns, name)
-                        || self
-                            .output
-                            .reference()
-                            .is_some_and(|r| r.contains(&candidate_ns, name))
-                    {
-                        let tn = metadata::TypeName {
-                            namespace: candidate_ns.clone(),
-                            name: name.clone(),
-                            generics: vec![],
-                        };
-                        return Ok(if self.type_is_value(&candidate_ns, name) {
-                            metadata::Type::ValueName(tn)
-                        } else {
-                            metadata::Type::ClassName(tn)
-                        });
-                    }
+                    return Ok(if self.type_is_value(&candidate_ns, name) {
+                        metadata::Type::ValueName(tn)
+                    } else {
+                        metadata::Type::ClassName(tn)
+                    });
                 }
             }
         }
@@ -666,12 +669,11 @@ impl Encoder<'_> {
             Item::Struct(s) => {
                 let mut fields = s.fields.iter();
 
-                if let Some(field) = fields.next() {
-                    if fields.next().is_none() {
-                        if let FieldType::Type(ty) = &field.ty {
-                            return self.encode_underlying(ty, namespace);
-                        }
-                    }
+                if let Some(field) = fields.next()
+                    && fields.next().is_none()
+                    && let FieldType::Type(ty) = &field.ty
+                {
+                    return self.encode_underlying(ty, namespace);
                 }
 
                 None
@@ -708,13 +710,13 @@ impl Encoder<'_> {
                     && matches!(tp.path.segments[0].arguments, syn::PathArguments::None) =>
             {
                 // A primitive (`u16`, `i32`, …) resolves independently of namespace.
-                if let Ok(resolved) = self.encode_type(ty) {
-                    if !matches!(
+                if let Ok(resolved) = self.encode_type(ty)
+                    && !matches!(
                         resolved,
                         metadata::Type::ValueName(_) | metadata::Type::ClassName(_)
-                    ) {
-                        return Some(resolved);
-                    }
+                    )
+                {
+                    return Some(resolved);
                 }
                 // Otherwise it is a named sibling defined alongside the typedef.
                 let ident = tp.path.segments[0].ident.unraw_to_string();
@@ -952,12 +954,12 @@ impl Encoder<'_> {
 
         let mut generics = vec![];
 
-        if let Some(last) = ty.segments.last() {
-            if let syn::PathArguments::AngleBracketed(arguments) = &last.arguments {
-                for argument in &arguments.args {
-                    if let syn::GenericArgument::Type(ty) = argument {
-                        generics.push(self.encode_type(ty)?);
-                    }
+        if let Some(last) = ty.segments.last()
+            && let syn::PathArguments::AngleBracketed(arguments) = &last.arguments
+        {
+            for argument in &arguments.args {
+                if let syn::GenericArgument::Type(ty) = argument {
+                    generics.push(self.encode_type(ty)?);
                 }
             }
         }
@@ -1035,10 +1037,10 @@ impl Encoder<'_> {
 
         // Last resort: try glob use declarations
         for use_item in &self.file.uses {
-            if let Some(ns) = glob_use_namespace(use_item) {
-                if let Some(ty) = make_type(&ns) {
-                    return Ok(ty);
-                }
+            if let Some(ns) = glob_use_namespace(use_item)
+                && let Some(ty) = make_type(&ns)
+            {
+                return Ok(ty);
             }
         }
 
@@ -1093,13 +1095,12 @@ impl Encoder<'_> {
                     }
                 } else if let Some(reference) = self.output.reference() {
                     // Fall back to the external reference metadata.
-                    if let Some(def) = reference.get(&tn.namespace, &tn.name).next() {
-                        if !def
+                    if let Some(def) = reference.get(&tn.namespace, &tn.name).next()
+                        && !def
                             .flags()
                             .contains(metadata::TypeAttributes::WindowsRuntime)
-                        {
-                            return self.err(span, "WinRT types cannot refer to non-WinRT types");
-                        }
+                    {
+                        return self.err(span, "WinRT types cannot refer to non-WinRT types");
                     }
                     // If the type isn't found in the reference either it is a hard-coded
                     // system alias (e.g. System.Guid) and is considered WinRT-compatible.

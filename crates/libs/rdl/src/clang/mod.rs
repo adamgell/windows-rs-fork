@@ -232,10 +232,10 @@ impl<'a> Parser<'a> {
                 // → `EXCEPTION_DISPOSITION`), matching how references and structs resolve
                 // the name. Without this the enum definition would keep its internal tag
                 // while every reference uses the alias, leaving a dangling type.
-                if !is_anonymous_name(&e.name) {
-                    if let Some(alias) = self.tag_rename.get(&e.name) {
-                        e.name.clone_from(alias);
-                    }
+                if !is_anonymous_name(&e.name)
+                    && let Some(alias) = self.tag_rename.get(&e.name)
+                {
+                    e.name.clone_from(alias);
                 }
                 if is_anonymous_name(&e.name) || is_midl_anonymous_enum_name(&e.name) {
                     // Unnamed enums (libclang spelling like "(unnamed enum at file.h:6:1)")
@@ -333,15 +333,14 @@ impl<'a> Parser<'a> {
                     (CXToken_Identifier, enum_name),
                     ..,
                 ] = tokens.as_slice()
+                    && lp == "("
                 {
-                    if lp == "(" {
-                        let enum_name = enum_name.clone();
-                        // Mark the enum in the collector if already inserted.
-                        collector.mark_flags(&enum_name);
-                        // Also record for the case where the enum definition
-                        // comes after the macro invocation.
-                        self.flag_enums.insert(enum_name);
-                    }
+                    let enum_name = enum_name.clone();
+                    // Mark the enum in the collector if already inserted.
+                    collector.mark_flags(&enum_name);
+                    // Also record for the case where the enum definition
+                    // comes after the macro invocation.
+                    self.flag_enums.insert(enum_name);
                 }
             }
             // Detect `DEFINE_GUID(name, ...)` / `DEFINE_OLEGUID(name, ...)` macro
@@ -353,21 +352,21 @@ impl<'a> Parser<'a> {
             {
                 let ole = child.name() == "DEFINE_OLEGUID";
                 let tokens = self.tu.tokenize(child.extent());
-                if let Some((name, uuid)) = parse_define_guid_tokens(&tokens, ole) {
-                    if !name.is_empty() {
-                        // An `IID_<Interface>` GUID associates a UUID with an interface
-                        // whose C++ declaration carries no `__declspec(uuid(...))`. Reading
-                        // it here (from the macro arguments) keeps the association
-                        // independent of `INITGUID`/definition mode — the same UUID the
-                        // initialized-variable path below would see, but always available.
-                        if let Some(iface_name) = name.strip_prefix("IID_") {
-                            self.iid_vars
-                                .entry(iface_name.to_string())
-                                .or_insert_with(|| uuid.clone());
-                        }
-                        if !self.ref_map.contains_key(&name) {
-                            collector.insert(Item::GuidConst(GuidConst { name, uuid }));
-                        }
+                if let Some((name, uuid)) = parse_define_guid_tokens(&tokens, ole)
+                    && !name.is_empty()
+                {
+                    // An `IID_<Interface>` GUID associates a UUID with an interface
+                    // whose C++ declaration carries no `__declspec(uuid(...))`. Reading
+                    // it here (from the macro arguments) keeps the association
+                    // independent of `INITGUID`/definition mode — the same UUID the
+                    // initialized-variable path below would see, but always available.
+                    if let Some(iface_name) = name.strip_prefix("IID_") {
+                        self.iid_vars
+                            .entry(iface_name.to_string())
+                            .or_insert_with(|| uuid.clone());
+                    }
+                    if !self.ref_map.contains_key(&name) {
+                        collector.insert(Item::GuidConst(GuidConst { name, uuid }));
                     }
                 }
             }
@@ -376,18 +375,17 @@ impl<'a> Parser<'a> {
             // carry `__declspec(uuid("..."))` (e.g. the 7zip SDK pattern).
             CXCursor_VarDecl => {
                 let name = child.name();
-                if let Some(iface_name) = name.strip_prefix("IID_") {
-                    if is_guid_type(&child.ty()) {
-                        if let Some(uuid) = parse_guid_initializer_ast(&child) {
+                if let Some(iface_name) = name.strip_prefix("IID_")
+                    && is_guid_type(&child.ty())
+                {
+                    if let Some(uuid) = parse_guid_initializer_ast(&child) {
+                        self.iid_vars.insert(iface_name.to_string(), uuid);
+                    } else {
+                        // Fallback to token-based parsing for simple cases
+                        // where the AST shape doesn't match (e.g. no init-list children).
+                        let tokens = self.tu.tokenize(self.tu.to_expansion_range(child.extent()));
+                        if let Some(uuid) = parse_guid_initializer_tokens(&tokens) {
                             self.iid_vars.insert(iface_name.to_string(), uuid);
-                        } else {
-                            // Fallback to token-based parsing for simple cases
-                            // where the AST shape doesn't match (e.g. no init-list children).
-                            let tokens =
-                                self.tu.tokenize(self.tu.to_expansion_range(child.extent()));
-                            if let Some(uuid) = parse_guid_initializer_tokens(&tokens) {
-                                self.iid_vars.insert(iface_name.to_string(), uuid);
-                            }
                         }
                     }
                 }

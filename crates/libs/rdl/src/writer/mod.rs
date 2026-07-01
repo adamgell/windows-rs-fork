@@ -293,14 +293,14 @@ fn resolve_filter(filter: &[String], index: &metadata::reader::Index) -> Vec<(Fi
         }
 
         // 2. Qualified type name: "Namespace.TypeName".
-        if let Some((namespace, name)) = rule_str.rsplit_once('.') {
-            if index.get_item(namespace, name).next().is_some() {
-                rules.push((
-                    FilterRule::Type(namespace.to_string(), name.to_string()),
-                    include,
-                ));
-                continue;
-            }
+        if let Some((namespace, name)) = rule_str.rsplit_once('.')
+            && index.get_item(namespace, name).next().is_some()
+        {
+            rules.push((
+                FilterRule::Type(namespace.to_string(), name.to_string()),
+                include,
+            ));
+            continue;
         }
 
         // 3. Unqualified type name: search every namespace.
@@ -660,19 +660,19 @@ fn write_enum_value(
         if typedef.category() == metadata::reader::TypeCategory::Enum {
             // First try an exact variant match.
             for field in typedef.fields() {
-                if field.flags().contains(metadata::FieldAttributes::Literal) {
-                    if let Some(constant) = field.constant() {
-                        let matches = match constant.value() {
-                            metadata::Value::I32(v) => v == inner_i32,
-                            // Use bit-equal comparison so that `U32(0xFFFFFFFF)` matches
-                            // the `I32(-1)` that attribute blobs carry for that value.
-                            metadata::Value::U32(v) => v == inner_i32 as u32,
-                            _ => false,
-                        };
-                        if matches {
-                            let variant = write_ident(field.name());
-                            return Ok(quote! { #variant });
-                        }
+                if field.flags().contains(metadata::FieldAttributes::Literal)
+                    && let Some(constant) = field.constant()
+                {
+                    let matches = match constant.value() {
+                        metadata::Value::I32(v) => v == inner_i32,
+                        // Use bit-equal comparison so that `U32(0xFFFFFFFF)` matches
+                        // the `I32(-1)` that attribute blobs carry for that value.
+                        metadata::Value::U32(v) => v == inner_i32 as u32,
+                        _ => false,
+                    };
+                    if matches {
+                        let variant = write_ident(field.name());
+                        return Ok(quote! { #variant });
                     }
                 }
             }
@@ -682,10 +682,10 @@ fn write_enum_value(
                 attr.name() == "FlagsAttribute" && attr.ctor().parent().namespace() == "System"
             });
 
-            if has_flags {
-                if let Some(flags_ts) = write_flags_combination(namespace, &typedef, inner_i32) {
-                    return Ok(flags_ts);
-                }
+            if has_flags
+                && let Some(flags_ts) = write_flags_combination(namespace, &typedef, inner_i32)
+            {
+                return Ok(flags_ts);
             }
         }
     }
@@ -944,10 +944,10 @@ fn read_unmanaged_abi(item: &metadata::reader::TypeDef) -> Option<i32> {
     item.find_attribute("UnmanagedFunctionPointerAttribute")
         .and_then(|attribute| attribute.value().into_iter().next())
         .and_then(|(_, v)| {
-            if let metadata::Value::EnumValue(_, value) = v {
-                if let metadata::Value::I32(n) = *value {
-                    return Some(n);
-                }
+            if let metadata::Value::EnumValue(_, value) = v
+                && let metadata::Value::I32(n) = *value
+            {
+                return Some(n);
             }
             None
         })

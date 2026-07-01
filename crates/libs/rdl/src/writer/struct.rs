@@ -100,25 +100,24 @@ fn write_record(
     let fields: Vec<TokenStream> = item
         .fields()
         .map(|field| -> Result<TokenStream, Error> {
-            if let metadata::Type::ValueName(tn) = field.ty() {
-                if tn.namespace.is_empty() {
-                    if let Some(child) = inline_map.get(&tn.name) {
-                        let effective_arches = parent_arches | child.arches();
-                        let effective_packing = packing_of(child).or(parent_packing);
-                        let inner = write_record(
-                            namespace,
-                            child,
-                            true,
-                            effective_arches,
-                            effective_packing,
-                            hoisted,
-                        )?;
-                        let name = write_ident(field.name());
-                        let field_attrs =
-                            write_custom_attributes(field.attributes(), namespace, field.index())?;
-                        return Ok(quote! { #(#field_attrs)* #name: #inner, });
-                    }
-                }
+            if let metadata::Type::ValueName(tn) = field.ty()
+                && tn.namespace.is_empty()
+                && let Some(child) = inline_map.get(&tn.name)
+            {
+                let effective_arches = parent_arches | child.arches();
+                let effective_packing = packing_of(child).or(parent_packing);
+                let inner = write_record(
+                    namespace,
+                    child,
+                    true,
+                    effective_arches,
+                    effective_packing,
+                    hoisted,
+                )?;
+                let name = write_ident(field.name());
+                let field_attrs =
+                    write_custom_attributes(field.attributes(), namespace, field.index())?;
+                return Ok(quote! { #(#field_attrs)* #name: #inner, });
             }
             write_field_flat(namespace, &field, &flat_names)
         })

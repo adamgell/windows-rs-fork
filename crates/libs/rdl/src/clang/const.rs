@@ -627,10 +627,10 @@ fn parse_named_cast(
     // elsewhere — so emit it as that primitive rather than a dangling named-type
     // reference. A cast to a type the reference *preserves* (a real enum, or a seed
     // scalar like `BOOL`/`HRESULT`) keeps the named type.
-    if !ref_map.contains_key(type_name) {
-        if let Some(ty) = fundamental_scalar(type_name) {
-            return scalar_value(&ty, raw, negate);
-        }
+    if !ref_map.contains_key(type_name)
+        && let Some(ty) = fundamental_scalar(type_name)
+    {
+        return scalar_value(&ty, raw, negate);
     }
 
     // Resolve the named type's namespace. In per-header mode the type carries no
@@ -738,10 +738,10 @@ fn parse_nested_cast(
 /// (`LONG_PTR`/`ULONG_PTR`/…) or any other integer cast is read as a 64-bit
 /// signed value (the widest faithful reinterpretation).
 fn inner_scalar_value(inner: &str, raw: u64, negate: bool) -> metadata::Value {
-    if let Some(ty) = fundamental_scalar(inner) {
-        if let Some(value) = scalar_value(&ty, raw, negate) {
-            return value;
-        }
+    if let Some(ty) = fundamental_scalar(inner)
+        && let Some(value) = scalar_value(&ty, raw, negate)
+    {
+        return value;
     }
     let v = if negate {
         (raw as i64).wrapping_neg()

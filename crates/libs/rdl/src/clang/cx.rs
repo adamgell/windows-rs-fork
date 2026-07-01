@@ -916,10 +916,9 @@ impl Type {
                     && !is_anonymous_name(&name)
                     && !name.ends_with("__")
                     && !decl.has_definition()
+                    && let Some(stem) = header_stem_of(&decl.definition())
                 {
-                    if let Some(stem) = header_stem_of(&decl.definition()) {
-                        parser.pending_opaque.push((stem, name.clone()));
-                    }
+                    parser.pending_opaque.push((stem, name.clone()));
                 }
                 metadata::Type::value_named(&ns, &name)
             }
@@ -935,7 +934,8 @@ impl Type {
                     // `type CRM_PROTOCOL_ID = GUID`, …). Whether the typedef is a
                     // record's public name or a distinct alias, the reference is by
                     // the typedef's name, which resolves within the flat namespace.
-                    metadata::Type::value_named(parser.namespace, &name)
+                    let name = error_code_typedef(&name).unwrap_or(&name);
+                    metadata::Type::value_named(parser.namespace, name)
                 } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
@@ -1105,6 +1105,22 @@ pub(crate) fn pointer_sized_abi(name: &str) -> Option<metadata::Type> {
         }
         _ => None,
     }
+}
+
+/// Remaps `LSTATUS` to the Win32 error-code domain type `WIN32_ERROR`.
+///
+/// `typedef LONG LSTATUS` is, at the C level, a signed 32-bit integer, but it is
+/// *definitionally* a Win32 error code — the registry (`Reg*`) and `shlwapi` APIs
+/// return `ERROR_*` values through it, exactly the unsigned domain the `WIN32_ERROR`
+/// type (and the `ERROR_*` constants, now `u32`) models. Faithful `i32` would clash
+/// with every consumer that treats the result as an unsigned error code. So the name
+/// is remapped to `WIN32_ERROR` (a plain `type WIN32_ERROR = u32`) at both its
+/// definition ([`Typedef::parse`]) and every reference (`to_type`), matching the
+/// reference metadata's `WIN32_ERROR` without adopting win32metadata's giant synthetic
+/// error *enum*. This is domain typing keyed on one canonical SDK typedef, not
+/// per-symbol curation.
+pub(crate) fn error_code_typedef(name: &str) -> Option<&'static str> {
+    (name == "LSTATUS").then_some("WIN32_ERROR")
 }
 
 /// Map a builtin scalar [`CXTypeKind`] to its [`metadata::Type`] (LLP64 widths).

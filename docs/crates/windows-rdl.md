@@ -2416,15 +2416,18 @@ constants in single-argument function-like macros that expand to a fixed cast:
   error-typedef idioms derived from their verified header expansions — not an editorial remap list.
   Regression fixture: `crates/tests/libs/clang/{input,expected}/const_hresult_typedef.*`.
 
-**Deferred — `LSTATUS` return type (curation, not a constant bug).** `typedef LONG LSTATUS` is
-literally signed 32-bit, and the ~130 functions returning it (registry `Reg*`, `shlwapi`) come through
-faithfully as `i32`. The reference metadata instead remaps every such return to **`WIN32_ERROR`**, a
-type that **does not exist in any SDK header** — it is a win32metadata *synthetic* nominal type for
-"a `DWORD` that is a Win32 error code". Matching the reference here requires first *synthesising*
-`WIN32_ERROR` and then remapping `LSTATUS` (and bare `DWORD` error returns) onto it — a genuine
-editorial layer with no header signal, distinct from the faithful `HRESULT` work above. The
-alternative is to keep `LSTATUS` faithful (`i32`) and adjust the hand-written `windows-registry`
-consumer (`win32_error(result: i32)` + a cast in the `debug_assert_eq!(result, ERROR_NO_MORE_ITEMS)`
-sites, since `ERROR_*` are now `u32`). This is an open design decision — synthesize-and-remap (match
-reference ergonomics) vs. faithful-plus-consumer-adaptation — and is deliberately **not** yet
-implemented.
+**`LSTATUS` → `WIN32_ERROR` (implemented — error-code remap).** `typedef LONG LSTATUS` is
+literally signed 32-bit, and the ~130 functions returning it (registry `Reg*`, `shlwapi`) would come
+through faithfully as `i32`. Every Win32 error-code consumer, however, treats these as **unsigned**
+`ERROR_*` codes (`u32`), so the faithful `i32` collides with hand-written code such as
+`windows-registry`'s `win32_error(result: u32)`. To match that contract we remap `LSTATUS` onto
+**`WIN32_ERROR`**, emitting a plain **`type WIN32_ERROR = u32`** typedef (not win32metadata's synthetic
+`ENUM`). The remap lives in `error_code_typedef` (`clang/cx.rs`) and fires in two places: the typedef
+*definition* (`clang/typedef.rs`, early-returning `WIN32_ERROR`/`u32`) and every typedef *reference*
+in flat/faithful mode (`clang/cx.rs`, the `header_root.is_some()` branch). The corpus emits a single
+`type WIN32_ERROR = u32` (in `winreg.rdl`) and all 79 `Reg*` returns resolve to it; verified by
+regenerating `windows-registry` bindings against the in-house winmd (`-> WIN32_ERROR`, matching the
+reference). Definition-remap regression fixture:
+`crates/tests/libs/clang/{input,expected}/typedef_lstatus.*` (the reference remap is only exercised in
+flat `write_by_header` mode, so it is validated via the full corpus rather than the per-namespace
+`clang.rs` harness, which desugars typedef references).

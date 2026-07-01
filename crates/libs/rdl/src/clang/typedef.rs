@@ -11,6 +11,16 @@ impl Typedef {
         let name = cursor.name();
         let underlying = cursor.typedef_underlying_type();
 
+        // `LSTATUS` is the Win32 error-code domain (signed `LONG` in C, but carrying
+        // `ERROR_*` values); remap it to a plain `type WIN32_ERROR = u32`. See
+        // [`error_code_typedef`]. References are remapped in the same place in `to_type`.
+        if let Some(remapped) = error_code_typedef(&name) {
+            return Ok(Some(Self {
+                name: remapped.to_string(),
+                ty: metadata::Type::U32,
+            }));
+        }
+
         // Skip idiomatic C `typedef struct Foo Foo;` aliases. They share a name with
         // the underlying record and would produce a nonsensical `type Foo = Foo;`.
         //
@@ -57,11 +67,11 @@ impl Typedef {
         // here instead so functions that take the typedef still resolve (matching the
         // inline function-pointer convention, an opaque `*mut u8`).
         if underlying.is_function_pointer() {
-            if let Some(fn_ty) = underlying.function_pointee() {
-                if fn_ty.is_variadic() {
-                    let ty = underlying.to_type(parser);
-                    return Ok(Some(Self { name, ty }));
-                }
+            if let Some(fn_ty) = underlying.function_pointee()
+                && fn_ty.is_variadic()
+            {
+                let ty = underlying.to_type(parser);
+                return Ok(Some(Self { name, ty }));
             }
             return Ok(None);
         }
