@@ -2196,6 +2196,17 @@ pre-order (parent before nested child), so `reader/struct.rs` `encode_record` no
 attributes (which emit its `ClassLayout`) **right after** its `TypeDef` is created — before the field loop and
 before descending into deferred nested children — keeping the table sorted.
 
+A second fix was required in `metadata::merge` so an **arch-divergent nested type** hoists its `#[arch]` up to
+the enclosing type. The enclosing struct's own fields reference a nested type by its arch-invariant leaf name
+(`HDR` → `HDR_0`), so the enclosing type looks byte-identical across arches even when the nested type's shape
+diverges — and the merge would collapse it to one neutral copy, silently dropping the other arch's nested
+shape. The canonical case is `HSTRING_HEADER` (`hstring.h`): its inline union is `char Reserved2[24]` on 64-bit
+and `[20]` on x86 (`#if defined(_WIN64)`). `merge::type_sig` now **recurses into `index.nested(def)`**, so such
+divergence surfaces in the enclosing type's signature; the merge then splits the enclosing struct per arch —
+`#[arch(X64 | Arm64)]` with `[i8; 24]` and `#[arch(X86)]` with `[i8; 20]`, each carrying its own inline nested
+union — instead of losing the non-64-bit variant. Regression: `arch_roundtrip.rs`
+`arch_divergent_nested_type_hoists_arch_to_enclosing`.
+
 Validated by a full multi-arch (x64 + arm64 + x86) scrape + corpus regeneration: idempotent (byte-identical
 across independent re-scrapes), and `nested_probe` reports the in-house corpus now carries **1,277
 `NestedClass`** rows (was 0; reference win32metadata has 1,461) with hoisted `_N` siblings dropping from

@@ -162,6 +162,61 @@ fn arch_survives_winmd_rdl_roundtrip() {
     );
 }
 
+/// A struct whose *inline nested* type diverges per arch must be split per arch,
+/// with the `#[arch(...)]` hoisted onto the enclosing struct. The enclosing struct's
+/// own fields reference the nested type by its (arch-invariant) leaf name, so the
+/// divergence is invisible unless the merge signature recurses into nested types.
+/// This is the `HSTRING_HEADER` case: its inline union is `char[24]` on 64-bit and
+/// `char[20]` on x86. Without the recursion the merge collapses the enclosing struct
+/// to one neutral copy and silently drops the other arch's nested shape.
+#[test]
+fn arch_divergent_nested_type_hoists_arch_to_enclosing() {
+    let dir = std::env::temp_dir().join("win_arch_nested");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // 64-bit (x64, arm64) share the `[i8; 24]` inline union; x86 has `[i8; 20]`.
+    let wide = "#[win32] mod Test { struct HDR { Reserved: union { Reserved1: i64, Reserved2: [i8; 24] } } }";
+    let narrow = "#[win32] mod Test { struct HDR { Reserved: union { Reserved1: i64, Reserved2: [i8; 20] } } }";
+    let x64 = winmd(&dir, "x64", wide);
+    let arm = winmd(&dir, "arm", wide);
+    let x86 = winmd(&dir, "x86", narrow);
+
+    let merged = dir.join("merged.winmd");
+    merge()
+        .arch_input(&x64, 2)
+        .arch_input(&arm, 4)
+        .arch_input(&x86, 1)
+        .output(merged.to_string_lossy().as_ref())
+        .merge()
+        .unwrap();
+    let index = reader::Index::read(merged.to_string_lossy().as_ref()).unwrap();
+
+    // The enclosing struct is split: x64|arm64 (2|4 = 6) share `[24]`, x86 (1) has `[20]`.
+    let mut hdr: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "HDR" && !t.flags().is_nested())
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    hdr.sort();
+    assert_eq!(
+        hdr,
+        vec![1, 6],
+        "arch-divergent nested type must split enclosing struct into x86 (1) + x64|arm64 (6)"
+    );
+
+    // Both copies must retain their nested union (nesting not dropped by the split).
+    for t in index
+        .types()
+        .filter(|t| t.name() == "HDR" && !t.flags().is_nested())
+    {
+        assert_eq!(
+            index.nested(t).count(),
+            1,
+            "each arch copy of HDR must keep its inline nested union"
+        );
+    }
+}
+
 /// When a type's shape differs on *some* arches but is byte-identical on others,
 /// the merge coalesces the identical arches into a single definition tagged with
 /// the union of their arch bits, instead of emitting duplicate copies. (E.g.

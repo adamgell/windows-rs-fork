@@ -133,7 +133,10 @@ impl Merger {
                     // The apis container (constants + functions): union members so
                     // arch-divergent constants/functions are each kept and tagged.
                     write_type_arch_merged(&mut file, idx, ty, copies, all_arches_mask);
-                } else if copies.iter().all(|(_, c, _)| type_sig(*c) == type_sig(ty)) {
+                } else if copies
+                    .iter()
+                    .all(|(ci, c, _)| type_sig(ci, *c) == type_sig(idx, ty))
+                {
                     // A value type identical on every arch: write one arch-neutral copy.
                     write_type(&mut file, idx, ty, None, Some(0));
                 } else {
@@ -146,7 +149,7 @@ impl Merger {
                     // `SupportedArchitecture(x64|x86)` definition instead of duplicate copies.
                     let mut by_sig: Vec<(String, &reader::Index, reader::TypeDef, i32)> = vec![];
                     for (cidx, c, bits) in copies {
-                        let sig = type_sig(*c);
+                        let sig = type_sig(cidx, *c);
                         if let Some(entry) = by_sig.iter_mut().find(|(s, ..)| *s == sig) {
                             entry.3 |= *bits;
                         } else {
@@ -446,7 +449,7 @@ fn write_type_arch_merged(
 /// Methods are included so that reference TypeDefs whose divergence lives entirely in a
 /// method signature rather than in fields — Win32 callbacks and WinRT delegates, whose
 /// shape is the `Invoke` signature — are correctly detected as arch-divergent.
-fn type_sig(def: reader::TypeDef) -> String {
+fn type_sig(index: &reader::Index, def: reader::TypeDef) -> String {
     let fields: Vec<String> = def
         .fields()
         .map(|f| format!("{}:{:?}", f.name(), f.ty()))
@@ -458,7 +461,21 @@ fn type_sig(def: reader::TypeDef) -> String {
     let layout = def
         .class_layout()
         .map(|l| (l.packing_size(), l.class_size()));
-    format!("{fields:?}|{methods:?}|{layout:?}|{:?}", def.flags())
+    // Nested types are referenced by their (arch-invariant) leaf name, so a field
+    // referencing a nested type looks identical across arches even when the nested
+    // type's own shape diverges (e.g. `HSTRING_HEADER`'s inline union is `[24]` on
+    // 64-bit and `[20]` on x86). Recurse into the nested subtree so such divergence
+    // surfaces in the enclosing type's signature — the arch merge then splits the
+    // enclosing type per arch (hoisting `#[arch]` up to it) instead of collapsing to
+    // one neutral copy and silently dropping the other arch's nested shape.
+    let nested: Vec<String> = index
+        .nested(def)
+        .map(|inner| format!("{}={}", inner.name(), type_sig(index, inner)))
+        .collect();
+    format!(
+        "{fields:?}|{methods:?}|{layout:?}|{:?}|{nested:?}",
+        def.flags()
+    )
 }
 
 fn write_attributes<'a, R: HasAttributes<'a>>(
