@@ -16,36 +16,36 @@ mod Windows {
             GenericFilter: [TC_GEN_FILTER; 1],
         }
         struct IPX_PATTERN {
-            Src: IPX_PATTERN_0,
-            Dest: IPX_PATTERN_0,
-        }
-        struct IPX_PATTERN_0 {
-            NetworkAddress: ULONG,
-            NodeAddress: [UCHAR; 6],
-            Socket: USHORT,
+            Src: struct {
+                NetworkAddress: ULONG,
+                NodeAddress: [UCHAR; 6],
+                Socket: USHORT,
+            },
+            Dest: struct {
+                NetworkAddress: ULONG,
+                NodeAddress: [UCHAR; 6],
+                Socket: USHORT,
+            },
         }
         struct IP_PATTERN {
             Reserved1: ULONG,
             Reserved2: ULONG,
             SrcAddr: ULONG,
             DstAddr: ULONG,
-            S_un: IP_PATTERN_0,
+            S_un: union {
+                S_un_ports: struct {
+                    s_srcport: USHORT,
+                    s_dstport: USHORT,
+                },
+                S_un_icmp: struct {
+                    s_type: UCHAR,
+                    s_code: UCHAR,
+                    filler: USHORT,
+                },
+                S_Spi: ULONG,
+            },
             ProtocolId: UCHAR,
             Reserved3: [UCHAR; 3],
-        }
-        union IP_PATTERN_0 {
-            S_un_ports: IP_PATTERN_0_0,
-            S_un_icmp: IP_PATTERN_0_1,
-            S_Spi: ULONG,
-        }
-        struct IP_PATTERN_0_0 {
-            s_srcport: USHORT,
-            s_dstport: USHORT,
-        }
-        struct IP_PATTERN_0_1 {
-            s_type: UCHAR,
-            s_code: UCHAR,
-            filler: USHORT,
         }
         const MAX_STRING_LENGTH: i32 = 256;
         type PADDRESS_LIST_DESCRIPTOR = *mut ADDRESS_LIST_DESCRIPTOR;

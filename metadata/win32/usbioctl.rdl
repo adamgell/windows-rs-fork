@@ -249,16 +249,14 @@ mod Windows {
         #[packed(1)]
         struct USB_DESCRIPTOR_REQUEST {
             ConnectionIndex: ULONG,
-            SetupPacket: USB_DESCRIPTOR_REQUEST_0,
+            SetupPacket: #[packed(1)] struct {
+                bmRequest: UCHAR,
+                bRequest: UCHAR,
+                wValue: USHORT,
+                wIndex: USHORT,
+                wLength: USHORT,
+            },
             Data: [UCHAR; 0],
-        }
-        #[packed(1)]
-        struct USB_DESCRIPTOR_REQUEST_0 {
-            bmRequest: UCHAR,
-            bRequest: UCHAR,
-            wValue: USHORT,
-            wIndex: USHORT,
-            wLength: USHORT,
         }
         #[packed(1)]
         struct USB_DEVICE_CHARACTERISTICS {
@@ -394,11 +392,10 @@ mod Windows {
         struct USB_HUB_INFORMATION_EX {
             HubType: USB_HUB_TYPE,
             HighestPortNumber: USHORT,
-            u: USB_HUB_INFORMATION_EX_0,
-        }
-        union USB_HUB_INFORMATION_EX_0 {
-            UsbHubDescriptor: USB_HUB_DESCRIPTOR,
-            Usb30HubDescriptor: USB_30_HUB_DESCRIPTOR,
+            u: union {
+                UsbHubDescriptor: USB_HUB_DESCRIPTOR,
+                Usb30HubDescriptor: USB_30_HUB_DESCRIPTOR,
+            },
         }
         #[packed(1)]
         struct USB_HUB_NAME {
@@ -503,11 +500,10 @@ mod Windows {
         #[packed(1)]
         struct USB_NODE_INFORMATION {
             NodeType: USB_HUB_NODE,
-            u: USB_NODE_INFORMATION_0,
-        }
-        union USB_NODE_INFORMATION_0 {
-            HubInformation: USB_HUB_INFORMATION,
-            MiParentInformation: USB_MI_PARENT_INFORMATION,
+            u: union {
+                HubInformation: USB_HUB_INFORMATION,
+                MiParentInformation: USB_MI_PARENT_INFORMATION,
+            },
         }
         const USB_NODE_INFO_SIG: i32 = 1431519822;
         #[packed(1)]

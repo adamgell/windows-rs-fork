@@ -330,7 +330,25 @@ mod Windows {
         extern fn WSAAsyncSelect(s: SOCKET, hWnd: HWND, wMsg: u_int, lEvent: i32) -> i32;
         struct WSACOMPLETION {
             Type: WSACOMPLETIONTYPE,
-            Parameters: WSACOMPLETION_0,
+            Parameters: union {
+                WindowMessage: struct {
+                    hWnd: HWND,
+                    uMsg: UINT,
+                    context: WPARAM,
+                },
+                Event: struct {
+                    lpOverlapped: LPWSAOVERLAPPED,
+                },
+                Apc: struct {
+                    lpOverlapped: LPWSAOVERLAPPED,
+                    lpfnCompletionProc: LPWSAOVERLAPPED_COMPLETION_ROUTINE,
+                },
+                Port: struct {
+                    lpOverlapped: LPWSAOVERLAPPED,
+                    hPort: HANDLE,
+                    Key: ULONG_PTR,
+                },
+            },
         }
         #[repr(i32)]
         enum WSACOMPLETIONTYPE {
@@ -339,29 +357,6 @@ mod Windows {
             NSP_NOTIFY_EVENT = 2,
             NSP_NOTIFY_PORT = 3,
             NSP_NOTIFY_APC = 4,
-        }
-        union WSACOMPLETION_0 {
-            WindowMessage: WSACOMPLETION_0_0,
-            Event: WSACOMPLETION_0_1,
-            Apc: WSACOMPLETION_0_2,
-            Port: WSACOMPLETION_0_3,
-        }
-        struct WSACOMPLETION_0_0 {
-            hWnd: HWND,
-            uMsg: UINT,
-            context: WPARAM,
-        }
-        struct WSACOMPLETION_0_1 {
-            lpOverlapped: LPWSAOVERLAPPED,
-        }
-        struct WSACOMPLETION_0_2 {
-            lpOverlapped: LPWSAOVERLAPPED,
-            lpfnCompletionProc: LPWSAOVERLAPPED_COMPLETION_ROUTINE,
-        }
-        struct WSACOMPLETION_0_3 {
-            lpOverlapped: LPWSAOVERLAPPED,
-            hPort: HANDLE,
-            Key: ULONG_PTR,
         }
         #[library("WS2_32.dll")]
         extern fn WSACancelAsyncRequest(hAsyncTaskHandle: HANDLE) -> i32;

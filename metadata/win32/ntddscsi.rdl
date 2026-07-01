@@ -207,27 +207,24 @@ mod Windows {
             CacheTypeDefault: NVCACHE_TYPE,
             FractionBase: ULONG,
             CacheSize: ULONGLONG,
-            Attributes: HYBRID_INFORMATION_0,
-            Priorities: HYBRID_INFORMATION_1,
-        }
-        struct HYBRID_INFORMATION_0 {
-            _bitfield: ULONG,
-        }
-        struct HYBRID_INFORMATION_1 {
-            PriorityLevelCount: UCHAR,
-            MaxPriorityBehavior: BOOLEAN,
-            OptimalWriteGranularity: UCHAR,
-            Reserved: UCHAR,
-            DirtyThresholdLow: ULONG,
-            DirtyThresholdHigh: ULONG,
-            SupportedCommands: HYBRID_INFORMATION_1_0,
-            Priority: [NVCACHE_PRIORITY_LEVEL_DESCRIPTOR; 0],
-        }
-        struct HYBRID_INFORMATION_1_0 {
-            _bitfield: ULONG,
-            MaxEvictCommands: ULONG,
-            MaxLbaRangeCountForEvict: ULONG,
-            MaxLbaRangeCountForChangeLba: ULONG,
+            Attributes: struct {
+                _bitfield: ULONG,
+            },
+            Priorities: struct {
+                PriorityLevelCount: UCHAR,
+                MaxPriorityBehavior: BOOLEAN,
+                OptimalWriteGranularity: UCHAR,
+                Reserved: UCHAR,
+                DirtyThresholdLow: ULONG,
+                DirtyThresholdHigh: ULONG,
+                SupportedCommands: struct {
+                    _bitfield: ULONG,
+                    MaxEvictCommands: ULONG,
+                    MaxLbaRangeCountForEvict: ULONG,
+                    MaxLbaRangeCountForChangeLba: ULONG,
+                },
+                Priority: [NVCACHE_PRIORITY_LEVEL_DESCRIPTOR; 0],
+            },
         }
         struct HYBRID_REQUEST_BLOCK {
             Version: ULONG,
@@ -496,17 +493,15 @@ mod Windows {
         struct NV_SEP_CACHE_PARAMETER {
             Version: ULONG,
             Size: ULONG,
-            Flags: NV_SEP_CACHE_PARAMETER_0,
+            Flags: union {
+                CacheFlags: struct {
+                    _bitfield: UCHAR,
+                },
+                CacheFlagsSet: UCHAR,
+            },
             WriteCacheType: UCHAR,
             WriteCacheTypeEffective: UCHAR,
             ParameterReserve1: [UCHAR; 3],
-        }
-        union NV_SEP_CACHE_PARAMETER_0 {
-            CacheFlags: NV_SEP_CACHE_PARAMETER_0_0,
-            CacheFlagsSet: UCHAR,
-        }
-        struct NV_SEP_CACHE_PARAMETER_0_0 {
-            _bitfield: UCHAR,
         }
         const NV_SEP_CACHE_PARAMETER_VERSION: i32 = 1;
         const NV_SEP_CACHE_PARAMETER_VERSION_1: i32 = 1;
@@ -784,13 +779,12 @@ mod Windows {
         struct STORAGE_ENDURANCE_INFO {
             ValidFields: ULONG,
             GroupId: ULONG,
-            Flags: STORAGE_ENDURANCE_INFO_0,
+            Flags: struct {
+                _bitfield: ULONG,
+            },
             LifePercentage: ULONG,
             BytesReadCount: [UCHAR; 16],
             ByteWriteCount: [UCHAR; 16],
-        }
-        struct STORAGE_ENDURANCE_INFO_0 {
-            _bitfield: ULONG,
         }
         struct STORAGE_FIRMWARE_ACTIVATE {
             Version: ULONG,
@@ -848,11 +842,10 @@ mod Windows {
             SlotNumber: UCHAR,
             ReadOnly: BOOLEAN,
             Reserved: [UCHAR; 6],
-            Revision: STORAGE_FIRMWARE_SLOT_INFO_0,
-        }
-        union STORAGE_FIRMWARE_SLOT_INFO_0 {
-            Info: [UCHAR; 8],
-            AsUlonglong: ULONGLONG,
+            Revision: union {
+                Info: [UCHAR; 8],
+                AsUlonglong: ULONGLONG,
+            },
         }
         struct STORAGE_FIRMWARE_SLOT_INFO_V2 {
             SlotNumber: UCHAR,

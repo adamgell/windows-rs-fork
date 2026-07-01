@@ -123,36 +123,30 @@ mod Windows {
         struct HTTP_DATA_CHUNK {
             DataChunkType: HTTP_DATA_CHUNK_TYPE,
             Anonymous: union {
-                FromMemory: HTTP_DATA_CHUNK_0_0,
-                FromFileHandle: HTTP_DATA_CHUNK_0_1,
-                FromFragmentCache: HTTP_DATA_CHUNK_0_2,
-                FromFragmentCacheEx: HTTP_DATA_CHUNK_0_3,
-                Trailers: HTTP_DATA_CHUNK_0_4,
-                FromWinHttpFastForwarding: HTTP_DATA_CHUNK_0_5,
+                FromMemory: struct {
+                    pBuffer: PVOID,
+                    BufferLength: ULONG,
+                },
+                FromFileHandle: struct {
+                    ByteRange: HTTP_BYTE_RANGE,
+                    FileHandle: HANDLE,
+                },
+                FromFragmentCache: struct {
+                    FragmentNameLength: USHORT,
+                    pFragmentName: PCWSTR,
+                },
+                FromFragmentCacheEx: struct {
+                    ByteRange: HTTP_BYTE_RANGE,
+                    pFragmentName: PCWSTR,
+                },
+                Trailers: struct {
+                    TrailerCount: USHORT,
+                    pTrailers: PHTTP_UNKNOWN_HEADER,
+                },
+                FromWinHttpFastForwarding: struct {
+                    WhFastForwardingData: HTTP_WINHTTP_FAST_FORWARDING_DATA,
+                },
             },
-        }
-        struct HTTP_DATA_CHUNK_0_0 {
-            pBuffer: PVOID,
-            BufferLength: ULONG,
-        }
-        struct HTTP_DATA_CHUNK_0_1 {
-            ByteRange: HTTP_BYTE_RANGE,
-            FileHandle: HANDLE,
-        }
-        struct HTTP_DATA_CHUNK_0_2 {
-            FragmentNameLength: USHORT,
-            pFragmentName: PCWSTR,
-        }
-        struct HTTP_DATA_CHUNK_0_3 {
-            ByteRange: HTTP_BYTE_RANGE,
-            pFragmentName: PCWSTR,
-        }
-        struct HTTP_DATA_CHUNK_0_4 {
-            TrailerCount: USHORT,
-            pTrailers: PHTTP_UNKNOWN_HEADER,
-        }
-        struct HTTP_DATA_CHUNK_0_5 {
-            WhFastForwardingData: HTTP_WINHTTP_FAST_FORWARDING_DATA,
         }
         #[repr(i32)]
         enum HTTP_DATA_CHUNK_TYPE {

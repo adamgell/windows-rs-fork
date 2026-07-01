@@ -100,7 +100,11 @@ mod Windows {
             RpcInterfaceInformation: *mut void,
             pfnAllocate: *mut u8,
             pfnFree: *mut u8,
-            IMPLICIT_HANDLE_INFO: MIDL_STUB_DESC_0,
+            IMPLICIT_HANDLE_INFO: union {
+                pAutoHandle: *mut handle_t,
+                pPrimitiveHandle: *mut handle_t,
+                pGenericBindingInfo: PGENERIC_BINDING_INFO,
+            },
             apfnNdrRundownRoutines: *const NDR_RUNDOWN,
             aGenericBindingRoutinePairs: *const GENERIC_BINDING_ROUTINE_PAIR,
             apfnExprEval: *const EXPR_EVAL,
@@ -117,11 +121,6 @@ mod Windows {
             CsRoutineTables: *const NDR_CS_ROUTINES,
             ProxyServerInfo: *mut void,
             pExprInfo: *const NDR_EXPR_DESC,
-        }
-        union MIDL_STUB_DESC_0 {
-            pAutoHandle: *mut handle_t,
-            pPrimitiveHandle: *mut handle_t,
-            pGenericBindingInfo: PGENERIC_BINDING_INFO,
         }
         struct MIDL_STUB_MESSAGE {
             RpcMsg: PRPC_MESSAGE,

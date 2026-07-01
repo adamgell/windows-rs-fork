@@ -422,24 +422,17 @@ mod Windows {
             EndTime: DWORDLONG,
             OperationStatus: DWORD,
             OperationError: DWORD,
-            StackSpecific: DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0,
-        }
-        union DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0 {
-            ExternalStack: DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0_0,
-            AtaPort: DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0_1,
-            StorPort: DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0_2,
-        }
-        #[packed(1)]
-        struct DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0_0 {
-            dwReserved: DWORD,
-        }
-        #[packed(1)]
-        struct DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0_1 {
-            dwAtaPortSpecific: DWORD,
-        }
-        #[packed(1)]
-        struct DEVICEDUMP_STORAGESTACK_PUBLIC_STATE_RECORD_0_2 {
-            SrbTag: DWORD,
+            StackSpecific: union {
+                ExternalStack: #[packed(1)] struct {
+                    dwReserved: DWORD,
+                },
+                AtaPort: #[packed(1)] struct {
+                    dwAtaPortSpecific: DWORD,
+                },
+                StorPort: #[packed(1)] struct {
+                    SrbTag: DWORD,
+                },
+            },
         }
         #[packed(1)]
         struct DEVICEDUMP_STRUCTURE_VERSION {
@@ -732,44 +725,38 @@ mod Windows {
             OutputBlockLength: DWORD,
         }
         struct DEVICE_MEDIA_INFO {
-            DeviceSpecific: DEVICE_MEDIA_INFO_0,
-        }
-        union DEVICE_MEDIA_INFO_0 {
-            DiskInfo: DEVICE_MEDIA_INFO_0_0,
-            RemovableDiskInfo: DEVICE_MEDIA_INFO_0_1,
-            TapeInfo: DEVICE_MEDIA_INFO_0_2,
-        }
-        struct DEVICE_MEDIA_INFO_0_0 {
-            Cylinders: LARGE_INTEGER,
-            MediaType: STORAGE_MEDIA_TYPE,
-            TracksPerCylinder: DWORD,
-            SectorsPerTrack: DWORD,
-            BytesPerSector: DWORD,
-            NumberMediaSides: DWORD,
-            MediaCharacteristics: DWORD,
-        }
-        struct DEVICE_MEDIA_INFO_0_1 {
-            Cylinders: LARGE_INTEGER,
-            MediaType: STORAGE_MEDIA_TYPE,
-            TracksPerCylinder: DWORD,
-            SectorsPerTrack: DWORD,
-            BytesPerSector: DWORD,
-            NumberMediaSides: DWORD,
-            MediaCharacteristics: DWORD,
-        }
-        struct DEVICE_MEDIA_INFO_0_2 {
-            MediaType: STORAGE_MEDIA_TYPE,
-            MediaCharacteristics: DWORD,
-            CurrentBlockSize: DWORD,
-            BusType: STORAGE_BUS_TYPE,
-            BusSpecificData: DEVICE_MEDIA_INFO_0_2_0,
-        }
-        union DEVICE_MEDIA_INFO_0_2_0 {
-            ScsiInformation: DEVICE_MEDIA_INFO_0_2_0_0,
-        }
-        struct DEVICE_MEDIA_INFO_0_2_0_0 {
-            MediumType: BYTE,
-            DensityCode: BYTE,
+            DeviceSpecific: union {
+                DiskInfo: struct {
+                    Cylinders: LARGE_INTEGER,
+                    MediaType: STORAGE_MEDIA_TYPE,
+                    TracksPerCylinder: DWORD,
+                    SectorsPerTrack: DWORD,
+                    BytesPerSector: DWORD,
+                    NumberMediaSides: DWORD,
+                    MediaCharacteristics: DWORD,
+                },
+                RemovableDiskInfo: struct {
+                    Cylinders: LARGE_INTEGER,
+                    MediaType: STORAGE_MEDIA_TYPE,
+                    TracksPerCylinder: DWORD,
+                    SectorsPerTrack: DWORD,
+                    BytesPerSector: DWORD,
+                    NumberMediaSides: DWORD,
+                    MediaCharacteristics: DWORD,
+                },
+                TapeInfo: struct {
+                    MediaType: STORAGE_MEDIA_TYPE,
+                    MediaCharacteristics: DWORD,
+                    CurrentBlockSize: DWORD,
+                    BusType: STORAGE_BUS_TYPE,
+                    BusSpecificData: union {
+                        ScsiInformation: struct {
+                            MediumType: BYTE,
+                            DensityCode: BYTE,
+                        },
+                    },
+                },
+            },
         }
         struct DEVICE_POWER_DESCRIPTOR {
             Version: DWORD,
@@ -826,18 +813,16 @@ mod Windows {
             DisablePrefetchTransferLength: WORD,
             PrefetchScalar: BOOLEAN,
             Anonymous: union {
-                ScalarPrefetch: DISK_CACHE_INFORMATION_0_0,
-                BlockPrefetch: DISK_CACHE_INFORMATION_0_1,
+                ScalarPrefetch: struct {
+                    Minimum: WORD,
+                    Maximum: WORD,
+                    MaximumBlocks: WORD,
+                },
+                BlockPrefetch: struct {
+                    Minimum: WORD,
+                    Maximum: WORD,
+                },
             },
-        }
-        struct DISK_CACHE_INFORMATION_0_0 {
-            Minimum: WORD,
-            Maximum: WORD,
-            MaximumBlocks: WORD,
-        }
-        struct DISK_CACHE_INFORMATION_0_1 {
-            Minimum: WORD,
-            Maximum: WORD,
         }
         #[repr(i32)]
         enum DISK_CACHE_RETENTION_PRIORITY {
@@ -922,16 +907,14 @@ mod Windows {
             SizeOfPartitionInfo: DWORD,
             PartitionStyle: PARTITION_STYLE,
             Anonymous: union {
-                Mbr: DISK_PARTITION_INFO_0_0,
-                Gpt: DISK_PARTITION_INFO_0_1,
+                Mbr: struct {
+                    Signature: DWORD,
+                    CheckSum: DWORD,
+                },
+                Gpt: struct {
+                    DiskId: GUID,
+                },
             },
-        }
-        struct DISK_PARTITION_INFO_0_0 {
-            Signature: DWORD,
-            CheckSum: DWORD,
-        }
-        struct DISK_PARTITION_INFO_0_1 {
-            DiskId: GUID,
         }
         struct DISK_PERFORMANCE {
             BytesRead: LARGE_INTEGER,
@@ -1362,18 +1345,17 @@ mod Windows {
             ExtraInfoLength: DWORD,
         }
         struct FILE_LAYOUT_INFO_ENTRY {
-            BasicInformation: FILE_LAYOUT_INFO_ENTRY_0,
+            BasicInformation: struct {
+                CreationTime: LARGE_INTEGER,
+                LastAccessTime: LARGE_INTEGER,
+                LastWriteTime: LARGE_INTEGER,
+                ChangeTime: LARGE_INTEGER,
+                FileAttributes: DWORD,
+            },
             OwnerId: DWORD,
             SecurityId: DWORD,
             Usn: USN,
             StorageReserveId: STORAGE_RESERVE_ID,
-        }
-        struct FILE_LAYOUT_INFO_ENTRY_0 {
-            CreationTime: LARGE_INTEGER,
-            LastAccessTime: LARGE_INTEGER,
-            LastWriteTime: LARGE_INTEGER,
-            ChangeTime: LARGE_INTEGER,
-            FileAttributes: DWORD,
         }
         struct FILE_LAYOUT_NAME_ENTRY {
             NextNameOffset: DWORD,
@@ -2407,13 +2389,23 @@ mod Windows {
             MftReadBytes: DWORD,
             MftWrites: DWORD,
             MftWriteBytes: DWORD,
-            MftWritesUserLevel: NTFS_STATISTICS_0,
+            MftWritesUserLevel: struct {
+                Write: WORD,
+                Create: WORD,
+                SetInfo: WORD,
+                Flush: WORD,
+            },
             MftWritesFlushForLogFileFull: WORD,
             MftWritesLazyWriter: WORD,
             MftWritesUserRequest: WORD,
             Mft2Writes: DWORD,
             Mft2WriteBytes: DWORD,
-            Mft2WritesUserLevel: NTFS_STATISTICS_1,
+            Mft2WritesUserLevel: struct {
+                Write: WORD,
+                Create: WORD,
+                SetInfo: WORD,
+                Flush: WORD,
+            },
             Mft2WritesFlushForLogFileFull: WORD,
             Mft2WritesLazyWriter: WORD,
             Mft2WritesUserRequest: WORD,
@@ -2428,7 +2420,11 @@ mod Windows {
             BitmapWritesFlushForLogFileFull: WORD,
             BitmapWritesLazyWriter: WORD,
             BitmapWritesUserRequest: WORD,
-            BitmapWritesUserLevel: NTFS_STATISTICS_2,
+            BitmapWritesUserLevel: struct {
+                Write: WORD,
+                Create: WORD,
+                SetInfo: WORD,
+            },
             MftBitmapReads: DWORD,
             MftBitmapReadBytes: DWORD,
             MftBitmapWrites: DWORD,
@@ -2436,7 +2432,12 @@ mod Windows {
             MftBitmapWritesFlushForLogFileFull: WORD,
             MftBitmapWritesLazyWriter: WORD,
             MftBitmapWritesUserRequest: WORD,
-            MftBitmapWritesUserLevel: NTFS_STATISTICS_3,
+            MftBitmapWritesUserLevel: struct {
+                Write: WORD,
+                Create: WORD,
+                SetInfo: WORD,
+                Flush: WORD,
+            },
             UserIndexReads: DWORD,
             UserIndexReadBytes: DWORD,
             UserIndexWrites: DWORD,
@@ -2445,43 +2446,19 @@ mod Windows {
             LogFileReadBytes: DWORD,
             LogFileWrites: DWORD,
             LogFileWriteBytes: DWORD,
-            Allocate: NTFS_STATISTICS_4,
+            Allocate: struct {
+                Calls: DWORD,
+                Clusters: DWORD,
+                Hints: DWORD,
+                RunsReturned: DWORD,
+                HintsHonored: DWORD,
+                HintsClusters: DWORD,
+                Cache: DWORD,
+                CacheClusters: DWORD,
+                CacheMiss: DWORD,
+                CacheMissClusters: DWORD,
+            },
             DiskResourcesExhausted: DWORD,
-        }
-        struct NTFS_STATISTICS_0 {
-            Write: WORD,
-            Create: WORD,
-            SetInfo: WORD,
-            Flush: WORD,
-        }
-        struct NTFS_STATISTICS_1 {
-            Write: WORD,
-            Create: WORD,
-            SetInfo: WORD,
-            Flush: WORD,
-        }
-        struct NTFS_STATISTICS_2 {
-            Write: WORD,
-            Create: WORD,
-            SetInfo: WORD,
-        }
-        struct NTFS_STATISTICS_3 {
-            Write: WORD,
-            Create: WORD,
-            SetInfo: WORD,
-            Flush: WORD,
-        }
-        struct NTFS_STATISTICS_4 {
-            Calls: DWORD,
-            Clusters: DWORD,
-            Hints: DWORD,
-            RunsReturned: DWORD,
-            HintsHonored: DWORD,
-            HintsClusters: DWORD,
-            Cache: DWORD,
-            CacheClusters: DWORD,
-            CacheMiss: DWORD,
-            CacheMissClusters: DWORD,
         }
         struct NTFS_STATISTICS_EX {
             LogFileFullExceptions: DWORD,
@@ -2490,13 +2467,23 @@ mod Windows {
             MftReadBytes: DWORDLONG,
             MftWrites: DWORDLONG,
             MftWriteBytes: DWORDLONG,
-            MftWritesUserLevel: NTFS_STATISTICS_EX_0,
+            MftWritesUserLevel: struct {
+                Write: DWORD,
+                Create: DWORD,
+                SetInfo: DWORD,
+                Flush: DWORD,
+            },
             MftWritesFlushForLogFileFull: DWORD,
             MftWritesLazyWriter: DWORD,
             MftWritesUserRequest: DWORD,
             Mft2Writes: DWORDLONG,
             Mft2WriteBytes: DWORDLONG,
-            Mft2WritesUserLevel: NTFS_STATISTICS_EX_1,
+            Mft2WritesUserLevel: struct {
+                Write: DWORD,
+                Create: DWORD,
+                SetInfo: DWORD,
+                Flush: DWORD,
+            },
             Mft2WritesFlushForLogFileFull: DWORD,
             Mft2WritesLazyWriter: DWORD,
             Mft2WritesUserRequest: DWORD,
@@ -2511,7 +2498,12 @@ mod Windows {
             BitmapWritesFlushForLogFileFull: DWORD,
             BitmapWritesLazyWriter: DWORD,
             BitmapWritesUserRequest: DWORD,
-            BitmapWritesUserLevel: NTFS_STATISTICS_EX_2,
+            BitmapWritesUserLevel: struct {
+                Write: DWORD,
+                Create: DWORD,
+                SetInfo: DWORD,
+                Flush: DWORD,
+            },
             MftBitmapReads: DWORDLONG,
             MftBitmapReadBytes: DWORDLONG,
             MftBitmapWrites: DWORDLONG,
@@ -2519,7 +2511,12 @@ mod Windows {
             MftBitmapWritesFlushForLogFileFull: DWORD,
             MftBitmapWritesLazyWriter: DWORD,
             MftBitmapWritesUserRequest: DWORD,
-            MftBitmapWritesUserLevel: NTFS_STATISTICS_EX_3,
+            MftBitmapWritesUserLevel: struct {
+                Write: DWORD,
+                Create: DWORD,
+                SetInfo: DWORD,
+                Flush: DWORD,
+            },
             UserIndexReads: DWORDLONG,
             UserIndexReadBytes: DWORDLONG,
             UserIndexWrites: DWORDLONG,
@@ -2528,7 +2525,18 @@ mod Windows {
             LogFileReadBytes: DWORDLONG,
             LogFileWrites: DWORDLONG,
             LogFileWriteBytes: DWORDLONG,
-            Allocate: NTFS_STATISTICS_EX_4,
+            Allocate: struct {
+                Calls: DWORD,
+                RunsReturned: DWORD,
+                Hints: DWORD,
+                HintsHonored: DWORD,
+                Cache: DWORD,
+                CacheMiss: DWORD,
+                Clusters: DWORDLONG,
+                HintsClusters: DWORDLONG,
+                CacheClusters: DWORDLONG,
+                CacheMissClusters: DWORDLONG,
+            },
             DiskResourcesExhausted: DWORD,
             VolumeTrimCount: DWORDLONG,
             VolumeTrimTime: DWORDLONG,
@@ -2541,42 +2549,6 @@ mod Windows {
             NtfsFillStatInfoFromMftRecordCalledCount: DWORDLONG,
             NtfsFillStatInfoFromMftRecordBailedBecauseOfAttributeListCount: DWORDLONG,
             NtfsFillStatInfoFromMftRecordBailedBecauseOfNonResReparsePointCount: DWORDLONG,
-        }
-        struct NTFS_STATISTICS_EX_0 {
-            Write: DWORD,
-            Create: DWORD,
-            SetInfo: DWORD,
-            Flush: DWORD,
-        }
-        struct NTFS_STATISTICS_EX_1 {
-            Write: DWORD,
-            Create: DWORD,
-            SetInfo: DWORD,
-            Flush: DWORD,
-        }
-        struct NTFS_STATISTICS_EX_2 {
-            Write: DWORD,
-            Create: DWORD,
-            SetInfo: DWORD,
-            Flush: DWORD,
-        }
-        struct NTFS_STATISTICS_EX_3 {
-            Write: DWORD,
-            Create: DWORD,
-            SetInfo: DWORD,
-            Flush: DWORD,
-        }
-        struct NTFS_STATISTICS_EX_4 {
-            Calls: DWORD,
-            RunsReturned: DWORD,
-            Hints: DWORD,
-            HintsHonored: DWORD,
-            Cache: DWORD,
-            CacheMiss: DWORD,
-            Clusters: DWORDLONG,
-            HintsClusters: DWORDLONG,
-            CacheClusters: DWORDLONG,
-            CacheMissClusters: DWORDLONG,
         }
         struct NTFS_VOLUME_DATA_BUFFER {
             VolumeSerialNumber: LARGE_INTEGER,
@@ -2827,18 +2799,16 @@ mod Windows {
             Version: DWORD,
             Size: DWORD,
             Anonymous: union {
-                PR_IN: PERSISTENT_RESERVE_COMMAND_0_0,
-                PR_OUT: PERSISTENT_RESERVE_COMMAND_0_1,
+                PR_IN: struct {
+                    _bitfield: BYTE,
+                    AllocationLength: WORD,
+                },
+                PR_OUT: struct {
+                    _bitfield1: BYTE,
+                    _bitfield2: BYTE,
+                    ParameterList: [BYTE; 0],
+                },
             },
-        }
-        struct PERSISTENT_RESERVE_COMMAND_0_0 {
-            _bitfield: BYTE,
-            AllocationLength: WORD,
-        }
-        struct PERSISTENT_RESERVE_COMMAND_0_1 {
-            _bitfield1: BYTE,
-            _bitfield2: BYTE,
-            ParameterList: [BYTE; 0],
         }
         const PERSISTENT_VOLUME_STATE_BACKED_BY_WIM: i32 = 64;
         const PERSISTENT_VOLUME_STATE_CHKDSK_RAN_ONCE: i32 = 1024;
@@ -3346,12 +3316,11 @@ mod Windows {
             Flags: DWORD,
             FilterType: QUERY_FILE_LAYOUT_FILTER_TYPE,
             Reserved: DWORD,
-            Filter: QUERY_FILE_LAYOUT_INPUT_1,
-        }
-        union QUERY_FILE_LAYOUT_INPUT_1 {
-            ClusterRanges: [CLUSTER_RANGE; 1],
-            FileReferenceRanges: [FILE_REFERENCE_RANGE; 1],
-            StorageReserveIds: [STORAGE_RESERVE_ID; 1],
+            Filter: union {
+                ClusterRanges: [CLUSTER_RANGE; 1],
+                FileReferenceRanges: [FILE_REFERENCE_RANGE; 1],
+                StorageReserveIds: [STORAGE_RESERVE_ID; 1],
+            },
         }
         struct QUERY_FILE_LAYOUT_OUTPUT {
             FileEntryCount: DWORD,
@@ -3567,11 +3536,10 @@ mod Windows {
         struct SCM_BUS_DEDICATED_MEMORY_DEVICE_INFO {
             DeviceGuid: GUID,
             DeviceNumber: DWORD,
-            Flags: SCM_BUS_DEDICATED_MEMORY_DEVICE_INFO_0,
+            Flags: struct {
+                _bitfield: DWORD,
+            },
             DeviceSize: DWORDLONG,
-        }
-        struct SCM_BUS_DEDICATED_MEMORY_DEVICE_INFO_0 {
-            _bitfield: DWORD,
         }
         struct SCM_BUS_DEDICATED_MEMORY_STATE {
             ActivateState: BOOLEAN,
@@ -3614,14 +3582,13 @@ mod Windows {
             Size: DWORD,
             RuntimeFwActivationSupported: BOOLEAN,
             FirmwareActivationState: SCM_BUS_FIRMWARE_ACTIVATION_STATE,
-            FirmwareActivationCapability: SCM_BUS_RUNTIME_FW_ACTIVATION_INFO_0,
+            FirmwareActivationCapability: struct {
+                _bitfield: DWORD,
+            },
             EstimatedFirmwareActivationTimeInUSecs: DWORDLONG,
             EstimatedProcessorAccessQuiesceTimeInUSecs: DWORDLONG,
             EstimatedIOAccessQuiesceTimeInUSecs: DWORDLONG,
             PlatformSupportedMaxIOAccessQuiesceTimeInUSecs: DWORDLONG,
-        }
-        struct SCM_BUS_RUNTIME_FW_ACTIVATION_INFO_0 {
-            _bitfield: DWORD,
         }
         #[repr(i32)]
         enum SCM_BUS_SET_TYPE {
@@ -3888,10 +3855,9 @@ mod Windows {
         struct SCM_PD_REINITIALIZE_MEDIA_INPUT {
             Version: DWORD,
             Size: DWORD,
-            Options: SCM_PD_REINITIALIZE_MEDIA_INPUT_0,
-        }
-        struct SCM_PD_REINITIALIZE_MEDIA_INPUT_0 {
-            _bitfield: DWORD,
+            Options: struct {
+                _bitfield: DWORD,
+            },
         }
         struct SCM_PD_REINITIALIZE_MEDIA_OUTPUT {
             Version: DWORD,
@@ -4274,21 +4240,19 @@ mod Windows {
         const STORAGE_COMPONENT_ROLE_TIERING: i32 = 2;
         struct STORAGE_COUNTER {
             Type: STORAGE_COUNTER_TYPE,
-            Value: STORAGE_COUNTER_0,
+            Value: union {
+                ManufactureDate: struct {
+                    Week: DWORD,
+                    Year: DWORD,
+                },
+                AsUlonglong: DWORDLONG,
+            },
         }
         struct STORAGE_COUNTERS {
             Version: DWORD,
             Size: DWORD,
             NumberOfCounters: DWORD,
             Counters: [STORAGE_COUNTER; 1],
-        }
-        union STORAGE_COUNTER_0 {
-            ManufactureDate: STORAGE_COUNTER_0_0,
-            AsUlonglong: DWORDLONG,
-        }
-        struct STORAGE_COUNTER_0_0 {
-            Week: DWORD,
-            Year: DWORD,
         }
         #[repr(i32)]
         enum STORAGE_COUNTER_TYPE {
@@ -4621,14 +4585,13 @@ mod Windows {
         struct STORAGE_FEATURE_SUPPORT {
             Size: DWORD,
             Version: DWORD,
-            Flags: STORAGE_FEATURE_SUPPORT_0,
-            Reserved: [DWORDLONG; 6],
-        }
-        union STORAGE_FEATURE_SUPPORT_0 {
-            Anonymous: struct {
-                _bitfield: DWORDLONG,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: DWORDLONG,
+                },
+                AsUlonglong: DWORDLONG,
             },
-            AsUlonglong: DWORDLONG,
+            Reserved: [DWORDLONG; 6],
         }
         const STORAGE_FEATURE_SUPPORT_V1: i32 = 1;
         struct STORAGE_FRU_ID_DESCRIPTOR {
@@ -4683,13 +4646,12 @@ mod Windows {
         struct STORAGE_HW_ENDURANCE_INFO {
             ValidFields: DWORD,
             GroupId: DWORD,
-            Flags: STORAGE_HW_ENDURANCE_INFO_0,
+            Flags: struct {
+                _bitfield: DWORD,
+            },
             LifePercentage: DWORD,
             BytesReadCount: [BYTE; 16],
             ByteWriteCount: [BYTE; 16],
-        }
-        struct STORAGE_HW_ENDURANCE_INFO_0 {
-            _bitfield: DWORD,
         }
         struct STORAGE_HW_FIRMWARE_ACTIVATE {
             Version: DWORD,
@@ -4901,15 +4863,14 @@ mod Windows {
             TargetResetSupported: BOOLEAN,
             IoTimeoutValue: WORD,
             ExtraIoInfoSupported: BOOLEAN,
-            Flags: STORAGE_MINIPORT_DESCRIPTOR_0,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: BYTE,
+                },
+                AsBYTE: BYTE,
+            },
             Reserved0: [BYTE; 2],
             Reserved1: DWORD,
-        }
-        union STORAGE_MINIPORT_DESCRIPTOR_0 {
-            Anonymous: struct {
-                _bitfield: BYTE,
-            },
-            AsBYTE: BYTE,
         }
         const STORAGE_MINIPORT_DESCRIPTOR_V1_SIZE: i32 = 16;
         const STORAGE_OFFLOAD_MAX_TOKEN_LENGTH: i32 = 512;
@@ -4926,12 +4887,11 @@ mod Windows {
             Reserved: [BYTE; 2],
             TokenIdLength: [BYTE; 2],
             Anonymous: union {
-                StorageOffloadZeroDataToken: STORAGE_OFFLOAD_TOKEN_0_0,
+                StorageOffloadZeroDataToken: struct {
+                    Reserved2: [BYTE; 504],
+                },
                 Token: [BYTE; 504],
             },
-        }
-        struct STORAGE_OFFLOAD_TOKEN_0_0 {
-            Reserved2: [BYTE; 504],
         }
         const STORAGE_OFFLOAD_TOKEN_ID_LENGTH: i32 = 504;
         const STORAGE_OFFLOAD_TOKEN_INVALID: i32 = 2;
@@ -4946,23 +4906,20 @@ mod Windows {
             Version: DWORD,
             Size: DWORD,
             Reason: STORAGE_OPERATIONAL_STATUS_REASON,
-            RawBytes: STORAGE_OPERATIONAL_REASON_0,
-        }
-        union STORAGE_OPERATIONAL_REASON_0 {
-            ScsiSenseKey: STORAGE_OPERATIONAL_REASON_0_0,
-            NVDIMM_N: STORAGE_OPERATIONAL_REASON_0_1,
-            AsUlong: DWORD,
-        }
-        struct STORAGE_OPERATIONAL_REASON_0_0 {
-            SenseKey: BYTE,
-            ASC: BYTE,
-            ASCQ: BYTE,
-            Reserved: BYTE,
-        }
-        struct STORAGE_OPERATIONAL_REASON_0_1 {
-            CriticalHealth: BYTE,
-            ModuleHealth: [BYTE; 2],
-            ErrorThresholdStatus: BYTE,
+            RawBytes: union {
+                ScsiSenseKey: struct {
+                    SenseKey: BYTE,
+                    ASC: BYTE,
+                    ASCQ: BYTE,
+                    Reserved: BYTE,
+                },
+                NVDIMM_N: struct {
+                    CriticalHealth: BYTE,
+                    ModuleHealth: [BYTE; 2],
+                    ErrorThresholdStatus: BYTE,
+                },
+                AsUlong: DWORD,
+            },
         }
         #[repr(i32)]
         enum STORAGE_OPERATIONAL_STATUS_REASON {
@@ -5278,10 +5235,9 @@ mod Windows {
             Version: DWORD,
             Size: DWORD,
             TimeoutInSeconds: DWORD,
-            SanitizeOption: STORAGE_REINITIALIZE_MEDIA_0,
-        }
-        struct STORAGE_REINITIALIZE_MEDIA_0 {
-            _bitfield: DWORD,
+            SanitizeOption: struct {
+                _bitfield: DWORD,
+            },
         }
         #[repr(i32)]
         enum STORAGE_RESERVE_ID {
@@ -5347,17 +5303,16 @@ mod Windows {
         }
         union STORAGE_SPEC_VERSION {
             Anonymous: struct {
-                MinorVersion: STORAGE_SPEC_VERSION_0_0,
+                MinorVersion: union {
+                    Anonymous: struct {
+                        SubMinor: BYTE,
+                        Minor: BYTE,
+                    },
+                    AsUshort: WORD,
+                },
                 MajorVersion: WORD,
             },
             AsUlong: DWORD,
-        }
-        union STORAGE_SPEC_VERSION_0_0 {
-            Anonymous: struct {
-                SubMinor: BYTE,
-                Minor: BYTE,
-            },
-            AsUshort: WORD,
         }
         struct STORAGE_STACK_DESCRIPTOR {
             Version: DWORD,
@@ -5454,22 +5409,19 @@ mod Windows {
             Size: DWORD,
             DeviceType: STORAGE_ZONED_DEVICE_TYPES,
             ZoneCount: DWORD,
-            ZoneAttributes: STORAGE_ZONED_DEVICE_DESCRIPTOR_0,
+            ZoneAttributes: union {
+                SequentialRequiredZone: struct {
+                    MaxOpenZoneCount: DWORD,
+                    UnrestrictedRead: BOOLEAN,
+                    Reserved: [BYTE; 3],
+                },
+                SequentialPreferredZone: struct {
+                    OptimalOpenZoneCount: DWORD,
+                    Reserved: DWORD,
+                },
+            },
             ZoneGroupCount: DWORD,
             ZoneGroup: [STORAGE_ZONE_GROUP; 1],
-        }
-        union STORAGE_ZONED_DEVICE_DESCRIPTOR_0 {
-            SequentialRequiredZone: STORAGE_ZONED_DEVICE_DESCRIPTOR_0_0,
-            SequentialPreferredZone: STORAGE_ZONED_DEVICE_DESCRIPTOR_0_1,
-        }
-        struct STORAGE_ZONED_DEVICE_DESCRIPTOR_0_0 {
-            MaxOpenZoneCount: DWORD,
-            UnrestrictedRead: BOOLEAN,
-            Reserved: [BYTE; 3],
-        }
-        struct STORAGE_ZONED_DEVICE_DESCRIPTOR_0_1 {
-            OptimalOpenZoneCount: DWORD,
-            Reserved: DWORD,
         }
         #[repr(i32)]
         enum STORAGE_ZONED_DEVICE_TYPES {
@@ -5540,10 +5492,9 @@ mod Windows {
         const STREAM_CLEAR_ENCRYPTION: i32 = 4;
         struct STREAM_EXTENT_ENTRY {
             Flags: DWORD,
-            ExtentInformation: STREAM_EXTENT_ENTRY_0,
-        }
-        union STREAM_EXTENT_ENTRY_0 {
-            RetrievalPointers: RETRIEVAL_POINTERS_BUFFER,
+            ExtentInformation: union {
+                RetrievalPointers: RETRIEVAL_POINTERS_BUFFER,
+            },
         }
         const STREAM_EXTENT_ENTRY_ALL_EXTENTS: i32 = 2;
         const STREAM_EXTENT_ENTRY_AS_RETRIEVAL_POINTERS: i32 = 1;
@@ -5632,14 +5583,13 @@ mod Windows {
             MiniVersion: WORD,
         }
         struct TXFS_GET_METADATA_INFO_OUT {
-            TxfFileId: TXFS_GET_METADATA_INFO_OUT_0,
+            TxfFileId: struct {
+                LowPart: LONGLONG,
+                HighPart: LONGLONG,
+            },
             LockingTransaction: GUID,
             LastLsn: DWORDLONG,
             TransactionState: DWORD,
-        }
-        struct TXFS_GET_METADATA_INFO_OUT_0 {
-            LowPart: LONGLONG,
-            HighPart: LONGLONG,
         }
         struct TXFS_GET_TRANSACTED_VERSION {
             ThisBaseVersion: DWORD,

@@ -136,7 +136,7 @@ impl<'a> Parser<'a> {
                 // `Anonymous: struct { … }` (see `Struct::parse`), so it must not
                 // also be hoisted to a top-level `{Outer}_{n}` sibling. Its own
                 // non-anonymous nested descendants were still collected above.
-                if child.is_anonymous_record() {
+                if child.is_anonymous_record() || is_named_instance_record(&child) {
                     return Ok(());
                 }
                 let tag_name = child.name();
@@ -184,7 +184,7 @@ impl<'a> Parser<'a> {
                 // Recursively lift any named or anonymous nested struct/union
                 // declarations to the collector before processing the outer union.
                 self.process_nested_types(child, collector, extern_c)?;
-                if child.is_anonymous_record() {
+                if child.is_anonymous_record() || is_named_instance_record(&child) {
                     return Ok(());
                 }
                 let tag_name = child.name();

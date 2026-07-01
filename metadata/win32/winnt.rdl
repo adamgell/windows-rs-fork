@@ -631,10 +631,9 @@ mod Windows {
             Version: WORD,
             Reserved: WORD,
             AttributeCount: DWORD,
-            Attribute: CLAIM_SECURITY_ATTRIBUTES_INFORMATION_0,
-        }
-        union CLAIM_SECURITY_ATTRIBUTES_INFORMATION_0 {
-            pAttributeV1: PCLAIM_SECURITY_ATTRIBUTE_V1,
+            Attribute: union {
+                pAttributeV1: PCLAIM_SECURITY_ATTRIBUTE_V1,
+            },
         }
         const CLAIM_SECURITY_ATTRIBUTES_INFORMATION_VERSION: i32 = 1;
         const CLAIM_SECURITY_ATTRIBUTES_INFORMATION_VERSION_V1: i32 = 1;
@@ -657,14 +656,13 @@ mod Windows {
             Reserved: WORD,
             Flags: DWORD,
             ValueCount: DWORD,
-            Values: CLAIM_SECURITY_ATTRIBUTE_RELATIVE_V1_0,
-        }
-        union CLAIM_SECURITY_ATTRIBUTE_RELATIVE_V1_0 {
-            pInt64: [DWORD; 1],
-            pUint64: [DWORD; 1],
-            ppString: [DWORD; 1],
-            pFqbn: [DWORD; 1],
-            pOctetString: [DWORD; 1],
+            Values: union {
+                pInt64: [DWORD; 1],
+                pUint64: [DWORD; 1],
+                ppString: [DWORD; 1],
+                pFqbn: [DWORD; 1],
+                pOctetString: [DWORD; 1],
+            },
         }
         const CLAIM_SECURITY_ATTRIBUTE_TYPE_BOOLEAN: i32 = 6;
         const CLAIM_SECURITY_ATTRIBUTE_TYPE_FQBN: i32 = 4;
@@ -681,14 +679,13 @@ mod Windows {
             Reserved: WORD,
             Flags: DWORD,
             ValueCount: DWORD,
-            Values: CLAIM_SECURITY_ATTRIBUTE_V1_0,
-        }
-        union CLAIM_SECURITY_ATTRIBUTE_V1_0 {
-            pInt64: PLONG64,
-            pUint64: PDWORD64,
-            ppString: *mut PWSTR,
-            pFqbn: PCLAIM_SECURITY_ATTRIBUTE_FQBN_VALUE,
-            pOctetString: PCLAIM_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE,
+            Values: union {
+                pInt64: PLONG64,
+                pUint64: PDWORD64,
+                ppString: *mut PWSTR,
+                pFqbn: PCLAIM_SECURITY_ATTRIBUTE_FQBN_VALUE,
+                pOctetString: PCLAIM_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE,
+            },
         }
         const CLAIM_SECURITY_ATTRIBUTE_VALID_FLAGS: i32 = 63;
         const CLAIM_SECURITY_ATTRIBUTE_VALUE_CASE_SENSITIVE: i32 = 2;
@@ -1170,28 +1167,26 @@ mod Windows {
             LoadCount: UINT16,
             OemNameSize: UINT16,
             OemNameOffset: UINT32,
-            Flags: DRIVER_INFO_ENTRY_0,
-            Padding: UINT16,
-        }
-        union DRIVER_INFO_ENTRY_0 {
-            Anonymous: struct {
-                _bitfield: UINT16,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT16,
+                },
+                AsUInt16: UINT16,
             },
-            AsUInt16: UINT16,
+            Padding: UINT16,
         }
         const DRIVER_REPORT_DIGEST_MAX_SIZE: i32 = 64;
         const DRIVER_REPORT_NAME_MAX_LENGTH: i32 = 32;
         struct DRIVER_RUNTIME_REPORT {
             Header: RUNTIME_REPORT_HEADER,
             NumberOfDrivers: UINT16,
-            Flags: DRIVER_RUNTIME_REPORT_0,
-            DriverEntries: [DRIVER_INFO_ENTRY; 1],
-        }
-        union DRIVER_RUNTIME_REPORT_0 {
-            Anonymous: struct {
-                _bitfield: UINT16,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT16,
+                },
+                AsUInt16: UINT16,
             },
-            AsUInt16: UINT16,
+            DriverEntries: [DRIVER_INFO_ENTRY; 1],
         }
         const DUPLICATE_CLOSE_SOURCE: i32 = 1;
         const DUPLICATE_SAME_ACCESS: i32 = 2;
@@ -2140,94 +2135,73 @@ mod Windows {
             },
         }
         union IMAGE_AUX_SYMBOL {
-            Sym: IMAGE_AUX_SYMBOL_0,
-            File: IMAGE_AUX_SYMBOL_1,
-            Section: IMAGE_AUX_SYMBOL_2,
+            Sym: #[packed(2)] struct {
+                TagIndex: DWORD,
+                Misc: #[packed(2)] union {
+                    LnSz: struct {
+                        Linenumber: WORD,
+                        Size: WORD,
+                    },
+                    TotalSize: DWORD,
+                },
+                FcnAry: union {
+                    Function: #[packed(2)] struct {
+                        PointerToLinenumber: DWORD,
+                        PointerToNextFunction: DWORD,
+                    },
+                    Array: struct {
+                        Dimension: [WORD; 4],
+                    },
+                },
+                TvIndex: WORD,
+            },
+            File: struct {
+                Name: [BYTE; 18],
+            },
+            Section: #[packed(2)] struct {
+                Length: DWORD,
+                NumberOfRelocations: WORD,
+                NumberOfLinenumbers: WORD,
+                CheckSum: DWORD,
+                Number: SHORT,
+                Selection: BYTE,
+                bReserved: BYTE,
+                HighNumber: SHORT,
+            },
             TokenDef: IMAGE_AUX_SYMBOL_TOKEN_DEF,
-            CRC: IMAGE_AUX_SYMBOL_3,
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_0 {
-            TagIndex: DWORD,
-            Misc: IMAGE_AUX_SYMBOL_0_0,
-            FcnAry: IMAGE_AUX_SYMBOL_0_1,
-            TvIndex: WORD,
-        }
-        #[packed(2)]
-        union IMAGE_AUX_SYMBOL_0_0 {
-            LnSz: IMAGE_AUX_SYMBOL_0_0_0,
-            TotalSize: DWORD,
-        }
-        struct IMAGE_AUX_SYMBOL_0_0_0 {
-            Linenumber: WORD,
-            Size: WORD,
-        }
-        union IMAGE_AUX_SYMBOL_0_1 {
-            Function: IMAGE_AUX_SYMBOL_0_1_0,
-            Array: IMAGE_AUX_SYMBOL_0_1_1,
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_0_1_0 {
-            PointerToLinenumber: DWORD,
-            PointerToNextFunction: DWORD,
-        }
-        struct IMAGE_AUX_SYMBOL_0_1_1 {
-            Dimension: [WORD; 4],
-        }
-        struct IMAGE_AUX_SYMBOL_1 {
-            Name: [BYTE; 18],
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_2 {
-            Length: DWORD,
-            NumberOfRelocations: WORD,
-            NumberOfLinenumbers: WORD,
-            CheckSum: DWORD,
-            Number: SHORT,
-            Selection: BYTE,
-            bReserved: BYTE,
-            HighNumber: SHORT,
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_3 {
-            crc: DWORD,
-            rgbReserved: [BYTE; 14],
+            CRC: #[packed(2)] struct {
+                crc: DWORD,
+                rgbReserved: [BYTE; 14],
+            },
         }
         union IMAGE_AUX_SYMBOL_EX {
-            Sym: IMAGE_AUX_SYMBOL_EX_0,
-            File: IMAGE_AUX_SYMBOL_EX_1,
-            Section: IMAGE_AUX_SYMBOL_EX_2,
+            Sym: #[packed(2)] struct {
+                WeakDefaultSymIndex: DWORD,
+                WeakSearchType: DWORD,
+                rgbReserved: [BYTE; 12],
+            },
+            File: struct {
+                Name: [BYTE; 20],
+            },
+            Section: #[packed(2)] struct {
+                Length: DWORD,
+                NumberOfRelocations: WORD,
+                NumberOfLinenumbers: WORD,
+                CheckSum: DWORD,
+                Number: SHORT,
+                Selection: BYTE,
+                bReserved: BYTE,
+                HighNumber: SHORT,
+                rgbReserved: [BYTE; 2],
+            },
             Anonymous: struct {
                 TokenDef: IMAGE_AUX_SYMBOL_TOKEN_DEF,
                 rgbReserved: [BYTE; 2],
             },
-            CRC: IMAGE_AUX_SYMBOL_EX_4,
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_EX_0 {
-            WeakDefaultSymIndex: DWORD,
-            WeakSearchType: DWORD,
-            rgbReserved: [BYTE; 12],
-        }
-        struct IMAGE_AUX_SYMBOL_EX_1 {
-            Name: [BYTE; 20],
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_EX_2 {
-            Length: DWORD,
-            NumberOfRelocations: WORD,
-            NumberOfLinenumbers: WORD,
-            CheckSum: DWORD,
-            Number: SHORT,
-            Selection: BYTE,
-            bReserved: BYTE,
-            HighNumber: SHORT,
-            rgbReserved: [BYTE; 2],
-        }
-        #[packed(2)]
-        struct IMAGE_AUX_SYMBOL_EX_4 {
-            crc: DWORD,
-            rgbReserved: [BYTE; 16],
+            CRC: #[packed(2)] struct {
+                crc: DWORD,
+                rgbReserved: [BYTE; 16],
+            },
         }
         #[packed(2)]
         struct IMAGE_AUX_SYMBOL_TOKEN_DEF {
@@ -2346,7 +2320,12 @@ mod Windows {
         const IMAGE_DEBUG_TYPE_UNKNOWN: i32 = 0;
         const IMAGE_DEBUG_TYPE_VC_FEATURE: i32 = 12;
         struct IMAGE_DELAYLOAD_DESCRIPTOR {
-            Attributes: IMAGE_DELAYLOAD_DESCRIPTOR_0,
+            Attributes: union {
+                AllAttributes: DWORD,
+                Anonymous: struct {
+                    _bitfield: DWORD,
+                },
+            },
             DllNameRVA: DWORD,
             ModuleHandleRVA: DWORD,
             ImportAddressTableRVA: DWORD,
@@ -2354,12 +2333,6 @@ mod Windows {
             BoundImportAddressTableRVA: DWORD,
             UnloadInformationTableRVA: DWORD,
             TimeDateStamp: DWORD,
-        }
-        union IMAGE_DELAYLOAD_DESCRIPTOR_0 {
-            AllAttributes: DWORD,
-            Anonymous: struct {
-                _bitfield: DWORD,
-            },
         }
         const IMAGE_DIRECTORY_ENTRY_ARCHITECTURE: i32 = 7;
         const IMAGE_DIRECTORY_ENTRY_BASERELOC: i32 = 5;
@@ -2737,13 +2710,11 @@ mod Windows {
             _bitfield: WORD,
         }
         struct IMAGE_LINENUMBER {
-            Type: IMAGE_LINENUMBER_0,
+            Type: #[packed(2)] union {
+                SymbolTableIndex: DWORD,
+                VirtualAddress: DWORD,
+            },
             Linenumber: WORD,
-        }
-        #[packed(2)]
-        union IMAGE_LINENUMBER_0 {
-            SymbolTableIndex: DWORD,
-            VirtualAddress: DWORD,
         }
         struct IMAGE_LOAD_CONFIG_CODE_INTEGRITY {
             Flags: WORD,
@@ -2996,21 +2967,20 @@ mod Windows {
         struct IMAGE_POLICY_ENTRY {
             Type: IMAGE_POLICY_ENTRY_TYPE,
             PolicyId: IMAGE_POLICY_ID,
-            u: IMAGE_POLICY_ENTRY_0,
-        }
-        union IMAGE_POLICY_ENTRY_0 {
-            None: *const void,
-            BoolValue: BOOLEAN,
-            Int8Value: INT8,
-            UInt8Value: UINT8,
-            Int16Value: INT16,
-            UInt16Value: UINT16,
-            Int32Value: INT32,
-            UInt32Value: UINT32,
-            Int64Value: INT64,
-            UInt64Value: UINT64,
-            AnsiStringValue: PCSTR,
-            UnicodeStringValue: PCWSTR,
+            u: union {
+                None: *const void,
+                BoolValue: BOOLEAN,
+                Int8Value: INT8,
+                UInt8Value: UINT8,
+                Int16Value: INT16,
+                UInt16Value: UINT16,
+                Int32Value: INT32,
+                UInt32Value: UINT32,
+                Int64Value: INT64,
+                UInt64Value: UINT64,
+                AnsiStringValue: PCSTR,
+                UnicodeStringValue: PCWSTR,
+            },
         }
         #[repr(i32)]
         enum IMAGE_POLICY_ENTRY_TYPE {
@@ -3432,7 +3402,10 @@ mod Windows {
         const IMAGE_SCN_TYPE_NO_PAD: i32 = 8;
         struct IMAGE_SECTION_HEADER {
             Name: [BYTE; 8],
-            Misc: IMAGE_SECTION_HEADER_0,
+            Misc: union {
+                PhysicalAddress: DWORD,
+                VirtualSize: DWORD,
+            },
             VirtualAddress: DWORD,
             SizeOfRawData: DWORD,
             PointerToRawData: DWORD,
@@ -3441,10 +3414,6 @@ mod Windows {
             NumberOfRelocations: WORD,
             NumberOfLinenumbers: WORD,
             Characteristics: DWORD,
-        }
-        union IMAGE_SECTION_HEADER_0 {
-            PhysicalAddress: DWORD,
-            VirtualSize: DWORD,
         }
         const IMAGE_SEPARATE_DEBUG_FLAGS_MASK: i32 = 32768;
         struct IMAGE_SEPARATE_DEBUG_HEADER {
@@ -3490,7 +3459,14 @@ mod Windows {
         }
         #[packed(2)]
         struct IMAGE_SYMBOL {
-            N: IMAGE_SYMBOL_0,
+            N: #[packed(2)] union {
+                ShortName: [BYTE; 8],
+                Name: #[packed(2)] struct {
+                    Short: DWORD,
+                    Long: DWORD,
+                },
+                LongName: [DWORD; 2],
+            },
             Value: DWORD,
             SectionNumber: SHORT,
             Type: WORD,
@@ -3498,35 +3474,20 @@ mod Windows {
             NumberOfAuxSymbols: BYTE,
         }
         #[packed(2)]
-        union IMAGE_SYMBOL_0 {
-            ShortName: [BYTE; 8],
-            Name: IMAGE_SYMBOL_0_0,
-            LongName: [DWORD; 2],
-        }
-        #[packed(2)]
-        struct IMAGE_SYMBOL_0_0 {
-            Short: DWORD,
-            Long: DWORD,
-        }
-        #[packed(2)]
         struct IMAGE_SYMBOL_EX {
-            N: IMAGE_SYMBOL_EX_0,
+            N: #[packed(2)] union {
+                ShortName: [BYTE; 8],
+                Name: #[packed(2)] struct {
+                    Short: DWORD,
+                    Long: DWORD,
+                },
+                LongName: [DWORD; 2],
+            },
             Value: DWORD,
             SectionNumber: LONG,
             Type: WORD,
             StorageClass: BYTE,
             NumberOfAuxSymbols: BYTE,
-        }
-        #[packed(2)]
-        union IMAGE_SYMBOL_EX_0 {
-            ShortName: [BYTE; 8],
-            Name: IMAGE_SYMBOL_EX_0_0,
-            LongName: [DWORD; 2],
-        }
-        #[packed(2)]
-        struct IMAGE_SYMBOL_EX_0_0 {
-            Short: DWORD,
-            Long: DWORD,
         }
         const IMAGE_SYM_ABSOLUTE: i16 = -1;
         const IMAGE_SYM_CLASS_ARGUMENT: i32 = 9;
@@ -3587,22 +3548,20 @@ mod Windows {
         #[arch(X86)]
         type IMAGE_THUNK_DATA = IMAGE_THUNK_DATA32;
         struct IMAGE_THUNK_DATA32 {
-            u1: IMAGE_THUNK_DATA32_0,
-        }
-        union IMAGE_THUNK_DATA32_0 {
-            ForwarderString: DWORD,
-            Function: DWORD,
-            Ordinal: DWORD,
-            AddressOfData: DWORD,
+            u1: union {
+                ForwarderString: DWORD,
+                Function: DWORD,
+                Ordinal: DWORD,
+                AddressOfData: DWORD,
+            },
         }
         struct IMAGE_THUNK_DATA64 {
-            u1: IMAGE_THUNK_DATA64_0,
-        }
-        union IMAGE_THUNK_DATA64_0 {
-            ForwarderString: ULONGLONG,
-            Function: ULONGLONG,
-            Ordinal: ULONGLONG,
-            AddressOfData: ULONGLONG,
+            u1: union {
+                ForwarderString: ULONGLONG,
+                Function: ULONGLONG,
+                Ordinal: ULONGLONG,
+                AddressOfData: ULONGLONG,
+            },
         }
         #[arch(X64 | Arm64)]
         type IMAGE_TLS_DIRECTORY = IMAGE_TLS_DIRECTORY64;
@@ -4452,12 +4411,11 @@ mod Windows {
                 LowPart: DWORD,
                 HighPart: LONG,
             },
-            u: LARGE_INTEGER_1,
+            u: struct {
+                LowPart: DWORD,
+                HighPart: LONG,
+            },
             QuadPart: LONGLONG,
-        }
-        struct LARGE_INTEGER_1 {
-            LowPart: DWORD,
-            HighPart: LONG,
         }
         #[repr(i32)]
         enum LATENCY_TIME {
@@ -4468,20 +4426,17 @@ mod Windows {
         struct LDT_ENTRY {
             LimitLow: WORD,
             BaseLow: WORD,
-            HighWord: LDT_ENTRY_0,
-        }
-        union LDT_ENTRY_0 {
-            Bytes: LDT_ENTRY_0_0,
-            Bits: LDT_ENTRY_0_1,
-        }
-        struct LDT_ENTRY_0_0 {
-            BaseMid: BYTE,
-            Flags1: BYTE,
-            Flags2: BYTE,
-            BaseHi: BYTE,
-        }
-        struct LDT_ENTRY_0_1 {
-            _bitfield: DWORD,
+            HighWord: union {
+                Bytes: struct {
+                    BaseMid: BYTE,
+                    Flags1: BYTE,
+                    Flags2: BYTE,
+                    BaseHi: BYTE,
+                },
+                Bits: struct {
+                    _bitfield: DWORD,
+                },
+            },
         }
         struct LIST_ENTRY {
             Flink: *mut LIST_ENTRY,
@@ -5628,13 +5583,12 @@ mod Windows {
             MaxTimeParameter: DWORD,
             DefaultACValue: DWORD,
             DefaultDCValue: DWORD,
-            Flags: POWER_LIMIT_ATTRIBUTES_0,
-        }
-        union POWER_LIMIT_ATTRIBUTES_0 {
-            Anonymous: struct {
-                _bitfield: DWORD,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: DWORD,
+                },
+                AsUlong: DWORD,
             },
-            AsUlong: DWORD,
         }
         #[repr(i32)]
         enum POWER_LIMIT_TYPES {
@@ -6147,15 +6101,14 @@ mod Windows {
         }
         struct PROCESSOR_IDLESTATE_POLICY {
             Revision: WORD,
-            Flags: PROCESSOR_IDLESTATE_POLICY_0,
+            Flags: union {
+                AsWORD: WORD,
+                Anonymous: struct {
+                    _bitfield: WORD,
+                },
+            },
             PolicyCount: DWORD,
             Policy: [PROCESSOR_IDLESTATE_INFO; 3],
-        }
-        union PROCESSOR_IDLESTATE_POLICY_0 {
-            AsWORD: WORD,
-            Anonymous: struct {
-                _bitfield: WORD,
-            },
         }
         const PROCESSOR_IDLESTATE_POLICY_COUNT: i32 = 3;
         const PROCESSOR_INTEL_386: i32 = 386;
@@ -6177,19 +6130,18 @@ mod Windows {
             BusyAdjThreshold: BYTE,
             Anonymous: union {
                 Spare: BYTE,
-                Flags: PROCESSOR_PERFSTATE_POLICY_0_0,
+                Flags: union {
+                    AsBYTE: BYTE,
+                    Anonymous: struct {
+                        _bitfield: BYTE,
+                    },
+                },
             },
             TimeCheck: DWORD,
             IncreaseTime: DWORD,
             DecreaseTime: DWORD,
             IncreasePercent: DWORD,
             DecreasePercent: DWORD,
-        }
-        union PROCESSOR_PERFSTATE_POLICY_0_0 {
-            AsBYTE: BYTE,
-            Anonymous: struct {
-                _bitfield: BYTE,
-            },
         }
         const PROCESSOR_PERF_AUTONOMOUS_MODE_DISABLED: i32 = 0;
         const PROCESSOR_PERF_AUTONOMOUS_MODE_ENABLED: i32 = 1;
@@ -6953,10 +6905,9 @@ mod Windows {
             ReparseDataLength: WORD,
             Reserved: WORD,
             ReparseGuid: GUID,
-            GenericReparseBuffer: REPARSE_GUID_DATA_BUFFER_0,
-        }
-        struct REPARSE_GUID_DATA_BUFFER_0 {
-            DataBuffer: [BYTE; 1],
+            GenericReparseBuffer: struct {
+                DataBuffer: [BYTE; 1],
+            },
         }
         const REPARSE_GUID_DATA_BUFFER_HEADER_SIZE: i32 = 24;
         const RESOURCEMANAGER_ALL_ACCESS: i32 = 2031743;
@@ -7918,7 +7869,10 @@ mod Windows {
                 Alignment: ULONGLONG,
                 Region: ULONGLONG,
             },
-            HeaderArm64: SLIST_HEADER_1,
+            HeaderArm64: struct {
+                _bitfield1: ULONGLONG,
+                _bitfield2: ULONGLONG,
+            },
         }
         #[align(16)]
         #[arch(X64)]
@@ -7927,7 +7881,10 @@ mod Windows {
                 Alignment: ULONGLONG,
                 Region: ULONGLONG,
             },
-            HeaderX64: SLIST_HEADER_1,
+            HeaderX64: struct {
+                _bitfield1: ULONGLONG,
+                _bitfield2: ULONGLONG,
+            },
         }
         #[arch(X86)]
         union SLIST_HEADER {
@@ -7937,11 +7894,6 @@ mod Windows {
                 Depth: WORD,
                 CpuId: WORD,
             },
-        }
-        #[arch(X64 | Arm64)]
-        struct SLIST_HEADER_1 {
-            _bitfield1: ULONGLONG,
-            _bitfield2: ULONGLONG,
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const SMB_CCF_APP_INSTANCE_EA_NAME: String = "ClusteredApplicationInstance";
@@ -8365,28 +8317,27 @@ mod Windows {
             Size: DWORD,
             Type: CPU_SET_INFORMATION_TYPE,
             Anonymous: union {
-                CpuSet: SYSTEM_CPU_SET_INFORMATION_0_0,
-            },
-        }
-        struct SYSTEM_CPU_SET_INFORMATION_0_0 {
-            Id: DWORD,
-            Group: WORD,
-            LogicalProcessorIndex: BYTE,
-            CoreIndex: BYTE,
-            LastLevelCacheIndex: BYTE,
-            NumaNodeIndex: BYTE,
-            EfficiencyClass: BYTE,
-            Anonymous: union {
-                AllFlags: BYTE,
-                Anonymous: struct {
-                    _bitfield: BYTE,
+                CpuSet: struct {
+                    Id: DWORD,
+                    Group: WORD,
+                    LogicalProcessorIndex: BYTE,
+                    CoreIndex: BYTE,
+                    LastLevelCacheIndex: BYTE,
+                    NumaNodeIndex: BYTE,
+                    EfficiencyClass: BYTE,
+                    Anonymous: union {
+                        AllFlags: BYTE,
+                        Anonymous: struct {
+                            _bitfield: BYTE,
+                        },
+                    },
+                    Anonymous2: union {
+                        Reserved: DWORD,
+                        SchedulingClass: BYTE,
+                    },
+                    AllocationTag: DWORD64,
                 },
             },
-            Anonymous2: union {
-                Reserved: DWORD,
-                SchedulingClass: BYTE,
-            },
-            AllocationTag: DWORD64,
         }
         const SYSTEM_CPU_SET_INFORMATION_ALLOCATED: i32 = 2;
         const SYSTEM_CPU_SET_INFORMATION_ALLOCATED_TO_TARGET_PROCESS: i32 = 4;
@@ -8396,17 +8347,15 @@ mod Windows {
             ProcessorMask: ULONG_PTR,
             Relationship: LOGICAL_PROCESSOR_RELATIONSHIP,
             Anonymous: union {
-                ProcessorCore: SYSTEM_LOGICAL_PROCESSOR_INFORMATION_0_0,
-                NumaNode: SYSTEM_LOGICAL_PROCESSOR_INFORMATION_0_1,
+                ProcessorCore: struct {
+                    Flags: BYTE,
+                },
+                NumaNode: struct {
+                    NodeNumber: DWORD,
+                },
                 Cache: CACHE_DESCRIPTOR,
                 Reserved: [ULONGLONG; 2],
             },
-        }
-        struct SYSTEM_LOGICAL_PROCESSOR_INFORMATION_0_0 {
-            Flags: BYTE,
-        }
-        struct SYSTEM_LOGICAL_PROCESSOR_INFORMATION_0_1 {
-            NodeNumber: DWORD,
         }
         struct SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX {
             Relationship: LOGICAL_PROCESSOR_RELATIONSHIP,
@@ -8985,16 +8934,14 @@ mod Windows {
             RaceDll: PVOID,
             ActivationContext: *mut _ACTIVATION_CONTEXT,
             FinalizationCallback: PTP_SIMPLE_CALLBACK,
-            u: TP_CALLBACK_ENVIRON_V3_0,
+            u: union {
+                Flags: DWORD,
+                s: struct {
+                    _bitfield: DWORD,
+                },
+            },
             CallbackPriority: TP_CALLBACK_PRIORITY,
             Size: DWORD,
-        }
-        union TP_CALLBACK_ENVIRON_V3_0 {
-            Flags: DWORD,
-            s: TP_CALLBACK_ENVIRON_V3_0_0,
-        }
-        struct TP_CALLBACK_ENVIRON_V3_0_0 {
-            _bitfield: DWORD,
         }
         struct TP_CALLBACK_INSTANCE {}
         #[repr(i32)]
@@ -9137,12 +9084,11 @@ mod Windows {
                 LowPart: DWORD,
                 HighPart: DWORD,
             },
-            u: ULARGE_INTEGER_1,
+            u: struct {
+                LowPart: DWORD,
+                HighPart: DWORD,
+            },
             QuadPart: ULONGLONG,
-        }
-        struct ULARGE_INTEGER_1 {
-            LowPart: DWORD,
-            HighPart: DWORD,
         }
         type ULONGLONG = u64;
         struct UMS_CREATE_THREAD_ATTRIBUTES {
@@ -9443,20 +9389,17 @@ mod Windows {
         struct WOW64_LDT_ENTRY {
             LimitLow: WORD,
             BaseLow: WORD,
-            HighWord: WOW64_LDT_ENTRY_0,
-        }
-        union WOW64_LDT_ENTRY_0 {
-            Bytes: WOW64_LDT_ENTRY_0_0,
-            Bits: WOW64_LDT_ENTRY_0_1,
-        }
-        struct WOW64_LDT_ENTRY_0_0 {
-            BaseMid: BYTE,
-            Flags1: BYTE,
-            Flags2: BYTE,
-            BaseHi: BYTE,
-        }
-        struct WOW64_LDT_ENTRY_0_1 {
-            _bitfield: DWORD,
+            HighWord: union {
+                Bytes: struct {
+                    BaseMid: BYTE,
+                    Flags1: BYTE,
+                    Flags2: BYTE,
+                    BaseHi: BYTE,
+                },
+                Bits: struct {
+                    _bitfield: DWORD,
+                },
+            },
         }
         const WOW64_MAXIMUM_SUPPORTED_EXTENSION: i32 = 512;
         const WOW64_SIZE_OF_80387_REGISTERS: i32 = 80;

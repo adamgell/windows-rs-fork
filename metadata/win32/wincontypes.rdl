@@ -4,12 +4,11 @@ mod Windows {
         const ALTNUMPAD_BIT: i32 = 67108864;
         const CAPSLOCK_ON: i32 = 128;
         struct CHAR_INFO {
-            Char: CHAR_INFO_0,
+            Char: union {
+                UnicodeChar: WCHAR,
+                AsciiChar: CHAR,
+            },
             Attributes: WORD,
-        }
-        union CHAR_INFO_0 {
-            UnicodeChar: WCHAR,
-            AsciiChar: CHAR,
         }
         struct CONSOLE_FONT_INFO {
             nFont: DWORD,
@@ -32,14 +31,13 @@ mod Windows {
         type HPCON = *mut void;
         struct INPUT_RECORD {
             EventType: WORD,
-            Event: INPUT_RECORD_0,
-        }
-        union INPUT_RECORD_0 {
-            KeyEvent: KEY_EVENT_RECORD,
-            MouseEvent: MOUSE_EVENT_RECORD,
-            WindowBufferSizeEvent: WINDOW_BUFFER_SIZE_RECORD,
-            MenuEvent: MENU_EVENT_RECORD,
-            FocusEvent: FOCUS_EVENT_RECORD,
+            Event: union {
+                KeyEvent: KEY_EVENT_RECORD,
+                MouseEvent: MOUSE_EVENT_RECORD,
+                WindowBufferSizeEvent: WINDOW_BUFFER_SIZE_RECORD,
+                MenuEvent: MENU_EVENT_RECORD,
+                FocusEvent: FOCUS_EVENT_RECORD,
+            },
         }
         const KEY_EVENT: i32 = 1;
         struct KEY_EVENT_RECORD {
@@ -47,12 +45,11 @@ mod Windows {
             wRepeatCount: WORD,
             wVirtualKeyCode: WORD,
             wVirtualScanCode: WORD,
-            uChar: KEY_EVENT_RECORD_0,
+            uChar: union {
+                UnicodeChar: WCHAR,
+                AsciiChar: CHAR,
+            },
             dwControlKeyState: DWORD,
-        }
-        union KEY_EVENT_RECORD_0 {
-            UnicodeChar: WCHAR,
-            AsciiChar: CHAR,
         }
         const LEFT_ALT_PRESSED: i32 = 2;
         const LEFT_CTRL_PRESSED: i32 = 8;

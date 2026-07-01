@@ -220,13 +220,12 @@ mod Windows {
             Purpose: WINBIO_BIR_PURPOSE,
             DataQuality: WINBIO_BIR_QUALITY,
             CreationDate: LARGE_INTEGER,
-            ValidityPeriod: WINBIO_BIR_HEADER_0,
+            ValidityPeriod: struct {
+                BeginDate: LARGE_INTEGER,
+                EndDate: LARGE_INTEGER,
+            },
             BiometricDataFormat: WINBIO_REGISTERED_FORMAT,
             ProductId: WINBIO_REGISTERED_FORMAT,
-        }
-        struct WINBIO_BIR_HEADER_0 {
-            BeginDate: LARGE_INTEGER,
-            EndDate: LARGE_INTEGER,
         }
         type WINBIO_BIR_PURPOSE = UCHAR;
         type WINBIO_BIR_QUALITY = CHAR;
@@ -316,25 +315,21 @@ mod Windows {
         }
         struct WINBIO_EVENT {
             Type: WINBIO_EVENT_TYPE,
-            Parameters: WINBIO_EVENT_0,
-        }
-        union WINBIO_EVENT_0 {
-            Unclaimed: WINBIO_EVENT_0_0,
-            UnclaimedIdentify: WINBIO_EVENT_0_1,
-            Error: WINBIO_EVENT_0_2,
-        }
-        struct WINBIO_EVENT_0_0 {
-            UnitId: WINBIO_UNIT_ID,
-            RejectDetail: WINBIO_REJECT_DETAIL,
-        }
-        struct WINBIO_EVENT_0_1 {
-            UnitId: WINBIO_UNIT_ID,
-            Identity: WINBIO_IDENTITY,
-            SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
-            RejectDetail: WINBIO_REJECT_DETAIL,
-        }
-        struct WINBIO_EVENT_0_2 {
-            ErrorCode: HRESULT,
+            Parameters: union {
+                Unclaimed: struct {
+                    UnitId: WINBIO_UNIT_ID,
+                    RejectDetail: WINBIO_REJECT_DETAIL,
+                },
+                UnclaimedIdentify: struct {
+                    UnitId: WINBIO_UNIT_ID,
+                    Identity: WINBIO_IDENTITY,
+                    SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
+                    RejectDetail: WINBIO_REJECT_DETAIL,
+                },
+                Error: struct {
+                    ErrorCode: HRESULT,
+                },
+            },
         }
         const WINBIO_EVENT_ERROR: WINBIO_EVENT_TYPE = 4294967295;
         const WINBIO_EVENT_FP_UNCLAIMED: WINBIO_EVENT_TYPE = 1;
@@ -343,47 +338,38 @@ mod Windows {
         struct WINBIO_EXTENDED_ENGINE_INFO {
             GenericEngineCapabilities: WINBIO_CAPABILITIES,
             Factor: WINBIO_BIOMETRIC_TYPE,
-            Specific: WINBIO_EXTENDED_ENGINE_INFO_0,
-        }
-        union WINBIO_EXTENDED_ENGINE_INFO_0 {
-            Null: ULONG32,
-            FacialFeatures: WINBIO_EXTENDED_ENGINE_INFO_0_0,
-            Fingerprint: WINBIO_EXTENDED_ENGINE_INFO_0_1,
-            Iris: WINBIO_EXTENDED_ENGINE_INFO_0_2,
-            Voice: WINBIO_EXTENDED_ENGINE_INFO_0_3,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_0 {
-            Capabilities: WINBIO_CAPABILITIES,
-            EnrollmentRequirements: WINBIO_EXTENDED_ENGINE_INFO_0_0_0,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_0_0 {
-            Null: ULONG32,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_1 {
-            Capabilities: WINBIO_CAPABILITIES,
-            EnrollmentRequirements: WINBIO_EXTENDED_ENGINE_INFO_0_1_0,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_1_0 {
-            GeneralSamples: ULONG,
-            Center: ULONG,
-            TopEdge: ULONG,
-            BottomEdge: ULONG,
-            LeftEdge: ULONG,
-            RightEdge: ULONG,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_2 {
-            Capabilities: WINBIO_CAPABILITIES,
-            EnrollmentRequirements: WINBIO_EXTENDED_ENGINE_INFO_0_2_0,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_2_0 {
-            Null: ULONG32,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_3 {
-            Capabilities: WINBIO_CAPABILITIES,
-            EnrollmentRequirements: WINBIO_EXTENDED_ENGINE_INFO_0_3_0,
-        }
-        struct WINBIO_EXTENDED_ENGINE_INFO_0_3_0 {
-            Null: ULONG32,
+            Specific: union {
+                Null: ULONG32,
+                FacialFeatures: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                    EnrollmentRequirements: struct {
+                        Null: ULONG32,
+                    },
+                },
+                Fingerprint: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                    EnrollmentRequirements: struct {
+                        GeneralSamples: ULONG,
+                        Center: ULONG,
+                        TopEdge: ULONG,
+                        BottomEdge: ULONG,
+                        LeftEdge: ULONG,
+                        RightEdge: ULONG,
+                    },
+                },
+                Iris: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                    EnrollmentRequirements: struct {
+                        Null: ULONG32,
+                    },
+                },
+                Voice: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                    EnrollmentRequirements: struct {
+                        Null: ULONG32,
+                    },
+                },
+            },
         }
         struct WINBIO_EXTENDED_ENROLLMENT_PARAMETERS {
             Size: SIZE_T,
@@ -395,108 +381,90 @@ mod Windows {
             PercentComplete: ULONG,
             Factor: WINBIO_BIOMETRIC_TYPE,
             SubFactor: WINBIO_BIOMETRIC_SUBTYPE,
-            Specific: WINBIO_EXTENDED_ENROLLMENT_STATUS_0,
-        }
-        union WINBIO_EXTENDED_ENROLLMENT_STATUS_0 {
-            Null: ULONG32,
-            FacialFeatures: WINBIO_EXTENDED_ENROLLMENT_STATUS_0_0,
-            Fingerprint: WINBIO_EXTENDED_ENROLLMENT_STATUS_0_1,
-            Iris: WINBIO_EXTENDED_ENROLLMENT_STATUS_0_2,
-            Voice: WINBIO_EXTENDED_ENROLLMENT_STATUS_0_3,
-        }
-        struct WINBIO_EXTENDED_ENROLLMENT_STATUS_0_0 {
-            BoundingBox: RECT,
-            Distance: LONG,
-            OpaqueEngineData: WINBIO_EXTENDED_ENROLLMENT_STATUS_0_0_0,
-        }
-        struct WINBIO_EXTENDED_ENROLLMENT_STATUS_0_0_0 {
-            AdapterId: WINBIO_UUID,
-            Data: [ULONG; 78],
-        }
-        struct WINBIO_EXTENDED_ENROLLMENT_STATUS_0_1 {
-            GeneralSamples: ULONG,
-            Center: ULONG,
-            TopEdge: ULONG,
-            BottomEdge: ULONG,
-            LeftEdge: ULONG,
-            RightEdge: ULONG,
-        }
-        struct WINBIO_EXTENDED_ENROLLMENT_STATUS_0_2 {
-            EyeBoundingBox_1: RECT,
-            EyeBoundingBox_2: RECT,
-            PupilCenter_1: POINT,
-            PupilCenter_2: POINT,
-            Distance: LONG,
-            GridPointCompletionPercent: ULONG,
-            GridPointIndex: UINT16,
-            Point3D: WINBIO_EXTENDED_ENROLLMENT_STATUS_0_2_0,
-            StopCaptureAndShowCriticalFeedback: BOOL,
-        }
-        struct WINBIO_EXTENDED_ENROLLMENT_STATUS_0_2_0 {
-            X: f64,
-            Y: f64,
-            Z: f64,
-        }
-        struct WINBIO_EXTENDED_ENROLLMENT_STATUS_0_3 {
-            Reserved: ULONG32,
+            Specific: union {
+                Null: ULONG32,
+                FacialFeatures: struct {
+                    BoundingBox: RECT,
+                    Distance: LONG,
+                    OpaqueEngineData: struct {
+                        AdapterId: WINBIO_UUID,
+                        Data: [ULONG; 78],
+                    },
+                },
+                Fingerprint: struct {
+                    GeneralSamples: ULONG,
+                    Center: ULONG,
+                    TopEdge: ULONG,
+                    BottomEdge: ULONG,
+                    LeftEdge: ULONG,
+                    RightEdge: ULONG,
+                },
+                Iris: struct {
+                    EyeBoundingBox_1: RECT,
+                    EyeBoundingBox_2: RECT,
+                    PupilCenter_1: POINT,
+                    PupilCenter_2: POINT,
+                    Distance: LONG,
+                    GridPointCompletionPercent: ULONG,
+                    GridPointIndex: UINT16,
+                    Point3D: struct {
+                        X: f64,
+                        Y: f64,
+                        Z: f64,
+                    },
+                    StopCaptureAndShowCriticalFeedback: BOOL,
+                },
+                Voice: struct {
+                    Reserved: ULONG32,
+                },
+            },
         }
         struct WINBIO_EXTENDED_SENSOR_INFO {
             GenericSensorCapabilities: WINBIO_CAPABILITIES,
             Factor: WINBIO_BIOMETRIC_TYPE,
-            Specific: WINBIO_EXTENDED_SENSOR_INFO_0,
-        }
-        union WINBIO_EXTENDED_SENSOR_INFO_0 {
-            Null: ULONG32,
-            FacialFeatures: WINBIO_EXTENDED_SENSOR_INFO_0_0,
-            Fingerprint: WINBIO_EXTENDED_SENSOR_INFO_0_1,
-            Iris: WINBIO_EXTENDED_SENSOR_INFO_0_2,
-            Voice: WINBIO_EXTENDED_SENSOR_INFO_0_3,
-        }
-        struct WINBIO_EXTENDED_SENSOR_INFO_0_0 {
-            FrameSize: RECT,
-            FrameOffset: POINT,
-            MandatoryOrientation: WINBIO_ORIENTATION,
-            HardwareInfo: WINBIO_EXTENDED_SENSOR_INFO_0_0_0,
-        }
-        struct WINBIO_EXTENDED_SENSOR_INFO_0_0_0 {
-            ColorSensorId: [WCHAR; 260],
-            InfraredSensorId: [WCHAR; 260],
-            InfraredSensorRotationAngle: UINT32,
-        }
-        struct WINBIO_EXTENDED_SENSOR_INFO_0_1 {
-            Reserved: ULONG32,
-        }
-        struct WINBIO_EXTENDED_SENSOR_INFO_0_2 {
-            FrameSize: RECT,
-            FrameOffset: POINT,
-            MandatoryOrientation: WINBIO_ORIENTATION,
-        }
-        struct WINBIO_EXTENDED_SENSOR_INFO_0_3 {
-            Reserved: ULONG32,
+            Specific: union {
+                Null: ULONG32,
+                FacialFeatures: struct {
+                    FrameSize: RECT,
+                    FrameOffset: POINT,
+                    MandatoryOrientation: WINBIO_ORIENTATION,
+                    HardwareInfo: struct {
+                        ColorSensorId: [WCHAR; 260],
+                        InfraredSensorId: [WCHAR; 260],
+                        InfraredSensorRotationAngle: UINT32,
+                    },
+                },
+                Fingerprint: struct {
+                    Reserved: ULONG32,
+                },
+                Iris: struct {
+                    FrameSize: RECT,
+                    FrameOffset: POINT,
+                    MandatoryOrientation: WINBIO_ORIENTATION,
+                },
+                Voice: struct {
+                    Reserved: ULONG32,
+                },
+            },
         }
         struct WINBIO_EXTENDED_STORAGE_INFO {
             GenericStorageCapabilities: WINBIO_CAPABILITIES,
             Factor: WINBIO_BIOMETRIC_TYPE,
-            Specific: WINBIO_EXTENDED_STORAGE_INFO_0,
-        }
-        union WINBIO_EXTENDED_STORAGE_INFO_0 {
-            Null: ULONG32,
-            FacialFeatures: WINBIO_EXTENDED_STORAGE_INFO_0_0,
-            Fingerprint: WINBIO_EXTENDED_STORAGE_INFO_0_1,
-            Iris: WINBIO_EXTENDED_STORAGE_INFO_0_2,
-            Voice: WINBIO_EXTENDED_STORAGE_INFO_0_3,
-        }
-        struct WINBIO_EXTENDED_STORAGE_INFO_0_0 {
-            Capabilities: WINBIO_CAPABILITIES,
-        }
-        struct WINBIO_EXTENDED_STORAGE_INFO_0_1 {
-            Capabilities: WINBIO_CAPABILITIES,
-        }
-        struct WINBIO_EXTENDED_STORAGE_INFO_0_2 {
-            Capabilities: WINBIO_CAPABILITIES,
-        }
-        struct WINBIO_EXTENDED_STORAGE_INFO_0_3 {
-            Capabilities: WINBIO_CAPABILITIES,
+            Specific: union {
+                Null: ULONG32,
+                FacialFeatures: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                },
+                Fingerprint: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                },
+                Iris: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                },
+                Voice: struct {
+                    Capabilities: WINBIO_CAPABILITIES,
+                },
+            },
         }
         struct WINBIO_EXTENDED_UNIT_STATUS {
             Availability: WINBIO_SENSOR_STATUS,
@@ -559,18 +527,16 @@ mod Windows {
         }
         struct WINBIO_IDENTITY {
             Type: WINBIO_IDENTITY_TYPE,
-            Value: WINBIO_IDENTITY_0,
-        }
-        union WINBIO_IDENTITY_0 {
-            Null: ULONG,
-            Wildcard: ULONG,
-            TemplateGuid: GUID,
-            AccountSid: WINBIO_IDENTITY_0_0,
-            SecureId: [UCHAR; 32],
-        }
-        struct WINBIO_IDENTITY_0_0 {
-            Size: ULONG,
-            Data: [UCHAR; 68],
+            Value: union {
+                Null: ULONG,
+                Wildcard: ULONG,
+                TemplateGuid: GUID,
+                AccountSid: struct {
+                    Size: ULONG,
+                    Data: [UCHAR; 68],
+                },
+                SecureId: [UCHAR; 32],
+            },
         }
         const WINBIO_IDENTITY_SECURE_ID_SIZE: u32 = 32;
         type WINBIO_IDENTITY_TYPE = ULONG;
@@ -684,11 +650,10 @@ mod Windows {
             TrackingId: ULONGLONG,
             Ticket: WINBIO_PROTECTION_TICKET,
             Properties: WINBIO_PRESENCE_PROPERTIES,
-            Authorization: WINBIO_PRESENCE_0,
-        }
-        struct WINBIO_PRESENCE_0 {
-            Size: ULONG,
-            Data: [UCHAR; 32],
+            Authorization: struct {
+                Size: ULONG,
+                Data: [UCHAR; 32],
+            },
         }
         type WINBIO_PRESENCE_CHANGE = ULONG;
         const WINBIO_PRESENCE_CHANGE_TYPE_ARRIVE: WINBIO_PRESENCE_CHANGE = 2;
@@ -698,24 +663,21 @@ mod Windows {
         const WINBIO_PRESENCE_CHANGE_TYPE_UNKNOWN: WINBIO_PRESENCE_CHANGE = 0;
         const WINBIO_PRESENCE_CHANGE_TYPE_UPDATE_ALL: WINBIO_PRESENCE_CHANGE = 1;
         union WINBIO_PRESENCE_PROPERTIES {
-            FacialFeatures: WINBIO_PRESENCE_PROPERTIES_0,
-            Iris: WINBIO_PRESENCE_PROPERTIES_1,
-        }
-        struct WINBIO_PRESENCE_PROPERTIES_0 {
-            BoundingBox: RECT,
-            Distance: LONG,
-            OpaqueEngineData: WINBIO_PRESENCE_PROPERTIES_0_0,
-        }
-        struct WINBIO_PRESENCE_PROPERTIES_0_0 {
-            AdapterId: WINBIO_UUID,
-            Data: [ULONG; 78],
-        }
-        struct WINBIO_PRESENCE_PROPERTIES_1 {
-            EyeBoundingBox_1: RECT,
-            EyeBoundingBox_2: RECT,
-            PupilCenter_1: POINT,
-            PupilCenter_2: POINT,
-            Distance: LONG,
+            FacialFeatures: struct {
+                BoundingBox: RECT,
+                Distance: LONG,
+                OpaqueEngineData: struct {
+                    AdapterId: WINBIO_UUID,
+                    Data: [ULONG; 78],
+                },
+            },
+            Iris: struct {
+                EyeBoundingBox_1: RECT,
+                EyeBoundingBox_2: RECT,
+                PupilCenter_1: POINT,
+                PupilCenter_2: POINT,
+                Distance: LONG,
+            },
         }
         const WINBIO_PROPERTY_ANTI_SPOOF_POLICY: WINBIO_PROPERTY_ID = 1;
         const WINBIO_PROPERTY_EXTENDED_ENGINE_INFO: WINBIO_PROPERTY_ID = 3;

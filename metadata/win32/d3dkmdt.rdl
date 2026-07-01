@@ -59,14 +59,13 @@ mod Windows {
         struct D3DKMDT_GAMMA_RAMP {
             Type: D3DDDI_GAMMARAMP_TYPE,
             DataSize: SIZE_T,
-            Data: D3DKMDT_GAMMA_RAMP_0,
-        }
-        union D3DKMDT_GAMMA_RAMP_0 {
-            pRgb256x3x16: *mut D3DDDI_GAMMA_RAMP_RGB256x3x16,
-            pDxgi1: *mut D3DDDI_GAMMA_RAMP_DXGI_1,
-            p3x4: *mut D3DKMDT_3x4_COLORSPACE_TRANSFORM,
-            pMatrixV2: *mut D3DKMDT_COLORSPACE_TRANSFORM_MATRIX_V2,
-            pRaw: *mut void,
+            Data: union {
+                pRgb256x3x16: *mut D3DDDI_GAMMA_RAMP_RGB256x3x16,
+                pDxgi1: *mut D3DDDI_GAMMA_RAMP_DXGI_1,
+                p3x4: *mut D3DKMDT_3x4_COLORSPACE_TRANSFORM,
+                pMatrixV2: *mut D3DKMDT_COLORSPACE_TRANSFORM_MATRIX_V2,
+                pRaw: *mut void,
+            },
         }
         struct D3DKMDT_GDISURFACEDATA {
             Width: UINT,
@@ -171,11 +170,10 @@ mod Windows {
             Origin: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN,
             RangeLimits: D3DKMDT_FREQUENCY_RANGE,
             ConstraintType: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT,
-            Constraint: D3DKMDT_MONITOR_FREQUENCY_RANGE_0,
-        }
-        union D3DKMDT_MONITOR_FREQUENCY_RANGE_0 {
-            ActiveSize: D3DKMDT_2DREGION,
-            MaxPixelRate: SIZE_T,
+            Constraint: union {
+                ActiveSize: D3DKMDT_2DREGION,
+                MaxPixelRate: SIZE_T,
+            },
         }
         #[repr(i32)]
         enum D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT {
@@ -313,12 +311,11 @@ mod Windows {
             HSyncFreq: D3DDDI_RATIONAL,
             PixelRate: SIZE_T,
             Anonymous: union {
-                AdditionalSignalInfo: D3DKMDT_VIDEO_SIGNAL_INFO_0_0,
+                AdditionalSignalInfo: struct {
+                    _bitfield: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING,
+                },
                 ScanLineOrdering: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING,
             },
-        }
-        struct D3DKMDT_VIDEO_SIGNAL_INFO_0_0 {
-            _bitfield: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING,
         }
         #[repr(i32)]
         enum D3DKMDT_VIDEO_SIGNAL_STANDARD {
@@ -459,11 +456,10 @@ mod Windows {
         struct D3DKMDT_VIDPN_SOURCE_MODE {
             Id: D3DKMDT_VIDEO_PRESENT_SOURCE_MODE_ID,
             Type: D3DKMDT_VIDPN_SOURCE_MODE_TYPE,
-            Format: D3DKMDT_VIDPN_SOURCE_MODE_0,
-        }
-        union D3DKMDT_VIDPN_SOURCE_MODE_0 {
-            Graphics: D3DKMDT_GRAPHICS_RENDERING_FORMAT,
-            Text: D3DKMDT_TEXT_RENDERING_FORMAT,
+            Format: union {
+                Graphics: D3DKMDT_GRAPHICS_RENDERING_FORMAT,
+                Text: D3DKMDT_TEXT_RENDERING_FORMAT,
+            },
         }
         #[repr(i32)]
         enum D3DKMDT_VIDPN_SOURCE_MODE_TYPE {
@@ -1003,16 +999,14 @@ mod Windows {
         struct DXGK_BRIGHTNESS_SENSOR_DATA {
             Size: UINT32,
             Anonymous: #[packed(1)] union {
-                Flags: DXGK_BRIGHTNESS_SENSOR_DATA_0_0,
+                Flags: #[packed(1)] struct {
+                    _bitfield: UINT,
+                },
                 ValidSensorValues: UINT,
             },
             AlsReading: f32,
             Chromaticity: DXGK_BRIGHTNESS_SENSOR_DATA_CHROMATICITY,
             ColorTemperature: f32,
-        }
-        #[packed(1)]
-        struct DXGK_BRIGHTNESS_SENSOR_DATA_0_0 {
-            _bitfield: UINT,
         }
         #[packed(1)]
         struct DXGK_BRIGHTNESS_SENSOR_DATA_CHROMATICITY {

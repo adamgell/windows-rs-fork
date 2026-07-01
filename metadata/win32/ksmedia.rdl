@@ -368,15 +368,14 @@ mod Windows {
         }
         struct KSAUDIOMODULE_NOTIFICATION {
             Anonymous: union {
-                ProviderId: KSAUDIOMODULE_NOTIFICATION_0_0,
+                ProviderId: struct {
+                    DeviceId: GUID,
+                    ClassId: GUID,
+                    InstanceId: ULONG,
+                    Reserved: ULONG,
+                },
                 Alignment: LONGLONG,
             },
-        }
-        struct KSAUDIOMODULE_NOTIFICATION_0_0 {
-            DeviceId: GUID,
-            ClassId: GUID,
-            InstanceId: ULONG,
-            Reserved: ULONG,
         }
         struct KSAUDIOMODULE_PROPERTY {
             Property: KSPROPERTY,
@@ -527,13 +526,12 @@ mod Windows {
         const KSCAMERA_EXTENDEDPROP_BACKGROUNDSEGMENTATION_BLUR: i32 = 1;
         struct KSCAMERA_EXTENDEDPROP_BACKGROUNDSEGMENTATION_CONFIGCAPS {
             Resolution: SIZE,
-            MaxFrameRate: KSCAMERA_EXTENDEDPROP_BACKGROUNDSEGMENTATION_CONFIGCAPS_0,
+            MaxFrameRate: struct {
+                Numerator: LONG,
+                Denominator: LONG,
+            },
             MaskResolution: SIZE,
             SubType: GUID,
-        }
-        struct KSCAMERA_EXTENDEDPROP_BACKGROUNDSEGMENTATION_CONFIGCAPS_0 {
-            Numerator: LONG,
-            Denominator: LONG,
         }
         const KSCAMERA_EXTENDEDPROP_BACKGROUNDSEGMENTATION_MASK: i32 = 2;
         const KSCAMERA_EXTENDEDPROP_BACKGROUNDSEGMENTATION_OFF: i32 = 0;
@@ -800,15 +798,14 @@ mod Windows {
         const KSCAMERA_EXTENDEDPROP_SECUREMODE_DISABLED: i32 = 1;
         const KSCAMERA_EXTENDEDPROP_SECUREMODE_ENABLED: i32 = 2;
         struct KSCAMERA_EXTENDEDPROP_VALUE {
-            Value: KSCAMERA_EXTENDEDPROP_VALUE_0,
-        }
-        union KSCAMERA_EXTENDEDPROP_VALUE_0 {
-            dbl: f64,
-            ull: ULONGLONG,
-            ul: ULONG,
-            ratio: ULARGE_INTEGER,
-            l: LONG,
-            ll: LONGLONG,
+            Value: union {
+                dbl: f64,
+                ull: ULONGLONG,
+                ul: ULONG,
+                ratio: ULARGE_INTEGER,
+                l: LONG,
+                ll: LONGLONG,
+            },
         }
         const KSCAMERA_EXTENDEDPROP_VFR_OFF: i32 = 0;
         const KSCAMERA_EXTENDEDPROP_VFR_ON: i32 = 1;
@@ -990,21 +987,19 @@ mod Windows {
             Pins: PKSCAMERA_PROFILE_PININFO,
         }
         struct KSCAMERA_PROFILE_MEDIAINFO {
-            Resolution: KSCAMERA_PROFILE_MEDIAINFO_0,
-            MaxFrameRate: KSCAMERA_PROFILE_MEDIAINFO_1,
+            Resolution: struct {
+                X: UINT32,
+                Y: UINT32,
+            },
+            MaxFrameRate: struct {
+                Numerator: UINT32,
+                Denominator: UINT32,
+            },
             Flags: ULONGLONG,
             Data0: UINT32,
             Data1: UINT32,
             Data2: UINT32,
             Data3: UINT32,
-        }
-        struct KSCAMERA_PROFILE_MEDIAINFO_0 {
-            X: UINT32,
-            Y: UINT32,
-        }
-        struct KSCAMERA_PROFILE_MEDIAINFO_1 {
-            Numerator: UINT32,
-            Denominator: UINT32,
         }
         struct KSCAMERA_PROFILE_PININFO {
             PinCategory: GUID,
@@ -1200,14 +1195,13 @@ mod Windows {
             Type: UINT32,
             Size: UINT32,
             Anonymous: union {
-                Camera: KSDEVICE_PROFILE_INFO_0_0,
+                Camera: struct {
+                    Info: KSCAMERA_PROFILE_INFO,
+                    Reserved: UINT32,
+                    ConcurrencyCount: UINT32,
+                    Concurrency: PKSCAMERA_PROFILE_CONCURRENCYINFO,
+                },
             },
-        }
-        struct KSDEVICE_PROFILE_INFO_0_0 {
-            Info: KSCAMERA_PROFILE_INFO,
-            Reserved: UINT32,
-            ConcurrencyCount: UINT32,
-            Concurrency: PKSCAMERA_PROFILE_CONCURRENCYINFO,
         }
         const KSDEVICE_PROFILE_TYPE_CAMERA: i32 = 1;
         const KSDEVICE_PROFILE_TYPE_UNKNOWN: i32 = 0;
@@ -2108,14 +2102,13 @@ mod Windows {
         }
         struct KSPROPERTY_EXTDEVICE_S {
             Property: KSPROPERTY,
-            u: KSPROPERTY_EXTDEVICE_S_0,
-        }
-        union KSPROPERTY_EXTDEVICE_S_0 {
-            Capabilities: DEVCAPS,
-            DevPort: ULONG,
-            PowerState: ULONG,
-            pawchString: [WCHAR; 260],
-            NodeUniqueID: [DWORD; 2],
+            u: union {
+                Capabilities: DEVCAPS,
+                DevPort: ULONG,
+                PowerState: ULONG,
+                pawchString: [WCHAR; 260],
+                NodeUniqueID: [DWORD; 2],
+            },
         }
         #[repr(i32)]
         enum KSPROPERTY_EXTENSION_UNIT {
@@ -2139,53 +2132,47 @@ mod Windows {
         }
         struct KSPROPERTY_EXTXPORT_NODE_S {
             NodeProperty: KSP_NODE,
-            u: KSPROPERTY_EXTXPORT_NODE_S_0,
-        }
-        union KSPROPERTY_EXTXPORT_NODE_S_0 {
-            Capabilities: ULONG,
-            SignalMode: ULONG,
-            LoadMedium: ULONG,
-            MediumInfo: MEDIUM_INFO,
-            XPrtState: TRANSPORT_STATE,
-            Timecode: KSPROPERTY_EXTXPORT_NODE_S_0_0,
-            dwTimecode: DWORD,
-            dwAbsTrackNumber: DWORD,
-            RawAVC: KSPROPERTY_EXTXPORT_NODE_S_0_1,
-        }
-        struct KSPROPERTY_EXTXPORT_NODE_S_0_0 {
-            frame: BYTE,
-            second: BYTE,
-            minute: BYTE,
-            hour: BYTE,
-        }
-        struct KSPROPERTY_EXTXPORT_NODE_S_0_1 {
-            PayloadSize: ULONG,
-            Payload: [BYTE; 512],
+            u: union {
+                Capabilities: ULONG,
+                SignalMode: ULONG,
+                LoadMedium: ULONG,
+                MediumInfo: MEDIUM_INFO,
+                XPrtState: TRANSPORT_STATE,
+                Timecode: struct {
+                    frame: BYTE,
+                    second: BYTE,
+                    minute: BYTE,
+                    hour: BYTE,
+                },
+                dwTimecode: DWORD,
+                dwAbsTrackNumber: DWORD,
+                RawAVC: struct {
+                    PayloadSize: ULONG,
+                    Payload: [BYTE; 512],
+                },
+            },
         }
         struct KSPROPERTY_EXTXPORT_S {
             Property: KSPROPERTY,
-            u: KSPROPERTY_EXTXPORT_S_0,
-        }
-        union KSPROPERTY_EXTXPORT_S_0 {
-            Capabilities: ULONG,
-            SignalMode: ULONG,
-            LoadMedium: ULONG,
-            MediumInfo: MEDIUM_INFO,
-            XPrtState: TRANSPORT_STATE,
-            Timecode: KSPROPERTY_EXTXPORT_S_0_0,
-            dwTimecode: DWORD,
-            dwAbsTrackNumber: DWORD,
-            RawAVC: KSPROPERTY_EXTXPORT_S_0_1,
-        }
-        struct KSPROPERTY_EXTXPORT_S_0_0 {
-            frame: BYTE,
-            second: BYTE,
-            minute: BYTE,
-            hour: BYTE,
-        }
-        struct KSPROPERTY_EXTXPORT_S_0_1 {
-            PayloadSize: ULONG,
-            Payload: [BYTE; 512],
+            u: union {
+                Capabilities: ULONG,
+                SignalMode: ULONG,
+                LoadMedium: ULONG,
+                MediumInfo: MEDIUM_INFO,
+                XPrtState: TRANSPORT_STATE,
+                Timecode: struct {
+                    frame: BYTE,
+                    second: BYTE,
+                    minute: BYTE,
+                    hour: BYTE,
+                },
+                dwTimecode: DWORD,
+                dwAbsTrackNumber: DWORD,
+                RawAVC: struct {
+                    PayloadSize: ULONG,
+                    Payload: [BYTE; 512],
+                },
+            },
         }
         #[repr(i32)]
         enum KSPROPERTY_FMRX_CONTROL {

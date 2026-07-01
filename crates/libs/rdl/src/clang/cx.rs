@@ -366,6 +366,13 @@ impl Cursor {
         unsafe { clang_isCursorDefinition(self.0) != 0 }
     }
 
+    /// The semantic parent of this cursor — for a record defined inside another
+    /// record, the enclosing record. Used to detect the "named instance" idiom
+    /// (`struct { … } field;`) so it can be emitted as an inline nested type.
+    pub fn semantic_parent(&self) -> Self {
+        Self(unsafe { clang_getCursorSemanticParent(self.0) })
+    }
+
     pub fn is_from_main_file(&self) -> bool {
         unsafe {
             let loc = clang_getCursorLocation(self.0);

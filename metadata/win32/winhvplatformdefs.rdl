@@ -519,21 +519,17 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         struct WHV_NESTED_ENLIGHTENMENTS_CONTROL {
-            Features: WHV_NESTED_ENLIGHTENMENTS_CONTROL_0,
-            HypercallControls: WHV_NESTED_ENLIGHTENMENTS_CONTROL_1,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_NESTED_ENLIGHTENMENTS_CONTROL_0 {
-            AsUINT32: UINT32,
-            Anonymous: struct {
-                _bitfield: UINT32,
+            Features: union {
+                AsUINT32: UINT32,
+                Anonymous: struct {
+                    _bitfield: UINT32,
+                },
             },
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_NESTED_ENLIGHTENMENTS_CONTROL_1 {
-            AsUINT32: UINT32,
-            Anonymous: struct {
-                _bitfield: UINT32,
+            HypercallControls: union {
+                AsUINT32: UINT32,
+                Anonymous: struct {
+                    _bitfield: UINT32,
+                },
             },
         }
         #[repr(i32)]
@@ -552,12 +548,10 @@ mod Windows {
             ConnectionVtl: UINT8,
             Anonymous: union {
                 Doorbell: WHV_DOORBELL_MATCH_DATA,
-                Event: WHV_NOTIFICATION_PORT_PARAMETERS_0_0,
+                Event: struct {
+                    ConnectionId: UINT32,
+                },
             },
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_NOTIFICATION_PORT_PARAMETERS_0_0 {
-            ConnectionId: UINT32,
         }
         #[arch(X64 | Arm64)]
         const WHV_NOTIFICATION_PORT_PREFERRED_DURATION_MAX: i32 = -1;
@@ -1252,15 +1246,13 @@ mod Windows {
             Anonymous: union {
                 Interrupt: WHV_INTERRUPT_CONTROL,
                 SynicEvent: WHV_SYNIC_EVENT_PARAMETERS,
-                DeviceInterrupt: WHV_TRIGGER_PARAMETERS_0_0,
+                DeviceInterrupt: struct {
+                    LogicalDeviceId: UINT64,
+                    MsiAddress: UINT64,
+                    MsiData: UINT32,
+                    Reserved: UINT32,
+                },
             },
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_TRIGGER_PARAMETERS_0_0 {
-            LogicalDeviceId: UINT64,
-            MsiAddress: UINT64,
-            MsiData: UINT32,
-            Reserved: UINT32,
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -1775,7 +1767,9 @@ mod Windows {
         #[arch(X64 | Arm64)]
         struct WHV_X64_SVM_NESTED_STATE {
             Vendor: WHV_NESTED_STATE_TYPE,
-            Flags: WHV_X64_SVM_NESTED_STATE_0,
+            Flags: struct {
+                _bitfield: UINT32,
+            },
             NestedEnlightenmentsControl: WHV_NESTED_ENLIGHTENMENTS_CONTROL,
             HostSaveGpa: UINT64,
             VmControlMsr: UINT64,
@@ -1784,10 +1778,6 @@ mod Windows {
             HostState: WHV_SVM_NESTED_HOST_STATE,
             Reserved: [UINT8; 3832],
             VmcbBytes: [UINT8; 4096],
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_X64_SVM_NESTED_STATE_0 {
-            _bitfield: UINT32,
         }
         #[arch(X64)]
         struct WHV_X64_TABLE_REGISTER {
@@ -1811,28 +1801,24 @@ mod Windows {
         #[arch(X64 | Arm64)]
         struct WHV_X64_VMX_NESTED_STATE {
             Vendor: WHV_NESTED_STATE_TYPE,
-            Flags: WHV_X64_VMX_NESTED_STATE_0,
+            Flags: struct {
+                _bitfield: UINT32,
+            },
             NestedEnlightenmentsControl: WHV_NESTED_ENLIGHTENMENTS_CONTROL,
             Pdpt: [UINT64; 4],
             VmxonRegionGpa: UINT64,
             VmcsGpa: UINT64,
             CurrentEnlightenedVmcs: UINT64,
-            VirtualApicRegs: WHV_X64_VMX_NESTED_STATE_1,
+            VirtualApicRegs: struct {
+                Tpr: UINT32,
+                Ppr: UINT32,
+                Isr: [UINT32; 8],
+                Irr: [UINT32; 8],
+                IcrLow: UINT32,
+                IcrHigh: UINT32,
+            },
             Reserved: [UINT8; 3944],
             VmcsBytes: [UINT8; 4096],
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_X64_VMX_NESTED_STATE_0 {
-            _bitfield: UINT32,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_X64_VMX_NESTED_STATE_1 {
-            Tpr: UINT32,
-            Ppr: UINT32,
-            Isr: [UINT32; 8],
-            Irr: [UINT32; 8],
-            IcrLow: UINT32,
-            IcrHigh: UINT32,
         }
         #[arch(X64)]
         union WHV_X64_VP_EXECUTION_STATE {

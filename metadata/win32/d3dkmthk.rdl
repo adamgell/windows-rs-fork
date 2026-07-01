@@ -580,12 +580,11 @@ mod Windows {
         }
         struct D3DKMT_CANCEL_PRESENTS_FLAGS {
             Anonymous: union {
-                ReprogramInterrupt: D3DKMT_CANCEL_PRESENTS_FLAGS_0_0,
+                ReprogramInterrupt: struct {
+                    _bitfield: UINT,
+                },
                 Value: UINT,
             },
-        }
-        struct D3DKMT_CANCEL_PRESENTS_FLAGS_0_0 {
-            _bitfield: UINT,
         }
         #[repr(i32)]
         enum D3DKMT_CANCEL_PRESENTS_OPERATION {
@@ -1089,12 +1088,11 @@ mod Windows {
         struct D3DKMT_DEVICE_ESCAPE {
             Type: D3DKMT_DEVICEESCAPE_TYPE,
             Anonymous: union {
-                VidPnFromAllocation: D3DKMT_DEVICE_ESCAPE_0_0,
+                VidPnFromAllocation: struct {
+                    hPrimaryAllocation: D3DKMT_HANDLE,
+                    VidPnSourceId: D3DDDI_VIDEO_PRESENT_SOURCE_ID,
+                },
             },
-        }
-        struct D3DKMT_DEVICE_ESCAPE_0_0 {
-            hPrimaryAllocation: D3DKMT_HANDLE,
-            VidPnSourceId: D3DDDI_VIDEO_PRESENT_SOURCE_ID,
         }
         struct D3DKMT_DEVICE_IDS {
             VendorID: UINT,
@@ -1334,13 +1332,12 @@ mod Windows {
             MaximumSize: UINT64,
             Anonymous: struct {
                 Anonymous: union {
-                    Flags: D3DKMT_EVICTION_CRITERIA_0_0_0,
+                    Flags: struct {
+                        _bitfield: UINT,
+                    },
                     Value: UINT,
                 },
             },
-        }
-        struct D3DKMT_EVICTION_CRITERIA_0_0_0 {
-            _bitfield: UINT,
         }
         struct D3DKMT_FENCE_PRESENTHISTORYTOKEN {
             Key: UINT64,
@@ -1364,13 +1361,12 @@ mod Windows {
         struct D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN {
             hPrivateData: ULONG64,
             PresentAtQpc: ULONGLONG,
-            Flags: D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN_0,
-        }
-        union D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN_0 {
-            Anonymous: struct {
-                _bitfield: UINT,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT,
+                },
+                Value: UINT,
             },
-            Value: UINT,
         }
         #[repr(i32)]
         enum D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE {
@@ -1608,14 +1604,13 @@ mod Windows {
             SegmentCaps: [D3DKMT_SEGMENT_CAPS; 32],
         }
         struct D3DKMT_GPUMMU_CAPS {
-            Flags: D3DKMT_GPUMMU_CAPS_0,
-            VirtualAddressBitCount: UINT,
-        }
-        union D3DKMT_GPUMMU_CAPS_0 {
-            Anonymous: struct {
-                _bitfield: UINT,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT,
+                },
+                Value: UINT,
             },
-            Value: UINT,
+            VirtualAddressBitCount: UINT,
         }
         struct D3DKMT_GPUVERSION {
             PhysicalAdapterIndex: UINT32,
@@ -2104,14 +2099,13 @@ mod Windows {
             Flags: D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS,
             hSyncObject: D3DKMT_HANDLE,
             Anonymous: union {
-                MonitoredFence: D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0_0,
+                MonitoredFence: struct {
+                    FenceValueCPUVirtualAddress: *mut void,
+                    FenceValueGPUVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    EngineAffinity: UINT,
+                },
                 Reserved: [UINT64; 8],
             },
-        }
-        struct D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0_0 {
-            FenceValueCPUVirtualAddress: *mut void,
-            FenceValueGPUVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
-            EngineAffinity: UINT,
         }
         struct D3DKMT_OPENSYNCOBJECTFROMSYNCFILE {
             hSyncFile: UINT64,
@@ -2326,19 +2320,18 @@ mod Windows {
             Model: D3DKMT_PRESENT_MODEL,
             TokenSize: UINT,
             CompositionBindingId: UINT64,
-            Token: D3DKMT_PRESENTHISTORYTOKEN_0,
-        }
-        union D3DKMT_PRESENTHISTORYTOKEN_0 {
-            MaxSize: [BYTE; 1064],
-            Flip: D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN,
-            Blt: D3DKMT_BLTMODEL_PRESENTHISTORYTOKEN,
-            VistaBlt: D3DKMT_VISTABLTMODEL_PRESENTHISTORYTOKEN,
-            Gdi: D3DKMT_GDIMODEL_PRESENTHISTORYTOKEN,
-            Fence: D3DKMT_FENCE_PRESENTHISTORYTOKEN,
-            GdiSysMem: D3DKMT_GDIMODEL_SYSMEM_PRESENTHISTORYTOKEN,
-            Composition: D3DKMT_COMPOSITION_PRESENTHISTORYTOKEN,
-            FlipManager: D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN,
-            SurfaceComplete: D3DKMT_SURFACECOMPLETE_PRESENTHISTORYTOKEN,
+            Token: union {
+                MaxSize: [BYTE; 1064],
+                Flip: D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN,
+                Blt: D3DKMT_BLTMODEL_PRESENTHISTORYTOKEN,
+                VistaBlt: D3DKMT_VISTABLTMODEL_PRESENTHISTORYTOKEN,
+                Gdi: D3DKMT_GDIMODEL_PRESENTHISTORYTOKEN,
+                Fence: D3DKMT_FENCE_PRESENTHISTORYTOKEN,
+                GdiSysMem: D3DKMT_GDIMODEL_SYSMEM_PRESENTHISTORYTOKEN,
+                Composition: D3DKMT_COMPOSITION_PRESENTHISTORYTOKEN,
+                FlipManager: D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN,
+                SurfaceComplete: D3DKMT_SURFACECOMPLETE_PRESENTHISTORYTOKEN,
+            },
         }
         const D3DKMT_PRESENTHISTORYTOKEN_SIZE: i32 = 1080;
         #[repr(i32)]
@@ -2842,15 +2835,13 @@ mod Windows {
             Aperture: ULONG,
             TotalBytesEvictedByPriority: [ULONGLONG; 5],
             SystemMemoryEndAddress: UINT64,
-            PowerFlags: D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION_0,
-            SegmentProperties: D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION_1,
+            PowerFlags: struct {
+                _bitfield: UINT64,
+            },
+            SegmentProperties: struct {
+                _bitfield: UINT64,
+            },
             Reserved: [UINT64; 5],
-        }
-        struct D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION_0 {
-            _bitfield: UINT64,
-        }
-        struct D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION_1 {
-            _bitfield: UINT64,
         }
         const D3DKMT_QUERYSTATISTICS_SEGMENT_PREFERENCE_MAX: i32 = 5;
         #[repr(i32)]
@@ -3296,13 +3287,12 @@ mod Windows {
             BroadcastContextCount: ULONG,
             BroadcastContext: [D3DKMT_HANDLE; 64],
             Anonymous: union {
-                Fence: D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0_0,
+                Fence: struct {
+                    FenceValue: UINT64,
+                },
                 CpuEventHandle: HANDLE,
                 Reserved: [UINT64; 8],
             },
-        }
-        struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0_0 {
-            FenceValue: UINT64,
         }
         struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU {
             hDevice: D3DKMT_HANDLE,
@@ -3485,13 +3475,12 @@ mod Windows {
             Reserved0: D3DKMT_SIZE_T,
             Reserved1: UINT64,
             FenceValue: UINT64,
-            Flags: D3DKMT_UPDATEGPUVIRTUALADDRESS_0,
-        }
-        union D3DKMT_UPDATEGPUVIRTUALADDRESS_0 {
-            Anonymous: struct {
-                _bitfield: UINT,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT,
+                },
+                Value: UINT,
             },
-            Value: UINT,
         }
         struct D3DKMT_UPDATEOVERLAY {
             hDevice: D3DKMT_HANDLE,
@@ -3561,99 +3550,84 @@ mod Windows {
         struct D3DKMT_VIDMM_ESCAPE {
             Type: D3DKMT_VIDMMESCAPETYPE,
             Anonymous: union {
-                SetFault: D3DKMT_VIDMM_ESCAPE_0_0,
-                Evict: D3DKMT_VIDMM_ESCAPE_0_1,
-                EvictByNtHandle: D3DKMT_VIDMM_ESCAPE_0_2,
-                GetVads: D3DKMT_VIDMM_ESCAPE_0_3,
-                SetBudget: D3DKMT_VIDMM_ESCAPE_0_4,
-                SuspendProcess: D3DKMT_VIDMM_ESCAPE_0_5,
-                ResumeProcess: D3DKMT_VIDMM_ESCAPE_0_6,
-                GetBudget: D3DKMT_VIDMM_ESCAPE_0_7,
-                SetTrimIntervals: D3DKMT_VIDMM_ESCAPE_0_8,
-                EvictByCriteria: D3DKMT_EVICTION_CRITERIA,
-                Wake: D3DKMT_VIDMM_ESCAPE_0_9,
-                Defrag: D3DKMT_VIDMM_ESCAPE_0_10,
-                DelayExecution: D3DKMT_VIDMM_ESCAPE_0_11,
-                VerifyIntegrity: D3DKMT_VIDMM_ESCAPE_0_12,
-                DelayedEvictionConfig: D3DKMT_VIDMM_ESCAPE_0_13,
-            },
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_0 {
-            Anonymous: union {
-                Anonymous: struct {
-                    _bitfield: ULONG,
+                SetFault: struct {
+                    Anonymous: union {
+                        Anonymous: struct {
+                            _bitfield: ULONG,
+                        },
+                        Value: ULONG,
+                    },
                 },
-                Value: ULONG,
+                Evict: struct {
+                    ResourceHandle: D3DKMT_HANDLE,
+                    AllocationHandle: D3DKMT_HANDLE,
+                    hProcess: HANDLE,
+                },
+                EvictByNtHandle: struct {
+                    NtHandle: UINT64,
+                },
+                GetVads: struct {
+                    Anonymous: union {
+                        GetNumVads: struct {
+                            NumVads: UINT,
+                        },
+                        GetVad: D3DKMT_VAD_DESC,
+                        GetVadRange: D3DKMT_VA_RANGE_DESC,
+                        GetGpuMmuCaps: D3DKMT_GET_GPUMMU_CAPS,
+                        GetPte: D3DKMT_GET_PTE,
+                        GetSegmentCaps: D3DKMT_GET_SEGMENT_CAPS,
+                    },
+                    Command: D3DKMT_VAD_ESCAPE_COMMAND,
+                    Status: NTSTATUS,
+                    Anonymous2: union {
+                        GetPteExt: D3DKMT_GET_PTE_EXT,
+                    },
+                },
+                SetBudget: struct {
+                    LocalMemoryBudget: ULONGLONG,
+                    SystemMemoryBudget: ULONGLONG,
+                },
+                SuspendProcess: struct {
+                    hProcess: HANDLE,
+                    bAllowWakeOnSubmission: BOOL,
+                },
+                ResumeProcess: struct {
+                    hProcess: HANDLE,
+                },
+                GetBudget: struct {
+                    NumBytesToTrim: UINT64,
+                },
+                SetTrimIntervals: struct {
+                    MinTrimInterval: ULONG,
+                    MaxTrimInterval: ULONG,
+                    IdleTrimInterval: ULONG,
+                },
+                EvictByCriteria: D3DKMT_EVICTION_CRITERIA,
+                Wake: struct {
+                    bFlush: BOOL,
+                },
+                Defrag: struct {
+                    Operation: D3DKMT_DEFRAG_ESCAPE_OPERATION,
+                    SegmentId: UINT,
+                    TotalCommitted: ULONGLONG,
+                    TotalFree: ULONGLONG,
+                    LargestGapBefore: ULONGLONG,
+                    LargestGapAfter: ULONGLONG,
+                },
+                DelayExecution: struct {
+                    hPagingQueue: D3DKMT_HANDLE,
+                    PhysicalAdapterIndex: UINT,
+                    Milliseconds: ULONG,
+                    PagingFenceValue: ULONGLONG,
+                },
+                VerifyIntegrity: struct {
+                    PhysicalAdapterIndex: UINT16,
+                    SegmentId: UINT16,
+                },
+                DelayedEvictionConfig: struct {
+                    TimerValue: LONGLONG,
+                },
             },
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_1 {
-            ResourceHandle: D3DKMT_HANDLE,
-            AllocationHandle: D3DKMT_HANDLE,
-            hProcess: HANDLE,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_10 {
-            Operation: D3DKMT_DEFRAG_ESCAPE_OPERATION,
-            SegmentId: UINT,
-            TotalCommitted: ULONGLONG,
-            TotalFree: ULONGLONG,
-            LargestGapBefore: ULONGLONG,
-            LargestGapAfter: ULONGLONG,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_11 {
-            hPagingQueue: D3DKMT_HANDLE,
-            PhysicalAdapterIndex: UINT,
-            Milliseconds: ULONG,
-            PagingFenceValue: ULONGLONG,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_12 {
-            PhysicalAdapterIndex: UINT16,
-            SegmentId: UINT16,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_13 {
-            TimerValue: LONGLONG,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_2 {
-            NtHandle: UINT64,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_3 {
-            Anonymous: union {
-                GetNumVads: D3DKMT_VIDMM_ESCAPE_0_3_0_0,
-                GetVad: D3DKMT_VAD_DESC,
-                GetVadRange: D3DKMT_VA_RANGE_DESC,
-                GetGpuMmuCaps: D3DKMT_GET_GPUMMU_CAPS,
-                GetPte: D3DKMT_GET_PTE,
-                GetSegmentCaps: D3DKMT_GET_SEGMENT_CAPS,
-            },
-            Command: D3DKMT_VAD_ESCAPE_COMMAND,
-            Status: NTSTATUS,
-            Anonymous2: union {
-                GetPteExt: D3DKMT_GET_PTE_EXT,
-            },
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_3_0_0 {
-            NumVads: UINT,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_4 {
-            LocalMemoryBudget: ULONGLONG,
-            SystemMemoryBudget: ULONGLONG,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_5 {
-            hProcess: HANDLE,
-            bAllowWakeOnSubmission: BOOL,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_6 {
-            hProcess: HANDLE,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_7 {
-            NumBytesToTrim: UINT64,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_8 {
-            MinTrimInterval: ULONG,
-            MaxTrimInterval: ULONG,
-            IdleTrimInterval: ULONG,
-        }
-        struct D3DKMT_VIDMM_ESCAPE_0_9 {
-            bFlush: BOOL,
         }
         struct D3DKMT_VIDPNSOURCEOWNER_FLAGS {
             Anonymous: union {
@@ -3688,24 +3662,22 @@ mod Windows {
             Anonymous: union {
                 PreemptionControl: BOOL,
                 EnableContextDelay: BOOL,
-                TdrControl2: D3DKMT_VIDSCH_ESCAPE_0_0,
+                TdrControl2: struct {
+                    TdrControl: ULONG,
+                    Anonymous: union {
+                        NodeOrdinal: ULONG,
+                    },
+                },
                 SuspendScheduler: BOOL,
                 TdrControl: ULONG,
                 SuspendTime: ULONG,
-                TdrLimit: D3DKMT_VIDSCH_ESCAPE_0_1,
+                TdrLimit: struct {
+                    Count: UINT,
+                    Time: UINT,
+                },
                 PfnControl: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND,
             },
             VirtualRefreshRateControl: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE,
-        }
-        struct D3DKMT_VIDSCH_ESCAPE_0_0 {
-            TdrControl: ULONG,
-            Anonymous: union {
-                NodeOrdinal: ULONG,
-            },
-        }
-        struct D3DKMT_VIDSCH_ESCAPE_0_1 {
-            Count: UINT,
-            Time: UINT,
         }
         struct D3DKMT_VIRTUALADDRESSFLAGS {
             _bitfield: UINT,
@@ -3727,12 +3699,11 @@ mod Windows {
             ObjectCount: UINT,
             ObjectHandleArray: [D3DKMT_HANDLE; 32],
             Anonymous: union {
-                Fence: D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2_0_0,
+                Fence: struct {
+                    FenceValue: UINT64,
+                },
                 Reserved: [UINT64; 8],
             },
-        }
-        struct D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2_0_0 {
-            FenceValue: UINT64,
         }
         struct D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU {
             hDevice: D3DKMT_HANDLE,

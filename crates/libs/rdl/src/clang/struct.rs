@@ -1,5 +1,40 @@
 use super::*;
 
+/// Returns `true` when `record` is an anonymous struct/union defined inline as the
+/// direct (non-array, non-pointer) type of a named field of its enclosing record —
+/// the "named instance" idiom `struct { … } field;`. Such a record is emitted inline
+/// as a nested field (`field: struct { … }`) by [`Struct::parse`], producing a real
+/// `NestedClass`, so it must **not** also be hoisted to a `{Outer}_{n}` sibling.
+///
+/// The C11 field-less anonymous aggregate (`struct { … };`) is handled separately
+/// (it reports `is_anonymous_record()`), and array/pointer-wrapped inline records
+/// (`struct { … } arr[N];` / `*p;`) keep the hoisting path because the RDL grammar
+/// cannot express a nested record inside an array/pointer type.
+pub fn is_named_instance_record(record: &Cursor) -> bool {
+    let kind = record.kind();
+    if kind != CXCursor_StructDecl && kind != CXCursor_UnionDecl {
+        return false;
+    }
+    // A field-less C11 anonymous aggregate is inlined via the `is_anonymous_record`
+    // path; a named nested type keeps its own identity and stays hoisted.
+    if !record.is_definition() || record.is_anonymous_record() || !is_anonymous_name(&record.name())
+    {
+        return false;
+    }
+    let parent = record.semantic_parent();
+    if parent.kind() != CXCursor_StructDecl && parent.kind() != CXCursor_UnionDecl {
+        return false;
+    }
+    // The record is a named instance iff some field of the parent has it *directly*
+    // as its type. A field wrapping it in an array/pointer yields a different type
+    // declaration (or none), so those correctly fail this test and stay hoisted.
+    let loc = record.location_id();
+    parent
+        .children()
+        .into_iter()
+        .any(|c| c.kind() == CXCursor_FieldDecl && c.ty().ty().location_id() == loc)
+}
+
 #[derive(Debug)]
 pub struct Struct {
     pub name: String,
@@ -145,6 +180,25 @@ impl Struct {
             let field_align = child.ty().align_of();
             if field_align > max_field_align_bytes {
                 max_field_align_bytes = field_align;
+            }
+
+            // A named instance of an inline anonymous record (`struct { … } field;`)
+            // is emitted inline as a nested field so the RDL reader rebuilds it as a
+            // real nested type (`NestedClass`) instead of a hoisted `{Outer}_{n}`
+            // sibling. The record declaration is the field's own type declaration.
+            let decl = child.ty().ty();
+            if is_named_instance_record(&decl) {
+                // Close any open bit-field storage unit.
+                unit_size = 0;
+                remaining_bits = 0;
+                let child_is_union = decl.kind() == CXCursor_UnionDecl;
+                let nested = Self::parse(decl, parser, child_is_union)?;
+                fields.push(Field {
+                    name: child.name(),
+                    ty: metadata::Type::Void,
+                    nested: Some(Box::new(nested)),
+                });
+                continue;
             }
 
             if child.is_bit_field() {

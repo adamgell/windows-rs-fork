@@ -207,31 +207,27 @@ mod Windows {
             DescriptorType: BTH_LE_GATT_DESCRIPTOR_TYPE,
             DescriptorUuid: BTH_LE_UUID,
             Anonymous: union {
-                CharacteristicExtendedProperties: BTH_LE_GATT_DESCRIPTOR_VALUE_0_0,
-                ClientCharacteristicConfiguration: BTH_LE_GATT_DESCRIPTOR_VALUE_0_1,
-                ServerCharacteristicConfiguration: BTH_LE_GATT_DESCRIPTOR_VALUE_0_2,
-                CharacteristicFormat: BTH_LE_GATT_DESCRIPTOR_VALUE_0_3,
+                CharacteristicExtendedProperties: struct {
+                    IsReliableWriteEnabled: BOOLEAN,
+                    IsAuxiliariesWritable: BOOLEAN,
+                },
+                ClientCharacteristicConfiguration: struct {
+                    IsSubscribeToNotification: BOOLEAN,
+                    IsSubscribeToIndication: BOOLEAN,
+                },
+                ServerCharacteristicConfiguration: struct {
+                    IsBroadcast: BOOLEAN,
+                },
+                CharacteristicFormat: struct {
+                    Format: UCHAR,
+                    Exponent: UCHAR,
+                    Unit: BTH_LE_UUID,
+                    NameSpace: UCHAR,
+                    Description: BTH_LE_UUID,
+                },
             },
             DataSize: ULONG,
             Data: [UCHAR; 1],
-        }
-        struct BTH_LE_GATT_DESCRIPTOR_VALUE_0_0 {
-            IsReliableWriteEnabled: BOOLEAN,
-            IsAuxiliariesWritable: BOOLEAN,
-        }
-        struct BTH_LE_GATT_DESCRIPTOR_VALUE_0_1 {
-            IsSubscribeToNotification: BOOLEAN,
-            IsSubscribeToIndication: BOOLEAN,
-        }
-        struct BTH_LE_GATT_DESCRIPTOR_VALUE_0_2 {
-            IsBroadcast: BOOLEAN,
-        }
-        struct BTH_LE_GATT_DESCRIPTOR_VALUE_0_3 {
-            Format: UCHAR,
-            Exponent: UCHAR,
-            Unit: BTH_LE_UUID,
-            NameSpace: UCHAR,
-            Description: BTH_LE_UUID,
         }
         #[repr(i32)]
         enum BTH_LE_GATT_EVENT_TYPE {
@@ -246,11 +242,10 @@ mod Windows {
         const BTH_LE_SERVICE_GATT: i32 = 6145;
         struct BTH_LE_UUID {
             IsShortUuid: BOOLEAN,
-            Value: BTH_LE_UUID_0,
-        }
-        union BTH_LE_UUID_0 {
-            ShortUuid: USHORT,
-            LongUuid: GUID,
+            Value: union {
+                ShortUuid: USHORT,
+                LongUuid: GUID,
+            },
         }
         const GUID_BLUETOOTHLE_DEVICE_INTERFACE: GUID = 0x781aee18_7733_4ce4_add0_91f41c67b592;
         const GUID_BLUETOOTH_GATT_SERVICE_DEVICE_INTERFACE: GUID = 0x6e3bb679_4372_40c8_9eaa_4509df260cd8;

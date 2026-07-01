@@ -53,29 +53,24 @@ mod Windows {
         #[packed(1)]
         struct MMTIME {
             wType: UINT,
-            u: MMTIME_0,
-        }
-        #[packed(1)]
-        union MMTIME_0 {
-            ms: DWORD,
-            sample: DWORD,
-            cb: DWORD,
-            ticks: DWORD,
-            smpte: MMTIME_0_0,
-            midi: MMTIME_0_1,
-        }
-        struct MMTIME_0_0 {
-            hour: BYTE,
-            min: BYTE,
-            sec: BYTE,
-            frame: BYTE,
-            fps: BYTE,
-            dummy: BYTE,
-            pad: [BYTE; 2],
-        }
-        #[packed(1)]
-        struct MMTIME_0_1 {
-            songptrpos: DWORD,
+            u: #[packed(1)] union {
+                ms: DWORD,
+                sample: DWORD,
+                cb: DWORD,
+                ticks: DWORD,
+                smpte: struct {
+                    hour: BYTE,
+                    min: BYTE,
+                    sec: BYTE,
+                    frame: BYTE,
+                    fps: BYTE,
+                    dummy: BYTE,
+                    pad: [BYTE; 2],
+                },
+                midi: #[packed(1)] struct {
+                    songptrpos: DWORD,
+                },
+            },
         }
         type MMVERSION = UINT;
         const MM_DRVM_CLOSE: i32 = 977;

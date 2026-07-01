@@ -222,17 +222,15 @@ mod Windows {
             iAddtionalInfoURL: UCHAR,
             bNumberOfAlternateModes: UCHAR,
             bPreferredAlternateMode: UCHAR,
-            VconnPower: USB_DEVICE_CAPABILITY_BILLBOARD_DESCRIPTOR_0,
+            VconnPower: #[packed(1)] union {
+                AsUshort: USHORT,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: USHORT,
+                },
+            },
             bmConfigured: [UCHAR; 32],
             bReserved: ULONG,
             AlternateMode: [USB_DEVICE_CAPABILITY_BILLBOARD_DESCRIPTOR_1; 1],
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_BILLBOARD_DESCRIPTOR_0 {
-            AsUshort: USHORT,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: USHORT,
-            },
         }
         #[packed(1)]
         struct USB_DEVICE_CAPABILITY_BILLBOARD_DESCRIPTOR_1 {
@@ -260,13 +258,11 @@ mod Windows {
             bDescriptorType: UCHAR,
             bDevCapabilityType: UCHAR,
             bcdDescriptorVersion: UCHAR,
-            bmAttributes: USB_DEVICE_CAPABILITY_FIRMWARE_STATUS_DESCRIPTOR_0,
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_FIRMWARE_STATUS_DESCRIPTOR_0 {
-            AsUlong: ULONG,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: ULONG,
+            bmAttributes: #[packed(1)] union {
+                AsUlong: ULONG,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: ULONG,
+                },
             },
         }
         const USB_DEVICE_CAPABILITY_MAX_U1_LATENCY: i32 = 10;
@@ -278,20 +274,18 @@ mod Windows {
             bDescriptorType: UCHAR,
             bDevCapabilityType: UCHAR,
             bReserved: UCHAR,
-            bmCapabilities: USB_DEVICE_CAPABILITY_PD_CONSUMER_PORT_DESCRIPTOR_0,
+            bmCapabilities: #[packed(1)] union {
+                AsUshort: USHORT,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: USHORT,
+                },
+            },
             wMinVoltage: USHORT,
             wMaxVoltage: USHORT,
             wReserved: USHORT,
             dwMaxOperatingPower: ULONG,
             dwMaxPeakPower: ULONG,
             dwMaxPeakPowerTime: ULONG,
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_PD_CONSUMER_PORT_DESCRIPTOR_0 {
-            AsUshort: USHORT,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: USHORT,
-            },
         }
         const USB_DEVICE_CAPABILITY_PD_PROVIDER_PORT: i32 = 9;
         const USB_DEVICE_CAPABILITY_PLATFORM: i32 = 5;
@@ -311,19 +305,17 @@ mod Windows {
             bDescriptorType: UCHAR,
             bDevCapabilityType: UCHAR,
             bReserved: UCHAR,
-            bmAttributes: USB_DEVICE_CAPABILITY_POWER_DELIVERY_DESCRIPTOR_0,
+            bmAttributes: #[packed(1)] union {
+                AsUlong: ULONG,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: ULONG,
+                },
+            },
             bmProviderPorts: USHORT,
             bmConsumerPorts: USHORT,
             bcdBCVersion: USHORT,
             bcdPDVersion: USHORT,
             bcdUSBTypeCVersion: USHORT,
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_POWER_DELIVERY_DESCRIPTOR_0 {
-            AsUlong: ULONG,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: ULONG,
-            },
         }
         const USB_DEVICE_CAPABILITY_PRECISION_TIME_MEASUREMENT: i32 = 11;
         #[packed(1)]
@@ -350,24 +342,20 @@ mod Windows {
             bDescriptorType: UCHAR,
             bDevCapabilityType: UCHAR,
             bReserved: UCHAR,
-            bmAttributes: USB_DEVICE_CAPABILITY_SUPERSPEEDPLUS_USB_DESCRIPTOR_0,
-            wFunctionalitySupport: USB_DEVICE_CAPABILITY_SUPERSPEEDPLUS_USB_DESCRIPTOR_1,
+            bmAttributes: #[packed(1)] union {
+                AsUlong: ULONG,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: ULONG,
+                },
+            },
+            wFunctionalitySupport: #[packed(1)] union {
+                AsUshort: USHORT,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: USHORT,
+                },
+            },
             wReserved: USHORT,
             bmSublinkSpeedAttr: [USB_DEVICE_CAPABILITY_SUPERSPEEDPLUS_SPEED; 1],
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_SUPERSPEEDPLUS_USB_DESCRIPTOR_0 {
-            AsUlong: ULONG,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: ULONG,
-            },
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_SUPERSPEEDPLUS_USB_DESCRIPTOR_1 {
-            AsUshort: USHORT,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: USHORT,
-            },
         }
         const USB_DEVICE_CAPABILITY_SUPERSPEED_BMATTRIBUTES_LTM_CAPABLE: i32 = 2;
         const USB_DEVICE_CAPABILITY_SUPERSPEED_BMATTRIBUTES_RESERVED_MASK: i32 = 253;
@@ -396,13 +384,11 @@ mod Windows {
             bLength: UCHAR,
             bDescriptorType: UCHAR,
             bDevCapabilityType: UCHAR,
-            bmAttributes: USB_DEVICE_CAPABILITY_USB20_EXTENSION_DESCRIPTOR_0,
-        }
-        #[packed(1)]
-        union USB_DEVICE_CAPABILITY_USB20_EXTENSION_DESCRIPTOR_0 {
-            AsUlong: ULONG,
-            Anonymous: #[packed(1)] struct {
-                _bitfield: ULONG,
+            bmAttributes: #[packed(1)] union {
+                AsUlong: ULONG,
+                Anonymous: #[packed(1)] struct {
+                    _bitfield: ULONG,
+                },
             },
         }
         const USB_DEVICE_CAPABILITY_WIRELESS_USB: i32 = 1;
@@ -738,19 +724,16 @@ mod Windows {
             bLength: UCHAR,
             bDescriptorType: UCHAR,
             bMaxBurst: UCHAR,
-            bmAttributes: USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_0,
+            bmAttributes: union {
+                AsUchar: UCHAR,
+                Bulk: struct {
+                    _bitfield: UCHAR,
+                },
+                Isochronous: struct {
+                    _bitfield: UCHAR,
+                },
+            },
             wBytesPerInterval: USHORT,
-        }
-        union USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_0 {
-            AsUchar: UCHAR,
-            Bulk: USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_0_0,
-            Isochronous: USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_0_1,
-        }
-        struct USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_0_0 {
-            _bitfield: UCHAR,
-        }
-        struct USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_0_1 {
-            _bitfield: UCHAR,
         }
         const USB_SUPERSPEED_ENDPOINT_COMPANION_DESCRIPTOR_TYPE: i32 = 48;
         const USB_SUPERSPEED_ISOCHRONOUS_MAX_MULTIPLIER: i32 = 2;

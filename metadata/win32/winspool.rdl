@@ -79,14 +79,13 @@ mod Windows {
         const BIDI_ACTION_SET: String = "Set";
         struct BIDI_DATA {
             dwBidiType: DWORD,
-            u: BIDI_DATA_0,
-        }
-        union BIDI_DATA_0 {
-            bData: BOOL,
-            iData: LONG,
-            sData: LPWSTR,
-            fData: FLOAT,
-            biData: BINARY_CONTAINER,
+            u: union {
+                bData: BOOL,
+                iData: LONG,
+                sData: LPWSTR,
+                fData: FLOAT,
+                biData: BINARY_CONTAINER,
+            },
         }
         struct BIDI_REQUEST_CONTAINER {
             Version: DWORD,
@@ -1520,15 +1519,13 @@ mod Windows {
             Field: WORD,
             Reserved: DWORD,
             Id: DWORD,
-            NotifyData: PRINTER_NOTIFY_INFO_DATA_0,
-        }
-        union PRINTER_NOTIFY_INFO_DATA_0 {
-            adwData: [DWORD; 2],
-            Data: PRINTER_NOTIFY_INFO_DATA_0_0,
-        }
-        struct PRINTER_NOTIFY_INFO_DATA_0_0 {
-            cbBuf: DWORD,
-            pBuf: LPVOID,
+            NotifyData: union {
+                adwData: [DWORD; 2],
+                Data: struct {
+                    cbBuf: DWORD,
+                    pBuf: LPVOID,
+                },
+            },
         }
         const PRINTER_NOTIFY_INFO_DISCARDED: i32 = 1;
         struct PRINTER_NOTIFY_OPTIONS {
@@ -1656,18 +1653,16 @@ mod Windows {
         }
         struct PrintPropertyValue {
             ePropertyType: EPrintPropertyType,
-            value: PrintPropertyValue_0,
-        }
-        union PrintPropertyValue_0 {
-            propertyByte: BYTE,
-            propertyString: PWSTR,
-            propertyInt32: LONG,
-            propertyInt64: LONGLONG,
-            propertyBlob: PrintPropertyValue_0_0,
-        }
-        struct PrintPropertyValue_0_0 {
-            cbBuf: DWORD,
-            pBuf: LPVOID,
+            value: union {
+                propertyByte: BYTE,
+                propertyString: PWSTR,
+                propertyInt32: LONG,
+                propertyInt64: LONGLONG,
+                propertyBlob: struct {
+                    cbBuf: DWORD,
+                    pBuf: LPVOID,
+                },
+            },
         }
         #[library("WINSPOOL.DRV")]
         extern fn PrinterMessageBoxA(hPrinter: HANDLE, Error: DWORD, hWnd: HWND, pText: LPSTR, pCaption: LPSTR, dwType: DWORD) -> DWORD;

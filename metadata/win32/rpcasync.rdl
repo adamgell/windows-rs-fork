@@ -43,25 +43,22 @@ mod Windows {
             RpcClientCancel = 4,
         }
         union RPC_ASYNC_NOTIFICATION_INFO {
-            APC: RPC_ASYNC_NOTIFICATION_INFO_0,
-            IOC: RPC_ASYNC_NOTIFICATION_INFO_1,
-            HWND: RPC_ASYNC_NOTIFICATION_INFO_2,
+            APC: struct {
+                NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
+                hThread: HANDLE,
+            },
+            IOC: struct {
+                hIOPort: HANDLE,
+                dwNumberOfBytesTransferred: DWORD,
+                dwCompletionKey: DWORD_PTR,
+                lpOverlapped: LPOVERLAPPED,
+            },
+            HWND: struct {
+                hWnd: HWND,
+                Msg: UINT,
+            },
             hEvent: HANDLE,
             NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
-        }
-        struct RPC_ASYNC_NOTIFICATION_INFO_0 {
-            NotificationRoutine: PFN_RPCNOTIFICATION_ROUTINE,
-            hThread: HANDLE,
-        }
-        struct RPC_ASYNC_NOTIFICATION_INFO_1 {
-            hIOPort: HANDLE,
-            dwNumberOfBytesTransferred: DWORD,
-            dwCompletionKey: DWORD_PTR,
-            lpOverlapped: LPOVERLAPPED,
-        }
-        struct RPC_ASYNC_NOTIFICATION_INFO_2 {
-            hWnd: HWND,
-            Msg: UINT,
         }
         struct RPC_ASYNC_STATE {
             Size: u32,
@@ -197,15 +194,14 @@ mod Windows {
         const RPC_EEINFO_VERSION: i32 = 1;
         struct RPC_EE_INFO_PARAM {
             ParameterType: ExtendedErrorParamTypes,
-            u: RPC_EE_INFO_PARAM_0,
-        }
-        union RPC_EE_INFO_PARAM_0 {
-            AnsiString: LPSTR,
-            UnicodeString: LPWSTR,
-            LVal: i32,
-            SVal: i16,
-            PVal: ULONGLONG,
-            BVal: BinaryParam,
+            u: union {
+                AnsiString: LPSTR,
+                UnicodeString: LPWSTR,
+                LVal: i32,
+                SVal: i16,
+                PVal: ULONGLONG,
+                BVal: BinaryParam,
+            },
         }
         struct RPC_ERROR_ENUM_HANDLE {
             Signature: ULONG,
@@ -216,17 +212,16 @@ mod Windows {
             Version: ULONG,
             ComputerName: LPWSTR,
             ProcessID: ULONG,
-            u: RPC_EXTENDED_ERROR_INFO_0,
+            u: union {
+                SystemTime: SYSTEMTIME,
+                FileTime: FILETIME,
+            },
             GeneratingComponent: ULONG,
             Status: ULONG,
             DetectionLocation: USHORT,
             Flags: USHORT,
             NumberOfParameters: i32,
             Parameters: [RPC_EE_INFO_PARAM; 4],
-        }
-        union RPC_EXTENDED_ERROR_INFO_0 {
-            SystemTime: SYSTEMTIME,
-            FileTime: FILETIME,
         }
         #[repr(i32)]
         enum RPC_NOTIFICATIONS {

@@ -14,7 +14,12 @@ mod Windows {
         const LBER_USE_DER: i32 = 1;
         const LBER_USE_INDEFINITE_LEN: i32 = 2;
         struct LDAP {
-            ld_sb: LDAP_0,
+            ld_sb: struct {
+                sb_sd: UINT_PTR,
+                Reserved1: [UCHAR; 41],
+                sb_naddr: ULONG_PTR,
+                Reserved2: [UCHAR; 24],
+            },
             ld_host: PCHAR,
             ld_version: ULONG,
             ld_lberoptions: UCHAR,
@@ -86,20 +91,18 @@ mod Windows {
         struct LDAPModA {
             mod_op: ULONG,
             mod_type: PCHAR,
-            mod_vals: LDAPModA_0,
-        }
-        union LDAPModA_0 {
-            modv_strvals: *mut PCHAR,
-            modv_bvals: *mut *mut LDAP_BERVAL,
+            mod_vals: union {
+                modv_strvals: *mut PCHAR,
+                modv_bvals: *mut *mut LDAP_BERVAL,
+            },
         }
         struct LDAPModW {
             mod_op: ULONG,
             mod_type: PWCHAR,
-            mod_vals: LDAPModW_0,
-        }
-        union LDAPModW_0 {
-            modv_strvals: *mut PWCHAR,
-            modv_bvals: *mut *mut LDAP_BERVAL,
+            mod_vals: union {
+                modv_strvals: *mut PWCHAR,
+                modv_bvals: *mut *mut LDAP_BERVAL,
+            },
         }
         type LDAPSearch = ldapsearch;
         struct LDAPSortKeyA {
@@ -121,12 +124,6 @@ mod Windows {
             ldvlv_attrvalue: PBERVAL,
             ldvlv_context: PBERVAL,
             ldvlv_extradata: *mut void,
-        }
-        struct LDAP_0 {
-            sb_sd: UINT_PTR,
-            Reserved1: [UCHAR; 41],
-            sb_naddr: ULONG_PTR,
-            Reserved2: [UCHAR; 24],
         }
         const LDAP_ABANDON_CMD: i32 = 80;
         const LDAP_ADD_CMD: i32 = 104;

@@ -221,7 +221,12 @@ mod Windows {
             pPrivateDriverData: *mut void,
             PrivateDriverDataSize: UINT,
             VidPnSourceId: D3DDDI_VIDEO_PRESENT_SOURCE_ID,
-            Flags: D3DDDI_ALLOCATIONINFO_0,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT,
+                },
+                Value: UINT,
+            },
         }
         struct D3DDDI_ALLOCATIONINFO2 {
             hAllocation: D3DKMT_HANDLE,
@@ -232,25 +237,18 @@ mod Windows {
             pPrivateDriverData: *mut void,
             PrivateDriverDataSize: UINT,
             VidPnSourceId: D3DDDI_VIDEO_PRESENT_SOURCE_ID,
-            Flags: D3DDDI_ALLOCATIONINFO2_1,
+            Flags: union {
+                Anonymous: struct {
+                    _bitfield: UINT,
+                },
+                Value: UINT,
+            },
             GpuVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
             Anonymous2: union {
                 Priority: UINT,
                 Unused: ULONG_PTR,
             },
             Reserved: [ULONG_PTR; 5],
-        }
-        union D3DDDI_ALLOCATIONINFO2_1 {
-            Anonymous: struct {
-                _bitfield: UINT,
-            },
-            Value: UINT,
-        }
-        union D3DDDI_ALLOCATIONINFO_0 {
-            Anonymous: struct {
-                _bitfield: UINT,
-            },
-            Value: UINT,
         }
         struct D3DDDI_ALLOCATIONLIST {
             hAllocation: D3DKMT_HANDLE,
@@ -702,66 +700,56 @@ mod Windows {
         struct D3DDDI_SYNCHRONIZATIONOBJECTINFO {
             Type: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE,
             Anonymous: union {
-                SynchronizationMutex: D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_0,
-                Semaphore: D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_1,
-                Reserved: D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_2,
+                SynchronizationMutex: struct {
+                    InitialState: BOOL,
+                },
+                Semaphore: struct {
+                    MaxCount: UINT,
+                    InitialCount: UINT,
+                },
+                Reserved: struct {
+                    Reserved: [UINT; 16],
+                },
             },
         }
         struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2 {
             Type: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE,
             Flags: D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS,
             Anonymous: union {
-                SynchronizationMutex: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_0,
-                Semaphore: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_1,
-                Fence: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_2,
-                CPUNotification: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_3,
-                MonitoredFence: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_4,
-                PeriodicMonitoredFence: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_5,
-                Reserved: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_6,
+                SynchronizationMutex: struct {
+                    InitialState: BOOL,
+                },
+                Semaphore: struct {
+                    MaxCount: UINT,
+                    InitialCount: UINT,
+                },
+                Fence: struct {
+                    FenceValue: UINT64,
+                },
+                CPUNotification: struct {
+                    Event: HANDLE,
+                },
+                MonitoredFence: struct {
+                    InitialFenceValue: UINT64,
+                    FenceValueCPUVirtualAddress: *mut void,
+                    FenceValueGPUVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    EngineAffinity: UINT,
+                    Padding: UINT,
+                },
+                PeriodicMonitoredFence: struct {
+                    hAdapter: D3DKMT_HANDLE,
+                    VidPnTargetId: D3DDDI_VIDEO_PRESENT_TARGET_ID,
+                    Time: UINT64,
+                    FenceValueCPUVirtualAddress: *mut void,
+                    FenceValueGPUVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    EngineAffinity: UINT,
+                    Padding: UINT,
+                },
+                Reserved: struct {
+                    Reserved: [UINT64; 8],
+                },
             },
             SharedHandle: D3DKMT_HANDLE,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_0 {
-            InitialState: BOOL,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_1 {
-            MaxCount: UINT,
-            InitialCount: UINT,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_2 {
-            FenceValue: UINT64,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_3 {
-            Event: HANDLE,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_4 {
-            InitialFenceValue: UINT64,
-            FenceValueCPUVirtualAddress: *mut void,
-            FenceValueGPUVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
-            EngineAffinity: UINT,
-            Padding: UINT,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_5 {
-            hAdapter: D3DKMT_HANDLE,
-            VidPnTargetId: D3DDDI_VIDEO_PRESENT_TARGET_ID,
-            Time: UINT64,
-            FenceValueCPUVirtualAddress: *mut void,
-            FenceValueGPUVirtualAddress: D3DGPU_VIRTUAL_ADDRESS,
-            EngineAffinity: UINT,
-            Padding: UINT,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_6 {
-            Reserved: [UINT64; 8],
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_0 {
-            InitialState: BOOL,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_1 {
-            MaxCount: UINT,
-            InitialCount: UINT,
-        }
-        struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_2 {
-            Reserved: [UINT; 16],
         }
         struct D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS {
             Anonymous: union {
@@ -846,37 +834,33 @@ mod Windows {
         struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION {
             OperationType: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE,
             Anonymous: union {
-                Map: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_0,
-                MapProtect: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_1,
-                Unmap: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_2,
-                Copy: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_3,
+                Map: struct {
+                    BaseAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    SizeInBytes: D3DGPU_SIZE_T,
+                    hAllocation: D3DKMT_HANDLE,
+                    AllocationOffsetInBytes: D3DGPU_SIZE_T,
+                    AllocationSizeInBytes: D3DGPU_SIZE_T,
+                },
+                MapProtect: struct {
+                    BaseAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    SizeInBytes: D3DGPU_SIZE_T,
+                    hAllocation: D3DKMT_HANDLE,
+                    AllocationOffsetInBytes: D3DGPU_SIZE_T,
+                    AllocationSizeInBytes: D3DGPU_SIZE_T,
+                    Protection: D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE,
+                    DriverProtection: UINT64,
+                },
+                Unmap: struct {
+                    BaseAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    SizeInBytes: D3DGPU_SIZE_T,
+                    Protection: D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE,
+                },
+                Copy: struct {
+                    SourceAddress: D3DGPU_VIRTUAL_ADDRESS,
+                    SizeInBytes: D3DGPU_SIZE_T,
+                    DestAddress: D3DGPU_VIRTUAL_ADDRESS,
+                },
             },
-        }
-        struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_0 {
-            BaseAddress: D3DGPU_VIRTUAL_ADDRESS,
-            SizeInBytes: D3DGPU_SIZE_T,
-            hAllocation: D3DKMT_HANDLE,
-            AllocationOffsetInBytes: D3DGPU_SIZE_T,
-            AllocationSizeInBytes: D3DGPU_SIZE_T,
-        }
-        struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_1 {
-            BaseAddress: D3DGPU_VIRTUAL_ADDRESS,
-            SizeInBytes: D3DGPU_SIZE_T,
-            hAllocation: D3DKMT_HANDLE,
-            AllocationOffsetInBytes: D3DGPU_SIZE_T,
-            AllocationSizeInBytes: D3DGPU_SIZE_T,
-            Protection: D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE,
-            DriverProtection: UINT64,
-        }
-        struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_2 {
-            BaseAddress: D3DGPU_VIRTUAL_ADDRESS,
-            SizeInBytes: D3DGPU_SIZE_T,
-            Protection: D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE,
-        }
-        struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_3 {
-            SourceAddress: D3DGPU_VIRTUAL_ADDRESS,
-            SizeInBytes: D3DGPU_SIZE_T,
-            DestAddress: D3DGPU_VIRTUAL_ADDRESS,
         }
         #[repr(i32)]
         enum D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE {

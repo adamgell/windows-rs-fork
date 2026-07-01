@@ -485,38 +485,28 @@ mod Windows {
         type DBHASHVALUE = DWORD;
         #[arch(X64 | Arm64)]
         struct DBID {
-            uGuid: DBID_0,
+            uGuid: union {
+                guid: GUID,
+                pguid: *mut GUID,
+            },
             eKind: DBKIND,
-            uName: DBID_1,
+            uName: union {
+                pwszName: LPOLESTR,
+                ulPropid: ULONG,
+            },
         }
         #[packed(2)]
         #[arch(X86)]
         struct DBID {
-            uGuid: DBID_0,
+            uGuid: #[packed(2)] union {
+                guid: GUID,
+                pguid: *mut GUID,
+            },
             eKind: DBKIND,
-            uName: DBID_1,
-        }
-        #[arch(X64 | Arm64)]
-        union DBID_0 {
-            guid: GUID,
-            pguid: *mut GUID,
-        }
-        #[packed(2)]
-        #[arch(X86)]
-        union DBID_0 {
-            guid: GUID,
-            pguid: *mut GUID,
-        }
-        #[arch(X64 | Arm64)]
-        union DBID_1 {
-            pwszName: LPOLESTR,
-            ulPropid: ULONG,
-        }
-        #[packed(2)]
-        #[arch(X86)]
-        union DBID_1 {
-            pwszName: LPOLESTR,
-            ulPropid: ULONG,
+            uName: #[packed(2)] union {
+                pwszName: LPOLESTR,
+                ulPropid: ULONG,
+            },
         }
         #[arch(X64 | Arm64)]
         struct DBIMPLICITSESSION {

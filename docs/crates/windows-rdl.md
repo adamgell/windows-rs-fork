@@ -2128,8 +2128,9 @@ no nested-type syntax, so the clang scraper *hoisted* every anonymous nested str
 sibling (`{Outer}_{n}`, with the parent carrying an `Anonymous` field of that lifted type); layout stayed
 faithful but the structural shape did not. Measured against the reference (`nested_probe.rs`): the reference
 keeps **1,461 `NestedClass`** nested types; our corpus previously had **0** (2,941 hoisted siblings). With the
-inline nested syntax (below) landed end-to-end, the in-house corpus now carries **1,024 `NestedClass`** rows
-(hoisted siblings down to 1,719). The winmd model *and* the `Writer` already supported true nesting
+inline nested syntax (below) landed end-to-end — for both C11 anonymous members and the **named-instance**
+idiom (`struct { … } field;`) — the in-house corpus now carries **1,277 `NestedClass`** rows (hoisted
+siblings down to 1,099). The winmd model *and* the `Writer` already supported true nesting
 (`NestedClass`); the fix taught the clang→RDL emit path and the RDL reader/grammar to as well.
 
 The faithful fix is to give `windows-rdl` itself a nested-struct syntax so nesting survives the *existing,
@@ -2178,13 +2179,16 @@ Landed so far (all on the existing clang→RDL→reader→writer path):
 `index.nested(def)` and emitting `NestedClass`, referencing nested fields by empty-namespace leaf name — so
 once the reader produces `NestedClass`, the arch-merge preserves it.
 
-**Part 3 — the clang scraper (DONE).** `clang/struct.rs` now emits **inline-nested** intermediate RDL for the
-direct anonymous-member case (the ~99% path): the clang `Field` carries a `nested: Option<Box<Struct>>`, the
-anonymous-record branch of `Struct::parse` recursively parses the inner record inline, and `Struct::write`
-emits `Anonymous: struct { … }` / `union { … }`. `process_cursor` suppresses the old top-level hoisting of an
-inlined anonymous record via `is_anonymous_record()` guards. Array/pointer-wrapped and **named-instance**
-nested definitions (`struct {…} inner;` — not C11 anonymous records) keep the hoisting path, as does
-win32metadata for the array/pointer cases.
+**Part 3 — the clang scraper (DONE).** `clang/struct.rs` now emits **inline-nested** intermediate RDL for both
+inline-record cases. For the C11 anonymous-member idiom (the ~99% path) the clang `Field` carries a
+`nested: Option<Box<Struct>>`, the anonymous-record branch of `Struct::parse` recursively parses the inner
+record inline, and `Struct::write` emits `Anonymous: struct { … }` / `union { … }`. The **named-instance**
+idiom (`struct { … } field;` — an inline anonymous record used directly as one named field's type) is detected
+by `is_named_instance_record` (via the record's `semantic_parent`) and emitted the same way, keeping the
+field's real name (`field: struct { … }`). `process_cursor` suppresses the old top-level hoisting of both
+inlined shapes via the `is_anonymous_record()` / `is_named_instance_record()` guards. Only array/pointer-wrapped
+nested definitions (`struct { … } arr[N];` / `*p;`) keep the hoisting path — the RDL grammar cannot express a
+nested record inside an array/pointer type — as does win32metadata for those cases.
 
 One encoder-ordering fix was required to make nested types with their own packing merge: `ClassLayout` rows
 must be pre-sorted by `Parent` (a `debug_assert` in `writer/file/into_stream.rs`). `TypeDef`s are created
@@ -2193,10 +2197,10 @@ attributes (which emit its `ClassLayout`) **right after** its `TypeDef` is creat
 before descending into deferred nested children — keeping the table sorted.
 
 Validated by a full multi-arch (x64 + arm64 + x86) scrape + corpus regeneration: idempotent (byte-identical
-across independent re-scrapes), 110 corpus files gain inline nesting, and `nested_probe` reports the in-house
-corpus now carries **1,024 `NestedClass`** rows (was 0; reference win32metadata has 1,461) with hoisted `_N`
-siblings dropping from 2,941 → 1,719. The residual gap vs the reference is the named-instance / array /
-pointer-wrapped nested definitions that both we and win32metadata keep hoisted for the array/pointer cases.
+across independent re-scrapes), and `nested_probe` reports the in-house corpus now carries **1,277
+`NestedClass`** rows (was 0; reference win32metadata has 1,461) with hoisted `_N` siblings dropping from
+2,941 → 1,099. The residual gap vs the reference is the array / pointer-wrapped nested definitions that both we
+and win32metadata keep hoisted.
 
 **Downstream arch-gating (bindgen).** With x86 in the multi-arch corpus, pointer-sized scalar typedefs
 (`LONG_PTR`/`UINT_PTR`) become arch-divergent (`isize` on 64-bit, `i32`/`u32` on x86) and are emitted as

@@ -514,46 +514,38 @@ mod Windows {
         struct CM_NOTIFY_EVENT_DATA {
             FilterType: CM_NOTIFY_FILTER_TYPE,
             Reserved: DWORD,
-            u: CM_NOTIFY_EVENT_DATA_0,
-        }
-        union CM_NOTIFY_EVENT_DATA_0 {
-            DeviceInterface: CM_NOTIFY_EVENT_DATA_0_0,
-            DeviceHandle: CM_NOTIFY_EVENT_DATA_0_1,
-            DeviceInstance: CM_NOTIFY_EVENT_DATA_0_2,
-        }
-        struct CM_NOTIFY_EVENT_DATA_0_0 {
-            ClassGuid: GUID,
-            SymbolicLink: [WCHAR; 1],
-        }
-        struct CM_NOTIFY_EVENT_DATA_0_1 {
-            EventGuid: GUID,
-            NameOffset: LONG,
-            DataSize: DWORD,
-            Data: [BYTE; 1],
-        }
-        struct CM_NOTIFY_EVENT_DATA_0_2 {
-            InstanceId: [WCHAR; 1],
+            u: union {
+                DeviceInterface: struct {
+                    ClassGuid: GUID,
+                    SymbolicLink: [WCHAR; 1],
+                },
+                DeviceHandle: struct {
+                    EventGuid: GUID,
+                    NameOffset: LONG,
+                    DataSize: DWORD,
+                    Data: [BYTE; 1],
+                },
+                DeviceInstance: struct {
+                    InstanceId: [WCHAR; 1],
+                },
+            },
         }
         struct CM_NOTIFY_FILTER {
             cbSize: DWORD,
             Flags: DWORD,
             FilterType: CM_NOTIFY_FILTER_TYPE,
             Reserved: DWORD,
-            u: CM_NOTIFY_FILTER_0,
-        }
-        union CM_NOTIFY_FILTER_0 {
-            DeviceInterface: CM_NOTIFY_FILTER_0_0,
-            DeviceHandle: CM_NOTIFY_FILTER_0_1,
-            DeviceInstance: CM_NOTIFY_FILTER_0_2,
-        }
-        struct CM_NOTIFY_FILTER_0_0 {
-            ClassGuid: GUID,
-        }
-        struct CM_NOTIFY_FILTER_0_1 {
-            hTarget: HANDLE,
-        }
-        struct CM_NOTIFY_FILTER_0_2 {
-            InstanceId: [WCHAR; 200],
+            u: union {
+                DeviceInterface: struct {
+                    ClassGuid: GUID,
+                },
+                DeviceHandle: struct {
+                    hTarget: HANDLE,
+                },
+                DeviceInstance: struct {
+                    InstanceId: [WCHAR; 200],
+                },
+            },
         }
         const CM_NOTIFY_FILTER_FLAG_ALL_DEVICE_INSTANCES: i32 = 2;
         const CM_NOTIFY_FILTER_FLAG_ALL_INTERFACE_CLASSES: i32 = 1;

@@ -140,23 +140,20 @@ mod Windows {
         struct KSEVENTDATA {
             NotificationType: ULONG,
             Anonymous: union {
-                EventHandle: KSEVENTDATA_0_0,
-                SemaphoreHandle: KSEVENTDATA_0_1,
-                Alignment: KSEVENTDATA_0_2,
+                EventHandle: struct {
+                    Event: HANDLE,
+                    Reserved: [ULONG_PTR; 2],
+                },
+                SemaphoreHandle: struct {
+                    Semaphore: HANDLE,
+                    Reserved: ULONG,
+                    Adjustment: LONG,
+                },
+                Alignment: struct {
+                    Unused: PVOID,
+                    Alignment: [LONG_PTR; 2],
+                },
             },
-        }
-        struct KSEVENTDATA_0_0 {
-            Event: HANDLE,
-            Reserved: [ULONG_PTR; 2],
-        }
-        struct KSEVENTDATA_0_1 {
-            Semaphore: HANDLE,
-            Reserved: ULONG,
-            Adjustment: LONG,
-        }
-        struct KSEVENTDATA_0_2 {
-            Unused: PVOID,
-            Alignment: [LONG_PTR; 2],
         }
         const KSEVENTF_EVENT_HANDLE: i32 = 1;
         const KSEVENTF_SEMAPHORE_HANDLE: i32 = 2;
@@ -822,13 +819,12 @@ mod Windows {
         #[library("ksuser.dll")]
         extern fn KsCreateTopologyNode2(ParentHandle: HANDLE, NodeCreate: PKSNODE_CREATE, DesiredAccess: ACCESS_MASK, #[out] NodeHandle: PHANDLE) -> HRESULT;
         union MF_MDL_SHARED_PAYLOAD_KEY {
-            combined: MF_MDL_SHARED_PAYLOAD_KEY_0,
+            combined: struct {
+                pHandle: ULONG,
+                fHandle: ULONG,
+                uPayload: ULONG64,
+            },
             GMDLHandle: GUID,
-        }
-        struct MF_MDL_SHARED_PAYLOAD_KEY_0 {
-            pHandle: ULONG,
-            fHandle: ULONG,
-            uPayload: ULONG64,
         }
         const NANOSECONDS: i32 = 10000000;
         type PKSALLOCATOR_FRAMING = *mut KSALLOCATOR_FRAMING;

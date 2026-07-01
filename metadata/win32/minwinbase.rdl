@@ -27,18 +27,17 @@ mod Windows {
             dwDebugEventCode: DWORD,
             dwProcessId: DWORD,
             dwThreadId: DWORD,
-            u: DEBUG_EVENT_0,
-        }
-        union DEBUG_EVENT_0 {
-            Exception: EXCEPTION_DEBUG_INFO,
-            CreateThread: CREATE_THREAD_DEBUG_INFO,
-            CreateProcessInfo: CREATE_PROCESS_DEBUG_INFO,
-            ExitThread: EXIT_THREAD_DEBUG_INFO,
-            ExitProcess: EXIT_PROCESS_DEBUG_INFO,
-            LoadDll: LOAD_DLL_DEBUG_INFO,
-            UnloadDll: UNLOAD_DLL_DEBUG_INFO,
-            DebugString: OUTPUT_DEBUG_STRING_INFO,
-            RipInfo: RIP_INFO,
+            u: union {
+                Exception: EXCEPTION_DEBUG_INFO,
+                CreateThread: CREATE_THREAD_DEBUG_INFO,
+                CreateProcessInfo: CREATE_PROCESS_DEBUG_INFO,
+                ExitThread: EXIT_THREAD_DEBUG_INFO,
+                ExitProcess: EXIT_PROCESS_DEBUG_INFO,
+                LoadDll: LOAD_DLL_DEBUG_INFO,
+                UnloadDll: UNLOAD_DLL_DEBUG_INFO,
+                DebugString: OUTPUT_DEBUG_STRING_INFO,
+                RipInfo: RIP_INFO,
+            },
         }
         const EXCEPTION_ACCESS_VIOLATION: i32 = -1073741819;
         const EXCEPTION_ARRAY_BOUNDS_EXCEEDED: i32 = -1073741684;
@@ -224,19 +223,17 @@ mod Windows {
             iRegionIndex: BYTE,
             wFlags: WORD,
             Anonymous: union {
-                Block: PROCESS_HEAP_ENTRY_0_0,
-                Region: PROCESS_HEAP_ENTRY_0_1,
+                Block: struct {
+                    hMem: HANDLE,
+                    dwReserved: [DWORD; 3],
+                },
+                Region: struct {
+                    dwCommittedSize: DWORD,
+                    dwUnCommittedSize: DWORD,
+                    lpFirstBlock: LPVOID,
+                    lpLastBlock: LPVOID,
+                },
             },
-        }
-        struct PROCESS_HEAP_ENTRY_0_0 {
-            hMem: HANDLE,
-            dwReserved: [DWORD; 3],
-        }
-        struct PROCESS_HEAP_ENTRY_0_1 {
-            dwCommittedSize: DWORD,
-            dwUnCommittedSize: DWORD,
-            lpFirstBlock: LPVOID,
-            lpLastBlock: LPVOID,
         }
         const PROCESS_HEAP_ENTRY_BUSY: i32 = 4;
         const PROCESS_HEAP_ENTRY_DDESHARE: i32 = 32;
@@ -260,17 +257,15 @@ mod Windows {
         struct REASON_CONTEXT {
             Version: ULONG,
             Flags: DWORD,
-            Reason: REASON_CONTEXT_0,
-        }
-        union REASON_CONTEXT_0 {
-            Detailed: REASON_CONTEXT_0_0,
-            SimpleReasonString: LPWSTR,
-        }
-        struct REASON_CONTEXT_0_0 {
-            LocalizedReasonModule: HMODULE,
-            LocalizedReasonId: ULONG,
-            ReasonStringCount: ULONG,
-            ReasonStrings: *mut LPWSTR,
+            Reason: union {
+                Detailed: struct {
+                    LocalizedReasonModule: HMODULE,
+                    LocalizedReasonId: ULONG,
+                    ReasonStringCount: ULONG,
+                    ReasonStrings: *mut LPWSTR,
+                },
+                SimpleReasonString: LPWSTR,
+            },
         }
         const RIP_EVENT: i32 = 9;
         struct RIP_INFO {

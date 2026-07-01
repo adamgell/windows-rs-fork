@@ -35,42 +35,35 @@ mod Windows {
         type LPWSASENDMSG = *mut WSASENDMSG;
         const NLA_ALLUSERS_NETWORK: i32 = 1;
         struct NLA_BLOB {
-            header: NLA_BLOB_0,
-            data: NLA_BLOB_1,
-        }
-        struct NLA_BLOB_0 {
-            r#type: NLA_BLOB_DATA_TYPE,
-            dwSize: DWORD,
-            nextOffset: DWORD,
-        }
-        union NLA_BLOB_1 {
-            rawData: [CHAR; 1],
-            interfaceData: NLA_BLOB_1_0,
-            locationData: NLA_BLOB_1_1,
-            connectivity: NLA_BLOB_1_2,
-            ICS: NLA_BLOB_1_3,
-        }
-        struct NLA_BLOB_1_0 {
-            dwType: DWORD,
-            dwSpeed: DWORD,
-            adapterName: [CHAR; 1],
-        }
-        struct NLA_BLOB_1_1 {
-            information: [CHAR; 1],
-        }
-        struct NLA_BLOB_1_2 {
-            r#type: NLA_CONNECTIVITY_TYPE,
-            internet: NLA_INTERNET,
-        }
-        struct NLA_BLOB_1_3 {
-            remote: NLA_BLOB_1_3_0,
-        }
-        struct NLA_BLOB_1_3_0 {
-            speed: DWORD,
-            r#type: DWORD,
-            state: DWORD,
-            machineName: [WCHAR; 256],
-            sharedAdapterName: [WCHAR; 256],
+            header: struct {
+                r#type: NLA_BLOB_DATA_TYPE,
+                dwSize: DWORD,
+                nextOffset: DWORD,
+            },
+            data: union {
+                rawData: [CHAR; 1],
+                interfaceData: struct {
+                    dwType: DWORD,
+                    dwSpeed: DWORD,
+                    adapterName: [CHAR; 1],
+                },
+                locationData: struct {
+                    information: [CHAR; 1],
+                },
+                connectivity: struct {
+                    r#type: NLA_CONNECTIVITY_TYPE,
+                    internet: NLA_INTERNET,
+                },
+                ICS: struct {
+                    remote: struct {
+                        speed: DWORD,
+                        r#type: DWORD,
+                        state: DWORD,
+                        machineName: [WCHAR; 256],
+                        sharedAdapterName: [WCHAR; 256],
+                    },
+                },
+            },
         }
         #[repr(i32)]
         enum NLA_BLOB_DATA_TYPE {
@@ -122,18 +115,16 @@ mod Windows {
         struct RIO_NOTIFICATION_COMPLETION {
             Type: RIO_NOTIFICATION_COMPLETION_TYPE,
             Anonymous: union {
-                Event: RIO_NOTIFICATION_COMPLETION_0_0,
-                Iocp: RIO_NOTIFICATION_COMPLETION_0_1,
+                Event: struct {
+                    EventHandle: HANDLE,
+                    NotifyReset: BOOL,
+                },
+                Iocp: struct {
+                    IocpHandle: HANDLE,
+                    CompletionKey: PVOID,
+                    Overlapped: PVOID,
+                },
             },
-        }
-        struct RIO_NOTIFICATION_COMPLETION_0_0 {
-            EventHandle: HANDLE,
-            NotifyReset: BOOL,
-        }
-        struct RIO_NOTIFICATION_COMPLETION_0_1 {
-            IocpHandle: HANDLE,
-            CompletionKey: PVOID,
-            Overlapped: PVOID,
         }
         #[repr(i32)]
         enum RIO_NOTIFICATION_COMPLETION_TYPE {

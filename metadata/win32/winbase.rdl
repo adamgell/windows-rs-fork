@@ -287,69 +287,62 @@ mod Windows {
         struct COPYFILE2_MESSAGE {
             Type: COPYFILE2_MESSAGE_TYPE,
             dwPadding: DWORD,
-            Info: COPYFILE2_MESSAGE_0,
-        }
-        union COPYFILE2_MESSAGE_0 {
-            ChunkStarted: COPYFILE2_MESSAGE_0_0,
-            ChunkFinished: COPYFILE2_MESSAGE_0_1,
-            StreamStarted: COPYFILE2_MESSAGE_0_2,
-            StreamFinished: COPYFILE2_MESSAGE_0_3,
-            PollContinue: COPYFILE2_MESSAGE_0_4,
-            Error: COPYFILE2_MESSAGE_0_5,
-        }
-        struct COPYFILE2_MESSAGE_0_0 {
-            dwStreamNumber: DWORD,
-            dwReserved: DWORD,
-            hSourceFile: HANDLE,
-            hDestinationFile: HANDLE,
-            uliChunkNumber: ULARGE_INTEGER,
-            uliChunkSize: ULARGE_INTEGER,
-            uliStreamSize: ULARGE_INTEGER,
-            uliTotalFileSize: ULARGE_INTEGER,
-        }
-        struct COPYFILE2_MESSAGE_0_1 {
-            dwStreamNumber: DWORD,
-            dwFlags: DWORD,
-            hSourceFile: HANDLE,
-            hDestinationFile: HANDLE,
-            uliChunkNumber: ULARGE_INTEGER,
-            uliChunkSize: ULARGE_INTEGER,
-            uliStreamSize: ULARGE_INTEGER,
-            uliStreamBytesTransferred: ULARGE_INTEGER,
-            uliTotalFileSize: ULARGE_INTEGER,
-            uliTotalBytesTransferred: ULARGE_INTEGER,
-        }
-        struct COPYFILE2_MESSAGE_0_2 {
-            dwStreamNumber: DWORD,
-            dwReserved: DWORD,
-            hSourceFile: HANDLE,
-            hDestinationFile: HANDLE,
-            uliStreamSize: ULARGE_INTEGER,
-            uliTotalFileSize: ULARGE_INTEGER,
-        }
-        struct COPYFILE2_MESSAGE_0_3 {
-            dwStreamNumber: DWORD,
-            dwReserved: DWORD,
-            hSourceFile: HANDLE,
-            hDestinationFile: HANDLE,
-            uliStreamSize: ULARGE_INTEGER,
-            uliStreamBytesTransferred: ULARGE_INTEGER,
-            uliTotalFileSize: ULARGE_INTEGER,
-            uliTotalBytesTransferred: ULARGE_INTEGER,
-        }
-        struct COPYFILE2_MESSAGE_0_4 {
-            dwReserved: DWORD,
-        }
-        struct COPYFILE2_MESSAGE_0_5 {
-            CopyPhase: COPYFILE2_COPY_PHASE,
-            dwStreamNumber: DWORD,
-            hrFailure: HRESULT,
-            dwReserved: DWORD,
-            uliChunkNumber: ULARGE_INTEGER,
-            uliStreamSize: ULARGE_INTEGER,
-            uliStreamBytesTransferred: ULARGE_INTEGER,
-            uliTotalFileSize: ULARGE_INTEGER,
-            uliTotalBytesTransferred: ULARGE_INTEGER,
+            Info: union {
+                ChunkStarted: struct {
+                    dwStreamNumber: DWORD,
+                    dwReserved: DWORD,
+                    hSourceFile: HANDLE,
+                    hDestinationFile: HANDLE,
+                    uliChunkNumber: ULARGE_INTEGER,
+                    uliChunkSize: ULARGE_INTEGER,
+                    uliStreamSize: ULARGE_INTEGER,
+                    uliTotalFileSize: ULARGE_INTEGER,
+                },
+                ChunkFinished: struct {
+                    dwStreamNumber: DWORD,
+                    dwFlags: DWORD,
+                    hSourceFile: HANDLE,
+                    hDestinationFile: HANDLE,
+                    uliChunkNumber: ULARGE_INTEGER,
+                    uliChunkSize: ULARGE_INTEGER,
+                    uliStreamSize: ULARGE_INTEGER,
+                    uliStreamBytesTransferred: ULARGE_INTEGER,
+                    uliTotalFileSize: ULARGE_INTEGER,
+                    uliTotalBytesTransferred: ULARGE_INTEGER,
+                },
+                StreamStarted: struct {
+                    dwStreamNumber: DWORD,
+                    dwReserved: DWORD,
+                    hSourceFile: HANDLE,
+                    hDestinationFile: HANDLE,
+                    uliStreamSize: ULARGE_INTEGER,
+                    uliTotalFileSize: ULARGE_INTEGER,
+                },
+                StreamFinished: struct {
+                    dwStreamNumber: DWORD,
+                    dwReserved: DWORD,
+                    hSourceFile: HANDLE,
+                    hDestinationFile: HANDLE,
+                    uliStreamSize: ULARGE_INTEGER,
+                    uliStreamBytesTransferred: ULARGE_INTEGER,
+                    uliTotalFileSize: ULARGE_INTEGER,
+                    uliTotalBytesTransferred: ULARGE_INTEGER,
+                },
+                PollContinue: struct {
+                    dwReserved: DWORD,
+                },
+                Error: struct {
+                    CopyPhase: COPYFILE2_COPY_PHASE,
+                    dwStreamNumber: DWORD,
+                    hrFailure: HRESULT,
+                    dwReserved: DWORD,
+                    uliChunkNumber: ULARGE_INTEGER,
+                    uliStreamSize: ULARGE_INTEGER,
+                    uliStreamBytesTransferred: ULARGE_INTEGER,
+                    uliTotalFileSize: ULARGE_INTEGER,
+                    uliTotalBytesTransferred: ULARGE_INTEGER,
+                },
+            },
         }
         #[repr(i32)]
         enum COPYFILE2_MESSAGE_ACTION {
@@ -834,26 +827,21 @@ mod Windows {
             ProtocolRevision: USHORT,
             Reserved: USHORT,
             Flags: ULONG,
-            GenericReserved: FILE_REMOTE_PROTOCOL_INFO_0,
-            ProtocolSpecific: FILE_REMOTE_PROTOCOL_INFO_1,
-        }
-        struct FILE_REMOTE_PROTOCOL_INFO_0 {
-            Reserved: [ULONG; 8],
-        }
-        union FILE_REMOTE_PROTOCOL_INFO_1 {
-            Smb2: FILE_REMOTE_PROTOCOL_INFO_1_0,
-            Reserved: [ULONG; 16],
-        }
-        struct FILE_REMOTE_PROTOCOL_INFO_1_0 {
-            Server: FILE_REMOTE_PROTOCOL_INFO_1_0_0,
-            Share: FILE_REMOTE_PROTOCOL_INFO_1_0_1,
-        }
-        struct FILE_REMOTE_PROTOCOL_INFO_1_0_0 {
-            Capabilities: ULONG,
-        }
-        struct FILE_REMOTE_PROTOCOL_INFO_1_0_1 {
-            Capabilities: ULONG,
-            ShareFlags: ULONG,
+            GenericReserved: struct {
+                Reserved: [ULONG; 8],
+            },
+            ProtocolSpecific: union {
+                Smb2: struct {
+                    Server: struct {
+                        Capabilities: ULONG,
+                    },
+                    Share: struct {
+                        Capabilities: ULONG,
+                        ShareFlags: ULONG,
+                    },
+                },
+                Reserved: [ULONG; 16],
+            },
         }
         const FILE_RENAME_FLAG_POSIX_SEMANTICS: i32 = 2;
         const FILE_RENAME_FLAG_REPLACE_IF_EXISTS: i32 = 1;
