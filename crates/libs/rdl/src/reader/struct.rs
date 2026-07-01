@@ -35,34 +35,29 @@ impl syn::parse::Parse for Struct {
 
 impl Encoder<'_> {
     pub fn encode_struct(&mut self, item: &Struct) -> Result<(), Error> {
-        let type_def =
-            self.encode_struct_or_union(&item.name.to_string(), item.winrt, false, &item.fields)?;
-
-        if let Some(packing_size) = self.read_packed(&item.attrs)? {
-            self.output.ClassLayout(type_def, packing_size, 0);
-        }
-
-        if let Some(alignment) = self.read_align(&item.attrs)? {
-            self.emit_align_attribute(metadata::writer::HasAttribute::TypeDef(type_def), alignment);
-        }
-
-        if let Some(arch_bits) = self.read_arch(&item.attrs)? {
-            self.emit_arch_attribute(metadata::writer::HasAttribute::TypeDef(type_def), arch_bits);
-        }
-
-        self.encode_attrs(
-            metadata::writer::HasAttribute::TypeDef(type_def),
-            &item.attrs,
-            &["packed", "align"],
-        )
+        let name = item.name.to_string();
+        let type_def = self.encode_record(&name, item.winrt, false, &item.fields, None)?;
+        self.apply_record_attrs(type_def, &item.attrs)
     }
 
-    pub fn encode_struct_or_union(
+    /// Recursively encodes a struct/union and any inline anonymous nested
+    /// records it contains.
+    ///
+    /// `name` is the type's own metadata name; it also seeds the names of any
+    /// inline nested children (`{name}_{index}`, matching the flat naming scheme
+    /// used by `windows-bindgen` and the writer). `outer` is the enclosing
+    /// `TypeDef` for a nested record (`None` for a top-level type).
+    ///
+    /// All of the record's own fields are pushed contiguously *before* any
+    /// nested child `TypeDef` is created, so the metadata `FieldList` ranges stay
+    /// valid and every `NestedClass(inner, outer)` keeps `inner > outer`.
+    pub fn encode_record(
         &mut self,
-        item_name: &str,
+        name: &str,
         winrt: bool,
         is_union: bool,
         fields: &[Field],
+        outer: Option<metadata::writer::TypeDef>,
     ) -> Result<metadata::writer::TypeDef, Error> {
         let value_type = self.output.TypeRef("System", "ValueType");
 
@@ -72,28 +67,59 @@ impl Encoder<'_> {
             metadata::TypeAttributes::SequentialLayout
         };
 
-        let flags = layout_flag
+        let mut flags = layout_flag
             | metadata::TypeAttributes::Sealed
-            | metadata::TypeAttributes::Public
             | if winrt {
                 metadata::TypeAttributes::WindowsRuntime
             } else {
                 metadata::TypeAttributes::default()
             };
 
+        // A nested type lives in the empty namespace and is `NestedPublic`; a
+        // top-level type lives in the encoder's namespace and is `Public`.
+        let namespace = if outer.is_some() {
+            flags |= metadata::TypeAttributes::NestedPublic;
+            ""
+        } else {
+            flags |= metadata::TypeAttributes::Public;
+            self.namespace
+        };
+
         let type_def = self.output.TypeDef(
-            self.namespace,
-            item_name,
+            namespace,
+            name,
             metadata::writer::TypeDefOrRef::TypeRef(value_type),
             flags,
         );
 
-        for field in fields {
+        if let Some(outer) = outer {
+            self.output.NestedClass(type_def, outer);
+        }
+
+        // Push all of this record's fields first, deferring nested children so
+        // their `TypeDef`s (and fields) come after the complete field list.
+        let mut deferred: Vec<(String, &NestedRecord)> = vec![];
+        for (index, field) in fields.iter().enumerate() {
             let field_name = field.name.unraw_to_string();
-            let mt = self.encode_type(&field.ty)?;
-            if winrt {
-                self.validate_type_is_winrt(&field.ty, &mt)?;
-            }
+            let mt = match &field.ty {
+                FieldType::Type(ty) => {
+                    let mt = self.encode_type(ty)?;
+                    if winrt {
+                        self.validate_type_is_winrt(ty, &mt)?;
+                    }
+                    mt
+                }
+                FieldType::Nested(rec) => {
+                    // The nested child is referenced by its bare leaf name in the
+                    // empty namespace; the writer resolves this back to inline
+                    // syntax and `windows-bindgen` resolves it via the enclosing
+                    // type's nested-class list.
+                    let child_name = format!("{name}_{index}");
+                    let mt = metadata::Type::value_named("", &child_name);
+                    deferred.push((child_name, rec));
+                    mt
+                }
+            };
             let field_id = self
                 .output
                 .Field(&field_name, &mt, metadata::FieldAttributes::Public);
@@ -107,6 +133,45 @@ impl Encoder<'_> {
             )?;
         }
 
+        // Encode the deferred nested children (depth-first) now that the parent's
+        // field list is complete.
+        for (child_name, rec) in deferred {
+            let child = self.encode_record(
+                &child_name,
+                winrt,
+                rec.is_union,
+                &rec.fields,
+                Some(type_def),
+            )?;
+            self.apply_record_attrs(child, &rec.attrs)?;
+        }
+
         Ok(type_def)
+    }
+
+    /// Applies `#[packed(N)]` / `#[align(N)]` / `#[arch(...)]` and any residual
+    /// custom attributes to a record `TypeDef`.
+    pub fn apply_record_attrs(
+        &mut self,
+        type_def: metadata::writer::TypeDef,
+        attrs: &[syn::Attribute],
+    ) -> Result<(), Error> {
+        if let Some(packing_size) = self.read_packed(attrs)? {
+            self.output.ClassLayout(type_def, packing_size, 0);
+        }
+
+        if let Some(alignment) = self.read_align(attrs)? {
+            self.emit_align_attribute(metadata::writer::HasAttribute::TypeDef(type_def), alignment);
+        }
+
+        if let Some(arch_bits) = self.read_arch(attrs)? {
+            self.emit_arch_attribute(metadata::writer::HasAttribute::TypeDef(type_def), arch_bits);
+        }
+
+        self.encode_attrs(
+            metadata::writer::HasAttribute::TypeDef(type_def),
+            attrs,
+            &["packed", "align"],
+        )
     }
 }

@@ -668,7 +668,9 @@ impl Encoder<'_> {
 
                 if let Some(field) = fields.next() {
                     if fields.next().is_none() {
-                        return self.encode_underlying(&field.ty, namespace);
+                        if let FieldType::Type(ty) = &field.ty {
+                            return self.encode_underlying(ty, namespace);
+                        }
                     }
                 }
 

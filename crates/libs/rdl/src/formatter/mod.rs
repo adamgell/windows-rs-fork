@@ -21,8 +21,12 @@ fn format_seq(tokens: &[TokenTree], output: &mut String, indent: usize, inline: 
                     if g.delimiter() == Delimiter::Bracket {
                         // An attribute that immediately follows `->` is a return-type
                         // attribute and must stay inline (e.g. `-> #[Const] *const u8`).
+                        // An attribute that immediately follows `: ` is in type position
+                        // (e.g. an inline nested `field: #[packed(1)] struct { .. }`) and
+                        // likewise stays inline.
                         let after_arrow = output.ends_with("-> ");
-                        let treat_inline = inline || after_arrow;
+                        let after_colon = output.ends_with(": ");
+                        let treat_inline = inline || after_arrow || after_colon;
                         if !treat_inline && at_line_start(output) {
                             push_indent(output, indent);
                         }

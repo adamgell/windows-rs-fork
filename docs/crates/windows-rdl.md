@@ -2062,17 +2062,60 @@ reference keeps **1,461 `NestedClass`** nested types, our corpus has **0** (and 
 reference's 420). The winmd model *and* the `Writer` already support true nesting (`NestedClass`); only the
 clang→RDL emit path and the RDL reader/grammar do not.
 
-The faithful fix is to give `windows-rdl` itself a nested-struct syntax (the `#[nested(...)]` attribute, item 3
-below) so nesting survives the *existing, proven* clang→RDL→winmd pipeline and the RDL stays the source of
-truth. An alternative considered and **rejected** was a "direct-to-winmd" scraper rewrite (have clang build a
-`metadata::writer::File` directly, bypassing RDL text): it would reconstruct the same `NestedClass` output, but
-at the cost of **re-implementing the entire reader `Encoder` a second time** against the `clang::Item` model
-(every `encode_struct`/`encode_fn`/`encode_const`/…), and it would invert the project's guiding principle that
-the RDL is the complete text picture (it would make the winmd the source of truth and the RDL a lossy view).
+The faithful fix is to give `windows-rdl` itself a nested-struct syntax so nesting survives the *existing,
+proven* clang→RDL→winmd pipeline and the RDL stays the source of truth. An alternative considered and
+**rejected** was a "direct-to-winmd" scraper rewrite (have clang build a `metadata::writer::File` directly,
+bypassing RDL text): it would reconstruct the same `NestedClass` output, but at the cost of
+**re-implementing the entire reader `Encoder` a second time** against the `clang::Item` model (every
+`encode_struct`/`encode_fn`/`encode_const`/…), and it would invert the project's guiding principle that the
+RDL is the complete text picture (it would make the winmd the source of truth and the RDL a lossy view).
 The nested-syntax route is a far smaller, additive diff and keeps RDL canonical. Note that the multi-arch
-post-merge pipeline (per-arch scrape → `metadata::merge` → `Writer`→RDL) needs **neither** rewrite — it runs on
-the existing clang→RDL→reader path; the only nested-specific work is item 3.
-The standalone analysis below (originally `docs/nesting.md`) captures the full recipe.
+post-merge pipeline (per-arch scrape → `metadata::merge` → `Writer`→RDL) needs **neither** rewrite — it runs
+on the existing clang→RDL→reader path.
+
+**Implemented (Option B — anonymous inline syntax).** The chosen surface is an inline anonymous
+struct/union at the field's type position — no named inner blocks:
+
+```text
+struct Outer {
+    header: u32,
+    Anonymous: struct { x: i32, Anonymous: union { a: i32, b: f32 } },
+    tail: u16,
+}
+```
+
+Landed so far (all on the existing clang→RDL→reader→writer path):
+
+- **Reader grammar** (`reader/field.rs`) — `Field.ty` is now a `FieldType` enum (`Type(Box<syn::Type>)` or
+  `Nested(Box<NestedRecord>)`); `Field::parse` peeks `struct`/`union` after the `:` (optionally preceded by
+  the nested type's own `#[packed]`/`#[align]`/`#[arch]` attributes) to choose the nested arm.
+- **Reader encoder** (`reader/struct.rs` `encode_record`, shared by `union.rs`) — recursively emits the
+  three-part recipe: nested `TypeDef` in the **empty namespace** with `NestedPublic`, a `NestedClass(inner,
+  outer)` row, and the enclosing field typed by the empty-namespace **leaf name** (`{name}_{index}` — e.g.
+  `FOO_0`, `FOO_0_0`), exactly matching what `metadata::merge` already emits. All of a record's own fields
+  are pushed contiguously before any nested child's `TypeDef` (the `FieldList` is a contiguous range and
+  `NestedClass` requires `inner > outer`).
+- **Writer** (`writer/struct.rs` `write_record`) — decompiles a `NestedClass` child that is referenced bare
+  by an enclosing field back to inline `Anonymous: struct { … }` syntax; array/pointer-wrapped or
+  unreferenced nested types keep the old flat-hoisting fallback (`hoist_subtree`).
+- **Formatter** (`formatter/mod.rs`) — inline attributes after the `:` stay on the same line.
+- **Tests** — `test_rdl` round-trip fixture `struct_nested_anon.rdl` (single nest, nested-of-nested,
+  anonymous-union nest, `#[packed]`+nest) canonicalizes and round-trips idempotently; `test_metadata`
+  `nested_roundtrip.rs` asserts (non-ignored) that an inline-nested RDL compiles to real `NestedClass` rows,
+  that `merge` preserves them, and that `writer`→RDL→`reader` reproduces the nested structure.
+
+`metadata::merge` needs **no change**: `write_type` already writes a type's own fields before recursing into
+`index.nested(def)` and emitting `NestedClass`, referencing nested fields by empty-namespace leaf name — so
+once the reader produces `NestedClass`, the arch-merge preserves it.
+
+**Remaining (Part 3 — the clang scraper).** `clang/struct.rs` still *hoists* every anonymous nested member to
+a top-level `{Outer}_{n}` sibling. To populate the committed corpus with real nested types it must instead
+emit inline-nested intermediate RDL for the direct anonymous-member case (~99%), keeping array/pointer-wrapped
+members hoisted (they are already top-level `Public` structs), and bake effective packing into nested
+`TypeDef`s. That change requires the full multi-arch scrape + corpus regeneration to validate.
+
+The standalone analysis below (originally `docs/nesting.md`) captures the full recipe and the earlier
+`#[nested(...)]`-attribute alternative (Option A), superseded by the inline syntax above.
 
 [issue-4167]: https://github.com/microsoft/windows-rs/issues/4167
 
