@@ -308,18 +308,7 @@ impl Default for CONTEXT_0_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-#[repr(C)]
-#[cfg(target_arch = "aarch64")]
-#[derive(Clone, Copy)]
-pub struct CONTEXT {
-    pub Value: ARM64_NT_CONTEXT,
-}
-#[cfg(target_arch = "aarch64")]
-impl Default for CONTEXT {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
+pub type CONTEXT = ARM64_NT_CONTEXT;
 pub type DWORD = u32;
 pub type DWORD64 = u64;
 #[repr(C)]
@@ -424,18 +413,7 @@ impl Default for MSG {
         unsafe { core::mem::zeroed() }
     }
 }
-#[repr(C)]
-#[cfg(target_arch = "aarch64")]
-#[derive(Clone, Copy)]
-pub struct NEON128 {
-    pub Value: ARM64_NT_NEON128,
-}
-#[cfg(target_arch = "aarch64")]
-impl Default for NEON128 {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
+pub type NEON128 = ARM64_NT_NEON128;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POINT {
@@ -527,12 +505,7 @@ pub type WNDPROC = Option<
 >;
 pub type WORD = u16;
 pub type WPARAM = UINT_PTR;
-#[repr(C)]
-#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
-#[derive(Clone, Copy, Default)]
-pub struct XMM_SAVE_AREA32 {
-    pub Value: XSAVE_FORMAT,
-}
+pub type XMM_SAVE_AREA32 = XSAVE_FORMAT;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]

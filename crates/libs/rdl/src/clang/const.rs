@@ -437,6 +437,38 @@ fn parse_body(
             (CXToken_Punctuation, minus),
             (CXToken_Literal, lit),
         ] if lp == "(" && rp == ")" && minus == "-" => parse_keyword_cast(kw, lit, true),
+        // WRAPPER(VALUE) — SDK error-code typedef wrapper macro, e.g.
+        // `_HRESULT_TYPEDEF_(0x80004005L)` (expands to `((HRESULT)0x80004005L)`).
+        [
+            (CXToken_Identifier, w),
+            (CXToken_Punctuation, lp),
+            (CXToken_Literal, lit),
+            (CXToken_Punctuation, rp),
+        ] if lp == "(" && rp == ")" && cast_wrapper_macro(w).is_some() => parse_named_cast(
+            namespace,
+            ref_map,
+            header_names,
+            cast_wrapper_macro(w)?,
+            lit,
+            false,
+        ),
+        // WRAPPER(-VALUE) — SDK error-code typedef wrapper macro, negated value.
+        [
+            (CXToken_Identifier, w),
+            (CXToken_Punctuation, lp),
+            (CXToken_Punctuation, minus),
+            (CXToken_Literal, lit),
+            (CXToken_Punctuation, rp),
+        ] if lp == "(" && rp == ")" && minus == "-" && cast_wrapper_macro(w).is_some() => {
+            parse_named_cast(
+                namespace,
+                ref_map,
+                header_names,
+                cast_wrapper_macro(w)?,
+                lit,
+                true,
+            )
+        }
         _ => parse_nested_cast(body, namespace, ref_map, header_names),
     }
 }
@@ -545,6 +577,25 @@ fn parse_keyword_cast(kw: &str, lit: &str, negate: bool) -> Option<metadata::Val
     let (digits, _suffix) = split_int_suffix(lit);
     let raw: u64 = parse_int_digits(digits)?;
     scalar_value(&ty, raw, negate)
+}
+
+/// Maps an SDK error-code *typedef wrapper macro* to the cast type it applies.
+///
+/// The Windows SDK wraps its error-code constants in single-argument
+/// function-like macros that expand to a fixed cast, e.g.
+/// `#define _HRESULT_TYPEDEF_(_sc) ((HRESULT)_sc)` and
+/// `#define _NDIS_ERROR_TYPEDEF_(_sc) (DWORD)(_sc)`. A constant such as
+/// `#define E_FAIL _HRESULT_TYPEDEF_(0x80004005L)` therefore carries the same
+/// deliberate type as an explicit `(HRESULT)` cast; recognising the wrapper by
+/// name lets the token parser preserve that type (`HRESULT`) instead of letting
+/// the constant flatten to a bare integer on the evaluation path. The returned
+/// name is resolved through [`parse_named_cast`] like any other typed cast.
+fn cast_wrapper_macro(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "_HRESULT_TYPEDEF_" | "_ASF_HRESULT_TYPEDEF_" => "HRESULT",
+        "_NDIS_ERROR_TYPEDEF_" => "DWORD",
+        _ => return None,
+    })
 }
 
 /// Maps a single C builtin integer *keyword* to its primitive [`metadata::Type`]

@@ -64,7 +64,7 @@ pub struct ArchInput {
 /// absent on (or differ across) some architectures. `seed` is the hand-authored metadata
 /// vocabulary `.rdl` (attribute definitions); it is preserved verbatim in `output_dir` and
 /// is needed to compile each partition. The heavy lifting is done by [`Reader`], [`Writer`]
-/// and [`metadata::merge`]; the per-partition name discovery runs in parallel.
+/// and [`metadata::merge()`]; the per-partition name discovery runs in parallel.
 pub fn merge_arch_rdl(inputs: &[ArchInput], seed: &str, output_dir: &str) -> Result<(), Error> {
     if inputs.is_empty() {
         return Err(writer_err!(

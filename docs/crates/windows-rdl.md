@@ -2366,3 +2366,65 @@ diffs names ignoring namespace. Current: 49,434 vs 150,206 = **20.7%**, fidelity
 covered headers. Adding 8 system/crypto headers grew the corpus only +80 (already in the
 `windows.h` closure) — breadth is gated by scrape bugs, not the header list. See the Status
 review scoreboard above for the live numbers, blockers, and decisions.
+
+#### Constant typing: signedness and typed error codes
+
+Bootstrapping the windows-rs library crates (`windows-result`, `windows-registry`, …) on the
+in-house `Windows.Win32.winmd` surfaced a pervasive class of `expected u32, found i32` (and the
+converse) compile errors at ordinary call sites — `LoadLibraryExA(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)`,
+`FormatMessageW(flags)`, `WIN32_ERROR(ERROR_…)`. The root cause was **integer-constant signedness**,
+not the projection. Three decisions resolve it; all live in `clang/const.rs`.
+
+**1. Non-negative integer constants default to `u32`/`u64`.** A C `#define` literal's suffix
+(`#define ERROR_NO_UNICODE_TRANSLATION 1113L`) encodes *width*, not *signedness* — `L` means "at
+least `long`", it does **not** mean the value is a signed quantity. Win32's constants overwhelmingly
+denote unsigned domains: `DWORD` flags, bitmasks, and error codes. Honouring the C literal's implied
+signedness produced a corpus that was **61,866 `i32` : 1,953 `u32`** — the inverse of the reference
+`Windows.Win32.winmd` (**57,287 `u32` : 7,661 `i32`**, e.g. `MAX_PATH: u32 = 260`). So the scraper
+now defaults any **non-negative** integer constant to unsigned (`u32`, widening to `u64` only when the
+value exceeds `u32::MAX`); an explicitly **negated** constant stays signed (`i32`/`i64`). After the
+change the corpus is **55,360 `u32` : 8,461 `i32`**, matching the reference, and `windows-result`
+compiles on in-house metadata. This is a domain convention, applied uniformly, with **no curated
+list** (`integer_value`, `collect_eval_results`).
+
+  - *Faithfulness is preserved for explicit casts.* A constant written with a keyword cast keeps that
+    type: `(int)5` / `(long)x` → `i32`, `(char)` → `i8`, `(short)` → `i16`, `(unsigned)` → `u32`
+    (`parse_keyword_cast`/`keyword_scalar`). Only the *implicit* signedness of a bare literal is
+    overridden, because that signedness was never a deliberate authoring signal.
+
+**2. Named-cast constants keep their nominal type.** `#define WAIT_OBJECT_0 ((DWORD)0x00000000L)`
+already carried a deliberate `(DWORD)` cast; the token parser resolves the cast type through
+`parse_named_cast` (`DWORD` → `u32`, a real named type → an `EnumValue` referencing it). This path
+predates the signedness work and is what makes the 797 negative `HRESULT` constants
+(`OLE_E_FIRST = ((HRESULT)0x80040000L)` → `-2147483648`) render as signed `i32`.
+
+**3. SDK error-code *typedef wrapper macros* are recognised.** The SDK wraps its error-code
+constants in single-argument function-like macros that expand to a fixed cast:
+
+  ```c
+  #define _HRESULT_TYPEDEF_(_sc)     ((HRESULT)_sc)
+  #define _ASF_HRESULT_TYPEDEF_(_sc) ((HRESULT)_sc)
+  #define _NDIS_ERROR_TYPEDEF_(_sc)  (DWORD)(_sc)
+  #define E_FAIL _HRESULT_TYPEDEF_(0x80004005L)
+  ```
+
+  A constant such as `E_FAIL` therefore carries exactly the same deliberate type as a direct
+  `(HRESULT)` cast, but on the clang **evaluation** path it would otherwise flatten to a bare integer
+  (losing `HRESULT`). `cast_wrapper_macro` maps these three canonical wrappers to their cast type and
+  routes the value back through `parse_named_cast`, so `E_FAIL`/`E_UNEXPECTED` → `HRESULT` and the NDIS
+  status codes → `DWORD`/`u32`, matching the reference. These are three stable, decades-old SDK
+  error-typedef idioms derived from their verified header expansions — not an editorial remap list.
+  Regression fixture: `crates/tests/libs/clang/{input,expected}/const_hresult_typedef.*`.
+
+**Deferred — `LSTATUS` return type (curation, not a constant bug).** `typedef LONG LSTATUS` is
+literally signed 32-bit, and the ~130 functions returning it (registry `Reg*`, `shlwapi`) come through
+faithfully as `i32`. The reference metadata instead remaps every such return to **`WIN32_ERROR`**, a
+type that **does not exist in any SDK header** — it is a win32metadata *synthetic* nominal type for
+"a `DWORD` that is a Win32 error code". Matching the reference here requires first *synthesising*
+`WIN32_ERROR` and then remapping `LSTATUS` (and bare `DWORD` error returns) onto it — a genuine
+editorial layer with no header signal, distinct from the faithful `HRESULT` work above. The
+alternative is to keep `LSTATUS` faithful (`i32`) and adjust the hand-written `windows-registry`
+consumer (`win32_error(result: i32)` + a cast in the `debug_assert_eq!(result, ERROR_NO_MORE_ITEMS)`
+sites, since `ERROR_*` are now `u32`). This is an open design decision — synthesize-and-remap (match
+reference ergonomics) vs. faithful-plus-consumer-adaptation — and is deliberately **not** yet
+implemented.
