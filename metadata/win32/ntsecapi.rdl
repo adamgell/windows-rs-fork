@@ -1756,6 +1756,10 @@ mod Windows {
         type PSTRING = *mut LSA_STRING;
         #[arch(X64)]
         type PSTRING = *mut STRING;
+        #[arch(X86)]
+        type PSTRING = *mut LSA_STRING;
+        #[arch(X86)]
+        type PSTRING = *mut STRING;
         type PTRUSTED_CONTROLLERS_INFO = *mut TRUSTED_CONTROLLERS_INFO;
         type PTRUSTED_DOMAIN_AUTH_INFORMATION = *mut TRUSTED_DOMAIN_AUTH_INFORMATION;
         type PTRUSTED_DOMAIN_FULL_INFORMATION = *mut TRUSTED_DOMAIN_FULL_INFORMATION;
@@ -1775,6 +1779,10 @@ mod Windows {
         #[arch(X64)]
         type PUNICODE_STRING = *mut LSA_UNICODE_STRING;
         #[arch(X64)]
+        type PUNICODE_STRING = *mut UNICODE_STRING;
+        #[arch(X86)]
+        type PUNICODE_STRING = *mut LSA_UNICODE_STRING;
+        #[arch(X86)]
         type PUNICODE_STRING = *mut UNICODE_STRING;
         const RTL_ENCRYPT_MEMORY_SIZE: i32 = 8;
         const RTL_ENCRYPT_OPTION_CROSS_PROCESS: i32 = 1;
@@ -1934,6 +1942,14 @@ mod Windows {
         }
         #[arch(X64)]
         type STRING = LSA_STRING;
+        #[arch(X86)]
+        struct STRING {
+            Length: USHORT,
+            MaximumLength: USHORT,
+            Buffer: PCHAR,
+        }
+        #[arch(X86)]
+        type STRING = LSA_STRING;
         #[library("ADVAPI32.dll")]
         extern "C" fn SystemFunction036(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[out] RandomBuffer: PVOID, RandomBufferLength: ULONG) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
@@ -2054,6 +2070,14 @@ mod Windows {
             Buffer: PWSTR,
         }
         #[arch(X64)]
+        type UNICODE_STRING = LSA_UNICODE_STRING;
+        #[arch(X86)]
+        struct UNICODE_STRING {
+            Length: USHORT,
+            MaximumLength: USHORT,
+            Buffer: PWSTR,
+        }
+        #[arch(X86)]
         type UNICODE_STRING = LSA_UNICODE_STRING;
         const VALID_PER_USER_AUDIT_POLICY_FLAG: i32 = 31;
     }

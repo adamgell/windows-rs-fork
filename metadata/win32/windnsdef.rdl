@@ -474,7 +474,10 @@ mod Windows {
             Unknown: DNS_UNKNOWN_DATA,
             pDataPtr: PBYTE,
         }
+        #[arch(X64 | Arm64)]
         const DNS_RECORD_FIXED_SIZE: i32 = 32;
+        #[arch(X86)]
+        const DNS_RECORD_FIXED_SIZE: i32 = 24;
         struct DNS_RECORD_FLAGS {
             _bitfield: DWORD,
         }
@@ -889,8 +892,22 @@ mod Windows {
         type IP4_ADDRESS = DWORD;
         const IP4_ADDRESS_STRING_BUFFER_LENGTH: i32 = 16;
         const IP4_ADDRESS_STRING_LENGTH: i32 = 16;
+        #[arch(Arm64)]
         union IP6_ADDRESS {
             IP6Qword: [QWORD; 2],
+            IP6Dword: [DWORD; 4],
+            IP6Word: [WORD; 8],
+            IP6Byte: [BYTE; 16],
+        }
+        #[arch(X64)]
+        union IP6_ADDRESS {
+            IP6Qword: [QWORD; 2],
+            IP6Dword: [DWORD; 4],
+            IP6Word: [WORD; 8],
+            IP6Byte: [BYTE; 16],
+        }
+        #[arch(X86)]
+        union IP6_ADDRESS {
             IP6Dword: [DWORD; 4],
             IP6Word: [WORD; 8],
             IP6Byte: [BYTE; 16],
@@ -968,7 +985,10 @@ mod Windows {
         type PIP4_ADDRESS = *mut DWORD;
         type PIP6_ADDRESS = *mut IP6_ADDRESS;
         type PQWORD = *mut u64;
+        #[arch(X64 | Arm64)]
         const SIZEOF_DNS_RECORD_HEADER: i32 = 32;
+        #[arch(X86)]
+        const SIZEOF_DNS_RECORD_HEADER: i32 = 24;
         const SIZEOF_IP4_ADDRESS: i32 = 4;
     }
 }

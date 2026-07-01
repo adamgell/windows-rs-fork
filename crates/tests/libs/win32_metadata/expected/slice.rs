@@ -8,6 +8,29 @@ windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : L
 windows_link::link!("gdi32.dll" "system" fn Polyline(hdc : HDC, apt : *const POINT, cpt : i32) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ) -> HGDIOBJ);
 #[repr(C, align(16))]
+#[cfg(target_arch = "x86")]
+#[derive(Clone, Copy)]
+pub struct ARM64_NT_CONTEXT {
+    pub ContextFlags: DWORD,
+    pub Cpsr: DWORD,
+    pub Anonymous: ARM64_NT_CONTEXT_0,
+    pub Sp: DWORD64,
+    pub Pc: DWORD64,
+    pub V: [ARM64_NT_NEON128; 32],
+    pub Fpcr: DWORD,
+    pub Fpsr: DWORD,
+    pub Bcr: [DWORD; 8],
+    pub Bvr: [DWORD64; 8],
+    pub Wcr: [DWORD; 2],
+    pub Wvr: [DWORD64; 2],
+}
+#[cfg(target_arch = "x86")]
+impl Default for ARM64_NT_CONTEXT {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C, align(16))]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
 pub struct ARM64_NT_CONTEXT {
@@ -122,6 +145,42 @@ pub struct ARM64_NT_NEON128_0 {
 pub type BOOL = i32;
 pub type BYTE = u8;
 #[repr(C)]
+#[cfg(target_arch = "x86")]
+#[derive(Clone, Copy)]
+pub struct CONTEXT {
+    pub ContextFlags: DWORD,
+    pub Dr0: DWORD,
+    pub Dr1: DWORD,
+    pub Dr2: DWORD,
+    pub Dr3: DWORD,
+    pub Dr6: DWORD,
+    pub Dr7: DWORD,
+    pub FloatSave: FLOATING_SAVE_AREA,
+    pub SegGs: DWORD,
+    pub SegFs: DWORD,
+    pub SegEs: DWORD,
+    pub SegDs: DWORD,
+    pub Edi: DWORD,
+    pub Esi: DWORD,
+    pub Ebx: DWORD,
+    pub Edx: DWORD,
+    pub Ecx: DWORD,
+    pub Eax: DWORD,
+    pub Ebp: DWORD,
+    pub Eip: DWORD,
+    pub SegCs: DWORD,
+    pub EFlags: DWORD,
+    pub Esp: DWORD,
+    pub SegSs: DWORD,
+    pub ExtendedRegisters: [BYTE; 512],
+}
+#[cfg(target_arch = "x86")]
+impl Default for CONTEXT {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
 pub struct CONTEXT {
@@ -235,6 +294,26 @@ impl Default for CONTEXT_0_0 {
 pub type DWORD = u32;
 pub type DWORD64 = u64;
 #[repr(C)]
+#[cfg(target_arch = "x86")]
+#[derive(Clone, Copy)]
+pub struct FLOATING_SAVE_AREA {
+    pub ControlWord: DWORD,
+    pub StatusWord: DWORD,
+    pub TagWord: DWORD,
+    pub ErrorOffset: DWORD,
+    pub ErrorSelector: DWORD,
+    pub DataOffset: DWORD,
+    pub DataSelector: DWORD,
+    pub RegisterArea: [BYTE; 80],
+    pub Spare0: DWORD,
+}
+#[cfg(target_arch = "x86")]
+impl Default for FLOATING_SAVE_AREA {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct GUID {
     pub data1: u32,
@@ -262,6 +341,8 @@ pub type HWND = *mut core::ffi::c_void;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub type LONG = i32;
 pub type LONGLONG = i64;
+pub type LONG_PTR = i32;
+pub type LONG_PTR = isize;
 pub type LONG_PTR = isize;
 pub type LPARAM = LONG_PTR;
 pub type LPCSTR = *const i8;
@@ -371,6 +452,8 @@ impl Default for STRRET_0 {
     }
 }
 pub type UINT = u32;
+pub type UINT_PTR = u32;
+pub type UINT_PTR = usize;
 pub type UINT_PTR = usize;
 pub type ULONGLONG = u64;
 pub type WCHAR = u16;
@@ -412,6 +495,34 @@ pub struct XMM_SAVE_AREA32 {
     pub Value: XSAVE_FORMAT,
 }
 #[repr(C)]
+#[cfg(target_arch = "x86")]
+#[derive(Clone, Copy)]
+pub struct XSAVE_FORMAT {
+    pub ControlWord: WORD,
+    pub StatusWord: WORD,
+    pub TagWord: BYTE,
+    pub Reserved1: BYTE,
+    pub ErrorOpcode: WORD,
+    pub ErrorOffset: DWORD,
+    pub ErrorSelector: WORD,
+    pub Reserved2: WORD,
+    pub DataOffset: DWORD,
+    pub DataSelector: WORD,
+    pub Reserved3: WORD,
+    pub MxCsr: DWORD,
+    pub MxCsr_Mask: DWORD,
+    pub FloatRegisters: [M128A; 8],
+    pub XmmRegisters: [M128A; 8],
+    pub Reserved4: [BYTE; 224],
+}
+#[cfg(target_arch = "x86")]
+impl Default for XSAVE_FORMAT {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
 pub struct XSAVE_FORMAT {
     pub ControlWord: WORD,
@@ -431,6 +542,34 @@ pub struct XSAVE_FORMAT {
     pub XmmRegisters: [M128A; 16],
     pub Reserved4: [BYTE; 96],
 }
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+impl Default for XSAVE_FORMAT {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(target_arch = "aarch64")]
+#[derive(Clone, Copy)]
+pub struct XSAVE_FORMAT {
+    pub ControlWord: WORD,
+    pub StatusWord: WORD,
+    pub TagWord: BYTE,
+    pub Reserved1: BYTE,
+    pub ErrorOpcode: WORD,
+    pub ErrorOffset: DWORD,
+    pub ErrorSelector: WORD,
+    pub Reserved2: WORD,
+    pub DataOffset: DWORD,
+    pub DataSelector: WORD,
+    pub Reserved3: WORD,
+    pub MxCsr: DWORD,
+    pub MxCsr_Mask: DWORD,
+    pub FloatRegisters: [M128A; 8],
+    pub XmmRegisters: [M128A; 16],
+    pub Reserved4: [BYTE; 96],
+}
+#[cfg(target_arch = "aarch64")]
 impl Default for XSAVE_FORMAT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }

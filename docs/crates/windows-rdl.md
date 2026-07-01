@@ -1941,6 +1941,36 @@ copies, so arch-divergent constants (`CONTEXT_ALL`'s x64 and arm64 values) and a
 functions are each emitted once with a `SupportedArchitecture` tag rather than collapsing to
 x64. A x64+arm64 run tags ~193 fields. Regression-tested by `test_metadata::merge`.
 
+**Update — x86 landed, committed corpus is post-merge, scrape is parallel.** The committed
+`metadata/win32/*.rdl` is now the *merged* multi-arch corpus (`archs = ["x64","arm64","x86"]`):
+each item is routed back to its defining-header `<stem>.rdl` with `#[arch(...)]` on anything
+arch-divergent, and the unified winmd is re-derived from that corpus (the source of truth). A
+full 3-arch run tags **1,954** `#[arch]` sites (vs 431 for x64+arm64), the extra ~1,500 being
+the pointer-width-sensitive structs that diverge on x86's 4-byte pointers (they show up as
+`#[arch(X64 | Arm64)]`, i.e. identical on the two LLP64 arches but different on x86). Adding x86
+closes the ~287 `arch-mismatch` deltas the reference-comparison flagged (the reference is a
+3-arch winmd; ours was 2-arch). `tool_win32` now scrapes every arch **in parallel** via
+`windows_threading::for_each` — each worker calls `write_by_header`, which loads libclang into
+its own thread-local and uses its own index, so independent arch parses run concurrently (they
+write to separate RDL dirs + winmds, no shared mutable state). It prints per-phase timing
+(per-arch scrape wall-clock, the parallel scrape wall, arch-merge, final winmd).
+
+**Future investigation — coalesce structurally-identical per-arch definitions.** The arch-merge
+currently emits one arch-tagged copy *per arch that produced a distinct byte-image*, but does not
+detect when two arches produced a *byte-identical* definition and coalesce their arch bits. The
+clearest case is `ARM64_NT_CONTEXT` in `winnt.rdl`: the **X64 and X86 struct bodies are
+character-for-character identical** (both `V: [ARM64_NT_NEON128; 32]`), yet they are emitted as
+separate `#[arch(X64)]` and `#[arch(X86)]` copies instead of a single `#[arch(X64 | X86)]` one;
+only the Arm64 copy genuinely differs (`V: [NEON128; 32]`, the native NEON type). The reference
+win32metadata winmd demonstrates the target behaviour directly (measured by `arch_probe.rs`): it
+carries **one** `ARM64_NT_CONTEXT` TypeDef tagged `SupportedArchitecture(X86 | X64)` (arch bits
+`3`), where **our** merged winmd carries **three** identical `ARM64_NT_CONTEXT` TypeDefs (x86,
+x64, arm64 separately). A smarter merge would group a name's per-arch definitions by structural
+equality and emit one copy per *unique* shape with the union of arch bits — reducing three copies
+to two here (Arm64 distinct; X64+X86 coalesced), or to a single untagged definition where all
+arches match. This is a corpus-cleanliness/faithfulness improvement, not a correctness bug (the
+emitted metadata is still accurate); tracked here for a future `metadata::merge` pass.
+
 #### CONTEXT — full multi-arch layout validation (issue #3761)
 
 `CONTEXT` is the canonical hard case: it is `DECLSPEC_ALIGN(16)`, has a different *shape* per

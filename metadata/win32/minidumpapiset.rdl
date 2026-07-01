@@ -15,7 +15,19 @@ mod Windows {
         struct CPU_INFORMATION_1 {
             ProcessorFeatures: [ULONG64; 2],
         }
+        #[arch(X86)]
+        struct MINIDUMP_CALLBACK_INFORMATION {
+            CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
+            CallbackParam: PVOID,
+        }
         #[packed(4)]
+        #[arch(Arm64)]
+        struct MINIDUMP_CALLBACK_INFORMATION {
+            CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
+            CallbackParam: PVOID,
+        }
+        #[packed(4)]
+        #[arch(X64)]
         struct MINIDUMP_CALLBACK_INFORMATION {
             CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
             CallbackParam: PVOID,
@@ -43,7 +55,35 @@ mod Windows {
         struct MINIDUMP_CALLBACK_OUTPUT {
             Anonymous: MINIDUMP_CALLBACK_OUTPUT_0,
         }
+        #[arch(X86)]
+        union MINIDUMP_CALLBACK_OUTPUT_0 {
+            ModuleWriteFlags: ULONG,
+            ThreadWriteFlags: ULONG,
+            SecondaryFlags: ULONG,
+            Anonymous: MINIDUMP_CALLBACK_OUTPUT_0_0,
+            Anonymous2: MINIDUMP_CALLBACK_OUTPUT_0_1,
+            Handle: HANDLE,
+            Anonymous3: MINIDUMP_CALLBACK_OUTPUT_0_2,
+            Anonymous4: MINIDUMP_CALLBACK_OUTPUT_0_3,
+            Anonymous5: MINIDUMP_CALLBACK_OUTPUT_0_4,
+            Status: HRESULT,
+        }
         #[packed(4)]
+        #[arch(Arm64)]
+        union MINIDUMP_CALLBACK_OUTPUT_0 {
+            ModuleWriteFlags: ULONG,
+            ThreadWriteFlags: ULONG,
+            SecondaryFlags: ULONG,
+            Anonymous: MINIDUMP_CALLBACK_OUTPUT_0_0,
+            Anonymous2: MINIDUMP_CALLBACK_OUTPUT_0_1,
+            Handle: HANDLE,
+            Anonymous3: MINIDUMP_CALLBACK_OUTPUT_0_2,
+            Anonymous4: MINIDUMP_CALLBACK_OUTPUT_0_3,
+            Anonymous5: MINIDUMP_CALLBACK_OUTPUT_0_4,
+            Status: HRESULT,
+        }
+        #[packed(4)]
+        #[arch(X64)]
         union MINIDUMP_CALLBACK_OUTPUT_0 {
             ModuleWriteFlags: ULONG,
             ThreadWriteFlags: ULONG,
@@ -116,7 +156,21 @@ mod Windows {
             __unusedAlignment: ULONG32,
             ExceptionInformation: [ULONG64; 15],
         }
+        #[arch(X86)]
+        struct MINIDUMP_EXCEPTION_INFORMATION {
+            ThreadId: DWORD,
+            ExceptionPointers: PEXCEPTION_POINTERS,
+            ClientPointers: BOOL,
+        }
         #[packed(4)]
+        #[arch(Arm64)]
+        struct MINIDUMP_EXCEPTION_INFORMATION {
+            ThreadId: DWORD,
+            ExceptionPointers: PEXCEPTION_POINTERS,
+            ClientPointers: BOOL,
+        }
+        #[packed(4)]
+        #[arch(X64)]
         struct MINIDUMP_EXCEPTION_INFORMATION {
             ThreadId: DWORD,
             ExceptionPointers: PEXCEPTION_POINTERS,
@@ -782,6 +836,16 @@ mod Windows {
             StackEnd: ULONG64,
         }
         #[packed(4)]
+        #[arch(X86)]
+        struct MINIDUMP_THREAD_CALLBACK {
+            ThreadId: ULONG,
+            ThreadHandle: HANDLE,
+            Context: CONTEXT,
+            SizeOfContext: ULONG,
+            StackBase: ULONG64,
+            StackEnd: ULONG64,
+        }
+        #[packed(4)]
         struct MINIDUMP_THREAD_EX {
             ThreadId: ULONG32,
             SuspendCount: ULONG32,
@@ -805,6 +869,18 @@ mod Windows {
             BackingStoreEnd: ULONG64,
         }
         #[arch(X64)]
+        struct MINIDUMP_THREAD_EX_CALLBACK {
+            ThreadId: ULONG,
+            ThreadHandle: HANDLE,
+            Context: CONTEXT,
+            SizeOfContext: ULONG,
+            StackBase: ULONG64,
+            StackEnd: ULONG64,
+            BackingStoreBase: ULONG64,
+            BackingStoreEnd: ULONG64,
+        }
+        #[packed(4)]
+        #[arch(X86)]
         struct MINIDUMP_THREAD_EX_CALLBACK {
             ThreadId: ULONG,
             ThreadHandle: HANDLE,
@@ -917,13 +993,39 @@ mod Windows {
             Type: ULONG32,
             Memory: MINIDUMP_LOCATION_DESCRIPTOR,
         }
-        #[packed(4)]
+        #[arch(X86)]
         struct MINIDUMP_USER_STREAM {
             Type: ULONG32,
             BufferSize: ULONG,
             Buffer: PVOID,
         }
         #[packed(4)]
+        #[arch(Arm64)]
+        struct MINIDUMP_USER_STREAM {
+            Type: ULONG32,
+            BufferSize: ULONG,
+            Buffer: PVOID,
+        }
+        #[packed(4)]
+        #[arch(X64)]
+        struct MINIDUMP_USER_STREAM {
+            Type: ULONG32,
+            BufferSize: ULONG,
+            Buffer: PVOID,
+        }
+        #[arch(X86)]
+        struct MINIDUMP_USER_STREAM_INFORMATION {
+            UserStreamCount: ULONG,
+            UserStreamArray: PMINIDUMP_USER_STREAM,
+        }
+        #[packed(4)]
+        #[arch(Arm64)]
+        struct MINIDUMP_USER_STREAM_INFORMATION {
+            UserStreamCount: ULONG,
+            UserStreamArray: PMINIDUMP_USER_STREAM,
+        }
+        #[packed(4)]
+        #[arch(X64)]
         struct MINIDUMP_USER_STREAM_INFORMATION {
             UserStreamCount: ULONG,
             UserStreamArray: PMINIDUMP_USER_STREAM,

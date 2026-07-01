@@ -1,6 +1,12 @@
 #[win32]
 mod Windows {
     mod Win32 {
+        #[arch(X86)]
+        struct ADDRESS {
+            Offset: DWORD,
+            Segment: WORD,
+            Mode: ADDRESS_MODE,
+        }
         struct ADDRESS64 {
             Offset: DWORD64,
             Segment: WORD,
@@ -72,6 +78,9 @@ mod Windows {
         extern fn EnumDirTree(#[opt] hProcess: HANDLE, RootPath: PCSTR, InputPathName: PCSTR, #[out] #[opt] OutputPathBuffer: PSTR, #[opt] cb: PENUMDIRTREE_CALLBACK, #[opt] data: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn EnumDirTreeW(#[opt] hProcess: HANDLE, RootPath: PCWSTR, InputPathName: PCWSTR, #[out] #[opt] OutputPathBuffer: PWSTR, #[opt] cb: PENUMDIRTREE_CALLBACKW, #[opt] data: PVOID) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn EnumerateLoadedModules(hProcess: HANDLE, EnumLoadedModulesCallback: PENUMLOADED_MODULES_CALLBACK, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn EnumerateLoadedModules64(hProcess: HANDLE, EnumLoadedModulesCallback: PENUMLOADED_MODULES_CALLBACK64, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
@@ -124,6 +133,16 @@ mod Windows {
             bytesread: *mut DWORD,
         }
         type IMAGEHLP_CONTEXT = void;
+        #[arch(X86)]
+        struct IMAGEHLP_DEFERRED_SYMBOL_LOAD {
+            SizeOfStruct: DWORD,
+            BaseOfImage: DWORD,
+            CheckSum: DWORD,
+            TimeDateStamp: DWORD,
+            FileName: [CHAR; 260],
+            Reparse: BOOLEAN,
+            hFile: HANDLE,
+        }
         struct IMAGEHLP_DEFERRED_SYMBOL_LOAD64 {
             SizeOfStruct: DWORD,
             BaseOfImage: DWORD64,
@@ -143,6 +162,13 @@ mod Windows {
             Reparse: BOOLEAN,
             hFile: HANDLE,
             Flags: DWORD,
+        }
+        #[arch(X86)]
+        struct IMAGEHLP_DUPLICATE_SYMBOL {
+            SizeOfStruct: DWORD,
+            NumberOfDups: DWORD,
+            Symbol: PIMAGEHLP_SYMBOL,
+            SelectedSymbol: DWORD,
         }
         struct IMAGEHLP_DUPLICATE_SYMBOL64 {
             SizeOfStruct: DWORD,
@@ -192,7 +218,23 @@ mod Windows {
             Address: DWORD64,
             BaseOfImage: DWORD64,
         }
+        #[arch(X86)]
+        struct IMAGEHLP_LINE {
+            SizeOfStruct: DWORD,
+            Key: PVOID,
+            LineNumber: DWORD,
+            FileName: PCHAR,
+            Address: DWORD,
+        }
         struct IMAGEHLP_LINE64 {
+            SizeOfStruct: DWORD,
+            Key: PVOID,
+            LineNumber: DWORD,
+            FileName: PCHAR,
+            Address: DWORD64,
+        }
+        #[arch(X86)]
+        struct IMAGEHLP_LINEW {
             SizeOfStruct: DWORD,
             Key: PVOID,
             LineNumber: DWORD,
@@ -205,6 +247,19 @@ mod Windows {
             LineNumber: DWORD,
             FileName: PWSTR,
             Address: DWORD64,
+        }
+        #[arch(X86)]
+        struct IMAGEHLP_MODULE {
+            SizeOfStruct: DWORD,
+            BaseOfImage: DWORD,
+            ImageSize: DWORD,
+            TimeDateStamp: DWORD,
+            CheckSum: DWORD,
+            NumSyms: DWORD,
+            SymType: SYM_TYPE,
+            ModuleName: [CHAR; 32],
+            ImageName: [CHAR; 256],
+            LoadedImageName: [CHAR; 256],
         }
         struct IMAGEHLP_MODULE64 {
             SizeOfStruct: DWORD,
@@ -236,6 +291,19 @@ mod Windows {
         struct IMAGEHLP_MODULE64_EX {
             Module: IMAGEHLP_MODULE64,
             RegionFlags: DWORD,
+        }
+        #[arch(X86)]
+        struct IMAGEHLP_MODULEW {
+            SizeOfStruct: DWORD,
+            BaseOfImage: DWORD,
+            ImageSize: DWORD,
+            TimeDateStamp: DWORD,
+            CheckSum: DWORD,
+            NumSyms: DWORD,
+            SymType: SYM_TYPE,
+            ModuleName: [WCHAR; 32],
+            ImageName: [WCHAR; 256],
+            LoadedImageName: [WCHAR; 256],
         }
         struct IMAGEHLP_MODULEW64 {
             SizeOfStruct: DWORD,
@@ -300,6 +368,15 @@ mod Windows {
             Virtual: BOOL,
             Reserved2: ULONG,
         }
+        #[arch(X86)]
+        struct IMAGEHLP_SYMBOL {
+            SizeOfStruct: DWORD,
+            Address: DWORD,
+            Size: DWORD,
+            Flags: DWORD,
+            MaxNameLength: DWORD,
+            Name: [CHAR; 1],
+        }
         struct IMAGEHLP_SYMBOL64 {
             SizeOfStruct: DWORD,
             Address: DWORD64,
@@ -311,6 +388,15 @@ mod Windows {
         struct IMAGEHLP_SYMBOL64_PACKAGE {
             sym: IMAGEHLP_SYMBOL64,
             name: [CHAR; 2001],
+        }
+        #[arch(X86)]
+        struct IMAGEHLP_SYMBOLW {
+            SizeOfStruct: DWORD,
+            Address: DWORD,
+            Size: DWORD,
+            Flags: DWORD,
+            MaxNameLength: DWORD,
+            Name: [WCHAR; 1],
         }
         struct IMAGEHLP_SYMBOLW64 {
             SizeOfStruct: DWORD,
@@ -324,6 +410,11 @@ mod Windows {
             sym: IMAGEHLP_SYMBOLW64,
             name: [WCHAR; 2001],
         }
+        #[arch(X86)]
+        struct IMAGEHLP_SYMBOLW_PACKAGE {
+            sym: IMAGEHLP_SYMBOLW,
+            name: [WCHAR; 2001],
+        }
         const IMAGEHLP_SYMBOL_FUNCTION: i32 = 2048;
         const IMAGEHLP_SYMBOL_INFO_CONSTANT: i32 = 256;
         const IMAGEHLP_SYMBOL_INFO_FRAMERELATIVE: i32 = 32;
@@ -333,6 +424,11 @@ mod Windows {
         const IMAGEHLP_SYMBOL_INFO_REGRELATIVE: i32 = 16;
         const IMAGEHLP_SYMBOL_INFO_TLSRELATIVE: i32 = 16384;
         const IMAGEHLP_SYMBOL_INFO_VALUEPRESENT: i32 = 1;
+        #[arch(X86)]
+        struct IMAGEHLP_SYMBOL_PACKAGE {
+            sym: IMAGEHLP_SYMBOL,
+            name: [CHAR; 2001],
+        }
         struct IMAGEHLP_SYMBOL_SRC {
             sizeofstruct: DWORD,
             r#type: DWORD,
@@ -383,6 +479,40 @@ mod Windows {
             IMAGEHLP_SYMBOL_TYPE_INFO_MAX = 39,
         }
         const IMAGEHLP_SYMBOL_VIRTUAL: i32 = 4096;
+        #[arch(X86)]
+        struct IMAGE_DEBUG_INFORMATION {
+            List: LIST_ENTRY,
+            ReservedSize: DWORD,
+            ReservedMappedBase: PVOID,
+            ReservedMachine: USHORT,
+            ReservedCharacteristics: USHORT,
+            ReservedCheckSum: DWORD,
+            ImageBase: DWORD,
+            SizeOfImage: DWORD,
+            ReservedNumberOfSections: DWORD,
+            ReservedSections: PIMAGE_SECTION_HEADER,
+            ReservedExportedNamesSize: DWORD,
+            ReservedExportedNames: PSTR,
+            ReservedNumberOfFunctionTableEntries: DWORD,
+            ReservedFunctionTableEntries: PIMAGE_FUNCTION_ENTRY,
+            ReservedLowestFunctionStartingAddress: DWORD,
+            ReservedHighestFunctionEndingAddress: DWORD,
+            ReservedNumberOfFpoTableEntries: DWORD,
+            ReservedFpoTableEntries: PFPO_DATA,
+            SizeOfCoffSymbols: DWORD,
+            CoffSymbols: PIMAGE_COFF_SYMBOLS_HEADER,
+            ReservedSizeOfCodeViewSymbols: DWORD,
+            ReservedCodeViewSymbols: PVOID,
+            ImageFilePath: PSTR,
+            ImageFileName: PSTR,
+            ReservedDebugFilePath: PSTR,
+            ReservedTimeDateStamp: DWORD,
+            ReservedRomImage: BOOL,
+            ReservedDebugDirectory: PIMAGE_DEBUG_DIRECTORY,
+            ReservedNumberOfDebugDirectories: DWORD,
+            ReservedOriginalFunctionTableBaseAddress: DWORD,
+            Reserved: [DWORD; 2],
+        }
         const IMAGE_SEPARATION: i32 = 65536;
         const INLINE_FRAME_CONTEXT_IGNORE: u32 = 4294967295;
         const INLINE_FRAME_CONTEXT_INIT: i32 = 0;
@@ -400,6 +530,21 @@ mod Windows {
         extern fn ImagehlpApiVersion() -> LPAPI_VERSION;
         #[library("dbghelp.dll")]
         extern fn ImagehlpApiVersionEx(AppVersion: LPAPI_VERSION) -> LPAPI_VERSION;
+        #[arch(X86)]
+        struct KDHELP {
+            Thread: DWORD,
+            ThCallbackStack: DWORD,
+            NextCallback: DWORD,
+            FramePointer: DWORD,
+            KiCallUserMode: DWORD,
+            KeUserCallbackDispatcher: DWORD,
+            SystemRangeStart: DWORD,
+            ThCallbackBStore: DWORD,
+            KiUserExceptionDispatcher: DWORD,
+            StackBase: DWORD,
+            StackLimit: DWORD,
+            Reserved: [DWORD; 5],
+        }
         struct KDHELP64 {
             Thread: DWORD64,
             ThCallbackStack: DWORD,
@@ -419,6 +564,7 @@ mod Windows {
             RetpolineStubSize: DWORD,
             Reserved0: [DWORD64; 2],
         }
+        #[arch(Arm64)]
         struct LOADED_IMAGE {
             ModuleName: PSTR,
             hFile: HANDLE,
@@ -435,9 +581,47 @@ mod Windows {
             Links: LIST_ENTRY,
             SizeOfImage: ULONG,
         }
+        #[arch(X64)]
+        struct LOADED_IMAGE {
+            ModuleName: PSTR,
+            hFile: HANDLE,
+            MappedAddress: PUCHAR,
+            FileHeader: PIMAGE_NT_HEADERS64,
+            LastRvaSection: PIMAGE_SECTION_HEADER,
+            NumberOfSections: ULONG,
+            Sections: PIMAGE_SECTION_HEADER,
+            Characteristics: ULONG,
+            fSystemImage: BOOLEAN,
+            fDOSImage: BOOLEAN,
+            fReadOnly: BOOLEAN,
+            Version: UCHAR,
+            Links: LIST_ENTRY,
+            SizeOfImage: ULONG,
+        }
+        #[arch(X86)]
+        struct LOADED_IMAGE {
+            ModuleName: PSTR,
+            hFile: HANDLE,
+            MappedAddress: PUCHAR,
+            FileHeader: PIMAGE_NT_HEADERS32,
+            LastRvaSection: PIMAGE_SECTION_HEADER,
+            NumberOfSections: ULONG,
+            Sections: PIMAGE_SECTION_HEADER,
+            Characteristics: ULONG,
+            fSystemImage: BOOLEAN,
+            fDOSImage: BOOLEAN,
+            fReadOnly: BOOLEAN,
+            Version: UCHAR,
+            Links: LIST_ENTRY,
+            SizeOfImage: ULONG,
+        }
+        #[arch(X86)]
+        type LPADDRESS = *mut ADDRESS;
         type LPADDRESS64 = *mut ADDRESS64;
         type LPAPI_VERSION = *mut API_VERSION;
         extern fn LPCALL_BACK_USER_INTERRUPT_ROUTINE() -> ULONG;
+        #[arch(X86)]
+        type LPSTACKFRAME = *mut STACKFRAME;
         type LPSTACKFRAME64 = *mut STACKFRAME64;
         type LPSTACKFRAME_EX = *mut STACKFRAME_EX;
         const MAX_SYM_NAME: i32 = 2000;
@@ -467,6 +651,9 @@ mod Windows {
         }
         #[library("dbghelp.dll")]
         extern fn MakeSureDirectoryPathExists(DirPath: PCSTR) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn MapDebugInformation(#[opt] FileHandle: HANDLE, FileName: PCSTR, #[opt] SymbolPath: PCSTR, ImageBase: ULONG) -> PIMAGE_DEBUG_INFORMATION;
         const NONGAMESPARTITIONS: i32 = 1;
         const NUM_SSRVOPTS: i32 = 32;
         struct OMAP {
@@ -477,6 +664,8 @@ mod Windows {
         type PDBGHELP_DATA_REPORT_STRUCT = *mut DBGHELP_DATA_REPORT_STRUCT;
         extern fn PENUMDIRTREE_CALLBACK(FilePath: PCSTR, CallerData: PVOID) -> BOOL;
         extern fn PENUMDIRTREE_CALLBACKW(FilePath: PCWSTR, CallerData: PVOID) -> BOOL;
+        #[arch(X86)]
+        extern fn PENUMLOADED_MODULES_CALLBACK(ModuleName: PCSTR, ModuleBase: ULONG, ModuleSize: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PENUMLOADED_MODULES_CALLBACK64(ModuleName: PCSTR, ModuleBase: DWORD64, ModuleSize: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PENUMLOADED_MODULES_CALLBACKW64(ModuleName: PCWSTR, ModuleBase: DWORD64, ModuleSize: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PENUMSOURCEFILETOKENSCALLBACK(token: PVOID, size: size_t) -> BOOL;
@@ -486,30 +675,58 @@ mod Windows {
         extern fn PFIND_DEBUG_FILE_CALLBACKW(FileHandle: HANDLE, FileName: PCWSTR, CallerData: PVOID) -> BOOL;
         extern fn PFIND_EXE_FILE_CALLBACK(FileHandle: HANDLE, FileName: PCSTR, CallerData: PVOID) -> BOOL;
         extern fn PFIND_EXE_FILE_CALLBACKW(FileHandle: HANDLE, FileName: PCWSTR, CallerData: PVOID) -> BOOL;
+        #[arch(X86)]
+        extern fn PFUNCTION_TABLE_ACCESS_ROUTINE(hProcess: HANDLE, AddrBase: DWORD) -> PVOID;
         extern fn PFUNCTION_TABLE_ACCESS_ROUTINE64(ahProcess: HANDLE, AddrBase: DWORD64) -> PVOID;
+        #[arch(X86)]
+        extern fn PGET_MODULE_BASE_ROUTINE(hProcess: HANDLE, Address: DWORD) -> DWORD;
         extern fn PGET_MODULE_BASE_ROUTINE64(hProcess: HANDLE, Address: DWORD64) -> DWORD64;
         extern fn PGET_TARGET_ATTRIBUTE_VALUE64(hProcess: HANDLE, Attribute: DWORD, AttributeData: DWORD64, AttributeValue: *mut DWORD64) -> BOOL;
         type PIMAGEHLP_CBA_EVENT = *mut IMAGEHLP_CBA_EVENT;
         type PIMAGEHLP_CBA_EVENTW = *mut IMAGEHLP_CBA_EVENTW;
         type PIMAGEHLP_CBA_READ_MEMORY = *mut IMAGEHLP_CBA_READ_MEMORY;
         type PIMAGEHLP_CONTEXT = *mut void;
+        #[arch(X86)]
+        type PIMAGEHLP_DEFERRED_SYMBOL_LOAD = *mut IMAGEHLP_DEFERRED_SYMBOL_LOAD;
         type PIMAGEHLP_DEFERRED_SYMBOL_LOAD64 = *mut IMAGEHLP_DEFERRED_SYMBOL_LOAD64;
         type PIMAGEHLP_DEFERRED_SYMBOL_LOADW64 = *mut IMAGEHLP_DEFERRED_SYMBOL_LOADW64;
+        #[arch(X86)]
+        type PIMAGEHLP_DUPLICATE_SYMBOL = *mut IMAGEHLP_DUPLICATE_SYMBOL;
         type PIMAGEHLP_DUPLICATE_SYMBOL64 = *mut IMAGEHLP_DUPLICATE_SYMBOL64;
         type PIMAGEHLP_GET_TYPE_INFO_PARAMS = *mut IMAGEHLP_GET_TYPE_INFO_PARAMS;
         type PIMAGEHLP_JIT_SYMBOLMAP = *mut IMAGEHLP_JIT_SYMBOLMAP;
+        #[arch(X86)]
+        type PIMAGEHLP_LINE = *mut IMAGEHLP_LINE;
         type PIMAGEHLP_LINE64 = *mut IMAGEHLP_LINE64;
+        #[arch(X86)]
+        type PIMAGEHLP_LINEW = *mut IMAGEHLP_LINEW;
         type PIMAGEHLP_LINEW64 = *mut IMAGEHLP_LINEW64;
+        #[arch(X86)]
+        type PIMAGEHLP_MODULE = *mut IMAGEHLP_MODULE;
         type PIMAGEHLP_MODULE64 = *mut IMAGEHLP_MODULE64;
         type PIMAGEHLP_MODULE64_EX = *mut IMAGEHLP_MODULE64_EX;
+        #[arch(X86)]
+        type PIMAGEHLP_MODULEW = *mut IMAGEHLP_MODULEW;
         type PIMAGEHLP_MODULEW64 = *mut IMAGEHLP_MODULEW64;
         type PIMAGEHLP_MODULEW64_EX = *mut IMAGEHLP_MODULEW64_EX;
         type PIMAGEHLP_STACK_FRAME = *mut IMAGEHLP_STACK_FRAME;
+        #[arch(X86)]
+        type PIMAGEHLP_SYMBOL = *mut IMAGEHLP_SYMBOL;
         type PIMAGEHLP_SYMBOL64 = *mut IMAGEHLP_SYMBOL64;
         type PIMAGEHLP_SYMBOL64_PACKAGE = *mut IMAGEHLP_SYMBOL64_PACKAGE;
+        #[arch(X86)]
+        type PIMAGEHLP_SYMBOLW = *mut IMAGEHLP_SYMBOLW;
         type PIMAGEHLP_SYMBOLW64 = *mut IMAGEHLP_SYMBOLW64;
         type PIMAGEHLP_SYMBOLW64_PACKAGE = *mut IMAGEHLP_SYMBOLW64_PACKAGE;
+        #[arch(X86)]
+        type PIMAGEHLP_SYMBOLW_PACKAGE = *mut IMAGEHLP_SYMBOLW_PACKAGE;
+        #[arch(X86)]
+        type PIMAGEHLP_SYMBOL_PACKAGE = *mut IMAGEHLP_SYMBOL_PACKAGE;
         type PIMAGEHLP_SYMBOL_SRC = *mut IMAGEHLP_SYMBOL_SRC;
+        #[arch(X86)]
+        type PIMAGE_DEBUG_INFORMATION = *mut IMAGE_DEBUG_INFORMATION;
+        #[arch(X86)]
+        type PKDHELP = *mut KDHELP;
         type PKDHELP64 = *mut KDHELP64;
         type PLOADED_IMAGE = *mut LOADED_IMAGE;
         type PMODLOAD_CVMISC = *mut MODLOAD_CVMISC;
@@ -517,6 +734,8 @@ mod Windows {
         type PMODLOAD_PDBGUID_PDBAGE = *mut MODLOAD_PDBGUID_PDBAGE;
         type PMODULE_TYPE_INFO = *mut MODULE_TYPE_INFO;
         type POMAP = *mut OMAP;
+        #[arch(X86)]
+        extern fn PREAD_PROCESS_MEMORY_ROUTINE(hProcess: HANDLE, lpBaseAddress: DWORD, lpBuffer: PVOID, nSize: DWORD, lpNumberOfBytesRead: PDWORD) -> BOOL;
         extern fn PREAD_PROCESS_MEMORY_ROUTINE64(hProcess: HANDLE, qwBaseAddress: DWORD64, lpBuffer: PVOID, nSize: DWORD, lpNumberOfBytesRead: LPDWORD) -> BOOL;
         type PSOURCEFILE = *mut SOURCEFILE;
         type PSOURCEFILEW = *mut SOURCEFILEW;
@@ -562,6 +781,8 @@ mod Windows {
         type PSYMBOL_INFOW = *mut SYMBOL_INFOW;
         type PSYMBOL_INFO_PACKAGE = *mut SYMBOL_INFO_PACKAGE;
         type PSYMBOL_INFO_PACKAGEW = *mut SYMBOL_INFO_PACKAGEW;
+        #[arch(X86)]
+        extern fn PSYMBOL_REGISTERED_CALLBACK(hProcess: HANDLE, ActionCode: ULONG, CallbackData: PVOID, UserContext: PVOID) -> BOOL;
         extern fn PSYMBOL_REGISTERED_CALLBACK64(hProcess: HANDLE, ActionCode: ULONG, CallbackData: ULONG64, UserContext: ULONG64) -> BOOL;
         type PSYMSRV_EXTENDED_OUTPUT_DATA = *mut SYMSRV_EXTENDED_OUTPUT_DATA;
         type PSYMSRV_INDEX_INFO = *mut SYMSRV_INDEX_INFO;
@@ -570,13 +791,21 @@ mod Windows {
         extern fn PSYM_ENUMERATESYMBOLS_CALLBACKW(pSymInfo: PSYMBOL_INFOW, SymbolSize: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMLINES_CALLBACK(LineInfo: PSRCCODEINFO, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMLINES_CALLBACKW(LineInfo: PSRCCODEINFOW, UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        extern fn PSYM_ENUMMODULES_CALLBACK(ModuleName: PCSTR, BaseOfDll: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMMODULES_CALLBACK64(ModuleName: PCSTR, BaseOfDll: DWORD64, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMMODULES_CALLBACKW64(ModuleName: PCWSTR, BaseOfDll: DWORD64, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMPROCESSES_CALLBACK(hProcess: HANDLE, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMSOURCEFILES_CALLBACK(pSourceFile: PSOURCEFILE, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMSOURCEFILES_CALLBACKW(pSourceFile: PSOURCEFILEW, UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        extern fn PSYM_ENUMSYMBOLS_CALLBACK(SymbolName: PCSTR, SymbolAddress: ULONG, SymbolSize: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMSYMBOLS_CALLBACK64(SymbolName: PCSTR, SymbolAddress: DWORD64, SymbolSize: ULONG, UserContext: PVOID) -> BOOL;
         extern fn PSYM_ENUMSYMBOLS_CALLBACK64W(SymbolName: PCWSTR, SymbolAddress: DWORD64, SymbolSize: ULONG, UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        extern fn PSYM_ENUMSYMBOLS_CALLBACKW(SymbolName: PCWSTR, SymbolAddress: ULONG, SymbolSize: ULONG, UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        extern fn PTRANSLATE_ADDRESS_ROUTINE(hProcess: HANDLE, hThread: HANDLE, lpaddr: LPADDRESS) -> DWORD;
         extern fn PTRANSLATE_ADDRESS_ROUTINE64(hProcess: HANDLE, hThread: HANDLE, lpaddr: LPADDRESS64) -> DWORD64;
         #[library("dbghelp.dll")]
         extern fn RangeMapAddPeImageSections(RmapHandle: PVOID, #[opt] ImageName: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] MappedImage: PVOID, MappingBytes: DWORD, ImageBase: DWORD64, UserTag: DWORD64, MappingFlags: DWORD) -> BOOL;
@@ -653,7 +882,10 @@ mod Windows {
         const SSRVOPT_PARENTWIN: i32 = 128;
         const SSRVOPT_PROXY: i32 = 4096;
         const SSRVOPT_PROXYW: i32 = 262144;
+        #[arch(X64 | Arm64)]
         const SSRVOPT_RESET: ULONG_PTR = -1;
+        #[arch(X86)]
+        const SSRVOPT_RESET: ULONG_PTR = 4294967295;
         const SSRVOPT_RESETTOU: i32 = 32768;
         const SSRVOPT_RETRY_APP_HANG: u32 = 2147483648;
         const SSRVOPT_SECURE: i32 = 512;
@@ -678,6 +910,20 @@ mod Windows {
         const SSRVURI_UNC_FILEPTR: i32 = 64;
         const SSRVURI_UNC_MASK: i32 = 240;
         const SSRVURI_UNC_NORMAL: i32 = 16;
+        #[arch(X86)]
+        struct STACKFRAME {
+            AddrPC: ADDRESS,
+            AddrReturn: ADDRESS,
+            AddrFrame: ADDRESS,
+            AddrStack: ADDRESS,
+            FuncTableEntry: PVOID,
+            Params: [DWORD; 4],
+            Far: BOOL,
+            Virtual: BOOL,
+            Reserved: [DWORD; 3],
+            KdHelp: KDHELP,
+            AddrBStore: ADDRESS,
+        }
         struct STACKFRAME64 {
             AddrPC: ADDRESS64,
             AddrReturn: ADDRESS64,
@@ -895,6 +1141,9 @@ mod Windows {
         extern fn SetCheckUserInterruptShared(lpStartAddress: LPCALL_BACK_USER_INTERRUPT_ROUTINE);
         #[library("dbghelp.dll")]
         extern fn SetSymLoadError(error: DWORD);
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn StackWalk(MachineType: DWORD, hProcess: HANDLE, hThread: HANDLE, #[in] #[out] StackFrame: LPSTACKFRAME, #[in] #[out] ContextRecord: PVOID, #[opt] ReadMemoryRoutine: PREAD_PROCESS_MEMORY_ROUTINE, #[opt] FunctionTableAccessRoutine: PFUNCTION_TABLE_ACCESS_ROUTINE, #[opt] GetModuleBaseRoutine: PGET_MODULE_BASE_ROUTINE, #[opt] TranslateAddress: PTRANSLATE_ADDRESS_ROUTINE) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn StackWalk2(MachineType: DWORD, hProcess: HANDLE, hThread: HANDLE, #[in] #[out] StackFrame: LPSTACKFRAME_EX, #[in] #[out] ContextRecord: PVOID, #[opt] ReadMemoryRoutine: PREAD_PROCESS_MEMORY_ROUTINE64, #[opt] FunctionTableAccessRoutine: PFUNCTION_TABLE_ACCESS_ROUTINE64, #[opt] GetModuleBaseRoutine: PGET_MODULE_BASE_ROUTINE64, #[opt] TranslateAddress: PTRANSLATE_ADDRESS_ROUTINE64, #[opt] GetTargetAttributeValue: PGET_TARGET_ATTRIBUTE_VALUE64, Flags: DWORD) -> BOOL;
         #[library("dbghelp.dll")]
@@ -959,12 +1208,21 @@ mod Windows {
         extern fn SymEnumTypesByNameW(hProcess: HANDLE, BaseOfDll: ULONG64, #[opt] mask: PCWSTR, EnumSymbolsCallback: PSYM_ENUMERATESYMBOLS_CALLBACKW, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymEnumTypesW(hProcess: HANDLE, BaseOfDll: ULONG64, EnumSymbolsCallback: PSYM_ENUMERATESYMBOLS_CALLBACKW, #[opt] UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymEnumerateModules(hProcess: HANDLE, EnumModulesCallback: PSYM_ENUMMODULES_CALLBACK, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymEnumerateModules64(hProcess: HANDLE, EnumModulesCallback: PSYM_ENUMMODULES_CALLBACK64, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymEnumerateModulesW64(hProcess: HANDLE, EnumModulesCallback: PSYM_ENUMMODULES_CALLBACKW64, #[opt] UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymEnumerateSymbols(hProcess: HANDLE, BaseOfDll: ULONG, EnumSymbolsCallback: PSYM_ENUMSYMBOLS_CALLBACK, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymEnumerateSymbols64(hProcess: HANDLE, BaseOfDll: ULONG64, EnumSymbolsCallback: PSYM_ENUMSYMBOLS_CALLBACK64, #[opt] UserContext: PVOID) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymEnumerateSymbolsW(hProcess: HANDLE, BaseOfDll: ULONG, EnumSymbolsCallback: PSYM_ENUMSYMBOLS_CALLBACKW, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymEnumerateSymbolsW64(hProcess: HANDLE, BaseOfDll: ULONG64, EnumSymbolsCallback: PSYM_ENUMSYMBOLS_CALLBACK64W, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
@@ -999,6 +1257,9 @@ mod Windows {
         extern fn SymFromToken(hProcess: HANDLE, Base: DWORD64, Token: DWORD, #[in] #[out] Symbol: PSYMBOL_INFO) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymFromTokenW(hProcess: HANDLE, Base: DWORD64, Token: DWORD, #[in] #[out] Symbol: PSYMBOL_INFOW) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymFunctionTableAccess(hProcess: HANDLE, AddrBase: DWORD) -> PVOID;
         #[library("dbghelp.dll")]
         extern fn SymFunctionTableAccess64(hProcess: HANDLE, AddrBase: DWORD64) -> PVOID;
         #[library("dbghelp.dll")]
@@ -1011,30 +1272,60 @@ mod Windows {
         extern fn SymGetHomeDirectory(r#type: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PSTR, size: size_t) -> PCHAR;
         #[library("dbghelp.dll")]
         extern fn SymGetHomeDirectoryW(r#type: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PWSTR, size: size_t) -> PWSTR;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetLineFromAddr(hProcess: HANDLE, dwAddr: DWORD, #[out] pdwDisplacement: PDWORD, #[out] Line: PIMAGEHLP_LINE) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromAddr64(hProcess: HANDLE, qwAddr: DWORD64, #[out] pdwDisplacement: PDWORD, #[out] Line64: PIMAGEHLP_LINE64) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn SymGetLineFromAddrW(hProcess: HANDLE, dwAddr: DWORD, #[out] pdwDisplacement: PDWORD, #[out] Line: PIMAGEHLP_LINEW) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromAddrW64(hProcess: HANDLE, dwAddr: DWORD64, #[out] pdwDisplacement: PDWORD, #[out] Line: PIMAGEHLP_LINEW64) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromInlineContext(hProcess: HANDLE, qwAddr: DWORD64, InlineContext: ULONG, #[opt] qwModuleBaseAddress: DWORD64, #[out] pdwDisplacement: PDWORD, #[out] Line64: PIMAGEHLP_LINE64) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromInlineContextW(hProcess: HANDLE, dwAddr: DWORD64, InlineContext: ULONG, #[opt] qwModuleBaseAddress: DWORD64, #[out] pdwDisplacement: PDWORD, #[out] Line: PIMAGEHLP_LINEW64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetLineFromName(hProcess: HANDLE, #[opt] ModuleName: PCSTR, #[opt] FileName: PCSTR, dwLineNumber: DWORD, #[out] plDisplacement: PLONG, #[in] #[out] Line: PIMAGEHLP_LINE) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromName64(hProcess: HANDLE, #[opt] ModuleName: PCSTR, #[opt] FileName: PCSTR, dwLineNumber: DWORD, #[out] plDisplacement: PLONG, #[in] #[out] Line: PIMAGEHLP_LINE64) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromNameW64(hProcess: HANDLE, #[opt] ModuleName: PCWSTR, #[opt] FileName: PCWSTR, dwLineNumber: DWORD, #[out] plDisplacement: PLONG, #[in] #[out] Line: PIMAGEHLP_LINEW64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetLineNext(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINE) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineNext64(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINE64) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn SymGetLineNextW(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINEW) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLineNextW64(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINEW64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetLinePrev(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINE) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLinePrev64(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINE64) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn SymGetLinePrevW(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINEW) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetLinePrevW64(hProcess: HANDLE, #[in] #[out] Line: PIMAGEHLP_LINEW64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetModuleBase(hProcess: HANDLE, dwAddr: DWORD) -> DWORD;
         #[library("dbghelp.dll")]
         extern fn SymGetModuleBase64(hProcess: HANDLE, qwAddr: DWORD64) -> DWORD64;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetModuleInfo(hProcess: HANDLE, dwAddr: DWORD, #[out] ModuleInfo: PIMAGEHLP_MODULE) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetModuleInfo64(hProcess: HANDLE, qwAddr: DWORD64, #[out] ModuleInfo: PIMAGEHLP_MODULE64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetModuleInfoW(hProcess: HANDLE, dwAddr: DWORD, #[out] ModuleInfo: PIMAGEHLP_MODULEW) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetModuleInfoW64(hProcess: HANDLE, qwAddr: DWORD64, #[out] ModuleInfo: PIMAGEHLP_MODULEW64) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1079,16 +1370,34 @@ mod Windows {
         extern fn SymGetSourceVarFromToken(hProcess: HANDLE, Token: PVOID, #[opt] Params: PCSTR, VarName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] Value: PSTR, Size: DWORD) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetSourceVarFromTokenW(hProcess: HANDLE, Token: PVOID, #[opt] Params: PCWSTR, VarName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] Value: PWSTR, Size: DWORD) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetSymFromAddr(hProcess: HANDLE, dwAddr: DWORD, #[out] #[opt] pdwDisplacement: PDWORD, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetSymFromAddr64(hProcess: HANDLE, qwAddr: DWORD64, #[out] #[opt] pdwDisplacement: PDWORD64, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetSymFromName(hProcess: HANDLE, Name: PCSTR, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetSymFromName64(hProcess: HANDLE, Name: PCSTR, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetSymNext(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetSymNext64(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL64) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn SymGetSymNextW(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOLW) -> BOOL;
         #[library("")]
         extern fn SymGetSymNextW64(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOLW64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymGetSymPrev(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetSymPrev64(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOL64) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn SymGetSymPrevW(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOLW) -> BOOL;
         #[library("")]
         extern fn SymGetSymPrevW64(hProcess: HANDLE, #[in] #[out] Symbol: PIMAGEHLP_SYMBOLW64) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1109,6 +1418,9 @@ mod Windows {
         extern fn SymInitialize(hProcess: HANDLE, #[opt] UserSearchPath: PCSTR, fInvadeProcess: BOOL) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymInitializeW(hProcess: HANDLE, #[opt] UserSearchPath: PCWSTR, fInvadeProcess: BOOL) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymLoadModule(hProcess: HANDLE, #[opt] hFile: HANDLE, #[opt] ImageName: PCSTR, #[opt] ModuleName: PCSTR, BaseOfDll: DWORD, SizeOfDll: DWORD) -> DWORD;
         #[library("dbghelp.dll")]
         extern fn SymLoadModule64(hProcess: HANDLE, #[opt] hFile: HANDLE, #[opt] ImageName: PCSTR, #[opt] ModuleName: PCSTR, BaseOfDll: DWORD64, SizeOfDll: DWORD) -> DWORD64;
         #[library("dbghelp.dll")]
@@ -1137,10 +1449,16 @@ mod Windows {
         extern fn SymQueryInlineTrace(hProcess: HANDLE, StartAddress: DWORD64, StartContext: DWORD, StartRetAddress: DWORD64, CurAddress: DWORD64, #[out] CurContext: LPDWORD, #[out] CurFrameIndex: LPDWORD) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymRefreshModuleList(hProcess: HANDLE) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymRegisterCallback(hProcess: HANDLE, CallbackFunction: PSYMBOL_REGISTERED_CALLBACK, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymRegisterCallback64(hProcess: HANDLE, CallbackFunction: PSYMBOL_REGISTERED_CALLBACK64, UserContext: ULONG64) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymRegisterCallbackW64(hProcess: HANDLE, CallbackFunction: PSYMBOL_REGISTERED_CALLBACK64, UserContext: ULONG64) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymRegisterFunctionEntryCallback(hProcess: HANDLE, CallbackFunction: PSYMBOL_FUNCENTRY_CALLBACK, #[opt] UserContext: PVOID) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymRegisterFunctionEntryCallback64(hProcess: HANDLE, CallbackFunction: PSYMBOL_FUNCENTRY_CALLBACK64, UserContext: ULONG64) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1201,8 +1519,14 @@ mod Windows {
         extern fn SymSrvStoreSupplement(hProcess: HANDLE, #[opt] SrvPath: PCSTR, Node: PCSTR, File: PCSTR, Flags: DWORD) -> PCSTR;
         #[library("dbghelp.dll")]
         extern fn SymSrvStoreSupplementW(hProcess: HANDLE, #[opt] SymPath: PCWSTR, Node: PCWSTR, File: PCWSTR, Flags: DWORD) -> PCWSTR;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymUnDName(sym: PIMAGEHLP_SYMBOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] UnDecName: PSTR, UnDecNameLength: DWORD) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymUnDName64(sym: PIMAGEHLP_SYMBOL64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] UnDecName: PSTR, UnDecNameLength: DWORD) -> BOOL;
+        #[arch(X86)]
+        #[library("dbghelp.dll")]
+        extern fn SymUnloadModule(hProcess: HANDLE, BaseOfDll: DWORD) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymUnloadModule64(hProcess: HANDLE, BaseOfDll: DWORD64) -> BOOL;
         const TARGET_ATTRIBUTE_PACMASK: i32 = 1;
@@ -1238,6 +1562,9 @@ mod Windows {
         extern fn UnDecorateSymbolName(name: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] outputString: PSTR, maxStringLength: DWORD, flags: DWORD) -> DWORD;
         #[library("dbghelp.dll")]
         extern fn UnDecorateSymbolNameW(name: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] outputString: PWSTR, maxStringLength: DWORD, flags: DWORD) -> DWORD;
+        #[arch(X86)]
+        #[library("")]
+        extern fn UnmapDebugInformation(#[out] DebugInfo: PIMAGE_DEBUG_INFORMATION) -> BOOL;
         const sevAttn: i32 = 2;
         const sevFatal: i32 = 3;
         const sevInfo: i32 = 0;

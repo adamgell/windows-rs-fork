@@ -208,72 +208,95 @@ fn main() {
         sources.push(satellite.as_str());
     }
 
-    // The canonical x64 scrape: write the committed RDL snapshot and merge it into the
-    // base x64 winmd. This is the corpus reviewed in PRs.
+    // Assemble every architecture pass as an independent job. The canonical x64 scrape
+    // writes the committed RDL snapshot (no resource dir — x64 has no builtin conflict);
+    // each extra arch writes a throwaway RDL dir + winmd. Every job writes to its own
+    // directory and winmd with no shared mutable state, so they parse concurrently.
     let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
-    scrape_to_winmd(
-        X64,
-        &sources,
-        &include_args,
-        &import_libs,
-        &lib_dirs,
-        &manifest,
-        RDL_DIR,
-        &winmd,
-        None,
-    );
-    let mut partition_count = count_rdl(RDL_DIR);
-
-    // Multi-arch: additionally scrape the other requested architectures to temp RDL
-    // directories, merge each to its own winmd, then arch-merge all three so symbols
-    // present on a subset of arches gain `SupportedArchitecture`. The committed corpus
-    // stays x64-canonical; the extra winmds are throwaway build artifacts.
     let extra: Vec<&Arch> = ARCHES
         .iter()
         .filter(|a| a.bits != X64.bits && manifest.archs.iter().any(|n| n == a.name))
         .collect();
+    // The non-x64 passes need clang's version-matched builtin headers; resolve (and, on
+    // first use, fetch + cache) them once here, before the parallel section, so concurrent
+    // workers never race the one-time download.
+    let resource_dir = (!extra.is_empty()).then(clang_resource_dir);
+
+    struct Job {
+        arch: &'static Arch,
+        rdl_dir: String,
+        winmd: String,
+    }
+    let mut jobs = vec![Job {
+        arch: X64,
+        rdl_dir: RDL_DIR.to_string(),
+        winmd: winmd.clone(),
+    }];
+    for arch in &extra {
+        jobs.push(Job {
+            arch,
+            rdl_dir: format!("{OUT_DIR}/{}", arch.name),
+            winmd: format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name),
+        });
+    }
+
+    // Scrape every architecture in parallel via the Win32 thread pool. `write_by_header`
+    // loads libclang into each worker thread's own TLS and uses its own index, so
+    // independent arch parses run concurrently; the SDK headers are large and clang-bound,
+    // so this scales with cores. Each job's own wall-clock time is recorded for the summary.
+    let timings = std::sync::Mutex::new(Vec::<(&'static str, f32)>::new());
+    let scrape_start = std::time::Instant::now();
+    windows_threading::for_each(jobs.iter(), |job| {
+        let t = std::time::Instant::now();
+        let resource = (job.arch.bits != X64.bits).then(|| resource_dir.as_deref().unwrap());
+        scrape_to_winmd(
+            job.arch,
+            &sources,
+            &include_args,
+            &import_libs,
+            &lib_dirs,
+            &manifest,
+            &job.rdl_dir,
+            &job.winmd,
+            resource,
+        );
+        timings
+            .lock()
+            .unwrap()
+            .push((job.arch.name, t.elapsed().as_secs_f32()));
+    });
+    let scrape_wall = scrape_start.elapsed().as_secs_f32();
+
+    let mut partition_count = count_rdl(RDL_DIR);
+    let mut merge_wall = 0.0;
+    let mut winmd_wall = 0.0;
+
+    // Multi-arch: arch-merge every per-arch winmd so symbols present on (or differing
+    // across) only a subset of arches gain `SupportedArchitecture`, route each item back to
+    // its defining-header `<stem>.rdl`, and re-derive the unified winmd from the merged
+    // corpus (the source of truth). The committed `metadata/win32` now describes every
+    // requested arch in text form. Single-arch (no extra) leaves the x64 corpus as-is.
     if !extra.is_empty() {
-        // The non-x64 passes need clang's version-matched builtin headers; resolve (and,
-        // on first use, fetch + cache) them once for every extra arch.
-        let resource_dir = clang_resource_dir();
-        let mut arch_inputs = vec![ArchInput {
-            rdl_dir: RDL_DIR.to_string(),
-            winmd: winmd.clone(),
-            bits: X64.bits,
-        }];
-        for arch in &extra {
-            let dir = format!("{OUT_DIR}/{}", arch.name);
-            let out = format!("{OUT_DIR}/Windows.Win32.{}.winmd", arch.name);
-            scrape_to_winmd(
-                arch,
-                &sources,
-                &include_args,
-                &import_libs,
-                &lib_dirs,
-                &manifest,
-                &dir,
-                &out,
-                Some(&resource_dir),
-            );
-            arch_inputs.push(ArchInput {
-                rdl_dir: dir,
-                winmd: out,
-                bits: arch.bits,
-            });
-        }
-        // Fold the per-arch RDL into the committed corpus: arch-merge the winmds, route every
-        // item back to its defining-header `<stem>.rdl` (tagging arch-divergent items with
-        // `SupportedArchitecture`), and leave the seed in place. The committed `metadata/win32`
-        // now describes all requested arches in text form.
+        let arch_inputs: Vec<ArchInput> = jobs
+            .iter()
+            .map(|j| ArchInput {
+                rdl_dir: j.rdl_dir.clone(),
+                winmd: j.winmd.clone(),
+                bits: j.arch.bits,
+            })
+            .collect();
         let seed = format!("{RDL_DIR}/{METADATA_SEED}");
+        let m = std::time::Instant::now();
         merge_arch_rdl(&arch_inputs, &seed, RDL_DIR)
             .unwrap_or_else(|e| panic!("arch-merge failed: {e}"));
-        // The merged RDL corpus is the source of truth; re-derive the unified winmd from it.
+        merge_wall = m.elapsed().as_secs_f32();
+        let w = std::time::Instant::now();
         reader()
             .input(RDL_DIR)
             .output(&winmd)
             .write()
             .unwrap_or_else(|e| panic!("failed to compile merged winmd: {e}"));
+        winmd_wall = w.elapsed().as_secs_f32();
         partition_count = count_rdl(RDL_DIR);
         println!(
             "Arch-merged: x64 + {}",
@@ -281,6 +304,24 @@ fn main() {
         );
     }
 
+    // Per-phase timing summary. Scrape rows are per-arch wall-clock (they overlap), so the
+    // parallel wall time is what the scrape phase actually costs end to end.
+    let mut t = timings.into_inner().unwrap();
+    t.sort_by_key(|(name, _)| {
+        ARCHES
+            .iter()
+            .position(|a| a.name == *name)
+            .unwrap_or(usize::MAX)
+    });
+    println!("Timing:");
+    for (name, secs) in &t {
+        println!("  scrape {name:<6}         {secs:>8.2}s");
+    }
+    println!("  scrape (parallel wall) {scrape_wall:>8.2}s");
+    if !extra.is_empty() {
+        println!("  arch-merge             {merge_wall:>8.2}s");
+        println!("  final winmd            {winmd_wall:>8.2}s");
+    }
     println!("Wrote {winmd} ({partition_count} partition(s))");
     println!("Finished in {:.2}s", time.elapsed().as_secs_f32());
 }
