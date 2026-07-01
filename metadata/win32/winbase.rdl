@@ -781,12 +781,11 @@ mod Windows {
         struct FILE_ID_DESCRIPTOR {
             dwSize: DWORD,
             Type: FILE_ID_TYPE,
-            Anonymous: FILE_ID_DESCRIPTOR_0,
-        }
-        union FILE_ID_DESCRIPTOR_0 {
-            FileId: LARGE_INTEGER,
-            ObjectId: GUID,
-            ExtendedFileId: FILE_ID_128,
+            Anonymous: union {
+                FileId: LARGE_INTEGER,
+                ObjectId: GUID,
+                ExtendedFileId: FILE_ID_128,
+            },
         }
         struct FILE_ID_EXTD_DIR_INFO {
             NextEntryOffset: ULONG,
@@ -860,14 +859,13 @@ mod Windows {
         const FILE_RENAME_FLAG_REPLACE_IF_EXISTS: i32 = 1;
         const FILE_RENAME_FLAG_SUPPRESS_PIN_STATE_INHERITANCE: i32 = 4;
         struct FILE_RENAME_INFO {
-            Anonymous: FILE_RENAME_INFO_0,
+            Anonymous: union {
+                ReplaceIfExists: BOOLEAN,
+                Flags: DWORD,
+            },
             RootDirectory: HANDLE,
             FileNameLength: DWORD,
             FileName: [WCHAR; 1],
-        }
-        union FILE_RENAME_INFO_0 {
-            ReplaceIfExists: BOOLEAN,
-            Flags: DWORD,
         }
         const FILE_ROOT_DIR: i32 = 3;
         const FILE_SKIP_COMPLETION_PORT_ON_SUCCESS: i32 = 1;
@@ -1831,10 +1829,9 @@ mod Windows {
         const PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_RESERVED: i32 = 805306368;
         union PROCESS_CREATION_SVE_VECTOR_LENGTH {
             Data: ULONG,
-            Anonymous: PROCESS_CREATION_SVE_VECTOR_LENGTH_0,
-        }
-        struct PROCESS_CREATION_SVE_VECTOR_LENGTH_0 {
-            _bitfield: ULONG,
+            Anonymous: struct {
+                _bitfield: ULONG,
+            },
         }
         const PROCESS_DEP_DISABLE_ATL_THUNK_EMULATION: i32 = 2;
         const PROCESS_DEP_ENABLE: i32 = 1;
@@ -2273,14 +2270,12 @@ mod Windows {
         }
         struct UMS_SYSTEM_THREAD_INFORMATION {
             UmsVersion: ULONG,
-            Anonymous: UMS_SYSTEM_THREAD_INFORMATION_0,
-        }
-        union UMS_SYSTEM_THREAD_INFORMATION_0 {
-            Anonymous: UMS_SYSTEM_THREAD_INFORMATION_0_0,
-            ThreadUmsFlags: ULONG,
-        }
-        struct UMS_SYSTEM_THREAD_INFORMATION_0_0 {
-            _bitfield: ULONG,
+            Anonymous: union {
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+                ThreadUmsFlags: ULONG,
+            },
         }
         type UMS_THREAD_INFO_CLASS = RTL_UMS_THREAD_INFO_CLASS;
         const UMS_VERSION: i32 = 256;

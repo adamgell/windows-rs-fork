@@ -31,28 +31,26 @@ mod Windows {
             Type: AUDIT_PARAM_TYPE,
             Length: ULONG,
             Flags: DWORD,
-            Anonymous: AUDIT_PARAM_0,
-            Anonymous2: AUDIT_PARAM_1,
+            Anonymous: union {
+                Data0: ULONG_PTR,
+                String: PWSTR,
+                u: ULONG_PTR,
+                psid: *mut SID,
+                pguid: *mut GUID,
+                LogonId_LowPart: ULONG,
+                pObjectTypes: *mut AUDIT_OBJECT_TYPES,
+                pIpAddress: *mut AUDIT_IP_ADDRESS,
+            },
+            Anonymous2: union {
+                Data1: ULONG_PTR,
+                LogonId_HighPart: LONG,
+            },
         }
         struct AUDIT_PARAMS {
             Length: ULONG,
             Flags: DWORD,
             Count: USHORT,
             Parameters: *mut AUDIT_PARAM,
-        }
-        union AUDIT_PARAM_0 {
-            Data0: ULONG_PTR,
-            String: PWSTR,
-            u: ULONG_PTR,
-            psid: *mut SID,
-            pguid: *mut GUID,
-            LogonId_LowPart: ULONG,
-            pObjectTypes: *mut AUDIT_OBJECT_TYPES,
-            pIpAddress: *mut AUDIT_IP_ADDRESS,
-        }
-        union AUDIT_PARAM_1 {
-            Data1: ULONG_PTR,
-            LogonId_HighPart: LONG,
         }
         #[repr(i32)]
         enum AUDIT_PARAM_TYPE {

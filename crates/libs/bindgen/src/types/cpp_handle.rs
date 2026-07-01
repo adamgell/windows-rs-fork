@@ -5,9 +5,11 @@ impl Config<'_> {
         let name = to_ident(def.name());
         let ty = def.underlying_type_ext(self.reader);
         let ty_name = ty.write_name(self);
+        let arches = write_arches(def);
 
         if self.bindgen.style.emit_bare_typedef() {
             quote! {
+                #arches
                 pub type #name = #ty_name;
             }
         } else {

@@ -2823,7 +2823,10 @@ mod Windows {
             dwFlags: TASKDIALOG_FLAGS,
             dwCommonButtons: TASKDIALOG_COMMON_BUTTON_FLAGS,
             pszWindowTitle: PCWSTR,
-            Anonymous: TASKDIALOGCONFIG_0,
+            Anonymous: #[packed(1)] union {
+                hMainIcon: HICON,
+                pszMainIcon: PCWSTR,
+            },
             pszMainInstruction: PCWSTR,
             pszContent: PCWSTR,
             cButtons: UINT,
@@ -2836,21 +2839,14 @@ mod Windows {
             pszExpandedInformation: PCWSTR,
             pszExpandedControlText: PCWSTR,
             pszCollapsedControlText: PCWSTR,
-            Anonymous2: TASKDIALOGCONFIG_1,
+            Anonymous2: #[packed(1)] union {
+                hFooterIcon: HICON,
+                pszFooterIcon: PCWSTR,
+            },
             pszFooter: PCWSTR,
             pfCallback: PFTASKDIALOGCALLBACK,
             lpCallbackData: LONG_PTR,
             cxWidth: UINT,
-        }
-        #[packed(1)]
-        union TASKDIALOGCONFIG_0 {
-            hMainIcon: HICON,
-            pszMainIcon: PCWSTR,
-        }
-        #[packed(1)]
-        union TASKDIALOGCONFIG_1 {
-            hFooterIcon: HICON,
-            pszFooterIcon: PCWSTR,
         }
         #[packed(1)]
         struct TASKDIALOG_BUTTON {
@@ -3611,11 +3607,10 @@ mod Windows {
         struct TVINSERTSTRUCTA {
             hParent: HTREEITEM,
             hInsertAfter: HTREEITEM,
-            Anonymous: TVINSERTSTRUCTA_0,
-        }
-        union TVINSERTSTRUCTA_0 {
-            itemex: TVITEMEXA,
-            item: TVITEMA,
+            Anonymous: union {
+                itemex: TVITEMEXA,
+                item: TVITEMA,
+            },
         }
         #[arch(X64 | Arm64)]
         const TVINSERTSTRUCTA_V1_SIZE: i32 = 72;
@@ -3624,11 +3619,10 @@ mod Windows {
         struct TVINSERTSTRUCTW {
             hParent: HTREEITEM,
             hInsertAfter: HTREEITEM,
-            Anonymous: TVINSERTSTRUCTW_0,
-        }
-        union TVINSERTSTRUCTW_0 {
-            itemex: TVITEMEXW,
-            item: TVITEMW,
+            Anonymous: union {
+                itemex: TVITEMEXW,
+                item: TVITEMW,
+            },
         }
         #[arch(X64 | Arm64)]
         const TVINSERTSTRUCTW_V1_SIZE: i32 = 72;

@@ -210,16 +210,14 @@ mod Windows {
         struct WIN32_MEMORY_REGION_INFORMATION {
             AllocationBase: PVOID,
             AllocationProtect: ULONG,
-            Anonymous: WIN32_MEMORY_REGION_INFORMATION_0,
+            Anonymous: union {
+                Flags: ULONG,
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+            },
             RegionSize: SIZE_T,
             CommitSize: SIZE_T,
-        }
-        union WIN32_MEMORY_REGION_INFORMATION_0 {
-            Flags: ULONG,
-            Anonymous: WIN32_MEMORY_REGION_INFORMATION_0_0,
-        }
-        struct WIN32_MEMORY_REGION_INFORMATION_0_0 {
-            _bitfield: ULONG,
         }
         #[library("KERNEL32.dll")]
         extern fn WriteProcessMemory(hProcess: HANDLE, lpBaseAddress: LPVOID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpBuffer: LPCVOID, nSize: SIZE_T, #[opt] lpNumberOfBytesWritten: *mut SIZE_T) -> BOOL;

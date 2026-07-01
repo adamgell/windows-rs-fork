@@ -36,8 +36,8 @@ impl syn::parse::Parse for Struct {
 impl Encoder<'_> {
     pub fn encode_struct(&mut self, item: &Struct) -> Result<(), Error> {
         let name = item.name.to_string();
-        let type_def = self.encode_record(&name, item.winrt, false, &item.fields, None)?;
-        self.apply_record_attrs(type_def, &item.attrs)
+        self.encode_record(&name, item.winrt, false, &item.fields, &item.attrs, None)?;
+        Ok(())
     }
 
     /// Recursively encodes a struct/union and any inline anonymous nested
@@ -48,15 +48,20 @@ impl Encoder<'_> {
     /// used by `windows-bindgen` and the writer). `outer` is the enclosing
     /// `TypeDef` for a nested record (`None` for a top-level type).
     ///
-    /// All of the record's own fields are pushed contiguously *before* any
-    /// nested child `TypeDef` is created, so the metadata `FieldList` ranges stay
-    /// valid and every `NestedClass(inner, outer)` keeps `inner > outer`.
+    /// The record's own attributes (`#[packed]`/`#[align]`/`#[arch]`) are applied
+    /// immediately after its `TypeDef` is created, before any nested child — so
+    /// the `ClassLayout` table stays sorted by parent (types are created in
+    /// pre-order, parent before child). All of the record's own fields are then
+    /// pushed contiguously *before* any nested child `TypeDef`, so the metadata
+    /// `FieldList` ranges stay valid and every `NestedClass(inner, outer)` keeps
+    /// `inner > outer`.
     pub fn encode_record(
         &mut self,
         name: &str,
         winrt: bool,
         is_union: bool,
         fields: &[Field],
+        attrs: &[syn::Attribute],
         outer: Option<metadata::writer::TypeDef>,
     ) -> Result<metadata::writer::TypeDef, Error> {
         let value_type = self.output.TypeRef("System", "ValueType");
@@ -95,6 +100,8 @@ impl Encoder<'_> {
         if let Some(outer) = outer {
             self.output.NestedClass(type_def, outer);
         }
+
+        self.apply_record_attrs(type_def, attrs)?;
 
         // Push all of this record's fields first, deferring nested children so
         // their `TypeDef`s (and fields) come after the complete field list.
@@ -136,14 +143,14 @@ impl Encoder<'_> {
         // Encode the deferred nested children (depth-first) now that the parent's
         // field list is complete.
         for (child_name, rec) in deferred {
-            let child = self.encode_record(
+            self.encode_record(
                 &child_name,
                 winrt,
                 rec.is_union,
                 &rec.fields,
+                &rec.attrs,
                 Some(type_def),
             )?;
-            self.apply_record_attrs(child, &rec.attrs)?;
         }
 
         Ok(type_def)

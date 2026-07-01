@@ -629,17 +629,16 @@ mod Windows {
             DVD_Other_Take = 82,
         }
         struct DVD_TitleAttributes {
-            Anonymous: DVD_TitleAttributes_0,
+            Anonymous: union {
+                AppMode: DVD_TITLE_APPMODE,
+                TitleLength: DVD_HMSF_TIMECODE,
+            },
             VideoAttributes: DVD_VideoAttributes,
             ulNumberOfAudioStreams: ULONG,
             AudioAttributes: [DVD_AudioAttributes; 8],
             MultichannelAudioAttributes: [DVD_MultichannelAudioAttributes; 8],
             ulNumberOfSubpictureStreams: ULONG,
             SubpictureAttributes: [DVD_SubpictureAttributes; 32],
-        }
-        union DVD_TitleAttributes_0 {
-            AppMode: DVD_TITLE_APPMODE,
-            TitleLength: DVD_HMSF_TIMECODE,
         }
         #[repr(i32)]
         enum DVD_VIDEO_COMPRESSION {
@@ -1965,19 +1964,16 @@ mod Windows {
         struct REGFILTER2 {
             dwVersion: DWORD,
             dwMerit: DWORD,
-            Anonymous: REGFILTER2_0,
-        }
-        union REGFILTER2_0 {
-            Anonymous: REGFILTER2_0_0,
-            Anonymous2: REGFILTER2_0_1,
-        }
-        struct REGFILTER2_0_0 {
-            cPins: ULONG,
-            rgPins: *const REGFILTERPINS,
-        }
-        struct REGFILTER2_0_1 {
-            cPins2: ULONG,
-            rgPins2: *const REGFILTERPINS2,
+            Anonymous: union {
+                Anonymous: struct {
+                    cPins: ULONG,
+                    rgPins: *const REGFILTERPINS,
+                },
+                Anonymous2: struct {
+                    cPins2: ULONG,
+                    rgPins2: *const REGFILTERPINS2,
+                },
+            },
         }
         struct REGFILTERPINS {
             strName: LPWSTR,

@@ -36,86 +36,49 @@ mod Windows {
             ProcessId: ULONG,
             ProcessHandle: HANDLE,
             CallbackType: ULONG,
-            Anonymous: MINIDUMP_CALLBACK_INPUT_0,
-        }
-        union MINIDUMP_CALLBACK_INPUT_0 {
-            Status: HRESULT,
-            Thread: MINIDUMP_THREAD_CALLBACK,
-            ThreadEx: MINIDUMP_THREAD_EX_CALLBACK,
-            Module: MINIDUMP_MODULE_CALLBACK,
-            IncludeThread: MINIDUMP_INCLUDE_THREAD_CALLBACK,
-            IncludeModule: MINIDUMP_INCLUDE_MODULE_CALLBACK,
-            Io: MINIDUMP_IO_CALLBACK,
-            ReadMemoryFailure: MINIDUMP_READ_MEMORY_FAILURE_CALLBACK,
-            SecondaryFlags: ULONG,
-            VmQuery: MINIDUMP_VM_QUERY_CALLBACK,
-            VmPreRead: MINIDUMP_VM_PRE_READ_CALLBACK,
-            VmPostRead: MINIDUMP_VM_POST_READ_CALLBACK,
+            Anonymous: union {
+                Status: HRESULT,
+                Thread: MINIDUMP_THREAD_CALLBACK,
+                ThreadEx: MINIDUMP_THREAD_EX_CALLBACK,
+                Module: MINIDUMP_MODULE_CALLBACK,
+                IncludeThread: MINIDUMP_INCLUDE_THREAD_CALLBACK,
+                IncludeModule: MINIDUMP_INCLUDE_MODULE_CALLBACK,
+                Io: MINIDUMP_IO_CALLBACK,
+                ReadMemoryFailure: MINIDUMP_READ_MEMORY_FAILURE_CALLBACK,
+                SecondaryFlags: ULONG,
+                VmQuery: MINIDUMP_VM_QUERY_CALLBACK,
+                VmPreRead: MINIDUMP_VM_PRE_READ_CALLBACK,
+                VmPostRead: MINIDUMP_VM_POST_READ_CALLBACK,
+            },
         }
         struct MINIDUMP_CALLBACK_OUTPUT {
-            Anonymous: MINIDUMP_CALLBACK_OUTPUT_0,
-        }
-        #[arch(X86)]
-        union MINIDUMP_CALLBACK_OUTPUT_0 {
-            ModuleWriteFlags: ULONG,
-            ThreadWriteFlags: ULONG,
-            SecondaryFlags: ULONG,
-            Anonymous: MINIDUMP_CALLBACK_OUTPUT_0_0,
-            Anonymous2: MINIDUMP_CALLBACK_OUTPUT_0_1,
-            Handle: HANDLE,
-            Anonymous3: MINIDUMP_CALLBACK_OUTPUT_0_2,
-            Anonymous4: MINIDUMP_CALLBACK_OUTPUT_0_3,
-            Anonymous5: MINIDUMP_CALLBACK_OUTPUT_0_4,
-            Status: HRESULT,
-        }
-        #[packed(4)]
-        #[arch(Arm64)]
-        union MINIDUMP_CALLBACK_OUTPUT_0 {
-            ModuleWriteFlags: ULONG,
-            ThreadWriteFlags: ULONG,
-            SecondaryFlags: ULONG,
-            Anonymous: MINIDUMP_CALLBACK_OUTPUT_0_0,
-            Anonymous2: MINIDUMP_CALLBACK_OUTPUT_0_1,
-            Handle: HANDLE,
-            Anonymous3: MINIDUMP_CALLBACK_OUTPUT_0_2,
-            Anonymous4: MINIDUMP_CALLBACK_OUTPUT_0_3,
-            Anonymous5: MINIDUMP_CALLBACK_OUTPUT_0_4,
-            Status: HRESULT,
-        }
-        #[packed(4)]
-        #[arch(X64)]
-        union MINIDUMP_CALLBACK_OUTPUT_0 {
-            ModuleWriteFlags: ULONG,
-            ThreadWriteFlags: ULONG,
-            SecondaryFlags: ULONG,
-            Anonymous: MINIDUMP_CALLBACK_OUTPUT_0_0,
-            Anonymous2: MINIDUMP_CALLBACK_OUTPUT_0_1,
-            Handle: HANDLE,
-            Anonymous3: MINIDUMP_CALLBACK_OUTPUT_0_2,
-            Anonymous4: MINIDUMP_CALLBACK_OUTPUT_0_3,
-            Anonymous5: MINIDUMP_CALLBACK_OUTPUT_0_4,
-            Status: HRESULT,
-        }
-        #[packed(4)]
-        struct MINIDUMP_CALLBACK_OUTPUT_0_0 {
-            MemoryBase: ULONG64,
-            MemorySize: ULONG,
-        }
-        struct MINIDUMP_CALLBACK_OUTPUT_0_1 {
-            CheckCancel: BOOL,
-            Cancel: BOOL,
-        }
-        struct MINIDUMP_CALLBACK_OUTPUT_0_2 {
-            VmRegion: MINIDUMP_MEMORY_INFO,
-            Continue: BOOL,
-        }
-        struct MINIDUMP_CALLBACK_OUTPUT_0_3 {
-            VmQueryStatus: HRESULT,
-            VmQueryResult: MINIDUMP_MEMORY_INFO,
-        }
-        struct MINIDUMP_CALLBACK_OUTPUT_0_4 {
-            VmReadStatus: HRESULT,
-            VmReadBytesCompleted: ULONG,
+            Anonymous: #[packed(4)] union {
+                ModuleWriteFlags: ULONG,
+                ThreadWriteFlags: ULONG,
+                SecondaryFlags: ULONG,
+                Anonymous: #[packed(4)] struct {
+                    MemoryBase: ULONG64,
+                    MemorySize: ULONG,
+                },
+                Anonymous2: struct {
+                    CheckCancel: BOOL,
+                    Cancel: BOOL,
+                },
+                Handle: HANDLE,
+                Anonymous3: struct {
+                    VmRegion: MINIDUMP_MEMORY_INFO,
+                    Continue: BOOL,
+                },
+                Anonymous4: struct {
+                    VmQueryStatus: HRESULT,
+                    VmQueryResult: MINIDUMP_MEMORY_INFO,
+                },
+                Anonymous5: struct {
+                    VmReadStatus: HRESULT,
+                    VmReadBytesCompleted: ULONG,
+                },
+                Status: HRESULT,
+            },
         }
         extern fn MINIDUMP_CALLBACK_ROUTINE(CallbackParam: PVOID, CallbackInput: PMINIDUMP_CALLBACK_INPUT, CallbackOutput: PMINIDUMP_CALLBACK_OUTPUT) -> BOOL;
         #[repr(i32)]
@@ -265,12 +228,11 @@ mod Windows {
             NumberOfStreams: ULONG32,
             StreamDirectoryRva: RVA,
             CheckSum: ULONG32,
-            Anonymous: MINIDUMP_HEADER_0,
+            Anonymous: union {
+                Reserved: ULONG32,
+                TimeDateStamp: ULONG32,
+            },
             Flags: ULONG64,
-        }
-        union MINIDUMP_HEADER_0 {
-            Reserved: ULONG32,
-            TimeDateStamp: ULONG32,
         }
         #[packed(4)]
         struct MINIDUMP_INCLUDE_MODULE_CALLBACK {
@@ -598,30 +560,26 @@ mod Windows {
             ProcessorArchitecture: USHORT,
             ProcessorLevel: USHORT,
             ProcessorRevision: USHORT,
-            Anonymous: MINIDUMP_SYSTEM_INFO_0,
+            Anonymous: union {
+                Reserved0: USHORT,
+                Anonymous: struct {
+                    NumberOfProcessors: UCHAR,
+                    ProductType: UCHAR,
+                },
+            },
             MajorVersion: ULONG32,
             MinorVersion: ULONG32,
             BuildNumber: ULONG32,
             PlatformId: ULONG32,
             CSDVersionRva: RVA,
-            Anonymous2: MINIDUMP_SYSTEM_INFO_1,
+            Anonymous2: union {
+                Reserved1: ULONG32,
+                Anonymous: struct {
+                    SuiteMask: USHORT,
+                    Reserved2: USHORT,
+                },
+            },
             Cpu: CPU_INFORMATION,
-        }
-        union MINIDUMP_SYSTEM_INFO_0 {
-            Reserved0: USHORT,
-            Anonymous: MINIDUMP_SYSTEM_INFO_0_0,
-        }
-        struct MINIDUMP_SYSTEM_INFO_0_0 {
-            NumberOfProcessors: UCHAR,
-            ProductType: UCHAR,
-        }
-        union MINIDUMP_SYSTEM_INFO_1 {
-            Reserved1: ULONG32,
-            Anonymous: MINIDUMP_SYSTEM_INFO_1_0,
-        }
-        struct MINIDUMP_SYSTEM_INFO_1_0 {
-            SuiteMask: USHORT,
-            Reserved2: USHORT,
         }
         struct MINIDUMP_SYSTEM_MEMORY_INFO_1 {
             Revision: USHORT,

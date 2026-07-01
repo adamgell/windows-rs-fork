@@ -32,7 +32,7 @@ impl syn::parse::Parse for Union {
 impl Encoder<'_> {
     pub fn encode_union(&mut self, item: &Union) -> Result<(), Error> {
         let name = item.name.to_string();
-        let type_def = self.encode_record(&name, false, true, &item.fields, None)?;
-        self.apply_record_attrs(type_def, &item.attrs)
+        self.encode_record(&name, false, true, &item.fields, &item.attrs, None)?;
+        Ok(())
     }
 }

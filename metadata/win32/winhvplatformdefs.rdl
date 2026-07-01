@@ -14,14 +14,12 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_ACCESS_GPA_CONTROLS {
             AsUINT64: UINT64,
-            Anonymous: WHV_ACCESS_GPA_CONTROLS_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_ACCESS_GPA_CONTROLS_0 {
-            CacheType: WHV_CACHE_TYPE,
-            InputVtl: WHV_INPUT_VTL,
-            Reserved: UINT8,
-            Reserved1: UINT16,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                CacheType: WHV_CACHE_TYPE,
+                InputVtl: WHV_INPUT_VTL,
+                Reserved: UINT8,
+                Reserved1: UINT16,
+            },
         }
         #[arch(X64 | Arm64)]
         union WHV_ADVISE_GPA_RANGE {
@@ -42,11 +40,9 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_ADVISE_GPA_RANGE_POPULATE_FLAGS {
             AsUINT32: UINT32,
-            Anonymous: WHV_ADVISE_GPA_RANGE_POPULATE_FLAGS_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_ADVISE_GPA_RANGE_POPULATE_FLAGS_0 {
-            _bitfield: UINT32,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT32,
+            },
         }
         #[repr(i32)]
         #[flags]
@@ -72,13 +68,11 @@ mod Windows {
         struct WHV_ARM64_GLOBAL_INTERRUPT_STATE {
             InterruptId: UINT32,
             ActiveVpIndex: UINT32,
-            Anonymous: WHV_ARM64_GLOBAL_INTERRUPT_STATE_0,
+            Anonymous: #[arch(Arm64)] union {
+                TargetMpidr: UINT32,
+                TargetVpIndex: UINT32,
+            },
             InterruptState: WHV_ARM64_INTERRUPT_STATE,
-        }
-        #[arch(Arm64)]
-        union WHV_ARM64_GLOBAL_INTERRUPT_STATE_0 {
-            TargetMpidr: UINT32,
-            TargetVpIndex: UINT32,
         }
         #[arch(Arm64)]
         type WHV_ARM64_HYPERCALL_CONTEXT = WHV_HYPERCALL_CONTEXT;
@@ -102,24 +96,20 @@ mod Windows {
         struct WHV_ARM64_IC_PARAMETERS {
             EmulationMode: WHV_ARM64_IC_EMULATION_MODE,
             Reserved: UINT32,
-            Anonymous: WHV_ARM64_IC_PARAMETERS_0,
-        }
-        #[arch(Arm64)]
-        union WHV_ARM64_IC_PARAMETERS_0 {
-            GicV3Parameters: WHV_ARM64_IC_GIC_V3_PARAMETERS,
+            Anonymous: #[arch(Arm64)] union {
+                GicV3Parameters: WHV_ARM64_IC_GIC_V3_PARAMETERS,
+            },
         }
         #[arch(Arm64)]
         const WHV_ARM64_INTERRUPT_CONTROLLER_STATE_VERSION_CURRENT: i32 = 1;
         #[arch(Arm64)]
         struct WHV_ARM64_INTERRUPT_STATE {
-            Anonymous: WHV_ARM64_INTERRUPT_STATE_0,
+            Anonymous: #[arch(Arm64)] struct {
+                _bitfield: UINT8,
+            },
             GicrIpriorityrConfigured: UINT8,
             GicrIpriorityrActive: UINT8,
             Reserved1: UINT8,
-        }
-        #[arch(Arm64)]
-        struct WHV_ARM64_INTERRUPT_STATE_0 {
-            _bitfield: UINT8,
         }
         #[arch(Arm64)]
         type WHV_ARM64_INTERRUPT_VECTOR = UINT32;
@@ -139,20 +129,16 @@ mod Windows {
         }
         #[arch(Arm64)]
         union WHV_ARM64_PENDING_EVENT {
-            Anonymous: WHV_ARM64_PENDING_EVENT_0,
-            Anonymous2: WHV_ARM64_PENDING_EVENT_1,
+            Anonymous: #[arch(Arm64)] struct {
+                Reg0: WHV_UINT128,
+                Reg1: WHV_UINT128,
+            },
+            Anonymous2: #[arch(Arm64)] struct {
+                _bitfield: UINT8,
+                EventData: [UINT8; 15],
+            },
             Exception: WHV_ARM64_PENDING_EXCEPTION_EVENT,
             SyntheticException: WHV_ARM64_PENDING_SYNTHETIC_EXCEPTION_EVENT,
-        }
-        #[arch(Arm64)]
-        struct WHV_ARM64_PENDING_EVENT_0 {
-            Reg0: WHV_UINT128,
-            Reg1: WHV_UINT128,
-        }
-        #[arch(Arm64)]
-        struct WHV_ARM64_PENDING_EVENT_1 {
-            _bitfield: UINT8,
-            EventData: [UINT8; 15],
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(4)]
@@ -163,29 +149,25 @@ mod Windows {
         #[arch(Arm64)]
         union WHV_ARM64_PENDING_EXCEPTION_EVENT {
             AsUINT64: [UINT64; 3],
-            Anonymous: WHV_ARM64_PENDING_EXCEPTION_EVENT_0,
-        }
-        #[arch(Arm64)]
-        struct WHV_ARM64_PENDING_EXCEPTION_EVENT_0 {
-            _bitfield: UINT8,
-            Reserved1: UINT8,
-            Reserved2: UINT16,
-            Reserved3: UINT32,
-            EsrElx: UINT64,
-            FarElx: UINT64,
+            Anonymous: #[arch(Arm64)] struct {
+                _bitfield: UINT8,
+                Reserved1: UINT8,
+                Reserved2: UINT16,
+                Reserved3: UINT32,
+                EsrElx: UINT64,
+                FarElx: UINT64,
+            },
         }
         #[arch(Arm64)]
         union WHV_ARM64_PENDING_SYNTHETIC_EXCEPTION_EVENT {
             AsUINT64: [UINT64; 2],
-            Anonymous: WHV_ARM64_PENDING_SYNTHETIC_EXCEPTION_EVENT_0,
-        }
-        #[arch(Arm64)]
-        struct WHV_ARM64_PENDING_SYNTHETIC_EXCEPTION_EVENT_0 {
-            _bitfield: UINT8,
-            Reserved1: UINT8,
-            Reserved2: UINT16,
-            ExceptionType: UINT32,
-            Context: UINT64,
+            Anonymous: #[arch(Arm64)] struct {
+                _bitfield: UINT8,
+                Reserved1: UINT8,
+                Reserved2: UINT16,
+                ExceptionType: UINT32,
+                Context: UINT64,
+            },
         }
         #[arch(Arm64)]
         type WHV_ARM64_PROCESSOR_FEATURES = WHV_PROCESSOR_FEATURES;
@@ -291,12 +273,10 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_CAPABILITY_FEATURES {
-            Anonymous: WHV_CAPABILITY_FEATURES_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_CAPABILITY_FEATURES_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         struct WHV_CAPABILITY_PROCESSOR_FREQUENCY_CAP {
@@ -326,20 +306,16 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_DISABLE_PARTITION_VTL_FLAGS {
             AsUINT8: UINT8,
-            Anonymous: WHV_DISABLE_PARTITION_VTL_FLAGS_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_DISABLE_PARTITION_VTL_FLAGS_0 {
-            _bitfield: UINT8,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT8,
+            },
         }
         #[arch(X64 | Arm64)]
         union WHV_DISABLE_VP_VTL_FLAGS {
             AsUINT8: UINT8,
-            Anonymous: WHV_DISABLE_VP_VTL_FLAGS_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_DISABLE_VP_VTL_FLAGS_0 {
-            _bitfield: UINT8,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT8,
+            },
         }
         #[arch(X64 | Arm64)]
         struct WHV_DOORBELL_MATCH_DATA {
@@ -351,11 +327,9 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_ENABLE_PARTITION_VTL_FLAGS {
             AsUINT8: UINT8,
-            Anonymous: WHV_ENABLE_PARTITION_VTL_FLAGS_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_ENABLE_PARTITION_VTL_FLAGS_0 {
-            _bitfield: UINT8,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT8,
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(2)]
@@ -380,12 +354,10 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_EXTENDED_VM_EXITS {
-            Anonymous: WHV_EXTENDED_VM_EXITS_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_EXTENDED_VM_EXITS_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         type WHV_GUEST_PHYSICAL_ADDRESS = UINT64;
@@ -430,11 +402,9 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_INPUT_VTL {
             AsUINT8: UINT8,
-            Anonymous: WHV_INPUT_VTL_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_INPUT_VTL_0 {
-            _bitfield: UINT8,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT8,
+            },
         }
         #[arch(Arm64)]
         struct WHV_INTERCEPT_MESSAGE_HEADER {
@@ -447,12 +417,10 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_INTERNAL_ACTIVITY_REGISTER {
-            Anonymous: WHV_INTERNAL_ACTIVITY_REGISTER_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_INTERNAL_ACTIVITY_REGISTER_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         struct WHV_INTERRUPT_CONTROL {
@@ -463,12 +431,10 @@ mod Windows {
         #[arch(Arm64)]
         union WHV_INTERRUPT_CONTROL2 {
             AsUINT64: UINT64,
-            Anonymous: WHV_INTERRUPT_CONTROL2_0,
-        }
-        #[arch(Arm64)]
-        struct WHV_INTERRUPT_CONTROL2_0 {
-            InterruptType: WHV_INTERRUPT_TYPE,
-            _bitfield: UINT32,
+            Anonymous: #[arch(Arm64)] struct {
+                InterruptType: WHV_INTERRUPT_TYPE,
+                _bitfield: UINT32,
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(2)]
@@ -520,12 +486,10 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_MEMORY_ACCESS_INFO {
-            Anonymous: WHV_MEMORY_ACCESS_INFO_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT32,
+            },
             AsUINT32: UINT32,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_MEMORY_ACCESS_INFO_0 {
-            _bitfield: UINT32,
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -561,20 +525,16 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_NESTED_ENLIGHTENMENTS_CONTROL_0 {
             AsUINT32: UINT32,
-            Anonymous: WHV_NESTED_ENLIGHTENMENTS_CONTROL_0_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_NESTED_ENLIGHTENMENTS_CONTROL_0_0 {
-            _bitfield: UINT32,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT32,
+            },
         }
         #[arch(X64 | Arm64)]
         union WHV_NESTED_ENLIGHTENMENTS_CONTROL_1 {
             AsUINT32: UINT32,
-            Anonymous: WHV_NESTED_ENLIGHTENMENTS_CONTROL_1_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_NESTED_ENLIGHTENMENTS_CONTROL_1_0 {
-            _bitfield: UINT32,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT32,
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -590,12 +550,10 @@ mod Windows {
             Reserved: UINT16,
             Reserved1: UINT8,
             ConnectionVtl: UINT8,
-            Anonymous: WHV_NOTIFICATION_PORT_PARAMETERS_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_NOTIFICATION_PORT_PARAMETERS_0 {
-            Doorbell: WHV_DOORBELL_MATCH_DATA,
-            Event: WHV_NOTIFICATION_PORT_PARAMETERS_0_0,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                Doorbell: WHV_DOORBELL_MATCH_DATA,
+                Event: WHV_NOTIFICATION_PORT_PARAMETERS_0_0,
+            },
         }
         #[arch(X64 | Arm64)]
         struct WHV_NOTIFICATION_PORT_PARAMETERS_0_0 {
@@ -735,37 +693,29 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_PROCESSOR_FEATURES {
-            Anonymous: WHV_PROCESSOR_FEATURES_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
         }
         #[arch(X64 | Arm64)]
         union WHV_PROCESSOR_FEATURES1 {
-            Anonymous: WHV_PROCESSOR_FEATURES1_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_PROCESSOR_FEATURES1_0 {
-            _bitfield: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_PROCESSOR_FEATURES_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         struct WHV_PROCESSOR_FEATURES_BANKS {
             BanksCount: UINT32,
             Reserved0: UINT32,
-            Anonymous: WHV_PROCESSOR_FEATURES_BANKS_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_PROCESSOR_FEATURES_BANKS_0 {
-            Anonymous: WHV_PROCESSOR_FEATURES_BANKS_0_0,
-            AsUINT64: [UINT64; 2],
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_PROCESSOR_FEATURES_BANKS_0_0 {
-            Bank0: WHV_PROCESSOR_FEATURES,
-            Bank1: WHV_PROCESSOR_FEATURES1,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                Anonymous: #[arch(X64 | Arm64)] struct {
+                    Bank0: WHV_PROCESSOR_FEATURES,
+                    Bank1: WHV_PROCESSOR_FEATURES1,
+                },
+                AsUINT64: [UINT64; 2],
+            },
         }
         #[arch(X64 | Arm64)]
         const WHV_PROCESSOR_FEATURES_BANKS_COUNT: i32 = 2;
@@ -782,12 +732,10 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_PROCESSOR_PERFMON_FEATURES {
-            Anonymous: WHV_PROCESSOR_PERFMON_FEATURES_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64)]
-        struct WHV_PROCESSOR_PERFMON_FEATURES_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         struct WHV_PROCESSOR_RUNTIME_COUNTERS {
@@ -813,12 +761,10 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_PROCESSOR_XSAVE_FEATURES {
-            Anonymous: WHV_PROCESSOR_XSAVE_FEATURES_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64)]
-        struct WHV_PROCESSOR_XSAVE_FEATURES_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         const WHV_READ_WRITE_GPA_RANGE_MAX_SIZE: i32 = 16;
@@ -830,15 +776,13 @@ mod Windows {
         #[arch(Arm64)]
         struct WHV_REGISTER_CONTEXT {
             Header: WHV_INTERCEPT_MESSAGE_HEADER,
-            Anonymous: WHV_REGISTER_CONTEXT_0,
+            Anonymous: #[arch(Arm64)] struct {
+                _bitfield: UINT8,
+            },
             Reserved8: UINT8,
             Reserved16: UINT16,
             RegisterName: WHV_REGISTER_NAME,
             AccessInfo: WHV_REGISTER_ACCESS_INFO,
-        }
-        #[arch(Arm64)]
-        struct WHV_REGISTER_CONTEXT_0 {
-            _bitfield: UINT8,
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -1143,26 +1087,24 @@ mod Windows {
             ExitReason: WHV_RUN_VP_EXIT_REASON,
             Reserved: UINT32,
             VpContext: WHV_VP_EXIT_CONTEXT,
-            Anonymous: WHV_RUN_VP_EXIT_CONTEXT_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_RUN_VP_EXIT_CONTEXT_0 {
-            MemoryAccess: WHV_MEMORY_ACCESS_CONTEXT,
-            CancelReason: WHV_RUN_VP_CANCELED_CONTEXT,
-            Hypercall: WHV_HYPERCALL_CONTEXT,
-            SynicSintDeliverable: WHV_SYNIC_SINT_DELIVERABLE_CONTEXT,
-            IoPortAccess: WHV_X64_IO_PORT_ACCESS_CONTEXT,
-            MsrAccess: WHV_X64_MSR_ACCESS_CONTEXT,
-            CpuidAccess: WHV_X64_CPUID_ACCESS_CONTEXT,
-            VpException: WHV_VP_EXCEPTION_CONTEXT,
-            InterruptWindow: WHV_X64_INTERRUPTION_DELIVERABLE_CONTEXT,
-            UnsupportedFeature: WHV_X64_UNSUPPORTED_FEATURE_CONTEXT,
-            ApicEoi: WHV_X64_APIC_EOI_CONTEXT,
-            ReadTsc: WHV_X64_RDTSC_CONTEXT,
-            ApicSmi: WHV_X64_APIC_SMI_CONTEXT,
-            ApicInitSipi: WHV_X64_APIC_INIT_SIPI_CONTEXT,
-            ApicWrite: WHV_X64_APIC_WRITE_CONTEXT,
-            AsUINT64: [UINT64; 22],
+            Anonymous: #[arch(X64 | Arm64)] union {
+                MemoryAccess: WHV_MEMORY_ACCESS_CONTEXT,
+                CancelReason: WHV_RUN_VP_CANCELED_CONTEXT,
+                Hypercall: WHV_HYPERCALL_CONTEXT,
+                SynicSintDeliverable: WHV_SYNIC_SINT_DELIVERABLE_CONTEXT,
+                IoPortAccess: WHV_X64_IO_PORT_ACCESS_CONTEXT,
+                MsrAccess: WHV_X64_MSR_ACCESS_CONTEXT,
+                CpuidAccess: WHV_X64_CPUID_ACCESS_CONTEXT,
+                VpException: WHV_VP_EXCEPTION_CONTEXT,
+                InterruptWindow: WHV_X64_INTERRUPTION_DELIVERABLE_CONTEXT,
+                UnsupportedFeature: WHV_X64_UNSUPPORTED_FEATURE_CONTEXT,
+                ApicEoi: WHV_X64_APIC_EOI_CONTEXT,
+                ReadTsc: WHV_X64_RDTSC_CONTEXT,
+                ApicSmi: WHV_X64_APIC_SMI_CONTEXT,
+                ApicInitSipi: WHV_X64_APIC_INIT_SIPI_CONTEXT,
+                ApicWrite: WHV_X64_APIC_WRITE_CONTEXT,
+                AsUINT64: [UINT64; 22],
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -1189,12 +1131,10 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_SCHEDULER_FEATURES {
-            Anonymous: WHV_SCHEDULER_FEATURES_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_SCHEDULER_FEATURES_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         struct WHV_SRIOV_RESOURCE_DESCRIPTOR {
@@ -1247,38 +1187,30 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_SYNTHETIC_PROCESSOR_FEATURES {
-            Anonymous: WHV_SYNTHETIC_PROCESSOR_FEATURES_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_SYNTHETIC_PROCESSOR_FEATURES_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64 | Arm64)]
         struct WHV_SYNTHETIC_PROCESSOR_FEATURES_BANKS {
             BanksCount: UINT32,
             Reserved0: UINT32,
-            Anonymous: WHV_SYNTHETIC_PROCESSOR_FEATURES_BANKS_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_SYNTHETIC_PROCESSOR_FEATURES_BANKS_0 {
-            Anonymous: WHV_SYNTHETIC_PROCESSOR_FEATURES_BANKS_0_0,
-            AsUINT64: [UINT64; 1],
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_SYNTHETIC_PROCESSOR_FEATURES_BANKS_0_0 {
-            Bank0: WHV_SYNTHETIC_PROCESSOR_FEATURES,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                Anonymous: #[arch(X64 | Arm64)] struct {
+                    Bank0: WHV_SYNTHETIC_PROCESSOR_FEATURES,
+                },
+                AsUINT64: [UINT64; 1],
+            },
         }
         #[arch(X64 | Arm64)]
         const WHV_SYNTHETIC_PROCESSOR_FEATURES_BANKS_COUNT: i32 = 1;
         #[arch(X64 | Arm64)]
         union WHV_TRANSLATE_GVA_2_FLAGS {
-            Anonymous: WHV_TRANSLATE_GVA_2_FLAGS_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_TRANSLATE_GVA_2_FLAGS_0 {
-            _bitfield: UINT64,
         }
         #[repr(i32)]
         #[flags]
@@ -1317,13 +1249,11 @@ mod Windows {
         struct WHV_TRIGGER_PARAMETERS {
             TriggerType: WHV_TRIGGER_TYPE,
             Reserved: UINT32,
-            Anonymous: WHV_TRIGGER_PARAMETERS_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_TRIGGER_PARAMETERS_0 {
-            Interrupt: WHV_INTERRUPT_CONTROL,
-            SynicEvent: WHV_SYNIC_EVENT_PARAMETERS,
-            DeviceInterrupt: WHV_TRIGGER_PARAMETERS_0_0,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                Interrupt: WHV_INTERRUPT_CONTROL,
+                SynicEvent: WHV_SYNIC_EVENT_PARAMETERS,
+                DeviceInterrupt: WHV_TRIGGER_PARAMETERS_0_0,
+            },
         }
         #[arch(X64 | Arm64)]
         struct WHV_TRIGGER_PARAMETERS_0_0 {
@@ -1342,13 +1272,11 @@ mod Windows {
         #[align(16)]
         #[arch(X64 | Arm64)]
         union WHV_UINT128 {
-            Anonymous: WHV_UINT128_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                Low64: UINT64,
+                High64: UINT64,
+            },
             Dword: [UINT32; 4],
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_UINT128_0 {
-            Low64: UINT64,
-            High64: UINT64,
         }
         #[arch(Arm64)]
         struct WHV_UNRECOVERABLE_EXCEPTION_CONTEXT {
@@ -1358,12 +1286,10 @@ mod Windows {
         struct WHV_VIRTUAL_PROCESSOR_PROPERTY {
             PropertyCode: WHV_VIRTUAL_PROCESSOR_PROPERTY_CODE,
             Reserved: UINT32,
-            Anonymous: WHV_VIRTUAL_PROCESSOR_PROPERTY_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_VIRTUAL_PROCESSOR_PROPERTY_0 {
-            NumaNode: USHORT,
-            Padding: UINT64,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                NumaNode: USHORT,
+                Padding: UINT64,
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -1388,11 +1314,9 @@ mod Windows {
         struct WHV_VPCI_DEVICE_NOTIFICATION {
             NotificationType: WHV_VPCI_DEVICE_NOTIFICATION_TYPE,
             Reserved1: UINT32,
-            Anonymous: WHV_VPCI_DEVICE_NOTIFICATION_0,
-        }
-        #[arch(X64 | Arm64)]
-        union WHV_VPCI_DEVICE_NOTIFICATION_0 {
-            Reserved2: UINT64,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                Reserved2: UINT64,
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(6)]
@@ -1484,21 +1408,17 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_VP_EXCEPTION_INFO {
-            Anonymous: WHV_VP_EXCEPTION_INFO_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT32,
+            },
             AsUINT32: UINT32,
-        }
-        #[arch(X64)]
-        struct WHV_VP_EXCEPTION_INFO_0 {
-            _bitfield: UINT32,
         }
         #[arch(Arm64)]
         union WHV_VP_EXECUTION_STATE {
             AsUINT16: UINT16,
-            Anonymous: WHV_VP_EXECUTION_STATE_0,
-        }
-        #[arch(Arm64)]
-        struct WHV_VP_EXECUTION_STATE_0 {
-            _bitfield: UINT16,
+            Anonymous: #[arch(Arm64)] struct {
+                _bitfield: UINT16,
+            },
         }
         #[arch(X64)]
         struct WHV_VP_EXIT_CONTEXT {
@@ -1517,11 +1437,9 @@ mod Windows {
         #[arch(X64 | Arm64)]
         union WHV_VTL_PERMISSION_SET {
             AsUINT32: UINT32,
-            Anonymous: WHV_VTL_PERMISSION_SET_0,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_VTL_PERMISSION_SET_0 {
-            VtlPermissionFrom1: [UINT16; 2],
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                VtlPermissionFrom1: [UINT16; 2],
+            },
         }
         #[arch(X64)]
         struct WHV_X64_APIC_EOI_CONTEXT {
@@ -1588,47 +1506,37 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         union WHV_X64_DELIVERABILITY_NOTIFICATIONS_REGISTER {
-            Anonymous: WHV_X64_DELIVERABILITY_NOTIFICATIONS_REGISTER_0,
+            Anonymous: #[arch(X64 | Arm64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64 | Arm64)]
-        struct WHV_X64_DELIVERABILITY_NOTIFICATIONS_REGISTER_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_FP_CONTROL_STATUS_REGISTER {
-            Anonymous: WHV_X64_FP_CONTROL_STATUS_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                FpControl: UINT16,
+                FpStatus: UINT16,
+                FpTag: UINT8,
+                Reserved: UINT8,
+                LastFpOp: UINT16,
+                Anonymous: #[arch(X64)] union {
+                    LastFpRip: UINT64,
+                    Anonymous: #[arch(X64)] struct {
+                        LastFpEip: UINT32,
+                        LastFpCs: UINT16,
+                        Reserved2: UINT16,
+                    },
+                },
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_FP_CONTROL_STATUS_REGISTER_0 {
-            FpControl: UINT16,
-            FpStatus: UINT16,
-            FpTag: UINT8,
-            Reserved: UINT8,
-            LastFpOp: UINT16,
-            Anonymous: WHV_X64_FP_CONTROL_STATUS_REGISTER_0_0,
-        }
-        #[arch(X64)]
-        union WHV_X64_FP_CONTROL_STATUS_REGISTER_0_0 {
-            LastFpRip: UINT64,
-            Anonymous: WHV_X64_FP_CONTROL_STATUS_REGISTER_0_0_0,
-        }
-        #[arch(X64)]
-        struct WHV_X64_FP_CONTROL_STATUS_REGISTER_0_0_0 {
-            LastFpEip: UINT32,
-            LastFpCs: UINT16,
-            Reserved2: UINT16,
         }
         #[arch(X64)]
         union WHV_X64_FP_REGISTER {
-            Anonymous: WHV_X64_FP_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                Mantissa: UINT64,
+                _bitfield: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_FP_REGISTER_0 {
-            Mantissa: UINT64,
-            _bitfield: UINT64,
         }
         #[arch(X64)]
         type WHV_X64_HYPERCALL_CONTEXT = WHV_HYPERCALL_CONTEXT;
@@ -1638,12 +1546,10 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_INTERRUPT_STATE_REGISTER {
-            Anonymous: WHV_X64_INTERRUPT_STATE_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64)]
-        struct WHV_X64_INTERRUPT_STATE_REGISTER_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64)]
         struct WHV_X64_IO_PORT_ACCESS_CONTEXT {
@@ -1662,12 +1568,10 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_IO_PORT_ACCESS_INFO {
-            Anonymous: WHV_X64_IO_PORT_ACCESS_INFO_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT32,
+            },
             AsUINT32: UINT32,
-        }
-        #[arch(X64)]
-        struct WHV_X64_IO_PORT_ACCESS_INFO_0 {
-            _bitfield: UINT32,
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(2)]
@@ -1685,54 +1589,44 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_MSR_ACCESS_INFO {
-            Anonymous: WHV_X64_MSR_ACCESS_INFO_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT32,
+            },
             AsUINT32: UINT32,
-        }
-        #[arch(X64)]
-        struct WHV_X64_MSR_ACCESS_INFO_0 {
-            _bitfield: UINT32,
         }
         #[arch(X64)]
         union WHV_X64_MSR_EXIT_BITMAP {
             AsUINT64: UINT64,
-            Anonymous: WHV_X64_MSR_EXIT_BITMAP_0,
-        }
-        #[arch(X64)]
-        struct WHV_X64_MSR_EXIT_BITMAP_0 {
-            _bitfield: UINT64,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+            },
         }
         #[arch(X64)]
         union WHV_X64_NESTED_GUEST_STATE {
-            Anonymous: WHV_X64_NESTED_GUEST_STATE_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+                Reserved1: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_NESTED_GUEST_STATE_0 {
-            _bitfield: UINT64,
-            Reserved1: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_NESTED_INVEPT_REGISTER {
-            Anonymous: WHV_X64_NESTED_INVEPT_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                Type: UINT8,
+                Reserved: [UINT8; 7],
+                Eptp: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_NESTED_INVEPT_REGISTER_0 {
-            Type: UINT8,
-            Reserved: [UINT8; 7],
-            Eptp: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_NESTED_INVVPID_REGISTER {
-            Anonymous: WHV_X64_NESTED_INVVPID_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                Type: UINT8,
+                Reserved: [UINT8; 3],
+                Vpid: UINT32,
+                LinearAddress: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_NESTED_INVVPID_REGISTER_0 {
-            Type: UINT8,
-            Reserved: [UINT8; 3],
-            Vpid: UINT32,
-            LinearAddress: UINT64,
         }
         #[arch(X64 | Arm64)]
         union WHV_X64_NESTED_STATE {
@@ -1742,11 +1636,9 @@ mod Windows {
         #[arch(X64)]
         union WHV_X64_PENDING_DEBUG_EXCEPTION {
             AsUINT64: UINT64,
-            Anonymous: WHV_X64_PENDING_DEBUG_EXCEPTION_0,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_DEBUG_EXCEPTION_0 {
-            _bitfield: UINT64,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+            },
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(2)]
@@ -1758,34 +1650,28 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_PENDING_EXCEPTION_EVENT {
-            Anonymous: WHV_X64_PENDING_EXCEPTION_EVENT_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT32,
+                ErrorCode: UINT32,
+                ExceptionParameter: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_EXCEPTION_EVENT_0 {
-            _bitfield: UINT32,
-            ErrorCode: UINT32,
-            ExceptionParameter: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_PENDING_EXT_INT_EVENT {
-            Anonymous: WHV_X64_PENDING_EXT_INT_EVENT_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+                Reserved2: UINT64,
+            },
             AsUINT128: WHV_UINT128,
         }
         #[arch(X64)]
-        struct WHV_X64_PENDING_EXT_INT_EVENT_0 {
-            _bitfield: UINT64,
-            Reserved2: UINT64,
-        }
-        #[arch(X64)]
         union WHV_X64_PENDING_INTERRUPTION_REGISTER {
-            Anonymous: WHV_X64_PENDING_INTERRUPTION_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT32,
+                ErrorCode: UINT32,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_INTERRUPTION_REGISTER_0 {
-            _bitfield: UINT32,
-            ErrorCode: UINT32,
         }
         #[repr(i32)]
         #[Windows::Win32::Foundation::Metadata::SupportedArchitecture(2)]
@@ -1796,77 +1682,63 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT0 {
-            Anonymous: WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT0_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+                ExitCode: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT0_0 {
-            _bitfield: UINT64,
-            ExitCode: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT1 {
-            Anonymous: WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT1_0,
+            Anonymous: #[arch(X64)] struct {
+                ExitInfo1: UINT64,
+                ExitInfo2: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT1_0 {
-            ExitInfo1: UINT64,
-            ExitInfo2: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT2 {
-            Anonymous: WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT2_0,
+            Anonymous: #[arch(X64)] struct {
+                NextRip: UINT64,
+                InstructionBytesFetchedCount: UINT8,
+                InstructionBytes: [UINT8; 7],
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT2_0 {
-            NextRip: UINT64,
-            InstructionBytesFetchedCount: UINT8,
-            InstructionBytes: [UINT8; 7],
         }
         #[arch(X64)]
         union WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT3 {
-            Anonymous: WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT3_0,
+            Anonymous: #[arch(X64)] struct {
+                InstructionBytes: [UINT8; 8],
+                Reserved2: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_SVM_NESTED_EXIT_EVENT3_0 {
-            InstructionBytes: [UINT8; 8],
-            Reserved2: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT0 {
-            Anonymous: WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT0_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT32,
+                ExitReason: UINT32,
+                ExitQualification: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT0_0 {
-            _bitfield: UINT32,
-            ExitReason: UINT32,
-            ExitQualification: UINT64,
         }
         #[arch(X64)]
         union WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT1 {
-            Anonymous: WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT1_0,
+            Anonymous: #[arch(X64)] struct {
+                InstructionLength: UINT32,
+                InstructionInfo: UINT32,
+                ExitInterruptionInfo: UINT32,
+                ExitExceptionErrorCode: UINT32,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT1_0 {
-            InstructionLength: UINT32,
-            InstructionInfo: UINT32,
-            ExitInterruptionInfo: UINT32,
-            ExitExceptionErrorCode: UINT32,
         }
         #[arch(X64)]
         union WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT2 {
-            Anonymous: WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT2_0,
+            Anonymous: #[arch(X64)] struct {
+                GuestLinearAddress: UINT64,
+                GuestPhysicalAddress: UINT64,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_PENDING_VMX_NESTED_EXIT_EVENT2_0 {
-            GuestLinearAddress: UINT64,
-            GuestPhysicalAddress: UINT64,
         }
         #[arch(X64)]
         type WHV_X64_PROCESSOR_FEATURES = WHV_PROCESSOR_FEATURES;
@@ -1882,28 +1754,22 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_RDTSC_INFO {
-            Anonymous: WHV_X64_RDTSC_INFO_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT64,
+            },
             AsUINT64: UINT64,
-        }
-        #[arch(X64)]
-        struct WHV_X64_RDTSC_INFO_0 {
-            _bitfield: UINT64,
         }
         #[arch(X64)]
         struct WHV_X64_SEGMENT_REGISTER {
             Base: UINT64,
             Limit: UINT32,
             Selector: UINT16,
-            Anonymous: WHV_X64_SEGMENT_REGISTER_0,
-        }
-        #[arch(X64)]
-        union WHV_X64_SEGMENT_REGISTER_0 {
-            Anonymous: WHV_X64_SEGMENT_REGISTER_0_0,
-            Attributes: UINT16,
-        }
-        #[arch(X64)]
-        struct WHV_X64_SEGMENT_REGISTER_0_0 {
-            _bitfield: UINT16,
+            Anonymous: #[arch(X64)] union {
+                Anonymous: #[arch(X64)] struct {
+                    _bitfield: UINT16,
+                },
+                Attributes: UINT16,
+            },
         }
         #[align(4096)]
         #[arch(X64 | Arm64)]
@@ -1970,36 +1836,28 @@ mod Windows {
         }
         #[arch(X64)]
         union WHV_X64_VP_EXECUTION_STATE {
-            Anonymous: WHV_X64_VP_EXECUTION_STATE_0,
+            Anonymous: #[arch(X64)] struct {
+                _bitfield: UINT16,
+            },
             AsUINT16: UINT16,
-        }
-        #[arch(X64)]
-        struct WHV_X64_VP_EXECUTION_STATE_0 {
-            _bitfield: UINT16,
         }
         #[arch(X64)]
         type WHV_X64_VP_EXIT_CONTEXT = WHV_VP_EXIT_CONTEXT;
         #[arch(X64)]
         union WHV_X64_XMM_CONTROL_STATUS_REGISTER {
-            Anonymous: WHV_X64_XMM_CONTROL_STATUS_REGISTER_0,
+            Anonymous: #[arch(X64)] struct {
+                Anonymous: #[arch(X64)] union {
+                    LastFpRdp: UINT64,
+                    Anonymous: #[arch(X64)] struct {
+                        LastFpDp: UINT32,
+                        LastFpDs: UINT16,
+                        Reserved: UINT16,
+                    },
+                },
+                XmmStatusControl: UINT32,
+                XmmStatusControlMask: UINT32,
+            },
             AsUINT128: WHV_UINT128,
-        }
-        #[arch(X64)]
-        struct WHV_X64_XMM_CONTROL_STATUS_REGISTER_0 {
-            Anonymous: WHV_X64_XMM_CONTROL_STATUS_REGISTER_0_0,
-            XmmStatusControl: UINT32,
-            XmmStatusControlMask: UINT32,
-        }
-        #[arch(X64)]
-        union WHV_X64_XMM_CONTROL_STATUS_REGISTER_0_0 {
-            LastFpRdp: UINT64,
-            Anonymous: WHV_X64_XMM_CONTROL_STATUS_REGISTER_0_0_0,
-        }
-        #[arch(X64)]
-        struct WHV_X64_XMM_CONTROL_STATUS_REGISTER_0_0_0 {
-            LastFpDp: UINT32,
-            LastFpDs: UINT16,
-            Reserved: UINT16,
         }
         #[arch(Arm64)]
         const WHvRegisterPendingEvent: i32 = 65540;

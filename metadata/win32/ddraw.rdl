@@ -40,41 +40,36 @@ mod Windows {
             dwZBufferHigh: DWORD,
             dwZBufferBaseDest: DWORD,
             dwZDestConstBitDepth: DWORD,
-            Anonymous: DDBLTFX_0,
+            Anonymous: union {
+                dwZDestConst: DWORD,
+                lpDDSZBufferDest: LPDIRECTDRAWSURFACE,
+            },
             dwZSrcConstBitDepth: DWORD,
-            Anonymous2: DDBLTFX_1,
+            Anonymous2: union {
+                dwZSrcConst: DWORD,
+                lpDDSZBufferSrc: LPDIRECTDRAWSURFACE,
+            },
             dwAlphaEdgeBlendBitDepth: DWORD,
             dwAlphaEdgeBlend: DWORD,
             dwReserved: DWORD,
             dwAlphaDestConstBitDepth: DWORD,
-            Anonymous3: DDBLTFX_2,
+            Anonymous3: union {
+                dwAlphaDestConst: DWORD,
+                lpDDSAlphaDest: LPDIRECTDRAWSURFACE,
+            },
             dwAlphaSrcConstBitDepth: DWORD,
-            Anonymous4: DDBLTFX_3,
-            Anonymous5: DDBLTFX_4,
+            Anonymous4: union {
+                dwAlphaSrcConst: DWORD,
+                lpDDSAlphaSrc: LPDIRECTDRAWSURFACE,
+            },
+            Anonymous5: union {
+                dwFillColor: DWORD,
+                dwFillDepth: DWORD,
+                dwFillPixel: DWORD,
+                lpDDSPattern: LPDIRECTDRAWSURFACE,
+            },
             ddckDestColorkey: DDCOLORKEY,
             ddckSrcColorkey: DDCOLORKEY,
-        }
-        union DDBLTFX_0 {
-            dwZDestConst: DWORD,
-            lpDDSZBufferDest: LPDIRECTDRAWSURFACE,
-        }
-        union DDBLTFX_1 {
-            dwZSrcConst: DWORD,
-            lpDDSZBufferSrc: LPDIRECTDRAWSURFACE,
-        }
-        union DDBLTFX_2 {
-            dwAlphaDestConst: DWORD,
-            lpDDSAlphaDest: LPDIRECTDRAWSURFACE,
-        }
-        union DDBLTFX_3 {
-            dwAlphaSrcConst: DWORD,
-            lpDDSAlphaSrc: LPDIRECTDRAWSURFACE,
-        }
-        union DDBLTFX_4 {
-            dwFillColor: DWORD,
-            dwFillDepth: DWORD,
-            dwFillPixel: DWORD,
-            lpDDSPattern: LPDIRECTDRAWSURFACE,
         }
         const DDBLTFX_ARITHSTRETCHY: i32 = 1;
         const DDBLTFX_MIRRORLEFTRIGHT: i32 = 2;
@@ -754,21 +749,19 @@ mod Windows {
             dwAlphaEdgeBlend: DWORD,
             dwReserved: DWORD,
             dwAlphaDestConstBitDepth: DWORD,
-            Anonymous: DDOVERLAYFX_0,
+            Anonymous: union {
+                dwAlphaDestConst: DWORD,
+                lpDDSAlphaDest: LPDIRECTDRAWSURFACE,
+            },
             dwAlphaSrcConstBitDepth: DWORD,
-            Anonymous2: DDOVERLAYFX_1,
+            Anonymous2: union {
+                dwAlphaSrcConst: DWORD,
+                lpDDSAlphaSrc: LPDIRECTDRAWSURFACE,
+            },
             dckDestColorkey: DDCOLORKEY,
             dckSrcColorkey: DDCOLORKEY,
             dwDDFX: DWORD,
             dwFlags: DWORD,
-        }
-        union DDOVERLAYFX_0 {
-            dwAlphaDestConst: DWORD,
-            lpDDSAlphaDest: LPDIRECTDRAWSURFACE,
-        }
-        union DDOVERLAYFX_1 {
-            dwAlphaSrcConst: DWORD,
-            lpDDSAlphaSrc: LPDIRECTDRAWSURFACE,
         }
         const DDOVERZ_INSERTINBACKOF: i32 = 5;
         const DDOVERZ_INSERTINFRONTOF: i32 = 4;
@@ -844,11 +837,10 @@ mod Windows {
             dwCaps: DWORD,
             dwCaps2: DWORD,
             dwCaps3: DWORD,
-            Anonymous: DDSCAPS2_0,
-        }
-        union DDSCAPS2_0 {
-            dwCaps4: DWORD,
-            dwVolumeDepth: DWORD,
+            Anonymous: union {
+                dwCaps4: DWORD,
+                dwVolumeDepth: DWORD,
+            },
         }
         const DDSCAPS2_ADDITIONALPRIMARY: u32 = 2147483648;
         const DDSCAPS2_CUBEMAP: i32 = 512;
@@ -895,11 +887,10 @@ mod Windows {
         struct DDSCAPSEX {
             dwCaps2: DWORD,
             dwCaps3: DWORD,
-            Anonymous: DDSCAPSEX_0,
-        }
-        union DDSCAPSEX_0 {
-            dwCaps4: DWORD,
-            dwVolumeDepth: DWORD,
+            Anonymous: union {
+                dwCaps4: DWORD,
+                dwVolumeDepth: DWORD,
+            },
         }
         const DDSCAPS_3DDEVICE: i32 = 8192;
         const DDSCAPS_ALLOCONLOAD: i32 = 67108864;
@@ -975,9 +966,16 @@ mod Windows {
             dwFlags: DWORD,
             dwHeight: DWORD,
             dwWidth: DWORD,
-            Anonymous: DDSURFACEDESC_0,
+            Anonymous: union {
+                lPitch: LONG,
+                dwLinearSize: DWORD,
+            },
             dwBackBufferCount: DWORD,
-            Anonymous2: DDSURFACEDESC_1,
+            Anonymous2: union {
+                dwMipMapCount: DWORD,
+                dwZBufferBitDepth: DWORD,
+                dwRefreshRate: DWORD,
+            },
             dwAlphaBitDepth: DWORD,
             dwReserved: DWORD,
             lpSurface: LPVOID,
@@ -993,49 +991,35 @@ mod Windows {
             dwFlags: DWORD,
             dwHeight: DWORD,
             dwWidth: DWORD,
-            Anonymous: DDSURFACEDESC2_0,
-            Anonymous2: DDSURFACEDESC2_1,
-            Anonymous3: DDSURFACEDESC2_2,
+            Anonymous: union {
+                lPitch: LONG,
+                dwLinearSize: DWORD,
+            },
+            Anonymous2: union {
+                dwBackBufferCount: DWORD,
+                dwDepth: DWORD,
+            },
+            Anonymous3: union {
+                dwMipMapCount: DWORD,
+                dwRefreshRate: DWORD,
+                dwSrcVBHandle: DWORD,
+            },
             dwAlphaBitDepth: DWORD,
             dwReserved: DWORD,
             lpSurface: LPVOID,
-            Anonymous4: DDSURFACEDESC2_3,
+            Anonymous4: union {
+                ddckCKDestOverlay: DDCOLORKEY,
+                dwEmptyFaceColor: DWORD,
+            },
             ddckCKDestBlt: DDCOLORKEY,
             ddckCKSrcOverlay: DDCOLORKEY,
             ddckCKSrcBlt: DDCOLORKEY,
-            Anonymous5: DDSURFACEDESC2_4,
+            Anonymous5: union {
+                ddpfPixelFormat: DDPIXELFORMAT,
+                dwFVF: DWORD,
+            },
             ddsCaps: DDSCAPS2,
             dwTextureStage: DWORD,
-        }
-        union DDSURFACEDESC2_0 {
-            lPitch: LONG,
-            dwLinearSize: DWORD,
-        }
-        union DDSURFACEDESC2_1 {
-            dwBackBufferCount: DWORD,
-            dwDepth: DWORD,
-        }
-        union DDSURFACEDESC2_2 {
-            dwMipMapCount: DWORD,
-            dwRefreshRate: DWORD,
-            dwSrcVBHandle: DWORD,
-        }
-        union DDSURFACEDESC2_3 {
-            ddckCKDestOverlay: DDCOLORKEY,
-            dwEmptyFaceColor: DWORD,
-        }
-        union DDSURFACEDESC2_4 {
-            ddpfPixelFormat: DDPIXELFORMAT,
-            dwFVF: DWORD,
-        }
-        union DDSURFACEDESC_0 {
-            lPitch: LONG,
-            dwLinearSize: DWORD,
-        }
-        union DDSURFACEDESC_1 {
-            dwMipMapCount: DWORD,
-            dwZBufferBitDepth: DWORD,
-            dwRefreshRate: DWORD,
         }
         const DDSVCAPS_RESERVED1: i32 = 1;
         const DDSVCAPS_RESERVED2: i32 = 2;

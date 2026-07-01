@@ -4,6 +4,13 @@ use super::*;
 pub struct Field {
     pub name: String,
     pub ty: metadata::Type,
+    /// When this field is a C anonymous nested struct/union member (the C11 /
+    /// MSVC anonymous aggregate idiom), the reconstructed nested record. It is
+    /// emitted inline as `Anonymous: struct { … }` (see [`Struct::write`]) so the
+    /// RDL reader can rebuild it as a real nested type (`NestedClass`) rather than
+    /// a hoisted `{Outer}_{n}` sibling. `None` for an ordinary field, whose type
+    /// is carried by [`ty`](Self::ty).
+    pub nested: Option<Box<Struct>>,
 }
 
 /// A function or method parameter with an optional SAL annotation.

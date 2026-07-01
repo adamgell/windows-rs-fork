@@ -69,13 +69,12 @@ mod Windows {
             cOptItem: WORD,
             Flags: WORD,
             pCurItem: POPTITEM,
-            Anonymous: CPSUICBPARAM_0,
+            Anonymous: union {
+                OldSel: LONG,
+                pOldSel: LPTSTR,
+            },
             UserData: ULONG_PTR,
             Result: ULONG_PTR,
-        }
-        union CPSUICBPARAM_0 {
-            OldSel: LONG,
-            pOldSel: LPTSTR,
         }
         const CPSUICB_ACTION_ITEMS_APPLIED: i32 = 4;
         const CPSUICB_ACTION_NONE: i32 = 0;
@@ -119,11 +118,10 @@ mod Windows {
             DlgProc: DLGPROC,
             pTabName: LPTSTR,
             IconID: ULONG_PTR,
-            Anonymous: DLGPAGE_0,
-        }
-        union DLGPAGE_0 {
-            DlgTemplateID: WORD,
-            hDlgTemplate: HANDLE,
+            Anonymous: union {
+                DlgTemplateID: WORD,
+                hDlgTemplate: HANDLE,
+            },
         }
         const DMPUB_BOOKLET_EDGE: i32 = 21;
         const DMPUB_COLOR: i32 = 6;
@@ -236,18 +234,16 @@ mod Windows {
             cbSize: WORD,
             Flags: WORD,
             pTitle: LPTSTR,
-            Anonymous: EXTPUSH_0,
+            Anonymous: union {
+                DlgProc: DLGPROC,
+                pfnCallBack: FARPROC,
+            },
             IconID: ULONG_PTR,
-            Anonymous2: EXTPUSH_1,
+            Anonymous2: union {
+                DlgTemplateID: WORD,
+                hDlgTemplate: HANDLE,
+            },
             dwReserved: [ULONG_PTR; 3],
-        }
-        union EXTPUSH_0 {
-            DlgProc: DLGPROC,
-            pfnCallBack: FARPROC,
-        }
-        union EXTPUSH_1 {
-            DlgTemplateID: WORD,
-            hDlgTemplate: HANDLE,
         }
         #[library("")]
         extern fn GetCPSUIUserData(hDlg: HWND) -> ULONG_PTR;
@@ -621,8 +617,14 @@ mod Windows {
             Flags: DWORD,
             UserData: ULONG_PTR,
             pName: LPTSTR,
-            Anonymous: OPTITEM_0,
-            Anonymous2: OPTITEM_1,
+            Anonymous: union {
+                Sel: LONG,
+                pSel: LPTSTR,
+            },
+            Anonymous2: union {
+                pExtChkBox: PEXTCHKBOX,
+                pExtPush: PEXTPUSH,
+            },
             pOptType: POPTTYPE,
             HelpIndex: DWORD,
             DMPubID: BYTE,
@@ -630,14 +632,6 @@ mod Windows {
             wReserved: WORD,
             pOIExt: POIEXT,
             dwReserved: [ULONG_PTR; 3],
-        }
-        union OPTITEM_0 {
-            Sel: LONG,
-            pSel: LPTSTR,
-        }
-        union OPTITEM_1 {
-            pExtChkBox: PEXTCHKBOX,
-            pExtPush: PEXTPUSH,
         }
         struct OPTPARAM {
             cbSize: WORD,
@@ -721,11 +715,10 @@ mod Windows {
             pTitle: LPTSTR,
             hWndParent: HWND,
             hInst: HINSTANCE,
-            Anonymous: PROPSHEETUI_INFO_HEADER_0,
-        }
-        union PROPSHEETUI_INFO_HEADER_0 {
-            hIcon: HICON,
-            IconID: ULONG_PTR,
+            Anonymous: union {
+                hIcon: HICON,
+                IconID: ULONG_PTR,
+            },
         }
         const PROPSHEETUI_INFO_VERSION: i32 = 256;
         const PROPSHEETUI_REASON_BEFORE_INIT: i32 = 5;

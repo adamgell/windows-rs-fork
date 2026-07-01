@@ -121,11 +121,10 @@ mod Windows {
         }
         struct RIO_NOTIFICATION_COMPLETION {
             Type: RIO_NOTIFICATION_COMPLETION_TYPE,
-            Anonymous: RIO_NOTIFICATION_COMPLETION_0,
-        }
-        union RIO_NOTIFICATION_COMPLETION_0 {
-            Event: RIO_NOTIFICATION_COMPLETION_0_0,
-            Iocp: RIO_NOTIFICATION_COMPLETION_0_1,
+            Anonymous: union {
+                Event: RIO_NOTIFICATION_COMPLETION_0_0,
+                Iocp: RIO_NOTIFICATION_COMPLETION_0_1,
+            },
         }
         struct RIO_NOTIFICATION_COMPLETION_0_0 {
             EventHandle: HANDLE,
@@ -190,15 +189,13 @@ mod Windows {
         struct TRANSMIT_PACKETS_ELEMENT {
             dwElFlags: ULONG,
             cLength: ULONG,
-            Anonymous: TRANSMIT_PACKETS_ELEMENT_0,
-        }
-        union TRANSMIT_PACKETS_ELEMENT_0 {
-            Anonymous: TRANSMIT_PACKETS_ELEMENT_0_0,
-            pBuffer: PVOID,
-        }
-        struct TRANSMIT_PACKETS_ELEMENT_0_0 {
-            nFileOffset: LARGE_INTEGER,
-            hFile: HANDLE,
+            Anonymous: union {
+                Anonymous: struct {
+                    nFileOffset: LARGE_INTEGER,
+                    hFile: HANDLE,
+                },
+                pBuffer: PVOID,
+            },
         }
         #[library("MSWSOCK.dll")]
         extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, #[in] #[out] #[opt] lpOverlapped: LPOVERLAPPED, #[opt] lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;

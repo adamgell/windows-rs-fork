@@ -47,16 +47,14 @@ mod Windows {
             BuffersRead: ULONG,
         }
         struct ETW_BUFFER_CONTEXT {
-            Anonymous: ETW_BUFFER_CONTEXT_0,
+            Anonymous: union {
+                Anonymous: struct {
+                    ProcessorNumber: UCHAR,
+                    Alignment: UCHAR,
+                },
+                ProcessorIndex: USHORT,
+            },
             LoggerId: USHORT,
-        }
-        union ETW_BUFFER_CONTEXT_0 {
-            Anonymous: ETW_BUFFER_CONTEXT_0_0,
-            ProcessorIndex: USHORT,
-        }
-        struct ETW_BUFFER_CONTEXT_0_0 {
-            ProcessorNumber: UCHAR,
-            Alignment: UCHAR,
         }
         struct ETW_BUFFER_HEADER {
             Reserved1: [ULONG; 4],
@@ -173,46 +171,40 @@ mod Windows {
         const EVENT_CONTROL_CODE_ENABLE_PROVIDER: i32 = 1;
         struct EVENT_INSTANCE_HEADER {
             Size: USHORT,
-            Anonymous: EVENT_INSTANCE_HEADER_0,
-            Anonymous2: EVENT_INSTANCE_HEADER_1,
+            Anonymous: union {
+                FieldTypeFlags: USHORT,
+                Anonymous: struct {
+                    HeaderType: UCHAR,
+                    MarkerFlags: UCHAR,
+                },
+            },
+            Anonymous2: union {
+                Version: ULONG,
+                Class: EVENT_INSTANCE_HEADER_1_0,
+            },
             ThreadId: ULONG,
             ProcessId: ULONG,
             TimeStamp: LARGE_INTEGER,
             RegHandle: ULONGLONG,
             InstanceId: ULONG,
             ParentInstanceId: ULONG,
-            Anonymous3: EVENT_INSTANCE_HEADER_2,
+            Anonymous3: union {
+                Anonymous: struct {
+                    KernelTime: ULONG,
+                    UserTime: ULONG,
+                },
+                ProcessorTime: ULONG64,
+                Anonymous2: struct {
+                    EventId: ULONG,
+                    Flags: ULONG,
+                },
+            },
             ParentRegHandle: ULONGLONG,
-        }
-        union EVENT_INSTANCE_HEADER_0 {
-            FieldTypeFlags: USHORT,
-            Anonymous: EVENT_INSTANCE_HEADER_0_0,
-        }
-        struct EVENT_INSTANCE_HEADER_0_0 {
-            HeaderType: UCHAR,
-            MarkerFlags: UCHAR,
-        }
-        union EVENT_INSTANCE_HEADER_1 {
-            Version: ULONG,
-            Class: EVENT_INSTANCE_HEADER_1_0,
         }
         struct EVENT_INSTANCE_HEADER_1_0 {
             Type: UCHAR,
             Level: UCHAR,
             Version: USHORT,
-        }
-        union EVENT_INSTANCE_HEADER_2 {
-            Anonymous: EVENT_INSTANCE_HEADER_2_0,
-            ProcessorTime: ULONG64,
-            Anonymous2: EVENT_INSTANCE_HEADER_2_1,
-        }
-        struct EVENT_INSTANCE_HEADER_2_0 {
-            KernelTime: ULONG,
-            UserTime: ULONG,
-        }
-        struct EVENT_INSTANCE_HEADER_2_1 {
-            EventId: ULONG,
-            Flags: ULONG,
         }
         struct EVENT_INSTANCE_INFO {
             RegHandle: HANDLE,
@@ -229,11 +221,10 @@ mod Windows {
             ParentGuid: GUID,
             MofData: PVOID,
             MofLength: ULONG,
-            Anonymous: EVENT_TRACE_0,
-        }
-        union EVENT_TRACE_0 {
-            ClientContext: ULONG,
-            BufferContext: ETW_BUFFER_CONTEXT,
+            Anonymous: union {
+                ClientContext: ULONG,
+                BufferContext: ETW_BUFFER_CONTEXT,
+            },
         }
         const EVENT_TRACE_ADDTO_TRIAGE_DUMP: u32 = 2147483648;
         const EVENT_TRACE_ADD_HEADER_MODE: i32 = 4096;
@@ -285,47 +276,40 @@ mod Windows {
         const EVENT_TRACE_FLAG_VIRTUAL_ALLOC: i32 = 16384;
         struct EVENT_TRACE_HEADER {
             Size: USHORT,
-            Anonymous: EVENT_TRACE_HEADER_0,
-            Anonymous2: EVENT_TRACE_HEADER_1,
+            Anonymous: union {
+                FieldTypeFlags: USHORT,
+                Anonymous: struct {
+                    HeaderType: UCHAR,
+                    MarkerFlags: UCHAR,
+                },
+            },
+            Anonymous2: union {
+                Version: ULONG,
+                Class: EVENT_TRACE_HEADER_1_0,
+            },
             ThreadId: ULONG,
             ProcessId: ULONG,
             TimeStamp: LARGE_INTEGER,
-            Anonymous3: EVENT_TRACE_HEADER_2,
-            Anonymous4: EVENT_TRACE_HEADER_3,
-        }
-        union EVENT_TRACE_HEADER_0 {
-            FieldTypeFlags: USHORT,
-            Anonymous: EVENT_TRACE_HEADER_0_0,
-        }
-        struct EVENT_TRACE_HEADER_0_0 {
-            HeaderType: UCHAR,
-            MarkerFlags: UCHAR,
-        }
-        union EVENT_TRACE_HEADER_1 {
-            Version: ULONG,
-            Class: EVENT_TRACE_HEADER_1_0,
+            Anonymous3: union {
+                Guid: GUID,
+                GuidPtr: ULONGLONG,
+            },
+            Anonymous4: union {
+                Anonymous: struct {
+                    KernelTime: ULONG,
+                    UserTime: ULONG,
+                },
+                ProcessorTime: ULONG64,
+                Anonymous2: struct {
+                    ClientContext: ULONG,
+                    Flags: ULONG,
+                },
+            },
         }
         struct EVENT_TRACE_HEADER_1_0 {
             Type: UCHAR,
             Level: UCHAR,
             Version: USHORT,
-        }
-        union EVENT_TRACE_HEADER_2 {
-            Guid: GUID,
-            GuidPtr: ULONGLONG,
-        }
-        union EVENT_TRACE_HEADER_3 {
-            Anonymous: EVENT_TRACE_HEADER_3_0,
-            ProcessorTime: ULONG64,
-            Anonymous2: EVENT_TRACE_HEADER_3_1,
-        }
-        struct EVENT_TRACE_HEADER_3_0 {
-            KernelTime: ULONG,
-            UserTime: ULONG,
-        }
-        struct EVENT_TRACE_HEADER_3_1 {
-            ClientContext: ULONG,
-            Flags: ULONG,
         }
         const EVENT_TRACE_INDEPENDENT_SESSION_MODE: i32 = 134217728;
         struct EVENT_TRACE_LOGFILEA {
@@ -333,48 +317,44 @@ mod Windows {
             LoggerName: LPSTR,
             CurrentTime: LONGLONG,
             BuffersRead: ULONG,
-            Anonymous: EVENT_TRACE_LOGFILEA_0,
+            Anonymous: union {
+                LogFileMode: ULONG,
+                ProcessTraceMode: ULONG,
+            },
             CurrentEvent: EVENT_TRACE,
             LogfileHeader: TRACE_LOGFILE_HEADER,
             BufferCallback: PEVENT_TRACE_BUFFER_CALLBACKA,
             BufferSize: ULONG,
             Filled: ULONG,
             EventsLost: ULONG,
-            Anonymous2: EVENT_TRACE_LOGFILEA_1,
+            Anonymous2: union {
+                EventCallback: PEVENT_CALLBACK,
+                EventRecordCallback: PEVENT_RECORD_CALLBACK,
+            },
             IsKernelTrace: ULONG,
             Context: PVOID,
-        }
-        union EVENT_TRACE_LOGFILEA_0 {
-            LogFileMode: ULONG,
-            ProcessTraceMode: ULONG,
-        }
-        union EVENT_TRACE_LOGFILEA_1 {
-            EventCallback: PEVENT_CALLBACK,
-            EventRecordCallback: PEVENT_RECORD_CALLBACK,
         }
         struct EVENT_TRACE_LOGFILEW {
             LogFileName: LPWSTR,
             LoggerName: LPWSTR,
             CurrentTime: LONGLONG,
             BuffersRead: ULONG,
-            Anonymous: EVENT_TRACE_LOGFILEW_0,
+            Anonymous: union {
+                LogFileMode: ULONG,
+                ProcessTraceMode: ULONG,
+            },
             CurrentEvent: EVENT_TRACE,
             LogfileHeader: TRACE_LOGFILE_HEADER,
             BufferCallback: PEVENT_TRACE_BUFFER_CALLBACKW,
             BufferSize: ULONG,
             Filled: ULONG,
             EventsLost: ULONG,
-            Anonymous2: EVENT_TRACE_LOGFILEW_1,
+            Anonymous2: union {
+                EventCallback: PEVENT_CALLBACK,
+                EventRecordCallback: PEVENT_RECORD_CALLBACK,
+            },
             IsKernelTrace: ULONG,
             Context: PVOID,
-        }
-        union EVENT_TRACE_LOGFILEW_0 {
-            LogFileMode: ULONG,
-            ProcessTraceMode: ULONG,
-        }
-        union EVENT_TRACE_LOGFILEW_1 {
-            EventCallback: PEVENT_CALLBACK,
-            EventRecordCallback: PEVENT_RECORD_CALLBACK,
         }
         const EVENT_TRACE_MODE_RESERVED: i32 = 1048576;
         const EVENT_TRACE_NONSTOPPABLE_MODE: i32 = 64;
@@ -391,7 +371,10 @@ mod Windows {
             LogFileMode: ULONG,
             FlushTimer: ULONG,
             EnableFlags: ULONG,
-            Anonymous: EVENT_TRACE_PROPERTIES_0,
+            Anonymous: union {
+                AgeLimit: LONG,
+                FlushThreshold: LONG,
+            },
             NumberOfBuffers: ULONG,
             FreeBuffers: ULONG,
             EventsLost: ULONG,
@@ -401,10 +384,6 @@ mod Windows {
             LoggerThreadId: HANDLE,
             LogFileNameOffset: ULONG,
             LoggerNameOffset: ULONG,
-        }
-        union EVENT_TRACE_PROPERTIES_0 {
-            AgeLimit: LONG,
-            FlushThreshold: LONG,
         }
         struct EVENT_TRACE_PROPERTIES_V2 {
             Wnode: WNODE_HEADER,
@@ -415,7 +394,10 @@ mod Windows {
             LogFileMode: ULONG,
             FlushTimer: ULONG,
             EnableFlags: ULONG,
-            Anonymous: EVENT_TRACE_PROPERTIES_V2_0,
+            Anonymous: union {
+                AgeLimit: LONG,
+                FlushThreshold: LONG,
+            },
             NumberOfBuffers: ULONG,
             FreeBuffers: ULONG,
             EventsLost: ULONG,
@@ -425,28 +407,20 @@ mod Windows {
             LoggerThreadId: HANDLE,
             LogFileNameOffset: ULONG,
             LoggerNameOffset: ULONG,
-            Anonymous2: EVENT_TRACE_PROPERTIES_V2_1,
+            Anonymous2: union {
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+                V2Control: ULONG,
+            },
             FilterDescCount: ULONG,
             FilterDesc: PEVENT_FILTER_DESCRIPTOR,
-            Anonymous3: EVENT_TRACE_PROPERTIES_V2_2,
-        }
-        union EVENT_TRACE_PROPERTIES_V2_0 {
-            AgeLimit: LONG,
-            FlushThreshold: LONG,
-        }
-        union EVENT_TRACE_PROPERTIES_V2_1 {
-            Anonymous: EVENT_TRACE_PROPERTIES_V2_1_0,
-            V2Control: ULONG,
-        }
-        struct EVENT_TRACE_PROPERTIES_V2_1_0 {
-            _bitfield: ULONG,
-        }
-        union EVENT_TRACE_PROPERTIES_V2_2 {
-            Anonymous: EVENT_TRACE_PROPERTIES_V2_2_0,
-            V2Options: ULONG64,
-        }
-        struct EVENT_TRACE_PROPERTIES_V2_2_0 {
-            _bitfield: ULONG,
+            Anonymous3: union {
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+                V2Options: ULONG64,
+            },
         }
         const EVENT_TRACE_REAL_TIME_MODE: i32 = 256;
         const EVENT_TRACE_RELOG_MODE: i32 = 65536;
@@ -894,7 +868,10 @@ mod Windows {
         const TRACE_LEVEL_WARNING: i32 = 3;
         struct TRACE_LOGFILE_HEADER {
             BufferSize: ULONG,
-            Anonymous: TRACE_LOGFILE_HEADER_0,
+            Anonymous: union {
+                Version: ULONG,
+                VersionDetail: TRACE_LOGFILE_HEADER_0_0,
+            },
             ProviderVersion: ULONG,
             NumberOfProcessors: ULONG,
             EndTime: LARGE_INTEGER,
@@ -902,7 +879,15 @@ mod Windows {
             MaximumFileSize: ULONG,
             LogFileMode: ULONG,
             BuffersWritten: ULONG,
-            Anonymous2: TRACE_LOGFILE_HEADER_1,
+            Anonymous2: union {
+                LogInstanceGuid: GUID,
+                Anonymous: struct {
+                    StartBuffers: ULONG,
+                    PointerSize: ULONG,
+                    EventsLost: ULONG,
+                    CpuSpeedInMHz: ULONG,
+                },
+            },
             LoggerName: LPWSTR,
             LogFileName: LPWSTR,
             TimeZone: TIME_ZONE_INFORMATION,
@@ -914,7 +899,10 @@ mod Windows {
         }
         struct TRACE_LOGFILE_HEADER32 {
             BufferSize: ULONG,
-            Anonymous: TRACE_LOGFILE_HEADER32_0,
+            Anonymous: union {
+                Version: ULONG,
+                VersionDetail: TRACE_LOGFILE_HEADER32_0_0,
+            },
             ProviderVersion: ULONG,
             NumberOfProcessors: ULONG,
             EndTime: LARGE_INTEGER,
@@ -922,7 +910,15 @@ mod Windows {
             MaximumFileSize: ULONG,
             LogFileMode: ULONG,
             BuffersWritten: ULONG,
-            Anonymous2: TRACE_LOGFILE_HEADER32_1,
+            Anonymous2: union {
+                LogInstanceGuid: GUID,
+                Anonymous: struct {
+                    StartBuffers: ULONG,
+                    PointerSize: ULONG,
+                    EventsLost: ULONG,
+                    CpuSpeedInMHz: ULONG,
+                },
+            },
             LoggerName: ULONG32,
             LogFileName: ULONG32,
             TimeZone: TIME_ZONE_INFORMATION,
@@ -932,29 +928,18 @@ mod Windows {
             ReservedFlags: ULONG,
             BuffersLost: ULONG,
         }
-        union TRACE_LOGFILE_HEADER32_0 {
-            Version: ULONG,
-            VersionDetail: TRACE_LOGFILE_HEADER32_0_0,
-        }
         struct TRACE_LOGFILE_HEADER32_0_0 {
             MajorVersion: UCHAR,
             MinorVersion: UCHAR,
             SubVersion: UCHAR,
             SubMinorVersion: UCHAR,
         }
-        union TRACE_LOGFILE_HEADER32_1 {
-            LogInstanceGuid: GUID,
-            Anonymous: TRACE_LOGFILE_HEADER32_1_0,
-        }
-        struct TRACE_LOGFILE_HEADER32_1_0 {
-            StartBuffers: ULONG,
-            PointerSize: ULONG,
-            EventsLost: ULONG,
-            CpuSpeedInMHz: ULONG,
-        }
         struct TRACE_LOGFILE_HEADER64 {
             BufferSize: ULONG,
-            Anonymous: TRACE_LOGFILE_HEADER64_0,
+            Anonymous: union {
+                Version: ULONG,
+                VersionDetail: TRACE_LOGFILE_HEADER64_0_0,
+            },
             ProviderVersion: ULONG,
             NumberOfProcessors: ULONG,
             EndTime: LARGE_INTEGER,
@@ -962,7 +947,15 @@ mod Windows {
             MaximumFileSize: ULONG,
             LogFileMode: ULONG,
             BuffersWritten: ULONG,
-            Anonymous2: TRACE_LOGFILE_HEADER64_1,
+            Anonymous2: union {
+                LogInstanceGuid: GUID,
+                Anonymous: struct {
+                    StartBuffers: ULONG,
+                    PointerSize: ULONG,
+                    EventsLost: ULONG,
+                    CpuSpeedInMHz: ULONG,
+                },
+            },
             LoggerName: ULONG64,
             LogFileName: ULONG64,
             TimeZone: TIME_ZONE_INFORMATION,
@@ -972,45 +965,17 @@ mod Windows {
             ReservedFlags: ULONG,
             BuffersLost: ULONG,
         }
-        union TRACE_LOGFILE_HEADER64_0 {
-            Version: ULONG,
-            VersionDetail: TRACE_LOGFILE_HEADER64_0_0,
-        }
         struct TRACE_LOGFILE_HEADER64_0_0 {
             MajorVersion: UCHAR,
             MinorVersion: UCHAR,
             SubVersion: UCHAR,
             SubMinorVersion: UCHAR,
         }
-        union TRACE_LOGFILE_HEADER64_1 {
-            LogInstanceGuid: GUID,
-            Anonymous: TRACE_LOGFILE_HEADER64_1_0,
-        }
-        struct TRACE_LOGFILE_HEADER64_1_0 {
-            StartBuffers: ULONG,
-            PointerSize: ULONG,
-            EventsLost: ULONG,
-            CpuSpeedInMHz: ULONG,
-        }
-        union TRACE_LOGFILE_HEADER_0 {
-            Version: ULONG,
-            VersionDetail: TRACE_LOGFILE_HEADER_0_0,
-        }
         struct TRACE_LOGFILE_HEADER_0_0 {
             MajorVersion: UCHAR,
             MinorVersion: UCHAR,
             SubVersion: UCHAR,
             SubMinorVersion: UCHAR,
-        }
-        union TRACE_LOGFILE_HEADER_1 {
-            LogInstanceGuid: GUID,
-            Anonymous: TRACE_LOGFILE_HEADER_1_0,
-        }
-        struct TRACE_LOGFILE_HEADER_1_0 {
-            StartBuffers: ULONG,
-            PointerSize: ULONG,
-            EventsLost: ULONG,
-            CpuSpeedInMHz: ULONG,
         }
         const TRACE_MESSAGE_COMPONENTID: i32 = 4;
         const TRACE_MESSAGE_FLAG_MASK: i32 = 65535;

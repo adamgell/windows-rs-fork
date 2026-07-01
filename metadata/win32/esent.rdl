@@ -11,13 +11,12 @@ mod Windows {
         #[packed(1)]
         struct JET_BKINFO {
             lgposMark: JET_LGPOS,
-            Anonymous: JET_BKINFO_0,
+            Anonymous: union {
+                logtimeMark: JET_LOGTIME,
+                bklogtimeMark: JET_BKLOGTIME,
+            },
             genLow: JET_UINT32,
             genHigh: JET_UINT32,
-        }
-        union JET_BKINFO_0 {
-            logtimeMark: JET_LOGTIME,
-            bklogtimeMark: JET_BKLOGTIME,
         }
         struct JET_BKLOGTIME {
             bSeconds: JET_INT8,
@@ -26,22 +25,18 @@ mod Windows {
             bDay: JET_INT8,
             bMonth: JET_INT8,
             bYear: JET_INT8,
-            Anonymous: JET_BKLOGTIME_0,
-            Anonymous2: JET_BKLOGTIME_1,
-        }
-        union JET_BKLOGTIME_0 {
-            bFiller1: JET_BYTE,
-            Anonymous: JET_BKLOGTIME_0_0,
-        }
-        struct JET_BKLOGTIME_0_0 {
-            _bitfield: JET_BYTE,
-        }
-        union JET_BKLOGTIME_1 {
-            bFiller2: JET_BYTE,
-            Anonymous: JET_BKLOGTIME_1_0,
-        }
-        struct JET_BKLOGTIME_1_0 {
-            _bitfield: JET_BYTE,
+            Anonymous: union {
+                bFiller1: JET_BYTE,
+                Anonymous: struct {
+                    _bitfield: JET_BYTE,
+                },
+            },
+            Anonymous2: union {
+                bFiller2: JET_BYTE,
+                Anonymous: struct {
+                    _bitfield: JET_BYTE,
+                },
+            },
         }
         type JET_BYTE = u8;
         extern fn JET_CALLBACK(sesid: JET_SESID, dbid: JET_DBID, tableid: JET_TABLEID, cbtyp: JET_CBTYP, pvArg1: JET_PVOID, pvArg2: JET_PVOID, pvContext: JET_PVOID, ulUnused: JET_API_PTR) -> JET_ERR;
@@ -160,25 +155,21 @@ mod Windows {
         }
         struct JET_CONVERT_A {
             szOldDll: JET_PSTR,
-            Anonymous: JET_CONVERT_A_0,
-        }
-        union JET_CONVERT_A_0 {
-            fFlags: JET_UINT32,
-            Anonymous: JET_CONVERT_A_0_0,
-        }
-        struct JET_CONVERT_A_0_0 {
-            _bitfield: JET_UINT32,
+            Anonymous: union {
+                fFlags: JET_UINT32,
+                Anonymous: struct {
+                    _bitfield: JET_UINT32,
+                },
+            },
         }
         struct JET_CONVERT_W {
             szOldDll: JET_PWSTR,
-            Anonymous: JET_CONVERT_W_0,
-        }
-        union JET_CONVERT_W_0 {
-            fFlags: JET_UINT32,
-            Anonymous: JET_CONVERT_W_0_0,
-        }
-        struct JET_CONVERT_W_0_0 {
-            _bitfield: JET_UINT32,
+            Anonymous: union {
+                fFlags: JET_UINT32,
+                Anonymous: struct {
+                    _bitfield: JET_UINT32,
+                },
+            },
         }
         type JET_CP = JET_UINT16;
         const JET_ColInfo: u32 = 0;
@@ -342,14 +333,12 @@ mod Windows {
             cbFreeSpaceRequiredLow: JET_UINT32,
             cbFreeSpaceRequiredHigh: JET_UINT32,
             csecToUpgrade: JET_UINT32,
-            Anonymous: JET_DBINFOUPGRADE_0,
-        }
-        union JET_DBINFOUPGRADE_0 {
-            ulFlags: JET_UINT32,
-            Anonymous: JET_DBINFOUPGRADE_0_0,
-        }
-        struct JET_DBINFOUPGRADE_0_0 {
-            _bitfield: JET_UINT32,
+            Anonymous: union {
+                ulFlags: JET_UINT32,
+                Anonymous: struct {
+                    _bitfield: JET_UINT32,
+                },
+            },
         }
         const JET_DbInfoCollate: i32 = 5;
         const JET_DbInfoConnect: i32 = 1;
@@ -374,7 +363,16 @@ mod Windows {
         struct JET_ENUMCOLUMN {
             columnid: JET_COLUMNID,
             err: JET_ERR,
-            Anonymous: JET_ENUMCOLUMN_0,
+            Anonymous: union {
+                Anonymous: struct {
+                    cEnumColumnValue: JET_UINT32,
+                    rgEnumColumnValue: *mut JET_ENUMCOLUMNVALUE,
+                },
+                Anonymous2: struct {
+                    cbData: JET_UINT32,
+                    pvData: JET_PVOID,
+                },
+            },
         }
         struct JET_ENUMCOLUMNID {
             columnid: JET_COLUMNID,
@@ -384,18 +382,6 @@ mod Windows {
         struct JET_ENUMCOLUMNVALUE {
             itagSequence: JET_UINT32,
             err: JET_ERR,
-            cbData: JET_UINT32,
-            pvData: JET_PVOID,
-        }
-        union JET_ENUMCOLUMN_0 {
-            Anonymous: JET_ENUMCOLUMN_0_0,
-            Anonymous2: JET_ENUMCOLUMN_0_1,
-        }
-        struct JET_ENUMCOLUMN_0_0 {
-            cEnumColumnValue: JET_UINT32,
-            rgEnumColumnValue: *mut JET_ENUMCOLUMNVALUE,
-        }
-        struct JET_ENUMCOLUMN_0_1 {
             cbData: JET_UINT32,
             pvData: JET_PVOID,
         }
@@ -455,21 +441,19 @@ mod Windows {
             cbKey: JET_UINT32,
             grbit: JET_GRBIT,
             ulDensity: JET_UINT32,
-            Anonymous: JET_INDEXCREATE2_A_0,
-            Anonymous2: JET_INDEXCREATE2_A_1,
+            Anonymous: union {
+                lcid: JET_LCID,
+                pidxunicode: *mut JET_UNICODEINDEX,
+            },
+            Anonymous2: union {
+                cbVarSegMac: JET_UINT32,
+                ptuplelimits: *mut JET_TUPLELIMITS,
+            },
             rgconditionalcolumn: *mut JET_CONDITIONALCOLUMN_A,
             cConditionalColumn: JET_UINT32,
             err: JET_ERR,
             cbKeyMost: JET_UINT32,
             pSpacehints: *mut JET_SPACEHINTS,
-        }
-        union JET_INDEXCREATE2_A_0 {
-            lcid: JET_LCID,
-            pidxunicode: *mut JET_UNICODEINDEX,
-        }
-        union JET_INDEXCREATE2_A_1 {
-            cbVarSegMac: JET_UINT32,
-            ptuplelimits: *mut JET_TUPLELIMITS,
         }
         struct JET_INDEXCREATE2_W {
             cbStruct: JET_UINT32,
@@ -478,21 +462,19 @@ mod Windows {
             cbKey: JET_UINT32,
             grbit: JET_GRBIT,
             ulDensity: JET_UINT32,
-            Anonymous: JET_INDEXCREATE2_W_0,
-            Anonymous2: JET_INDEXCREATE2_W_1,
+            Anonymous: union {
+                lcid: JET_LCID,
+                pidxunicode: *mut JET_UNICODEINDEX,
+            },
+            Anonymous2: union {
+                cbVarSegMac: JET_UINT32,
+                ptuplelimits: *mut JET_TUPLELIMITS,
+            },
             rgconditionalcolumn: *mut JET_CONDITIONALCOLUMN_W,
             cConditionalColumn: JET_UINT32,
             err: JET_ERR,
             cbKeyMost: JET_UINT32,
             pSpacehints: *mut JET_SPACEHINTS,
-        }
-        union JET_INDEXCREATE2_W_0 {
-            lcid: JET_LCID,
-            pidxunicode: *mut JET_UNICODEINDEX,
-        }
-        union JET_INDEXCREATE2_W_1 {
-            cbVarSegMac: JET_UINT32,
-            ptuplelimits: *mut JET_TUPLELIMITS,
         }
         struct JET_INDEXCREATE3_A {
             cbStruct: JET_UINT32,
@@ -502,16 +484,15 @@ mod Windows {
             grbit: JET_GRBIT,
             ulDensity: JET_UINT32,
             pidxunicode: *mut JET_UNICODEINDEX2,
-            Anonymous: JET_INDEXCREATE3_A_0,
+            Anonymous: union {
+                cbVarSegMac: JET_UINT32,
+                ptuplelimits: *mut JET_TUPLELIMITS,
+            },
             rgconditionalcolumn: *mut JET_CONDITIONALCOLUMN_A,
             cConditionalColumn: JET_UINT32,
             err: JET_ERR,
             cbKeyMost: JET_UINT32,
             pSpacehints: *mut JET_SPACEHINTS,
-        }
-        union JET_INDEXCREATE3_A_0 {
-            cbVarSegMac: JET_UINT32,
-            ptuplelimits: *mut JET_TUPLELIMITS,
         }
         struct JET_INDEXCREATE3_W {
             cbStruct: JET_UINT32,
@@ -521,16 +502,15 @@ mod Windows {
             grbit: JET_GRBIT,
             ulDensity: JET_UINT32,
             pidxunicode: *mut JET_UNICODEINDEX2,
-            Anonymous: JET_INDEXCREATE3_W_0,
+            Anonymous: union {
+                cbVarSegMac: JET_UINT32,
+                ptuplelimits: *mut JET_TUPLELIMITS,
+            },
             rgconditionalcolumn: *mut JET_CONDITIONALCOLUMN_W,
             cConditionalColumn: JET_UINT32,
             err: JET_ERR,
             cbKeyMost: JET_UINT32,
             pSpacehints: *mut JET_SPACEHINTS,
-        }
-        union JET_INDEXCREATE3_W_0 {
-            cbVarSegMac: JET_UINT32,
-            ptuplelimits: *mut JET_TUPLELIMITS,
         }
         struct JET_INDEXCREATE_A {
             cbStruct: JET_UINT32,
@@ -539,20 +519,18 @@ mod Windows {
             cbKey: JET_UINT32,
             grbit: JET_GRBIT,
             ulDensity: JET_UINT32,
-            Anonymous: JET_INDEXCREATE_A_0,
-            Anonymous2: JET_INDEXCREATE_A_1,
+            Anonymous: union {
+                lcid: JET_LCID,
+                pidxunicode: *mut JET_UNICODEINDEX,
+            },
+            Anonymous2: union {
+                cbVarSegMac: JET_UINT32,
+                ptuplelimits: *mut JET_TUPLELIMITS,
+            },
             rgconditionalcolumn: *mut JET_CONDITIONALCOLUMN_A,
             cConditionalColumn: JET_UINT32,
             err: JET_ERR,
             cbKeyMost: JET_UINT32,
-        }
-        union JET_INDEXCREATE_A_0 {
-            lcid: JET_LCID,
-            pidxunicode: *mut JET_UNICODEINDEX,
-        }
-        union JET_INDEXCREATE_A_1 {
-            cbVarSegMac: JET_UINT32,
-            ptuplelimits: *mut JET_TUPLELIMITS,
         }
         struct JET_INDEXCREATE_W {
             cbStruct: JET_UINT32,
@@ -561,20 +539,18 @@ mod Windows {
             cbKey: JET_UINT32,
             grbit: JET_GRBIT,
             ulDensity: JET_UINT32,
-            Anonymous: JET_INDEXCREATE_W_0,
-            Anonymous2: JET_INDEXCREATE_W_1,
+            Anonymous: union {
+                lcid: JET_LCID,
+                pidxunicode: *mut JET_UNICODEINDEX,
+            },
+            Anonymous2: union {
+                cbVarSegMac: JET_UINT32,
+                ptuplelimits: *mut JET_TUPLELIMITS,
+            },
             rgconditionalcolumn: *mut JET_CONDITIONALCOLUMN_W,
             cConditionalColumn: JET_UINT32,
             err: JET_ERR,
             cbKeyMost: JET_UINT32,
-        }
-        union JET_INDEXCREATE_W_0 {
-            lcid: JET_LCID,
-            pidxunicode: *mut JET_UNICODEINDEX,
-        }
-        union JET_INDEXCREATE_W_1 {
-            cbVarSegMac: JET_UINT32,
-            ptuplelimits: *mut JET_TUPLELIMITS,
         }
         #[arch(Arm64)]
         struct JET_INDEXID {
@@ -697,22 +673,18 @@ mod Windows {
             bDay: JET_INT8,
             bMonth: JET_INT8,
             bYear: JET_INT8,
-            Anonymous: JET_LOGTIME_0,
-            Anonymous2: JET_LOGTIME_1,
-        }
-        union JET_LOGTIME_0 {
-            bFiller1: JET_BYTE,
-            Anonymous: JET_LOGTIME_0_0,
-        }
-        struct JET_LOGTIME_0_0 {
-            _bitfield: JET_BYTE,
-        }
-        union JET_LOGTIME_1 {
-            bFiller2: JET_BYTE,
-            Anonymous: JET_LOGTIME_1_0,
-        }
-        struct JET_LOGTIME_1_0 {
-            _bitfield: JET_BYTE,
+            Anonymous: union {
+                bFiller1: JET_BYTE,
+                Anonymous: struct {
+                    _bitfield: JET_BYTE,
+                },
+            },
+            Anonymous2: union {
+                bFiller2: JET_BYTE,
+                Anonymous: struct {
+                    _bitfield: JET_BYTE,
+                },
+            },
         }
         type JET_LS = JET_API_PTR;
         const JET_LSNil: i32 = -1;

@@ -131,9 +131,15 @@ impl<'a> Parser<'a> {
                 // so that field type references to those nested types are already
                 // registered.
                 self.process_nested_types(child, collector, extern_c)?;
+                // A directly-inlined anonymous record (the C anonymous aggregate
+                // idiom) is emitted inline by its enclosing record as
+                // `Anonymous: struct { … }` (see `Struct::parse`), so it must not
+                // also be hoisted to a top-level `{Outer}_{n}` sibling. Its own
+                // non-anonymous nested descendants were still collected above.
+                if child.is_anonymous_record() {
+                    return Ok(());
+                }
                 let tag_name = child.name();
-                // Resolve the effective public name via the tag→typedef rename map.
-                // For anonymous types the spelling is empty; use location_id instead.
                 let name = if is_anonymous_name(&tag_name) {
                     self.tag_rename
                         .get(&child.location_id())
@@ -178,6 +184,9 @@ impl<'a> Parser<'a> {
                 // Recursively lift any named or anonymous nested struct/union
                 // declarations to the collector before processing the outer union.
                 self.process_nested_types(child, collector, extern_c)?;
+                if child.is_anonymous_record() {
+                    return Ok(());
+                }
                 let tag_name = child.name();
                 let name = if is_anonymous_name(&tag_name) {
                     self.tag_rename

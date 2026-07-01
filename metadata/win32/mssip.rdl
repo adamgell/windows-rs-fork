@@ -95,11 +95,10 @@ mod Windows {
             cbSize: DWORD,
             dwVersion: DWORD,
             isMultiSign: BOOL,
-            Anonymous: SIP_CAP_SET_V3_0,
-        }
-        union SIP_CAP_SET_V3_0 {
-            dwFlags: DWORD,
-            dwReserved: DWORD,
+            Anonymous: union {
+                dwFlags: DWORD,
+                dwReserved: DWORD,
+            },
         }
         const SIP_CAP_SET_VERSION_2: i32 = 2;
         const SIP_CAP_SET_VERSION_3: i32 = 3;
@@ -135,14 +134,13 @@ mod Windows {
             fdwSecuritySettings: DWORD,
             dwIndex: DWORD,
             dwUnionChoice: DWORD,
-            Anonymous: SIP_SUBJECTINFO_0,
+            Anonymous: union {
+                psFlat: *mut MS_ADDINFO_FLAT,
+                psCatMember: *mut MS_ADDINFO_CATALOGMEMBER,
+                psBlob: *mut MS_ADDINFO_BLOB,
+                psDetachedSig: *mut MS_ADDINFO_DETACHEDSIG,
+            },
             pClientData: LPVOID,
-        }
-        union SIP_SUBJECTINFO_0 {
-            psFlat: *mut MS_ADDINFO_FLAT,
-            psCatMember: *mut MS_ADDINFO_CATALOGMEMBER,
-            psBlob: *mut MS_ADDINFO_BLOB,
-            psDetachedSig: *mut MS_ADDINFO_DETACHEDSIG,
         }
         const SPC_DIGEST_GENERATE_FLAG: i32 = 512;
         const SPC_DIGEST_SIGN_EX_FLAG: i32 = 16384;

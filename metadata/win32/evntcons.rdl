@@ -77,26 +77,23 @@ mod Windows {
             TimeStamp: LARGE_INTEGER,
             ProviderId: GUID,
             EventDescriptor: EVENT_DESCRIPTOR,
-            Anonymous: EVENT_HEADER_0,
+            Anonymous: union {
+                Anonymous: struct {
+                    KernelTime: ULONG,
+                    UserTime: ULONG,
+                },
+                ProcessorTime: ULONG64,
+            },
             ActivityId: GUID,
-        }
-        union EVENT_HEADER_0 {
-            Anonymous: EVENT_HEADER_0_0,
-            ProcessorTime: ULONG64,
-        }
-        struct EVENT_HEADER_0_0 {
-            KernelTime: ULONG,
-            UserTime: ULONG,
         }
         struct EVENT_HEADER_EXTENDED_DATA_ITEM {
             Reserved1: USHORT,
             ExtType: USHORT,
-            Anonymous: EVENT_HEADER_EXTENDED_DATA_ITEM_0,
+            Anonymous: struct {
+                _bitfield: USHORT,
+            },
             DataSize: USHORT,
             DataPtr: ULONGLONG,
-        }
-        struct EVENT_HEADER_EXTENDED_DATA_ITEM_0 {
-            _bitfield: USHORT,
         }
         const EVENT_HEADER_EXT_TYPE_CONTAINER_ID: i32 = 16;
         const EVENT_HEADER_EXT_TYPE_CONTROL_GUID: i32 = 14;

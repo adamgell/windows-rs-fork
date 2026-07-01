@@ -30,6 +30,55 @@ impl Default for ARM64_NT_CONTEXT {
         unsafe { core::mem::zeroed() }
     }
 }
+#[repr(C)]
+#[cfg(target_arch = "x86")]
+#[derive(Clone, Copy)]
+pub union ARM64_NT_CONTEXT_0 {
+    pub Anonymous: ARM64_NT_CONTEXT_0_0,
+    pub X: [DWORD64; 31],
+}
+#[cfg(target_arch = "x86")]
+impl Default for ARM64_NT_CONTEXT_0 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(target_arch = "x86")]
+#[derive(Clone, Copy, Default)]
+pub struct ARM64_NT_CONTEXT_0_0 {
+    pub X0: DWORD64,
+    pub X1: DWORD64,
+    pub X2: DWORD64,
+    pub X3: DWORD64,
+    pub X4: DWORD64,
+    pub X5: DWORD64,
+    pub X6: DWORD64,
+    pub X7: DWORD64,
+    pub X8: DWORD64,
+    pub X9: DWORD64,
+    pub X10: DWORD64,
+    pub X11: DWORD64,
+    pub X12: DWORD64,
+    pub X13: DWORD64,
+    pub X14: DWORD64,
+    pub X15: DWORD64,
+    pub X16: DWORD64,
+    pub X17: DWORD64,
+    pub X18: DWORD64,
+    pub X19: DWORD64,
+    pub X20: DWORD64,
+    pub X21: DWORD64,
+    pub X22: DWORD64,
+    pub X23: DWORD64,
+    pub X24: DWORD64,
+    pub X25: DWORD64,
+    pub X26: DWORD64,
+    pub X27: DWORD64,
+    pub X28: DWORD64,
+    pub Fp: DWORD64,
+    pub Lr: DWORD64,
+}
 #[repr(C, align(16))]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
@@ -52,6 +101,55 @@ impl Default for ARM64_NT_CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
+}
+#[repr(C)]
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[derive(Clone, Copy)]
+pub union ARM64_NT_CONTEXT_0 {
+    pub Anonymous: ARM64_NT_CONTEXT_0_0,
+    pub X: [DWORD64; 31],
+}
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+impl Default for ARM64_NT_CONTEXT_0 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
+#[derive(Clone, Copy, Default)]
+pub struct ARM64_NT_CONTEXT_0_0 {
+    pub X0: DWORD64,
+    pub X1: DWORD64,
+    pub X2: DWORD64,
+    pub X3: DWORD64,
+    pub X4: DWORD64,
+    pub X5: DWORD64,
+    pub X6: DWORD64,
+    pub X7: DWORD64,
+    pub X8: DWORD64,
+    pub X9: DWORD64,
+    pub X10: DWORD64,
+    pub X11: DWORD64,
+    pub X12: DWORD64,
+    pub X13: DWORD64,
+    pub X14: DWORD64,
+    pub X15: DWORD64,
+    pub X16: DWORD64,
+    pub X17: DWORD64,
+    pub X18: DWORD64,
+    pub X19: DWORD64,
+    pub X20: DWORD64,
+    pub X21: DWORD64,
+    pub X22: DWORD64,
+    pub X23: DWORD64,
+    pub X24: DWORD64,
+    pub X25: DWORD64,
+    pub X26: DWORD64,
+    pub X27: DWORD64,
+    pub X28: DWORD64,
+    pub Fp: DWORD64,
+    pub Lr: DWORD64,
 }
 #[repr(C, align(16))]
 #[cfg(target_arch = "aarch64")]
@@ -77,17 +175,20 @@ impl Default for ARM64_NT_CONTEXT {
     }
 }
 #[repr(C)]
+#[cfg(target_arch = "aarch64")]
 #[derive(Clone, Copy)]
 pub union ARM64_NT_CONTEXT_0 {
     pub Anonymous: ARM64_NT_CONTEXT_0_0,
     pub X: [DWORD64; 31],
 }
+#[cfg(target_arch = "aarch64")]
 impl Default for ARM64_NT_CONTEXT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(target_arch = "aarch64")]
 #[derive(Clone, Copy, Default)]
 pub struct ARM64_NT_CONTEXT_0_0 {
     pub X0: DWORD64,
@@ -238,18 +339,6 @@ impl Default for CONTEXT {
     }
 }
 #[repr(C)]
-#[cfg(target_arch = "aarch64")]
-#[derive(Clone, Copy)]
-pub struct CONTEXT {
-    pub Value: ARM64_NT_CONTEXT,
-}
-#[cfg(target_arch = "aarch64")]
-impl Default for CONTEXT {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C)]
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
 pub union CONTEXT_0 {
@@ -287,6 +376,18 @@ pub struct CONTEXT_0_0 {
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 impl Default for CONTEXT_0_0 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(target_arch = "aarch64")]
+#[derive(Clone, Copy)]
+pub struct CONTEXT {
+    pub Value: ARM64_NT_CONTEXT,
+}
+#[cfg(target_arch = "aarch64")]
+impl Default for CONTEXT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
@@ -341,8 +442,11 @@ pub type HWND = *mut core::ffi::c_void;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub type LONG = i32;
 pub type LONGLONG = i64;
+#[cfg(target_arch = "x86")]
 pub type LONG_PTR = i32;
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 pub type LONG_PTR = isize;
+#[cfg(target_arch = "aarch64")]
 pub type LONG_PTR = isize;
 pub type LPARAM = LONG_PTR;
 pub type LPCSTR = *const i8;
@@ -452,8 +556,11 @@ impl Default for STRRET_0 {
     }
 }
 pub type UINT = u32;
+#[cfg(target_arch = "x86")]
 pub type UINT_PTR = u32;
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 pub type UINT_PTR = usize;
+#[cfg(target_arch = "aarch64")]
 pub type UINT_PTR = usize;
 pub type ULONGLONG = u64;
 pub type WCHAR = u16;

@@ -227,11 +227,10 @@ mod Windows {
         const COPYFILE_SIS_REPLACE: i32 = 2;
         struct CREATE_DISK {
             PartitionStyle: PARTITION_STYLE,
-            Anonymous: CREATE_DISK_0,
-        }
-        union CREATE_DISK_0 {
-            Mbr: CREATE_DISK_MBR,
-            Gpt: CREATE_DISK_GPT,
+            Anonymous: union {
+                Mbr: CREATE_DISK_MBR,
+                Gpt: CREATE_DISK_GPT,
+            },
         }
         struct CREATE_DISK_GPT {
             DiskId: GUID,
@@ -701,19 +700,16 @@ mod Windows {
             Slot: DWORD,
             Adapter: DWORD,
             Port: DWORD,
-            Anonymous: DEVICE_LOCATION_0,
-        }
-        union DEVICE_LOCATION_0 {
-            Anonymous: DEVICE_LOCATION_0_0,
-            Anonymous2: DEVICE_LOCATION_0_1,
-        }
-        struct DEVICE_LOCATION_0_0 {
-            Channel: DWORD,
-            Device: DWORD,
-        }
-        struct DEVICE_LOCATION_0_1 {
-            Target: DWORD,
-            Lun: DWORD,
+            Anonymous: union {
+                Anonymous: struct {
+                    Channel: DWORD,
+                    Device: DWORD,
+                },
+                Anonymous2: struct {
+                    Target: DWORD,
+                    Lun: DWORD,
+                },
+            },
         }
         struct DEVICE_MANAGE_DATA_SET_ATTRIBUTES {
             Size: DWORD,
@@ -799,15 +795,13 @@ mod Windows {
         const DEVICE_STORAGE_NO_ERRORS: i32 = 1;
         struct DEVICE_STORAGE_RANGE_ATTRIBUTES {
             LengthInBytes: DWORDLONG,
-            Anonymous: DEVICE_STORAGE_RANGE_ATTRIBUTES_0,
+            Anonymous: union {
+                AllFlags: DWORD,
+                Anonymous: struct {
+                    _bitfield: DWORD,
+                },
+            },
             Reserved: DWORD,
-        }
-        union DEVICE_STORAGE_RANGE_ATTRIBUTES_0 {
-            AllFlags: DWORD,
-            Anonymous: DEVICE_STORAGE_RANGE_ATTRIBUTES_0_0,
-        }
-        struct DEVICE_STORAGE_RANGE_ATTRIBUTES_0_0 {
-            _bitfield: DWORD,
         }
         struct DEVICE_TRIM_DESCRIPTOR {
             Version: DWORD,
@@ -831,11 +825,10 @@ mod Windows {
             WriteRetentionPriority: DISK_CACHE_RETENTION_PRIORITY,
             DisablePrefetchTransferLength: WORD,
             PrefetchScalar: BOOLEAN,
-            Anonymous: DISK_CACHE_INFORMATION_0,
-        }
-        union DISK_CACHE_INFORMATION_0 {
-            ScalarPrefetch: DISK_CACHE_INFORMATION_0_0,
-            BlockPrefetch: DISK_CACHE_INFORMATION_0_1,
+            Anonymous: union {
+                ScalarPrefetch: DISK_CACHE_INFORMATION_0_0,
+                BlockPrefetch: DISK_CACHE_INFORMATION_0_1,
+            },
         }
         struct DISK_CACHE_INFORMATION_0_0 {
             Minimum: WORD,
@@ -859,14 +852,12 @@ mod Windows {
         struct DISK_DETECTION_INFO {
             SizeOfDetectInfo: DWORD,
             DetectionType: DETECTION_TYPE,
-            Anonymous: DISK_DETECTION_INFO_0,
-        }
-        union DISK_DETECTION_INFO_0 {
-            Anonymous: DISK_DETECTION_INFO_0_0,
-        }
-        struct DISK_DETECTION_INFO_0_0 {
-            Int13: DISK_INT13_INFO,
-            ExInt13: DISK_EX_INT13_INFO,
+            Anonymous: union {
+                Anonymous: struct {
+                    Int13: DISK_INT13_INFO,
+                    ExInt13: DISK_EX_INT13_INFO,
+                },
+            },
         }
         struct DISK_EXTENT {
             DiskNumber: DWORD,
@@ -930,11 +921,10 @@ mod Windows {
         struct DISK_PARTITION_INFO {
             SizeOfPartitionInfo: DWORD,
             PartitionStyle: PARTITION_STYLE,
-            Anonymous: DISK_PARTITION_INFO_0,
-        }
-        union DISK_PARTITION_INFO_0 {
-            Mbr: DISK_PARTITION_INFO_0_0,
-            Gpt: DISK_PARTITION_INFO_0_1,
+            Anonymous: union {
+                Mbr: DISK_PARTITION_INFO_0_0,
+                Gpt: DISK_PARTITION_INFO_0_1,
+            },
         }
         struct DISK_PARTITION_INFO_0_0 {
             Signature: DWORD,
@@ -981,12 +971,11 @@ mod Windows {
         struct DRIVE_LAYOUT_INFORMATION_EX {
             PartitionStyle: DWORD,
             PartitionCount: DWORD,
-            Anonymous: DRIVE_LAYOUT_INFORMATION_EX_0,
+            Anonymous: union {
+                Mbr: DRIVE_LAYOUT_INFORMATION_MBR,
+                Gpt: DRIVE_LAYOUT_INFORMATION_GPT,
+            },
             PartitionEntry: [PARTITION_INFORMATION_EX; 1],
-        }
-        union DRIVE_LAYOUT_INFORMATION_EX_0 {
-            Mbr: DRIVE_LAYOUT_INFORMATION_MBR,
-            Gpt: DRIVE_LAYOUT_INFORMATION_GPT,
         }
         struct DRIVE_LAYOUT_INFORMATION_GPT {
             DiskId: GUID,
@@ -1413,16 +1402,14 @@ mod Windows {
         }
         struct FILE_OBJECTID_BUFFER {
             ObjectId: [BYTE; 16],
-            Anonymous: FILE_OBJECTID_BUFFER_0,
-        }
-        union FILE_OBJECTID_BUFFER_0 {
-            Anonymous: FILE_OBJECTID_BUFFER_0_0,
-            ExtendedInfo: [BYTE; 48],
-        }
-        struct FILE_OBJECTID_BUFFER_0_0 {
-            BirthVolumeId: [BYTE; 16],
-            BirthObjectId: [BYTE; 16],
-            DomainId: [BYTE; 16],
+            Anonymous: union {
+                Anonymous: struct {
+                    BirthVolumeId: [BYTE; 16],
+                    BirthObjectId: [BYTE; 16],
+                    DomainId: [BYTE; 16],
+                },
+                ExtendedInfo: [BYTE; 48],
+            },
         }
         struct FILE_PREFETCH {
             Type: DWORD,
@@ -1953,14 +1940,13 @@ mod Windows {
             OutFlags: FS_BPIO_OUTFLAGS,
             Reserved1: DWORDLONG,
             Reserved2: DWORDLONG,
-            Anonymous: FS_BPIO_OUTPUT_0,
-        }
-        union FS_BPIO_OUTPUT_0 {
-            Enable: FS_BPIO_RESULTS,
-            Query: FS_BPIO_RESULTS,
-            VolumeStackResume: FS_BPIO_RESULTS,
-            StreamResume: FS_BPIO_RESULTS,
-            GetInfo: FS_BPIO_INFO,
+            Anonymous: union {
+                Enable: FS_BPIO_RESULTS,
+                Query: FS_BPIO_RESULTS,
+                VolumeStackResume: FS_BPIO_RESULTS,
+                StreamResume: FS_BPIO_RESULTS,
+                GetInfo: FS_BPIO_INFO,
+            },
         }
         const FS_BPIO_OUTPUT_DISABLE_SIZE: i32 = 24;
         const FS_BPIO_OUTPUT_ENABLE_SIZE: i32 = 352;
@@ -2290,24 +2276,21 @@ mod Windows {
         const MARK_HANDLE_ENABLE_USN_SOURCE_ON_PAGING_IO: i32 = 8192;
         const MARK_HANDLE_FILTER_METADATA: i32 = 512;
         struct MARK_HANDLE_INFO {
-            Anonymous: MARK_HANDLE_INFO_0,
+            Anonymous: union {
+                UsnSourceInfo: DWORD,
+                CopyNumber: DWORD,
+            },
             VolumeHandle: HANDLE,
             HandleInfo: DWORD,
         }
         #[arch(X64 | Arm64)]
         struct MARK_HANDLE_INFO32 {
-            Anonymous: MARK_HANDLE_INFO32_0,
+            Anonymous: #[arch(X64 | Arm64)] union {
+                UsnSourceInfo: DWORD,
+                CopyNumber: DWORD,
+            },
             VolumeHandle: UINT32,
             HandleInfo: DWORD,
-        }
-        #[arch(X64 | Arm64)]
-        union MARK_HANDLE_INFO32_0 {
-            UsnSourceInfo: DWORD,
-            CopyNumber: DWORD,
-        }
-        union MARK_HANDLE_INFO_0 {
-            UsnSourceInfo: DWORD,
-            CopyNumber: DWORD,
         }
         const MARK_HANDLE_NOT_READ_COPY: i32 = 256;
         const MARK_HANDLE_NOT_REALTIME: i32 = 64;
@@ -2649,11 +2632,10 @@ mod Windows {
             PartitionNumber: DWORD,
             RewritePartition: BOOLEAN,
             IsServicePartition: BOOLEAN,
-            Anonymous: PARTITION_INFORMATION_EX_0,
-        }
-        union PARTITION_INFORMATION_EX_0 {
-            Mbr: PARTITION_INFORMATION_MBR,
-            Gpt: PARTITION_INFORMATION_GPT,
+            Anonymous: union {
+                Mbr: PARTITION_INFORMATION_MBR,
+                Gpt: PARTITION_INFORMATION_GPT,
+            },
         }
         struct PARTITION_INFORMATION_GPT {
             PartitionType: GUID,
@@ -2844,11 +2826,10 @@ mod Windows {
         struct PERSISTENT_RESERVE_COMMAND {
             Version: DWORD,
             Size: DWORD,
-            Anonymous: PERSISTENT_RESERVE_COMMAND_0,
-        }
-        union PERSISTENT_RESERVE_COMMAND_0 {
-            PR_IN: PERSISTENT_RESERVE_COMMAND_0_0,
-            PR_OUT: PERSISTENT_RESERVE_COMMAND_0_1,
+            Anonymous: union {
+                PR_IN: PERSISTENT_RESERVE_COMMAND_0_0,
+                PR_OUT: PERSISTENT_RESERVE_COMMAND_0_1,
+            },
         }
         struct PERSISTENT_RESERVE_COMMAND_0_0 {
             _bitfield: BYTE,
@@ -3358,15 +3339,14 @@ mod Windows {
         const QUERY_FILE_LAYOUT_INCLUDE_STREAM_INFORMATION_FOR_REPARSE_ATTRIBUTE: i32 = 16384;
         const QUERY_FILE_LAYOUT_INCLUDE_STREAM_INFORMATION_FOR_TXF_ATTRIBUTE: i32 = 512;
         struct QUERY_FILE_LAYOUT_INPUT {
-            Anonymous: QUERY_FILE_LAYOUT_INPUT_0,
+            Anonymous: union {
+                FilterEntryCount: DWORD,
+                NumberOfPairs: DWORD,
+            },
             Flags: DWORD,
             FilterType: QUERY_FILE_LAYOUT_FILTER_TYPE,
             Reserved: DWORD,
             Filter: QUERY_FILE_LAYOUT_INPUT_1,
-        }
-        union QUERY_FILE_LAYOUT_INPUT_0 {
-            FilterEntryCount: DWORD,
-            NumberOfPairs: DWORD,
         }
         union QUERY_FILE_LAYOUT_INPUT_1 {
             ClusterRanges: [CLUSTER_RANGE; 1],
@@ -4006,22 +3986,20 @@ mod Windows {
         struct SD_GLOBAL_CHANGE_INPUT {
             Flags: DWORD,
             ChangeType: DWORD,
-            Anonymous: SD_GLOBAL_CHANGE_INPUT_0,
-        }
-        union SD_GLOBAL_CHANGE_INPUT_0 {
-            SdChange: SD_CHANGE_MACHINE_SID_INPUT,
-            SdQueryStats: SD_QUERY_STATS_INPUT,
-            SdEnumSds: SD_ENUM_SDS_INPUT,
+            Anonymous: union {
+                SdChange: SD_CHANGE_MACHINE_SID_INPUT,
+                SdQueryStats: SD_QUERY_STATS_INPUT,
+                SdEnumSds: SD_ENUM_SDS_INPUT,
+            },
         }
         struct SD_GLOBAL_CHANGE_OUTPUT {
             Flags: DWORD,
             ChangeType: DWORD,
-            Anonymous: SD_GLOBAL_CHANGE_OUTPUT_0,
-        }
-        union SD_GLOBAL_CHANGE_OUTPUT_0 {
-            SdChange: SD_CHANGE_MACHINE_SID_OUTPUT,
-            SdQueryStats: SD_QUERY_STATS_OUTPUT,
-            SdEnumSds: SD_ENUM_SDS_OUTPUT,
+            Anonymous: union {
+                SdChange: SD_CHANGE_MACHINE_SID_OUTPUT,
+                SdQueryStats: SD_QUERY_STATS_OUTPUT,
+                SdEnumSds: SD_ENUM_SDS_OUTPUT,
+            },
         }
         const SD_GLOBAL_CHANGE_TYPE_ENUM_SDS: i32 = 131072;
         const SD_GLOBAL_CHANGE_TYPE_MACHINE_SID: i32 = 1;
@@ -4097,11 +4075,10 @@ mod Windows {
         }
         struct SET_PARTITION_INFORMATION_EX {
             PartitionStyle: PARTITION_STYLE,
-            Anonymous: SET_PARTITION_INFORMATION_EX_0,
-        }
-        union SET_PARTITION_INFORMATION_EX_0 {
-            Mbr: SET_PARTITION_INFORMATION_MBR,
-            Gpt: SET_PARTITION_INFORMATION_GPT,
+            Anonymous: union {
+                Mbr: SET_PARTITION_INFORMATION_MBR,
+                Gpt: SET_PARTITION_INFORMATION_GPT,
+            },
         }
         type SET_PARTITION_INFORMATION_GPT = PARTITION_INFORMATION_GPT;
         type SET_PARTITION_INFORMATION_MBR = SET_PARTITION_INFORMATION;
@@ -4409,11 +4386,10 @@ mod Windows {
             StorCryptoKeySize512Bits = 4,
         }
         union STORAGE_CRYPTO_KEY_TYPE {
-            Anonymous: STORAGE_CRYPTO_KEY_TYPE_0,
+            Anonymous: struct {
+                _bitfield: BYTE,
+            },
             AsUchar: BYTE,
-        }
-        struct STORAGE_CRYPTO_KEY_TYPE_0 {
-            _bitfield: BYTE,
         }
         struct STORAGE_DESCRIPTOR_HEADER {
             Version: DWORD,
@@ -4649,11 +4625,10 @@ mod Windows {
             Reserved: [DWORDLONG; 6],
         }
         union STORAGE_FEATURE_SUPPORT_0 {
-            Anonymous: STORAGE_FEATURE_SUPPORT_0_0,
+            Anonymous: struct {
+                _bitfield: DWORDLONG,
+            },
             AsUlonglong: DWORDLONG,
-        }
-        struct STORAGE_FEATURE_SUPPORT_0_0 {
-            _bitfield: DWORDLONG,
         }
         const STORAGE_FEATURE_SUPPORT_V1: i32 = 1;
         struct STORAGE_FRU_ID_DESCRIPTOR {
@@ -4931,11 +4906,10 @@ mod Windows {
             Reserved1: DWORD,
         }
         union STORAGE_MINIPORT_DESCRIPTOR_0 {
-            Anonymous: STORAGE_MINIPORT_DESCRIPTOR_0_0,
+            Anonymous: struct {
+                _bitfield: BYTE,
+            },
             AsBYTE: BYTE,
-        }
-        struct STORAGE_MINIPORT_DESCRIPTOR_0_0 {
-            _bitfield: BYTE,
         }
         const STORAGE_MINIPORT_DESCRIPTOR_V1_SIZE: i32 = 16;
         const STORAGE_OFFLOAD_MAX_TOKEN_LENGTH: i32 = 512;
@@ -4951,11 +4925,10 @@ mod Windows {
             TokenType: [BYTE; 4],
             Reserved: [BYTE; 2],
             TokenIdLength: [BYTE; 2],
-            Anonymous: STORAGE_OFFLOAD_TOKEN_0,
-        }
-        union STORAGE_OFFLOAD_TOKEN_0 {
-            StorageOffloadZeroDataToken: STORAGE_OFFLOAD_TOKEN_0_0,
-            Token: [BYTE; 504],
+            Anonymous: union {
+                StorageOffloadZeroDataToken: STORAGE_OFFLOAD_TOKEN_0_0,
+                Token: [BYTE; 504],
+            },
         }
         struct STORAGE_OFFLOAD_TOKEN_0_0 {
             Reserved2: [BYTE; 504],
@@ -5179,11 +5152,10 @@ mod Windows {
         }
         const STORAGE_PROTOCOL_DATA_DESCRIPTOR_EXT_VERSION: i32 = 1;
         union STORAGE_PROTOCOL_DATA_SUBVALUE_GET_LOG_PAGE {
-            Anonymous: STORAGE_PROTOCOL_DATA_SUBVALUE_GET_LOG_PAGE_0,
+            Anonymous: struct {
+                _bitfield: DWORD,
+            },
             AsUlong: DWORD,
-        }
-        struct STORAGE_PROTOCOL_DATA_SUBVALUE_GET_LOG_PAGE_0 {
-            _bitfield: DWORD,
         }
         #[repr(i32)]
         enum STORAGE_PROTOCOL_NVME_DATA_TYPE {
@@ -5283,11 +5255,10 @@ mod Windows {
         struct STORAGE_QUERY_DEPENDENT_VOLUME_RESPONSE {
             ResponseLevel: DWORD,
             NumberEntries: DWORD,
-            Anonymous: STORAGE_QUERY_DEPENDENT_VOLUME_RESPONSE_0,
-        }
-        union STORAGE_QUERY_DEPENDENT_VOLUME_RESPONSE_0 {
-            Lev1Depends: [STORAGE_QUERY_DEPENDENT_VOLUME_LEV1_ENTRY; 0],
-            Lev2Depends: [STORAGE_QUERY_DEPENDENT_VOLUME_LEV2_ENTRY; 0],
+            Anonymous: union {
+                Lev1Depends: [STORAGE_QUERY_DEPENDENT_VOLUME_LEV1_ENTRY; 0],
+                Lev2Depends: [STORAGE_QUERY_DEPENDENT_VOLUME_LEV2_ENTRY; 0],
+            },
         }
         #[repr(i32)]
         enum STORAGE_QUERY_TYPE {
@@ -5363,11 +5334,10 @@ mod Windows {
             StorageSanitizeMethodCryptoErase = 2,
         }
         union STORAGE_SECURITY_COMPLIANCE_BITMASK {
-            Anonymous: STORAGE_SECURITY_COMPLIANCE_BITMASK_0,
+            Anonymous: struct {
+                _bitfield: BYTE,
+            },
             AsUchar: BYTE,
-        }
-        struct STORAGE_SECURITY_COMPLIANCE_BITMASK_0 {
-            _bitfield: BYTE,
         }
         #[repr(i32)]
         enum STORAGE_SET_TYPE {
@@ -5376,20 +5346,18 @@ mod Windows {
             PropertySetMaxDefined = 2,
         }
         union STORAGE_SPEC_VERSION {
-            Anonymous: STORAGE_SPEC_VERSION_0,
+            Anonymous: struct {
+                MinorVersion: STORAGE_SPEC_VERSION_0_0,
+                MajorVersion: WORD,
+            },
             AsUlong: DWORD,
         }
-        struct STORAGE_SPEC_VERSION_0 {
-            MinorVersion: STORAGE_SPEC_VERSION_0_0,
-            MajorVersion: WORD,
-        }
         union STORAGE_SPEC_VERSION_0_0 {
-            Anonymous: STORAGE_SPEC_VERSION_0_0_0,
+            Anonymous: struct {
+                SubMinor: BYTE,
+                Minor: BYTE,
+            },
             AsUshort: WORD,
-        }
-        struct STORAGE_SPEC_VERSION_0_0_0 {
-            SubMinor: BYTE,
-            Minor: BYTE,
         }
         struct STORAGE_STACK_DESCRIPTOR {
             Version: DWORD,
@@ -5751,11 +5719,10 @@ mod Windows {
         }
         const TXFS_QUERY_RM_INFORMATION_VALID_FLAGS: i32 = 246192;
         struct TXFS_READ_BACKUP_INFORMATION_OUT {
-            Anonymous: TXFS_READ_BACKUP_INFORMATION_OUT_0,
-        }
-        union TXFS_READ_BACKUP_INFORMATION_OUT_0 {
-            BufferLength: DWORD,
-            Buffer: [BYTE; 1],
+            Anonymous: union {
+                BufferLength: DWORD,
+                Buffer: [BYTE; 1],
+            },
         }
         const TXFS_RM_FLAG_DO_NOT_RESET_RM_AT_NEXT_START: i32 = 32768;
         const TXFS_RM_FLAG_ENFORCE_MINIMUM_SIZE: i32 = 4096;

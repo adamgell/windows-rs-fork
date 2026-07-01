@@ -178,16 +178,15 @@ mod Windows {
         const CERT_ALT_NAME_EDI_PARTY_NAME: i32 = 6;
         struct CERT_ALT_NAME_ENTRY {
             dwAltNameChoice: DWORD,
-            Anonymous: CERT_ALT_NAME_ENTRY_0,
-        }
-        union CERT_ALT_NAME_ENTRY_0 {
-            pOtherName: PCERT_OTHER_NAME,
-            pwszRfc822Name: LPWSTR,
-            pwszDNSName: LPWSTR,
-            DirectoryName: CERT_NAME_BLOB,
-            pwszURL: LPWSTR,
-            IPAddress: CRYPT_DATA_BLOB,
-            pszRegisteredID: LPSTR,
+            Anonymous: union {
+                pOtherName: PCERT_OTHER_NAME,
+                pwszRfc822Name: LPWSTR,
+                pwszDNSName: LPWSTR,
+                DirectoryName: CERT_NAME_BLOB,
+                pwszURL: LPWSTR,
+                IPAddress: CRYPT_DATA_BLOB,
+                pszRegisteredID: LPSTR,
+            },
         }
         const CERT_ALT_NAME_ENTRY_ERR_INDEX_MASK: i32 = 255;
         const CERT_ALT_NAME_ENTRY_ERR_INDEX_SHIFT: i32 = 16;
@@ -263,12 +262,11 @@ mod Windows {
         }
         struct CERT_BIOMETRIC_DATA {
             dwTypeOfBiometricDataChoice: DWORD,
-            Anonymous: CERT_BIOMETRIC_DATA_0,
+            Anonymous: union {
+                dwPredefined: DWORD,
+                pszObjId: LPSTR,
+            },
             HashedUrl: CERT_HASHED_URL,
-        }
-        union CERT_BIOMETRIC_DATA_0 {
-            dwPredefined: DWORD,
-            pszObjId: LPSTR,
         }
         struct CERT_BIOMETRIC_EXT_INFO {
             cBiometricData: DWORD,
@@ -811,12 +809,11 @@ mod Windows {
         const CERT_HCRYPTPROV_TRANSFER_PROP_ID: i32 = 100;
         struct CERT_ID {
             dwIdChoice: DWORD,
-            Anonymous: CERT_ID_0,
-        }
-        union CERT_ID_0 {
-            IssuerSerialNumber: CERT_ISSUER_SERIAL_NUMBER,
-            KeyId: CRYPT_HASH_BLOB,
-            HashId: CRYPT_HASH_BLOB,
+            Anonymous: union {
+                IssuerSerialNumber: CERT_ISSUER_SERIAL_NUMBER,
+                KeyId: CRYPT_HASH_BLOB,
+                HashId: CRYPT_HASH_BLOB,
+            },
         }
         const CERT_ID_ISSUER_SERIAL_NUMBER: i32 = 1;
         const CERT_ID_KEY_IDENTIFIER: i32 = 2;
@@ -875,12 +872,11 @@ mod Windows {
         const CERT_KEY_CLASSIFICATION_PROP_ID: i32 = 120;
         struct CERT_KEY_CONTEXT {
             cbSize: DWORD,
-            Anonymous: CERT_KEY_CONTEXT_0,
+            Anonymous: union {
+                hCryptProv: HCRYPTPROV,
+                hNCryptKey: NCRYPT_KEY_HANDLE,
+            },
             dwKeySpec: DWORD,
-        }
-        union CERT_KEY_CONTEXT_0 {
-            hCryptProv: HCRYPTPROV,
-            hNCryptKey: NCRYPT_KEY_HANDLE,
         }
         const CERT_KEY_CONTEXT_PROP_ID: i32 = 5;
         const CERT_KEY_ENCIPHERMENT_KEY_USAGE: i32 = 32;
@@ -950,21 +946,19 @@ mod Windows {
             dwXSize: DWORD,
             dwYSize: DWORD,
             dwLogotypeImageResolutionChoice: DWORD,
-            Anonymous: CERT_LOGOTYPE_IMAGE_INFO_0,
+            Anonymous: union {
+                dwNumBits: DWORD,
+                dwTableSize: DWORD,
+            },
             pwszLanguage: LPWSTR,
-        }
-        union CERT_LOGOTYPE_IMAGE_INFO_0 {
-            dwNumBits: DWORD,
-            dwTableSize: DWORD,
         }
         const CERT_LOGOTYPE_INDIRECT_INFO_CHOICE: i32 = 2;
         struct CERT_LOGOTYPE_INFO {
             dwLogotypeInfoChoice: DWORD,
-            Anonymous: CERT_LOGOTYPE_INFO_0,
-        }
-        union CERT_LOGOTYPE_INFO_0 {
-            pLogotypeDirectInfo: PCERT_LOGOTYPE_DATA,
-            pLogotypeIndirectInfo: PCERT_LOGOTYPE_REFERENCE,
+            Anonymous: union {
+                pLogotypeDirectInfo: PCERT_LOGOTYPE_DATA,
+                pLogotypeIndirectInfo: PCERT_LOGOTYPE_REFERENCE,
+            },
         }
         const CERT_LOGOTYPE_NO_IMAGE_RESOLUTION_CHOICE: i32 = 0;
         struct CERT_LOGOTYPE_REFERENCE {
@@ -1585,12 +1579,11 @@ mod Windows {
         struct CERT_STRONG_SIGN_PARA {
             cbSize: DWORD,
             dwInfoChoice: DWORD,
-            Anonymous: CERT_STRONG_SIGN_PARA_0,
-        }
-        union CERT_STRONG_SIGN_PARA_0 {
-            pvInfo: *mut void,
-            pSerializedInfo: PCERT_STRONG_SIGN_SERIALIZED_INFO,
-            pszOID: LPSTR,
+            Anonymous: union {
+                pvInfo: *mut void,
+                pSerializedInfo: PCERT_STRONG_SIGN_SERIALIZED_INFO,
+                pszOID: LPSTR,
+            },
         }
         struct CERT_STRONG_SIGN_SERIALIZED_INFO {
             dwFlags: DWORD,
@@ -1633,17 +1626,15 @@ mod Windows {
         const CERT_SYSTEM_STORE_MASK: u32 = 4294901760;
         const CERT_SYSTEM_STORE_RELOCATE_FLAG: u32 = 2147483648;
         struct CERT_SYSTEM_STORE_RELOCATE_PARA {
-            Anonymous: CERT_SYSTEM_STORE_RELOCATE_PARA_0,
-            Anonymous2: CERT_SYSTEM_STORE_RELOCATE_PARA_1,
-        }
-        union CERT_SYSTEM_STORE_RELOCATE_PARA_0 {
-            hKeyBase: HKEY,
-            pvBase: *mut void,
-        }
-        union CERT_SYSTEM_STORE_RELOCATE_PARA_1 {
-            pvSystemStore: *mut void,
-            pszSystemStore: LPCSTR,
-            pwszSystemStore: LPCWSTR,
+            Anonymous: union {
+                hKeyBase: HKEY,
+                pvBase: *mut void,
+            },
+            Anonymous2: union {
+                pvSystemStore: *mut void,
+                pszSystemStore: LPCSTR,
+                pwszSystemStore: LPCWSTR,
+            },
         }
         const CERT_SYSTEM_STORE_SERVICES: i32 = 327680;
         const CERT_SYSTEM_STORE_SERVICES_ID: i32 = 5;
@@ -1835,11 +1826,10 @@ mod Windows {
             rgdwBodyList: *mut DWORD,
             pwszStatusString: LPWSTR,
             dwOtherInfoChoice: DWORD,
-            Anonymous: CMC_STATUS_INFO_0,
-        }
-        union CMC_STATUS_INFO_0 {
-            dwFailInfo: DWORD,
-            pPendInfo: PCMC_PEND_INFO,
+            Anonymous: union {
+                dwFailInfo: DWORD,
+                pPendInfo: PCMC_PEND_INFO,
+            },
         }
         const CMC_STATUS_NO_SUPPORT: i32 = 4;
         const CMC_STATUS_PENDING: i32 = 3;
@@ -1864,10 +1854,9 @@ mod Windows {
         }
         struct CMC_TAGGED_REQUEST {
             dwTaggedRequestChoice: DWORD,
-            Anonymous: CMC_TAGGED_REQUEST_0,
-        }
-        union CMC_TAGGED_REQUEST_0 {
-            pTaggedCertRequest: PCMC_TAGGED_CERT_REQUEST,
+            Anonymous: union {
+                pTaggedCertRequest: PCMC_TAGGED_CERT_REQUEST,
+            },
         }
         const CMSG_ALL_FLAGS: i32 = -1;
         type CMSG_ATTR = CRYPT_ATTRIBUTES;
@@ -1885,12 +1874,11 @@ mod Windows {
         const CMSG_CMS_RECIPIENT_INDEX_PARAM: i32 = 34;
         struct CMSG_CMS_RECIPIENT_INFO {
             dwRecipientChoice: DWORD,
-            Anonymous: CMSG_CMS_RECIPIENT_INFO_0,
-        }
-        union CMSG_CMS_RECIPIENT_INFO_0 {
-            pKeyTrans: PCMSG_KEY_TRANS_RECIPIENT_INFO,
-            pKeyAgree: PCMSG_KEY_AGREE_RECIPIENT_INFO,
-            pMailList: PCMSG_MAIL_LIST_RECIPIENT_INFO,
+            Anonymous: union {
+                pKeyTrans: PCMSG_KEY_TRANS_RECIPIENT_INFO,
+                pKeyAgree: PCMSG_KEY_AGREE_RECIPIENT_INFO,
+                pMailList: PCMSG_MAIL_LIST_RECIPIENT_INFO,
+            },
         }
         const CMSG_CMS_RECIPIENT_INFO_PARAM: i32 = 36;
         struct CMSG_CMS_SIGNER_INFO {
@@ -1928,16 +1916,15 @@ mod Windows {
             pfnAlloc: PFN_CMSG_ALLOC,
             pfnFree: PFN_CMSG_FREE,
             dwEncryptFlags: DWORD,
-            Anonymous: CMSG_CONTENT_ENCRYPT_INFO_0,
+            Anonymous: union {
+                hContentEncryptKey: HCRYPTKEY,
+                hCNGContentEncryptKey: BCRYPT_KEY_HANDLE,
+            },
             dwFlags: DWORD,
             fCNG: BOOL,
             pbCNGContentEncryptKeyObject: *mut BYTE,
             pbContentEncryptKey: *mut BYTE,
             cbContentEncryptKey: DWORD,
-        }
-        union CMSG_CONTENT_ENCRYPT_INFO_0 {
-            hContentEncryptKey: HCRYPTKEY,
-            hCNGContentEncryptKey: BCRYPT_KEY_HANDLE,
         }
         const CMSG_CONTENT_ENCRYPT_PAD_ENCODED_LEN_FLAG: i32 = 1;
         const CMSG_CONTENT_ENCRYPT_RELEASE_CONTEXT_FLAG: i32 = 32768;
@@ -1959,13 +1946,12 @@ mod Windows {
         const CMSG_CTRL_DECRYPT: i32 = 2;
         struct CMSG_CTRL_DECRYPT_PARA {
             cbSize: DWORD,
-            Anonymous: CMSG_CTRL_DECRYPT_PARA_0,
+            Anonymous: union {
+                hCryptProv: HCRYPTPROV,
+                hNCryptKey: NCRYPT_KEY_HANDLE,
+            },
             dwKeySpec: DWORD,
             dwRecipientIndex: DWORD,
-        }
-        union CMSG_CTRL_DECRYPT_PARA_0 {
-            hCryptProv: HCRYPTPROV,
-            hNCryptKey: NCRYPT_KEY_HANDLE,
         }
         const CMSG_CTRL_DEL_ATTR_CERT: i32 = 15;
         const CMSG_CTRL_DEL_CERT: i32 = 11;
@@ -1981,28 +1967,26 @@ mod Windows {
         const CMSG_CTRL_KEY_AGREE_DECRYPT: i32 = 17;
         struct CMSG_CTRL_KEY_AGREE_DECRYPT_PARA {
             cbSize: DWORD,
-            Anonymous: CMSG_CTRL_KEY_AGREE_DECRYPT_PARA_0,
+            Anonymous: union {
+                hCryptProv: HCRYPTPROV,
+                hNCryptKey: NCRYPT_KEY_HANDLE,
+            },
             dwKeySpec: DWORD,
             pKeyAgree: PCMSG_KEY_AGREE_RECIPIENT_INFO,
             dwRecipientIndex: DWORD,
             dwRecipientEncryptedKeyIndex: DWORD,
             OriginatorPublicKey: CRYPT_BIT_BLOB,
         }
-        union CMSG_CTRL_KEY_AGREE_DECRYPT_PARA_0 {
-            hCryptProv: HCRYPTPROV,
-            hNCryptKey: NCRYPT_KEY_HANDLE,
-        }
         const CMSG_CTRL_KEY_TRANS_DECRYPT: i32 = 16;
         struct CMSG_CTRL_KEY_TRANS_DECRYPT_PARA {
             cbSize: DWORD,
-            Anonymous: CMSG_CTRL_KEY_TRANS_DECRYPT_PARA_0,
+            Anonymous: union {
+                hCryptProv: HCRYPTPROV,
+                hNCryptKey: NCRYPT_KEY_HANDLE,
+            },
             dwKeySpec: DWORD,
             pKeyTrans: PCMSG_KEY_TRANS_RECIPIENT_INFO,
             dwRecipientIndex: DWORD,
-        }
-        union CMSG_CTRL_KEY_TRANS_DECRYPT_PARA_0 {
-            hCryptProv: HCRYPTPROV,
-            hNCryptKey: NCRYPT_KEY_HANDLE,
         }
         const CMSG_CTRL_MAIL_LIST_DECRYPT: i32 = 18;
         struct CMSG_CTRL_MAIL_LIST_DECRYPT_PARA {
@@ -2011,11 +1995,10 @@ mod Windows {
             pMailList: PCMSG_MAIL_LIST_RECIPIENT_INFO,
             dwRecipientIndex: DWORD,
             dwKeyChoice: DWORD,
-            Anonymous: CMSG_CTRL_MAIL_LIST_DECRYPT_PARA_0,
-        }
-        union CMSG_CTRL_MAIL_LIST_DECRYPT_PARA_0 {
-            hKeyEncryptionKey: HCRYPTKEY,
-            pvKeyEncryptionKey: *mut void,
+            Anonymous: union {
+                hKeyEncryptionKey: HCRYPTKEY,
+                pvKeyEncryptionKey: *mut void,
+            },
         }
         const CMSG_CTRL_VERIFY_HASH: i32 = 5;
         const CMSG_CTRL_VERIFY_SIGNATURE: i32 = 1;
@@ -2092,14 +2075,13 @@ mod Windows {
             KeyEncryptionAlgorithm: CRYPT_ALGORITHM_IDENTIFIER,
             UserKeyingMaterial: CRYPT_DATA_BLOB,
             dwOriginatorChoice: DWORD,
-            Anonymous: CMSG_KEY_AGREE_ENCRYPT_INFO_0,
+            Anonymous: union {
+                OriginatorCertId: CERT_ID,
+                OriginatorPublicKeyInfo: CERT_PUBLIC_KEY_INFO,
+            },
             cKeyAgreeKeyEncryptInfo: DWORD,
             rgpKeyAgreeKeyEncryptInfo: *mut PCMSG_KEY_AGREE_KEY_ENCRYPT_INFO,
             dwFlags: DWORD,
-        }
-        union CMSG_KEY_AGREE_ENCRYPT_INFO_0 {
-            OriginatorCertId: CERT_ID,
-            OriginatorPublicKeyInfo: CERT_PUBLIC_KEY_INFO,
         }
         const CMSG_KEY_AGREE_EPHEMERAL_KEY_CHOICE: i32 = 1;
         struct CMSG_KEY_AGREE_KEY_ENCRYPT_INFO {
@@ -2118,27 +2100,25 @@ mod Windows {
             hCryptProv: HCRYPTPROV_LEGACY,
             dwKeySpec: DWORD,
             dwKeyChoice: DWORD,
-            Anonymous: CMSG_KEY_AGREE_RECIPIENT_ENCODE_INFO_0,
+            Anonymous: union {
+                pEphemeralAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER,
+                pSenderId: PCERT_ID,
+            },
             UserKeyingMaterial: CRYPT_DATA_BLOB,
             cRecipientEncryptedKeys: DWORD,
             rgpRecipientEncryptedKeys: *mut PCMSG_RECIPIENT_ENCRYPTED_KEY_ENCODE_INFO,
         }
-        union CMSG_KEY_AGREE_RECIPIENT_ENCODE_INFO_0 {
-            pEphemeralAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER,
-            pSenderId: PCERT_ID,
-        }
         struct CMSG_KEY_AGREE_RECIPIENT_INFO {
             dwVersion: DWORD,
             dwOriginatorChoice: DWORD,
-            Anonymous: CMSG_KEY_AGREE_RECIPIENT_INFO_0,
+            Anonymous: union {
+                OriginatorCertId: CERT_ID,
+                OriginatorPublicKeyInfo: CERT_PUBLIC_KEY_INFO,
+            },
             UserKeyingMaterial: CRYPT_DATA_BLOB,
             KeyEncryptionAlgorithm: CRYPT_ALGORITHM_IDENTIFIER,
             cRecipientEncryptedKeys: DWORD,
             rgpRecipientEncryptedKeys: *mut PCMSG_RECIPIENT_ENCRYPTED_KEY_INFO,
-        }
-        union CMSG_KEY_AGREE_RECIPIENT_INFO_0 {
-            OriginatorCertId: CERT_ID,
-            OriginatorPublicKeyInfo: CERT_PUBLIC_KEY_INFO,
         }
         const CMSG_KEY_AGREE_STATIC_KEY_CHOICE: i32 = 2;
         const CMSG_KEY_AGREE_VERSION: i32 = 3;
@@ -2186,14 +2166,13 @@ mod Windows {
             pvKeyEncryptionAuxInfo: *mut void,
             hCryptProv: HCRYPTPROV,
             dwKeyChoice: DWORD,
-            Anonymous: CMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO_0,
+            Anonymous: union {
+                hKeyEncryptionKey: HCRYPTKEY,
+                pvKeyEncryptionKey: *mut void,
+            },
             KeyId: CRYPT_DATA_BLOB,
             Date: FILETIME,
             pOtherAttr: PCRYPT_ATTRIBUTE_TYPE_VALUE,
-        }
-        union CMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO_0 {
-            hKeyEncryptionKey: HCRYPTKEY,
-            pvKeyEncryptionKey: *mut void,
         }
         struct CMSG_MAIL_LIST_RECIPIENT_INFO {
             dwVersion: DWORD,
@@ -2249,12 +2228,11 @@ mod Windows {
         const CMSG_RECIPIENT_COUNT_PARAM: i32 = 17;
         struct CMSG_RECIPIENT_ENCODE_INFO {
             dwRecipientChoice: DWORD,
-            Anonymous: CMSG_RECIPIENT_ENCODE_INFO_0,
-        }
-        union CMSG_RECIPIENT_ENCODE_INFO_0 {
-            pKeyTrans: PCMSG_KEY_TRANS_RECIPIENT_ENCODE_INFO,
-            pKeyAgree: PCMSG_KEY_AGREE_RECIPIENT_ENCODE_INFO,
-            pMailList: PCMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO,
+            Anonymous: union {
+                pKeyTrans: PCMSG_KEY_TRANS_RECIPIENT_ENCODE_INFO,
+                pKeyAgree: PCMSG_KEY_AGREE_RECIPIENT_ENCODE_INFO,
+                pMailList: PCMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO,
+            },
         }
         struct CMSG_RECIPIENT_ENCRYPTED_KEY_ENCODE_INFO {
             cbSize: DWORD,
@@ -2301,7 +2279,10 @@ mod Windows {
         struct CMSG_SIGNER_ENCODE_INFO {
             cbSize: DWORD,
             pCertInfo: PCERT_INFO,
-            Anonymous: CMSG_SIGNER_ENCODE_INFO_0,
+            Anonymous: union {
+                hCryptProv: HCRYPTPROV,
+                hNCryptKey: NCRYPT_KEY_HANDLE,
+            },
             dwKeySpec: DWORD,
             HashAlgorithm: CRYPT_ALGORITHM_IDENTIFIER,
             pvHashAuxInfo: *mut void,
@@ -2309,10 +2290,6 @@ mod Windows {
             rgAuthAttr: PCRYPT_ATTRIBUTE,
             cUnauthAttr: DWORD,
             rgUnauthAttr: PCRYPT_ATTRIBUTE,
-        }
-        union CMSG_SIGNER_ENCODE_INFO_0 {
-            hCryptProv: HCRYPTPROV,
-            hNCryptKey: NCRYPT_KEY_HANDLE,
         }
         const CMSG_SIGNER_HASH_ALGORITHM_PARAM: i32 = 8;
         struct CMSG_SIGNER_INFO {
@@ -2407,10 +2384,9 @@ mod Windows {
         const CRL_DIST_POINT_ISSUER_RDN_NAME: i32 = 2;
         struct CRL_DIST_POINT_NAME {
             dwDistPointNameChoice: DWORD,
-            Anonymous: CRL_DIST_POINT_NAME_0,
-        }
-        union CRL_DIST_POINT_NAME_0 {
-            FullName: CERT_ALT_NAME_INFO,
+            Anonymous: union {
+                FullName: CERT_ALT_NAME_INFO,
+            },
         }
         const CRL_DIST_POINT_NO_NAME: i32 = 0;
         struct CRL_ENTRY {
@@ -2878,15 +2854,14 @@ mod Windows {
         struct CRYPT_KEY_SIGN_MESSAGE_PARA {
             cbSize: DWORD,
             dwMsgAndCertEncodingType: DWORD,
-            Anonymous: CRYPT_KEY_SIGN_MESSAGE_PARA_0,
+            Anonymous: union {
+                hCryptProv: HCRYPTPROV,
+                hNCryptKey: NCRYPT_KEY_HANDLE,
+            },
             dwKeySpec: DWORD,
             HashAlgorithm: CRYPT_ALGORITHM_IDENTIFIER,
             pvHashAuxInfo: *mut void,
             PubKeyAlgorithm: CRYPT_ALGORITHM_IDENTIFIER,
-        }
-        union CRYPT_KEY_SIGN_MESSAGE_PARA_0 {
-            hCryptProv: HCRYPTPROV,
-            hNCryptKey: NCRYPT_KEY_HANDLE,
         }
         struct CRYPT_KEY_VERIFY_MESSAGE_PARA {
             cbSize: DWORD,
@@ -3004,13 +2979,12 @@ mod Windows {
             pszOID: LPCSTR,
             pwszName: LPCWSTR,
             dwGroupId: DWORD,
-            Anonymous: CRYPT_OID_INFO_0,
+            Anonymous: union {
+                dwValue: DWORD,
+                Algid: ALG_ID,
+                dwLength: DWORD,
+            },
             ExtraInfo: CRYPT_DATA_BLOB,
-        }
-        union CRYPT_OID_INFO_0 {
-            dwValue: DWORD,
-            Algid: ALG_ID,
-            dwLength: DWORD,
         }
         const CRYPT_OID_INFO_ALGID_KEY: i32 = 3;
         const CRYPT_OID_INFO_CNG_ALGID_KEY: i32 = 5;
@@ -4087,14 +4061,13 @@ mod Windows {
         const HP_TLS1PRF_LABEL: i32 = 6;
         const HP_TLS1PRF_SEED: i32 = 7;
         struct HTTPSPolicyCallbackData {
-            Anonymous: HTTPSPolicyCallbackData_0,
+            Anonymous: union {
+                cbStruct: DWORD,
+                cbSize: DWORD,
+            },
             dwAuthType: DWORD,
             fdwChecks: DWORD,
             pwszServerName: *mut WCHAR,
-        }
-        union HTTPSPolicyCallbackData_0 {
-            cbStruct: DWORD,
-            cbSize: DWORD,
         }
         const INTERNATIONAL_USAGE: i32 = 1;
         type KEAPUBKEY = DHPUBKEY;
@@ -4215,28 +4188,26 @@ mod Windows {
         struct OCSP_BASIC_RESPONSE_ENTRY {
             CertId: OCSP_CERT_ID,
             dwCertStatus: DWORD,
-            Anonymous: OCSP_BASIC_RESPONSE_ENTRY_0,
+            Anonymous: union {
+                pRevokedInfo: POCSP_BASIC_REVOKED_INFO,
+            },
             ThisUpdate: FILETIME,
             NextUpdate: FILETIME,
             cExtension: DWORD,
             rgExtension: PCERT_EXTENSION,
         }
-        union OCSP_BASIC_RESPONSE_ENTRY_0 {
-            pRevokedInfo: POCSP_BASIC_REVOKED_INFO,
-        }
         struct OCSP_BASIC_RESPONSE_INFO {
             dwVersion: DWORD,
             dwResponderIdChoice: DWORD,
-            Anonymous: OCSP_BASIC_RESPONSE_INFO_0,
+            Anonymous: union {
+                ByNameResponderId: CERT_NAME_BLOB,
+                ByKeyResponderId: CRYPT_HASH_BLOB,
+            },
             ProducedAt: FILETIME,
             cResponseEntry: DWORD,
             rgResponseEntry: POCSP_BASIC_RESPONSE_ENTRY,
             cExtension: DWORD,
             rgExtension: PCERT_EXTENSION,
-        }
-        union OCSP_BASIC_RESPONSE_INFO_0 {
-            ByNameResponderId: CERT_NAME_BLOB,
-            ByKeyResponderId: CRYPT_HASH_BLOB,
         }
         const OCSP_BASIC_RESPONSE_V1: i32 = 0;
         const OCSP_BASIC_REVOKED_CERT_STATUS: i32 = 1;

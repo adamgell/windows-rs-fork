@@ -53,7 +53,10 @@ mod Windows {
             pCertContext: PCCERT_CONTEXT,
             rgszPurposes: *mut LPCSTR,
             cPurposes: DWORD,
-            Anonymous: CRYPTUI_VIEWCERTIFICATE_STRUCTA_0,
+            Anonymous: union {
+                pCryptProviderData: *const CRYPT_PROVIDER_DATA,
+                hWVTStateData: HANDLE,
+            },
             fpCryptProviderDataTrustedUsage: BOOL,
             idxSigner: DWORD,
             idxCert: DWORD,
@@ -65,10 +68,6 @@ mod Windows {
             rgPropSheetPages: LPCPROPSHEETPAGEA,
             nStartPage: DWORD,
         }
-        union CRYPTUI_VIEWCERTIFICATE_STRUCTA_0 {
-            pCryptProviderData: *const CRYPT_PROVIDER_DATA,
-            hWVTStateData: HANDLE,
-        }
         struct CRYPTUI_VIEWCERTIFICATE_STRUCTW {
             dwSize: DWORD,
             hwndParent: HWND,
@@ -77,7 +76,10 @@ mod Windows {
             pCertContext: PCCERT_CONTEXT,
             rgszPurposes: *mut LPCSTR,
             cPurposes: DWORD,
-            Anonymous: CRYPTUI_VIEWCERTIFICATE_STRUCTW_0,
+            Anonymous: union {
+                pCryptProviderData: *const CRYPT_PROVIDER_DATA,
+                hWVTStateData: HANDLE,
+            },
             fpCryptProviderDataTrustedUsage: BOOL,
             idxSigner: DWORD,
             idxCert: DWORD,
@@ -88,10 +90,6 @@ mod Windows {
             cPropSheetPages: DWORD,
             rgPropSheetPages: LPCPROPSHEETPAGEW,
             nStartPage: DWORD,
-        }
-        union CRYPTUI_VIEWCERTIFICATE_STRUCTW_0 {
-            pCryptProviderData: *const CRYPT_PROVIDER_DATA,
-            hWVTStateData: HANDLE,
         }
         const CRYPTUI_WARN_REMOTE_TRUST: i32 = 4096;
         const CRYPTUI_WARN_UNTRUSTED_ROOT: i32 = 1024;
@@ -109,11 +107,10 @@ mod Windows {
             dwSize: DWORD,
             pwszSigningCertFileName: LPWSTR,
             dwPvkChoice: DWORD,
-            Anonymous: CRYPTUI_WIZ_DIGITAL_SIGN_CERT_PVK_INFO_0,
-        }
-        union CRYPTUI_WIZ_DIGITAL_SIGN_CERT_PVK_INFO_0 {
-            pPvkFileInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_PVK_FILE_INFO,
-            pPvkProvInfo: PCRYPT_KEY_PROV_INFO,
+            Anonymous: union {
+                pPvkFileInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_PVK_FILE_INFO,
+                pPvkProvInfo: PCRYPT_KEY_PROV_INFO,
+            },
         }
         const CRYPTUI_WIZ_DIGITAL_SIGN_COMMERCIAL: i32 = 1;
         struct CRYPTUI_WIZ_DIGITAL_SIGN_CONTEXT {
@@ -138,21 +135,19 @@ mod Windows {
         struct CRYPTUI_WIZ_DIGITAL_SIGN_INFO {
             dwSize: DWORD,
             dwSubjectChoice: DWORD,
-            Anonymous: CRYPTUI_WIZ_DIGITAL_SIGN_INFO_0,
+            Anonymous: union {
+                pwszFileName: LPCWSTR,
+                pSignBlobInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_BLOB_INFO,
+            },
             dwSigningCertChoice: DWORD,
-            Anonymous2: CRYPTUI_WIZ_DIGITAL_SIGN_INFO_1,
+            Anonymous2: union {
+                pSigningCertContext: PCCERT_CONTEXT,
+                pSigningCertStore: PCCRYPTUI_WIZ_DIGITAL_SIGN_STORE_INFO,
+                pSigningCertPvkInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_CERT_PVK_INFO,
+            },
             pwszTimestampURL: LPCWSTR,
             dwAdditionalCertChoice: DWORD,
             pSignExtInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_EXTENDED_INFO,
-        }
-        union CRYPTUI_WIZ_DIGITAL_SIGN_INFO_0 {
-            pwszFileName: LPCWSTR,
-            pSignBlobInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_BLOB_INFO,
-        }
-        union CRYPTUI_WIZ_DIGITAL_SIGN_INFO_1 {
-            pSigningCertContext: PCCERT_CONTEXT,
-            pSigningCertStore: PCCRYPTUI_WIZ_DIGITAL_SIGN_STORE_INFO,
-            pSigningCertPvkInfo: PCCRYPTUI_WIZ_DIGITAL_SIGN_CERT_PVK_INFO,
         }
         const CRYPTUI_WIZ_DIGITAL_SIGN_PVK: i32 = 3;
         const CRYPTUI_WIZ_DIGITAL_SIGN_PVK_FILE: i32 = 1;
@@ -197,15 +192,14 @@ mod Windows {
             dwSize: DWORD,
             pwszExportFileName: LPCWSTR,
             dwSubjectChoice: DWORD,
-            Anonymous: CRYPTUI_WIZ_EXPORT_INFO_0,
+            Anonymous: union {
+                pCertContext: PCCERT_CONTEXT,
+                pCTLContext: PCCTL_CONTEXT,
+                pCRLContext: PCCRL_CONTEXT,
+                hCertStore: HCERTSTORE,
+            },
             cStores: DWORD,
             rghStores: *mut HCERTSTORE,
-        }
-        union CRYPTUI_WIZ_EXPORT_INFO_0 {
-            pCertContext: PCCERT_CONTEXT,
-            pCTLContext: PCCTL_CONTEXT,
-            pCRLContext: PCCRL_CONTEXT,
-            hCertStore: HCERTSTORE,
         }
         const CRYPTUI_WIZ_IMPORT_ALLOW_CERT: i32 = 131072;
         const CRYPTUI_WIZ_IMPORT_ALLOW_CRL: i32 = 262144;
@@ -215,16 +209,15 @@ mod Windows {
         struct CRYPTUI_WIZ_IMPORT_SRC_INFO {
             dwSize: DWORD,
             dwSubjectChoice: DWORD,
-            Anonymous: CRYPTUI_WIZ_IMPORT_SRC_INFO_0,
+            Anonymous: union {
+                pwszFileName: LPCWSTR,
+                pCertContext: PCCERT_CONTEXT,
+                pCTLContext: PCCTL_CONTEXT,
+                pCRLContext: PCCRL_CONTEXT,
+                hCertStore: HCERTSTORE,
+            },
             dwFlags: DWORD,
             pwszPassword: LPCWSTR,
-        }
-        union CRYPTUI_WIZ_IMPORT_SRC_INFO_0 {
-            pwszFileName: LPCWSTR,
-            pCertContext: PCCERT_CONTEXT,
-            pCTLContext: PCCTL_CONTEXT,
-            pCRLContext: PCCRL_CONTEXT,
-            hCertStore: HCERTSTORE,
         }
         const CRYPTUI_WIZ_IMPORT_SUBJECT_CERT_CONTEXT: i32 = 2;
         const CRYPTUI_WIZ_IMPORT_SUBJECT_CERT_STORE: i32 = 5;

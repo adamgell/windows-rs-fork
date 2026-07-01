@@ -236,16 +236,15 @@ mod Windows {
             size: ULONG,
             fOptions: ULONG,
             address: ULONG64,
-            Anonymous: FIELD_INFO_0,
+            Anonymous: union {
+                fieldCallBack: PVOID,
+                pBuffer: PVOID,
+            },
             TypeId: ULONG,
             FieldOffset: ULONG,
             BufferSize: ULONG,
             BitField: FIELD_INFO_1,
             _bitfield: ULONG,
-        }
-        union FIELD_INFO_0 {
-            fieldCallBack: PVOID,
-            pBuffer: PVOID,
         }
         struct FIELD_INFO_1 {
             Position: USHORT,
@@ -689,14 +688,13 @@ mod Windows {
             DbgkdUlong1 = 4,
         }
         union POOL_HEADER_SIZE_64 {
-            Anonymous: POOL_HEADER_SIZE_64_0,
+            Anonymous: struct {
+                UnsafePrevSize: UCHAR,
+                Unused1: UCHAR,
+                UnsafeSize: UCHAR,
+                UnsafePoolType: UCHAR,
+            },
             Ulong1: ULONG,
-        }
-        struct POOL_HEADER_SIZE_64_0 {
-            UnsafePrevSize: UCHAR,
-            Unused1: UCHAR,
-            UnsafeSize: UCHAR,
-            UnsafePoolType: UCHAR,
         }
         type PPHYSICAL = *mut PHYSICAL;
         type PPHYSICAL_TO_VIRTUAL = *mut PHYSICAL_TO_VIRTUAL;
@@ -803,7 +801,10 @@ mod Windows {
             Options: ULONG,
             addr: ULONG64,
             listLink: PFIELD_INFO,
-            Anonymous: SYM_DUMP_PARAM_0,
+            Anonymous: union {
+                Context: PVOID,
+                pBuffer: PVOID,
+            },
             CallbackRoutine: PSYM_DUMP_FIELD_CALLBACK,
             nFields: ULONG,
             Fields: PFIELD_INFO,
@@ -812,10 +813,6 @@ mod Windows {
             TypeSize: ULONG,
             BufferSize: ULONG,
             _bitfield: ULONG,
-        }
-        union SYM_DUMP_PARAM_0 {
-            Context: PVOID,
-            pBuffer: PVOID,
         }
         struct TRANSLATE_VIRTUAL_TO_PHYSICAL {
             Virtual: ULONG64,

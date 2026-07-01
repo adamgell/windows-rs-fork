@@ -111,7 +111,13 @@ mod Windows {
         }
         const SCEX2_ALT_NETBIOS_NAME: i32 = 1;
         struct SYSTEM_INFO {
-            Anonymous: SYSTEM_INFO_0,
+            Anonymous: union {
+                dwOemId: DWORD,
+                Anonymous: struct {
+                    wProcessorArchitecture: WORD,
+                    wReserved: WORD,
+                },
+            },
             dwPageSize: DWORD,
             lpMinimumApplicationAddress: LPVOID,
             lpMaximumApplicationAddress: LPVOID,
@@ -121,14 +127,6 @@ mod Windows {
             dwAllocationGranularity: DWORD,
             wProcessorLevel: WORD,
             wProcessorRevision: WORD,
-        }
-        union SYSTEM_INFO_0 {
-            dwOemId: DWORD,
-            Anonymous: SYSTEM_INFO_0_0,
-        }
-        struct SYSTEM_INFO_0_0 {
-            wProcessorArchitecture: WORD,
-            wReserved: WORD,
         }
         #[library("KERNEL32.dll")]
         extern fn SetComputerNameA(lpComputerName: LPCSTR) -> BOOL;

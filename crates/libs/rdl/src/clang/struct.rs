@@ -94,15 +94,20 @@ impl Struct {
                     max_field_align_bytes = field_align;
                 }
                 let ty = child.ty().to_type(parser);
-                fields.push(Field { name, ty });
+                fields.push(Field {
+                    name,
+                    ty,
+                    nested: None,
+                });
                 continue;
             }
 
             // An anonymous struct/union member (the C11 / MSVC anonymous aggregate
             // idiom) produces no `FieldDecl`; libclang promotes its members and
-            // exposes only the nested record declaration. Reconstruct it as a real
-            // field whose type is the lifted nested type (named `{Outer}_{n}` by
-            // `assign_nested_names`) so the parent's layout is faithful.
+            // exposes only the nested record declaration. Reconstruct it inline as
+            // a nested record (`Anonymous: struct { … }`) so the RDL reader rebuilds
+            // it as a true nested type (`NestedClass`) instead of a hoisted
+            // `{Outer}_{n}` sibling. The parent's layout stays faithful.
             if matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
                 && child.is_anonymous_record()
             {
@@ -123,8 +128,13 @@ impl Struct {
                 if field_align > max_field_align_bytes {
                     max_field_align_bytes = field_align;
                 }
-                let ty = child.ty().to_type(parser);
-                fields.push(Field { name, ty });
+                let child_is_union = child.kind() == CXCursor_UnionDecl;
+                let nested = Self::parse(child, parser, child_is_union)?;
+                fields.push(Field {
+                    name,
+                    ty: metadata::Type::Void,
+                    nested: Some(Box::new(nested)),
+                });
                 continue;
             }
 
@@ -156,6 +166,7 @@ impl Struct {
                     fields.push(Field {
                         name: String::new(),
                         ty,
+                        nested: None,
                     });
                     unit_size = size;
                     remaining_bits = size * 8 - width;
@@ -171,7 +182,11 @@ impl Struct {
 
             let name = child.name();
             let ty = child.ty().to_type(parser);
-            fields.push(Field { name, ty });
+            fields.push(Field {
+                name,
+                ty,
+                nested: None,
+            });
         }
 
         // Name the backing fields now that the total count is known: a lone
@@ -218,19 +233,43 @@ impl Struct {
 
     pub fn write(&self, namespace: &str) -> Result<TokenStream, Error> {
         let name = write_ident(&self.name);
+        let attrs = self.write_attrs();
+        let keyword = self.write_keyword();
+        let fields = self.write_fields(namespace);
 
-        let fields = self.fields.iter().map(|field| {
-            let name = write_ident(&field.name);
-            let ty = write_type(namespace, &field.ty);
-            quote! { #name: #ty, }
-        });
+        Ok(quote! {
+            #attrs
+            #keyword #name {
+                #(#fields)*
+            }
+        })
+    }
 
-        let keyword = if self.is_union {
+    /// Emits this record inline, without a name, as the type of an anonymous
+    /// nested field: `#attrs struct { … }` / `#attrs union { … }`. The RDL
+    /// reader turns this into a real nested type (`NestedClass`).
+    fn write_inline(&self, namespace: &str) -> TokenStream {
+        let attrs = self.write_attrs();
+        let keyword = self.write_keyword();
+        let fields = self.write_fields(namespace);
+
+        quote! {
+            #attrs #keyword {
+                #(#fields)*
+            }
+        }
+    }
+
+    fn write_keyword(&self) -> TokenStream {
+        if self.is_union {
             quote! { union }
         } else {
             quote! { struct }
-        };
+        }
+    }
 
+    /// The record's own `#[packed(N)]` / `#[align(N)]` attributes.
+    fn write_attrs(&self) -> TokenStream {
         let packed_attr = if let Some(packing) = self.packing {
             let size = Literal::u16_unsuffixed(packing);
             quote! { #[packed(#size)] }
@@ -245,12 +284,22 @@ impl Struct {
             quote! {}
         };
 
-        Ok(quote! {
-            #packed_attr
-            #align_attr
-            #keyword #name {
-                #(#fields)*
-            }
-        })
+        quote! { #packed_attr #align_attr }
+    }
+
+    fn write_fields(&self, namespace: &str) -> Vec<TokenStream> {
+        self.fields
+            .iter()
+            .map(|field| {
+                let name = write_ident(&field.name);
+                if let Some(nested) = &field.nested {
+                    let inner = nested.write_inline(namespace);
+                    quote! { #name: #inner, }
+                } else {
+                    let ty = write_type(namespace, &field.ty);
+                    quote! { #name: #ty, }
+                }
+            })
+            .collect()
     }
 }

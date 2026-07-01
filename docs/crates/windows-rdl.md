@@ -2054,13 +2054,14 @@ arch-only/divergent aliases (`NEON128`, `XMM_SAVE_AREA32`, the arm64 `CONTEXT` a
 structs) silently lost their tag; the writer now prepends `write_arch_attr` and the reader's `encode_typedef`
 reads it back. The regression test adds an arch-divergent `type AL` alias (x64 `i32` / arm64 `i64`).
 
-**Nested-struct fidelity — a known divergence, fixed by teaching RDL a nested syntax (#4167).** Because the
-RDL grammar has no nested-type syntax, the clang scraper *hoists* every anonymous nested struct/union to a
-top-level sibling (`{Outer}_{n}`, with the parent carrying an `Anonymous` field of that lifted type); layout
-stays faithful but the structural shape does not. Measured against the reference (`nested_probe.rs`): the
-reference keeps **1,461 `NestedClass`** nested types, our corpus has **0** (and 2,941 hoisted siblings vs the
-reference's 420). The winmd model *and* the `Writer` already support true nesting (`NestedClass`); only the
-clang→RDL emit path and the RDL reader/grammar do not.
+**Nested-struct fidelity — resolved by teaching RDL a nested syntax (#4167).** The RDL grammar originally had
+no nested-type syntax, so the clang scraper *hoisted* every anonymous nested struct/union to a top-level
+sibling (`{Outer}_{n}`, with the parent carrying an `Anonymous` field of that lifted type); layout stayed
+faithful but the structural shape did not. Measured against the reference (`nested_probe.rs`): the reference
+keeps **1,461 `NestedClass`** nested types; our corpus previously had **0** (2,941 hoisted siblings). With the
+inline nested syntax (below) landed end-to-end, the in-house corpus now carries **1,024 `NestedClass`** rows
+(hoisted siblings down to 1,719). The winmd model *and* the `Writer` already supported true nesting
+(`NestedClass`); the fix taught the clang→RDL emit path and the RDL reader/grammar to as well.
 
 The faithful fix is to give `windows-rdl` itself a nested-struct syntax so nesting survives the *existing,
 proven* clang→RDL→winmd pipeline and the RDL stays the source of truth. An alternative considered and
@@ -2108,11 +2109,33 @@ Landed so far (all on the existing clang→RDL→reader→writer path):
 `index.nested(def)` and emitting `NestedClass`, referencing nested fields by empty-namespace leaf name — so
 once the reader produces `NestedClass`, the arch-merge preserves it.
 
-**Remaining (Part 3 — the clang scraper).** `clang/struct.rs` still *hoists* every anonymous nested member to
-a top-level `{Outer}_{n}` sibling. To populate the committed corpus with real nested types it must instead
-emit inline-nested intermediate RDL for the direct anonymous-member case (~99%), keeping array/pointer-wrapped
-members hoisted (they are already top-level `Public` structs), and bake effective packing into nested
-`TypeDef`s. That change requires the full multi-arch scrape + corpus regeneration to validate.
+**Part 3 — the clang scraper (DONE).** `clang/struct.rs` now emits **inline-nested** intermediate RDL for the
+direct anonymous-member case (the ~99% path): the clang `Field` carries a `nested: Option<Box<Struct>>`, the
+anonymous-record branch of `Struct::parse` recursively parses the inner record inline, and `Struct::write`
+emits `Anonymous: struct { … }` / `union { … }`. `process_cursor` suppresses the old top-level hoisting of an
+inlined anonymous record via `is_anonymous_record()` guards. Array/pointer-wrapped and **named-instance**
+nested definitions (`struct {…} inner;` — not C11 anonymous records) keep the hoisting path, as does
+win32metadata for the array/pointer cases.
+
+One encoder-ordering fix was required to make nested types with their own packing merge: `ClassLayout` rows
+must be pre-sorted by `Parent` (a `debug_assert` in `writer/file/into_stream.rs`). `TypeDef`s are created
+pre-order (parent before nested child), so `reader/struct.rs` `encode_record` now applies a record's
+attributes (which emit its `ClassLayout`) **right after** its `TypeDef` is created — before the field loop and
+before descending into deferred nested children — keeping the table sorted.
+
+Validated by a full multi-arch (x64 + arm64 + x86) scrape + corpus regeneration: idempotent (byte-identical
+across independent re-scrapes), 110 corpus files gain inline nesting, and `nested_probe` reports the in-house
+corpus now carries **1,024 `NestedClass`** rows (was 0; reference win32metadata has 1,461) with hoisted `_N`
+siblings dropping from 2,941 → 1,719. The residual gap vs the reference is the named-instance / array /
+pointer-wrapped nested definitions that both we and win32metadata keep hoisted for the array/pointer cases.
+
+**Downstream arch-gating (bindgen).** With x86 in the multi-arch corpus, pointer-sized scalar typedefs
+(`LONG_PTR`/`UINT_PTR`) become arch-divergent (`isize` on 64-bit, `i32`/`u32` on x86) and are emitted as
+`NativeTypedef` aliases via `write_cpp_handle`. That path (the `emit_bare_typedef` `--sys` form) previously
+dropped the `[SupportedArchitectureAttribute]`, so bindgen emitted the divergent copies as un-gated duplicate
+`pub type` items (`E0428`). `write_cpp_handle` now emits `write_arches(def)` on the bare typedef, matching how
+struct/fn/delegate emission already gates arch-divergent rows; the official (non-arch-divergent) handle
+typedefs are unaffected because `write_arches` is empty when no `SupportedArchitecture` attribute is present.
 
 The standalone analysis below (originally `docs/nesting.md`) captures the full recipe and the earlier
 `#[nested(...)]`-attribute alternative (Option A), superseded by the inline syntax above.

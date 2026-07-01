@@ -965,33 +965,31 @@ mod Windows {
         const DEBUG_USER_WINDOWS_REPT: i32 = 3;
         const DEBUG_USER_WINDOWS_SMALL_DUMP: i32 = 1024;
         struct DEBUG_VALUE {
-            Anonymous: DEBUG_VALUE_0,
+            Anonymous: union {
+                I8: UCHAR,
+                I16: USHORT,
+                I32: ULONG,
+                Anonymous: struct {
+                    I64: ULONG64,
+                    Nat: BOOL,
+                },
+                F32: f32,
+                F64: f64,
+                F80Bytes: [UCHAR; 10],
+                F82Bytes: [UCHAR; 11],
+                F128Bytes: [UCHAR; 16],
+                VI8: [UCHAR; 16],
+                VI16: [USHORT; 8],
+                VI32: [ULONG; 4],
+                VI64: [ULONG64; 2],
+                VF32: [f32; 4],
+                VF64: [f64; 2],
+                I64Parts32: DEBUG_VALUE_0_1,
+                F128Parts64: DEBUG_VALUE_0_2,
+                RawBytes: [UCHAR; 24],
+            },
             TailOfRawBytes: ULONG,
             Type: ULONG,
-        }
-        union DEBUG_VALUE_0 {
-            I8: UCHAR,
-            I16: USHORT,
-            I32: ULONG,
-            Anonymous: DEBUG_VALUE_0_0,
-            F32: f32,
-            F64: f64,
-            F80Bytes: [UCHAR; 10],
-            F82Bytes: [UCHAR; 11],
-            F128Bytes: [UCHAR; 16],
-            VI8: [UCHAR; 16],
-            VI16: [USHORT; 8],
-            VI32: [ULONG; 4],
-            VI64: [ULONG64; 2],
-            VF32: [f32; 4],
-            VF64: [f64; 2],
-            I64Parts32: DEBUG_VALUE_0_1,
-            F128Parts64: DEBUG_VALUE_0_2,
-            RawBytes: [UCHAR; 24],
-        }
-        struct DEBUG_VALUE_0_0 {
-            I64: ULONG64,
-            Nat: BOOL,
         }
         struct DEBUG_VALUE_0_1 {
             LowPart: ULONG,
@@ -4064,12 +4062,11 @@ mod Windows {
         const IID_IDebugSystemObjects4: GUID = 0x489468e6_7d0f_4af5_87ab_25207454d553;
         union INLINE_FRAME_CONTEXT {
             ContextValue: DWORD,
-            Anonymous: INLINE_FRAME_CONTEXT_0,
-        }
-        struct INLINE_FRAME_CONTEXT_0 {
-            FrameId: BYTE,
-            FrameType: BYTE,
-            FrameSignature: WORD,
+            Anonymous: struct {
+                FrameId: BYTE,
+                FrameType: BYTE,
+                FrameSignature: WORD,
+            },
         }
         const MODULE_ORDERS_LOADTIME: i32 = 268435456;
         const MODULE_ORDERS_MASK: u32 = 4026531840;

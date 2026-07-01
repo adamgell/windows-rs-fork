@@ -85,11 +85,10 @@ mod Windows {
             pwszFriendlyName: *mut WCHAR,
             Flags: DWORD,
             Switch: DNS_CONNECTION_PROXY_INFO_SWITCH,
-            Anonymous: DNS_CONNECTION_PROXY_INFO_0,
-        }
-        union DNS_CONNECTION_PROXY_INFO_0 {
-            Config: DNS_CONNECTION_PROXY_INFO_0_0,
-            Script: DNS_CONNECTION_PROXY_INFO_0_1,
+            Anonymous: union {
+                Config: DNS_CONNECTION_PROXY_INFO_0_0,
+                Script: DNS_CONNECTION_PROXY_INFO_0_1,
+            },
         }
         struct DNS_CONNECTION_PROXY_INFO_0_0 {
             pwszServer: *mut WCHAR,
@@ -241,11 +240,10 @@ mod Windows {
             customServersSize: ULONG,
             customServers: *mut DNS_CUSTOM_SERVER,
             protocol: ULONG,
-            Anonymous: DNS_QUERY_RAW_REQUEST_0,
-        }
-        union DNS_QUERY_RAW_REQUEST_0 {
-            sourceAddr: SOCKADDR_INET,
-            maxSa: [CHAR; 32],
+            Anonymous: union {
+                sourceAddr: SOCKADDR_INET,
+                maxSa: [CHAR; 32],
+            },
         }
         const DNS_QUERY_RAW_REQUEST_VERSION1: i32 = 1;
         struct DNS_QUERY_RAW_RESULT {
@@ -258,13 +256,12 @@ mod Windows {
             queryRawResponse: *mut BYTE,
             queryRecords: PDNS_RECORD,
             protocol: ULONG,
-            Anonymous: DNS_QUERY_RAW_RESULT_0,
+            Anonymous: union {
+                sourceAddr: SOCKADDR_INET,
+                maxSa: [CHAR; 32],
+            },
         }
         const DNS_QUERY_RAW_RESULTS_VERSION1: i32 = 1;
-        union DNS_QUERY_RAW_RESULT_0 {
-            sourceAddr: SOCKADDR_INET,
-            maxSa: [CHAR; 32],
-        }
         struct DNS_QUERY_REQUEST {
             Version: ULONG,
             QueryName: PCWSTR,
@@ -345,12 +342,11 @@ mod Windows {
             Version: ULONG,
             InterfaceIndex: ULONG,
             QueryName: PCWSTR,
-            Anonymous: DNS_SERVICE_BROWSE_REQUEST_0,
+            Anonymous: union {
+                pBrowseCallback: PDNS_SERVICE_BROWSE_CALLBACK,
+                pBrowseCallbackV2: *mut u8,
+            },
             pQueryContext: PVOID,
-        }
-        union DNS_SERVICE_BROWSE_REQUEST_0 {
-            pBrowseCallback: PDNS_SERVICE_BROWSE_CALLBACK,
-            pBrowseCallbackV2: *mut u8,
         }
         struct DNS_SERVICE_CANCEL {
             reserved: PVOID,

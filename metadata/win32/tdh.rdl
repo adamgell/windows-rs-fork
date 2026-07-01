@@ -20,35 +20,43 @@ mod Windows {
         }
         struct EVENT_MAP_ENTRY {
             OutputOffset: ULONG,
-            Anonymous: EVENT_MAP_ENTRY_0,
-        }
-        union EVENT_MAP_ENTRY_0 {
-            Value: ULONG,
-            InputOffset: ULONG,
+            Anonymous: union {
+                Value: ULONG,
+                InputOffset: ULONG,
+            },
         }
         struct EVENT_MAP_INFO {
             NameOffset: ULONG,
             Flag: MAP_FLAGS,
             EntryCount: ULONG,
-            Anonymous: EVENT_MAP_INFO_0,
+            Anonymous: union {
+                MapEntryValueType: MAP_VALUETYPE,
+                FormatStringOffset: ULONG,
+            },
             MapEntryArray: [EVENT_MAP_ENTRY; 1],
-        }
-        union EVENT_MAP_INFO_0 {
-            MapEntryValueType: MAP_VALUETYPE,
-            FormatStringOffset: ULONG,
         }
         struct EVENT_PROPERTY_INFO {
             Flags: PROPERTY_FLAGS,
             NameOffset: ULONG,
-            Anonymous: EVENT_PROPERTY_INFO_0,
-            Anonymous2: EVENT_PROPERTY_INFO_1,
-            Anonymous3: EVENT_PROPERTY_INFO_2,
-            Anonymous4: EVENT_PROPERTY_INFO_3,
-        }
-        union EVENT_PROPERTY_INFO_0 {
-            nonStructType: EVENT_PROPERTY_INFO_0_0,
-            structType: EVENT_PROPERTY_INFO_0_1,
-            customSchemaType: EVENT_PROPERTY_INFO_0_2,
+            Anonymous: union {
+                nonStructType: EVENT_PROPERTY_INFO_0_0,
+                structType: EVENT_PROPERTY_INFO_0_1,
+                customSchemaType: EVENT_PROPERTY_INFO_0_2,
+            },
+            Anonymous2: union {
+                count: USHORT,
+                countPropertyIndex: USHORT,
+            },
+            Anonymous3: union {
+                length: USHORT,
+                lengthPropertyIndex: USHORT,
+            },
+            Anonymous4: union {
+                Reserved: ULONG,
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+            },
         }
         struct EVENT_PROPERTY_INFO_0_0 {
             InType: USHORT,
@@ -64,21 +72,6 @@ mod Windows {
             InType: USHORT,
             OutType: USHORT,
             CustomSchemaOffset: ULONG,
-        }
-        union EVENT_PROPERTY_INFO_1 {
-            count: USHORT,
-            countPropertyIndex: USHORT,
-        }
-        union EVENT_PROPERTY_INFO_2 {
-            length: USHORT,
-            lengthPropertyIndex: USHORT,
-        }
-        union EVENT_PROPERTY_INFO_3 {
-            Reserved: ULONG,
-            Anonymous: EVENT_PROPERTY_INFO_3_0,
-        }
-        struct EVENT_PROPERTY_INFO_3_0 {
-            _bitfield: ULONG,
         }
         #[repr(i32)]
         enum MAP_FLAGS {
@@ -214,27 +207,23 @@ mod Windows {
             ProviderMessageOffset: ULONG,
             BinaryXMLOffset: ULONG,
             BinaryXMLSize: ULONG,
-            Anonymous: TRACE_EVENT_INFO_0,
-            Anonymous2: TRACE_EVENT_INFO_1,
+            Anonymous: union {
+                EventNameOffset: ULONG,
+                ActivityIDNameOffset: ULONG,
+            },
+            Anonymous2: union {
+                EventAttributesOffset: ULONG,
+                RelatedActivityIDNameOffset: ULONG,
+            },
             PropertyCount: ULONG,
             TopLevelPropertyCount: ULONG,
-            Anonymous3: TRACE_EVENT_INFO_2,
+            Anonymous3: union {
+                Flags: TEMPLATE_FLAGS,
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+            },
             EventPropertyInfoArray: [EVENT_PROPERTY_INFO; 1],
-        }
-        union TRACE_EVENT_INFO_0 {
-            EventNameOffset: ULONG,
-            ActivityIDNameOffset: ULONG,
-        }
-        union TRACE_EVENT_INFO_1 {
-            EventAttributesOffset: ULONG,
-            RelatedActivityIDNameOffset: ULONG,
-        }
-        union TRACE_EVENT_INFO_2 {
-            Flags: TEMPLATE_FLAGS,
-            Anonymous: TRACE_EVENT_INFO_2_0,
-        }
-        struct TRACE_EVENT_INFO_2_0 {
-            _bitfield: ULONG,
         }
         struct TRACE_PROVIDER_INFO {
             ProviderGuid: GUID,

@@ -55,13 +55,12 @@ mod Windows {
             Guid: GUID,
             Flags: ULONG,
             InstanceCount: ULONG,
-            Anonymous: WMIREGGUIDW_0,
-        }
-        union WMIREGGUIDW_0 {
-            InstanceNameList: ULONG,
-            BaseNameOffset: ULONG,
-            Pdo: ULONG_PTR,
-            InstanceInfo: ULONG_PTR,
+            Anonymous: union {
+                InstanceNameList: ULONG,
+                BaseNameOffset: ULONG,
+                Pdo: ULONG_PTR,
+                InstanceInfo: ULONG_PTR,
+            },
         }
         type WMIREGINFO = WMIREGINFOW;
         struct WMIREGINFOW {
@@ -92,11 +91,10 @@ mod Windows {
             DataBlockOffset: ULONG,
             InstanceCount: ULONG,
             OffsetInstanceNameOffsets: ULONG,
-            Anonymous: WNODE_ALL_DATA_0,
-        }
-        union WNODE_ALL_DATA_0 {
-            FixedInstanceSize: ULONG,
-            OffsetInstanceDataAndLength: [OFFSETINSTANCEDATAANDLENGTH; 0],
+            Anonymous: union {
+                FixedInstanceSize: ULONG,
+                OffsetInstanceDataAndLength: [OFFSETINSTANCEDATAANDLENGTH; 0],
+            },
         }
         struct WNODE_EVENT_ITEM {
             WnodeHeader: WNODE_HEADER,
@@ -105,11 +103,10 @@ mod Windows {
             WnodeHeader: WNODE_HEADER,
             TargetGuid: GUID,
             TargetDataBlockSize: ULONG,
-            Anonymous: WNODE_EVENT_REFERENCE_0,
-        }
-        union WNODE_EVENT_REFERENCE_0 {
-            TargetInstanceIndex: ULONG,
-            TargetInstanceName: [WCHAR; 0],
+            Anonymous: union {
+                TargetInstanceIndex: ULONG,
+                TargetInstanceName: [WCHAR; 0],
+            },
         }
         const WNODE_FLAG_ALL_DATA: i32 = 1;
         const WNODE_FLAG_ANSI_INSTANCENAMES: i32 = 16384;
@@ -137,24 +134,21 @@ mod Windows {
         struct WNODE_HEADER {
             BufferSize: ULONG,
             ProviderId: ULONG,
-            Anonymous: WNODE_HEADER_0,
-            Anonymous2: WNODE_HEADER_1,
+            Anonymous: union {
+                HistoricalContext: ULONG64,
+                Anonymous: struct {
+                    Version: ULONG,
+                    Linkage: ULONG,
+                },
+            },
+            Anonymous2: union {
+                CountLost: ULONG,
+                KernelHandle: HANDLE,
+                TimeStamp: LARGE_INTEGER,
+            },
             Guid: GUID,
             ClientContext: ULONG,
             Flags: ULONG,
-        }
-        union WNODE_HEADER_0 {
-            HistoricalContext: ULONG64,
-            Anonymous: WNODE_HEADER_0_0,
-        }
-        struct WNODE_HEADER_0_0 {
-            Version: ULONG,
-            Linkage: ULONG,
-        }
-        union WNODE_HEADER_1 {
-            CountLost: ULONG,
-            KernelHandle: HANDLE,
-            TimeStamp: LARGE_INTEGER,
         }
         struct WNODE_METHOD_ITEM {
             WnodeHeader: WNODE_HEADER,

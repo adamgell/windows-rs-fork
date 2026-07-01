@@ -30,7 +30,13 @@ mod Windows {
         const HYBRID_NODETYPE: i32 = 8;
         type IP_ADAPTER_ADDRESSES = IP_ADAPTER_ADDRESSES_LH;
         struct IP_ADAPTER_ADDRESSES_LH {
-            Anonymous: IP_ADAPTER_ADDRESSES_LH_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    IfIndex: IF_INDEX,
+                },
+            },
             Next: *mut IP_ADAPTER_ADDRESSES_LH,
             AdapterName: PCHAR,
             FirstUnicastAddress: PIP_ADAPTER_UNICAST_ADDRESS_LH,
@@ -42,7 +48,12 @@ mod Windows {
             FriendlyName: PWCHAR,
             PhysicalAddress: [BYTE; 8],
             PhysicalAddressLength: ULONG,
-            Anonymous2: IP_ADAPTER_ADDRESSES_LH_1,
+            Anonymous2: union {
+                Flags: ULONG,
+                Anonymous: struct {
+                    _bitfield: ULONG,
+                },
+            },
             Mtu: ULONG,
             IfType: IFTYPE,
             OperStatus: IF_OPER_STATUS,
@@ -67,23 +78,14 @@ mod Windows {
             Dhcpv6Iaid: ULONG,
             FirstDnsSuffix: PIP_ADAPTER_DNS_SUFFIX,
         }
-        union IP_ADAPTER_ADDRESSES_LH_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_ADDRESSES_LH_0_0,
-        }
-        struct IP_ADAPTER_ADDRESSES_LH_0_0 {
-            Length: ULONG,
-            IfIndex: IF_INDEX,
-        }
-        union IP_ADAPTER_ADDRESSES_LH_1 {
-            Flags: ULONG,
-            Anonymous: IP_ADAPTER_ADDRESSES_LH_1_0,
-        }
-        struct IP_ADAPTER_ADDRESSES_LH_1_0 {
-            _bitfield: ULONG,
-        }
         struct IP_ADAPTER_ADDRESSES_XP {
-            Anonymous: IP_ADAPTER_ADDRESSES_XP_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    IfIndex: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_ADDRESSES_XP,
             AdapterName: PCHAR,
             FirstUnicastAddress: PIP_ADAPTER_UNICAST_ADDRESS_XP,
@@ -103,45 +105,33 @@ mod Windows {
             ZoneIndices: [DWORD; 16],
             FirstPrefix: PIP_ADAPTER_PREFIX_XP,
         }
-        union IP_ADAPTER_ADDRESSES_XP_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_ADDRESSES_XP_0_0,
-        }
-        struct IP_ADAPTER_ADDRESSES_XP_0_0 {
-            Length: ULONG,
-            IfIndex: DWORD,
-        }
         const IP_ADAPTER_ADDRESS_DNS_ELIGIBLE: i32 = 1;
         const IP_ADAPTER_ADDRESS_TRANSIENT: i32 = 2;
         type IP_ADAPTER_ANYCAST_ADDRESS = IP_ADAPTER_ANYCAST_ADDRESS_XP;
         struct IP_ADAPTER_ANYCAST_ADDRESS_XP {
-            Anonymous: IP_ADAPTER_ANYCAST_ADDRESS_XP_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Flags: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_ANYCAST_ADDRESS_XP,
             Address: SOCKET_ADDRESS,
-        }
-        union IP_ADAPTER_ANYCAST_ADDRESS_XP_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_ANYCAST_ADDRESS_XP_0_0,
-        }
-        struct IP_ADAPTER_ANYCAST_ADDRESS_XP_0_0 {
-            Length: ULONG,
-            Flags: DWORD,
         }
         const IP_ADAPTER_DDNS_ENABLED: i32 = 1;
         const IP_ADAPTER_DHCP_ENABLED: i32 = 4;
         type IP_ADAPTER_DNS_SERVER_ADDRESS = IP_ADAPTER_DNS_SERVER_ADDRESS_XP;
         struct IP_ADAPTER_DNS_SERVER_ADDRESS_XP {
-            Anonymous: IP_ADAPTER_DNS_SERVER_ADDRESS_XP_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Reserved: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_DNS_SERVER_ADDRESS_XP,
             Address: SOCKET_ADDRESS,
-        }
-        union IP_ADAPTER_DNS_SERVER_ADDRESS_XP_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_DNS_SERVER_ADDRESS_XP_0_0,
-        }
-        struct IP_ADAPTER_DNS_SERVER_ADDRESS_XP_0_0 {
-            Length: ULONG,
-            Reserved: DWORD,
         }
         struct IP_ADAPTER_DNS_SUFFIX {
             Next: *mut IP_ADAPTER_DNS_SUFFIX,
@@ -149,17 +139,15 @@ mod Windows {
         }
         type IP_ADAPTER_GATEWAY_ADDRESS = IP_ADAPTER_GATEWAY_ADDRESS_LH;
         struct IP_ADAPTER_GATEWAY_ADDRESS_LH {
-            Anonymous: IP_ADAPTER_GATEWAY_ADDRESS_LH_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Reserved: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_GATEWAY_ADDRESS_LH,
             Address: SOCKET_ADDRESS,
-        }
-        union IP_ADAPTER_GATEWAY_ADDRESS_LH_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_GATEWAY_ADDRESS_LH_0_0,
-        }
-        struct IP_ADAPTER_GATEWAY_ADDRESS_LH_0_0 {
-            Length: ULONG,
-            Reserved: DWORD,
         }
         struct IP_ADAPTER_INFO {
             Next: *mut IP_ADAPTER_INFO,
@@ -187,40 +175,42 @@ mod Windows {
         const IP_ADAPTER_IPV6_OTHER_STATEFUL_CONFIG: i32 = 32;
         type IP_ADAPTER_MULTICAST_ADDRESS = IP_ADAPTER_MULTICAST_ADDRESS_XP;
         struct IP_ADAPTER_MULTICAST_ADDRESS_XP {
-            Anonymous: IP_ADAPTER_MULTICAST_ADDRESS_XP_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Flags: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_MULTICAST_ADDRESS_XP,
             Address: SOCKET_ADDRESS,
-        }
-        union IP_ADAPTER_MULTICAST_ADDRESS_XP_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_MULTICAST_ADDRESS_XP_0_0,
-        }
-        struct IP_ADAPTER_MULTICAST_ADDRESS_XP_0_0 {
-            Length: ULONG,
-            Flags: DWORD,
         }
         const IP_ADAPTER_NETBIOS_OVER_TCPIP_ENABLED: i32 = 64;
         const IP_ADAPTER_NO_MULTICAST: i32 = 16;
         type IP_ADAPTER_PREFIX = IP_ADAPTER_PREFIX_XP;
         struct IP_ADAPTER_PREFIX_XP {
-            Anonymous: IP_ADAPTER_PREFIX_XP_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Flags: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_PREFIX_XP,
             Address: SOCKET_ADDRESS,
             PrefixLength: ULONG,
-        }
-        union IP_ADAPTER_PREFIX_XP_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_PREFIX_XP_0_0,
-        }
-        struct IP_ADAPTER_PREFIX_XP_0_0 {
-            Length: ULONG,
-            Flags: DWORD,
         }
         const IP_ADAPTER_RECEIVE_ONLY: i32 = 8;
         const IP_ADAPTER_REGISTER_ADAPTER_SUFFIX: i32 = 2;
         type IP_ADAPTER_UNICAST_ADDRESS = IP_ADAPTER_UNICAST_ADDRESS_LH;
         struct IP_ADAPTER_UNICAST_ADDRESS_LH {
-            Anonymous: IP_ADAPTER_UNICAST_ADDRESS_LH_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Flags: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_UNICAST_ADDRESS_LH,
             Address: SOCKET_ADDRESS,
             PrefixOrigin: IP_PREFIX_ORIGIN,
@@ -231,16 +221,14 @@ mod Windows {
             LeaseLifetime: ULONG,
             OnLinkPrefixLength: UINT8,
         }
-        union IP_ADAPTER_UNICAST_ADDRESS_LH_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_UNICAST_ADDRESS_LH_0_0,
-        }
-        struct IP_ADAPTER_UNICAST_ADDRESS_LH_0_0 {
-            Length: ULONG,
-            Flags: DWORD,
-        }
         struct IP_ADAPTER_UNICAST_ADDRESS_XP {
-            Anonymous: IP_ADAPTER_UNICAST_ADDRESS_XP_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Flags: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_UNICAST_ADDRESS_XP,
             Address: SOCKET_ADDRESS,
             PrefixOrigin: IP_PREFIX_ORIGIN,
@@ -250,27 +238,17 @@ mod Windows {
             PreferredLifetime: ULONG,
             LeaseLifetime: ULONG,
         }
-        union IP_ADAPTER_UNICAST_ADDRESS_XP_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_UNICAST_ADDRESS_XP_0_0,
-        }
-        struct IP_ADAPTER_UNICAST_ADDRESS_XP_0_0 {
-            Length: ULONG,
-            Flags: DWORD,
-        }
         type IP_ADAPTER_WINS_SERVER_ADDRESS = IP_ADAPTER_WINS_SERVER_ADDRESS_LH;
         struct IP_ADAPTER_WINS_SERVER_ADDRESS_LH {
-            Anonymous: IP_ADAPTER_WINS_SERVER_ADDRESS_LH_0,
+            Anonymous: union {
+                Alignment: ULONGLONG,
+                Anonymous: struct {
+                    Length: ULONG,
+                    Reserved: DWORD,
+                },
+            },
             Next: *mut IP_ADAPTER_WINS_SERVER_ADDRESS_LH,
             Address: SOCKET_ADDRESS,
-        }
-        union IP_ADAPTER_WINS_SERVER_ADDRESS_LH_0 {
-            Alignment: ULONGLONG,
-            Anonymous: IP_ADAPTER_WINS_SERVER_ADDRESS_LH_0_0,
-        }
-        struct IP_ADAPTER_WINS_SERVER_ADDRESS_LH_0_0 {
-            Length: ULONG,
-            Reserved: DWORD,
         }
         type IP_ADDRESS_STRING = IP_MASK_STRING;
         struct IP_ADDR_STRING {

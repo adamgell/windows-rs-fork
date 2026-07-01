@@ -80,7 +80,9 @@ mod Windows {
             csProvPrivData: DWORD,
             pasProvPrivData: *mut CRYPT_PROVIDER_PRIVDATA,
             dwSubjectChoice: DWORD,
-            Anonymous: CRYPT_PROVIDER_DATA_0,
+            Anonymous: union {
+                pPDSip: *mut PROVDATA_SIP,
+            },
             pszUsageOID: *mut i8,
             fRecallWithState: BOOL,
             sftSystemTime: FILETIME,
@@ -92,9 +94,6 @@ mod Windows {
             dwUIStateFlags: DWORD,
             pSigState: *mut CRYPT_PROVIDER_SIGSTATE,
             pSigSettings: *mut WINTRUST_SIGNATURE_SETTINGS,
-        }
-        union CRYPT_PROVIDER_DATA_0 {
-            pPDSip: *mut PROVDATA_SIP,
         }
         struct CRYPT_PROVIDER_DEFUSAGE {
             cbStruct: DWORD,
@@ -332,12 +331,11 @@ mod Windows {
         const SPC_JAVA_CLASS_DATA_STRUCT: LPCSTR = 2009;
         struct SPC_LINK {
             dwLinkChoice: DWORD,
-            Anonymous: SPC_LINK_0,
-        }
-        union SPC_LINK_0 {
-            pwszUrl: LPWSTR,
-            Moniker: SPC_SERIALIZED_OBJECT,
-            pwszFile: LPWSTR,
+            Anonymous: union {
+                pwszUrl: LPWSTR,
+                Moniker: SPC_SERIALIZED_OBJECT,
+                pwszFile: LPWSTR,
+            },
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const SPC_LINK_OBJID: String = "1.3.6.1.4.1.311.2.1.28";
@@ -478,21 +476,20 @@ mod Windows {
             dwUIChoice: DWORD,
             fdwRevocationChecks: DWORD,
             dwUnionChoice: DWORD,
-            Anonymous: WINTRUST_DATA_0,
+            Anonymous: union {
+                pFile: *mut WINTRUST_FILE_INFO,
+                pCatalog: *mut WINTRUST_CATALOG_INFO,
+                pBlob: *mut WINTRUST_BLOB_INFO,
+                pSgnr: *mut WINTRUST_SGNR_INFO,
+                pCert: *mut WINTRUST_CERT_INFO,
+                pDetachedSig: *mut WINTRUST_DETACHED_SIG_INFO,
+            },
             dwStateAction: DWORD,
             hWVTStateData: HANDLE,
             pwszURLReference: *mut WCHAR,
             dwProvFlags: DWORD,
             dwUIContext: DWORD,
             pSignatureSettings: *mut WINTRUST_SIGNATURE_SETTINGS,
-        }
-        union WINTRUST_DATA_0 {
-            pFile: *mut WINTRUST_FILE_INFO,
-            pCatalog: *mut WINTRUST_CATALOG_INFO,
-            pBlob: *mut WINTRUST_BLOB_INFO,
-            pSgnr: *mut WINTRUST_SGNR_INFO,
-            pCert: *mut WINTRUST_CERT_INFO,
-            pDetachedSig: *mut WINTRUST_DETACHED_SIG_INFO,
         }
         struct WINTRUST_DETACHED_SIG_BLOBS {
             cbContentObject: LARGE_INTEGER,
@@ -509,11 +506,10 @@ mod Windows {
         struct WINTRUST_DETACHED_SIG_INFO {
             cbStruct: DWORD,
             dwUnionChoice: DWORD,
-            Anonymous: WINTRUST_DETACHED_SIG_INFO_0,
-        }
-        union WINTRUST_DETACHED_SIG_INFO_0 {
-            pDetachedSigHandles: *mut WINTRUST_DETACHED_SIG_FILE_HANDLES,
-            pDetachedSigBlobs: *mut WINTRUST_DETACHED_SIG_BLOBS,
+            Anonymous: union {
+                pDetachedSigHandles: *mut WINTRUST_DETACHED_SIG_FILE_HANDLES,
+                pDetachedSigBlobs: *mut WINTRUST_DETACHED_SIG_BLOBS,
+            },
         }
         struct WINTRUST_FILE_INFO {
             cbStruct: DWORD,

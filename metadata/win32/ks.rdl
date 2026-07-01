@@ -22,20 +22,18 @@ mod Windows {
         const KSALLOCATOR_FLAG_NO_FRAME_INTEGRITY: i32 = 256;
         const KSALLOCATOR_FLAG_PARTIAL_READ_SUPPORT: i32 = 16;
         struct KSALLOCATOR_FRAMING {
-            Anonymous: KSALLOCATOR_FRAMING_0,
+            Anonymous: union {
+                OptionsFlags: ULONG,
+                RequirementsFlags: ULONG,
+            },
             PoolType: ULONG,
             Frames: ULONG,
             FrameSize: ULONG,
-            Anonymous2: KSALLOCATOR_FRAMING_1,
+            Anonymous2: union {
+                FileAlignment: ULONG,
+                FramePitch: LONG,
+            },
             Reserved: ULONG,
-        }
-        union KSALLOCATOR_FRAMING_0 {
-            OptionsFlags: ULONG,
-            RequirementsFlags: ULONG,
-        }
-        union KSALLOCATOR_FRAMING_1 {
-            FileAlignment: ULONG,
-            FramePitch: LONG,
         }
         struct KSALLOCATOR_FRAMING_EX {
             CountItems: ULONG,
@@ -105,17 +103,16 @@ mod Windows {
         const KSDATAFORMAT_TEMPORAL_COMPRESSION: i32 = 1;
         struct KSDATAFORMAT_TYPE_STREAM {}
         union KSDATARANGE {
-            Anonymous: KSDATARANGE_0,
+            Anonymous: struct {
+                FormatSize: ULONG,
+                Flags: ULONG,
+                SampleSize: ULONG,
+                Reserved: ULONG,
+                MajorFormat: GUID,
+                SubFormat: GUID,
+                Specifier: GUID,
+            },
             Alignment: LONGLONG,
-        }
-        struct KSDATARANGE_0 {
-            FormatSize: ULONG,
-            Flags: ULONG,
-            SampleSize: ULONG,
-            Reserved: ULONG,
-            MajorFormat: GUID,
-            SubFormat: GUID,
-            Specifier: GUID,
         }
         const KSDATARANGE_ATTRIBUTES: i32 = 2;
         const KSDATARANGE_BIT_ATTRIBUTES: i32 = 1;
@@ -142,12 +139,11 @@ mod Windows {
         type KSEVENT = KSIDENTIFIER;
         struct KSEVENTDATA {
             NotificationType: ULONG,
-            Anonymous: KSEVENTDATA_0,
-        }
-        union KSEVENTDATA_0 {
-            EventHandle: KSEVENTDATA_0_0,
-            SemaphoreHandle: KSEVENTDATA_0_1,
-            Alignment: KSEVENTDATA_0_2,
+            Anonymous: union {
+                EventHandle: KSEVENTDATA_0_0,
+                SemaphoreHandle: KSEVENTDATA_0_1,
+                Alignment: KSEVENTDATA_0_2,
+            },
         }
         struct KSEVENTDATA_0_0 {
             Event: HANDLE,
@@ -239,16 +235,14 @@ mod Windows {
         }
         const KSFRAMETIME_VARIABLESIZE: i32 = 1;
         struct KSIDENTIFIER {
-            Anonymous: KSIDENTIFIER_0,
-        }
-        union KSIDENTIFIER_0 {
-            Anonymous: KSIDENTIFIER_0_0,
-            Alignment: LONGLONG,
-        }
-        struct KSIDENTIFIER_0_0 {
-            Set: GUID,
-            Id: ULONG,
-            Flags: ULONG,
+            Anonymous: union {
+                Anonymous: struct {
+                    Set: GUID,
+                    Id: ULONG,
+                    Flags: ULONG,
+                },
+                Alignment: LONGLONG,
+            },
         }
         const KSINSTANCE_INDETERMINATE: u32 = 4294967295;
         struct KSINTERFACESETID_FileIo {}
@@ -385,28 +379,24 @@ mod Windows {
         const KSPRIORITY_NORMAL: i32 = 1073741824;
         type KSPROPERTY = KSIDENTIFIER;
         union KSPROPERTY_BOUNDS_LONG {
-            Anonymous: KSPROPERTY_BOUNDS_LONG_0,
-            Anonymous2: KSPROPERTY_BOUNDS_LONG_1,
+            Anonymous: struct {
+                SignedMinimum: LONG,
+                SignedMaximum: LONG,
+            },
+            Anonymous2: struct {
+                UnsignedMinimum: ULONG,
+                UnsignedMaximum: ULONG,
+            },
         }
         union KSPROPERTY_BOUNDS_LONGLONG {
-            Anonymous: KSPROPERTY_BOUNDS_LONGLONG_0,
-            Anonymous2: KSPROPERTY_BOUNDS_LONGLONG_1,
-        }
-        struct KSPROPERTY_BOUNDS_LONGLONG_0 {
-            SignedMinimum: LONGLONG,
-            SignedMaximum: LONGLONG,
-        }
-        struct KSPROPERTY_BOUNDS_LONGLONG_1 {
-            UnsignedMinimum: DWORDLONG,
-            UnsignedMaximum: DWORDLONG,
-        }
-        struct KSPROPERTY_BOUNDS_LONG_0 {
-            SignedMinimum: LONG,
-            SignedMaximum: LONG,
-        }
-        struct KSPROPERTY_BOUNDS_LONG_1 {
-            UnsignedMinimum: ULONG,
-            UnsignedMaximum: ULONG,
+            Anonymous: struct {
+                SignedMinimum: LONGLONG,
+                SignedMaximum: LONGLONG,
+            },
+            Anonymous2: struct {
+                UnsignedMinimum: DWORDLONG,
+                UnsignedMaximum: DWORDLONG,
+            },
         }
         #[repr(i32)]
         enum KSPROPERTY_CLOCK {
@@ -583,11 +573,10 @@ mod Windows {
         struct KSP_PIN {
             Property: KSPROPERTY,
             PinId: ULONG,
-            Anonymous: KSP_PIN_0,
-        }
-        union KSP_PIN_0 {
-            Reserved: ULONG,
-            Flags: ULONG,
+            Anonymous: union {
+                Reserved: ULONG,
+                Flags: ULONG,
+            },
         }
         struct KSP_TIMEFORMAT {
             Property: KSPROPERTY,
@@ -625,14 +614,13 @@ mod Windows {
         struct KSRELATIVEEVENT {
             Size: ULONG,
             Flags: ULONG,
-            Anonymous: KSRELATIVEEVENT_0,
+            Anonymous: union {
+                ObjectHandle: HANDLE,
+                ObjectPointer: PVOID,
+            },
             Reserved: PVOID,
             Event: KSEVENT,
             EventData: KSEVENTDATA,
-        }
-        union KSRELATIVEEVENT_0 {
-            ObjectHandle: HANDLE,
-            ObjectPointer: PVOID,
         }
         const KSRELATIVEEVENT_FLAG_HANDLE: i32 = 1;
         const KSRELATIVEEVENT_FLAG_POINTER: i32 = 2;
@@ -731,16 +719,14 @@ mod Windows {
         struct KSSTREAM_UVC_METADATATYPE_TIMESTAMP {
             PresentationTimeStamp: ULONG,
             SourceClockReference: ULONG,
-            Anonymous: KSSTREAM_UVC_METADATATYPE_TIMESTAMP_0,
+            Anonymous: union {
+                Anonymous: struct {
+                    _bitfield: USHORT,
+                },
+                SCRToken: USHORT,
+            },
             Reserved0: USHORT,
             Reserved1: ULONG,
-        }
-        union KSSTREAM_UVC_METADATATYPE_TIMESTAMP_0 {
-            Anonymous: KSSTREAM_UVC_METADATATYPE_TIMESTAMP_0_0,
-            SCRToken: USHORT,
-        }
-        struct KSSTREAM_UVC_METADATATYPE_TIMESTAMP_0_0 {
-            _bitfield: USHORT,
         }
         const KSSTREAM_UVC_SECURE_ATTRIBUTE_SIZE: i32 = 8192;
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
@@ -793,14 +779,13 @@ mod Windows {
             BusFlags: ULONG,
             Flags: ULONG,
             Frames: ULONG,
-            Anonymous: KS_FRAMING_ITEM_0,
+            Anonymous: union {
+                FileAlignment: ULONG,
+                FramePitch: LONG,
+            },
             MemoryTypeWeight: ULONG,
             PhysicalRange: KS_FRAMING_RANGE,
             FramingRange: KS_FRAMING_RANGE_WEIGHTED,
-        }
-        union KS_FRAMING_ITEM_0 {
-            FileAlignment: ULONG,
-            FramePitch: LONG,
         }
         struct KS_FRAMING_RANGE {
             MinFrameSize: ULONG,

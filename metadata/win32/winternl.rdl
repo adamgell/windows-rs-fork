@@ -63,12 +63,11 @@ mod Windows {
         const FILE_VALID_SET_FLAGS: i32 = 54;
         const FILE_WRITE_THROUGH: i32 = 2;
         struct IO_STATUS_BLOCK {
-            Anonymous: IO_STATUS_BLOCK_0,
+            Anonymous: union {
+                Status: NTSTATUS,
+                Pointer: PVOID,
+            },
             Information: ULONG_PTR,
-        }
-        union IO_STATUS_BLOCK_0 {
-            Status: NTSTATUS,
-            Pointer: PVOID,
         }
         #[repr(i32)]
         enum KEY_SET_INFORMATION_CLASS {
@@ -96,12 +95,11 @@ mod Windows {
             FullDllName: UNICODE_STRING,
             Reserved4: [BYTE; 8],
             Reserved5: [PVOID; 3],
-            Anonymous: LDR_DATA_TABLE_ENTRY_0,
+            Anonymous: union {
+                CheckSum: ULONG,
+                Reserved6: PVOID,
+            },
             TimeDateStamp: ULONG,
-        }
-        union LDR_DATA_TABLE_ENTRY_0 {
-            CheckSum: ULONG,
-            Reserved6: PVOID,
         }
         const LOGONID_CURRENT: u32 = 4294967295;
         #[library("ntdll.dll")]
