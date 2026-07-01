@@ -118,7 +118,7 @@ fn iface_methods(td: &TypeDef) -> BTreeSet<String> {
 #[test]
 fn parity() {
     let ours = load("../../../../target/win32/Windows.Win32.winmd");
-    let theirs = load("../../../../winmd/Windows.Win32.winmd");
+    let theirs = load("../../../../crates/libs/bindgen/default/Windows.Win32.winmd");
 
     let mut compared = 0usize;
     let mut kind_mismatch = 0usize;

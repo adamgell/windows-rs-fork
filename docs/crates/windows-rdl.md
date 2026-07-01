@@ -1607,7 +1607,7 @@ task, not noise.
 parity proven. **Single-TU model → keep** (the enum-collision ceiling is a measured 9 names, not a
 re-architecture trigger — see *Single-TU scaling* below). **CI gate landed:** `tool_win32` in the
 `gen` matrix (idempotent-regen). Two `#[ignore]`d probes against the reference winmd
-(`winmd/Windows.Win32.winmd`): `test_metadata::coverage_probe` (name-overlap %) and
+(`crates/libs/bindgen/default/Windows.Win32.winmd`): `test_metadata::coverage_probe` (name-overlap %) and
 `test_metadata::collision_probe` (the bounded single-TU enum-collision set). Run with
 `--test <probe> -- --ignored`.
 
@@ -2361,7 +2361,7 @@ builtins; the now-eliminated NETFXSDK) need an on-demand package.
 
 #### Coverage vs win32metadata (litmus)
 
-`test_metadata::coverage_probe` (`#[ignore]`d — needs the reference `winmd/Windows.Win32.winmd`)
+`test_metadata::coverage_probe` (`#[ignore]`d — needs the reference `crates/libs/bindgen/default/Windows.Win32.winmd`)
 diffs names ignoring namespace. Current: 49,434 vs 150,206 = **20.7%**, fidelity high within
 covered headers. Adding 8 system/crypto headers grew the corpus only +80 (already in the
 `windows.h` closure) — breadth is gated by scrape bugs, not the header list. See the Status

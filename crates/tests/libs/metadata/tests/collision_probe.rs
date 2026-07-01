@@ -10,7 +10,7 @@ use windows_metadata::reader::{Index, TypeCategory};
 #[ignore = "requires win32metadata reference winmd"]
 #[test]
 fn enum_constant_collisions() {
-    let theirs = "../../../../winmd/Windows.Win32.winmd";
+    let theirs = "../../../../crates/libs/bindgen/default/Windows.Win32.winmd";
     let index = Index::read(theirs).unwrap();
 
     // enumerator name -> set of "Namespace.EnumType" that declare it

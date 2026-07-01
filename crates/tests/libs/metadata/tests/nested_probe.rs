@@ -31,6 +31,9 @@ fn stats(label: &str, path: &str) {
 #[test]
 #[ignore]
 fn nested_stats() {
-    stats("reference ", "../../../../winmd/Windows.Win32.winmd");
+    stats(
+        "reference ",
+        "../../../../crates/libs/bindgen/default/Windows.Win32.winmd",
+    );
     stats("in-house  ", "../../../../target/win32/Windows.Win32.winmd");
 }

@@ -65,7 +65,7 @@ fn is_opaque_ptr_alias(td: &TypeDef) -> bool {
 #[ignore = "requires win32metadata reference winmd + a full in-house build"]
 fn delegate_gap() {
     let ours = load("../../../../target/win32/Windows.Win32.winmd");
-    let theirs = load("../../../../winmd/Windows.Win32.winmd");
+    let theirs = load("../../../../crates/libs/bindgen/default/Windows.Win32.winmd");
     let ours_by = by_name(ours);
     let theirs_by = by_name(theirs);
 

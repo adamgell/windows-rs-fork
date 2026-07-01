@@ -65,18 +65,32 @@ pub struct MetadataResolver {
 }
 
 impl MetadataResolver {
-    /// Load all `.winmd` files from `winmd_dir` and build the resolver.
+    /// Load all `.winmd` files from `winmd_dir` — plus the reference winmds
+    /// (`Windows.winmd`, `Windows.Win32.winmd`, `Windows.Wdk.winmd`) bundled in
+    /// `windows-bindgen`'s `default/` directory — and build the resolver.
+    ///
+    /// The reference winmds live only in `crates/libs/bindgen/default` (the single
+    /// source of truth); they are located relative to this crate's manifest so the
+    /// path resolves the same whether the tool is run from the repo root or a test's
+    /// crate directory.
     pub fn load(winmd_dir: &Path) -> Self {
-        let files: Vec<File> = std::fs::read_dir(winmd_dir)
-            .expect("cannot read winmd directory")
-            .filter_map(|e| e.ok())
-            .filter(|e| {
-                e.path()
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("winmd"))
-            })
-            .filter_map(|e| File::read(e.path()))
-            .collect();
+        let read_dir = |dir: &Path| -> Vec<File> {
+            std::fs::read_dir(dir)
+                .unwrap_or_else(|_| panic!("cannot read winmd directory {}", dir.display()))
+                .filter_map(|e| e.ok())
+                .filter(|e| {
+                    e.path()
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("winmd"))
+                })
+                .filter_map(|e| File::read(e.path()))
+                .collect()
+        };
+
+        let default_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../libs/bindgen/default");
+
+        let mut files = read_dir(winmd_dir);
+        files.extend(read_dir(&default_dir));
 
         assert!(
             !files.is_empty(),

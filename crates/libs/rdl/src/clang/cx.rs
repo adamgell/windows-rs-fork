@@ -521,6 +521,12 @@ impl Cursor {
         }
     }
 
+    /// Returns the cursor referenced by this cursor (e.g. the declaration a
+    /// `CXCursor_TypeRef` points at), or a null cursor when there is none.
+    pub fn referenced(&self) -> Self {
+        Self(unsafe { clang_getCursorReferenced(self.0) })
+    }
+
     /// Returns true if this struct/class cursor has at least one pure-virtual method, indicating
     /// that it is a COM-style abstract interface rather than a plain data struct.
     ///

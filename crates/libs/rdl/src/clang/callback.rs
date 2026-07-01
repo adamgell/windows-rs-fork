@@ -50,12 +50,36 @@ impl Callback {
         let return_type = fn_type.fn_result_type().to_type(parser);
 
         // Get parameter names from the TypedefDecl cursor's ParmDecl children.
-        let param_names: Vec<String> = cursor
+        let mut param_names: Vec<String> = cursor
             .children()
             .into_iter()
             .filter(|c| c.kind() == CXCursor_ParmDecl)
             .map(|c| c.name())
             .collect();
+
+        // Two-level typedefs (`typedef RET NAME(ARGS); typedef NAME *PNAME;`, as with
+        // winnt.h's `TP_SIMPLE_CALLBACK` / `PTP_SIMPLE_CALLBACK`) carry the parameter
+        // names on the base function-type declaration, not on the pointer typedef we
+        // are visiting.  When the visited cursor has no named parameters, follow its
+        // `TypeRef` child to the base declaration and read the names from there.
+        if param_names.iter().all(|n| n.is_empty()) {
+            if let Some(referenced) = cursor
+                .children()
+                .into_iter()
+                .find(|c| c.kind() == CXCursor_TypeRef)
+                .map(|c| c.referenced())
+            {
+                let inherited: Vec<String> = referenced
+                    .children()
+                    .into_iter()
+                    .filter(|c| c.kind() == CXCursor_ParmDecl)
+                    .map(|c| c.name())
+                    .collect();
+                if inherited.iter().any(|n| !n.is_empty()) {
+                    param_names = inherited;
+                }
+            }
+        }
 
         let num_args = fn_type.num_arg_types();
         let mut params = vec![];
