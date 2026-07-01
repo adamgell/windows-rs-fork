@@ -117,11 +117,12 @@ impl Const {
     ///
     /// # Type inference
     ///
-    /// `clang_getEnumConstantDeclValue` returns a signed 64-bit integer.  We
-    /// apply Windows LLP64 conventions: if the value fits in `i32` it is
-    /// emitted as `i32`; otherwise as `i64`.  Explicitly unsigned macros (e.g.
-    /// `0xFFFFFFFFU`) are handled correctly by the token-based parser and
-    /// therefore never reach this path.
+    /// `clang_getEnumConstantDeclValue` returns a signed 64-bit integer. A
+    /// non-negative result defaults to unsigned (`u32`, widening to `u64`),
+    /// matching the Win32 metadata convention for flag and mask macros; a
+    /// negative result stays signed (`i32`, widening to `i64`). Explicitly
+    /// unsigned macros (e.g. `0xFFFFFFFFU`) are handled by the token-based
+    /// parser and never reach this path.
     pub fn evaluate_macros(
         input: &str,
         names: &[String],
@@ -253,7 +254,16 @@ fn collect_eval_results(tu: &TranslationUnit) -> Result<Vec<Const>, Error> {
             let const_name = constant.name();
             if let Some(original_name) = const_name.strip_prefix("__rdl_eval_") {
                 let raw = constant.enum_value();
-                let value = if let Ok(v) = i32::try_from(raw) {
+                // Non-negative results default to unsigned (matching the Win32
+                // metadata convention for flag/mask macros); negative results
+                // stay signed. Widen to 64-bit only on overflow of the 32-bit type.
+                let value = if raw >= 0 {
+                    if let Ok(v) = u32::try_from(raw) {
+                        metadata::Value::U32(v)
+                    } else {
+                        metadata::Value::U64(raw as u64)
+                    }
+                } else if let Ok(v) = i32::try_from(raw) {
                     metadata::Value::I32(v)
                 } else {
                     metadata::Value::I64(raw)
@@ -389,6 +399,44 @@ fn parse_body(
         ] if lp == "(" && rp == ")" && minus == "-" => {
             parse_named_cast(namespace, ref_map, header_names, ty, lit, true)
         }
+        // ((KEYWORD)VALUE) — double-paren builtin-keyword cast, e.g. `((int)5)`.
+        [
+            (CXToken_Punctuation, lp1),
+            (CXToken_Punctuation, lp2),
+            (CXToken_Keyword, kw),
+            (CXToken_Punctuation, rp1),
+            (CXToken_Literal, lit),
+            (CXToken_Punctuation, rp2),
+        ] if lp1 == "(" && lp2 == "(" && rp1 == ")" && rp2 == ")" => {
+            parse_keyword_cast(kw, lit, false)
+        }
+        // ((KEYWORD)-VALUE) — double-paren builtin-keyword negated cast.
+        [
+            (CXToken_Punctuation, lp1),
+            (CXToken_Punctuation, lp2),
+            (CXToken_Keyword, kw),
+            (CXToken_Punctuation, rp1),
+            (CXToken_Punctuation, minus),
+            (CXToken_Literal, lit),
+            (CXToken_Punctuation, rp2),
+        ] if lp1 == "(" && lp2 == "(" && rp1 == ")" && minus == "-" && rp2 == ")" => {
+            parse_keyword_cast(kw, lit, true)
+        }
+        // (KEYWORD)VALUE — single-paren builtin-keyword cast.
+        [
+            (CXToken_Punctuation, lp),
+            (CXToken_Keyword, kw),
+            (CXToken_Punctuation, rp),
+            (CXToken_Literal, lit),
+        ] if lp == "(" && rp == ")" => parse_keyword_cast(kw, lit, false),
+        // (KEYWORD)-VALUE — single-paren builtin-keyword negated cast.
+        [
+            (CXToken_Punctuation, lp),
+            (CXToken_Keyword, kw),
+            (CXToken_Punctuation, rp),
+            (CXToken_Punctuation, minus),
+            (CXToken_Literal, lit),
+        ] if lp == "(" && rp == ")" && minus == "-" => parse_keyword_cast(kw, lit, true),
         _ => parse_nested_cast(body, namespace, ref_map, header_names),
     }
 }
@@ -405,9 +453,8 @@ fn native_encoding_attr(encoding: &str) -> TokenStream {
 /// Parse a C integer or string literal spelling into a [`metadata::Value`].
 ///
 /// Integer literals may carry type suffixes (`L`, `U`, `LL`, `ULL`) and use
-/// hexadecimal (`0x…`) or decimal notation.  The value's type follows the C
-/// integer-constant typing rules under Windows LLP64 (`int`/`long` = 32-bit,
-/// `long long` = 64-bit); see [`integer_value`].
+/// hexadecimal (`0x…`) or decimal notation.  Non-negative integer constants
+/// default to unsigned (`u32`, widening to `u64`); see [`integer_value`].
 fn parse_literal(lit: &str, negate: bool) -> Option<metadata::Value> {
     // Wide string literal (L"...").
     if lit.starts_with("L\"") {
@@ -434,78 +481,48 @@ fn parse_literal(lit: &str, negate: bool) -> Option<metadata::Value> {
 
     // Integer literal — strip suffix to isolate the digits.
     let (digits, suffix) = split_int_suffix(lit);
-    let hex = digits.starts_with("0x") || digits.starts_with("0X");
     let raw: u64 = parse_int_digits(digits)?;
 
-    integer_value(raw, hex, suffix, negate)
+    integer_value(raw, suffix, negate)
 }
 
-/// Choose the [`metadata::Value`] for a C integer literal following the C
-/// integer-constant typing rules under Windows LLP64 (`int`/`long` = 32-bit,
-/// `long long` = 64-bit).
+/// Choose the [`metadata::Value`] for a C integer literal.
 ///
-/// The literal's type is the first candidate that can represent the value, where
-/// the candidate list is set by the suffix and base per the C standard: a `u`/`U`
-/// suffix restricts to unsigned types; `ll`/`LL` raises the minimum width to
-/// 64-bit; and hexadecimal/octal constants (unlike decimal) may fall back to the
-/// unsigned type of each width tier. So an unsuffixed `0x80000000` overflows
-/// `int` and becomes `unsigned int` → `u32`, faithful to its C type, rather than
-/// being reinterpreted as a negative `i32`.
-fn integer_value(raw: u64, hex: bool, suffix: &str, negate: bool) -> Option<metadata::Value> {
+/// Win32 `#define` constants overwhelmingly denote unsigned domains — `DWORD`
+/// flags, bit masks, and error codes — so a non-negative constant defaults to
+/// the narrowest unsigned type that holds it (`u32`, widening to `u64`). This
+/// mirrors the Windows metadata convention and, crucially, does not let a C
+/// literal's incidental signedness dictate the semantic type: the `L` in
+/// `#define ERROR_NO_UNICODE_TRANSLATION 1113L` marks width, not signedness, so
+/// the constant is still emitted as `u32`. A negated constant (`-1`) is signed
+/// (`i32`, widening to `i64`); an explicit `ll`/`LL` suffix forces 64-bit width.
+fn integer_value(raw: u64, suffix: &str, negate: bool) -> Option<metadata::Value> {
     let suffix = suffix.to_ascii_uppercase();
     let has_u = suffix.contains('U');
     let force_wide = suffix.contains("LL");
 
-    // A `u`-suffixed magnitude is unsigned and cannot be negated.
-    if negate && has_u {
+    if negate {
+        // A `u`-suffixed magnitude is unsigned and cannot be negated.
+        if has_u {
+            return None;
+        }
+        // A negated constant is signed; pick the narrowest signed type whose
+        // magnitude holds `raw`.
+        if !force_wide && raw <= i32::MAX as u64 {
+            return Some(metadata::Value::I32((raw as i32).wrapping_neg()));
+        }
+        if raw <= i64::MAX as u64 {
+            return Some(metadata::Value::I64((raw as i64).wrapping_neg()));
+        }
         return None;
     }
 
-    // Candidate (unsigned, wide) types in C priority order: for each width tier
-    // (32 then 64) try signed before unsigned.
-    for &wide in &[false, true] {
-        if force_wide && !wide {
-            continue;
-        }
-        for &unsigned in &[false, true] {
-            // Signed is skipped for `u`-suffixed literals; the unsigned fallback
-            // exists only for `u`-suffixed or hex/octal literals (decimal
-            // constants never select an unsigned type).
-            if unsigned && !(has_u || hex) {
-                continue;
-            }
-            if !unsigned && has_u {
-                continue;
-            }
-            let fits = match (unsigned, wide) {
-                (false, false) => raw <= i32::MAX as u64,
-                (true, false) => raw <= u32::MAX as u64,
-                (false, true) => raw <= i64::MAX as u64,
-                (true, true) => true,
-            };
-            if !fits {
-                continue;
-            }
-            // A negated value that only fits an unsigned type is not representable.
-            if negate && unsigned {
-                return None;
-            }
-            return Some(match (unsigned, wide) {
-                (false, false) => {
-                    let v = raw as i32;
-                    metadata::Value::I32(if negate { v.wrapping_neg() } else { v })
-                }
-                (true, false) => metadata::Value::U32(raw as u32),
-                (false, true) => {
-                    let v = raw as i64;
-                    metadata::Value::I64(if negate { v.wrapping_neg() } else { v })
-                }
-                (true, true) => metadata::Value::U64(raw),
-            });
-        }
+    // Non-negative constants default to unsigned, widened to `u64` only when
+    // they overflow `u32` or carry an explicit `ll`/`LL` width suffix.
+    if !force_wide && raw <= u32::MAX as u64 {
+        return Some(metadata::Value::U32(raw as u32));
     }
-
-    None
+    Some(metadata::Value::U64(raw))
 }
 
 /// Parse a C literal spelling and produce a [`metadata::Value::EnumValue`] with
@@ -515,6 +532,34 @@ fn integer_value(raw: u64, hex: bool, suffix: &str, negate: bool) -> Option<meta
 /// of the literal reinterpreted as `i64`).  It will be emitted as a
 /// decimal literal in the RDL and reinterpreted according to the actual
 /// underlying type of `type_name` during the reader/writer roundtrip.
+/// Parse a builtin-keyword integer cast (`(int)5`, `((long)0x80000000)`) into a
+/// primitive [`metadata::Value`], honouring the cast type's width and signedness.
+///
+/// Unlike the general unsigned default applied to bare integer constants, an
+/// explicit `(int)`/`(long)` cast is a deliberate signedness signal from the
+/// header author (e.g. `CW_USEDEFAULT = (int)0x80000000` is `INT_MIN`), so the
+/// cast type is preserved. Keywords with no single-token scalar mapping (e.g.
+/// `unsigned`, `long long`) return `None` and defer to the evaluation path.
+fn parse_keyword_cast(kw: &str, lit: &str, negate: bool) -> Option<metadata::Value> {
+    let ty = keyword_scalar(kw)?;
+    let (digits, _suffix) = split_int_suffix(lit);
+    let raw: u64 = parse_int_digits(digits)?;
+    scalar_value(&ty, raw, negate)
+}
+
+/// Maps a single C builtin integer *keyword* to its primitive [`metadata::Type`]
+/// under LLP64 (`long` = 32-bit). Multi-token spellings (`unsigned int`,
+/// `long long`) are not handled here and fall through to the evaluation path.
+fn keyword_scalar(name: &str) -> Option<metadata::Type> {
+    Some(match name {
+        "char" => metadata::Type::I8,
+        "short" => metadata::Type::I16,
+        "int" | "long" => metadata::Type::I32,
+        "unsigned" => metadata::Type::U32,
+        _ => return None,
+    })
+}
+
 fn parse_named_cast(
     namespace: &str,
     ref_map: &HashMap<String, String>,
