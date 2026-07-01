@@ -339,6 +339,32 @@ fn resolve_one(reader: &Reader, entry: &FilterEntry) -> Vec<ResolvedFilter> {
         return vec![base(ResolvedKind::Namespace(full_path))];
     }
 
+    // Bare type with members: no namespace prefix matched, so treat the first
+    // segment as a type searched across all namespaces and the rest as members.
+    // This lets `--flat` filters drop namespaces entirely (e.g. `IAgileReference::Resolve`
+    // instead of `Windows::Win32::System::WinRT::IAgileReference::Resolve`), resolving
+    // identically against both namespaced and flat metadata.
+    let type_name = &segments[0];
+    let member_segments = &segments[1..];
+    let mut results = Vec::new();
+    for (namespace, types) in reader.iter() {
+        if types.get(type_name.as_str()).is_some() {
+            let members = if member_segments == ["*"] {
+                vec!["*".to_string()]
+            } else {
+                member_segments.to_vec()
+            };
+            results.push(base(ResolvedKind::Members {
+                namespace: namespace.to_string(),
+                name: type_name.clone(),
+                members,
+            }));
+        }
+    }
+    if !results.is_empty() {
+        return results;
+    }
+
     panic!("could not resolve filter entry `{}`", segments.join("::"));
 }
 

@@ -1397,17 +1397,35 @@ coalesce and the nested-`#[arch]` suppression landed and the corpus was regenera
   design** — we faithfully preserve the source typedef names (`DWORD`, `GUID`, `LPCWSTR`,
   `SQLRETURN`, `MMRESULT`, `JET_COLUMNID`, `GLenum`) where win32metadata canonicalizes to primitives
   (`U32`, `Guid`, `PWSTR`, `I16`, `F64`). This is the intended "faithful to the source" direction.
-- **The genuinely actionable residual is the 66 *kind* mismatches:** function-pointer typedefs we
-  emit as `struct` where win32metadata emits `delegate` (`WNDPROC`, `FONTENUMPROCA`,
-  `WAITORTIMERCALLBACK`, `PGET_RUNTIME_FUNCTION_CALLBACK`, …); integer typedefs win32metadata folds
-  into named `enum`s (`ALG_ID`, `POINTER_FLAGS`, `INTERNET_SCHEME`, `SECURITY_DESCRIPTOR_CONTROL`,
-  …); and a few COM interfaces still captured as `struct` (`IPrintDocumentPackageTarget`). Delegates
-  are the highest-value next item (they affect callback ergonomics); enum-folding is partly a
-  deliberate divergence from win32metadata's higher-level style and needs a policy decision.
+- **The 66 *kind* mismatches break down into three groups, only one of which is actionable.**
+  1. **Delegates — not a defect (verified 2026-07).** Function-pointer typedefs *are* correctly emitted
+     as `delegate`s (`System.MulticastDelegate` + `Invoke` + `UnmanagedFunctionPointerAttribute`) — this
+     is what `extern fn NAME(...)` *without* `#[library]` encodes to (`reader/callback.rs`). `WNDPROC`,
+     `DLGPROC`, `FARPROC`, `PFIBER_START_ROUTINE`, etc. all match win32metadata. The 21 names the probe
+     still flags as `theirs=delegate ours=struct` are **not** structs-instead-of-delegates; they are:
+     (a) **NativeTypedef aliases to a delegate** — `type LPTHREAD_START_ROUTINE = PTHREAD_START_ROUTINE`,
+     `FONTENUMPROCA = OLDFONTENUMPROCA`, `WAITORTIMERCALLBACK = WAITORTIMERCALLBACKFUNC`, … (11 names),
+     where the *target* is a correct delegate; we faithfully keep the header's two-level typedef while
+     win32metadata flattens it (a NativeTypedef renders as a struct, hence the probe's "struct"); and
+     (b) **NativeTypedef pointers to a delegate** — `type PGET_RUNTIME_FUNCTION_CALLBACK = *mut GET_RUNTIME_FUNCTION_CALLBACK`,
+     `PINSTALLUI_HANDLER_RECORD`, `LPINTERNET_STATUS_CALLBACK`, … (6 names), pointer-to-function-pointer
+     preserved faithfully. The only genuine defect is **2 variadic function-pointer typedefs** (`DBGPRINT`,
+     `PWINDBG_OUTPUT_ROUTINE`, both `(..., ...)`): metadata delegates cannot express a `...`, so
+     `Callback::parse` skips them and `typedef.rs` emits an ABI-faithful pointer-sized opaque `*mut u8`
+     (same convention as an inline function-pointer field). win32metadata emits a delegate; ours is
+     size-correct but loses the (metadata-inexpressible) variadic signature. Two obscure debug callbacks —
+     not worth a variadic-delegate encoder + bindgen lowering.
+  2. **Enum folding (policy, not a bug).** Integer typedefs win32metadata promotes to named `enum`s
+     (`ALG_ID`, `INTERNET_SCHEME`, `SECURITY_DESCRIPTOR_CONTROL`, `ADDRESS_FAMILY`, …) we emit as the
+     faithful underlying integer typedef. This is a deliberate divergence from win32metadata's editorial
+     style; adopting it needs a policy decision, not a scrape fix.
+  3. **COM interfaces captured as `struct`** (`IPrintDocumentPackageTarget`, `ID3DBlob`, `IContext`,
+     `IEnumContextProps`, `IRowsetExactScroll`, `MFASYNCRESULT`, `RTWQASYNCRESULT` — 7 names). These are
+     the genuinely actionable kind mismatches: a handful of interfaces the COM detection still misses.
 
 Pipeline proven end-to-end: `clang → rdl → winmd → bindgen --sys → compiles`. Roadmap §1–§5
 landed; §6 (IDL/COM) partial via the SAL shim; §7 (round-trip) untouched. No structural
-fidelity regression on the covered surface — every delta is one of the three nominal patterns.
+fidelity regression on the covered surface — every delta is one of the patterns above.
 
 **Self-sustaining verdict: close in fidelity, far in breadth, and the design scales.** Within
 scraped headers we match or beat win32metadata (incl. CONTEXT/#3761), and already emit **20,975 names
