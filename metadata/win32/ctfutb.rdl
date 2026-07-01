@@ -15,7 +15,7 @@ mod Windows {
             fn OnThreadItemChange(&self, dwThreadId: DWORD) -> HRESULT;
             fn OnModalInput(&self, dwThreadId: DWORD, uMsg: UINT, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
             fn ShowFloating(&self, dwFlags: DWORD) -> HRESULT;
-            fn GetItemFloatingRect(&self, dwThreadId: DWORD, rguid: &GUID, prc: *mut RECT) -> HRESULT;
+            fn GetItemFloatingRect(&self, dwThreadId: DWORD, rguid: *const GUID, prc: *mut RECT) -> HRESULT;
         }
         #[guid(0x73540d69_edeb_4ee9_96c9_23aa30b25916)]
         interface ITfLangBarItem: IUnknown {
@@ -56,12 +56,12 @@ mod Windows {
         #[guid(0xba468c55_9956_4fb1_a59d_52a7dd7cc6aa)]
         interface ITfLangBarItemMgr: IUnknown {
             fn EnumItems(&self, ppEnum: *mut IEnumTfLangBarItems) -> HRESULT;
-            fn GetItem(&self, rguid: &GUID, ppItem: *mut ITfLangBarItem) -> HRESULT;
+            fn GetItem(&self, rguid: *const GUID, ppItem: *mut ITfLangBarItem) -> HRESULT;
             fn AddItem(&self, punk: ITfLangBarItem) -> HRESULT;
             fn RemoveItem(&self, punk: ITfLangBarItem) -> HRESULT;
-            fn AdviseItemSink(&self, punk: ITfLangBarItemSink, pdwCookie: *mut DWORD, rguidItem: &GUID) -> HRESULT;
+            fn AdviseItemSink(&self, punk: ITfLangBarItemSink, pdwCookie: *mut DWORD, rguidItem: *const GUID) -> HRESULT;
             fn UnadviseItemSink(&self, dwCookie: DWORD) -> HRESULT;
-            fn GetItemFloatingRect(&self, dwThreadId: DWORD, rguid: &GUID, prc: *mut RECT) -> HRESULT;
+            fn GetItemFloatingRect(&self, dwThreadId: DWORD, rguid: *const GUID, prc: *mut RECT) -> HRESULT;
             fn GetItemsStatus(&self, ulCount: ULONG, prgguid: *const GUID, pdwStatus: *mut DWORD) -> HRESULT;
             fn GetItemNum(&self, pulCount: *mut ULONG) -> HRESULT;
             fn GetItems(&self, ulCount: ULONG, ppItem: *mut ITfLangBarItem, pInfo: *mut TF_LANGBARITEMINFO, pdwStatus: *mut DWORD, #[in] #[out] pcFetched: *mut ULONG) -> HRESULT;
@@ -76,7 +76,7 @@ mod Windows {
         interface ITfLangBarMgr: IUnknown {
             fn AdviseEventSink(&self, pSink: ITfLangBarEventSink, hwnd: HWND, dwFlags: DWORD, #[in] pdwCookie: *mut DWORD) -> HRESULT;
             fn UnadviseEventSink(&self, dwCookie: DWORD) -> HRESULT;
-            fn GetThreadMarshalInterface(&self, dwThreadId: DWORD, dwType: DWORD, riid: &IID, ppunk: *mut IUnknown) -> HRESULT;
+            fn GetThreadMarshalInterface(&self, dwThreadId: DWORD, dwType: DWORD, riid: *const IID, ppunk: *mut IUnknown) -> HRESULT;
             fn GetThreadLangBarItemMgr(&self, dwThreadId: DWORD, pplbi: *mut ITfLangBarItemMgr, pdwThreadid: *mut DWORD) -> HRESULT;
             fn GetInputProcessorProfiles(&self, dwThreadId: DWORD, ppaip: *mut ITfInputProcessorProfiles, pdwThreadid: *mut DWORD) -> HRESULT;
             fn RestoreLastFocus(&self, pdwThreadId: *mut DWORD, fPrev: BOOL) -> HRESULT;

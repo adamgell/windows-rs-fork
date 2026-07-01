@@ -989,12 +989,28 @@ impl Type {
                 }
             }
             CXType_LValueReference => {
+                // A C++ reference (`T&` / `const T&`) has no ABI representation of
+                // its own; it is passed exactly like a pointer. `RefConst`/`RefMut`
+                // model WinRT logical metadata (`ELEMENT_TYPE_CMOD_REQD IsConst` /
+                // `BYREF`), not the C/Rust ABI, so map references to pointers to
+                // match the true calling convention (as win32metadata does).
                 let pointee = self.pointee_type();
+                // Interface types are implied pointers in Windows metadata: `IA&`
+                // is written as `IA`, mirroring the `IA*` handling above.
+                if pointee.is_interface() {
+                    return pointee.to_type(parser);
+                }
                 let inner = pointee.to_type(parser);
                 if pointee.is_const() {
-                    metadata::Type::RefConst(Box::new(inner))
+                    match inner {
+                        metadata::Type::PtrConst(t, n) => metadata::Type::PtrConst(t, n + 1),
+                        inner => metadata::Type::PtrConst(Box::new(inner), 1),
+                    }
                 } else {
-                    metadata::Type::RefMut(Box::new(inner))
+                    match inner {
+                        metadata::Type::PtrMut(t, n) => metadata::Type::PtrMut(t, n + 1),
+                        inner => metadata::Type::PtrMut(Box::new(inner), 1),
+                    }
                 }
             }
             CXType_ConstantArray => {

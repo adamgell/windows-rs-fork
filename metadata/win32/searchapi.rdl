@@ -84,10 +84,10 @@ mod Windows {
         }
         #[guid(0x1551aea5_5d66_4b11_86f5_d5634cb211b9)]
         interface IRowsetEvents: IUnknown {
-            fn OnNewItem(&self, itemID: &PROPVARIANT, newItemState: ROWSETEVENT_ITEMSTATE) -> HRESULT;
-            fn OnChangedItem(&self, itemID: &PROPVARIANT, rowsetItemState: ROWSETEVENT_ITEMSTATE, changedItemState: ROWSETEVENT_ITEMSTATE) -> HRESULT;
-            fn OnDeletedItem(&self, itemID: &PROPVARIANT, deletedItemState: ROWSETEVENT_ITEMSTATE) -> HRESULT;
-            fn OnRowsetEvent(&self, eventType: ROWSETEVENT_TYPE, eventData: &PROPVARIANT) -> HRESULT;
+            fn OnNewItem(&self, itemID: *const PROPVARIANT, newItemState: ROWSETEVENT_ITEMSTATE) -> HRESULT;
+            fn OnChangedItem(&self, itemID: *const PROPVARIANT, rowsetItemState: ROWSETEVENT_ITEMSTATE, changedItemState: ROWSETEVENT_ITEMSTATE) -> HRESULT;
+            fn OnDeletedItem(&self, itemID: *const PROPVARIANT, deletedItemState: ROWSETEVENT_ITEMSTATE) -> HRESULT;
+            fn OnRowsetEvent(&self, eventType: ROWSETEVENT_TYPE, eventData: *const PROPVARIANT) -> HRESULT;
         }
         #[guid(0x42811652_079d_481b_87a2_09a69ecc5f44)]
         interface IRowsetPrioritization: IUnknown {
@@ -120,7 +120,7 @@ mod Windows {
             fn GetURLIndexingState(&self, pszURL: LPCWSTR, #[retval] pdwState: *mut DWORD) -> HRESULT;
             fn GetPersistentItemsChangedSink(&self, #[retval] ppISearchPersistentItemsChangedSink: *mut ISearchPersistentItemsChangedSink) -> HRESULT;
             fn RegisterViewForNotification(&self, pszView: LPCWSTR, pViewChangedSink: ISearchViewChangedSink, pdwCookie: *mut DWORD) -> HRESULT;
-            fn GetItemsChangedSink(&self, pISearchNotifyInlineSite: ISearchNotifyInlineSite, riid: &IID, ppv: *mut *mut void, pGUIDCatalogResetSignature: *mut GUID, pGUIDCheckPointSignature: *mut GUID, pdwLastCheckPointNumber: *mut DWORD) -> HRESULT;
+            fn GetItemsChangedSink(&self, pISearchNotifyInlineSite: ISearchNotifyInlineSite, riid: *const IID, ppv: *mut *mut void, pGUIDCatalogResetSignature: *mut GUID, pGUIDCheckPointSignature: *mut GUID, pdwLastCheckPointNumber: *mut DWORD) -> HRESULT;
             fn UnregisterViewForNotification(&self, dwCookie: DWORD) -> HRESULT;
             fn SetExtensionClusion(&self, pszExtension: LPCWSTR, fExclude: BOOL) -> HRESULT;
             fn EnumerateExcludedExtensions(&self, #[retval] ppExtensions: *mut IEnumString) -> HRESULT;
@@ -172,8 +172,8 @@ mod Windows {
         interface ISearchLanguageSupport: IUnknown {
             fn SetDiacriticSensitivity(&self, fDiacriticSensitive: BOOL) -> HRESULT;
             fn GetDiacriticSensitivity(&self, #[retval] pfDiacriticSensitive: *mut BOOL) -> HRESULT;
-            fn LoadWordBreaker(&self, lcid: LCID, riid: &IID, ppWordBreaker: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
-            fn LoadStemmer(&self, lcid: LCID, riid: &IID, ppStemmer: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
+            fn LoadWordBreaker(&self, lcid: LCID, riid: *const IID, ppWordBreaker: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
+            fn LoadStemmer(&self, lcid: LCID, riid: *const IID, ppStemmer: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
             fn IsPrefixNormalized(&self, pwcsQueryToken: LPCWSTR, cwcQueryToken: ULONG, pwcsDocumentToken: LPCWSTR, cwcDocumentToken: ULONG, pulPrefixLength: *mut ULONG) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef69)]
@@ -207,7 +207,7 @@ mod Windows {
         #[guid(0xb5702e61_e75c_4b64_82a1_6cb4f832fccf)]
         interface ISearchNotifyInlineSite: IUnknown {
             fn OnItemIndexedStatusChange(&self, sipStatus: SEARCH_INDEXING_PHASE, dwNumEntries: DWORD, rgItemStatusEntries: [SEARCH_ITEM_INDEXING_STATUS; 0]) -> HRESULT;
-            fn OnCatalogStatusChange(&self, guidCatalogResetSignature: &GUID, guidCheckPointSignature: &GUID, dwLastCheckPointNumber: DWORD) -> HRESULT;
+            fn OnCatalogStatusChange(&self, guidCatalogResetSignature: *const GUID, guidCheckPointSignature: *const GUID, dwLastCheckPointNumber: DWORD) -> HRESULT;
         }
         #[guid(0xa2ffdf9b_4758_4f84_b729_df81a1a0612f)]
         interface ISearchPersistentItemsChangedSink: IUnknown {
@@ -374,7 +374,7 @@ mod Windows {
         #[guid(0x5cc51041_c8d2_41d7_bca3_9e9e286297dc)]
         interface IUrlAccessor4: IUrlAccessor3 {
             fn ShouldIndexItemContent(&self, pfIndexContent: *mut BOOL) -> HRESULT;
-            fn ShouldIndexProperty(&self, key: &PROPERTYKEY, pfIndexProperty: *mut BOOL) -> HRESULT;
+            fn ShouldIndexProperty(&self, key: *const PROPERTYKEY, pfIndexProperty: *mut BOOL) -> HRESULT;
         }
         type PRIORITIZE_FLAGS = i32;
         #[repr(i32)]

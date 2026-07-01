@@ -23,8 +23,8 @@ mod Windows {
         }
         #[guid(0xa65af77e_969a_4a2e_8aca_33bb7cbb1235)]
         interface IDefaultLocation: IUnknown {
-            fn SetReport(&self, reportType: &IID, pLocationReport: ILocationReport) -> HRESULT;
-            fn GetReport(&self, reportType: &IID, #[retval] ppLocationReport: *mut ILocationReport) -> HRESULT;
+            fn SetReport(&self, reportType: *const IID, pLocationReport: ILocationReport) -> HRESULT;
+            fn GetReport(&self, reportType: *const IID, #[retval] ppLocationReport: *mut ILocationReport) -> HRESULT;
         }
         #[guid(0x16ff1a34_9e30_42c3_b44d_e22513b5767a)]
         interface IDispCivicAddressReport: IDispatch {
@@ -75,20 +75,20 @@ mod Windows {
         }
         #[guid(0xab2ece69_56d9_4f28_b525_de1b0ee44237)]
         interface ILocation: IUnknown {
-            fn RegisterForReport(&self, pEvents: ILocationEvents, reportType: &IID, dwRequestedReportInterval: DWORD) -> HRESULT;
-            fn UnregisterForReport(&self, reportType: &IID) -> HRESULT;
-            fn GetReport(&self, reportType: &IID, #[retval] ppLocationReport: *mut ILocationReport) -> HRESULT;
-            fn GetReportStatus(&self, reportType: &IID, #[retval] pStatus: *mut LOCATION_REPORT_STATUS) -> HRESULT;
-            fn GetReportInterval(&self, reportType: &IID, #[retval] pMilliseconds: *mut DWORD) -> HRESULT;
-            fn SetReportInterval(&self, reportType: &IID, millisecondsRequested: DWORD) -> HRESULT;
-            fn GetDesiredAccuracy(&self, reportType: &IID, #[retval] pDesiredAccuracy: *mut LOCATION_DESIRED_ACCURACY) -> HRESULT;
-            fn SetDesiredAccuracy(&self, reportType: &IID, desiredAccuracy: LOCATION_DESIRED_ACCURACY) -> HRESULT;
+            fn RegisterForReport(&self, pEvents: ILocationEvents, reportType: *const IID, dwRequestedReportInterval: DWORD) -> HRESULT;
+            fn UnregisterForReport(&self, reportType: *const IID) -> HRESULT;
+            fn GetReport(&self, reportType: *const IID, #[retval] ppLocationReport: *mut ILocationReport) -> HRESULT;
+            fn GetReportStatus(&self, reportType: *const IID, #[retval] pStatus: *mut LOCATION_REPORT_STATUS) -> HRESULT;
+            fn GetReportInterval(&self, reportType: *const IID, #[retval] pMilliseconds: *mut DWORD) -> HRESULT;
+            fn SetReportInterval(&self, reportType: *const IID, millisecondsRequested: DWORD) -> HRESULT;
+            fn GetDesiredAccuracy(&self, reportType: *const IID, #[retval] pDesiredAccuracy: *mut LOCATION_DESIRED_ACCURACY) -> HRESULT;
+            fn SetDesiredAccuracy(&self, reportType: *const IID, desiredAccuracy: LOCATION_DESIRED_ACCURACY) -> HRESULT;
             fn RequestPermissions(&self, hParent: HWND, #[in] pReportTypes: *mut IID, count: ULONG, fModal: BOOL) -> HRESULT;
         }
         #[guid(0xcae02bbf_798b_4508_a207_35a7906dc73d)]
         interface ILocationEvents: IUnknown {
-            fn OnLocationChanged(&self, reportType: &IID, pLocationReport: ILocationReport) -> HRESULT;
-            fn OnStatusChanged(&self, reportType: &IID, newStatus: LOCATION_REPORT_STATUS) -> HRESULT;
+            fn OnLocationChanged(&self, reportType: *const IID, pLocationReport: ILocationReport) -> HRESULT;
+            fn OnStatusChanged(&self, reportType: *const IID, newStatus: LOCATION_REPORT_STATUS) -> HRESULT;
         }
         #[guid(0x193e7729_ab6b_4b12_8617_7596e1bb191c)]
         interface ILocationPower: IUnknown {
@@ -99,7 +99,7 @@ mod Windows {
         interface ILocationReport: IUnknown {
             fn GetSensorID(&self, #[retval] pSensorID: *mut SENSOR_ID) -> HRESULT;
             fn GetTimestamp(&self, #[retval] pCreationTime: *mut SYSTEMTIME) -> HRESULT;
-            fn GetValue(&self, pKey: &PROPERTYKEY, #[retval] pValue: *mut PROPVARIANT) -> HRESULT;
+            fn GetValue(&self, pKey: *const PROPERTYKEY, #[retval] pValue: *mut PROPVARIANT) -> HRESULT;
         }
         #[guid(0x2daec322_90b2_47e4_bb08_0da841935a6b)]
         interface ILocationReportFactory: IDispatch {

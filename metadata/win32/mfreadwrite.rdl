@@ -3,8 +3,8 @@ mod Windows {
     mod Win32 {
         #[guid(0xe7fe2e12_661c_40da_92f9_4f002ab67627)]
         interface IMFReadWriteClassFactory: IUnknown {
-            fn CreateInstanceFromURL(&self, clsid: &IID, pwszURL: LPCWSTR, #[opt] pAttributes: IMFAttributes, riid: &IID, ppvObject: *mut LPVOID) -> HRESULT;
-            fn CreateInstanceFromObject(&self, clsid: &IID, punkObject: IUnknown, #[opt] pAttributes: IMFAttributes, riid: &IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn CreateInstanceFromURL(&self, clsid: *const IID, pwszURL: LPCWSTR, #[opt] pAttributes: IMFAttributes, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn CreateInstanceFromObject(&self, clsid: *const IID, punkObject: IUnknown, #[opt] pAttributes: IMFAttributes, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
         }
         #[guid(0x3137f1cd_fe5e_4805_a5d8_fb477448cb3d)]
         interface IMFSinkWriter: IUnknown {
@@ -17,7 +17,7 @@ mod Windows {
             fn NotifyEndOfSegment(&self, dwStreamIndex: DWORD) -> HRESULT;
             fn Flush(&self, dwStreamIndex: DWORD) -> HRESULT;
             fn Finalize(&self) -> HRESULT;
-            fn GetServiceForStream(&self, dwStreamIndex: DWORD, guidService: &GUID, riid: &IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn GetServiceForStream(&self, dwStreamIndex: DWORD, guidService: *const GUID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
             fn GetStatistics(&self, dwStreamIndex: DWORD, pStats: *mut MF_SINK_WRITER_STATISTICS) -> HRESULT;
         }
         #[guid(0x666f76de_33d2_41b9_a458_29ed0a972c58)]
@@ -46,11 +46,11 @@ mod Windows {
             fn GetNativeMediaType(&self, dwStreamIndex: DWORD, dwMediaTypeIndex: DWORD, ppMediaType: *mut IMFMediaType) -> HRESULT;
             fn GetCurrentMediaType(&self, dwStreamIndex: DWORD, ppMediaType: *mut IMFMediaType) -> HRESULT;
             fn SetCurrentMediaType(&self, dwStreamIndex: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pdwReserved: *mut DWORD, pMediaType: IMFMediaType) -> HRESULT;
-            fn SetCurrentPosition(&self, guidTimeFormat: &GUID, varPosition: &PROPVARIANT) -> HRESULT;
+            fn SetCurrentPosition(&self, guidTimeFormat: *const GUID, varPosition: *const PROPVARIANT) -> HRESULT;
             fn ReadSample(&self, dwStreamIndex: DWORD, dwControlFlags: DWORD, #[opt] pdwActualStreamIndex: *mut DWORD, #[opt] pdwStreamFlags: *mut DWORD, #[opt] pllTimestamp: *mut LONGLONG, #[opt] ppSample: *mut IMFSample) -> HRESULT;
             fn Flush(&self, dwStreamIndex: DWORD) -> HRESULT;
-            fn GetServiceForStream(&self, dwStreamIndex: DWORD, guidService: &GUID, riid: &IID, ppvObject: *mut LPVOID) -> HRESULT;
-            fn GetPresentationAttribute(&self, dwStreamIndex: DWORD, guidAttribute: &GUID, pvarAttribute: *mut PROPVARIANT) -> HRESULT;
+            fn GetServiceForStream(&self, dwStreamIndex: DWORD, guidService: *const GUID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn GetPresentationAttribute(&self, dwStreamIndex: DWORD, guidAttribute: *const GUID, pvarAttribute: *mut PROPVARIANT) -> HRESULT;
         }
         #[guid(0xdeec8d99_fa1d_4d82_84c2_2c8969944867)]
         interface IMFSourceReaderCallback: IUnknown {

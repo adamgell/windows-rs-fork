@@ -312,9 +312,9 @@ mod Windows {
         }
         #[guid(0xcaf65cc4_8ebe_4718_a21f_8dbf40bb7e25)]
         interface IWICD3DTextureSource: IUnknown {
-            fn GetTexture(&self, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: &IID, ppTexture: *mut *mut void) -> HRESULT;
-            fn GetTransformedTexture(&self, #[opt] prc: *const WICRect, uiWidth: UINT, uiHeight: UINT, #[opt] pguidDstFormat: *const WICPixelFormatGUID, dstTransform: WICBitmapTransformOptions, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: &IID, ppTexture: *mut *mut void) -> HRESULT;
-            fn DoesSupportD3DDeviceType(&self, riid: &IID, pfIsSupported: *mut BOOL) -> HRESULT;
+            fn GetTexture(&self, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: *const IID, ppTexture: *mut *mut void) -> HRESULT;
+            fn GetTransformedTexture(&self, #[opt] prc: *const WICRect, uiWidth: UINT, uiHeight: UINT, #[opt] pguidDstFormat: *const WICPixelFormatGUID, dstTransform: WICBitmapTransformOptions, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: *const IID, ppTexture: *mut *mut void) -> HRESULT;
+            fn DoesSupportD3DDeviceType(&self, riid: *const IID, pfIsSupported: *mut BOOL) -> HRESULT;
             fn GetD3DTextureOptions(&self, ppID3DTextureOptions: *mut IPropertyBag2) -> HRESULT;
         }
         #[guid(0x409cd537_8532_40cb_9774_e2feb2df4e9c)]
@@ -420,9 +420,9 @@ mod Windows {
             fn CreateDecoderFromFilename(&self, wzFilename: LPCWSTR, pguidVendor: *const GUID, dwDesiredAccess: DWORD, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromStream(&self, pIStream: IStream, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromFileHandle(&self, hFile: ULONG_PTR, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
-            fn CreateComponentInfo(&self, clsidComponent: &IID, ppIInfo: *mut IWICComponentInfo) -> HRESULT;
-            fn CreateDecoder(&self, guidContainerFormat: &GUID, pguidVendor: *const GUID, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
-            fn CreateEncoder(&self, guidContainerFormat: &GUID, pguidVendor: *const GUID, #[retval] ppIEncoder: *mut IWICBitmapEncoder) -> HRESULT;
+            fn CreateComponentInfo(&self, clsidComponent: *const IID, ppIInfo: *mut IWICComponentInfo) -> HRESULT;
+            fn CreateDecoder(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
+            fn CreateEncoder(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, #[retval] ppIEncoder: *mut IWICBitmapEncoder) -> HRESULT;
             fn CreatePalette(&self, ppIPalette: *mut IWICPalette) -> HRESULT;
             fn CreateFormatConverter(&self, ppIFormatConverter: *mut IWICFormatConverter) -> HRESULT;
             fn CreateBitmapScaler(&self, ppIBitmapScaler: *mut IWICBitmapScaler) -> HRESULT;
@@ -440,7 +440,7 @@ mod Windows {
             fn CreateComponentEnumerator(&self, componentTypes: DWORD, options: DWORD, ppIEnumUnknown: *mut IEnumUnknown) -> HRESULT;
             fn CreateFastMetadataEncoderFromDecoder(&self, pIDecoder: IWICBitmapDecoder, ppIFastEncoder: *mut IWICFastMetadataEncoder) -> HRESULT;
             fn CreateFastMetadataEncoderFromFrameDecode(&self, pIFrameDecoder: IWICBitmapFrameDecode, ppIFastEncoder: *mut IWICFastMetadataEncoder) -> HRESULT;
-            fn CreateQueryWriter(&self, guidMetadataFormat: &GUID, pguidVendor: *const GUID, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
+            fn CreateQueryWriter(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
             fn CreateQueryWriterFromReader(&self, pIQueryReader: IWICMetadataQueryReader, pguidVendor: *const GUID, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
         }
         #[guid(0x7b816b45_1996_4476_b132_de9e247c8af0)]
@@ -542,7 +542,7 @@ mod Windows {
             fn InitializeFromIStreamRegion(&self, pIStream: IStream, ulOffset: ULARGE_INTEGER, ulMaxSize: ULARGE_INTEGER) -> HRESULT;
         }
         extern fn PFNProgressNotification(pvData: LPVOID, uFrameNum: ULONG, operation: WICProgressOperation, dblProgress: f64) -> HRESULT;
-        type REFWICPixelFormatGUID = &GUID;
+        type REFWICPixelFormatGUID = *const GUID;
         #[repr(i32)]
         enum WIC8BIMIptcDigestProperties {
             WIC8BIMIptcDigestPString = 1,
@@ -942,9 +942,9 @@ mod Windows {
             WICJPEGYCRCBSUBSAMPLING_FORCE_DWORD = 2147483647,
         }
         #[library("")]
-        extern fn WICMapGuidToShortName(guid: &GUID, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
+        extern fn WICMapGuidToShortName(guid: *const GUID, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
         #[library("")]
-        extern fn WICMapSchemaToName(guidMetadataFormat: &GUID, pwzSchema: LPWSTR, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
+        extern fn WICMapSchemaToName(guidMetadataFormat: *const GUID, pwzSchema: LPWSTR, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
         #[library("")]
         extern fn WICMapShortNameToGuid(wzName: PCWSTR, pguid: *mut GUID) -> HRESULT;
         #[repr(i32)]

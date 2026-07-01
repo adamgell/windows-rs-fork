@@ -59,7 +59,7 @@ mod Windows {
         #[guid(0xad694af1_f8d9_42f8_bc47_70311b0c4f9e)]
         interface IWMBandwidthSharing: IWMStreamList {
             fn GetType(&self, pguidType: *mut GUID) -> HRESULT;
-            fn SetType(&self, guidType: &GUID) -> HRESULT;
+            fn SetType(&self, guidType: *const GUID) -> HRESULT;
             fn GetBandwidth(&self, pdwBitrate: *mut DWORD, pmsBufferWindow: *mut DWORD) -> HRESULT;
             fn SetBandwidth(&self, dwBitrate: DWORD, msBufferWindow: DWORD) -> HRESULT;
         }
@@ -74,21 +74,21 @@ mod Windows {
         }
         #[guid(0xa970f41e_34de_4a98_b3ba_e4b3ca7528f0)]
         interface IWMCodecInfo: IUnknown {
-            fn GetCodecInfoCount(&self, guidType: &GUID, pcCodecs: *mut DWORD) -> HRESULT;
-            fn GetCodecFormatCount(&self, guidType: &GUID, dwCodecIndex: DWORD, pcFormat: *mut DWORD) -> HRESULT;
-            fn GetCodecFormat(&self, guidType: &GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, ppIStreamConfig: *mut IWMStreamConfig) -> HRESULT;
+            fn GetCodecInfoCount(&self, guidType: *const GUID, pcCodecs: *mut DWORD) -> HRESULT;
+            fn GetCodecFormatCount(&self, guidType: *const GUID, dwCodecIndex: DWORD, pcFormat: *mut DWORD) -> HRESULT;
+            fn GetCodecFormat(&self, guidType: *const GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, ppIStreamConfig: *mut IWMStreamConfig) -> HRESULT;
         }
         #[guid(0xaa65e273_b686_4056_91ec_dd768d4df710)]
         interface IWMCodecInfo2: IWMCodecInfo {
-            fn GetCodecName(&self, guidType: &GUID, dwCodecIndex: DWORD, wszName: *mut WCHAR, #[in] #[out] pcchName: *mut DWORD) -> HRESULT;
-            fn GetCodecFormatDesc(&self, guidType: &GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, ppIStreamConfig: *mut IWMStreamConfig, wszDesc: *mut WCHAR, #[in] #[out] pcchDesc: *mut DWORD) -> HRESULT;
+            fn GetCodecName(&self, guidType: *const GUID, dwCodecIndex: DWORD, wszName: *mut WCHAR, #[in] #[out] pcchName: *mut DWORD) -> HRESULT;
+            fn GetCodecFormatDesc(&self, guidType: *const GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, ppIStreamConfig: *mut IWMStreamConfig, wszDesc: *mut WCHAR, #[in] #[out] pcchDesc: *mut DWORD) -> HRESULT;
         }
         #[guid(0x7e51f487_4d93_4f98_8ab4_27d0565adc51)]
         interface IWMCodecInfo3: IWMCodecInfo2 {
-            fn GetCodecFormatProp(&self, guidType: &GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
-            fn GetCodecProp(&self, guidType: &GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
-            fn SetCodecEnumerationSetting(&self, guidType: &GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, dwSize: DWORD) -> HRESULT;
-            fn GetCodecEnumerationSetting(&self, guidType: &GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetCodecFormatProp(&self, guidType: *const GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetCodecProp(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn SetCodecEnumerationSetting(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, dwSize: DWORD) -> HRESULT;
+            fn GetCodecEnumerationSetting(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
         }
         #[guid(0x342e0eb7_e651_450c_975b_2ace2c90c48e)]
         interface IWMCredentialCallback: IUnknown {
@@ -260,7 +260,7 @@ mod Windows {
         #[guid(0x96406bde_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMMutualExclusion: IWMStreamList {
             fn GetType(&self, pguidType: *mut GUID) -> HRESULT;
-            fn SetType(&self, guidType: &GUID) -> HRESULT;
+            fn SetType(&self, guidType: *const GUID) -> HRESULT;
         }
         #[guid(0x0302b57d_89d1_4ba2_85c9_166f2c53eb91)]
         interface IWMMutualExclusion2: IWMMutualExclusion {
@@ -308,7 +308,7 @@ mod Windows {
             fn RemoveStreamByNumber(&self, wStreamNum: WORD) -> HRESULT;
             fn AddStream(&self, pConfig: IWMStreamConfig) -> HRESULT;
             fn ReconfigStream(&self, pConfig: IWMStreamConfig) -> HRESULT;
-            fn CreateNewStream(&self, guidStreamType: &GUID, ppConfig: *mut IWMStreamConfig) -> HRESULT;
+            fn CreateNewStream(&self, guidStreamType: *const GUID, ppConfig: *mut IWMStreamConfig) -> HRESULT;
             fn GetMutualExclusionCount(&self, pcME: *mut DWORD) -> HRESULT;
             fn GetMutualExclusion(&self, dwMEIndex: DWORD, ppME: *mut IWMMutualExclusion) -> HRESULT;
             fn RemoveMutualExclusion(&self, pME: IWMMutualExclusion) -> HRESULT;
@@ -337,7 +337,7 @@ mod Windows {
         #[guid(0xd16679f2_6ca0_472d_8d31_2f5d55aee155)]
         interface IWMProfileManager: IUnknown {
             fn CreateEmptyProfile(&self, dwVersion: WMT_VERSION, ppProfile: *mut IWMProfile) -> HRESULT;
-            fn LoadProfileByID(&self, guidProfile: &GUID, ppProfile: *mut IWMProfile) -> HRESULT;
+            fn LoadProfileByID(&self, guidProfile: *const GUID, ppProfile: *mut IWMProfile) -> HRESULT;
             fn LoadProfileByData(&self, pwszProfile: *const WCHAR, ppProfile: *mut IWMProfile) -> HRESULT;
             fn SaveProfile(&self, pIWMProfile: IWMProfile, #[in] pwszProfile: *mut WCHAR, #[in] #[out] pdwLength: *mut DWORD) -> HRESULT;
             fn GetSystemProfileCount(&self, pcProfiles: *mut DWORD) -> HRESULT;
@@ -382,7 +382,7 @@ mod Windows {
         }
         #[guid(0xbddc4d08_944d_4d52_a612_46c3fda07dd4)]
         interface IWMReaderAccelerator: IUnknown {
-            fn GetCodecInterface(&self, dwOutputNum: DWORD, riid: &IID, ppvCodecInterface: *mut *mut void) -> HRESULT;
+            fn GetCodecInterface(&self, dwOutputNum: DWORD, riid: *const IID, ppvCodecInterface: *mut *mut void) -> HRESULT;
             fn Notify(&self, dwOutputNum: DWORD, #[in] pSubtype: *mut WM_MEDIA_TYPE) -> HRESULT;
         }
         #[guid(0x96406bea_2b2b_11d3_b36b_00c04f6108ff)]
@@ -655,7 +655,7 @@ mod Windows {
         }
         #[guid(0x96406bd4_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMWriter: IUnknown {
-            fn SetProfileByID(&self, guidProfile: &GUID) -> HRESULT;
+            fn SetProfileByID(&self, guidProfile: *const GUID) -> HRESULT;
             fn SetProfile(&self, pProfile: IWMProfile) -> HRESULT;
             fn SetOutputFilename(&self, pwszFilename: *const WCHAR) -> HRESULT;
             fn GetInputCount(&self, pcInputs: *mut DWORD) -> HRESULT;

@@ -12,18 +12,18 @@ mod Windows {
             fn EnumCategories(&self, lcid: LCID, ppenumCategoryInfo: *mut IEnumCATEGORYINFO) -> HRESULT;
             fn GetCategoryDesc(&self, rcatid: REFCATID, lcid: LCID, pszDesc: *mut LPWSTR) -> HRESULT;
             fn EnumClassesOfCategories(&self, cImplemented: ULONG, rgcatidImpl: [CATID; 0], cRequired: ULONG, rgcatidReq: [CATID; 0], ppenumClsid: *mut IEnumGUID) -> HRESULT;
-            fn IsClassOfCategories(&self, rclsid: &IID, cImplemented: ULONG, rgcatidImpl: [CATID; 0], cRequired: ULONG, rgcatidReq: [CATID; 0]) -> HRESULT;
-            fn EnumImplCategoriesOfClass(&self, rclsid: &IID, ppenumCatid: *mut IEnumGUID) -> HRESULT;
-            fn EnumReqCategoriesOfClass(&self, rclsid: &IID, ppenumCatid: *mut IEnumGUID) -> HRESULT;
+            fn IsClassOfCategories(&self, rclsid: *const IID, cImplemented: ULONG, rgcatidImpl: [CATID; 0], cRequired: ULONG, rgcatidReq: [CATID; 0]) -> HRESULT;
+            fn EnumImplCategoriesOfClass(&self, rclsid: *const IID, ppenumCatid: *mut IEnumGUID) -> HRESULT;
+            fn EnumReqCategoriesOfClass(&self, rclsid: *const IID, ppenumCatid: *mut IEnumGUID) -> HRESULT;
         }
         #[guid(0x0002e012_0000_0000_c000_000000000046)]
         interface ICatRegister: IUnknown {
             fn RegisterCategories(&self, cCategories: ULONG, rgCategoryInfo: [CATEGORYINFO; 0]) -> HRESULT;
             fn UnRegisterCategories(&self, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
-            fn RegisterClassImplCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
-            fn UnRegisterClassImplCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
-            fn RegisterClassReqCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
-            fn UnRegisterClassReqCategories(&self, rclsid: &IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn RegisterClassImplCategories(&self, rclsid: *const IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn UnRegisterClassImplCategories(&self, rclsid: *const IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn RegisterClassReqCategories(&self, rclsid: *const IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
+            fn UnRegisterClassReqCategories(&self, rclsid: *const IID, cCategories: ULONG, rgcatid: [CATID; 0]) -> HRESULT;
         }
         #[guid(0x0002e011_0000_0000_c000_000000000046)]
         interface IEnumCATEGORYINFO: IUnknown {
@@ -44,6 +44,6 @@ mod Windows {
         type LPCATREGISTER = ICatRegister;
         type LPENUMCATEGORYINFO = IEnumCATEGORYINFO;
         type LPENUMGUID = IEnumGUID;
-        type REFCATID = &GUID;
+        type REFCATID = *const GUID;
     }
 }

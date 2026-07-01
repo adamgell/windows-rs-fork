@@ -8,11 +8,11 @@ mod Windows {
         #[library("dcomp.dll")]
         extern fn DCompositionBoostCompositorClock(enable: BOOL) -> HRESULT;
         #[library("dcomp.dll")]
-        extern fn DCompositionCreateDevice(#[opt] dxgiDevice: IDXGIDevice, iid: &IID, dcompositionDevice: *mut *mut void) -> HRESULT;
+        extern fn DCompositionCreateDevice(#[opt] dxgiDevice: IDXGIDevice, iid: *const IID, dcompositionDevice: *mut *mut void) -> HRESULT;
         #[library("dcomp.dll")]
-        extern fn DCompositionCreateDevice2(#[opt] renderingDevice: IUnknown, iid: &IID, dcompositionDevice: *mut *mut void) -> HRESULT;
+        extern fn DCompositionCreateDevice2(#[opt] renderingDevice: IUnknown, iid: *const IID, dcompositionDevice: *mut *mut void) -> HRESULT;
         #[library("dcomp.dll")]
-        extern fn DCompositionCreateDevice3(#[opt] renderingDevice: IUnknown, iid: &IID, dcompositionDevice: *mut *mut void) -> HRESULT;
+        extern fn DCompositionCreateDevice3(#[opt] renderingDevice: IUnknown, iid: *const IID, dcompositionDevice: *mut *mut void) -> HRESULT;
         #[library("dcomp.dll")]
         extern fn DCompositionCreateSurfaceHandle(desiredAccess: DWORD, #[in] #[opt] securityAttributes: *mut SECURITY_ATTRIBUTES, surfaceHandle: *mut HANDLE) -> HRESULT;
         #[library("dcomp.dll")]
@@ -32,7 +32,7 @@ mod Windows {
         interface IDCompositionAffineTransform2DEffect: IDCompositionFilterEffect {
             fn SetInterpolationMode(&self, interpolationMode: D2D1_2DAFFINETRANSFORM_INTERPOLATION_MODE) -> HRESULT;
             fn SetBorderMode(&self, borderMode: D2D1_BORDER_MODE) -> HRESULT;
-            fn SetTransformMatrix(&self, transformMatrix: &D2D1_MATRIX_3X2_F) -> HRESULT;
+            fn SetTransformMatrix(&self, transformMatrix: *const D2D1_MATRIX_3X2_F) -> HRESULT;
             fn SetTransformMatrixElement(&self, row: i32, column: i32, value: f32) -> HRESULT;
             fn SetTransformMatrixElement(&self, row: i32, column: i32, animation: IDCompositionAnimation) -> HRESULT;
             fn SetSharpness(&self, sharpness: f32) -> HRESULT;
@@ -40,7 +40,7 @@ mod Windows {
         }
         #[guid(0x3b67dfa8_e3dd_4e61_b640_46c2f3d739dc)]
         interface IDCompositionArithmeticCompositeEffect: IDCompositionFilterEffect {
-            fn SetCoefficients(&self, coefficients: &D2D1_VECTOR_4F) -> HRESULT;
+            fn SetCoefficients(&self, coefficients: *const D2D1_VECTOR_4F) -> HRESULT;
             fn SetClampOutput(&self, clampoutput: BOOL) -> HRESULT;
             fn SetCoefficient1(&self, Coeffcient1: f32) -> HRESULT;
             fn SetCoefficient1(&self, animation: IDCompositionAnimation) -> HRESULT;
@@ -57,8 +57,8 @@ mod Windows {
         }
         #[guid(0x6027496e_cb3a_49ab_934f_d798da4f7da6)]
         interface IDCompositionBrightnessEffect: IDCompositionFilterEffect {
-            fn SetWhitePoint(&self, whitePoint: &D2D1_VECTOR_2F) -> HRESULT;
-            fn SetBlackPoint(&self, blackPoint: &D2D1_VECTOR_2F) -> HRESULT;
+            fn SetWhitePoint(&self, whitePoint: *const D2D1_VECTOR_2F) -> HRESULT;
+            fn SetBlackPoint(&self, blackPoint: *const D2D1_VECTOR_2F) -> HRESULT;
             fn SetWhitePointX(&self, whitePointX: f32) -> HRESULT;
             fn SetWhitePointX(&self, animation: IDCompositionAnimation) -> HRESULT;
             fn SetWhitePointY(&self, whitePointY: f32) -> HRESULT;
@@ -72,7 +72,7 @@ mod Windows {
         interface IDCompositionClip: IUnknown {}
         #[guid(0xc1170a22_3ce2_4966_90d4_55408bfc84c4)]
         interface IDCompositionColorMatrixEffect: IDCompositionFilterEffect {
-            fn SetMatrix(&self, matrix: &D2D1_MATRIX_5X4_F) -> HRESULT;
+            fn SetMatrix(&self, matrix: *const D2D1_MATRIX_5X4_F) -> HRESULT;
             fn SetMatrixElement(&self, row: i32, column: i32, value: f32) -> HRESULT;
             fn SetMatrixElement(&self, row: i32, column: i32, animation: IDCompositionAnimation) -> HRESULT;
             fn SetAlphaMode(&self, mode: D2D1_COLORMATRIX_ALPHA_MODE) -> HRESULT;
@@ -87,7 +87,7 @@ mod Windows {
             fn AddTrailPoints(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] inkPoints: *const DCompositionInkTrailPoint, inkPointsCount: UINT, generationId: *mut UINT) -> HRESULT;
             fn AddTrailPointsWithPrediction(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] inkPoints: *const DCompositionInkTrailPoint, inkPointsCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] predictedInkPoints: *const DCompositionInkTrailPoint, predictedInkPointsCount: UINT, generationId: *mut UINT) -> HRESULT;
             fn RemoveTrailPoints(&self, generationId: UINT) -> HRESULT;
-            fn StartNewTrail(&self, color: &D2D1_COLOR_F) -> HRESULT;
+            fn StartNewTrail(&self, color: *const D2D1_COLOR_F) -> HRESULT;
         }
         #[guid(0x5f4633fe_1e08_4cb8_8c75_ce24333f5602)]
         interface IDCompositionDesktopDevice: IDCompositionDevice2 {
@@ -235,13 +235,13 @@ mod Windows {
         }
         #[guid(0x16cdff07_c503_419c_83f2_0965c7af1fa6)]
         interface IDCompositionMatrixTransform: IDCompositionTransform {
-            fn SetMatrix(&self, matrix: &D2D_MATRIX_3X2_F) -> HRESULT;
+            fn SetMatrix(&self, matrix: *const D2D_MATRIX_3X2_F) -> HRESULT;
             fn SetMatrixElement(&self, row: i32, column: i32, value: f32) -> HRESULT;
             fn SetMatrixElement(&self, row: i32, column: i32, animation: IDCompositionAnimation) -> HRESULT;
         }
         #[guid(0x4b3363f0_643b_41b7_b6e0_ccf22d34467c)]
         interface IDCompositionMatrixTransform3D: IDCompositionTransform3D {
-            fn SetMatrix(&self, matrix: &D3DMATRIX) -> HRESULT;
+            fn SetMatrix(&self, matrix: *const D3DMATRIX) -> HRESULT;
             fn SetMatrixElement(&self, row: i32, column: i32, value: f32) -> HRESULT;
             fn SetMatrixElement(&self, row: i32, column: i32, animation: IDCompositionAnimation) -> HRESULT;
         }
@@ -333,7 +333,7 @@ mod Windows {
         interface IDCompositionShadowEffect: IDCompositionFilterEffect {
             fn SetStandardDeviation(&self, amount: f32) -> HRESULT;
             fn SetStandardDeviation(&self, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetColor(&self, color: &D2D1_VECTOR_4F) -> HRESULT;
+            fn SetColor(&self, color: *const D2D1_VECTOR_4F) -> HRESULT;
             fn SetRed(&self, amount: f32) -> HRESULT;
             fn SetRed(&self, animation: IDCompositionAnimation) -> HRESULT;
             fn SetGreen(&self, amount: f32) -> HRESULT;
@@ -356,7 +356,7 @@ mod Windows {
         }
         #[guid(0xbb8a4953_2c99_4f5a_96f5_4819027fa3ac)]
         interface IDCompositionSurface: IUnknown {
-            fn BeginDraw(&self, #[opt] updateRect: *const RECT, iid: &IID, updateObject: *mut *mut void, updateOffset: *mut POINT) -> HRESULT;
+            fn BeginDraw(&self, #[opt] updateRect: *const RECT, iid: *const IID, updateObject: *mut *mut void, updateOffset: *mut POINT) -> HRESULT;
             fn EndDraw(&self) -> HRESULT;
             fn SuspendDraw(&self) -> HRESULT;
             fn ResumeDraw(&self) -> HRESULT;
@@ -393,10 +393,10 @@ mod Windows {
         }
         #[guid(0x929bb1aa_725f_433b_abd7_273075a835f2)]
         interface IDCompositionTexture: IUnknown {
-            fn SetSourceRect(&self, sourceRect: &D2D_RECT_U) -> HRESULT;
+            fn SetSourceRect(&self, sourceRect: *const D2D_RECT_U) -> HRESULT;
             fn SetColorSpace(&self, colorSpace: DXGI_COLOR_SPACE_TYPE) -> HRESULT;
             fn SetAlphaMode(&self, alphaMode: DXGI_ALPHA_MODE) -> HRESULT;
-            fn GetAvailableFence(&self, fenceValue: *mut UINT64, iid: &IID, availableFence: *mut *mut void) -> HRESULT;
+            fn GetAvailableFence(&self, fenceValue: *mut UINT64, iid: *const IID, availableFence: *mut *mut void) -> HRESULT;
         }
         #[guid(0xfd55faa7_37e0_4c20_95d2_9be45bc33f55)]
         interface IDCompositionTransform: IDCompositionTransform3D {}
@@ -420,9 +420,9 @@ mod Windows {
         }
         #[guid(0xa6a55bda_c09c_49f3_9193_a41922c89715)]
         interface IDCompositionTurbulenceEffect: IDCompositionFilterEffect {
-            fn SetOffset(&self, offset: &D2D1_VECTOR_2F) -> HRESULT;
-            fn SetBaseFrequency(&self, frequency: &D2D1_VECTOR_2F) -> HRESULT;
-            fn SetSize(&self, size: &D2D1_VECTOR_2F) -> HRESULT;
+            fn SetOffset(&self, offset: *const D2D1_VECTOR_2F) -> HRESULT;
+            fn SetBaseFrequency(&self, frequency: *const D2D1_VECTOR_2F) -> HRESULT;
+            fn SetSize(&self, size: *const D2D1_VECTOR_2F) -> HRESULT;
             fn SetNumOctaves(&self, numOctaves: UINT) -> HRESULT;
             fn SetSeed(&self, seed: UINT) -> HRESULT;
             fn SetNoise(&self, noise: D2D1_TURBULENCE_NOISE) -> HRESULT;
@@ -439,13 +439,13 @@ mod Windows {
             fn SetOffsetX(&self, animation: IDCompositionAnimation) -> HRESULT;
             fn SetOffsetY(&self, offsetY: f32) -> HRESULT;
             fn SetOffsetY(&self, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetTransform(&self, matrix: &D2D_MATRIX_3X2_F) -> HRESULT;
+            fn SetTransform(&self, matrix: *const D2D_MATRIX_3X2_F) -> HRESULT;
             fn SetTransform(&self, #[in] #[opt] transform: *mut IDCompositionTransform) -> HRESULT;
             fn SetTransformParent(&self, #[opt] visual: IDCompositionVisual) -> HRESULT;
             fn SetEffect(&self, #[in] #[opt] effect: *mut IDCompositionEffect) -> HRESULT;
             fn SetBitmapInterpolationMode(&self, interpolationMode: DCOMPOSITION_BITMAP_INTERPOLATION_MODE) -> HRESULT;
             fn SetBorderMode(&self, borderMode: DCOMPOSITION_BORDER_MODE) -> HRESULT;
-            fn SetClip(&self, rect: &D2D_RECT_F) -> HRESULT;
+            fn SetClip(&self, rect: *const D2D_RECT_F) -> HRESULT;
             fn SetClip(&self, #[in] #[opt] clip: *mut IDCompositionClip) -> HRESULT;
             fn SetContent(&self, #[opt] content: IUnknown) -> HRESULT;
             fn AddVisual(&self, visual: IDCompositionVisual, insertAbove: BOOL, #[opt] referenceVisual: IDCompositionVisual) -> HRESULT;
@@ -465,13 +465,13 @@ mod Windows {
             fn SetOffsetZ(&self, animation: IDCompositionAnimation) -> HRESULT;
             fn SetOpacity(&self, opacity: f32) -> HRESULT;
             fn SetOpacity(&self, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetTransform(&self, matrix: &D2D_MATRIX_4X4_F) -> HRESULT;
+            fn SetTransform(&self, matrix: *const D2D_MATRIX_4X4_F) -> HRESULT;
             fn SetTransform(&self, #[in] #[opt] transform: *mut IDCompositionTransform3D) -> HRESULT;
             fn SetVisible(&self, visible: BOOL) -> HRESULT;
         }
         #[guid(0xfed2b808_5eb4_43a0_aea3_35f65280f91b)]
         interface IDCompositionVisualDebug: IDCompositionVisual2 {
-            fn EnableHeatMap(&self, color: &D2D1_COLOR_F) -> HRESULT;
+            fn EnableHeatMap(&self, color: *const D2D1_COLOR_F) -> HRESULT;
             fn DisableHeatMap(&self) -> HRESULT;
             fn EnableRedrawRegions(&self) -> HRESULT;
             fn DisableRedrawRegions(&self) -> HRESULT;

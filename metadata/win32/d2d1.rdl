@@ -1,15 +1,15 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        #[library("")]
-        extern fn D2D1CreateFactory(factoryType: D2D1_FACTORY_TYPE, riid: &IID, #[opt] pFactoryOptions: *const D2D1_FACTORY_OPTIONS, ppIFactory: *mut *mut void) -> HRESULT;
-        #[library("")]
+        #[library("d2d1.dll")]
+        extern fn D2D1CreateFactory(factoryType: D2D1_FACTORY_TYPE, riid: *const IID, #[opt] pFactoryOptions: *const D2D1_FACTORY_OPTIONS, ppIFactory: *mut *mut void) -> HRESULT;
+        #[library("d2d1.dll")]
         extern fn D2D1InvertMatrix(#[in] #[out] matrix: *mut D2D1_MATRIX_3X2_F) -> BOOL;
-        #[library("")]
+        #[library("d2d1.dll")]
         extern fn D2D1IsMatrixInvertible(matrix: *const D2D1_MATRIX_3X2_F) -> BOOL;
-        #[library("")]
+        #[library("d2d1.dll")]
         extern fn D2D1MakeRotateMatrix(angle: FLOAT, center: D2D1_POINT_2F, matrix: *mut D2D1_MATRIX_3X2_F);
-        #[library("")]
+        #[library("d2d1.dll")]
         extern fn D2D1MakeSkewMatrix(angleX: FLOAT, angleY: FLOAT, center: D2D1_POINT_2F, matrix: *mut D2D1_MATRIX_3X2_F);
         #[repr(i32)]
         enum D2D1_ANTIALIAS_MODE {
@@ -487,7 +487,7 @@ mod Windows {
         interface ID2D1RenderTarget: ID2D1Resource {
             fn CreateBitmap(&self, size: D2D1_SIZE_U, #[opt] srcData: *const void, pitch: UINT32, bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
             fn CreateBitmapFromWicBitmap(&self, wicBitmapSource: IWICBitmapSource, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
-            fn CreateSharedBitmap(&self, riid: &IID, #[in] #[out] data: *mut void, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
+            fn CreateSharedBitmap(&self, riid: *const IID, #[in] #[out] data: *mut void, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES, bitmap: *mut ID2D1Bitmap) -> HRESULT;
             fn CreateBitmapBrush(&self, #[opt] bitmap: ID2D1Bitmap, #[opt] bitmapBrushProperties: *const D2D1_BITMAP_BRUSH_PROPERTIES, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, bitmapBrush: *mut ID2D1BitmapBrush) -> HRESULT;
             fn CreateSolidColorBrush(&self, color: *const D2D1_COLOR_F, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, solidColorBrush: *mut ID2D1SolidColorBrush) -> HRESULT;
             fn CreateGradientStopCollection(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] gradientStops: *const D2D1_GRADIENT_STOP, gradientStopsCount: UINT32, colorInterpolationGamma: D2D1_GAMMA, extendMode: D2D1_EXTEND_MODE, gradientStopCollection: *mut ID2D1GradientStopCollection) -> HRESULT;

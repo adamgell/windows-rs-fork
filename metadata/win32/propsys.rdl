@@ -23,11 +23,11 @@ mod Windows {
         const GUIDSTRING_MAX: i32 = 39;
         #[guid(0x75121952_e0d0_43e5_9380_1d80483acf72)]
         interface ICreateObject: IUnknown {
-            fn CreateObject(&self, clsid: &IID, pUnkOuter: IUnknown, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateObject(&self, clsid: *const IID, pUnkOuter: IUnknown, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x40d4577f_e237_4bdb_bd69_58f089431b6a)]
         interface IDelayedPropertyStoreFactory: IPropertyStoreFactory {
-            fn GetDelayedPropertyStore(&self, flags: GETPROPERTYSTOREFLAGS, dwStoreId: DWORD, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetDelayedPropertyStore(&self, flags: GETPROPERTYSTOREFLAGS, dwStoreId: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0xb7d14566_0509_4cce_a71f_0a554233bd9b)]
         interface IInitializeWithFile: IUnknown {
@@ -40,13 +40,13 @@ mod Windows {
         #[guid(0x71604b0f_97b0_4764_8577_2f13e98a1422)]
         interface INamedPropertyStore: IUnknown {
             fn GetNamedValue(&self, pszName: LPCWSTR, ppropvar: *mut PROPVARIANT) -> HRESULT;
-            fn SetNamedValue(&self, pszName: LPCWSTR, propvar: &PROPVARIANT) -> HRESULT;
+            fn SetNamedValue(&self, pszName: LPCWSTR, propvar: *const PROPVARIANT) -> HRESULT;
             fn GetNameCount(&self, pdwCount: *mut DWORD) -> HRESULT;
             fn GetNameAt(&self, iProp: DWORD, pbstrName: *mut BSTR) -> HRESULT;
         }
         #[guid(0xfc0ca0a7_c316_4fd2_9031_3e628e6d4f23)]
         interface IObjectWithPropertyKey: IUnknown {
-            fn SetPropertyKey(&self, key: &PROPERTYKEY) -> HRESULT;
+            fn SetPropertyKey(&self, key: *const PROPERTYKEY) -> HRESULT;
             fn GetPropertyKey(&self, pkey: *mut PROPERTYKEY) -> HRESULT;
         }
         #[guid(0xe318ad57_0aa0_450f_aca5_6fab7103d917)]
@@ -62,17 +62,17 @@ mod Windows {
         }
         #[guid(0xf917bc8a_1bba_4478_a245_1bde03eb9431)]
         interface IPropertyChange: IObjectWithPropertyKey {
-            fn ApplyToPropVariant(&self, propvarIn: &PROPVARIANT, ppropvarOut: *mut PROPVARIANT) -> HRESULT;
+            fn ApplyToPropVariant(&self, propvarIn: *const PROPVARIANT, ppropvarOut: *mut PROPVARIANT) -> HRESULT;
         }
         #[guid(0x380f5cad_1b5e_42f2_805d_637fd392d31e)]
         interface IPropertyChangeArray: IUnknown {
             fn GetCount(&self, pcOperations: *mut UINT) -> HRESULT;
-            fn GetAt(&self, iIndex: UINT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetAt(&self, iIndex: UINT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn InsertAt(&self, iIndex: UINT, ppropChange: IPropertyChange) -> HRESULT;
             fn Append(&self, ppropChange: IPropertyChange) -> HRESULT;
             fn AppendOrReplace(&self, ppropChange: IPropertyChange) -> HRESULT;
             fn RemoveAt(&self, iIndex: UINT) -> HRESULT;
-            fn IsKeyInArray(&self, key: &PROPERTYKEY) -> HRESULT;
+            fn IsKeyInArray(&self, key: *const PROPERTYKEY) -> HRESULT;
         }
         #[guid(0x6f79d558_3e96_4549_a1d1_7d75d2288814)]
         interface IPropertyDescription: IUnknown {
@@ -88,33 +88,33 @@ mod Windows {
             fn GetColumnState(&self, pcsFlags: *mut SHCOLSTATEF) -> HRESULT;
             fn GetGroupingRange(&self, pgr: *mut PROPDESC_GROUPING_RANGE) -> HRESULT;
             fn GetRelativeDescriptionType(&self, prdt: *mut PROPDESC_RELATIVEDESCRIPTION_TYPE) -> HRESULT;
-            fn GetRelativeDescription(&self, propvar1: &PROPVARIANT, propvar2: &PROPVARIANT, ppszDesc1: *mut LPWSTR, ppszDesc2: *mut LPWSTR) -> HRESULT;
+            fn GetRelativeDescription(&self, propvar1: *const PROPVARIANT, propvar2: *const PROPVARIANT, ppszDesc1: *mut LPWSTR, ppszDesc2: *mut LPWSTR) -> HRESULT;
             fn GetSortDescription(&self, psd: *mut PROPDESC_SORTDESCRIPTION) -> HRESULT;
             fn GetSortDescriptionLabel(&self, fDescending: BOOL, ppszDescription: *mut LPWSTR) -> HRESULT;
             fn GetAggregationType(&self, paggtype: *mut PROPDESC_AGGREGATION_TYPE) -> HRESULT;
             fn GetConditionType(&self, pcontype: *mut PROPDESC_CONDITION_TYPE, popDefault: *mut CONDITION_OPERATION) -> HRESULT;
-            fn GetEnumTypeList(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetEnumTypeList(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn CoerceToCanonicalValue(&self, #[in] #[out] ppropvar: *mut PROPVARIANT) -> HRESULT;
-            fn FormatForDisplay(&self, propvar: &PROPVARIANT, pdfFlags: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut LPWSTR) -> HRESULT;
-            fn IsValueCanonical(&self, propvar: &PROPVARIANT) -> HRESULT;
+            fn FormatForDisplay(&self, propvar: *const PROPVARIANT, pdfFlags: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut LPWSTR) -> HRESULT;
+            fn IsValueCanonical(&self, propvar: *const PROPVARIANT) -> HRESULT;
         }
         #[guid(0x57d2eded_5062_400e_b107_5dae79fe57a6)]
         interface IPropertyDescription2: IPropertyDescription {
-            fn GetImageReferenceForValue(&self, propvar: &PROPVARIANT, ppszImageRes: *mut LPWSTR) -> HRESULT;
+            fn GetImageReferenceForValue(&self, propvar: *const PROPVARIANT, ppszImageRes: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0xf67104fc_2af9_46fd_b32d_243c1404f3d1)]
         interface IPropertyDescriptionAliasInfo: IPropertyDescription {
-            fn GetSortByAlias(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetAdditionalSortByAliases(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetSortByAlias(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetAdditionalSortByAliases(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x1f9fc1d0_c39b_4b26_817f_011967d3440e)]
         interface IPropertyDescriptionList: IUnknown {
             fn GetCount(&self, pcElem: *mut UINT) -> HRESULT;
-            fn GetAt(&self, iElem: UINT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetAt(&self, iElem: UINT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x507393f4_2a3d_4a60_b59e_d9c75716c2dd)]
         interface IPropertyDescriptionRelatedPropertyInfo: IPropertyDescription {
-            fn GetRelatedProperty(&self, pszRelationshipName: LPCWSTR, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetRelatedProperty(&self, pszRelationshipName: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x078f91bd_29a2_440f_924e_46a291524520)]
         interface IPropertyDescriptionSearchInfo: IPropertyDescription {
@@ -138,42 +138,42 @@ mod Windows {
         #[guid(0xa99400f4_3d84_4557_94ba_1242fb2cc9a6)]
         interface IPropertyEnumTypeList: IUnknown {
             fn GetCount(&self, pctypes: *mut UINT) -> HRESULT;
-            fn GetAt(&self, itype: UINT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetConditionAt(&self, nIndex: UINT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn FindMatchingIndex(&self, propvarCmp: &PROPVARIANT, pnIndex: *mut UINT) -> HRESULT;
+            fn GetAt(&self, itype: UINT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetConditionAt(&self, nIndex: UINT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn FindMatchingIndex(&self, propvarCmp: *const PROPVARIANT, pnIndex: *mut UINT) -> HRESULT;
         }
         #[guid(0x886d8eeb_8cf2_4446_8d02_cdba1dbdcf99)]
         interface IPropertyStore: IUnknown {
             fn GetCount(&self, cProps: *mut DWORD) -> HRESULT;
             fn GetAt(&self, iProp: DWORD, pkey: *mut PROPERTYKEY) -> HRESULT;
-            fn GetValue(&self, key: &PROPERTYKEY, pv: *mut PROPVARIANT) -> HRESULT;
-            fn SetValue(&self, key: &PROPERTYKEY, propvar: &PROPVARIANT) -> HRESULT;
+            fn GetValue(&self, key: *const PROPERTYKEY, pv: *mut PROPVARIANT) -> HRESULT;
+            fn SetValue(&self, key: *const PROPERTYKEY, propvar: *const PROPVARIANT) -> HRESULT;
             fn Commit(&self) -> HRESULT;
         }
         #[guid(0x3017056d_9a91_4e90_937d_746c72abbf4f)]
         interface IPropertyStoreCache: IPropertyStore {
-            fn GetState(&self, key: &PROPERTYKEY, pstate: *mut PSC_STATE) -> HRESULT;
-            fn GetValueAndState(&self, key: &PROPERTYKEY, ppropvar: *mut PROPVARIANT, pstate: *mut PSC_STATE) -> HRESULT;
-            fn SetState(&self, key: &PROPERTYKEY, state: PSC_STATE) -> HRESULT;
-            fn SetValueAndState(&self, key: &PROPERTYKEY, ppropvar: *const PROPVARIANT, state: PSC_STATE) -> HRESULT;
+            fn GetState(&self, key: *const PROPERTYKEY, pstate: *mut PSC_STATE) -> HRESULT;
+            fn GetValueAndState(&self, key: *const PROPERTYKEY, ppropvar: *mut PROPVARIANT, pstate: *mut PSC_STATE) -> HRESULT;
+            fn SetState(&self, key: *const PROPERTYKEY, state: PSC_STATE) -> HRESULT;
+            fn SetValueAndState(&self, key: *const PROPERTYKEY, ppropvar: *const PROPVARIANT, state: PSC_STATE) -> HRESULT;
         }
         #[guid(0xc8e2d566_186e_4d49_bf41_6909ead56acc)]
         interface IPropertyStoreCapabilities: IUnknown {
-            fn IsPropertyWritable(&self, key: &PROPERTYKEY) -> HRESULT;
+            fn IsPropertyWritable(&self, key: *const PROPERTYKEY) -> HRESULT;
         }
         #[guid(0xbc110b6d_57e8_4148_a9c6_91015ab2f3a5)]
         interface IPropertyStoreFactory: IUnknown {
-            fn GetPropertyStore(&self, flags: GETPROPERTYSTOREFLAGS, pUnkFactory: IUnknown, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetPropertyStoreForKeys(&self, rgKeys: *const PROPERTYKEY, cKeys: UINT, flags: GETPROPERTYSTOREFLAGS, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetPropertyStore(&self, flags: GETPROPERTYSTOREFLAGS, pUnkFactory: IUnknown, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetPropertyStoreForKeys(&self, rgKeys: *const PROPERTYKEY, cKeys: UINT, flags: GETPROPERTYSTOREFLAGS, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0xca724e8a_c3e6_442b_88a4_6fb0db8035a3)]
         interface IPropertySystem: IUnknown {
-            fn GetPropertyDescription(&self, propkey: &PROPERTYKEY, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetPropertyDescriptionByName(&self, pszCanonicalName: LPCWSTR, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetPropertyDescriptionListFromString(&self, pszPropList: LPCWSTR, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn EnumeratePropertyDescriptions(&self, filterOn: PROPDESC_ENUMFILTER, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn FormatForDisplay(&self, key: &PROPERTYKEY, propvar: &PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, #[out] pszText: LPWSTR, cchText: DWORD) -> HRESULT;
-            fn FormatForDisplayAlloc(&self, key: &PROPERTYKEY, propvar: &PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut LPWSTR) -> HRESULT;
+            fn GetPropertyDescription(&self, propkey: *const PROPERTYKEY, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetPropertyDescriptionByName(&self, pszCanonicalName: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetPropertyDescriptionListFromString(&self, pszPropList: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn EnumeratePropertyDescriptions(&self, filterOn: PROPDESC_ENUMFILTER, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn FormatForDisplay(&self, key: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, #[out] pszText: LPWSTR, cchText: DWORD) -> HRESULT;
+            fn FormatForDisplayAlloc(&self, key: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut LPWSTR) -> HRESULT;
             fn RegisterPropertySchema(&self, pszPath: LPCWSTR) -> HRESULT;
             fn UnregisterPropertySchema(&self, pszPath: LPCWSTR) -> HRESULT;
             fn RefreshPropertySchema(&self) -> HRESULT;
@@ -356,53 +356,53 @@ mod Windows {
             PSC_READONLY = 3,
         }
         #[library("PROPSYS.dll")]
-        extern fn PSCoerceToCanonicalValue(key: &PROPERTYKEY, #[in] #[out] ppropvar: *mut PROPVARIANT) -> HRESULT;
+        extern fn PSCoerceToCanonicalValue(key: *const PROPERTYKEY, #[in] #[out] ppropvar: *mut PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateAdapterFromPropertyStore(pps: IPropertyStore, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateAdapterFromPropertyStore(pps: IPropertyStore, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateDelayedMultiplexPropertyStore(flags: GETPROPERTYSTOREFLAGS, pdpsf: IDelayedPropertyStoreFactory, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] rgStoreIds: *const DWORD, cStores: DWORD, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateDelayedMultiplexPropertyStore(flags: GETPROPERTYSTOREFLAGS, pdpsf: IDelayedPropertyStoreFactory, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] rgStoreIds: *const DWORD, cStores: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateMemoryPropertyStore(riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateMemoryPropertyStore(riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateMultiplexPropertyStore(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] prgpunkStores: *mut IUnknown, cStores: DWORD, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateMultiplexPropertyStore(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] prgpunkStores: *mut IUnknown, cStores: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreatePropertyChangeArray(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgpropkey: *const PROPERTYKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgflags: *const PKA_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgpropvar: *const PROPVARIANT, cChanges: UINT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreatePropertyChangeArray(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgpropkey: *const PROPERTYKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgflags: *const PKA_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgpropvar: *const PROPVARIANT, cChanges: UINT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreatePropertyStoreFromObject(punk: IUnknown, grfMode: DWORD, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreatePropertyStoreFromObject(punk: IUnknown, grfMode: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreatePropertyStoreFromPropertySetStorage(ppss: IPropertySetStorage, grfMode: DWORD, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreatePropertyStoreFromPropertySetStorage(ppss: IPropertySetStorage, grfMode: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateSimplePropertyChange(flags: PKA_FLAGS, key: &PROPERTYKEY, propvar: &PROPVARIANT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateSimplePropertyChange(flags: PKA_FLAGS, key: *const PROPERTYKEY, propvar: *const PROPVARIANT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSEnumeratePropertyDescriptions(filterOn: PROPDESC_ENUMFILTER, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSEnumeratePropertyDescriptions(filterOn: PROPDESC_ENUMFILTER, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSFormatForDisplay(propkey: &PROPERTYKEY, propvar: &PROPVARIANT, pdfFlags: PROPDESC_FORMAT_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] pwszText: LPWSTR, cchText: DWORD) -> HRESULT;
+        extern fn PSFormatForDisplay(propkey: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdfFlags: PROPDESC_FORMAT_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] pwszText: LPWSTR, cchText: DWORD) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSFormatForDisplayAlloc(key: &PROPERTYKEY, propvar: &PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut PWSTR) -> HRESULT;
+        extern fn PSFormatForDisplayAlloc(key: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut PWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSFormatPropertyValue(pps: IPropertyStore, ppd: IPropertyDescription, pdff: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut LPWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetImageReferenceForValue(propkey: &PROPERTYKEY, propvar: &PROPVARIANT, ppszImageRes: *mut PWSTR) -> HRESULT;
+        extern fn PSGetImageReferenceForValue(propkey: *const PROPERTYKEY, propvar: *const PROPVARIANT, ppszImageRes: *mut PWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetItemPropertyHandler(punkItem: IUnknown, fReadWrite: BOOL, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSGetItemPropertyHandler(punkItem: IUnknown, fReadWrite: BOOL, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetItemPropertyHandlerWithCreateObject(punkItem: IUnknown, fReadWrite: BOOL, punkCreateObject: IUnknown, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSGetItemPropertyHandlerWithCreateObject(punkItem: IUnknown, fReadWrite: BOOL, punkCreateObject: IUnknown, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetNameFromPropertyKey(propkey: &PROPERTYKEY, ppszCanonicalName: *mut PWSTR) -> HRESULT;
+        extern fn PSGetNameFromPropertyKey(propkey: *const PROPERTYKEY, ppszCanonicalName: *mut PWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSGetNamedPropertyFromPropertyStorage(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] psps: PCUSERIALIZEDPROPSTORAGE, cb: DWORD, pszName: LPCWSTR, ppropvar: *mut PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetPropertyDescription(propkey: &PROPERTYKEY, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSGetPropertyDescription(propkey: *const PROPERTYKEY, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetPropertyDescriptionByName(pszCanonicalName: LPCWSTR, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSGetPropertyDescriptionByName(pszCanonicalName: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetPropertyDescriptionListFromString(pszPropList: LPCWSTR, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSGetPropertyDescriptionListFromString(pszPropList: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetPropertyFromPropertyStorage(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] psps: PCUSERIALIZEDPROPSTORAGE, cb: DWORD, rpkey: &PROPERTYKEY, ppropvar: *mut PROPVARIANT) -> HRESULT;
+        extern fn PSGetPropertyFromPropertyStorage(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] psps: PCUSERIALIZEDPROPSTORAGE, cb: DWORD, rpkey: *const PROPERTYKEY, ppropvar: *mut PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSGetPropertyKeyFromName(pszName: PCWSTR, ppropkey: *mut PROPERTYKEY) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetPropertySystem(riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSGetPropertySystem(riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSGetPropertyValue(pps: IPropertyStore, ppd: IPropertyDescription, ppropvar: *mut PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -442,7 +442,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSPropertyBag_ReadULONGLONG(propBag: IPropertyBag, propName: LPCWSTR, value: *mut ULONGLONG) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSPropertyBag_ReadUnknown(propBag: IPropertyBag, propName: LPCWSTR, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSPropertyBag_ReadUnknown(propBag: IPropertyBag, propName: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSPropertyBag_WriteBOOL(propBag: IPropertyBag, propName: LPCWSTR, value: BOOL) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -460,7 +460,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSPropertyBag_WritePOINTS(propBag: IPropertyBag, propName: LPCWSTR, value: *const POINTS) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSPropertyBag_WritePropertyKey(propBag: IPropertyBag, propName: LPCWSTR, value: &PROPERTYKEY) -> HRESULT;
+        extern fn PSPropertyBag_WritePropertyKey(propBag: IPropertyBag, propName: LPCWSTR, value: *const PROPERTYKEY) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSPropertyBag_WriteRECTL(propBag: IPropertyBag, propName: LPCWSTR, value: *const RECTL) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -480,14 +480,14 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSRegisterPropertySchema(pszPath: PCWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSSetPropertyValue(pps: IPropertyStore, ppd: IPropertyDescription, propvar: &PROPVARIANT) -> HRESULT;
+        extern fn PSSetPropertyValue(pps: IPropertyStore, ppd: IPropertyDescription, propvar: *const PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSStringFromPropertyKey(pkey: &PROPERTYKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] psz: LPWSTR, cch: UINT) -> HRESULT;
+        extern fn PSStringFromPropertyKey(pkey: *const PROPERTYKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] psz: LPWSTR, cch: UINT) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSUnregisterPropertySchema(pszPath: PCWSTR) -> HRESULT;
         type PUSERIALIZEDPROPSTORAGE = *mut SERIALIZEDPROPSTORAGE;
         #[library("PROPSYS.dll")]
-        extern fn PropVariantToWinRTPropertyValue(propvar: &PROPVARIANT, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PropVariantToWinRTPropertyValue(propvar: *const PROPVARIANT, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         const PropertySystem: GUID = 0xb8967f85_58ae_4f46_9fb2_5d7904798f4b;
         struct SERIALIZEDPROPSTORAGE {}
         #[library("PROPSYS.dll")]

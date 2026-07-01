@@ -14,7 +14,7 @@ mod Windows {
         }
         #[guid(0x8f02d140_56fc_4302_a705_3a97c78be779)]
         interface IMFCaptureEngineClassFactory: IUnknown {
-            fn CreateInstance(&self, clsid: &IID, riid: &IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn CreateInstance(&self, clsid: *const IID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
         }
         #[guid(0xaeda51c0_9025_4983_9012_de597b88b089)]
         interface IMFCaptureEngineOnEventCallback: IUnknown {
@@ -48,7 +48,7 @@ mod Windows {
         }
         #[guid(0x3323b55a_f92a_4fe2_8edc_e9bfc0634d77)]
         interface IMFCaptureRecordSink: IMFCaptureSink {
-            fn SetOutputByteStream(&self, pByteStream: IMFByteStream, guidContainerType: &GUID) -> HRESULT;
+            fn SetOutputByteStream(&self, pByteStream: IMFByteStream, guidContainerType: *const GUID) -> HRESULT;
             fn SetOutputFileName(&self, fileName: LPCWSTR) -> HRESULT;
             fn SetSampleCallback(&self, dwStreamSinkIndex: DWORD, pCallback: IMFCaptureEngineOnSampleCallback) -> HRESULT;
             fn SetCustomSink(&self, pMediaSink: IMFMediaSink) -> HRESULT;
@@ -58,7 +58,7 @@ mod Windows {
         #[guid(0x72d6135b_35e9_412c_b926_fd5265f2a885)]
         interface IMFCaptureSink: IUnknown {
             fn GetOutputMediaType(&self, dwSinkStreamIndex: DWORD, #[opt] ppMediaType: *mut IMFMediaType) -> HRESULT;
-            fn GetService(&self, dwSinkStreamIndex: DWORD, rguidService: &GUID, riid: &IID, #[opt] ppUnknown: *mut IUnknown) -> HRESULT;
+            fn GetService(&self, dwSinkStreamIndex: DWORD, rguidService: *const GUID, riid: *const IID, #[opt] ppUnknown: *mut IUnknown) -> HRESULT;
             fn AddStream(&self, dwSourceStreamIndex: DWORD, pMediaType: IMFMediaType, #[opt] pAttributes: IMFAttributes, #[opt] pdwSinkStreamIndex: *mut DWORD) -> HRESULT;
             fn Prepare(&self) -> HRESULT;
             fn RemoveAllStreams(&self) -> HRESULT;
@@ -71,7 +71,7 @@ mod Windows {
         interface IMFCaptureSource: IUnknown {
             fn GetCaptureDeviceSource(&self, mfCaptureEngineDeviceType: MF_CAPTURE_ENGINE_DEVICE_TYPE, #[opt] ppMediaSource: *mut IMFMediaSource) -> HRESULT;
             fn GetCaptureDeviceActivate(&self, mfCaptureEngineDeviceType: MF_CAPTURE_ENGINE_DEVICE_TYPE, #[opt] ppActivate: *mut IMFActivate) -> HRESULT;
-            fn GetService(&self, rguidService: &IID, riid: &IID, #[opt] ppUnknown: *mut IUnknown) -> HRESULT;
+            fn GetService(&self, rguidService: *const IID, riid: *const IID, #[opt] ppUnknown: *mut IUnknown) -> HRESULT;
             fn AddEffect(&self, dwSourceStreamIndex: DWORD, pUnknown: IUnknown) -> HRESULT;
             fn RemoveEffect(&self, dwSourceStreamIndex: DWORD, pUnknown: IUnknown) -> HRESULT;
             fn RemoveAllEffects(&self, dwSourceStreamIndex: DWORD) -> HRESULT;

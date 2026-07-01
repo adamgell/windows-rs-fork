@@ -2,9 +2,9 @@
 mod Windows {
     mod Win32 {
         #[library("")]
-        extern fn DMLCreateDevice(d3d12Device: ID3D12Device, flags: DML_CREATE_DEVICE_FLAGS, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn DMLCreateDevice(d3d12Device: ID3D12Device, flags: DML_CREATE_DEVICE_FLAGS, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn DMLCreateDevice1(d3d12Device: ID3D12Device, flags: DML_CREATE_DEVICE_FLAGS, minimumFeatureLevel: DML_FEATURE_LEVEL, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn DMLCreateDevice1(d3d12Device: ID3D12Device, flags: DML_CREATE_DEVICE_FLAGS, minimumFeatureLevel: DML_FEATURE_LEVEL, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         struct DML_ACTIVATION_CELU_OPERATOR_DESC {
             InputTensor: *const DML_TENSOR_DESC,
             OutputTensor: *const DML_TENSOR_DESC,
@@ -1525,23 +1525,23 @@ mod Windows {
         #[guid(0x6dbd6437_96fd_423f_a98c_ae5e7c2a573f)]
         interface IDMLDevice: IDMLObject {
             fn CheckFeatureSupport(&self, feature: DML_FEATURE, featureQueryDataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] featureQueryData: *const void, featureSupportDataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] featureSupportData: *mut void) -> HRESULT;
-            fn CreateOperator(&self, desc: *const DML_OPERATOR_DESC, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn CompileOperator(&self, op: *mut IDMLOperator, flags: DML_EXECUTION_FLAGS, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn CreateOperatorInitializer(&self, operatorCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] operators: *mut *mut IDMLCompiledOperator, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn CreateCommandRecorder(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn CreateBindingTable(&self, #[opt] desc: *const DML_BINDING_TABLE_DESC, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateOperator(&self, desc: *const DML_OPERATOR_DESC, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CompileOperator(&self, op: *mut IDMLOperator, flags: DML_EXECUTION_FLAGS, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateOperatorInitializer(&self, operatorCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] operators: *mut *mut IDMLCompiledOperator, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateCommandRecorder(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateBindingTable(&self, #[opt] desc: *const DML_BINDING_TABLE_DESC, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn Evict(&self, count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut IDMLPageable) -> HRESULT;
             fn MakeResident(&self, count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut IDMLPageable) -> HRESULT;
             fn GetDeviceRemovedReason(&self) -> HRESULT;
-            fn GetParentDevice(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetParentDevice(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa0884f9a_d2be_4355_aa5d_5901281ad1d2)]
         interface IDMLDevice1: IDMLDevice {
-            fn CompileGraph(&self, desc: *const DML_GRAPH_DESC, flags: DML_EXECUTION_FLAGS, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn CompileGraph(&self, desc: *const DML_GRAPH_DESC, flags: DML_EXECUTION_FLAGS, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x27e83142_8165_49e3_974e_2fd66e4cb69d)]
         interface IDMLDeviceChild: IDMLObject {
-            fn GetDevice(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetDevice(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0xdcb821a8_1039_441e_9f1c_b1759c2f3cec)]
         interface IDMLDispatchable: IDMLPageable {
@@ -1549,9 +1549,9 @@ mod Windows {
         }
         #[guid(0xc8263aac_9e0c_4a2d_9b8e_007521a3317c)]
         interface IDMLObject: IUnknown {
-            fn GetPrivateData(&self, guid: &GUID, #[in] #[out] dataSize: *mut UINT, #[opt] data: *mut void) -> HRESULT;
-            fn SetPrivateData(&self, guid: &GUID, dataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] data: *const void) -> HRESULT;
-            fn SetPrivateDataInterface(&self, guid: &GUID, #[opt] data: IUnknown) -> HRESULT;
+            fn GetPrivateData(&self, guid: *const GUID, #[in] #[out] dataSize: *mut UINT, #[opt] data: *mut void) -> HRESULT;
+            fn SetPrivateData(&self, guid: *const GUID, dataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] data: *const void) -> HRESULT;
+            fn SetPrivateDataInterface(&self, guid: *const GUID, #[opt] data: IUnknown) -> HRESULT;
             fn SetName(&self, name: PCWSTR) -> HRESULT;
         }
         #[guid(0x26caae7a_3081_4633_9581_226fbe57695d)]

@@ -136,9 +136,9 @@ mod Windows {
         const GUID_MetadataFormatXMPStruct: GUID = 0x22383cf1_ed17_4e2e_af17_d85b8f6b30d0;
         #[guid(0x412d0c3a_9650_44fa_af5b_dd2a06c8e8fb)]
         interface IWICComponentFactory: IWICImagingFactory {
-            fn CreateMetadataReader(&self, guidMetadataFormat: &GUID, pguidVendor: *const GUID, dwOptions: DWORD, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
-            fn CreateMetadataReaderFromContainer(&self, guidContainerFormat: &GUID, pguidVendor: *const GUID, dwOptions: DWORD, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
-            fn CreateMetadataWriter(&self, guidMetadataFormat: &GUID, pguidVendor: *const GUID, dwMetadataOptions: DWORD, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
+            fn CreateMetadataReader(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, dwOptions: DWORD, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
+            fn CreateMetadataReaderFromContainer(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, dwOptions: DWORD, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
+            fn CreateMetadataWriter(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, dwMetadataOptions: DWORD, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
             fn CreateMetadataWriterFromReader(&self, pIReader: IWICMetadataReader, pguidVendor: *const GUID, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
             fn CreateQueryReaderFromBlockReader(&self, pIBlockReader: IWICMetadataBlockReader, ppIQueryReader: *mut IWICMetadataQueryReader) -> HRESULT;
             fn CreateQueryWriterFromBlockWriter(&self, pIBlockWriter: IWICMetadataBlockWriter, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
@@ -180,8 +180,8 @@ mod Windows {
         }
         #[guid(0xeebf1f5b_07c1_4447_a3ab_22acaf78a804)]
         interface IWICMetadataReaderInfo: IWICMetadataHandlerInfo {
-            fn GetPatterns(&self, guidContainerFormat: &GUID, cbSize: UINT, pPattern: *mut WICMetadataPattern, #[opt] pcCount: *mut UINT, #[opt] pcbActual: *mut UINT) -> HRESULT;
-            fn MatchesPattern(&self, guidContainerFormat: &GUID, pIStream: IStream, pfMatches: *mut BOOL) -> HRESULT;
+            fn GetPatterns(&self, guidContainerFormat: *const GUID, cbSize: UINT, pPattern: *mut WICMetadataPattern, #[opt] pcCount: *mut UINT, #[opt] pcbActual: *mut UINT) -> HRESULT;
+            fn MatchesPattern(&self, guidContainerFormat: *const GUID, pIStream: IStream, pfMatches: *mut BOOL) -> HRESULT;
             fn CreateInstance(&self, ppIReader: *mut IWICMetadataReader) -> HRESULT;
         }
         #[guid(0xf7836e16_3be0_470b_86bb_160d0aecd7de)]
@@ -193,7 +193,7 @@ mod Windows {
         }
         #[guid(0xb22e3fba_3925_4323_b5c1_9ebfc430f236)]
         interface IWICMetadataWriterInfo: IWICMetadataHandlerInfo {
-            fn GetHeader(&self, guidContainerFormat: &GUID, cbSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pHeader: *mut WICMetadataHeader, #[opt] pcbActual: *mut UINT) -> HRESULT;
+            fn GetHeader(&self, guidContainerFormat: *const GUID, cbSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pHeader: *mut WICMetadataHeader, #[opt] pcbActual: *mut UINT) -> HRESULT;
             fn CreateInstance(&self, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
         }
         #[guid(0x00675040_6908_45f8_86a3_49c7dfd6d9ad)]
@@ -209,9 +209,9 @@ mod Windows {
             fn RefreshStream(&self) -> HRESULT;
         }
         #[library("")]
-        extern fn WICGetMetadataContentSize(guidContainerFormat: &GUID, pIWriter: IWICMetadataWriter, pcbSize: *mut ULARGE_INTEGER) -> HRESULT;
+        extern fn WICGetMetadataContentSize(guidContainerFormat: *const GUID, pIWriter: IWICMetadataWriter, pcbSize: *mut ULARGE_INTEGER) -> HRESULT;
         #[library("")]
-        extern fn WICMatchMetadataContent(guidContainerFormat: &GUID, #[opt] pguidVendor: *const GUID, pIStream: IStream, pguidMetadataFormat: *mut GUID) -> HRESULT;
+        extern fn WICMatchMetadataContent(guidContainerFormat: *const GUID, #[opt] pguidVendor: *const GUID, pIStream: IStream, pguidMetadataFormat: *mut GUID) -> HRESULT;
         #[repr(i32)]
         enum WICMetadataCreationOptions {
             WICMetadataCreationDefault = 0,
@@ -243,6 +243,6 @@ mod Windows {
             WICPersistOptionMask = 65535,
         }
         #[library("")]
-        extern fn WICSerializeMetadataContent(guidContainerFormat: &GUID, pIWriter: IWICMetadataWriter, dwPersistOptions: DWORD, pIStream: IStream) -> HRESULT;
+        extern fn WICSerializeMetadataContent(guidContainerFormat: *const GUID, pIWriter: IWICMetadataWriter, dwPersistOptions: DWORD, pIStream: IStream) -> HRESULT;
     }
 }

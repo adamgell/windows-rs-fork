@@ -2,9 +2,9 @@
 mod Windows {
     mod Win32 {
         #[library("dxgi.dll")]
-        extern fn CreateDXGIFactory(riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
+        extern fn CreateDXGIFactory(riid: *const IID, ppFactory: *mut *mut void) -> HRESULT;
         #[library("dxgi.dll")]
-        extern fn CreateDXGIFactory1(riid: &IID, ppFactory: *mut *mut void) -> HRESULT;
+        extern fn CreateDXGIFactory1(riid: *const IID, ppFactory: *mut *mut void) -> HRESULT;
         struct DXGI_ADAPTER_DESC {
             Description: [WCHAR; 128],
             VendorId: UINT,
@@ -141,7 +141,7 @@ mod Windows {
         interface IDXGIAdapter: IDXGIObject {
             fn EnumOutputs(&self, Output: UINT, #[in] #[out] ppOutput: *mut IDXGIOutput) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut DXGI_ADAPTER_DESC) -> HRESULT;
-            fn CheckInterfaceSupport(&self, InterfaceName: &GUID, pUMDVersion: *mut LARGE_INTEGER) -> HRESULT;
+            fn CheckInterfaceSupport(&self, InterfaceName: *const GUID, pUMDVersion: *mut LARGE_INTEGER) -> HRESULT;
         }
         #[guid(0x29038f61_3839_4626_91fd_086879011a05)]
         interface IDXGIAdapter1: IDXGIAdapter {
@@ -162,7 +162,7 @@ mod Windows {
         }
         #[guid(0x3d3e0379_f9de_4d58_bb6c_18d62992f1a6)]
         interface IDXGIDeviceSubObject: IDXGIObject {
-            fn GetDevice(&self, riid: &IID, #[retval] ppDevice: *mut *mut void) -> HRESULT;
+            fn GetDevice(&self, riid: *const IID, #[retval] ppDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x7b7166ec_21c7_44ae_b21a_c9ae321ae369)]
         interface IDXGIFactory: IDXGIObject {
@@ -184,10 +184,10 @@ mod Windows {
         }
         #[guid(0xaec22fb8_76f3_4639_9be0_28eb43a67a2e)]
         interface IDXGIObject: IUnknown {
-            fn SetPrivateData(&self, Name: &GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void) -> HRESULT;
-            fn SetPrivateDataInterface(&self, Name: &GUID, #[opt] pUnknown: IUnknown) -> HRESULT;
-            fn GetPrivateData(&self, Name: &GUID, #[in] #[out] pDataSize: *mut UINT, pData: *mut void) -> HRESULT;
-            fn GetParent(&self, riid: &IID, #[retval] ppParent: *mut *mut void) -> HRESULT;
+            fn SetPrivateData(&self, Name: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void) -> HRESULT;
+            fn SetPrivateDataInterface(&self, Name: *const GUID, #[opt] pUnknown: IUnknown) -> HRESULT;
+            fn GetPrivateData(&self, Name: *const GUID, #[in] #[out] pDataSize: *mut UINT, pData: *mut void) -> HRESULT;
+            fn GetParent(&self, riid: *const IID, #[retval] ppParent: *mut *mut void) -> HRESULT;
         }
         #[guid(0xae02eedb_c735_4690_8d52_5a8dc20213aa)]
         interface IDXGIOutput: IDXGIObject {
@@ -225,7 +225,7 @@ mod Windows {
         #[guid(0x310d36a0_d2e7_4c0a_aa04_6a9d23b8886a)]
         interface IDXGISwapChain: IDXGIDeviceSubObject {
             fn Present(&self, SyncInterval: UINT, Flags: UINT) -> HRESULT;
-            fn GetBuffer(&self, Buffer: UINT, riid: &IID, #[in] #[out] ppSurface: *mut *mut void) -> HRESULT;
+            fn GetBuffer(&self, Buffer: UINT, riid: *const IID, #[in] #[out] ppSurface: *mut *mut void) -> HRESULT;
             fn SetFullscreenState(&self, Fullscreen: BOOL, #[opt] pTarget: IDXGIOutput) -> HRESULT;
             fn GetFullscreenState(&self, #[opt] pFullscreen: *mut BOOL, ppTarget: *mut IDXGIOutput) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut DXGI_SWAP_CHAIN_DESC) -> HRESULT;

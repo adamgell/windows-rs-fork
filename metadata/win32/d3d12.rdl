@@ -8,19 +8,19 @@ mod Windows {
         const CLSID_D3D12SDKConfiguration: GUID = 0x7cda6aca_a03e_49c8_9458_0334d20e07ce;
         const CLSID_D3D12Tools: GUID = 0xe38216b1_3c8c_4833_aa09_0a06b65d96c8;
         #[library("d3d12.dll")]
-        extern fn D3D12CreateDevice(#[opt] pAdapter: IUnknown, MinimumFeatureLevel: D3D_FEATURE_LEVEL, riid: &IID, ppDevice: *mut *mut void) -> HRESULT;
+        extern fn D3D12CreateDevice(#[opt] pAdapter: IUnknown, MinimumFeatureLevel: D3D_FEATURE_LEVEL, riid: *const IID, ppDevice: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
-        extern fn D3D12CreateRootSignatureDeserializer(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: &IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
+        extern fn D3D12CreateRootSignatureDeserializer(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
-        extern fn D3D12CreateVersionedRootSignatureDeserializer(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: &IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
+        extern fn D3D12CreateVersionedRootSignatureDeserializer(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn D3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, #[opt] RootSignatureSubobjectName: LPCWSTR, pRootSignatureDeserializerInterface: &IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
+        extern fn D3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, #[opt] RootSignatureSubobjectName: LPCWSTR, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
         extern fn D3D12EnableExperimentalFeatures(NumFeatures: UINT, pIIDs: *const IID, pConfigurationStructs: *mut void, pConfigurationStructSizes: *mut UINT) -> HRESULT;
         #[library("d3d12.dll")]
-        extern fn D3D12GetDebugInterface(riid: &IID, ppvDebug: *mut *mut void) -> HRESULT;
+        extern fn D3D12GetDebugInterface(riid: *const IID, ppvDebug: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
-        extern fn D3D12GetInterface(rclsid: &IID, riid: &IID, ppvDebug: *mut *mut void) -> HRESULT;
+        extern fn D3D12GetInterface(rclsid: *const IID, riid: *const IID, ppvDebug: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
         extern fn D3D12SerializeRootSignature(pRootSignature: *const D3D12_ROOT_SIGNATURE_DESC, Version: D3D_ROOT_SIGNATURE_VERSION, ppBlob: *mut ID3DBlob, ppErrorBlob: *mut ID3DBlob) -> HRESULT;
         #[library("d3d12.dll")]
@@ -3764,7 +3764,7 @@ mod Windows {
         interface ID3D12CommandSignature: ID3D12Pageable {}
         #[guid(0xf343d1a0_afe3_439f_b13d_cd87a43b70ca)]
         interface ID3D12DSRDeviceFactory: IUnknown {
-            fn CreateDSRDevice(&self, pD3D12Device: ID3D12Device, NodeMask: UINT, riid: &IID, ppvDSRDevice: *mut *mut void) -> HRESULT;
+            fn CreateDSRDevice(&self, pD3D12Device: ID3D12Device, NodeMask: UINT, riid: *const IID, ppvDSRDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x8efb471d_616c_4f49_90f7_127bb763fa51)]
         interface ID3D12DescriptorHeap: ID3D12Pageable {
@@ -3775,15 +3775,15 @@ mod Windows {
         #[guid(0x189819f1_1db6_4b57_be54_1821339b85f7)]
         interface ID3D12Device: ID3D12Object {
             fn GetNodeCount(&self) -> UINT;
-            fn CreateCommandQueue(&self, pDesc: *const D3D12_COMMAND_QUEUE_DESC, riid: &IID, ppCommandQueue: *mut *mut void) -> HRESULT;
-            fn CreateCommandAllocator(&self, r#type: D3D12_COMMAND_LIST_TYPE, riid: &IID, ppCommandAllocator: *mut *mut void) -> HRESULT;
-            fn CreateGraphicsPipelineState(&self, pDesc: *const D3D12_GRAPHICS_PIPELINE_STATE_DESC, riid: &IID, ppPipelineState: *mut *mut void) -> HRESULT;
-            fn CreateComputePipelineState(&self, pDesc: *const D3D12_COMPUTE_PIPELINE_STATE_DESC, riid: &IID, ppPipelineState: *mut *mut void) -> HRESULT;
-            fn CreateCommandList(&self, nodeMask: UINT, r#type: D3D12_COMMAND_LIST_TYPE, pCommandAllocator: ID3D12CommandAllocator, #[opt] pInitialState: ID3D12PipelineState, riid: &IID, ppCommandList: *mut *mut void) -> HRESULT;
+            fn CreateCommandQueue(&self, pDesc: *const D3D12_COMMAND_QUEUE_DESC, riid: *const IID, ppCommandQueue: *mut *mut void) -> HRESULT;
+            fn CreateCommandAllocator(&self, r#type: D3D12_COMMAND_LIST_TYPE, riid: *const IID, ppCommandAllocator: *mut *mut void) -> HRESULT;
+            fn CreateGraphicsPipelineState(&self, pDesc: *const D3D12_GRAPHICS_PIPELINE_STATE_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
+            fn CreateComputePipelineState(&self, pDesc: *const D3D12_COMPUTE_PIPELINE_STATE_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
+            fn CreateCommandList(&self, nodeMask: UINT, r#type: D3D12_COMMAND_LIST_TYPE, pCommandAllocator: ID3D12CommandAllocator, #[opt] pInitialState: ID3D12PipelineState, riid: *const IID, ppCommandList: *mut *mut void) -> HRESULT;
             fn CheckFeatureSupport(&self, Feature: D3D12_FEATURE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pFeatureSupportData: *mut void, FeatureSupportDataSize: UINT) -> HRESULT;
-            fn CreateDescriptorHeap(&self, pDescriptorHeapDesc: *const D3D12_DESCRIPTOR_HEAP_DESC, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn CreateDescriptorHeap(&self, pDescriptorHeapDesc: *const D3D12_DESCRIPTOR_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn GetDescriptorHandleIncrementSize(&self, DescriptorHeapType: D3D12_DESCRIPTOR_HEAP_TYPE) -> UINT;
-            fn CreateRootSignature(&self, nodeMask: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBlobWithRootSignature: *const void, blobLengthInBytes: SIZE_T, riid: &IID, ppvRootSignature: *mut *mut void) -> HRESULT;
+            fn CreateRootSignature(&self, nodeMask: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBlobWithRootSignature: *const void, blobLengthInBytes: SIZE_T, riid: *const IID, ppvRootSignature: *mut *mut void) -> HRESULT;
             fn CreateConstantBufferView(&self, #[opt] pDesc: *const D3D12_CONSTANT_BUFFER_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateShaderResourceView(&self, #[opt] pResource: ID3D12Resource, #[opt] pDesc: *const D3D12_SHADER_RESOURCE_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateUnorderedAccessView(&self, #[opt] pResource: ID3D12Resource, #[opt] pCounterResource: ID3D12Resource, #[opt] pDesc: *const D3D12_UNORDERED_ACCESS_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
@@ -3794,35 +3794,35 @@ mod Windows {
             fn CopyDescriptorsSimple(&self, NumDescriptors: UINT, DestDescriptorRangeStart: D3D12_CPU_DESCRIPTOR_HANDLE, SrcDescriptorRangeStart: D3D12_CPU_DESCRIPTOR_HANDLE, DescriptorHeapsType: D3D12_DESCRIPTOR_HEAP_TYPE);
             fn GetResourceAllocationInfo(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC) -> D3D12_RESOURCE_ALLOCATION_INFO;
             fn GetCustomHeapProperties(&self, nodeMask: UINT, heapType: D3D12_HEAP_TYPE) -> D3D12_HEAP_PROPERTIES;
-            fn CreateCommittedResource(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riidResource: &IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreateHeap(&self, pDesc: *const D3D12_HEAP_DESC, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn CreatePlacedResource(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: &IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreateReservedResource(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: &IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateCommittedResource(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateHeap(&self, pDesc: *const D3D12_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn CreatePlacedResource(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateReservedResource(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateSharedHandle(&self, pObject: ID3D12DeviceChild, #[opt] pAttributes: *const SECURITY_ATTRIBUTES, Access: DWORD, #[opt] Name: LPCWSTR, pHandle: *mut HANDLE) -> HRESULT;
-            fn OpenSharedHandle(&self, NTHandle: HANDLE, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+            fn OpenSharedHandle(&self, NTHandle: HANDLE, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
             fn OpenSharedHandleByName(&self, Name: LPCWSTR, Access: DWORD, pNTHandle: *mut HANDLE) -> HRESULT;
             fn MakeResident(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut ID3D12Pageable) -> HRESULT;
             fn Evict(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut ID3D12Pageable) -> HRESULT;
-            fn CreateFence(&self, InitialValue: UINT64, Flags: D3D12_FENCE_FLAGS, riid: &IID, ppFence: *mut *mut void) -> HRESULT;
+            fn CreateFence(&self, InitialValue: UINT64, Flags: D3D12_FENCE_FLAGS, riid: *const IID, ppFence: *mut *mut void) -> HRESULT;
             fn GetDeviceRemovedReason(&self) -> HRESULT;
             fn GetCopyableFootprints(&self, pResourceDesc: *const D3D12_RESOURCE_DESC, FirstSubresource: UINT, NumSubresources: UINT, BaseOffset: UINT64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut UINT64, #[opt] pTotalBytes: *mut UINT64);
-            fn CreateQueryHeap(&self, pDesc: *const D3D12_QUERY_HEAP_DESC, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn CreateQueryHeap(&self, pDesc: *const D3D12_QUERY_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn SetStablePowerState(&self, Enable: BOOL) -> HRESULT;
-            fn CreateCommandSignature(&self, pDesc: *const D3D12_COMMAND_SIGNATURE_DESC, #[in] #[opt] pRootSignature: *mut ID3D12RootSignature, riid: &IID, ppvCommandSignature: *mut *mut void) -> HRESULT;
+            fn CreateCommandSignature(&self, pDesc: *const D3D12_COMMAND_SIGNATURE_DESC, #[in] #[opt] pRootSignature: *mut ID3D12RootSignature, riid: *const IID, ppvCommandSignature: *mut *mut void) -> HRESULT;
             fn GetResourceTiling(&self, pTiledResource: ID3D12Resource, #[opt] pNumTilesForEntireResource: *mut UINT, #[opt] pPackedMipDesc: *mut D3D12_PACKED_MIP_INFO, #[opt] pStandardTileShapeForNonPackedMips: *mut D3D12_TILE_SHAPE, #[in] #[out] #[opt] pNumSubresourceTilings: *mut UINT, FirstSubresourceTilingToGet: UINT, pSubresourceTilingsForNonPackedMips: *mut D3D12_SUBRESOURCE_TILING);
             fn GetAdapterLuid(&self) -> LUID;
         }
         #[guid(0x77acce80_638e_4e65_8895_c1f23386863e)]
         interface ID3D12Device1: ID3D12Device {
-            fn CreatePipelineLibrary(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pLibraryBlob: *const void, BlobLength: SIZE_T, riid: &IID, ppPipelineLibrary: *mut *mut void) -> HRESULT;
+            fn CreatePipelineLibrary(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pLibraryBlob: *const void, BlobLength: SIZE_T, riid: *const IID, ppPipelineLibrary: *mut *mut void) -> HRESULT;
             fn SetEventOnMultipleFenceCompletion(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppFences: *const ID3D12Fence, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pFenceValues: *const UINT64, NumFences: UINT, Flags: D3D12_MULTIPLE_FENCE_WAIT_FLAGS, hEvent: HANDLE) -> HRESULT;
             fn SetResidencyPriority(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut ID3D12Pageable, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPriorities: *const D3D12_RESIDENCY_PRIORITY) -> HRESULT;
         }
         #[guid(0x517f8718_aa66_49f9_b02b_a7ab89c06031)]
         interface ID3D12Device10: ID3D12Device9 {
-            fn CreateCommittedResource3(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riidResource: &IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreatePlacedResource2(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riid: &IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreateReservedResource2(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riid: &IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateCommittedResource3(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreatePlacedResource2(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateReservedResource2(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
         }
         #[guid(0x5405c344_d457_444e_b4dd_2366e45aee39)]
         interface ID3D12Device11: ID3D12Device10 {
@@ -3834,39 +3834,39 @@ mod Windows {
         }
         #[guid(0x14eecffc_4df8_40f7_a118_5c816f45695e)]
         interface ID3D12Device13: ID3D12Device12 {
-            fn OpenExistingHeapFromAddress1(&self, pAddress: *const void, size: SIZE_T, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn OpenExistingHeapFromAddress1(&self, pAddress: *const void, size: SIZE_T, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
         }
         #[guid(0x5f6e592d_d895_44c2_8e4a_88ad4926d323)]
         interface ID3D12Device14: ID3D12Device13 {
-            fn CreateRootSignatureFromSubobjectInLibrary(&self, nodeMask: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pLibraryBlob: *const void, blobLengthInBytes: SIZE_T, #[opt] subobjectName: LPCWSTR, riid: &IID, ppvRootSignature: *mut *mut void) -> HRESULT;
+            fn CreateRootSignatureFromSubobjectInLibrary(&self, nodeMask: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pLibraryBlob: *const void, blobLengthInBytes: SIZE_T, #[opt] subobjectName: LPCWSTR, riid: *const IID, ppvRootSignature: *mut *mut void) -> HRESULT;
         }
         #[guid(0x30baa41e_b15b_475c_a0bb_1af5c5b64328)]
         interface ID3D12Device2: ID3D12Device1 {
-            fn CreatePipelineState(&self, pDesc: *const D3D12_PIPELINE_STATE_STREAM_DESC, riid: &IID, ppPipelineState: *mut *mut void) -> HRESULT;
+            fn CreatePipelineState(&self, pDesc: *const D3D12_PIPELINE_STATE_STREAM_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
         }
         #[guid(0x81dadc15_2bad_4392_93c5_101345c4aa98)]
         interface ID3D12Device3: ID3D12Device2 {
-            fn OpenExistingHeapFromAddress(&self, pAddress: *const void, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn OpenExistingHeapFromFileMapping(&self, hFileMapping: HANDLE, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn OpenExistingHeapFromAddress(&self, pAddress: *const void, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn OpenExistingHeapFromFileMapping(&self, hFileMapping: HANDLE, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn EnqueueMakeResident(&self, Flags: D3D12_RESIDENCY_FLAGS, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppObjects: *mut *mut ID3D12Pageable, pFenceToSignal: ID3D12Fence, FenceValueToSignal: UINT64) -> HRESULT;
         }
         #[guid(0xe865df17_a9ee_46f9_a463_3098315aa2e5)]
         interface ID3D12Device4: ID3D12Device3 {
-            fn CreateCommandList1(&self, nodeMask: UINT, r#type: D3D12_COMMAND_LIST_TYPE, flags: D3D12_COMMAND_LIST_FLAGS, riid: &IID, ppCommandList: *mut *mut void) -> HRESULT;
-            fn CreateProtectedResourceSession(&self, pDesc: *const D3D12_PROTECTED_RESOURCE_SESSION_DESC, riid: &IID, ppSession: *mut *mut void) -> HRESULT;
-            fn CreateCommittedResource1(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riidResource: &IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreateHeap1(&self, pDesc: *const D3D12_HEAP_DESC, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riid: &IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn CreateReservedResource1(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riid: &IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateCommandList1(&self, nodeMask: UINT, r#type: D3D12_COMMAND_LIST_TYPE, flags: D3D12_COMMAND_LIST_FLAGS, riid: *const IID, ppCommandList: *mut *mut void) -> HRESULT;
+            fn CreateProtectedResourceSession(&self, pDesc: *const D3D12_PROTECTED_RESOURCE_SESSION_DESC, riid: *const IID, ppSession: *mut *mut void) -> HRESULT;
+            fn CreateCommittedResource1(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateHeap1(&self, pDesc: *const D3D12_HEAP_DESC, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
+            fn CreateReservedResource1(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn GetResourceAllocationInfo1(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
         }
         #[guid(0x8b4f173b_2fea_4b80_8f58_4307191ab95d)]
         interface ID3D12Device5: ID3D12Device4 {
-            fn CreateLifetimeTracker(&self, pOwner: ID3D12LifetimeOwner, riid: &IID, ppvTracker: *mut *mut void) -> HRESULT;
+            fn CreateLifetimeTracker(&self, pOwner: ID3D12LifetimeOwner, riid: *const IID, ppvTracker: *mut *mut void) -> HRESULT;
             fn RemoveDevice(&self);
             fn EnumerateMetaCommands(&self, #[in] #[out] pNumMetaCommands: *mut UINT, #[opt] pDescs: *mut D3D12_META_COMMAND_DESC) -> HRESULT;
-            fn EnumerateMetaCommandParameters(&self, CommandId: &GUID, Stage: D3D12_META_COMMAND_PARAMETER_STAGE, #[opt] pTotalStructureSizeInBytes: *mut UINT, #[in] #[out] pParameterCount: *mut UINT, #[opt] pParameterDescs: *mut D3D12_META_COMMAND_PARAMETER_DESC) -> HRESULT;
-            fn CreateMetaCommand(&self, CommandId: &GUID, NodeMask: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pCreationParametersData: *const void, CreationParametersDataSizeInBytes: SIZE_T, riid: &IID, ppMetaCommand: *mut *mut void) -> HRESULT;
-            fn CreateStateObject(&self, pDesc: *const D3D12_STATE_OBJECT_DESC, riid: &IID, ppStateObject: *mut *mut void) -> HRESULT;
+            fn EnumerateMetaCommandParameters(&self, CommandId: *const GUID, Stage: D3D12_META_COMMAND_PARAMETER_STAGE, #[opt] pTotalStructureSizeInBytes: *mut UINT, #[in] #[out] pParameterCount: *mut UINT, #[opt] pParameterDescs: *mut D3D12_META_COMMAND_PARAMETER_DESC) -> HRESULT;
+            fn CreateMetaCommand(&self, CommandId: *const GUID, NodeMask: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pCreationParametersData: *const void, CreationParametersDataSizeInBytes: SIZE_T, riid: *const IID, ppMetaCommand: *mut *mut void) -> HRESULT;
+            fn CreateStateObject(&self, pDesc: *const D3D12_STATE_OBJECT_DESC, riid: *const IID, ppStateObject: *mut *mut void) -> HRESULT;
             fn GetRaytracingAccelerationStructurePrebuildInfo(&self, pDesc: *const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS, pInfo: *mut D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO);
             fn CheckDriverMatchingIdentifier(&self, SerializedDataType: D3D12_SERIALIZED_DATA_TYPE, pIdentifierToCheck: *const D3D12_SERIALIZED_DATA_DRIVER_MATCHING_IDENTIFIER) -> D3D12_DRIVER_MATCHING_IDENTIFIER_STATUS;
         }
@@ -3876,37 +3876,37 @@ mod Windows {
         }
         #[guid(0x5c014b53_68a1_4b9b_8bd1_dd6046b9358b)]
         interface ID3D12Device7: ID3D12Device6 {
-            fn AddToStateObject(&self, pAddition: *const D3D12_STATE_OBJECT_DESC, pStateObjectToGrowFrom: *mut ID3D12StateObject, riid: &IID, ppNewStateObject: *mut *mut void) -> HRESULT;
-            fn CreateProtectedResourceSession1(&self, pDesc: *const D3D12_PROTECTED_RESOURCE_SESSION_DESC1, riid: &IID, ppSession: *mut *mut void) -> HRESULT;
+            fn AddToStateObject(&self, pAddition: *const D3D12_STATE_OBJECT_DESC, pStateObjectToGrowFrom: *mut ID3D12StateObject, riid: *const IID, ppNewStateObject: *mut *mut void) -> HRESULT;
+            fn CreateProtectedResourceSession1(&self, pDesc: *const D3D12_PROTECTED_RESOURCE_SESSION_DESC1, riid: *const IID, ppSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0x9218e6bb_f944_4f7e_a75c_b1b2c7b701f3)]
         interface ID3D12Device8: ID3D12Device7 {
             fn GetResourceAllocationInfo2(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC1, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
-            fn CreateCommittedResource2(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riidResource: &IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreatePlacedResource1(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC1, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: &IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateCommittedResource2(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreatePlacedResource1(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC1, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateSamplerFeedbackUnorderedAccessView(&self, #[opt] pTargetedResource: ID3D12Resource, #[opt] pFeedbackResource: ID3D12Resource, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn GetCopyableFootprints1(&self, pResourceDesc: *const D3D12_RESOURCE_DESC1, FirstSubresource: UINT, NumSubresources: UINT, BaseOffset: UINT64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut UINT64, #[opt] pTotalBytes: *mut UINT64);
         }
         #[guid(0x4c80e962_f032_4f60_bc9e_ebc2cfa1d83c)]
         interface ID3D12Device9: ID3D12Device8 {
-            fn CreateShaderCacheSession(&self, pDesc: *const D3D12_SHADER_CACHE_SESSION_DESC, riid: &IID, ppvSession: *mut *mut void) -> HRESULT;
+            fn CreateShaderCacheSession(&self, pDesc: *const D3D12_SHADER_CACHE_SESSION_DESC, riid: *const IID, ppvSession: *mut *mut void) -> HRESULT;
             fn ShaderCacheControl(&self, Kinds: D3D12_SHADER_CACHE_KIND_FLAGS, Control: D3D12_SHADER_CACHE_CONTROL_FLAGS) -> HRESULT;
-            fn CreateCommandQueue1(&self, pDesc: *const D3D12_COMMAND_QUEUE_DESC, CreatorID: &IID, riid: &IID, ppCommandQueue: *mut *mut void) -> HRESULT;
+            fn CreateCommandQueue1(&self, pDesc: *const D3D12_COMMAND_QUEUE_DESC, CreatorID: *const IID, riid: *const IID, ppCommandQueue: *mut *mut void) -> HRESULT;
         }
         #[guid(0x905db94b_a00c_4140_9df5_2b64ca9ea357)]
         interface ID3D12DeviceChild: ID3D12Object {
-            fn GetDevice(&self, riid: &IID, ppvDevice: *mut *mut void) -> HRESULT;
+            fn GetDevice(&self, riid: *const IID, ppvDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x78dbf87b_f766_422b_a61c_c8c446bdb9ad)]
         interface ID3D12DeviceConfiguration: IUnknown {
             fn GetDesc(&self) -> D3D12_DEVICE_CONFIGURATION_DESC;
             fn GetEnabledExperimentalFeatures(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pGuids: *mut GUID, NumGuids: UINT) -> HRESULT;
             fn SerializeVersionedRootSignature(&self, pDesc: *const D3D12_VERSIONED_ROOT_SIGNATURE_DESC, ppResult: *mut ID3DBlob, ppError: *mut ID3DBlob) -> HRESULT;
-            fn CreateVersionedRootSignatureDeserializer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pBlob: *const void, Size: SIZE_T, riid: &IID, ppvDeserializer: *mut *mut void) -> HRESULT;
+            fn CreateVersionedRootSignatureDeserializer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pBlob: *const void, Size: SIZE_T, riid: *const IID, ppvDeserializer: *mut *mut void) -> HRESULT;
         }
         #[guid(0xed342442_6343_4e16_bb82_a3a577874e56)]
         interface ID3D12DeviceConfiguration1: ID3D12DeviceConfiguration {
-            fn CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pLibraryBlob: *const void, Size: SIZE_T, RootSignatureSubobjectName: LPCWSTR, riid: &IID, ppvDeserializer: *mut *mut void) -> HRESULT;
+            fn CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pLibraryBlob: *const void, Size: SIZE_T, RootSignatureSubobjectName: LPCWSTR, riid: *const IID, ppvDeserializer: *mut *mut void) -> HRESULT;
         }
         #[guid(0x61f307d3_d34e_4e7c_8374_3ba4de23cccb)]
         interface ID3D12DeviceFactory: IUnknown {
@@ -3914,9 +3914,9 @@ mod Windows {
             fn ApplyToGlobalState(&self) -> HRESULT;
             fn SetFlags(&self, flags: D3D12_DEVICE_FACTORY_FLAGS) -> HRESULT;
             fn GetFlags(&self) -> D3D12_DEVICE_FACTORY_FLAGS;
-            fn GetConfigurationInterface(&self, clsid: &IID, iid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetConfigurationInterface(&self, clsid: *const IID, iid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn EnableExperimentalFeatures(&self, NumFeatures: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pIIDs: *const IID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[opt] pConfigurationStructs: *mut void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[opt] pConfigurationStructSizes: *mut UINT) -> HRESULT;
-            fn CreateDevice(&self, #[opt] adapter: IUnknown, FeatureLevel: D3D_FEATURE_LEVEL, riid: &IID, ppvDevice: *mut *mut void) -> HRESULT;
+            fn CreateDevice(&self, #[opt] adapter: IUnknown, FeatureLevel: D3D_FEATURE_LEVEL, riid: *const IID, ppvDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x98931d33_5ae8_4791_aa3c_1a73a2934e71)]
         interface ID3D12DeviceRemovedExtendedData: IUnknown {
@@ -4091,7 +4091,7 @@ mod Windows {
         }
         #[guid(0x572f7389_2168_49e3_9693_d6df5871bf6d)]
         interface ID3D12Heap1: ID3D12Heap {
-            fn GetProtectedResourceSession(&self, riid: &IID, ppProtectedSession: *mut *mut void) -> HRESULT;
+            fn GetProtectedResourceSession(&self, riid: *const IID, ppProtectedSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0xe667af9f_cd56_4f46_83ce_032e595d70a8)]
         interface ID3D12LifetimeOwner: IUnknown {
@@ -4107,9 +4107,9 @@ mod Windows {
         }
         #[guid(0xc4fec28f_7966_4e95_9f94_f431cb56c3b8)]
         interface ID3D12Object: IUnknown {
-            fn GetPrivateData(&self, guid: &GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
-            fn SetPrivateData(&self, guid: &GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
-            fn SetPrivateDataInterface(&self, guid: &GUID, #[opt] pData: IUnknown) -> HRESULT;
+            fn GetPrivateData(&self, guid: *const GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
+            fn SetPrivateData(&self, guid: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
+            fn SetPrivateDataInterface(&self, guid: *const GUID, #[opt] pData: IUnknown) -> HRESULT;
             fn SetName(&self, Name: LPCWSTR) -> HRESULT;
         }
         #[guid(0x63ee58fb_1268_4835_86da_f008ce62f0d6)]
@@ -4121,14 +4121,14 @@ mod Windows {
         #[guid(0xc64226a8_9201_46af_b4cc_53fb9ff7414f)]
         interface ID3D12PipelineLibrary: ID3D12DeviceChild {
             fn StorePipeline(&self, #[opt] pName: LPCWSTR, pPipeline: ID3D12PipelineState) -> HRESULT;
-            fn LoadGraphicsPipeline(&self, pName: LPCWSTR, pDesc: *const D3D12_GRAPHICS_PIPELINE_STATE_DESC, riid: &IID, ppPipelineState: *mut *mut void) -> HRESULT;
-            fn LoadComputePipeline(&self, pName: LPCWSTR, pDesc: *const D3D12_COMPUTE_PIPELINE_STATE_DESC, riid: &IID, ppPipelineState: *mut *mut void) -> HRESULT;
+            fn LoadGraphicsPipeline(&self, pName: LPCWSTR, pDesc: *const D3D12_GRAPHICS_PIPELINE_STATE_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
+            fn LoadComputePipeline(&self, pName: LPCWSTR, pDesc: *const D3D12_COMPUTE_PIPELINE_STATE_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
             fn GetSerializedSize(&self) -> SIZE_T;
             fn Serialize(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pData: *mut void, DataSizeInBytes: SIZE_T) -> HRESULT;
         }
         #[guid(0x80eabf42_2568_4e5e_bd82_c37f86961dc3)]
         interface ID3D12PipelineLibrary1: ID3D12PipelineLibrary {
-            fn LoadPipeline(&self, pName: LPCWSTR, pDesc: *const D3D12_PIPELINE_STATE_STREAM_DESC, riid: &IID, ppPipelineState: *mut *mut void) -> HRESULT;
+            fn LoadPipeline(&self, pName: LPCWSTR, pDesc: *const D3D12_PIPELINE_STATE_STREAM_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
         }
         #[guid(0x765a30f3_f624_4c6f_a828_ace948622445)]
         interface ID3D12PipelineState: ID3D12Pageable {
@@ -4144,7 +4144,7 @@ mod Windows {
         }
         #[guid(0xa1533d18_0ac1_4084_85b9_89a96116806b)]
         interface ID3D12ProtectedSession: ID3D12DeviceChild {
-            fn GetStatusFence(&self, riid: &IID, ppFence: *mut *mut void) -> HRESULT;
+            fn GetStatusFence(&self, riid: *const IID, ppFence: *mut *mut void) -> HRESULT;
             fn GetSessionStatus(&self) -> D3D12_PROTECTED_SESSION_STATUS;
         }
         #[guid(0x0d9658ae_ed45_469e_a61d_970ec583cab4)]
@@ -4161,7 +4161,7 @@ mod Windows {
         }
         #[guid(0x9d5e227a_4430_4161_88b3_3eca6bb16e19)]
         interface ID3D12Resource1: ID3D12Resource {
-            fn GetProtectedResourceSession(&self, riid: &IID, ppProtectedSession: *mut *mut void) -> HRESULT;
+            fn GetProtectedResourceSession(&self, riid: *const IID, ppProtectedSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0xbe36ec3b_ea85_4aeb_a45a_e9d76404a495)]
         interface ID3D12Resource2: ID3D12Resource1 {
@@ -4179,7 +4179,7 @@ mod Windows {
         }
         #[guid(0x8aaf9303_ad25_48b9_9a57_d9c37e009d9f)]
         interface ID3D12SDKConfiguration1: ID3D12SDKConfiguration {
-            fn CreateDeviceFactory(&self, SDKVersion: UINT, SDKPath: LPCSTR, riid: &IID, ppvFactory: *mut *mut void) -> HRESULT;
+            fn CreateDeviceFactory(&self, SDKVersion: UINT, SDKPath: LPCSTR, riid: *const IID, ppvFactory: *mut *mut void) -> HRESULT;
             fn FreeUnusedSDKs(&self);
         }
         #[guid(0x28e2495d_0f64_4ae4_a6ec_129255dc49a8)]
@@ -4205,8 +4205,8 @@ mod Windows {
         #[guid(0xf1df64b6_57fd_49cd_8807_c0eb88b45c8f)]
         interface ID3D12SwapChainAssistant: IUnknown {
             fn GetLUID(&self) -> LUID;
-            fn GetSwapChainObject(&self, riid: &IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetCurrentResourceAndCommandQueue(&self, riidResource: &IID, ppvResource: *mut *mut void, riidQueue: &IID, ppvQueue: *mut *mut void) -> HRESULT;
+            fn GetSwapChainObject(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetCurrentResourceAndCommandQueue(&self, riidResource: *const IID, ppvResource: *mut *mut void, riidQueue: *const IID, ppvQueue: *mut *mut void) -> HRESULT;
             fn InsertImplicitSync(&self) -> HRESULT;
         }
         #[guid(0x7071e1f0_e84b_4b33_974f_12fa49de65c5)]
@@ -4329,12 +4329,12 @@ mod Windows {
         const IID_ID3D12VersionedRootSignatureDeserializer: GUID = 0x7f91ce67_090c_4bb7_b78e_ed8ff2e31da0;
         const IID_ID3D12VirtualizationGuestDevice: GUID = 0xbc66d368_7373_4943_8757_fc87dc79e476;
         const IID_ID3D12WorkGraphProperties: GUID = 0x065acf71_f863_4b89_82f4_02e4d5886757;
-        extern fn PFN_D3D12_CREATE_DEVICE(param_0: IUnknown, param_1: D3D_FEATURE_LEVEL, param_2: &IID, param_3: *mut *mut void) -> HRESULT;
-        extern fn PFN_D3D12_CREATE_ROOT_SIGNATURE_DESERIALIZER(pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: &IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
-        extern fn PFN_D3D12_CREATE_VERSIONED_ROOT_SIGNATURE_DESERIALIZER(pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: &IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
-        extern fn PFN_D3D12_CREATE_VERSIONED_ROOT_SIGNATURE_DESERIALIZER_FROM_SUBOBJECT_IN_LIBRARY(pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, RootSignatureSubobjectName: LPCWSTR, pRootSignatureDeserializerInterface: &IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
-        extern fn PFN_D3D12_GET_DEBUG_INTERFACE(param_0: &IID, param_1: *mut *mut void) -> HRESULT;
-        extern fn PFN_D3D12_GET_INTERFACE(param_0: &IID, param_1: &IID, param_2: *mut *mut void) -> HRESULT;
+        extern fn PFN_D3D12_CREATE_DEVICE(param_0: IUnknown, param_1: D3D_FEATURE_LEVEL, param_2: *const IID, param_3: *mut *mut void) -> HRESULT;
+        extern fn PFN_D3D12_CREATE_ROOT_SIGNATURE_DESERIALIZER(pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
+        extern fn PFN_D3D12_CREATE_VERSIONED_ROOT_SIGNATURE_DESERIALIZER(pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
+        extern fn PFN_D3D12_CREATE_VERSIONED_ROOT_SIGNATURE_DESERIALIZER_FROM_SUBOBJECT_IN_LIBRARY(pSrcData: LPCVOID, SrcDataSizeInBytes: SIZE_T, RootSignatureSubobjectName: LPCWSTR, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
+        extern fn PFN_D3D12_GET_DEBUG_INTERFACE(param_0: *const IID, param_1: *mut *mut void) -> HRESULT;
+        extern fn PFN_D3D12_GET_INTERFACE(param_0: *const IID, param_1: *const IID, param_2: *mut *mut void) -> HRESULT;
         extern fn PFN_D3D12_SERIALIZE_ROOT_SIGNATURE(pRootSignature: *const D3D12_ROOT_SIGNATURE_DESC, Version: D3D_ROOT_SIGNATURE_VERSION, ppBlob: *mut ID3DBlob, ppErrorBlob: *mut ID3DBlob) -> HRESULT;
         extern fn PFN_D3D12_SERIALIZE_VERSIONED_ROOT_SIGNATURE(pRootSignature: *const D3D12_VERSIONED_ROOT_SIGNATURE_DESC, ppBlob: *mut ID3DBlob, ppErrorBlob: *mut ID3DBlob) -> HRESULT;
     }

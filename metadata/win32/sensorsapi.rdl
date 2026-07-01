@@ -12,14 +12,14 @@ mod Windows {
             fn GetCategory(&self, pSensorCategory: *mut SENSOR_CATEGORY_ID) -> HRESULT;
             fn GetType(&self, pSensorType: *mut SENSOR_TYPE_ID) -> HRESULT;
             fn GetFriendlyName(&self, pFriendlyName: *mut BSTR) -> HRESULT;
-            fn GetProperty(&self, key: &PROPERTYKEY, pProperty: *mut PROPVARIANT) -> HRESULT;
+            fn GetProperty(&self, key: *const PROPERTYKEY, pProperty: *mut PROPVARIANT) -> HRESULT;
             fn GetProperties(&self, pKeys: IPortableDeviceKeyCollection, ppProperties: *mut IPortableDeviceValues) -> HRESULT;
             fn GetSupportedDataFields(&self, ppDataFields: *mut IPortableDeviceKeyCollection) -> HRESULT;
             fn SetProperties(&self, pProperties: IPortableDeviceValues, ppResults: *mut IPortableDeviceValues) -> HRESULT;
-            fn SupportsDataField(&self, key: &PROPERTYKEY, pIsSupported: *mut VARIANT_BOOL) -> HRESULT;
+            fn SupportsDataField(&self, key: *const PROPERTYKEY, pIsSupported: *mut VARIANT_BOOL) -> HRESULT;
             fn GetState(&self, pState: *mut SensorState) -> HRESULT;
             fn GetData(&self, ppDataReport: *mut ISensorDataReport) -> HRESULT;
-            fn SupportsEvent(&self, eventGuid: &GUID, pIsSupported: *mut VARIANT_BOOL) -> HRESULT;
+            fn SupportsEvent(&self, eventGuid: *const GUID, pIsSupported: *mut VARIANT_BOOL) -> HRESULT;
             fn GetEventInterest(&self, ppValues: *mut *mut GUID, pCount: *mut ULONG) -> HRESULT;
             fn SetEventInterest(&self, #[in] pValues: *mut GUID, count: ULONG) -> HRESULT;
             fn SetEventSink(&self, pEvents: ISensorEvents) -> HRESULT;
@@ -36,14 +36,14 @@ mod Windows {
         #[guid(0x0ab9df9b_c4b5_4796_8898_0470706a2e1d)]
         interface ISensorDataReport: IUnknown {
             fn GetTimestamp(&self, pTimeStamp: *mut SYSTEMTIME) -> HRESULT;
-            fn GetSensorValue(&self, pKey: &PROPERTYKEY, pValue: *mut PROPVARIANT) -> HRESULT;
+            fn GetSensorValue(&self, pKey: *const PROPERTYKEY, pValue: *mut PROPVARIANT) -> HRESULT;
             fn GetSensorValues(&self, pKeys: IPortableDeviceKeyCollection, ppValues: *mut IPortableDeviceValues) -> HRESULT;
         }
         #[guid(0x5d8dcc91_4641_47e7_b7c3_b74f48a6c391)]
         interface ISensorEvents: IUnknown {
             fn OnStateChanged(&self, pSensor: ISensor, state: SensorState) -> HRESULT;
             fn OnDataUpdated(&self, pSensor: ISensor, pNewData: ISensorDataReport) -> HRESULT;
-            fn OnEvent(&self, pSensor: ISensor, eventID: &GUID, pEventData: IPortableDeviceValues) -> HRESULT;
+            fn OnEvent(&self, pSensor: ISensor, eventID: *const GUID, pEventData: IPortableDeviceValues) -> HRESULT;
             fn OnLeave(&self, ID: REFSENSOR_ID) -> HRESULT;
         }
         #[guid(0xbd77db67_45a8_42dc_8d00_6dcf15f8377a)]
@@ -78,9 +78,9 @@ mod Windows {
             MAGNETOMETER_ACCURACY_APPROXIMATE = 2,
             MAGNETOMETER_ACCURACY_HIGH = 3,
         }
-        type REFSENSOR_CATEGORY_ID = &GUID;
-        type REFSENSOR_ID = &GUID;
-        type REFSENSOR_TYPE_ID = &GUID;
+        type REFSENSOR_CATEGORY_ID = *const GUID;
+        type REFSENSOR_ID = *const GUID;
+        type REFSENSOR_TYPE_ID = *const GUID;
         type SENSOR_CATEGORY_ID = GUID;
         type SENSOR_ID = GUID;
         type SENSOR_TYPE_ID = GUID;

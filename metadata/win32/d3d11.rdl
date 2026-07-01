@@ -57,9 +57,9 @@ mod Windows {
         struct CD3D11_VIEWPORT {
             Base: D3D11_VIEWPORT,
         }
-        #[library("")]
+        #[library("d3d11.dll")]
         extern fn D3D11CreateDevice(#[opt] pAdapter: IDXGIAdapter, DriverType: D3D_DRIVER_TYPE, Software: HMODULE, Flags: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pFeatureLevels: *const D3D_FEATURE_LEVEL, FeatureLevels: UINT, SDKVersion: UINT, ppDevice: *mut ID3D11Device, #[opt] pFeatureLevel: *mut D3D_FEATURE_LEVEL, ppImmediateContext: *mut ID3D11DeviceContext) -> HRESULT;
-        #[library("")]
+        #[library("d3d11.dll")]
         extern fn D3D11CreateDeviceAndSwapChain(#[opt] pAdapter: IDXGIAdapter, DriverType: D3D_DRIVER_TYPE, Software: HMODULE, Flags: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pFeatureLevels: *const D3D_FEATURE_LEVEL, FeatureLevels: UINT, SDKVersion: UINT, #[opt] pSwapChainDesc: *const DXGI_SWAP_CHAIN_DESC, ppSwapChain: *mut IDXGISwapChain, ppDevice: *mut ID3D11Device, #[opt] pFeatureLevel: *mut D3D_FEATURE_LEVEL, ppImmediateContext: *mut ID3D11DeviceContext) -> HRESULT;
         const D3D11_16BIT_INDEX_STRIP_CUT_VALUE: i32 = 65535;
         const D3D11_1_UAV_SLOT_COUNT: i32 = 64;
@@ -2047,15 +2047,15 @@ mod Windows {
             fn CreatePredicate(&self, pPredicateDesc: *const D3D11_QUERY_DESC, ppPredicate: *mut *mut ID3D11Predicate) -> HRESULT;
             fn CreateCounter(&self, pCounterDesc: *const D3D11_COUNTER_DESC, ppCounter: *mut ID3D11Counter) -> HRESULT;
             fn CreateDeferredContext(&self, ContextFlags: UINT, ppDeferredContext: *mut ID3D11DeviceContext) -> HRESULT;
-            fn OpenSharedResource(&self, hResource: HANDLE, ReturnedInterface: &IID, ppResource: *mut *mut void) -> HRESULT;
+            fn OpenSharedResource(&self, hResource: HANDLE, ReturnedInterface: *const IID, ppResource: *mut *mut void) -> HRESULT;
             fn CheckFormatSupport(&self, Format: DXGI_FORMAT, pFormatSupport: *mut UINT) -> HRESULT;
             fn CheckMultisampleQualityLevels(&self, Format: DXGI_FORMAT, SampleCount: UINT, pNumQualityLevels: *mut UINT) -> HRESULT;
             fn CheckCounterInfo(&self, pCounterInfo: *mut D3D11_COUNTER_INFO);
             fn CheckCounter(&self, pDesc: *const D3D11_COUNTER_DESC, pType: *mut D3D11_COUNTER_TYPE, pActiveCounters: *mut UINT, #[out] #[opt] szName: LPSTR, #[in] #[out] #[opt] pNameLength: *mut UINT, #[out] #[opt] szUnits: LPSTR, #[in] #[out] #[opt] pUnitsLength: *mut UINT, #[out] #[opt] szDescription: LPSTR, #[in] #[out] #[opt] pDescriptionLength: *mut UINT) -> HRESULT;
             fn CheckFeatureSupport(&self, Feature: D3D11_FEATURE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pFeatureSupportData: *mut void, FeatureSupportDataSize: UINT) -> HRESULT;
-            fn GetPrivateData(&self, guid: &GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
-            fn SetPrivateData(&self, guid: &GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
-            fn SetPrivateDataInterface(&self, guid: &GUID, #[opt] pData: IUnknown) -> HRESULT;
+            fn GetPrivateData(&self, guid: *const GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
+            fn SetPrivateData(&self, guid: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
+            fn SetPrivateDataInterface(&self, guid: *const GUID, #[opt] pData: IUnknown) -> HRESULT;
             fn GetFeatureLevel(&self) -> D3D_FEATURE_LEVEL;
             fn GetCreationFlags(&self) -> UINT;
             fn GetDeviceRemovedReason(&self) -> HRESULT;
@@ -2066,9 +2066,9 @@ mod Windows {
         #[guid(0x1841e5c8_16b0_489b_bcc8_44cfb0d5deae)]
         interface ID3D11DeviceChild: IUnknown {
             fn GetDevice(&self, ppDevice: *mut ID3D11Device);
-            fn GetPrivateData(&self, guid: &GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
-            fn SetPrivateData(&self, guid: &GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
-            fn SetPrivateDataInterface(&self, guid: &GUID, #[opt] pData: IUnknown) -> HRESULT;
+            fn GetPrivateData(&self, guid: *const GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
+            fn SetPrivateData(&self, guid: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
+            fn SetPrivateDataInterface(&self, guid: *const GUID, #[opt] pData: IUnknown) -> HRESULT;
         }
         #[guid(0xc0bfa96c_e089_44fb_8eaf_26f8796190da)]
         interface ID3D11DeviceContext: ID3D11DeviceChild {
@@ -2324,8 +2324,8 @@ mod Windows {
             fn GetVideoDecoderConfig(&self, pDesc: *const D3D11_VIDEO_DECODER_DESC, Index: UINT, pConfig: *mut D3D11_VIDEO_DECODER_CONFIG) -> HRESULT;
             fn GetContentProtectionCaps(&self, #[opt] pCryptoType: *const GUID, #[opt] pDecoderProfile: *const GUID, pCaps: *mut D3D11_VIDEO_CONTENT_PROTECTION_CAPS) -> HRESULT;
             fn CheckCryptoKeyExchange(&self, pCryptoType: *const GUID, #[opt] pDecoderProfile: *const GUID, Index: UINT, pKeyExchangeType: *mut GUID) -> HRESULT;
-            fn SetPrivateData(&self, guid: &GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
-            fn SetPrivateDataInterface(&self, guid: &GUID, #[opt] pData: IUnknown) -> HRESULT;
+            fn SetPrivateData(&self, guid: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
+            fn SetPrivateDataInterface(&self, guid: *const GUID, #[opt] pData: IUnknown) -> HRESULT;
         }
         #[guid(0x1d7b0652_185f_41c6_85ce_0c5be3d4ae6c)]
         interface ID3D11VideoProcessor: ID3D11DeviceChild {

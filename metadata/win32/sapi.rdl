@@ -507,7 +507,7 @@ mod Windows {
         #[guid(0xc05c768f_fae8_4ec2_8e07_338321c12452)]
         interface ISpAudio: ISpStreamFormat {
             fn SetState(&self, NewState: SPAUDIOSTATE, ullReserved: ULONGLONG) -> HRESULT;
-            fn SetFormat(&self, rguidFmtId: &GUID, pWaveFormatEx: *const WAVEFORMATEX) -> HRESULT;
+            fn SetFormat(&self, rguidFmtId: *const GUID, pWaveFormatEx: *const WAVEFORMATEX) -> HRESULT;
             fn GetStatus(&self, pStatus: *mut SPAUDIOSTATUS) -> HRESULT;
             fn SetBufferInfo(&self, pBuffInfo: *const SPAUDIOBUFFERINFO) -> HRESULT;
             fn GetBufferInfo(&self, pBuffInfo: *mut SPAUDIOBUFFERINFO) -> HRESULT;
@@ -627,9 +627,9 @@ mod Windows {
             fn SetId(&self, #[opt] pszCategoryId: LPCWSTR, pszTokenId: LPCWSTR, fCreateIfNotExist: BOOL) -> HRESULT;
             fn GetId(&self, ppszCoMemTokenId: *mut LPWSTR) -> HRESULT;
             fn GetCategory(&self, ppTokenCategory: *mut ISpObjectTokenCategory) -> HRESULT;
-            fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: DWORD, riid: &IID, ppvObject: *mut *mut void) -> HRESULT;
-            fn GetStorageFileName(&self, clsidCaller: &IID, pszValueName: LPCWSTR, #[opt] pszFileNameSpecifier: LPCWSTR, nFolder: ULONG, ppszFilePath: *mut LPWSTR) -> HRESULT;
-            fn RemoveStorageFileName(&self, clsidCaller: &IID, pszKeyName: LPCWSTR, fDeleteFile: BOOL) -> HRESULT;
+            fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: DWORD, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
+            fn GetStorageFileName(&self, clsidCaller: *const IID, pszValueName: LPCWSTR, #[opt] pszFileNameSpecifier: LPCWSTR, nFolder: ULONG, ppszFilePath: *mut LPWSTR) -> HRESULT;
+            fn RemoveStorageFileName(&self, clsidCaller: *const IID, pszKeyName: LPCWSTR, fDeleteFile: BOOL) -> HRESULT;
             fn Remove(&self, #[opt] pclsidCaller: *const CLSID) -> HRESULT;
             fn IsUISupported(&self, pszTypeOfUI: LPCWSTR, #[in] pvExtraData: *mut void, cbExtraData: ULONG, punkObject: IUnknown, pfSupported: *mut BOOL) -> HRESULT;
             fn DisplayUI(&self, hwndParent: HWND, pszTitle: LPCWSTR, pszTypeOfUI: LPCWSTR, #[in] pvExtraData: *mut void, cbExtraData: ULONG, punkObject: IUnknown) -> HRESULT;
@@ -732,10 +732,10 @@ mod Windows {
             fn GetGrammarId(&self, pullGrammarId: *mut ULONGLONG) -> HRESULT;
             fn GetRecoContext(&self, ppRecoCtxt: *mut ISpRecoContext) -> HRESULT;
             fn LoadCmdFromFile(&self, pszFileName: LPCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
-            fn LoadCmdFromObject(&self, rcid: &IID, pszGrammarName: LPCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
+            fn LoadCmdFromObject(&self, rcid: *const IID, pszGrammarName: LPCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
             fn LoadCmdFromResource(&self, hModule: HMODULE, pszResourceName: LPCWSTR, pszResourceType: LPCWSTR, wLanguage: WORD, Options: SPLOADOPTIONS) -> HRESULT;
             fn LoadCmdFromMemory(&self, pGrammar: *const SPBINARYGRAMMAR, Options: SPLOADOPTIONS) -> HRESULT;
-            fn LoadCmdFromProprietaryGrammar(&self, rguidParam: &GUID, pszStringParam: LPCWSTR, pvDataPrarm: *const void, cbDataSize: ULONG, Options: SPLOADOPTIONS) -> HRESULT;
+            fn LoadCmdFromProprietaryGrammar(&self, rguidParam: *const GUID, pszStringParam: LPCWSTR, pvDataPrarm: *const void, cbDataSize: ULONG, Options: SPLOADOPTIONS) -> HRESULT;
             fn SetRuleState(&self, #[opt] pszName: LPCWSTR, #[in] pReserved: *mut void, NewState: SPRULESTATE) -> HRESULT;
             fn SetRuleIdState(&self, ulRuleId: ULONG, NewState: SPRULESTATE) -> HRESULT;
             fn LoadDictation(&self, #[opt] pszTopicName: LPCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
@@ -812,8 +812,8 @@ mod Windows {
         }
         #[guid(0x93384e18_5014_43d5_adbb_a78e055926bd)]
         interface ISpResourceManager: IServiceProvider {
-            fn SetObject(&self, guidServiceId: &GUID, pUnkObject: IUnknown) -> HRESULT;
-            fn GetObject(&self, guidServiceId: &GUID, ObjectCLSID: &IID, ObjectIID: &IID, fReleaseWhenLastExternalRefReleased: BOOL, ppObject: *mut *mut void) -> HRESULT;
+            fn SetObject(&self, guidServiceId: *const GUID, pUnkObject: IUnknown) -> HRESULT;
+            fn GetObject(&self, guidServiceId: *const GUID, ObjectCLSID: *const IID, ObjectIID: *const IID, fReleaseWhenLastExternalRefReleased: BOOL, ppObject: *mut *mut void) -> HRESULT;
         }
         #[guid(0x21b501a0_0ec7_46c9_92c3_a2bc784c54b9)]
         interface ISpSerializeState: IUnknown {
@@ -833,7 +833,7 @@ mod Windows {
         }
         #[guid(0x12e3cca9_7518_44c5_a5e7_ba5a79cb929e)]
         interface ISpStream: ISpStreamFormat {
-            fn SetBaseStream(&self, pStream: IStream, rguidFormat: &GUID, pWaveFormatEx: *const WAVEFORMATEX) -> HRESULT;
+            fn SetBaseStream(&self, pStream: IStream, rguidFormat: *const GUID, pWaveFormatEx: *const WAVEFORMATEX) -> HRESULT;
             fn GetBaseStream(&self, ppStream: *mut IStream) -> HRESULT;
             fn BindToFile(&self, pszFileName: LPCWSTR, eMode: SPFILEMODE, #[opt] pFormatId: *const GUID, #[opt] pWaveFormatEx: *const WAVEFORMATEX, ullEventInterest: ULONGLONG) -> HRESULT;
             fn Close(&self) -> HRESULT;
@@ -846,7 +846,7 @@ mod Windows {
         interface ISpStreamFormatConverter: ISpStreamFormat {
             fn SetBaseStream(&self, pStream: ISpStreamFormat, fSetFormatToBaseStreamFormat: BOOL, fWriteToBaseStream: BOOL) -> HRESULT;
             fn GetBaseStream(&self, ppStream: *mut ISpStreamFormat) -> HRESULT;
-            fn SetFormat(&self, rguidFormatIdOfConvertedStream: &GUID, pWaveFormatExOfConvertedStream: *const WAVEFORMATEX) -> HRESULT;
+            fn SetFormat(&self, rguidFormatIdOfConvertedStream: *const GUID, pWaveFormatExOfConvertedStream: *const WAVEFORMATEX) -> HRESULT;
             fn ResetSeekPosition(&self) -> HRESULT;
             fn ScaleConvertedToBaseOffset(&self, ullOffsetConvertedStream: ULONGLONG, pullOffsetBaseStream: *mut ULONGLONG) -> HRESULT;
             fn ScaleBaseToConvertedOffset(&self, ullOffsetBaseStream: ULONGLONG, pullOffsetConvertedStream: *mut ULONGLONG) -> HRESULT;

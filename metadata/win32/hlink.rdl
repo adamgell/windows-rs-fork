@@ -95,17 +95,17 @@ mod Windows {
             HLTRANSLATEF_DONTAPPLYDEFAULTPREFIX = 1,
         }
         #[library("")]
-        extern fn HlinkClone(pihl: IHlink, riid: &IID, pihlsiteForClone: IHlinkSite, dwSiteData: DWORD, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkClone(pihl: IHlink, riid: *const IID, pihlsiteForClone: IHlinkSite, dwSiteData: DWORD, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn HlinkCreateBrowseContext(piunkOuter: IUnknown, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkCreateBrowseContext(piunkOuter: IUnknown, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn HlinkCreateExtensionServices(pwzAdditionalHeaders: LPCWSTR, phwnd: HWND, pszUsername: LPCWSTR, pszPassword: LPCWSTR, piunkOuter: IUnknown, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkCreateExtensionServices(pwzAdditionalHeaders: LPCWSTR, phwnd: HWND, pszUsername: LPCWSTR, pszPassword: LPCWSTR, piunkOuter: IUnknown, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn HlinkCreateFromData(piDataObj: IDataObject, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkCreateFromData(piDataObj: IDataObject, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn HlinkCreateFromMoniker(pimkTrgt: IMoniker, pwzLocation: LPCWSTR, pwzFriendlyName: LPCWSTR, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkCreateFromMoniker(pimkTrgt: IMoniker, pwzLocation: LPCWSTR, pwzFriendlyName: LPCWSTR, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern fn HlinkCreateFromString(pwzTarget: LPCWSTR, pwzLocation: LPCWSTR, pwzFriendlyName: LPCWSTR, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkCreateFromString(pwzTarget: LPCWSTR, pwzLocation: LPCWSTR, pwzFriendlyName: LPCWSTR, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
         extern fn HlinkCreateShortcut(grfHLSHORTCUTF: DWORD, pihl: IHlink, pwzDir: LPCWSTR, pwzFileName: LPCWSTR, ppwzShortcutFile: *mut LPWSTR, dwReserved: DWORD) -> HRESULT;
         #[library("")]
@@ -135,7 +135,7 @@ mod Windows {
         #[library("")]
         extern fn HlinkResolveMonikerForData(pimkReference: LPMONIKER, reserved: DWORD, pibc: LPBC, cFmtetc: ULONG, rgFmtetc: *mut FORMATETC, pibsc: IBindStatusCallback, pimkBase: LPMONIKER) -> HRESULT;
         #[library("")]
-        extern fn HlinkResolveShortcut(pwzShortcutFileName: LPCWSTR, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+        extern fn HlinkResolveShortcut(pwzShortcutFileName: LPCWSTR, pihlsite: IHlinkSite, dwSiteData: DWORD, piunkOuter: IUnknown, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         #[library("")]
         extern fn HlinkResolveShortcutToMoniker(pwzShortcutFileName: LPCWSTR, ppimkTarget: *mut IMoniker, ppwzLocation: *mut LPWSTR) -> HRESULT;
         #[library("")]
@@ -191,7 +191,7 @@ mod Windows {
             fn QueryHlink(&self, grfHLQF: DWORD, uHLID: ULONG) -> HRESULT;
             fn GetHlink(&self, uHLID: ULONG, ppihl: *mut IHlink) -> HRESULT;
             fn SetCurrentHlink(&self, uHLID: ULONG) -> HRESULT;
-            fn Clone(&self, piunkOuter: IUnknown, riid: &IID, ppiunkObj: *mut IUnknown) -> HRESULT;
+            fn Clone(&self, piunkOuter: IUnknown, riid: *const IID, ppiunkObj: *mut IUnknown) -> HRESULT;
             fn Close(&self, reserved: DWORD) -> HRESULT;
         }
         #[guid(0x79eac9c5_baf9_11ce_8c82_00aa004ba90b)]
@@ -204,7 +204,7 @@ mod Windows {
         }
         #[guid(0x79eac9c2_baf9_11ce_8c82_00aa004ba90b)]
         interface IHlinkSite: IUnknown {
-            fn QueryService(&self, dwSiteData: DWORD, guidService: &GUID, riid: &IID, ppiunk: *mut IUnknown) -> HRESULT;
+            fn QueryService(&self, dwSiteData: DWORD, guidService: *const GUID, riid: *const IID, ppiunk: *mut IUnknown) -> HRESULT;
             fn GetMoniker(&self, dwSiteData: DWORD, dwAssign: DWORD, dwWhich: DWORD, ppimk: *mut IMoniker) -> HRESULT;
             fn ReadyToNavigate(&self, dwSiteData: DWORD, dwReserved: DWORD) -> HRESULT;
             fn OnNavigationComplete(&self, dwSiteData: DWORD, dwreserved: DWORD, hrError: HRESULT, pwzError: LPCWSTR) -> HRESULT;

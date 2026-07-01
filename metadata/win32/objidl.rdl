@@ -231,7 +231,7 @@ mod Windows {
         }
         #[guid(0x00000140_0000_0000_c000_000000000046)]
         interface IClassActivator: IUnknown {
-            fn GetClassObject(&self, rclsid: &IID, dwClassContext: DWORD, locale: LCID, riid: &IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetClassObject(&self, rclsid: *const IID, dwClassContext: DWORD, locale: LCID, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x00000110_0000_0000_c000_000000000046)]
         interface IDataAdviseHolder: IUnknown {
@@ -349,8 +349,8 @@ mod Windows {
         }
         #[guid(0x0000000f_0000_0000_c000_000000000046)]
         interface IMoniker: IPersistStream {
-            fn BindToObject(&self, pbc: IBindCtx, #[opt] pmkToLeft: IMoniker, riidResult: &IID, ppvResult: *mut *mut void) -> HRESULT;
-            fn BindToStorage(&self, pbc: IBindCtx, #[opt] pmkToLeft: IMoniker, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+            fn BindToObject(&self, pbc: IBindCtx, #[opt] pmkToLeft: IMoniker, riidResult: *const IID, ppvResult: *mut *mut void) -> HRESULT;
+            fn BindToStorage(&self, pbc: IBindCtx, #[opt] pmkToLeft: IMoniker, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
             fn Reduce(&self, pbc: IBindCtx, dwReduceHowFar: DWORD, #[in] #[out] ppmkToLeft: *mut IMoniker, ppmkReduced: *mut IMoniker) -> HRESULT;
             fn ComposeWith(&self, pmkRight: IMoniker, fOnlyIfNotGeneric: BOOL, ppmkComposite: *mut IMoniker) -> HRESULT;
             fn Enum(&self, fForward: BOOL, ppenumMoniker: *mut IEnumMoniker) -> HRESULT;
@@ -372,8 +372,8 @@ mod Windows {
         }
         #[guid(0x8d19c834_8879_11d1_83e9_00c04fc2c6d4)]
         interface IOplockStorage: IUnknown {
-            fn CreateStorageEx(&self, pwcsName: LPCWSTR, grfMode: DWORD, stgfmt: DWORD, grfAttrs: DWORD, riid: &IID, ppstgOpen: *mut *mut void) -> HRESULT;
-            fn OpenStorageEx(&self, pwcsName: LPCWSTR, grfMode: DWORD, stgfmt: DWORD, grfAttrs: DWORD, riid: &IID, ppstgOpen: *mut *mut void) -> HRESULT;
+            fn CreateStorageEx(&self, pwcsName: LPCWSTR, grfMode: DWORD, stgfmt: DWORD, grfAttrs: DWORD, riid: *const IID, ppstgOpen: *mut *mut void) -> HRESULT;
+            fn OpenStorageEx(&self, pwcsName: LPCWSTR, grfMode: DWORD, stgfmt: DWORD, grfAttrs: DWORD, riid: *const IID, ppstgOpen: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0000010c_0000_0000_c000_000000000046)]
         interface IPersist: IUnknown {
@@ -452,15 +452,15 @@ mod Windows {
             fn DestroyElement(&self, pwcsName: *const OLECHAR) -> HRESULT;
             fn RenameElement(&self, pwcsOldName: *const OLECHAR, pwcsNewName: *const OLECHAR) -> HRESULT;
             fn SetElementTimes(&self, pwcsName: *const OLECHAR, pctime: *const FILETIME, patime: *const FILETIME, pmtime: *const FILETIME) -> HRESULT;
-            fn SetClass(&self, clsid: &IID) -> HRESULT;
+            fn SetClass(&self, clsid: *const IID) -> HRESULT;
             fn SetStateBits(&self, grfStateBits: DWORD, grfMask: DWORD) -> HRESULT;
             fn Stat(&self, pstatstg: *mut STATSTG, grfStatFlag: DWORD) -> HRESULT;
         }
         #[guid(0x000001d4_0000_0000_c000_000000000046)]
         interface ISurrogateService: IUnknown {
-            fn Init(&self, rguidProcessID: &GUID, pProcessLock: IProcessLock, pfApplicationAware: *mut BOOL) -> HRESULT;
-            fn ApplicationLaunch(&self, rguidApplID: &GUID, appType: ApplicationType) -> HRESULT;
-            fn ApplicationFree(&self, rguidApplID: &GUID) -> HRESULT;
+            fn Init(&self, rguidProcessID: *const GUID, pProcessLock: IProcessLock, pfApplicationAware: *mut BOOL) -> HRESULT;
+            fn ApplicationLaunch(&self, rguidApplID: *const GUID, appType: ApplicationType) -> HRESULT;
+            fn ApplicationFree(&self, rguidApplID: *const GUID) -> HRESULT;
             fn CatalogRefresh(&self, #[Windows::Win32::Foundation::Metadata::Reserved] ulReserved: ULONG) -> HRESULT;
             fn ProcessShutdown(&self, shutdownType: ShutdownType) -> HRESULT;
         }
@@ -475,7 +475,7 @@ mod Windows {
         }
         #[guid(0x00000026_0000_0000_c000_000000000046)]
         interface IUrlMon: IUnknown {
-            fn AsyncGetClassBits(&self, rclsid: &IID, pszTYPE: LPCWSTR, pszExt: LPCWSTR, dwFileVersionMS: DWORD, dwFileVersionLS: DWORD, pszCodeBase: LPCWSTR, pbc: IBindCtx, dwClassContext: DWORD, riid: &IID, flags: DWORD) -> HRESULT;
+            fn AsyncGetClassBits(&self, rclsid: *const IID, pszTYPE: LPCWSTR, pszExt: LPCWSTR, dwFileVersionMS: DWORD, dwFileVersionLS: DWORD, pszCodeBase: LPCWSTR, pbc: IBindCtx, dwClassContext: DWORD, riid: *const IID, flags: DWORD) -> HRESULT;
         }
         type LPADVISESINK = IAdviseSink;
         type LPADVISESINK2 = IAdviseSink2;

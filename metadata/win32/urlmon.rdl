@@ -288,7 +288,7 @@ mod Windows {
         }
         const CONFIRMSAFETYACTION_LOADOBJECT: i32 = 1;
         #[library("urlmon.dll")]
-        extern fn CoGetClassObjectFromURL(rCLASSID: &IID, szCODE: LPCWSTR, dwFileVersionMS: DWORD, dwFileVersionLS: DWORD, szTYPE: LPCWSTR, pBindCtx: LPBINDCTX, dwClsContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: LPVOID, riid: &IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoGetClassObjectFromURL(rCLASSID: *const IID, szCODE: LPCWSTR, dwFileVersionMS: DWORD, dwFileVersionLS: DWORD, szTYPE: LPCWSTR, pBindCtx: LPBINDCTX, dwClsContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: LPVOID, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn CoInternetCombineIUri(pBaseUri: IUri, pRelativeUri: IUri, dwCombineFlags: DWORD, ppCombinedUri: *mut IUri, #[opt] dwReserved: DWORD_PTR) -> HRESULT;
         #[library("urlmon.dll")]
@@ -432,8 +432,8 @@ mod Windows {
         #[guid(0xfc4801a1_2ba9_11cf_a229_00aa003d7352)]
         interface IBindHost: IUnknown {
             fn CreateMoniker(&self, szName: LPOLESTR, pBC: IBindCtx, ppmk: *mut IMoniker, dwReserved: DWORD) -> HRESULT;
-            fn MonikerBindToStorage(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
-            fn MonikerBindToObject(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: &IID, ppvObj: *mut *mut void) -> HRESULT;
+            fn MonikerBindToStorage(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
+            fn MonikerBindToObject(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa9eda967_f50e_4a33_b358_206f6ef3086d)]
         interface IBindHttpSecurity: IUnknown {
@@ -452,7 +452,7 @@ mod Windows {
             fn OnStopBinding(&self, hresult: HRESULT, szError: LPCWSTR) -> HRESULT;
             fn GetBindInfo(&self, grfBINDF: *mut DWORD, #[in] #[out] pbindinfo: *mut BINDINFO) -> HRESULT;
             fn OnDataAvailable(&self, grfBSCF: DWORD, dwSize: DWORD, #[in] pformatetc: *mut FORMATETC, #[in] pstgmed: *mut STGMEDIUM) -> HRESULT;
-            fn OnObjectAvailable(&self, riid: &IID, punk: IUnknown) -> HRESULT;
+            fn OnObjectAvailable(&self, riid: *const IID, punk: IUnknown) -> HRESULT;
         }
         #[guid(0xaaa74ef9_8ee7_4659_88d9_f8c504da73cc)]
         interface IBindStatusCallbackEx: IBindStatusCallback {
@@ -538,7 +538,7 @@ mod Windows {
         interface IInternetHostSecurityManager: IUnknown {
             fn GetSecurityId(&self, pbSecurityId: *mut BYTE, #[in] #[out] pcbSecurityId: *mut DWORD, dwReserved: DWORD_PTR) -> HRESULT;
             fn ProcessUrlAction(&self, dwAction: DWORD, pPolicy: *mut BYTE, cbPolicy: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[opt] pContext: *mut BYTE, cbContext: DWORD, dwFlags: DWORD, dwReserved: DWORD) -> HRESULT;
-            fn QueryCustomPolicy(&self, guidKey: &GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] pContext: *mut BYTE, cbContext: DWORD, dwReserved: DWORD) -> HRESULT;
+            fn QueryCustomPolicy(&self, guidKey: *const GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] pContext: *mut BYTE, cbContext: DWORD, dwReserved: DWORD) -> HRESULT;
         }
         #[guid(0x79eac9eb_baf9_11ce_8c82_00aa004ba90b)]
         interface IInternetPriority: IUnknown {
@@ -592,7 +592,7 @@ mod Windows {
             fn MapUrlToZone(&self, pwszUrl: LPCWSTR, pdwZone: *mut DWORD, dwFlags: DWORD) -> HRESULT;
             fn GetSecurityId(&self, pwszUrl: LPCWSTR, pbSecurityId: *mut BYTE, #[in] #[out] pcbSecurityId: *mut DWORD, dwReserved: DWORD_PTR) -> HRESULT;
             fn ProcessUrlAction(&self, pwszUrl: LPCWSTR, dwAction: DWORD, pPolicy: *mut BYTE, cbPolicy: DWORD, #[in] pContext: *mut BYTE, cbContext: DWORD, dwFlags: DWORD, dwReserved: DWORD) -> HRESULT;
-            fn QueryCustomPolicy(&self, pwszUrl: LPCWSTR, guidKey: &GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, #[in] pContext: *mut BYTE, cbContext: DWORD, dwReserved: DWORD) -> HRESULT;
+            fn QueryCustomPolicy(&self, pwszUrl: LPCWSTR, guidKey: *const GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, #[in] pContext: *mut BYTE, cbContext: DWORD, dwReserved: DWORD) -> HRESULT;
             fn SetZoneMapping(&self, dwZone: DWORD, lpszPattern: LPCWSTR, dwFlags: DWORD) -> HRESULT;
             fn GetZoneMappings(&self, dwZone: DWORD, ppenumString: *mut IEnumString, dwFlags: DWORD) -> HRESULT;
         }
@@ -605,7 +605,7 @@ mod Windows {
             fn MapUrlToZoneEx2(&self, pUri: IUri, pdwZone: *mut DWORD, dwFlags: DWORD, ppwszMappedUrl: *mut LPWSTR, #[opt] pdwOutFlags: *mut DWORD) -> HRESULT;
             fn ProcessUrlActionEx2(&self, pUri: IUri, dwAction: DWORD, pPolicy: *mut BYTE, cbPolicy: DWORD, #[in] pContext: *mut BYTE, cbContext: DWORD, dwFlags: DWORD, dwReserved: DWORD_PTR, pdwOutFlags: *mut DWORD) -> HRESULT;
             fn GetSecurityIdEx2(&self, pUri: IUri, pbSecurityId: *mut BYTE, #[in] #[out] pcbSecurityId: *mut DWORD, dwReserved: DWORD_PTR) -> HRESULT;
-            fn QueryCustomPolicyEx2(&self, pUri: IUri, guidKey: &GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, #[in] pContext: *mut BYTE, cbContext: DWORD, dwReserved: DWORD_PTR) -> HRESULT;
+            fn QueryCustomPolicyEx2(&self, pUri: IUri, guidKey: *const GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, #[in] pContext: *mut BYTE, cbContext: DWORD, dwReserved: DWORD_PTR) -> HRESULT;
         }
         #[guid(0x79eac9ed_baf9_11ce_8c82_00aa004ba90b)]
         interface IInternetSecurityMgrSite: IUnknown {
@@ -614,9 +614,9 @@ mod Windows {
         }
         #[guid(0x79eac9e7_baf9_11ce_8c82_00aa004ba90b)]
         interface IInternetSession: IUnknown {
-            fn RegisterNameSpace(&self, pCF: IClassFactory, rclsid: &IID, pwzProtocol: LPCWSTR, cPatterns: ULONG, ppwzPatterns: *const LPCWSTR, dwReserved: DWORD) -> HRESULT;
+            fn RegisterNameSpace(&self, pCF: IClassFactory, rclsid: *const IID, pwzProtocol: LPCWSTR, cPatterns: ULONG, ppwzPatterns: *const LPCWSTR, dwReserved: DWORD) -> HRESULT;
             fn UnregisterNameSpace(&self, pCF: IClassFactory, pszProtocol: LPCWSTR) -> HRESULT;
-            fn RegisterMimeFilter(&self, pCF: IClassFactory, rclsid: &IID, pwzType: LPCWSTR) -> HRESULT;
+            fn RegisterMimeFilter(&self, pCF: IClassFactory, rclsid: *const IID, pwzType: LPCWSTR) -> HRESULT;
             fn UnregisterMimeFilter(&self, pCF: IClassFactory, pwzType: LPCWSTR) -> HRESULT;
             fn CreateBinding(&self, pBC: LPBC, szUrl: LPCWSTR, pUnkOuter: IUnknown, ppUnk: *mut IUnknown, ppOInetProt: *mut IInternetProtocol, dwOption: DWORD) -> HRESULT;
             fn SetSessionOption(&self, dwOption: DWORD, pBuffer: LPVOID, dwBufferLength: DWORD, dwReserved: DWORD) -> HRESULT;
@@ -631,8 +631,8 @@ mod Windows {
         interface IInternetZoneManager: IUnknown {
             fn GetZoneAttributes(&self, dwZone: DWORD, #[in] #[out] pZoneAttributes: *mut ZONEATTRIBUTES) -> HRESULT;
             fn SetZoneAttributes(&self, dwZone: DWORD, #[in] pZoneAttributes: *mut ZONEATTRIBUTES) -> HRESULT;
-            fn GetZoneCustomPolicy(&self, dwZone: DWORD, guidKey: &GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, urlZoneReg: URLZONEREG) -> HRESULT;
-            fn SetZoneCustomPolicy(&self, dwZone: DWORD, guidKey: &GUID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] pPolicy: *mut BYTE, cbPolicy: DWORD, urlZoneReg: URLZONEREG) -> HRESULT;
+            fn GetZoneCustomPolicy(&self, dwZone: DWORD, guidKey: *const GUID, ppPolicy: *mut *mut BYTE, pcbPolicy: *mut DWORD, urlZoneReg: URLZONEREG) -> HRESULT;
+            fn SetZoneCustomPolicy(&self, dwZone: DWORD, guidKey: *const GUID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] pPolicy: *mut BYTE, cbPolicy: DWORD, urlZoneReg: URLZONEREG) -> HRESULT;
             fn GetZoneActionPolicy(&self, dwZone: DWORD, dwAction: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] pPolicy: *mut BYTE, cbPolicy: DWORD, urlZoneReg: URLZONEREG) -> HRESULT;
             fn SetZoneActionPolicy(&self, dwZone: DWORD, dwAction: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] pPolicy: *mut BYTE, cbPolicy: DWORD, urlZoneReg: URLZONEREG) -> HRESULT;
             fn PromptAction(&self, dwAction: DWORD, hwndParent: HWND, pwszUrl: LPCWSTR, pwszText: LPCWSTR, dwPromptFlags: DWORD) -> HRESULT;
@@ -828,7 +828,7 @@ mod Windows {
         }
         #[guid(0x79eac9d5_bafa_11ce_8c82_00aa004ba90b)]
         interface IWindowForBindingUI: IUnknown {
-            fn GetWindow(&self, rguidReason: &GUID, phwnd: *mut HWND) -> HRESULT;
+            fn GetWindow(&self, rguidReason: *const GUID, phwnd: *mut HWND) -> HRESULT;
         }
         #[guid(0x53c84785_8425_4dc5_971b_e58d9c19f9b6)]
         interface IWrappedProtocol: IUnknown {

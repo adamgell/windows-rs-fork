@@ -9,7 +9,7 @@ mod Windows {
             AUDIO_SYSTEMEFFECTS_PROPERTYSTORE_TYPE_ENUM_COUNT = 3,
         }
         #[library("")]
-        extern fn ActivateAudioInterfaceAsync(deviceInterfacePath: LPCWSTR, riid: &IID, #[in] #[opt] activationParams: *mut PROPVARIANT, completionHandler: IActivateAudioInterfaceCompletionHandler, activationOperation: *mut IActivateAudioInterfaceAsyncOperation) -> HRESULT;
+        extern fn ActivateAudioInterfaceAsync(deviceInterfacePath: LPCWSTR, riid: *const IID, #[in] #[opt] activationParams: *mut PROPVARIANT, completionHandler: IActivateAudioInterfaceCompletionHandler, activationOperation: *mut IActivateAudioInterfaceAsyncOperation) -> HRESULT;
         struct AudioExtensionParams {
             AddPageParam: LPARAM,
             pEndpoint: IMMDevice,
@@ -88,14 +88,14 @@ mod Windows {
         }
         #[guid(0xd666063f_1587_4e43_81f1_b948e807363f)]
         interface IMMDevice: IUnknown {
-            fn Activate(&self, iid: &IID, dwClsCtx: DWORD, #[in] #[opt] pActivationParams: *mut PROPVARIANT, ppInterface: *mut *mut void) -> HRESULT;
+            fn Activate(&self, iid: *const IID, dwClsCtx: DWORD, #[in] #[opt] pActivationParams: *mut PROPVARIANT, ppInterface: *mut *mut void) -> HRESULT;
             fn OpenPropertyStore(&self, stgmAccess: DWORD, ppProperties: *mut IPropertyStore) -> HRESULT;
             fn GetId(&self, ppstrId: *mut LPWSTR) -> HRESULT;
             fn GetState(&self, pdwState: *mut DWORD) -> HRESULT;
         }
         #[guid(0x3b0d0ea4_d0a9_4b0e_935b_09516746fac0)]
         interface IMMDeviceActivator: IUnknown {
-            fn Activate(&self, iid: &IID, pDevice: IMMDevice, #[in] #[opt] pActivationParams: *mut PROPVARIANT, ppInterface: *mut *mut void) -> HRESULT;
+            fn Activate(&self, iid: *const IID, pDevice: IMMDevice, #[in] #[opt] pActivationParams: *mut PROPVARIANT, ppInterface: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0bd7a1be_7a1a_44db_8397_cc5392387b5e)]
         interface IMMDeviceCollection: IUnknown {

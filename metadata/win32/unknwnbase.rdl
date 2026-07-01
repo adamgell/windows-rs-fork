@@ -3,7 +3,7 @@ mod Windows {
     mod Win32 {
         #[guid(0x000e0000_0000_0000_c000_000000000046)]
         interface AsyncIUnknown: IUnknown {
-            fn Begin_QueryInterface(&self, riid: &IID) -> HRESULT;
+            fn Begin_QueryInterface(&self, riid: *const IID) -> HRESULT;
             fn Finish_QueryInterface(&self, ppvObject: *mut *mut void) -> HRESULT;
             fn Begin_AddRef(&self) -> HRESULT;
             fn Finish_AddRef(&self) -> ULONG;
@@ -12,19 +12,19 @@ mod Windows {
         }
         #[guid(0x00000001_0000_0000_c000_000000000046)]
         interface IClassFactory: IUnknown {
-            fn CreateInstance(&self, #[opt] pUnkOuter: IUnknown, riid: &IID, ppvObject: *mut *mut void) -> HRESULT;
+            fn CreateInstance(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
             fn LockServer(&self, fLock: BOOL) -> HRESULT;
         }
         #[guid(0x00000000_0000_0000_c000_000000000046)]
         interface IUnknown {
-            fn QueryInterface(&self, riid: &IID, ppvObject: *mut *mut void) -> HRESULT;
+            fn QueryInterface(&self, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> ULONG;
             fn Release(&self) -> ULONG;
         }
         #[library("RPCRT4.dll")]
         extern fn IUnknown_AddRef_Proxy(This: IUnknown) -> ULONG;
         #[library("RPCRT4.dll")]
-        extern fn IUnknown_QueryInterface_Proxy(This: IUnknown, riid: &IID, ppvObject: *mut *mut void) -> HRESULT;
+        extern fn IUnknown_QueryInterface_Proxy(This: IUnknown, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
         #[library("RPCRT4.dll")]
         extern fn IUnknown_Release_Proxy(This: IUnknown) -> ULONG;
         type LPCLASSFACTORY = IClassFactory;

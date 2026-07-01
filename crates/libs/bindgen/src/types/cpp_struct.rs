@@ -89,6 +89,26 @@ impl CppStruct {
         write_simple_cfg(self, config)
     }
 
+    // A `typedef Y X;` whose target `Y` is a named struct or interface — e.g.
+    // `typedef GUID IID;` or `typedef IUnknown *LPUNKNOWN;` — is represented in
+    // metadata as a single-field `Value: Y` struct carrying `NativeTypedefAttribute`.
+    // Primitive- and void-typed typedefs are already collapsed by `is_handle` and
+    // `is_void_typedef`; this covers the remaining non-primitive case, which must
+    // render as a transparent alias rather than a (broken) wrapper struct.
+    pub fn is_native_typedef(&self, _reader: &Reader) -> bool {
+        if self.def.find_attribute("NativeTypedefAttribute").is_none() {
+            return false;
+        }
+
+        let mut fields = self.def.fields();
+
+        let Some(field) = fields.next() else {
+            return false;
+        };
+
+        field.name() == "Value" && fields.next().is_none()
+    }
+
     pub fn write(&self, config: &Config) -> TokenStream {
         if self.is_handle(config.reader) {
             return config.write_cpp_handle(self.def);
@@ -101,6 +121,17 @@ impl CppStruct {
                 Type::Void => quote! { core::ffi::c_void },
                 ty => ty.write_name(config),
             };
+            return quote! {
+                pub type #name = #ty;
+            };
+        }
+
+        if self.is_native_typedef(config.reader) {
+            let name = to_ident(self.name);
+            let field = self.def.fields().next().unwrap();
+            let ty = field
+                .field_type(Some(self), config.reader)
+                .write_name(config);
             return quote! {
                 pub type #name = #ty;
             };
