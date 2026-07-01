@@ -291,20 +291,25 @@ impl<'a> Parser<'a> {
                     && !child.name().is_empty()
                     && !child.name().starts_with('_')
                 {
-                    // Skip macros whose body contains keyword or string-literal tokens.
-                    // Such macros (e.g. `#define EXTERN_C extern "C"`) are not integer
-                    // constant expressions and the evaluator would emit bogus zero
-                    // constants for them.
+                    // Skip macros whose body contains a non-type keyword or a
+                    // string literal. Such macros (e.g. `#define EXTERN_C extern
+                    // "C"`) are not integer constant expressions and the evaluator
+                    // would emit bogus zero constants for them. Builtin *type*
+                    // keywords are allowed through: casts like `((int)0x80000000)`
+                    // (e.g. `CW_USEDEFAULT`) are valid constant expressions that the
+                    // batch evaluator can resolve.
                     let tokens = self.tu.tokenize(child.extent());
-                    let body_has_keyword = tokens
+                    let body_has_non_type_keyword = tokens
                         .iter()
                         .skip(1) // first token is the macro name
-                        .any(|(kind, _)| *kind == CXToken_Keyword);
+                        .any(|(kind, spelling)| {
+                            *kind == CXToken_Keyword && !is_type_keyword(spelling)
+                        });
                     let body_has_string_literal = tokens.iter().skip(1).any(|(kind, spelling)| {
                         *kind == CXToken_Literal
                             && (spelling.starts_with('"') || spelling.starts_with("L\""))
                     });
-                    if !body_has_keyword && !body_has_string_literal {
+                    if !body_has_non_type_keyword && !body_has_string_literal {
                         // The token parser returned None for a candidate
                         // object-like macro.  Defer to the batch evaluator.
                         self.pending_macros.push(child.name());
@@ -863,7 +868,20 @@ impl Clang {
                     e.insert((child, extern_c));
                 }
                 std::collections::btree_map::Entry::Occupied(mut e) => {
-                    if child.is_definition() && !e.get().0.is_definition() {
+                    let existing = &e.get().0;
+                    // A definition outranks any forward declaration. When neither is a
+                    // definition, prefer a forward declaration that carries a `uuid`
+                    // attribute (a COM coclass CLSID, e.g. `class DECLSPEC_UUID(...) X;`)
+                    // over a bare one (such as the `typedef class X X;` MIDL forward
+                    // decl), so the CLSID is not lost.
+                    let replace = if child.is_definition() {
+                        !existing.is_definition()
+                    } else if !existing.is_definition() {
+                        child.extract_uuid(tu).is_some() && existing.extract_uuid(tu).is_none()
+                    } else {
+                        false
+                    };
+                    if replace {
                         e.insert((child, extern_c));
                     }
                 }
@@ -1840,6 +1858,30 @@ fn assign_nested_child_names(
 /// `__fastcall` keyword, transitively and regardless of which (possibly system)
 /// header defined them. Only short replacement lists are retained, since
 /// convention macros expand to a single token; this keeps the map small.
+/// Returns `true` for C/C++ builtin arithmetic-type and signedness keywords that
+/// may legitimately appear inside an integer-constant cast (e.g. `(int)`,
+/// `(unsigned long)`, `(__int64)`). Such casts — used by `#define`s like
+/// `CW_USEDEFAULT ((int)0x80000000)` — are valid constant expressions and must
+/// not be filtered out along with genuinely non-constant keyword macros
+/// (`extern "C"`, `static`, ...).
+fn is_type_keyword(spelling: &str) -> bool {
+    matches!(
+        spelling,
+        "int"
+            | "long"
+            | "short"
+            | "char"
+            | "unsigned"
+            | "signed"
+            | "bool"
+            | "wchar_t"
+            | "__int8"
+            | "__int16"
+            | "__int32"
+            | "__int64"
+    )
+}
+
 fn collect_macro_defs(tu: &TranslationUnit) -> HashMap<String, Vec<String>> {
     let mut defs = HashMap::new();
 

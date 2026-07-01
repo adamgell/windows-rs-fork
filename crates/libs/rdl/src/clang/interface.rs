@@ -75,7 +75,7 @@ impl Interface {
                 continue;
             }
 
-            let method_name = child.name();
+            let method_name = demacro_member_name(child.name(), parser);
             let tokens = parser
                 .tu
                 .tokenize(parser.tu.to_expansion_range(child.extent()));
@@ -195,4 +195,27 @@ impl Interface {
             }
         })
     }
+}
+
+/// Restores a COM method's true member name when it was rewritten by a Win32
+/// A/W name macro during preprocessing.
+///
+/// The scrape runs without `UNICODE` defined, so headers like `winuser.h`
+/// leave object-like aliases such as `#define DrawText DrawTextA` active. When
+/// a COM interface declares a method whose identifier collides with one of
+/// those macros (e.g. `ID2D1RenderTarget::DrawText`), libclang reports the
+/// expanded spelling (`DrawTextA`). If `macro_defs` holds an alias whose sole
+/// replacement token is the expanded name, the base identifier is the faithful
+/// member name and is restored. Free functions are unaffected: their real
+/// exported symbols already are the `A`/`W` names.
+fn demacro_member_name(name: String, parser: &Parser<'_>) -> String {
+    if let Some(base) = name.strip_suffix('A').or_else(|| name.strip_suffix('W'))
+        && parser
+            .macro_defs
+            .get(base)
+            .is_some_and(|body| body.len() == 1 && body[0] == name)
+    {
+        return base.to_string();
+    }
+    name
 }
