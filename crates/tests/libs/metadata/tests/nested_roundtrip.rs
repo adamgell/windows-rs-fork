@@ -121,3 +121,70 @@ fn nested_types_survive_rdl_merge_and_writer() {
     let roundtrip_index = reader::Index::read(roundtrip.to_string_lossy().as_ref()).unwrap();
     assert_nested(&roundtrip_index);
 }
+
+/// The architecture of a nested type is always that of its enclosing type, so the
+/// RDL omits the redundant `#[arch]` on inline nested records — but the winmd must
+/// still carry it (bindgen hoists nested types to arch-gated flat helpers). The
+/// reader therefore inherits the parent's architecture onto a nested type that has
+/// no explicit `#[arch]`, and the writer omits it again on the way out.
+#[test]
+fn nested_type_inherits_parent_arch() {
+    let dir = std::env::temp_dir().join("win_nested_arch");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // `Foo` is x64-only; its inline nested struct carries no `#[arch]` of its own.
+    let src = "#[win32] mod Test { \
+        #[arch(X64)] struct Foo { \
+            flags: u32, \
+            Anonymous: struct { lo: u32, hi: u32 }, \
+        } \
+    }";
+    let winmd_path = winmd(&dir, "arch", src);
+    let index = reader::Index::read(&winmd_path).unwrap();
+
+    let arch_bits = |t: reader::TypeDef| -> Option<i32> {
+        let attr = t.find_attribute("SupportedArchitectureAttribute")?;
+        match attr.value().first() {
+            Some((_, Value::I32(v))) => Some(*v),
+            Some((_, Value::EnumValue(_, inner))) => match inner.as_ref() {
+                Value::I32(v) => Some(*v),
+                _ => None,
+            },
+            _ => None,
+        }
+    };
+
+    let foo = index
+        .types()
+        .find(|t| t.name() == "Foo")
+        .expect("Foo present");
+    assert_eq!(
+        arch_bits(foo),
+        Some(2),
+        "top-level Foo must be tagged x64 (2)"
+    );
+
+    let child = index.nested(foo).next().expect("Foo has a nested type");
+    assert_eq!(
+        arch_bits(child),
+        Some(2),
+        "the nested type must inherit its parent's x64 architecture in the winmd"
+    );
+
+    // The writer omits the redundant `#[arch]` on the inline nested record but keeps
+    // it on the top-level type.
+    let rdl_dir = dir.join("rdl");
+    std::fs::create_dir_all(&rdl_dir).unwrap();
+    windows_rdl::writer()
+        .input(&winmd_path)
+        .output(rdl_dir.to_string_lossy().as_ref())
+        .split(true)
+        .write()
+        .unwrap();
+    let rdl_text = std::fs::read_to_string(rdl_dir.join("Test.rdl")).unwrap();
+    assert_eq!(
+        rdl_text.matches("#[arch(").count(),
+        1,
+        "exactly one #[arch] (on the top-level type, not the nested one):\n{rdl_text}"
+    );
+}

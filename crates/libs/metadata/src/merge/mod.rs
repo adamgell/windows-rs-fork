@@ -138,9 +138,22 @@ impl Merger {
                     write_type(&mut file, idx, ty, None, Some(0));
                 } else {
                     // A value type whose shape differs by arch (e.g. CONTEXT: a struct on
-                    // x64 vs a typedef of ARM64_NT_CONTEXT on arm64). Emit each whole-type
-                    // copy with its own SupportedArchitecture so bindgen picks per arch.
+                    // x64 vs a typedef of ARM64_NT_CONTEXT on arm64). Group the per-arch
+                    // copies by structural signature and emit one copy per distinct shape,
+                    // tagged with the union of the arch bits of every copy sharing that
+                    // shape. This coalesces arches that happen to be structurally identical
+                    // (e.g. ARM64_NT_CONTEXT is byte-identical on x64 and x86) into a single
+                    // `SupportedArchitecture(x64|x86)` definition instead of duplicate copies.
+                    let mut by_sig: Vec<(String, &reader::Index, reader::TypeDef, i32)> = vec![];
                     for (cidx, c, bits) in copies {
+                        let sig = type_sig(*c);
+                        if let Some(entry) = by_sig.iter_mut().find(|(s, ..)| *s == sig) {
+                            entry.3 |= *bits;
+                        } else {
+                            by_sig.push((sig, cidx, *c, *bits));
+                        }
+                    }
+                    for (_, cidx, c, bits) in &by_sig {
                         write_type(&mut file, cidx, *c, None, Some(*bits));
                     }
                 }

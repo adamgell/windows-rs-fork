@@ -1955,21 +1955,32 @@ its own thread-local and uses its own index, so independent arch parses run conc
 write to separate RDL dirs + winmds, no shared mutable state). It prints per-phase timing
 (per-arch scrape wall-clock, the parallel scrape wall, arch-merge, final winmd).
 
-**Future investigation — coalesce structurally-identical per-arch definitions.** The arch-merge
-currently emits one arch-tagged copy *per arch that produced a distinct byte-image*, but does not
-detect when two arches produced a *byte-identical* definition and coalesce their arch bits. The
-clearest case is `ARM64_NT_CONTEXT` in `winnt.rdl`: the **X64 and X86 struct bodies are
-character-for-character identical** (both `V: [ARM64_NT_NEON128; 32]`), yet they are emitted as
-separate `#[arch(X64)]` and `#[arch(X86)]` copies instead of a single `#[arch(X64 | X86)]` one;
-only the Arm64 copy genuinely differs (`V: [NEON128; 32]`, the native NEON type). The reference
-win32metadata winmd demonstrates the target behaviour directly (measured by `arch_probe.rs`): it
-carries **one** `ARM64_NT_CONTEXT` TypeDef tagged `SupportedArchitecture(X86 | X64)` (arch bits
-`3`), where **our** merged winmd carries **three** identical `ARM64_NT_CONTEXT` TypeDefs (x86,
-x64, arm64 separately). A smarter merge would group a name's per-arch definitions by structural
-equality and emit one copy per *unique* shape with the union of arch bits — reducing three copies
-to two here (Arm64 distinct; X64+X86 coalesced), or to a single untagged definition where all
-arches match. This is a corpus-cleanliness/faithfulness improvement, not a correctness bug (the
-emitted metadata is still accurate); tracked here for a future `metadata::merge` pass.
+**Coalesce structurally-identical per-arch definitions (DONE).** The arch-merge previously emitted one
+arch-tagged copy *per arch that produced a distinct byte-image* but did not detect when two arches
+produced a *byte-identical* definition, so it left duplicate copies that differed only in their arch
+bit. The clearest case is `ARM64_NT_CONTEXT` in `winnt.rdl`: the **X64 and X86 struct bodies are
+character-for-character identical** (both `V: [ARM64_NT_NEON128; 32]`), while only the Arm64 copy
+genuinely differs (`V: [NEON128; 32]`, the native NEON type). The reference win32metadata winmd carries
+**one** `ARM64_NT_CONTEXT` TypeDef tagged `SupportedArchitecture(X86 | X64)` (arch bits `3`); the old
+merge emitted **three** separate copies. `metadata::merge` now groups a name's per-arch definitions by
+structural equality (`type_sig`) and emits one copy per *unique* shape with the **union** of the arch
+bits — reducing three copies to two here (Arm64 distinct; X64+X86 coalesced into `#[arch(X64 | X86)]`),
+and a set of all-identical copies to a single untagged definition. Regression-tested by
+`test_metadata::arch_roundtrip::structurally_identical_arch_copies_coalesce` (x64+x86 identical, arm64
+divergent → `[X64|X86, Arm64]`).
+
+**Nested types omit the redundant `#[arch]` (DONE).** A nested type structurally *cannot* diverge in
+architecture from its enclosing type, so carrying `#[arch(...)]` on an inline nested record in the RDL
+is redundant noise (it was appearing e.g. on the `Anonymous` member of the x64 `CONTEXT`). The winmd,
+however, *must* keep the arch on nested types: `windows-bindgen` hoists them to flat `{Outer}_{n}`
+helpers gated by their own `write_arches`, and two arch-divergent parents produce identically-named
+helpers that must be `#[cfg]`-gated to avoid a duplicate-definition error. The split: the **writer**
+omits `#[arch]` on inline nested records (`writer/struct.rs`); the **reader** re-derives it by
+inheriting the enclosing type's effective architecture when a nested record has no explicit `#[arch]`
+(`reader/struct.rs`, the `Enclosing` context). The round-trip therefore stays faithful —
+winmd(arch on nested) → RDL(no arch on nested) → winmd(arch on nested) — and idempotent.
+Regression-tested by `test_metadata::nested_roundtrip::nested_type_inherits_parent_arch` (the winmd
+nested type carries the parent's arch; the RDL emits exactly one `#[arch]`, on the top-level type).
 
 #### CONTEXT — full multi-arch layout validation (issue #3761)
 

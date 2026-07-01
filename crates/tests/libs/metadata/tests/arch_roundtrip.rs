@@ -161,3 +161,41 @@ fn arch_survives_winmd_rdl_roundtrip() {
         "ARM_ONLY const arch tag lost"
     );
 }
+
+/// When a type's shape differs on *some* arches but is byte-identical on others,
+/// the merge coalesces the identical arches into a single definition tagged with
+/// the union of their arch bits, instead of emitting duplicate copies. (E.g.
+/// `ARM64_NT_CONTEXT` is identical on x64 and x86 but differs on arm64.)
+#[test]
+fn structurally_identical_arch_copies_coalesce() {
+    let dir = std::env::temp_dir().join("win_arch_coalesce");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // CTX is identical on x64 (2) and x86 (1); arm64 (4) diverges.
+    let same = "#[win32] mod Test { struct CTX { a: i32, b: i32 } }";
+    let x64 = winmd(&dir, "x64", same);
+    let x86 = winmd(&dir, "x86", same);
+    let arm = winmd(&dir, "arm", "#[win32] mod Test { struct CTX { x: i32 } }");
+
+    let merged = dir.join("merged.winmd");
+    merge()
+        .arch_input(&x64, 2)
+        .arch_input(&x86, 1)
+        .arch_input(&arm, 4)
+        .output(merged.to_string_lossy().as_ref())
+        .merge()
+        .unwrap();
+    let index = reader::Index::read(merged.to_string_lossy().as_ref()).unwrap();
+
+    let mut ctx: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "CTX")
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    ctx.sort();
+    assert_eq!(
+        ctx,
+        vec![3, 4],
+        "x64+x86 identical copies must coalesce to a single x64|x86 (3) def, arm64 (4) separate"
+    );
+}

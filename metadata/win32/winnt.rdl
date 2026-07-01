@@ -424,8 +424,8 @@ mod Windows {
         struct ARM64_NT_CONTEXT {
             ContextFlags: DWORD,
             Cpsr: DWORD,
-            Anonymous: #[arch(Arm64)] union {
-                Anonymous: #[arch(Arm64)] struct {
+            Anonymous: union {
+                Anonymous: struct {
                     X0: DWORD64,
                     X1: DWORD64,
                     X2: DWORD64,
@@ -471,63 +471,12 @@ mod Windows {
             Wvr: [DWORD64; 2],
         }
         #[align(16)]
-        #[arch(X64)]
+        #[arch(X86 | X64)]
         struct ARM64_NT_CONTEXT {
             ContextFlags: DWORD,
             Cpsr: DWORD,
-            Anonymous: #[arch(X64)] union {
-                Anonymous: #[arch(X64)] struct {
-                    X0: DWORD64,
-                    X1: DWORD64,
-                    X2: DWORD64,
-                    X3: DWORD64,
-                    X4: DWORD64,
-                    X5: DWORD64,
-                    X6: DWORD64,
-                    X7: DWORD64,
-                    X8: DWORD64,
-                    X9: DWORD64,
-                    X10: DWORD64,
-                    X11: DWORD64,
-                    X12: DWORD64,
-                    X13: DWORD64,
-                    X14: DWORD64,
-                    X15: DWORD64,
-                    X16: DWORD64,
-                    X17: DWORD64,
-                    X18: DWORD64,
-                    X19: DWORD64,
-                    X20: DWORD64,
-                    X21: DWORD64,
-                    X22: DWORD64,
-                    X23: DWORD64,
-                    X24: DWORD64,
-                    X25: DWORD64,
-                    X26: DWORD64,
-                    X27: DWORD64,
-                    X28: DWORD64,
-                    Fp: DWORD64,
-                    Lr: DWORD64,
-                },
-                X: [DWORD64; 31],
-            },
-            Sp: DWORD64,
-            Pc: DWORD64,
-            V: [ARM64_NT_NEON128; 32],
-            Fpcr: DWORD,
-            Fpsr: DWORD,
-            Bcr: [DWORD; 8],
-            Bvr: [DWORD64; 8],
-            Wcr: [DWORD; 2],
-            Wvr: [DWORD64; 2],
-        }
-        #[align(16)]
-        #[arch(X86)]
-        struct ARM64_NT_CONTEXT {
-            ContextFlags: DWORD,
-            Cpsr: DWORD,
-            Anonymous: #[arch(X86)] union {
-                Anonymous: #[arch(X86)] struct {
+            Anonymous: union {
+                Anonymous: struct {
                     X0: DWORD64,
                     X1: DWORD64,
                     X2: DWORD64,
@@ -833,9 +782,9 @@ mod Windows {
             R14: DWORD64,
             R15: DWORD64,
             Rip: DWORD64,
-            Anonymous: #[arch(X64)] union {
+            Anonymous: union {
                 FltSave: XMM_SAVE_AREA32,
-                Anonymous: #[arch(X64)] struct {
+                Anonymous: struct {
                     Header: [M128A; 2],
                     Legacy: [M128A; 8],
                     Xmm0: M128A,
@@ -1109,22 +1058,7 @@ mod Windows {
             ScopeIndex: DWORD,
             Fill0: DWORD,
         }
-        #[arch(Arm64)]
-        struct DISPATCHER_CONTEXT_ARM64 {
-            ControlPc: ULONG_PTR,
-            ImageBase: ULONG_PTR,
-            FunctionEntry: PARM64_RUNTIME_FUNCTION,
-            EstablisherFrame: ULONG_PTR,
-            TargetPc: ULONG_PTR,
-            ContextRecord: PARM64_NT_CONTEXT,
-            LanguageHandler: PEXCEPTION_ROUTINE,
-            HandlerData: PVOID,
-            HistoryTable: *mut UNWIND_HISTORY_TABLE,
-            ScopeIndex: DWORD,
-            ControlPcIsUnwound: BOOLEAN,
-            NonVolatileRegisters: PBYTE,
-        }
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         struct DISPATCHER_CONTEXT_ARM64 {
             ControlPc: ULONG_PTR,
             ImageBase: ULONG_PTR,
@@ -1464,9 +1398,7 @@ mod Windows {
         }
         #[arch(Arm64)]
         extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut ARM64_NT_CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
-        #[arch(X64)]
-        extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
-        #[arch(X86)]
+        #[arch(X86 | X64)]
         extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
         const EXCEPTION_SOFTWARE_ORIGINATE: i32 = 128;
         const EXCEPTION_STACK_INVALID: i32 = 8;
@@ -2486,9 +2418,7 @@ mod Windows {
             e_lfanew: LONG,
         }
         const IMAGE_DOS_SIGNATURE: i32 = 23117;
-        #[arch(Arm64)]
-        type IMAGE_DYNAMIC_RELOCATION = IMAGE_DYNAMIC_RELOCATION64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_DYNAMIC_RELOCATION = IMAGE_DYNAMIC_RELOCATION64;
         #[arch(X86)]
         type IMAGE_DYNAMIC_RELOCATION = IMAGE_DYNAMIC_RELOCATION32;
@@ -2533,15 +2463,11 @@ mod Windows {
             Version: DWORD,
             Size: DWORD,
         }
-        #[arch(Arm64)]
-        type IMAGE_DYNAMIC_RELOCATION_V2 = IMAGE_DYNAMIC_RELOCATION64_V2;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_DYNAMIC_RELOCATION_V2 = IMAGE_DYNAMIC_RELOCATION64_V2;
         #[arch(X86)]
         type IMAGE_DYNAMIC_RELOCATION_V2 = IMAGE_DYNAMIC_RELOCATION32_V2;
-        #[arch(Arm64)]
-        type IMAGE_ENCLAVE_CONFIG = IMAGE_ENCLAVE_CONFIG64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_ENCLAVE_CONFIG = IMAGE_ENCLAVE_CONFIG64;
         #[arch(X86)]
         type IMAGE_ENCLAVE_CONFIG = IMAGE_ENCLAVE_CONFIG32;
@@ -2792,11 +2718,9 @@ mod Windows {
         struct IMAGE_IMPORT_CONTROL_TRANSFER_DYNAMIC_RELOCATION {
             _bitfield: DWORD,
         }
-        #[arch(Arm64)]
-        type IMAGE_IMPORT_CONTROL_TRANSFER_RELOCATION = IMAGE_IMPORT_CONTROL_TRANSFER_ARM64_RELOCATION;
         #[arch(X64)]
         type IMAGE_IMPORT_CONTROL_TRANSFER_RELOCATION = IMAGE_IMPORT_CONTROL_TRANSFER_DYNAMIC_RELOCATION;
-        #[arch(X86)]
+        #[arch(X86 | Arm64)]
         type IMAGE_IMPORT_CONTROL_TRANSFER_RELOCATION = IMAGE_IMPORT_CONTROL_TRANSFER_ARM64_RELOCATION;
         struct IMAGE_IMPORT_DESCRIPTOR {
             Anonymous: union {
@@ -2827,9 +2751,7 @@ mod Windows {
             CatalogOffset: DWORD,
             Reserved: DWORD,
         }
-        #[arch(Arm64)]
-        type IMAGE_LOAD_CONFIG_DIRECTORY = IMAGE_LOAD_CONFIG_DIRECTORY64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_LOAD_CONFIG_DIRECTORY = IMAGE_LOAD_CONFIG_DIRECTORY64;
         #[arch(X86)]
         type IMAGE_LOAD_CONFIG_DIRECTORY = IMAGE_LOAD_CONFIG_DIRECTORY32;
@@ -2938,9 +2860,7 @@ mod Windows {
             GuardMemcpyFunctionPointer: ULONGLONG,
             UmaFunctionPointers: ULONGLONG,
         }
-        #[arch(Arm64)]
-        type IMAGE_NT_HEADERS = IMAGE_NT_HEADERS64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_NT_HEADERS = IMAGE_NT_HEADERS64;
         #[arch(X86)]
         type IMAGE_NT_HEADERS = IMAGE_NT_HEADERS32;
@@ -2962,9 +2882,7 @@ mod Windows {
         const IMAGE_NT_OPTIONAL_HDR_MAGIC: i32 = 267;
         const IMAGE_NT_SIGNATURE: i32 = 17744;
         const IMAGE_NUMBEROF_DIRECTORY_ENTRIES: i32 = 16;
-        #[arch(Arm64)]
-        type IMAGE_OPTIONAL_HEADER = IMAGE_OPTIONAL_HEADER64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_OPTIONAL_HEADER = IMAGE_OPTIONAL_HEADER64;
         #[arch(X86)]
         type IMAGE_OPTIONAL_HEADER = IMAGE_OPTIONAL_HEADER32;
@@ -3471,9 +3389,7 @@ mod Windows {
         }
         #[arch(Arm64)]
         type IMAGE_RUNTIME_FUNCTION_ENTRY = IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY;
-        #[arch(X64)]
-        type IMAGE_RUNTIME_FUNCTION_ENTRY = _IMAGE_RUNTIME_FUNCTION_ENTRY;
-        #[arch(X86)]
+        #[arch(X86 | X64)]
         type IMAGE_RUNTIME_FUNCTION_ENTRY = _IMAGE_RUNTIME_FUNCTION_ENTRY;
         const IMAGE_SCN_ALIGN_1024BYTES: i32 = 11534336;
         const IMAGE_SCN_ALIGN_128BYTES: i32 = 8388608;
@@ -3666,9 +3582,7 @@ mod Windows {
         const IMAGE_SYM_TYPE_VOID: i32 = 1;
         const IMAGE_SYM_TYPE_WORD: i32 = 13;
         const IMAGE_SYM_UNDEFINED: i16 = 0;
-        #[arch(Arm64)]
-        type IMAGE_THUNK_DATA = IMAGE_THUNK_DATA64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_THUNK_DATA = IMAGE_THUNK_DATA64;
         #[arch(X86)]
         type IMAGE_THUNK_DATA = IMAGE_THUNK_DATA32;
@@ -3690,9 +3604,7 @@ mod Windows {
             Ordinal: ULONGLONG,
             AddressOfData: ULONGLONG,
         }
-        #[arch(Arm64)]
-        type IMAGE_TLS_DIRECTORY = IMAGE_TLS_DIRECTORY64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type IMAGE_TLS_DIRECTORY = IMAGE_TLS_DIRECTORY64;
         #[arch(X86)]
         type IMAGE_TLS_DIRECTORY = IMAGE_TLS_DIRECTORY32;
@@ -4308,9 +4220,9 @@ mod Windows {
         type KNONVOLATILE_CONTEXT_POINTERS = KNONVOLATILE_CONTEXT_POINTERS_ARM64;
         #[arch(X64)]
         struct KNONVOLATILE_CONTEXT_POINTERS {
-            Anonymous: #[arch(X64)] union {
+            Anonymous: union {
                 FloatingContext: [PM128A; 16],
-                Anonymous: #[arch(X64)] struct {
+                Anonymous: struct {
                     Xmm0: PM128A,
                     Xmm1: PM128A,
                     Xmm2: PM128A,
@@ -4329,9 +4241,9 @@ mod Windows {
                     Xmm15: PM128A,
                 },
             },
-            Anonymous2: #[arch(X64)] union {
+            Anonymous2: union {
                 IntegerContext: [PDWORD64; 16],
-                Anonymous: #[arch(X64)] struct {
+                Anonymous: struct {
                     Rax: PDWORD64,
                     Rcx: PDWORD64,
                     Rdx: PDWORD64,
@@ -4702,18 +4614,7 @@ mod Windows {
         const MEMORY_ALLOCATION_ALIGNMENT: i32 = 16;
         #[arch(X86)]
         const MEMORY_ALLOCATION_ALIGNMENT: i32 = 8;
-        #[arch(Arm64)]
-        struct MEMORY_BASIC_INFORMATION {
-            BaseAddress: PVOID,
-            AllocationBase: PVOID,
-            AllocationProtect: DWORD,
-            PartitionId: WORD,
-            RegionSize: SIZE_T,
-            State: DWORD,
-            Protect: DWORD,
-            Type: DWORD,
-        }
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         struct MEMORY_BASIC_INFORMATION {
             BaseAddress: PVOID,
             AllocationBase: PVOID,
@@ -5138,9 +5039,7 @@ mod Windows {
         type PCOMPONENT_FILTER = *mut COMPONENT_FILTER;
         #[arch(Arm64)]
         type PCONTEXT = *mut ARM64_NT_CONTEXT;
-        #[arch(X64)]
-        type PCONTEXT = *mut CONTEXT;
-        #[arch(X86)]
+        #[arch(X86 | X64)]
         type PCONTEXT = *mut CONTEXT;
         type PCORRELATION_VECTOR = *mut CORRELATION_VECTOR;
         type PCPU_SET_INFORMATION_TYPE = *mut CPU_SET_INFORMATION_TYPE;
@@ -5225,9 +5124,7 @@ mod Windows {
         type PEXCEPTION_REGISTRATION_RECORD = *mut EXCEPTION_REGISTRATION_RECORD;
         #[arch(Arm64)]
         extern fn PEXCEPTION_ROUTINE(param_0: *mut EXCEPTION_RECORD, param_1: PVOID, param_2: *mut ARM64_NT_CONTEXT, param_3: PVOID) -> EXCEPTION_DISPOSITION;
-        #[arch(X64)]
-        extern fn PEXCEPTION_ROUTINE(param_0: *mut EXCEPTION_RECORD, param_1: PVOID, param_2: *mut CONTEXT, param_3: PVOID) -> EXCEPTION_DISPOSITION;
-        #[arch(X86)]
+        #[arch(X86 | X64)]
         extern fn PEXCEPTION_ROUTINE(param_0: *mut EXCEPTION_RECORD, param_1: PVOID, param_2: *mut CONTEXT, param_3: PVOID) -> EXCEPTION_DISPOSITION;
         type PEXECUTION_STATE = *mut DWORD;
         type PFILE_CASE_SENSITIVE_INFORMATION = *mut FILE_CASE_SENSITIVE_INFORMATION;
@@ -5387,9 +5284,7 @@ mod Windows {
         type PIMAGE_DEBUG_MISC = *mut IMAGE_DEBUG_MISC;
         type PIMAGE_DELAYLOAD_DESCRIPTOR = *mut IMAGE_DELAYLOAD_DESCRIPTOR;
         type PIMAGE_DOS_HEADER = *mut IMAGE_DOS_HEADER;
-        #[arch(Arm64)]
-        type PIMAGE_DYNAMIC_RELOCATION = PIMAGE_DYNAMIC_RELOCATION64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_DYNAMIC_RELOCATION = PIMAGE_DYNAMIC_RELOCATION64;
         #[arch(X86)]
         type PIMAGE_DYNAMIC_RELOCATION = PIMAGE_DYNAMIC_RELOCATION32;
@@ -5398,15 +5293,11 @@ mod Windows {
         type PIMAGE_DYNAMIC_RELOCATION64 = *mut IMAGE_DYNAMIC_RELOCATION64;
         type PIMAGE_DYNAMIC_RELOCATION64_V2 = *mut IMAGE_DYNAMIC_RELOCATION64_V2;
         type PIMAGE_DYNAMIC_RELOCATION_TABLE = *mut IMAGE_DYNAMIC_RELOCATION_TABLE;
-        #[arch(Arm64)]
-        type PIMAGE_DYNAMIC_RELOCATION_V2 = PIMAGE_DYNAMIC_RELOCATION64_V2;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_DYNAMIC_RELOCATION_V2 = PIMAGE_DYNAMIC_RELOCATION64_V2;
         #[arch(X86)]
         type PIMAGE_DYNAMIC_RELOCATION_V2 = PIMAGE_DYNAMIC_RELOCATION32_V2;
-        #[arch(Arm64)]
-        type PIMAGE_ENCLAVE_CONFIG = PIMAGE_ENCLAVE_CONFIG64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_ENCLAVE_CONFIG = PIMAGE_ENCLAVE_CONFIG64;
         #[arch(X86)]
         type PIMAGE_ENCLAVE_CONFIG = PIMAGE_ENCLAVE_CONFIG32;
@@ -5428,35 +5319,27 @@ mod Windows {
         type PIMAGE_IMPORT_BY_NAME = *mut IMAGE_IMPORT_BY_NAME;
         type PIMAGE_IMPORT_CONTROL_TRANSFER_ARM64_RELOCATION = *mut IMAGE_IMPORT_CONTROL_TRANSFER_ARM64_RELOCATION;
         type PIMAGE_IMPORT_CONTROL_TRANSFER_DYNAMIC_RELOCATION = *mut IMAGE_IMPORT_CONTROL_TRANSFER_DYNAMIC_RELOCATION;
-        #[arch(Arm64)]
-        type PIMAGE_IMPORT_CONTROL_TRANSFER_RELOCATION = *mut IMAGE_IMPORT_CONTROL_TRANSFER_ARM64_RELOCATION;
         #[arch(X64)]
         type PIMAGE_IMPORT_CONTROL_TRANSFER_RELOCATION = *mut IMAGE_IMPORT_CONTROL_TRANSFER_DYNAMIC_RELOCATION;
-        #[arch(X86)]
+        #[arch(X86 | Arm64)]
         type PIMAGE_IMPORT_CONTROL_TRANSFER_RELOCATION = *mut IMAGE_IMPORT_CONTROL_TRANSFER_ARM64_RELOCATION;
         type PIMAGE_IMPORT_DESCRIPTOR = *mut IMAGE_IMPORT_DESCRIPTOR;
         type PIMAGE_INDIR_CONTROL_TRANSFER_DYNAMIC_RELOCATION = *mut IMAGE_INDIR_CONTROL_TRANSFER_DYNAMIC_RELOCATION;
         type PIMAGE_LINENUMBER = *mut IMAGE_LINENUMBER;
         type PIMAGE_LOAD_CONFIG_CODE_INTEGRITY = *mut IMAGE_LOAD_CONFIG_CODE_INTEGRITY;
-        #[arch(Arm64)]
-        type PIMAGE_LOAD_CONFIG_DIRECTORY = PIMAGE_LOAD_CONFIG_DIRECTORY64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_LOAD_CONFIG_DIRECTORY = PIMAGE_LOAD_CONFIG_DIRECTORY64;
         #[arch(X86)]
         type PIMAGE_LOAD_CONFIG_DIRECTORY = PIMAGE_LOAD_CONFIG_DIRECTORY32;
         type PIMAGE_LOAD_CONFIG_DIRECTORY32 = *mut IMAGE_LOAD_CONFIG_DIRECTORY32;
         type PIMAGE_LOAD_CONFIG_DIRECTORY64 = *mut IMAGE_LOAD_CONFIG_DIRECTORY64;
-        #[arch(Arm64)]
-        type PIMAGE_NT_HEADERS = PIMAGE_NT_HEADERS64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_NT_HEADERS = PIMAGE_NT_HEADERS64;
         #[arch(X86)]
         type PIMAGE_NT_HEADERS = PIMAGE_NT_HEADERS32;
         type PIMAGE_NT_HEADERS32 = *mut IMAGE_NT_HEADERS32;
         type PIMAGE_NT_HEADERS64 = *mut IMAGE_NT_HEADERS64;
-        #[arch(Arm64)]
-        type PIMAGE_OPTIONAL_HEADER = PIMAGE_OPTIONAL_HEADER64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_OPTIONAL_HEADER = PIMAGE_OPTIONAL_HEADER64;
         #[arch(X86)]
         type PIMAGE_OPTIONAL_HEADER = PIMAGE_OPTIONAL_HEADER32;
@@ -5474,27 +5357,21 @@ mod Windows {
         type PIMAGE_ROM_OPTIONAL_HEADER = *mut IMAGE_ROM_OPTIONAL_HEADER;
         #[arch(Arm64)]
         type PIMAGE_RUNTIME_FUNCTION_ENTRY = PIMAGE_ARM64_RUNTIME_FUNCTION_ENTRY;
-        #[arch(X64)]
-        type PIMAGE_RUNTIME_FUNCTION_ENTRY = _PIMAGE_RUNTIME_FUNCTION_ENTRY;
-        #[arch(X86)]
+        #[arch(X86 | X64)]
         type PIMAGE_RUNTIME_FUNCTION_ENTRY = _PIMAGE_RUNTIME_FUNCTION_ENTRY;
         type PIMAGE_SECTION_HEADER = *mut IMAGE_SECTION_HEADER;
         type PIMAGE_SEPARATE_DEBUG_HEADER = *mut IMAGE_SEPARATE_DEBUG_HEADER;
         type PIMAGE_SWITCHTABLE_BRANCH_DYNAMIC_RELOCATION = *mut IMAGE_SWITCHTABLE_BRANCH_DYNAMIC_RELOCATION;
         type PIMAGE_SYMBOL = *mut IMAGE_SYMBOL;
         type PIMAGE_SYMBOL_EX = *mut IMAGE_SYMBOL_EX;
-        #[arch(Arm64)]
-        type PIMAGE_THUNK_DATA = PIMAGE_THUNK_DATA64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_THUNK_DATA = PIMAGE_THUNK_DATA64;
         #[arch(X86)]
         type PIMAGE_THUNK_DATA = PIMAGE_THUNK_DATA32;
         type PIMAGE_THUNK_DATA32 = *mut IMAGE_THUNK_DATA32;
         type PIMAGE_THUNK_DATA64 = *mut IMAGE_THUNK_DATA64;
         extern fn PIMAGE_TLS_CALLBACK(DllHandle: PVOID, Reason: DWORD, Reserved: PVOID);
-        #[arch(Arm64)]
-        type PIMAGE_TLS_DIRECTORY = PIMAGE_TLS_DIRECTORY64;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PIMAGE_TLS_DIRECTORY = PIMAGE_TLS_DIRECTORY64;
         #[arch(X86)]
         type PIMAGE_TLS_DIRECTORY = PIMAGE_TLS_DIRECTORY32;
@@ -5526,9 +5403,7 @@ mod Windows {
         type PKERNEL_CET_CONTEXT = *mut KERNEL_CET_CONTEXT;
         #[arch(Arm64)]
         type PKNONVOLATILE_CONTEXT_POINTERS = *mut KNONVOLATILE_CONTEXT_POINTERS_ARM64;
-        #[arch(X64)]
-        type PKNONVOLATILE_CONTEXT_POINTERS = *mut KNONVOLATILE_CONTEXT_POINTERS;
-        #[arch(X86)]
+        #[arch(X86 | X64)]
         type PKNONVOLATILE_CONTEXT_POINTERS = *mut KNONVOLATILE_CONTEXT_POINTERS;
         type PKNONVOLATILE_CONTEXT_POINTERS_ARM64 = *mut KNONVOLATILE_CONTEXT_POINTERS_ARM64;
         type PKSPIN_LOCK = *mut KSPIN_LOCK;
@@ -6819,9 +6694,7 @@ mod Windows {
         type PSID_NAME_USE = *mut SID_NAME_USE;
         type PSILOOBJECT_BASIC_INFORMATION = *mut SILOOBJECT_BASIC_INFORMATION;
         type PSINGLE_LIST_ENTRY = *mut SINGLE_LIST_ENTRY;
-        #[arch(Arm64)]
-        type PSLIST_ENTRY = *mut SLIST_ENTRY;
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         type PSLIST_ENTRY = *mut SLIST_ENTRY;
         #[arch(X86)]
         type PSLIST_ENTRY = *mut SINGLE_LIST_ENTRY;
@@ -7223,7 +7096,7 @@ mod Windows {
         struct RUNTIME_FUNCTION {
             BeginAddress: DWORD,
             EndAddress: DWORD,
-            Anonymous: #[arch(X64 | Arm64)] union {
+            Anonymous: union {
                 UnwindInfoAddress: DWORD,
                 UnwindData: DWORD,
             },
@@ -8032,12 +7905,7 @@ mod Windows {
         #[arch(X86)]
         const SIZE_OF_80387_REGISTERS: i32 = 80;
         #[align(16)]
-        #[arch(Arm64)]
-        struct SLIST_ENTRY {
-            Next: *mut SLIST_ENTRY,
-        }
-        #[align(16)]
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         struct SLIST_ENTRY {
             Next: *mut SLIST_ENTRY,
         }
@@ -8046,7 +7914,7 @@ mod Windows {
         #[align(16)]
         #[arch(Arm64)]
         union SLIST_HEADER {
-            Anonymous: #[arch(Arm64)] struct {
+            Anonymous: struct {
                 Alignment: ULONGLONG,
                 Region: ULONGLONG,
             },
@@ -8055,7 +7923,7 @@ mod Windows {
         #[align(16)]
         #[arch(X64)]
         union SLIST_HEADER {
-            Anonymous: #[arch(X64)] struct {
+            Anonymous: struct {
                 Alignment: ULONGLONG,
                 Region: ULONGLONG,
             },
@@ -8064,7 +7932,7 @@ mod Windows {
         #[arch(X86)]
         union SLIST_HEADER {
             Alignment: ULONGLONG,
-            Anonymous: #[arch(X86)] struct {
+            Anonymous: struct {
                 Next: SLIST_ENTRY,
                 Depth: WORD,
                 CpuId: WORD,
@@ -9674,26 +9542,7 @@ mod Windows {
             Ia32CetUMsr: DWORD64,
             Ia32Pl3SspMsr: DWORD64,
         }
-        #[arch(Arm64)]
-        struct XSAVE_FORMAT {
-            ControlWord: WORD,
-            StatusWord: WORD,
-            TagWord: BYTE,
-            Reserved1: BYTE,
-            ErrorOpcode: WORD,
-            ErrorOffset: DWORD,
-            ErrorSelector: WORD,
-            Reserved2: WORD,
-            DataOffset: DWORD,
-            DataSelector: WORD,
-            Reserved3: WORD,
-            MxCsr: DWORD,
-            MxCsr_Mask: DWORD,
-            FloatRegisters: [M128A; 8],
-            XmmRegisters: [M128A; 16],
-            Reserved4: [BYTE; 96],
-        }
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         struct XSAVE_FORMAT {
             ControlWord: WORD,
             StatusWord: WORD,
@@ -9765,16 +9614,7 @@ mod Windows {
             MaxSveVectorLength: WORD,
             Spare1: WORD,
         }
-        #[arch(Arm64)]
-        struct XSTATE_CONTEXT {
-            Mask: DWORD64,
-            Length: DWORD,
-            Flags: BYTE,
-            Reserved0: [BYTE; 3],
-            Area: PXSAVE_AREA,
-            Buffer: PVOID,
-        }
-        #[arch(X64)]
+        #[arch(X64 | Arm64)]
         struct XSTATE_CONTEXT {
             Mask: DWORD64,
             Length: DWORD,
@@ -9866,22 +9706,13 @@ mod Windows {
         extern "C" fn _BitScanReverse64(Index: *mut DWORD, Mask: DWORD64) -> BOOLEAN;
         #[align(1)]
         struct _ENUM_FLAG_INTEGER_FOR_SIZE {}
-        #[arch(Arm64)]
-        struct _IMAGE_RUNTIME_FUNCTION_ENTRY {
-            BeginAddress: DWORD,
-            EndAddress: DWORD,
-            Anonymous: #[arch(Arm64)] union {
-                UnwindInfoAddress: DWORD,
-                UnwindData: DWORD,
-            },
-        }
         #[arch(X64)]
         type _IMAGE_RUNTIME_FUNCTION_ENTRY = RUNTIME_FUNCTION;
-        #[arch(X86)]
+        #[arch(X86 | Arm64)]
         struct _IMAGE_RUNTIME_FUNCTION_ENTRY {
             BeginAddress: DWORD,
             EndAddress: DWORD,
-            Anonymous: #[arch(X86)] union {
+            Anonymous: union {
                 UnwindInfoAddress: DWORD,
                 UnwindData: DWORD,
             },
@@ -9979,11 +9810,9 @@ mod Windows {
         #[arch(X86 | X64)]
         #[library("")]
         extern "C" fn _InterlockedXor8(#[in] #[out] Destination: *mut i8, Value: i8) -> i8;
-        #[arch(Arm64)]
-        type _PIMAGE_RUNTIME_FUNCTION_ENTRY = *mut _IMAGE_RUNTIME_FUNCTION_ENTRY;
         #[arch(X64)]
         type _PIMAGE_RUNTIME_FUNCTION_ENTRY = *mut RUNTIME_FUNCTION;
-        #[arch(X86)]
+        #[arch(X86 | Arm64)]
         type _PIMAGE_RUNTIME_FUNCTION_ENTRY = *mut _IMAGE_RUNTIME_FUNCTION_ENTRY;
         #[arch(X86 | X64)]
         #[library("")]

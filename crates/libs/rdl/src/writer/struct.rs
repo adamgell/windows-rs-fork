@@ -127,7 +127,14 @@ fn write_record(
     let keyword = struct_keyword(item);
     let packed_attr = write_packed_attr(item);
     let align_attr = write_align_attr(item);
-    let arch_attr = write_arch_attr(item.arches());
+    // A nested type's architecture is always that of its enclosing type — it cannot
+    // diverge — so the `#[arch]` is redundant noise on an inline nested record and is
+    // emitted only on top-level types. The reader re-derives it from the parent.
+    let arch_attr = if inline {
+        quote! {}
+    } else {
+        write_arch_attr(item.arches())
+    };
     let custom_attrs = write_custom_attributes_except(
         item.attributes(),
         namespace,
@@ -137,7 +144,7 @@ fn write_record(
 
     if inline {
         Ok(quote! {
-            #packed_attr #align_attr #arch_attr #(#custom_attrs)*
+            #packed_attr #align_attr #(#custom_attrs)*
             #keyword {
                 #(#fields)*
             }

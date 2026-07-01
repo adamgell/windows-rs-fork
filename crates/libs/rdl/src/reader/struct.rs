@@ -33,6 +33,16 @@ impl syn::parse::Parse for Struct {
     }
 }
 
+/// The enclosing context of an inline nested record: the parent `TypeDef` that
+/// owns the `NestedClass` relationship, plus the parent's effective architecture
+/// (a nested type cannot diverge in architecture from its parent, so it inherits
+/// this when its own `#[arch]` is absent). `None` for a top-level type.
+#[derive(Clone, Copy)]
+pub struct Enclosing {
+    outer: metadata::writer::TypeDef,
+    arch: Option<i32>,
+}
+
 impl Encoder<'_> {
     pub fn encode_struct(&mut self, item: &Struct) -> Result<(), Error> {
         let name = item.name.to_string();
@@ -45,7 +55,7 @@ impl Encoder<'_> {
     ///
     /// `name` is the type's own metadata name; it also seeds the names of any
     /// inline nested children (`{name}_{index}`, matching the flat naming scheme
-    /// used by `windows-bindgen` and the writer). `outer` is the enclosing
+    /// used by `windows-bindgen` and the writer). `enclosing` carries the parent
     /// `TypeDef` for a nested record (`None` for a top-level type).
     ///
     /// The record's own attributes (`#[packed]`/`#[align]`/`#[arch]`) are applied
@@ -55,6 +65,12 @@ impl Encoder<'_> {
     /// pushed contiguously *before* any nested child `TypeDef`, so the metadata
     /// `FieldList` ranges stay valid and every `NestedClass(inner, outer)` keeps
     /// `inner > outer`.
+    ///
+    /// `inherited_arch` carries the enclosing type's effective architecture. A
+    /// nested type cannot diverge in architecture from its parent, so the RDL
+    /// omits the redundant `#[arch]` on inline nested records; the winmd still
+    /// needs it (bindgen hoists nested types to arch-gated flat helpers), so a
+    /// nested record with no explicit `#[arch]` inherits the parent's here.
     pub fn encode_record(
         &mut self,
         name: &str,
@@ -62,7 +78,7 @@ impl Encoder<'_> {
         is_union: bool,
         fields: &[Field],
         attrs: &[syn::Attribute],
-        outer: Option<metadata::writer::TypeDef>,
+        enclosing: Option<Enclosing>,
     ) -> Result<metadata::writer::TypeDef, Error> {
         let value_type = self.output.TypeRef("System", "ValueType");
 
@@ -82,7 +98,7 @@ impl Encoder<'_> {
 
         // A nested type lives in the empty namespace and is `NestedPublic`; a
         // top-level type lives in the encoder's namespace and is `Public`.
-        let namespace = if outer.is_some() {
+        let namespace = if enclosing.is_some() {
             flags |= metadata::TypeAttributes::NestedPublic;
             ""
         } else {
@@ -97,11 +113,14 @@ impl Encoder<'_> {
             flags,
         );
 
-        if let Some(outer) = outer {
-            self.output.NestedClass(type_def, outer);
+        if let Some(enclosing) = enclosing {
+            self.output.NestedClass(type_def, enclosing.outer);
         }
 
-        self.apply_record_attrs(type_def, attrs)?;
+        // A nested type inherits its enclosing type's architecture; the RDL omits
+        // the redundant `#[arch]` on nested records, so fall back to the parent's.
+        let effective_arch = self.read_arch(attrs)?.or(enclosing.and_then(|e| e.arch));
+        self.apply_record_attrs(type_def, attrs, effective_arch)?;
 
         // Push all of this record's fields first, deferring nested children so
         // their `TypeDef`s (and fields) come after the complete field list.
@@ -149,19 +168,24 @@ impl Encoder<'_> {
                 rec.is_union,
                 &rec.fields,
                 &rec.attrs,
-                Some(type_def),
+                Some(Enclosing {
+                    outer: type_def,
+                    arch: effective_arch,
+                }),
             )?;
         }
 
         Ok(type_def)
     }
 
-    /// Applies `#[packed(N)]` / `#[align(N)]` / `#[arch(...)]` and any residual
-    /// custom attributes to a record `TypeDef`.
+    /// Applies `#[packed(N)]` / `#[align(N)]` and any residual custom attributes
+    /// to a record `TypeDef`, plus the effective architecture (`arch_bits`, which
+    /// the caller resolves from the record's own `#[arch]` or the parent's).
     pub fn apply_record_attrs(
         &mut self,
         type_def: metadata::writer::TypeDef,
         attrs: &[syn::Attribute],
+        arch_bits: Option<i32>,
     ) -> Result<(), Error> {
         if let Some(packing_size) = self.read_packed(attrs)? {
             self.output.ClassLayout(type_def, packing_size, 0);
@@ -171,7 +195,7 @@ impl Encoder<'_> {
             self.emit_align_attribute(metadata::writer::HasAttribute::TypeDef(type_def), alignment);
         }
 
-        if let Some(arch_bits) = self.read_arch(attrs)? {
+        if let Some(arch_bits) = arch_bits {
             self.emit_arch_attribute(metadata::writer::HasAttribute::TypeDef(type_def), arch_bits);
         }
 
