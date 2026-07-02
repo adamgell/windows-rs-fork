@@ -250,7 +250,7 @@ impl<'a> Service<'a> {
     }
 }
 
-extern "system" fn service_main(_len: u32, _args: *mut PWSTR) {
+extern "system" fn service_main(_len: u32, _args: *mut LPWSTR) {
     let service: &Service = unsafe { &*(SERVICE_CONTEXT.read().unwrap().0 as *const Service) };
 
     *service.handle.write().unwrap() = unsafe {

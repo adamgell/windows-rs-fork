@@ -374,6 +374,55 @@ collapse described above subsequently aligned it to `usize`, matching the refere
 and removed the arch-split `ULONG_PTR = u32`/`usize` typedefs from the bindings.) This is
 the template for porting the remaining `tool_bindings` filters one crate at a time.
 
+### Cutover status — which crates are on the in-house winmd
+
+Filters opt in by replacing `--in default` with an explicit pair — the reference
+`crates/libs/bindgen/default/Windows.winmd` (for WinRT types the scrape does not cover) plus
+the in-house `metadata/windows.win32.winmd` (for Win32). A crate that consumes only WinRT
+(`windows-numerics`/`-time`/`-collections`/`-future`) produces a byte-identical diff and needs
+no cutover — it never depended on win32metadata in the first place.
+
+**Ported (build under `-D warnings`, tests pass):** `windows-strings`, `windows-result`,
+`windows-registry`, `windows-services`, `windows-threading`. Each diff is the same faithful-vs-curated
+shape: flag-enum newtypes collapse to `u32` (`HEAP_FLAGS`, `REG_SAM_FLAGS`→`REGSAM`,
+`FORMAT_MESSAGE_OPTIONS`, `LOAD_LIBRARY_FLAGS`, `REG_VALUE_TYPE`, …), `WIN32_ERROR`/`RPC_STATUS`
+consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`LPVOID`/`REGSAM`/
+`PTP_POOL = *mut TP_POOL` vs the curated `PWSTR`/`isize`), and opaque handles keep their real
+`*mut _TAG` shape. All ABI-identical. `windows-services` needed a one-line hand-code edit
+(`service_main`'s ignored `_args: *mut PWSTR` → `*mut LPWSTR`, the faithful spelling).
+
+**Blocked — needs codegen or scrape work, in rough priority order:**
+
+1. **COM `[out, retval]` / `com_out_ptr` ergonomics (blocks `windows-core`, `windows-canvas`,
+   `windows-animation`).** win32metadata tags COM out-params so bindgen projects the ergonomic
+   `Resolve<T>() -> Result<T>` / `-> Result<IInspectable>` form. The faithful scrape carries no such
+   attribute, so bindgen emits the raw `Resolve(riid, *mut *mut c_void) -> HRESULT`, breaking the
+   hand-written `agile.rs`/`weak.rs`/canvas wrappers. This is the single highest-value gap — it gates
+   the foundational `windows-core` and every COM-heavy crate. Options: teach the scrape to synthesise
+   the retval/`com_out_ptr` attributes from the SDK's `_COM_Outptr_`/`_Out_`/`retval`-shaped last
+   params, or absorb the ergonomic projection into bindgen keyed off pointer-shape heuristics.
+2. **C-enum vs flag-enum modelling (blocks `windows-animation`, `windows-canvas`).** A real C `enum`
+   like `CLSCTX`/`D3D11_CREATE_DEVICE_FLAG` is scraped as a named enum type, but a filter that pulls in
+   only one *member constant* (`CLSCTX_INPROC_SERVER`) emits `pub const … : CLSCTX = 1` without the
+   `CLSCTX` type, so the reference (which flattens the enum to `pub type CLSCTX = u32`) resolves where
+   the scrape dangles. Needs either enum-member constants to carry their primitive backing type, or the
+   filter to name the enum.
+3. **WDK surface (blocks `windows-version`).** `RtlGetVersion` lives in the WDK headers, which the
+   Win32 scrape does not read — this is the thin `tool_wdk` slice called out below.
+4. **`MAKEINTRESOURCE` ordinal string constants (blocks `windows-window`).** `IDC_ARROW` &co. are
+   `MAKEINTRESOURCE(32512)` — an integer reinterpreted as a `PCWSTR`. The reference emits
+   `PCWSTR(32512 as _)`; the scrape does not yet model the ordinal-as-string constant.
+5. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
+   design — `windows-metadata` reads its own winmd and these are CLR internals, so this filter is
+   expected to stay on the reference winmd indefinitely.
+
+**Systemic note — SAL `const` on `_Out_` string buffers.** Several ported functions show an output
+buffer typed `PCWSTR`/`*const` where the header's `_Out_ LPWSTR` is mutable (`FormatMessageW`'s
+`lpBuffer`, `RegEnumKeyExW`'s `lpName`, …). It is ABI-identical and the callers coerce (`*mut`→`*const`
+is implicit; call sites already `as _`-cast), so nothing breaks, but the scrape appears to over-apply
+`apply_sal_constness` to `_Out_` pointer params. Worth auditing as its own fidelity pass — the const
+should track the SAL direction, not just the presence of an annotation.
+
 
 
 A discerning study of win32metadata (it is a large, organically-grown system) separates
