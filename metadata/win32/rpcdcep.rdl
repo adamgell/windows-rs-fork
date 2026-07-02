@@ -62,7 +62,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn I_RpcGetBuffer(Message: *mut RPC_MESSAGE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn I_RpcGetBufferWithObject(Message: *mut RPC_MESSAGE, ObjectUuid: *mut UUID) -> RPC_STATUS;
+        extern fn I_RpcGetBufferWithObject(Message: *mut RPC_MESSAGE, ObjectUuid: *mut GUID) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn I_RpcGetCurrentCallHandle() -> RPC_BINDING_HANDLE;
         #[library("RPCRT4.dll")]
@@ -109,9 +109,9 @@ mod Windows {
             RpcProxyUpdatePerfCounterFn: I_RpcProxyUpdatePerfCounterFn,
             RpcProxyUpdatePerfCounterBackendServerFn: I_RpcProxyUpdatePerfCounterBackendServerFn,
         }
-        extern fn I_RpcProxyFilterIfFn(Context: *mut void, IfUuid: *mut UUID, IfMajorVersion: u16, fAllow: *mut i32) -> RPC_STATUS;
+        extern fn I_RpcProxyFilterIfFn(Context: *mut void, IfUuid: *mut GUID, IfMajorVersion: u16, fAllow: *mut i32) -> RPC_STATUS;
         extern fn I_RpcProxyGetClientAddressFn(Context: *mut void, Buffer: *mut i8, BufferLength: *mut u32) -> RPC_STATUS;
-        extern fn I_RpcProxyGetClientSessionAndResourceUUID(Context: *mut void, SessionIdPresent: *mut i32, SessionId: *mut UUID, ResourceIdPresent: *mut i32, ResourceId: *mut UUID) -> RPC_STATUS;
+        extern fn I_RpcProxyGetClientSessionAndResourceUUID(Context: *mut void, SessionIdPresent: *mut i32, SessionId: *mut GUID, ResourceIdPresent: *mut i32, ResourceId: *mut GUID) -> RPC_STATUS;
         extern fn I_RpcProxyGetConnectionTimeoutFn(ConnectionTimeout: *mut u32) -> RPC_STATUS;
         extern fn I_RpcProxyIsValidMachineFn(Machine: RPC_WSTR, DotMachine: RPC_WSTR, PortNumber: u32) -> RPC_STATUS;
         #[library("")]
@@ -159,13 +159,13 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn I_RpcServerSubscribeForDisconnectNotification(#[opt] Binding: RPC_BINDING_HANDLE, #[opt] hEvent: *const void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn I_RpcServerSubscribeForDisconnectNotification2(#[opt] Binding: RPC_BINDING_HANDLE, hEvent: *const void, SubscriptionId: *mut UUID) -> RPC_STATUS;
+        extern fn I_RpcServerSubscribeForDisconnectNotification2(#[opt] Binding: RPC_BINDING_HANDLE, hEvent: *const void, SubscriptionId: *mut GUID) -> RPC_STATUS;
         #[library("")]
         extern fn I_RpcServerUnregisterEndpointA(Protseq: *const u8, Endpoint: *const u8) -> RPC_STATUS;
         #[library("")]
         extern fn I_RpcServerUnregisterEndpointW(Protseq: *const u16, Endpoint: *const u16) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn I_RpcServerUnsubscribeForDisconnectNotification(#[opt] Binding: RPC_BINDING_HANDLE, SubscriptionId: UUID) -> RPC_STATUS;
+        extern fn I_RpcServerUnsubscribeForDisconnectNotification(#[opt] Binding: RPC_BINDING_HANDLE, SubscriptionId: GUID) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn I_RpcServerUseProtseq2A(#[opt] NetworkAddress: *const u8, Protseq: *const u8, MaxCalls: u32, #[opt] SecurityDescriptor: *const void, Policy: *const void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
@@ -195,7 +195,7 @@ mod Windows {
         #[library("")]
         extern fn I_RpcWindowProc(hWnd: *mut void, Message: u32, wParam: u32, lParam: u32) -> u32;
         #[library("RPCRT4.dll")]
-        extern fn I_UuidCreate(Uuid: *mut UUID) -> RPC_STATUS;
+        extern fn I_UuidCreate(Uuid: *mut GUID) -> RPC_STATUS;
         #[repr(i32)]
         enum LRPC_SYSTEM_HANDLE_MARSHAL_DIRECTION {
             MarshalDirectionMarshal = 0,
@@ -223,8 +223,8 @@ mod Windows {
             ResourceTypePresent: u8,
             SessionIdPresent: u8,
             InterfacePresent: u8,
-            ResourceType: UUID,
-            SessionId: UUID,
+            ResourceType: GUID,
+            SessionId: GUID,
             Interface: RPC_SYNTAX_IDENTIFIER,
             CertContext: *mut void,
         }
@@ -289,7 +289,7 @@ mod Windows {
             Reserved: isize,
         }
         const RPC_FLAGS_VALID_BIT: u32 = 32768;
-        extern fn RPC_FORWARD_FUNCTION(InterfaceId: *mut UUID, InterfaceVersion: *mut RPC_VERSION, ObjectId: *mut UUID, Rpcpro: *mut u8, ppDestEndpoint: *mut *mut void) -> RPC_STATUS;
+        extern fn RPC_FORWARD_FUNCTION(InterfaceId: *mut GUID, InterfaceVersion: *mut RPC_VERSION, ObjectId: *mut GUID, Rpcpro: *mut u8, ppDestEndpoint: *mut *mut void) -> RPC_STATUS;
         const RPC_INTERFACE_HAS_PIPES: u32 = 1;
         struct RPC_MESSAGE {
             Handle: RPC_BINDING_HANDLE,
@@ -342,7 +342,7 @@ mod Windows {
         const RPC_SYSTEM_HANDLE_FREE_RETRIEVED: u32 = 2;
         const RPC_SYSTEM_HANDLE_FREE_UNRETRIEVED: u32 = 1;
         struct RPC_TRANSFER_SYNTAX {
-            Uuid: UUID,
+            Uuid: GUID,
             VersMajor: u16,
             VersMinor: u16,
         }

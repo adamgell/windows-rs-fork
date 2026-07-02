@@ -184,7 +184,7 @@ mod Windows {
             fn QueryState(&self, state: DXCoreAdapterState, inputStateDetailsSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputStateDetails: *const void, outputBufferSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] outputBuffer: *mut void) -> HRESULT;
             fn IsSetStateSupported(&self, property: DXCoreAdapterState) -> bool;
             fn SetState(&self, state: DXCoreAdapterState, inputStateDetailsSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputStateDetails: *const void, inputDataSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] inputData: *const void) -> HRESULT;
-            fn GetFactory(&self, riid: *const IID, ppvFactory: *mut *mut void) -> HRESULT;
+            fn GetFactory(&self, riid: *const GUID, ppvFactory: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa0783366_cfa3_43be_9d79_55b2da97c63c)]
         interface IDXCoreAdapter1: IDXCoreAdapter {
@@ -192,22 +192,22 @@ mod Windows {
         }
         #[guid(0x78ee5945_c36e_4b13_a669_005dd11c0f06)]
         interface IDXCoreAdapterFactory: IUnknown {
-            fn CreateAdapterList(&self, numAttributes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] filterAttributes: *const GUID, riid: *const IID, ppvAdapterList: *mut *mut void) -> HRESULT;
-            fn GetAdapterByLuid(&self, adapterLUID: *const LUID, riid: *const IID, ppvAdapter: *mut *mut void) -> HRESULT;
+            fn CreateAdapterList(&self, numAttributes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] filterAttributes: *const GUID, riid: *const GUID, ppvAdapterList: *mut *mut void) -> HRESULT;
+            fn GetAdapterByLuid(&self, adapterLUID: *const LUID, riid: *const GUID, ppvAdapter: *mut *mut void) -> HRESULT;
             fn IsNotificationTypeSupported(&self, notificationType: DXCoreNotificationType) -> bool;
             fn RegisterEventNotification(&self, dxCoreObject: IUnknown, notificationType: DXCoreNotificationType, callbackFunction: PFN_DXCORE_NOTIFICATION_CALLBACK, #[opt] callbackContext: *const void, eventCookie: *mut u32) -> HRESULT;
             fn UnregisterEventNotification(&self, eventCookie: u32) -> HRESULT;
         }
         #[guid(0xd5682e19_6d21_401c_827a_9a51a4ea35d7)]
         interface IDXCoreAdapterFactory1: IDXCoreAdapterFactory {
-            fn CreateAdapterListByWorkload(&self, workload: DXCoreWorkload, runtimeFilter: DXCoreRuntimeFilterFlags, hardwareTypeFilter: DXCoreHardwareTypeFilterFlags, riid: *const IID, ppvAdapterList: *mut *mut void) -> HRESULT;
+            fn CreateAdapterListByWorkload(&self, workload: DXCoreWorkload, runtimeFilter: DXCoreRuntimeFilterFlags, hardwareTypeFilter: DXCoreHardwareTypeFilterFlags, riid: *const GUID, ppvAdapterList: *mut *mut void) -> HRESULT;
         }
         #[guid(0x526c7776_40e9_459b_b711_f32ad76dfc28)]
         interface IDXCoreAdapterList: IUnknown {
-            fn GetAdapter(&self, index: u32, riid: *const IID, ppvAdapter: *mut *mut void) -> HRESULT;
+            fn GetAdapter(&self, index: u32, riid: *const GUID, ppvAdapter: *mut *mut void) -> HRESULT;
             fn GetAdapterCount(&self) -> u32;
             fn IsStale(&self) -> bool;
-            fn GetFactory(&self, riid: *const IID, ppvFactory: *mut *mut void) -> HRESULT;
+            fn GetFactory(&self, riid: *const GUID, ppvFactory: *mut *mut void) -> HRESULT;
             fn Sort(&self, numPreferences: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] preferences: *const DXCoreAdapterPreference) -> HRESULT;
             fn IsAdapterPreferenceSupported(&self, preference: DXCoreAdapterPreference) -> bool;
         }

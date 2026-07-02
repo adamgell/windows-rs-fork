@@ -10,11 +10,11 @@ mod Windows {
         const CLSCTX_INPROC: u32 = 3;
         const CLSCTX_SERVER: u32 = 21;
         #[library("ole32.dll")]
-        extern fn CLSIDFromProgID(lpszProgID: PCWSTR, lpclsid: *mut CLSID) -> HRESULT;
+        extern fn CLSIDFromProgID(lpszProgID: PCWSTR, lpclsid: *mut GUID) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CLSIDFromProgIDEx(lpszProgID: PCWSTR, lpclsid: *mut CLSID) -> HRESULT;
+        extern fn CLSIDFromProgIDEx(lpszProgID: PCWSTR, lpclsid: *mut GUID) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CLSIDFromString(lpsz: PCWSTR, pclsid: *mut CLSID) -> HRESULT;
+        extern fn CLSIDFromString(lpsz: PCWSTR, pclsid: *mut GUID) -> HRESULT;
         #[repr(i32)]
         enum COINITBASE {
             COINITBASE_MULTITHREADED = 0,
@@ -49,7 +49,7 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoAddRefServerProcess() -> u32;
         #[library("ole32.dll")]
-        extern fn CoAllowUnmarshalerCLSID(clsid: *const IID) -> HRESULT;
+        extern fn CoAllowUnmarshalerCLSID(clsid: *const GUID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoCancelCall(dwThreadId: u32, ulTimeout: u32) -> HRESULT;
         #[library("ole32.dll")]
@@ -59,11 +59,11 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoCreateGuid(pguid: *mut GUID) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoCreateInstance(rclsid: *const IID, #[opt] pUnkOuter: IUnknown, dwClsContext: u32, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoCreateInstance(rclsid: *const GUID, #[opt] pUnkOuter: IUnknown, dwClsContext: u32, riid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoCreateInstanceEx(Clsid: *const IID, #[opt] punkOuter: IUnknown, dwClsCtx: u32, #[opt] pServerInfo: *const COSERVERINFO, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] pResults: *mut MULTI_QI) -> HRESULT;
+        extern fn CoCreateInstanceEx(Clsid: *const GUID, #[opt] punkOuter: IUnknown, dwClsCtx: u32, #[opt] pServerInfo: *const COSERVERINFO, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] pResults: *mut MULTI_QI) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoCreateInstanceFromApp(Clsid: *const IID, #[opt] punkOuter: IUnknown, dwClsCtx: u32, #[opt] reserved: *const void, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] pResults: *mut MULTI_QI) -> HRESULT;
+        extern fn CoCreateInstanceFromApp(Clsid: *const GUID, #[opt] punkOuter: IUnknown, dwClsCtx: u32, #[opt] reserved: *const void, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] pResults: *mut MULTI_QI) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoDecodeProxy(dwClientPid: u32, ui64ProxyAddress: u64, pServerInformation: *mut ServerInformation) -> HRESULT;
         #[library("ole32.dll")]
@@ -85,13 +85,13 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoGetApartmentType(pAptType: *mut APTTYPE, pAptQualifier: *mut APTTYPEQUALIFIER) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetCallContext(riid: *const IID, ppInterface: *mut *mut void) -> HRESULT;
+        extern fn CoGetCallContext(riid: *const GUID, ppInterface: *mut *mut void) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoGetCallerTID(lpdwTID: *mut u32) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetCancelObject(dwThreadId: u32, iid: *const IID, ppUnk: *mut *mut void) -> HRESULT;
+        extern fn CoGetCancelObject(dwThreadId: u32, iid: *const GUID, ppUnk: *mut *mut void) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetClassObject(rclsid: *const IID, dwClsContext: u32, #[opt] pvReserved: *const void, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoGetClassObject(rclsid: *const GUID, dwClsContext: u32, #[opt] pvReserved: *const void, riid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoGetContextToken(pToken: *mut usize) -> HRESULT;
         #[library("ole32.dll")]
@@ -99,23 +99,23 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoGetCurrentProcess() -> u32;
         #[library("ole32.dll")]
-        extern fn CoGetDefaultContext(aptType: APTTYPE, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn CoGetDefaultContext(aptType: APTTYPE, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetInterfaceAndReleaseStream(pStm: IStream, iid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoGetInterfaceAndReleaseStream(pStm: IStream, iid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoGetMalloc(dwMemContext: u32, ppMalloc: *mut LPMALLOC) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetMarshalSizeMax(pulSize: *mut u32, riid: *const IID, pUnk: IUnknown, dwDestContext: u32, #[opt] pvDestContext: *const void, mshlflags: u32) -> HRESULT;
+        extern fn CoGetMarshalSizeMax(pulSize: *mut u32, riid: *const GUID, pUnk: IUnknown, dwDestContext: u32, #[opt] pvDestContext: *const void, mshlflags: u32) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetObjectContext(riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoGetObjectContext(riid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetPSClsid(riid: *const IID, pClsid: *mut CLSID) -> HRESULT;
+        extern fn CoGetPSClsid(riid: *const GUID, pClsid: *mut GUID) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetStandardMarshal(riid: *const IID, #[opt] pUnk: IUnknown, dwDestContext: u32, #[opt] pvDestContext: *const void, mshlflags: u32, ppMarshal: *mut LPMARSHAL) -> HRESULT;
+        extern fn CoGetStandardMarshal(riid: *const GUID, #[opt] pUnk: IUnknown, dwDestContext: u32, #[opt] pvDestContext: *const void, mshlflags: u32, ppMarshal: *mut LPMARSHAL) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoGetStdMarshalEx(pUnkOuter: IUnknown, smexflags: u32, ppUnkInner: *mut LPUNKNOWN) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoGetTreatAsClass(clsidOld: *const IID, pClsidNew: *mut CLSID) -> HRESULT;
+        extern fn CoGetTreatAsClass(clsidOld: *const GUID, pClsidNew: *mut GUID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoImpersonateClient() -> HRESULT;
         #[library("ole32.dll")]
@@ -133,9 +133,9 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoMarshalHresult(pstm: IStream, hresult: HRESULT) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoMarshalInterThreadInterfaceInStream(riid: *const IID, pUnk: IUnknown, ppStm: *mut LPSTREAM) -> HRESULT;
+        extern fn CoMarshalInterThreadInterfaceInStream(riid: *const GUID, pUnk: IUnknown, ppStm: *mut LPSTREAM) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoMarshalInterface(pStm: IStream, riid: *const IID, pUnk: IUnknown, dwDestContext: u32, #[opt] pvDestContext: *const void, mshlflags: u32) -> HRESULT;
+        extern fn CoMarshalInterface(pStm: IStream, riid: *const GUID, pUnk: IUnknown, dwDestContext: u32, #[opt] pvDestContext: *const void, mshlflags: u32) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoQueryAuthenticationServices(pcAuthSvc: *mut u32, asAuthSvc: *mut *mut SOLE_AUTHENTICATION_SERVICE) -> HRESULT;
         #[library("ole32.dll")]
@@ -145,11 +145,11 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoRegisterActivationFilter(pActivationFilter: IActivationFilter) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoRegisterClassObject(rclsid: *const IID, pUnk: IUnknown, dwClsContext: u32, flags: u32, lpdwRegister: *mut u32) -> HRESULT;
+        extern fn CoRegisterClassObject(rclsid: *const GUID, pUnk: IUnknown, dwClsContext: u32, flags: u32, lpdwRegister: *mut u32) -> HRESULT;
         #[library("")]
         extern fn CoRegisterDeviceCatalog(deviceInstanceId: PCWSTR, cookie: *mut CO_DEVICE_CATALOG_COOKIE) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoRegisterPSClsid(riid: *const IID, rclsid: *const IID) -> HRESULT;
+        extern fn CoRegisterPSClsid(riid: *const GUID, rclsid: *const GUID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoRegisterSurrogate(pSurrogate: ISurrogate) -> HRESULT;
         #[library("ole32.dll")]
@@ -185,7 +185,7 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CoUnmarshalHresult(pstm: IStream, phresult: *mut HRESULT) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn CoUnmarshalInterface(pStm: IStream, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoUnmarshalInterface(pStm: IStream, riid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn CoWaitForMultipleHandles(dwFlags: u32, dwTimeout: u32, cHandles: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pHandles: *const HANDLE, lpdwindex: *mut u32) -> HRESULT;
         #[library("ole32.dll")]
@@ -195,18 +195,18 @@ mod Windows {
         #[library("")]
         extern fn DllCanUnloadNow() -> HRESULT;
         #[library("")]
-        extern fn DllGetClassObject(rclsid: *const IID, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn DllGetClassObject(rclsid: *const GUID, riid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn FreePropVariantArray(cVariants: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[out] rgvars: *mut PROPVARIANT) -> HRESULT;
         #[library("ole32.dll")]
         extern fn GetHGlobalFromStream(pstm: IStream, phglobal: *mut HGLOBAL) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn IIDFromString(lpsz: PCWSTR, lpiid: *mut IID) -> HRESULT;
+        extern fn IIDFromString(lpsz: PCWSTR, lpiid: *mut GUID) -> HRESULT;
         extern fn LPFNCANUNLOADNOW() -> HRESULT;
-        extern fn LPFNGETCLASSOBJECT(param_0: *const IID, param_1: *const IID, param_2: *mut LPVOID) -> HRESULT;
+        extern fn LPFNGETCLASSOBJECT(param_0: *const GUID, param_1: *const GUID, param_2: *mut LPVOID) -> HRESULT;
         type PServerInformation = *mut ServerInformation;
         #[library("ole32.dll")]
-        extern fn ProgIDFromCLSID(clsid: *const IID, lplpszProgID: *mut LPOLESTR) -> HRESULT;
+        extern fn ProgIDFromCLSID(clsid: *const GUID, lplpszProgID: *mut LPOLESTR) -> HRESULT;
         #[library("ole32.dll")]
         extern fn PropVariantClear(#[in] #[out] pvar: *mut PROPVARIANT) -> HRESULT;
         #[library("ole32.dll")]
@@ -222,7 +222,7 @@ mod Windows {
             REGCLS_AGILE = 16,
         }
         #[library("ole32.dll")]
-        extern fn RoGetAgileReference(options: AgileReferenceOptions, riid: *const IID, pUnk: IUnknown, ppAgileReference: *mut IAgileReference) -> HRESULT;
+        extern fn RoGetAgileReference(options: AgileReferenceOptions, riid: *const GUID, pUnk: IUnknown, ppAgileReference: *mut IAgileReference) -> HRESULT;
         #[repr(i32)]
         enum STDMSHLFLAGS {
             SMEXF_SERVER = 1,
@@ -234,10 +234,10 @@ mod Windows {
             ui64ServerAddress: u64,
         }
         #[library("ole32.dll")]
-        extern fn StringFromCLSID(rclsid: *const IID, lplpsz: *mut LPOLESTR) -> HRESULT;
+        extern fn StringFromCLSID(rclsid: *const GUID, lplpsz: *mut LPOLESTR) -> HRESULT;
         #[library("ole32.dll")]
         extern fn StringFromGUID2(rguid: *const GUID, lpsz: PWSTR, cchMax: i32) -> i32;
         #[library("ole32.dll")]
-        extern fn StringFromIID(rclsid: *const IID, lplpsz: *mut LPOLESTR) -> HRESULT;
+        extern fn StringFromIID(rclsid: *const GUID, lplpsz: *mut LPOLESTR) -> HRESULT;
     }
 }

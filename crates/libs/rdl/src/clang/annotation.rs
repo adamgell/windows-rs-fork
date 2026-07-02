@@ -363,6 +363,16 @@ pub fn apply_midl_param_comment(comment: &str, annotation: &mut ParamAnnotation)
     if comment.contains("[optional]") {
         annotation.optional = true;
     }
+    // `[iid_is]` marks an interface out-pointer whose IID is supplied by a sibling
+    // `REFIID` parameter — the QueryInterface / Resolve / CoCreateInstance idiom.
+    // MIDL-generated vtable declarations express this only through the block comment
+    // (there is no `_COM_Outptr_` SAL on the abstract method), so map an `[iid_is]`
+    // output to the same `ComOutPtr` marker `_COM_Outptr_` yields. This is what drives
+    // bindgen's ergonomic `QueryInterface<T>()` / `Resolve<T>() -> Result<T>`
+    // projection; without it such methods degrade to a raw `*mut *mut c_void` out-param.
+    if comment.contains("[iid_is]") && annotation.out_param {
+        annotation.com_out_ptr = true;
+    }
 }
 
 /// Map a SAL macro name to the corresponding [`ParamAnnotation`] flags.

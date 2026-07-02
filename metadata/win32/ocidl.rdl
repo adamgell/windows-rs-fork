@@ -123,11 +123,11 @@ mod Windows {
         interface IClassFactory2: IClassFactory {
             fn GetLicInfo(&self, #[in] #[out] pLicInfo: *mut LICINFO) -> HRESULT;
             fn RequestLicKey(&self, dwReserved: u32, pBstrKey: *mut BSTR) -> HRESULT;
-            fn CreateInstanceLic(&self, #[opt] pUnkOuter: IUnknown, #[Windows::Win32::Foundation::Metadata::Reserved] pUnkReserved: IUnknown, riid: *const IID, bstrKey: BSTR, ppvObj: *mut PVOID) -> HRESULT;
+            fn CreateInstanceLic(&self, #[opt] pUnkOuter: IUnknown, #[Windows::Win32::Foundation::Metadata::Reserved] pUnkReserved: IUnknown, riid: *const GUID, bstrKey: BSTR, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvObj: *mut *mut void) -> HRESULT;
         }
         #[guid(0xb196b286_bab4_101a_b69c_00aa00341d07)]
         interface IConnectionPoint: IUnknown {
-            fn GetConnectionInterface(&self, pIID: *mut IID) -> HRESULT;
+            fn GetConnectionInterface(&self, pIID: *mut GUID) -> HRESULT;
             fn GetConnectionPointContainer(&self, ppCPC: *mut IConnectionPointContainer) -> HRESULT;
             fn Advise(&self, pUnkSink: IUnknown, pdwCookie: *mut u32) -> HRESULT;
             fn Unadvise(&self, dwCookie: u32) -> HRESULT;
@@ -136,7 +136,7 @@ mod Windows {
         #[guid(0xb196b284_bab4_101a_b69c_00aa00341d07)]
         interface IConnectionPointContainer: IUnknown {
             fn EnumConnectionPoints(&self, ppEnum: *mut IEnumConnectionPoints) -> HRESULT;
-            fn FindConnectionPoint(&self, riid: *const IID, ppCP: *mut IConnectionPoint) -> HRESULT;
+            fn FindConnectionPoint(&self, riid: *const GUID, ppCP: *mut IConnectionPoint) -> HRESULT;
         }
         #[guid(0xb196b285_bab4_101a_b69c_00aa00341d07)]
         interface IEnumConnectionPoints: IUnknown {
@@ -193,7 +193,7 @@ mod Windows {
         #[guid(0xfc4801a3_2ba9_11cf_a229_00aa003d7352)]
         interface IObjectWithSite: IUnknown {
             fn SetSite(&self, pUnkSite: IUnknown) -> HRESULT;
-            fn GetSite(&self, riid: *const IID, ppvSite: *mut *mut void) -> HRESULT;
+            fn GetSite(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvSite: *mut *mut void) -> HRESULT;
         }
         #[guid(0xb196b288_bab4_101a_b69c_00aa00341d07)]
         interface IOleControl: IUnknown {
@@ -265,13 +265,13 @@ mod Windows {
         interface IOleUndoUnit: IUnknown {
             fn Do(&self, pUndoManager: IOleUndoManager) -> HRESULT;
             fn GetDescription(&self, pBstr: *mut BSTR) -> HRESULT;
-            fn GetUnitType(&self, pClsid: *mut CLSID, plID: *mut i32) -> HRESULT;
+            fn GetUnitType(&self, pClsid: *mut GUID, plID: *mut i32) -> HRESULT;
             fn OnNextAdd(&self) -> HRESULT;
         }
         #[guid(0x376bd3aa_3845_101b_84ed_08002b2ec713)]
         interface IPerPropertyBrowsing: IUnknown {
             fn GetDisplayString(&self, dispID: DISPID, pBstr: *mut BSTR) -> HRESULT;
-            fn MapPropertyToPage(&self, dispID: DISPID, pClsid: *mut CLSID) -> HRESULT;
+            fn MapPropertyToPage(&self, dispID: DISPID, pClsid: *mut GUID) -> HRESULT;
             fn GetPredefinedStrings(&self, dispID: DISPID, pCaStringsOut: *mut CALPOLESTR, pCaCookiesOut: *mut CADWORD) -> HRESULT;
             fn GetPredefinedValue(&self, dispID: DISPID, dwCookie: u32, pVarOut: *mut VARIANT) -> HRESULT;
         }
@@ -395,7 +395,7 @@ mod Windows {
         #[guid(0xa7aba9c1_8983_11cf_8f20_00805f2cd064)]
         interface IProvideMultipleClassInfo: IProvideClassInfo2 {
             fn GetMultiTypeInfoCount(&self, pcti: *mut u32) -> HRESULT;
-            fn GetInfoOfIndex(&self, iti: u32, dwFlags: u32, pptiCoClass: *mut ITypeInfo, pdwTIFlags: *mut u32, pcdispidReserved: *mut u32, piidPrimary: *mut IID, piidSource: *mut IID) -> HRESULT;
+            fn GetInfoOfIndex(&self, iti: u32, dwFlags: u32, pptiCoClass: *mut ITypeInfo, pdwTIFlags: *mut u32, pcdispidReserved: *mut u32, piidPrimary: *mut GUID, piidSource: *mut GUID) -> HRESULT;
         }
         #[guid(0xcf51ed10_62fe_11cf_bf86_00a0c9034836)]
         interface IQuickActivate: IUnknown {
@@ -516,7 +516,7 @@ mod Windows {
             cfType: CLIPFORMAT,
             dwHint: u32,
             pstrName: LPOLESTR,
-            clsid: CLSID,
+            clsid: GUID,
         }
         #[repr(i32)]
         enum PROPBAG2_TYPE {

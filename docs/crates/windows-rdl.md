@@ -393,26 +393,35 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`LPV
 
 **Blocked — needs codegen or scrape work, in rough priority order:**
 
-1. **COM `[out, retval]` / `com_out_ptr` ergonomics (blocks `windows-core`, `windows-canvas`,
-   `windows-animation`).** win32metadata tags COM out-params so bindgen projects the ergonomic
-   `Resolve<T>() -> Result<T>` / `-> Result<IInspectable>` form. The faithful scrape carries no such
-   attribute, so bindgen emits the raw `Resolve(riid, *mut *mut c_void) -> HRESULT`, breaking the
-   hand-written `agile.rs`/`weak.rs`/canvas wrappers. This is the single highest-value gap — it gates
-   the foundational `windows-core` and every COM-heavy crate. Options: teach the scrape to synthesise
-   the retval/`com_out_ptr` attributes from the SDK's `_COM_Outptr_`/`_Out_`/`retval`-shaped last
-   params, or absorb the ergonomic projection into bindgen keyed off pointer-shape heuristics.
-2. **C-enum vs flag-enum modelling (blocks `windows-animation`, `windows-canvas`).** A real C `enum`
+1. **COM `[out, retval]` / `com_out_ptr` ergonomics — RESOLVED.** win32metadata tags COM out-params so
+   bindgen projects the ergonomic `Resolve<T>() -> Result<T>` form; the faithful scrape originally
+   carried no such attribute, so bindgen emitted the raw `Resolve(riid, *mut *mut c_void) -> HRESULT`,
+   breaking the hand-written `agile.rs`/`weak.rs`/canvas wrappers. Fixed in the scrape by three
+   cooperating pieces: (a) MIDL block-comment `[iid_is]` on an `out` param now maps to the `ComOutPtr`
+   marker (`apply_midl_param_comment`, matching the `_COM_Outptr_` SAL path); (b) `ComOutPtr` outputs
+   normalise to `*mut *mut void` even when the header declares a concrete interface type (the
+   `IWeakReference::Resolve` `IInspectable**` quirk); and (c) the `GUID`-synonym collapse
+   (`IID`/`CLSID`/`FMTID`/`UUID`→`GUID`) so the riid companion is the literal `*const GUID` the
+   projection keys off. `IAgileReference::Resolve<T>()` and `IWeakReference::Resolve<T>()` now project
+   byte-identically to the reference. **Note:** `windows-core` still does not fully cut over — the
+   remaining diffs are *separate* curation blockers below (void-pointer aliases, `RPC_STATUS`,
+   `LOAD_LIBRARY_FLAGS`, an over-eager `FARPROC` arch-gate, and the `HINSTANCE`/`HMODULE` alias chain).
+2. **Void-pointer aliases (`LPVOID`/`PVOID`) and `RPC_STATUS` (blocks `windows-core`).** The reference
+   erases `LPVOID`/`PVOID`→`*mut c_void` (like `DWORD`→`u32`) and maps `RPC_STATUS` to a core intrinsic;
+   the faithful scrape keeps `type LPVOID = *mut c_void` / `type RPC_STATUS = i32` and references them.
+   ABI-identical, but not byte-identical — candidate for the same name-keyed collapse treatment.
+3. **C-enum vs flag-enum modelling (blocks `windows-animation`, `windows-canvas`).** A real C `enum`
    like `CLSCTX`/`D3D11_CREATE_DEVICE_FLAG` is scraped as a named enum type, but a filter that pulls in
    only one *member constant* (`CLSCTX_INPROC_SERVER`) emits `pub const … : CLSCTX = 1` without the
    `CLSCTX` type, so the reference (which flattens the enum to `pub type CLSCTX = u32`) resolves where
    the scrape dangles. Needs either enum-member constants to carry their primitive backing type, or the
    filter to name the enum.
-3. **WDK surface (blocks `windows-version`).** `RtlGetVersion` lives in the WDK headers, which the
+4. **WDK surface (blocks `windows-version`).** `RtlGetVersion` lives in the WDK headers, which the
    Win32 scrape does not read — this is the thin `tool_wdk` slice called out below.
-4. **`MAKEINTRESOURCE` ordinal string constants (blocks `windows-window`).** `IDC_ARROW` &co. are
+5. **`MAKEINTRESOURCE` ordinal string constants (blocks `windows-window`).** `IDC_ARROW` &co. are
    `MAKEINTRESOURCE(32512)` — an integer reinterpreted as a `PCWSTR`. The reference emits
    `PCWSTR(32512 as _)`; the scrape does not yet model the ordinal-as-string constant.
-5. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
+6. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
    design — `windows-metadata` reads its own winmd and these are CLR internals, so this filter is
    expected to stay on the reference winmd indefinitely.
 
@@ -736,6 +745,29 @@ core-type bare-name remaps (`GUID`→`System.Guid`, `HRESULT`→`Windows.Foundat
 `Type`→`System.Type`) are now applied **only as a fallback** when the name is not defined in the
 closure, so the faithful `Windows.Win32.GUID`/`HRESULT` win for win32 while the COM/WinRT editorial
 pipeline (which does not define them locally) still gets the WinRT mapping.
+
+**GUID-synonym collapse (decided).** The universal `GUID` synonyms `IID`, `CLSID`, `FMTID`, and
+`UUID` — each literally `typedef GUID X`, carrying no distinct ABI and only a documentation name —
+collapse to `GUID` itself, exactly as `DWORD`→`u32` collapses via [`fundamental_scalar`]. The
+redundant `type IID = GUID` alias is dropped and every reference (including the `const *` forms
+`REFIID`/`REFCLSID`/`REFGUID`) resolves straight to `GUID`, matching the reference metadata (which
+carries no such types). This is a *deliberately minimal, name-keyed* list ([`guid_alias`]): the many
+**domain** GUID aliases (`KNOWNFOLDERID`, `CATID`, `DEVPROPGUID`, `SENSOR_ID`, `CRM_PROTOCOL_ID`, …)
+are *meaningful* types and stay preserved by name — the same domain-vs-noise judgement `fundamental_scalar`
+makes for `HFILE` vs `DWORD`. Collapsing the synonyms is also what unlocks bindgen's ergonomic
+`QueryInterface<T>()` / `Resolve<T>() -> Result<T>` COM projection, which keys off a literal
+`*const GUID` riid companion (`*const IID` would not match) — see the ComOutPtr note below.
+
+**`ComOutPtr` outputs normalise to `void**` (decided).** An `[iid_is]` / `_COM_Outptr_` interface
+out-pointer (the `QueryInterface` / `Resolve` / `CoCreateInstance` idiom) is always modelled as
+`*mut *mut void` in the canonical Win32 metadata, because the concrete pointee type is redundant with
+the sibling `REFIID` and bindgen's ergonomic `Resolve<T>()` projection keys off the generic slot. Most
+SDK vtable declarations already spell these `void**`, but a few are declared with a *concrete*
+interface type — notably `IWeakReference::Resolve`, declared `IInspectable**` in the header but really
+a generic `void**` (a long-standing SDK-header quirk). When the scrape applies the `ComOutPtr` marker
+(driven by the `[iid_is]`/`_COM_Outptr_` annotation) it therefore erases the pointee to `void**`, so
+`IWeakReference::Resolve` and `IAgileReference::Resolve` both project to `Resolve<T>() -> Result<T>`
+identically to win32metadata.
 
 **Empirical scoping (validated on real SDK headers).** Emitting the *API* headers
 (`wingdi.h`/`shellscalingapi.h`/`tlhelp32.h`) is clean and demonstrably more faithful than

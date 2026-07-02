@@ -232,7 +232,7 @@ mod Windows {
             pwszTypeName: LPOLESTR,
             pTypeInfo: ITypeInfo,
             rgPropertySets: *mut DBPROPSET,
-            pclsid: *mut CLSID,
+            pclsid: *mut GUID,
             cPropertySets: u32,
             ulColumnSize: DBLENGTH,
             dbcid: DBID,
@@ -246,7 +246,7 @@ mod Windows {
             pwszTypeName: LPOLESTR,
             pTypeInfo: ITypeInfo,
             rgPropertySets: *mut DBPROPSET,
-            pclsid: *mut CLSID,
+            pclsid: *mut GUID,
             cPropertySets: u32,
             ulColumnSize: DBLENGTH,
             dbcid: DBID,
@@ -511,14 +511,14 @@ mod Windows {
         #[arch(X64 | Arm64)]
         struct DBIMPLICITSESSION {
             pUnkOuter: IUnknown,
-            piid: *mut IID,
+            piid: *mut GUID,
             pSession: IUnknown,
         }
         #[packed(2)]
         #[arch(X86)]
         struct DBIMPLICITSESSION {
             pUnkOuter: IUnknown,
-            piid: *mut IID,
+            piid: *mut GUID,
             pSession: IUnknown,
         }
         #[arch(X64 | Arm64)]
@@ -641,13 +641,13 @@ mod Windows {
         #[arch(X64 | Arm64)]
         struct DBOBJECT {
             dwFlags: u32,
-            iid: IID,
+            iid: GUID,
         }
         #[packed(2)]
         #[arch(X86)]
         struct DBOBJECT {
             dwFlags: u32,
-            iid: IID,
+            iid: GUID,
         }
         #[arch(X64 | Arm64)]
         type DBORDINAL = u64;
@@ -1712,8 +1712,8 @@ mod Windows {
         struct ERRORINFO {
             hrError: HRESULT,
             dwMinor: u32,
-            clsid: CLSID,
-            iid: IID,
+            clsid: GUID,
+            iid: GUID,
             dispid: DISPID,
         }
         #[packed(2)]
@@ -1721,8 +1721,8 @@ mod Windows {
         struct ERRORINFO {
             hrError: HRESULT,
             dwMinor: u32,
-            clsid: CLSID,
-            iid: IID,
+            clsid: GUID,
+            iid: GUID,
             dispid: DISPID,
         }
         type HACCESSOR = usize;
@@ -1747,7 +1747,7 @@ mod Windows {
         }
         #[guid(0x0c733ab1_2a1c_11ce_ade5_00aa0044773d)]
         interface IBindResource: IUnknown {
-            fn Bind(&self, #[opt] pUnkOuter: IUnknown, pwszURL: PCWSTR, dwBindURLFlags: DBBINDURLFLAG, rguid: *const GUID, riid: *const IID, #[opt] pAuthenticate: IAuthenticate, #[in] #[out] #[opt] pImplSession: *mut DBIMPLICITSESSION, #[opt] pdwBindStatus: *mut DBBINDURLSTATUS, ppUnk: *mut IUnknown) -> HRESULT;
+            fn Bind(&self, #[opt] pUnkOuter: IUnknown, pwszURL: PCWSTR, dwBindURLFlags: DBBINDURLFLAG, rguid: *const GUID, riid: *const GUID, #[opt] pAuthenticate: IAuthenticate, #[in] #[out] #[opt] pImplSession: *mut DBIMPLICITSESSION, #[opt] pdwBindStatus: *mut DBBINDURLSTATUS, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppUnk: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a93_2a1c_11ce_ade5_00aa0044773d)]
         interface IChapteredRowset: IUnknown {
@@ -1766,13 +1766,13 @@ mod Windows {
         #[guid(0x0c733a10_2a1c_11ce_ade5_00aa0044773d)]
         interface IColumnsRowset: IUnknown {
             fn GetAvailableColumns(&self, pcOptColumns: *mut DBORDINAL, prgOptColumns: *mut *mut DBID) -> HRESULT;
-            fn GetColumnsRowset(&self, #[opt] pUnkOuter: IUnknown, cOptColumns: DBORDINAL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgOptColumns: [DBID; 0], riid: *const IID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], ppColRowset: *mut IUnknown) -> HRESULT;
+            fn GetColumnsRowset(&self, #[opt] pUnkOuter: IUnknown, cOptColumns: DBORDINAL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgOptColumns: [DBID; 0], riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppColRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a63_2a1c_11ce_ade5_00aa0044773d)]
         interface ICommand: IUnknown {
             fn Cancel(&self) -> HRESULT;
-            fn Execute(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, #[in] #[out] #[opt] pParams: *mut DBPARAMS, #[opt] pcRowsAffected: *mut DBROWCOUNT, ppRowset: *mut IUnknown) -> HRESULT;
-            fn GetDBSession(&self, riid: *const IID, ppSession: *mut IUnknown) -> HRESULT;
+            fn Execute(&self, #[opt] pUnkOuter: IUnknown, riid: *const GUID, #[in] #[out] #[opt] pParams: *mut DBPARAMS, #[opt] pcRowsAffected: *mut DBROWCOUNT, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
+            fn GetDBSession(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733aa7_2a1c_11ce_ade5_00aa0044773d)]
         interface ICommandPersist: IUnknown {
@@ -1793,8 +1793,8 @@ mod Windows {
         }
         #[guid(0x0c733abf_2a1c_11ce_ade5_00aa0044773d)]
         interface ICommandStream: IUnknown {
-            fn GetCommandStream(&self, #[opt] piid: *mut IID, #[in] #[out] #[opt] pguidDialect: *mut GUID, ppCommandStream: *mut IUnknown) -> HRESULT;
-            fn SetCommandStream(&self, riid: *const IID, rguidDialect: *const GUID, #[opt] pCommandStream: IUnknown) -> HRESULT;
+            fn GetCommandStream(&self, #[opt] piid: *mut GUID, #[in] #[out] #[opt] pguidDialect: *mut GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppCommandStream: *mut *mut void) -> HRESULT;
+            fn SetCommandStream(&self, riid: *const GUID, rguidDialect: *const GUID, #[opt] pCommandStream: IUnknown) -> HRESULT;
         }
         #[guid(0x0c733a27_2a1c_11ce_ade5_00aa0044773d)]
         interface ICommandText: ICommand {
@@ -1813,7 +1813,7 @@ mod Windows {
         }
         #[guid(0x0c733ab2_2a1c_11ce_ade5_00aa0044773d)]
         interface ICreateRow: IUnknown {
-            fn CreateRow(&self, #[opt] pUnkOuter: IUnknown, pwszURL: PCWSTR, dwBindURLFlags: DBBINDURLFLAG, rguid: *const GUID, riid: *const IID, #[opt] pAuthenticate: IAuthenticate, #[in] #[out] #[opt] pImplSession: *mut DBIMPLICITSESSION, pdwBindStatus: *mut DBBINDURLSTATUS, ppwszNewURL: *mut LPOLESTR, ppUnk: *mut IUnknown) -> HRESULT;
+            fn CreateRow(&self, #[opt] pUnkOuter: IUnknown, pwszURL: PCWSTR, dwBindURLFlags: DBBINDURLFLAG, rguid: *const GUID, riid: *const GUID, #[opt] pAuthenticate: IAuthenticate, #[in] #[out] #[opt] pImplSession: *mut DBIMPLICITSESSION, pdwBindStatus: *mut DBBINDURLSTATUS, ppwszNewURL: *mut LPOLESTR, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppUnk: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a96_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBAsynchNotify: IUnknown {
@@ -1832,15 +1832,15 @@ mod Windows {
         }
         #[guid(0x0c733a1d_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBCreateCommand: IUnknown {
-            fn CreateCommand(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppCommand: *mut IUnknown) -> HRESULT;
+            fn CreateCommand(&self, #[opt] pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppCommand: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a5d_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBCreateSession: IUnknown {
-            fn CreateSession(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppDBSession: *mut IUnknown) -> HRESULT;
+            fn CreateSession(&self, #[opt] pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppDBSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a7a_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBDataSourceAdmin: IUnknown {
-            fn CreateDataSource(&self, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], #[opt] pUnkOuter: IUnknown, riid: *const IID, ppDBSession: *mut IUnknown) -> HRESULT;
+            fn CreateDataSource(&self, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], #[opt] pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppDBSession: *mut *mut void) -> HRESULT;
             fn DestroyDataSource(&self) -> HRESULT;
             fn GetCreationProperties(&self, cPropertyIDSets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgPropertyIDSets: [DBPROPIDSET; 0], pcPropertyInfoSets: *mut u32, prgPropertyInfoSets: *mut *mut DBPROPINFOSET, ppDescBuffer: *mut *mut OLECHAR) -> HRESULT;
             fn ModifyDataSource(&self, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0]) -> HRESULT;
@@ -1863,7 +1863,7 @@ mod Windows {
         }
         #[guid(0x0c733a7b_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBSchemaRowset: IUnknown {
-            fn GetRowset(&self, #[opt] pUnkOuter: IUnknown, rguidSchema: *const GUID, cRestrictions: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] rgRestrictions: [VARIANT; 0], riid: *const IID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetRowset(&self, #[opt] pUnkOuter: IUnknown, rguidSchema: *const GUID, cRestrictions: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] rgRestrictions: [VARIANT; 0], riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
             fn GetSchemas(&self, pcSchemas: *mut u32, prgSchemas: *mut *mut GUID, prgRestrictionSupport: *mut *mut u32) -> HRESULT;
         }
         const IDENTIFIER_SDK_ERROR: u32 = 268435456;
@@ -1878,27 +1878,27 @@ mod Windows {
         interface IErrorRecords: IUnknown {
             fn AddErrorRecord(&self, pErrorInfo: *const ERRORINFO, dwLookupID: u32, #[opt] pdispparams: *const DISPPARAMS, #[opt] punkCustomError: IUnknown, dwDynamicErrorID: u32) -> HRESULT;
             fn GetBasicErrorInfo(&self, ulRecordNum: u32, pErrorInfo: *mut ERRORINFO) -> HRESULT;
-            fn GetCustomErrorObject(&self, ulRecordNum: u32, riid: *const IID, ppObject: *mut IUnknown) -> HRESULT;
+            fn GetCustomErrorObject(&self, ulRecordNum: u32, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppObject: *mut *mut void) -> HRESULT;
             fn GetErrorInfo(&self, ulRecordNum: u32, lcid: LCID, ppErrorInfo: *mut IErrorInfo) -> HRESULT;
             fn GetErrorParameters(&self, ulRecordNum: u32, pdispparams: *mut DISPPARAMS) -> HRESULT;
             fn GetRecordCount(&self, pcRecords: *mut u32) -> HRESULT;
         }
         #[guid(0x0c733a75_2a1c_11ce_ade5_00aa0044773d)]
         interface IGetDataSource: IUnknown {
-            fn GetDataSource(&self, riid: *const IID, ppDataSource: *mut IUnknown) -> HRESULT;
+            fn GetDataSource(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppDataSource: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733aaf_2a1c_11ce_ade5_00aa0044773d)]
         interface IGetRow: IUnknown {
-            fn GetRowFromHROW(&self, pUnkOuter: IUnknown, hRow: HROW, riid: *const IID, ppUnk: *mut IUnknown) -> HRESULT;
+            fn GetRowFromHROW(&self, pUnkOuter: IUnknown, hRow: HROW, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppUnk: *mut *mut void) -> HRESULT;
             fn GetURLFromHROW(&self, hRow: HROW, ppwszURL: *mut LPOLESTR) -> HRESULT;
         }
         #[guid(0x0c733aba_2a1c_11ce_ade5_00aa0044773d)]
         interface IGetSession: IUnknown {
-            fn GetSession(&self, riid: *const IID, ppSession: *mut IUnknown) -> HRESULT;
+            fn GetSession(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733abb_2a1c_11ce_ade5_00aa0044773d)]
         interface IGetSourceRow: IUnknown {
-            fn GetSourceRow(&self, riid: *const IID, ppRow: *mut IUnknown) -> HRESULT;
+            fn GetSourceRow(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRow: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a68_2a1c_11ce_ade5_00aa0044773d)]
         interface IIndexDefinition: IUnknown {
@@ -1909,9 +1909,9 @@ mod Windows {
         interface IMDDataset: IUnknown {
             fn FreeAxisInfo(&self, cAxes: DBCOUNTITEM, rgAxisInfo: *const MDAXISINFO) -> HRESULT;
             fn GetAxisInfo(&self, #[in] #[out] pcAxes: *mut DBCOUNTITEM, prgAxisInfo: *mut *mut MDAXISINFO) -> HRESULT;
-            fn GetAxisRowset(&self, pUnkOuter: IUnknown, iAxis: DBCOUNTITEM, riid: *const IID, cPropertySets: u32, #[in] #[out] rgPropertySets: [DBPROPSET; 0], ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetAxisRowset(&self, pUnkOuter: IUnknown, iAxis: DBCOUNTITEM, riid: *const GUID, cPropertySets: u32, #[in] #[out] rgPropertySets: [DBPROPSET; 0], #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
             fn GetCellData(&self, hAccessor: HACCESSOR, ulStartCell: DBORDINAL, ulEndCell: DBORDINAL, pData: *mut void) -> HRESULT;
-            fn GetSpecification(&self, riid: *const IID, ppSpecification: *mut IUnknown) -> HRESULT;
+            fn GetSpecification(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppSpecification: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa07cccd2_8148_11d0_87bb_00c04fc33942)]
         interface IMDFind: IUnknown {
@@ -1920,11 +1920,11 @@ mod Windows {
         }
         #[guid(0x0c733aa0_2a1c_11ce_ade5_00aa0044773d)]
         interface IMDRangeRowset: IUnknown {
-            fn GetRangeRowset(&self, pUnkOuter: IUnknown, ulStartCell: DBORDINAL, ulEndCell: DBORDINAL, riid: *const IID, cPropertySets: u32, #[in] #[out] rgPropertySets: [DBPROPSET; 0], ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetRangeRowset(&self, pUnkOuter: IUnknown, ulStartCell: DBORDINAL, ulEndCell: DBORDINAL, riid: *const GUID, cPropertySets: u32, #[in] #[out] rgPropertySets: [DBPROPSET; 0], #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a90_2a1c_11ce_ade5_00aa0044773d)]
         interface IMultipleResults: IUnknown {
-            fn GetResult(&self, #[opt] pUnkOuter: IUnknown, lResultFlag: DBRESULTFLAG, riid: *const IID, #[opt] pcRowsAffected: *mut DBROWCOUNT, ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetResult(&self, #[opt] pUnkOuter: IUnknown, lResultFlag: DBRESULTFLAG, riid: *const GUID, #[opt] pcRowsAffected: *mut DBROWCOUNT, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733aa3_2a1c_11ce_ade5_00aa0044773d)]
         interface IObjectAccessControl: IUnknown {
@@ -1936,23 +1936,23 @@ mod Windows {
         }
         #[guid(0x0c733a69_2a1c_11ce_ade5_00aa0044773d)]
         interface IOpenRowset: IUnknown {
-            fn OpenRowset(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, #[opt] pIndexID: *const DBID, riid: *const IID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], ppRowset: *mut IUnknown) -> HRESULT;
+            fn OpenRowset(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, #[opt] pIndexID: *const DBID, riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733aaa_2a1c_11ce_ade5_00aa0044773d)]
         interface IParentRowset: IUnknown {
-            fn GetChildRowset(&self, pUnkOuter: IUnknown, iOrdinal: DBORDINAL, riid: *const IID, ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetChildRowset(&self, pUnkOuter: IUnknown, iOrdinal: DBORDINAL, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733ab9_2a1c_11ce_ade5_00aa0044773d)]
         interface IRegisterProvider: IUnknown {
-            fn GetURLMapping(&self, pwszURL: PCWSTR, dwReserved: DB_DWRESERVE, pclsidProvider: *mut CLSID) -> HRESULT;
-            fn SetURLMapping(&self, pwszURL: PCWSTR, dwReserved: DB_DWRESERVE, rclsidProvider: *const IID) -> HRESULT;
-            fn UnregisterProvider(&self, pwszURL: PCWSTR, dwReserved: DB_DWRESERVE, rclsidProvider: *const IID) -> HRESULT;
+            fn GetURLMapping(&self, pwszURL: PCWSTR, dwReserved: DB_DWRESERVE, pclsidProvider: *mut GUID) -> HRESULT;
+            fn SetURLMapping(&self, pwszURL: PCWSTR, dwReserved: DB_DWRESERVE, rclsidProvider: *const GUID) -> HRESULT;
+            fn UnregisterProvider(&self, pwszURL: PCWSTR, dwReserved: DB_DWRESERVE, rclsidProvider: *const GUID) -> HRESULT;
         }
         #[guid(0x0c733ab4_2a1c_11ce_ade5_00aa0044773d)]
         interface IRow: IUnknown {
             fn GetColumns(&self, cColumns: DBORDINAL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] #[out] rgColumns: [DBCOLUMNACCESS; 0]) -> HRESULT;
-            fn GetSourceRowset(&self, riid: *const IID, ppRowset: *mut IUnknown, #[opt] phRow: *mut HROW) -> HRESULT;
-            fn Open(&self, #[opt] pUnkOuter: IUnknown, pColumnID: *const DBID, rguidColumnType: *const GUID, dwBindFlags: u32, riid: *const IID, ppUnk: *mut IUnknown) -> HRESULT;
+            fn GetSourceRowset(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void, #[opt] phRow: *mut HROW) -> HRESULT;
+            fn Open(&self, #[opt] pUnkOuter: IUnknown, pColumnID: *const DBID, rguidColumnType: *const GUID, dwBindFlags: u32, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppUnk: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733ab5_2a1c_11ce_ade5_00aa0044773d)]
         interface IRowChange: IUnknown {
@@ -1962,7 +1962,7 @@ mod Windows {
         interface IRowPosition: IUnknown {
             fn ClearRowPosition(&self) -> HRESULT;
             fn GetRowPosition(&self, #[opt] phChapter: *mut HCHAPTER, phRow: *mut HROW, #[opt] pdwPositionFlags: *mut DBPOSITIONFLAGS) -> HRESULT;
-            fn GetRowset(&self, riid: *const IID, ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetRowset(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
             fn Initialize(&self, pRowset: IUnknown) -> HRESULT;
             fn SetRowPosition(&self, hChapter: HCHAPTER, hRow: HROW, dwPositionFlags: DBPOSITIONFLAGS) -> HRESULT;
         }
@@ -2020,8 +2020,8 @@ mod Windows {
         #[guid(0x0c733a55_2a1c_11ce_ade5_00aa0044773d)]
         interface IRowsetInfo: IUnknown {
             fn GetProperties(&self, cPropertyIDSets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgPropertyIDSets: [DBPROPIDSET; 0], pcPropertySets: *mut u32, prgPropertySets: *mut *mut DBPROPSET) -> HRESULT;
-            fn GetReferencedRowset(&self, iOrdinal: DBORDINAL, riid: *const IID, ppReferencedRowset: *mut IUnknown) -> HRESULT;
-            fn GetSpecification(&self, riid: *const IID, ppSpecification: *mut IUnknown) -> HRESULT;
+            fn GetReferencedRowset(&self, iOrdinal: DBORDINAL, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppReferencedRowset: *mut *mut void) -> HRESULT;
+            fn GetSpecification(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppSpecification: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a7d_2a1c_11ce_ade5_00aa0044773d)]
         interface IRowsetLocate: IRowset {
@@ -2061,8 +2061,8 @@ mod Windows {
         }
         #[guid(0x0c733a99_2a1c_11ce_ade5_00aa0044773d)]
         interface IRowsetView: IUnknown {
-            fn CreateView(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppView: *mut IUnknown) -> HRESULT;
-            fn GetView(&self, hChapter: HCHAPTER, riid: *const IID, phChapterSource: *mut HCHAPTER, ppView: *mut IUnknown) -> HRESULT;
+            fn CreateView(&self, #[opt] pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppView: *mut *mut void) -> HRESULT;
+            fn GetView(&self, hChapter: HCHAPTER, riid: *const GUID, phChapterSource: *mut HCHAPTER, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppView: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a74_2a1c_11ce_ade5_00aa0044773d)]
         interface ISQLErrorInfo: IUnknown {
@@ -2073,7 +2073,7 @@ mod Windows {
             fn Copy(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgpwszSourceURLs: [LPCOLESTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszDestURLs: [LPCOLESTR; 0], dwCopyFlags: u32, #[opt] pAuthenticate: IAuthenticate, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] #[opt] rgpwszNewURLs: [LPOLESTR; 0], ppStringsBuffer: *mut *mut OLECHAR) -> HRESULT;
             fn Move(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgpwszSourceURLs: [LPCOLESTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszDestURLs: [LPCOLESTR; 0], dwMoveFlags: u32, #[opt] pAuthenticate: IAuthenticate, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] #[opt] rgpwszNewURLs: [LPOLESTR; 0], ppStringsBuffer: *mut *mut OLECHAR) -> HRESULT;
             fn Delete(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszURLs: [LPCOLESTR; 0], dwDeleteFlags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0]) -> HRESULT;
-            fn OpenRowset(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, #[opt] pIndexID: *const DBID, riid: *const IID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] rgPropertySets: [DBPROPSET; 0], #[opt] ppRowset: *mut IUnknown) -> HRESULT;
+            fn OpenRowset(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, #[opt] pIndexID: *const DBID, riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] rgPropertySets: [DBPROPSET; 0], #[opt] ppRowset: *mut IUnknown) -> HRESULT;
         }
         #[guid(0x0c733aa4_2a1c_11ce_ade5_00aa0044773d)]
         interface ISecurityInfo: IUnknown {
@@ -2088,7 +2088,7 @@ mod Windows {
         }
         #[guid(0x0c733a1e_2a1c_11ce_ade5_00aa0044773d)]
         interface ISourcesRowset: IUnknown {
-            fn GetSourcesRowset(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] #[opt] rgProperties: [DBPROPSET; 0], ppSourcesRowset: *mut IUnknown) -> HRESULT;
+            fn GetSourcesRowset(&self, #[opt] pUnkOuter: IUnknown, riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] #[opt] rgProperties: [DBPROPSET; 0], #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppSourcesRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733abc_2a1c_11ce_ade5_00aa0044773d)]
         interface ITableCreation: ITableDefinition {
@@ -2096,7 +2096,7 @@ mod Windows {
         }
         #[guid(0x0c733a86_2a1c_11ce_ade5_00aa0044773d)]
         interface ITableDefinition: IUnknown {
-            fn CreateTable(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, cColumnDescs: DBORDINAL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] rgColumnDescs: [DBCOLUMNDESC; 0], riid: *const IID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], ppTableID: *mut *mut DBID, ppRowset: *mut IUnknown) -> HRESULT;
+            fn CreateTable(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, cColumnDescs: DBORDINAL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] rgColumnDescs: [DBCOLUMNDESC; 0], riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] #[opt] rgPropertySets: [DBPROPSET; 0], ppTableID: *mut *mut DBID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
             fn DropTable(&self, pTableID: *const DBID) -> HRESULT;
             fn AddColumn(&self, pTableID: *const DBID, pColumnDesc: *const DBCOLUMNDESC, ppColumnID: *mut *mut DBID) -> HRESULT;
             fn DropColumn(&self, pTableID: *const DBID, pColumnID: *const DBID) -> HRESULT;
@@ -2104,7 +2104,7 @@ mod Windows {
         #[guid(0x0c733aab_2a1c_11ce_ade5_00aa0044773d)]
         interface ITableDefinitionWithConstraints: ITableCreation {
             fn AddConstraint(&self, pTableID: *const DBID, pConstraintDesc: *const DBCONSTRAINTDESC) -> HRESULT;
-            fn CreateTableWithConstraints(&self, pUnkOuter: IUnknown, pTableID: *const DBID, cColumnDescs: DBORDINAL, #[in] #[out] rgColumnDescs: [DBCOLUMNDESC; 0], cConstraintDescs: u32, rgConstraintDescs: [DBCONSTRAINTDESC; 0], riid: *const IID, cPropertySets: u32, #[in] #[out] rgPropertySets: [DBPROPSET; 0], ppTableID: *mut *mut DBID, ppRowset: *mut IUnknown) -> HRESULT;
+            fn CreateTableWithConstraints(&self, pUnkOuter: IUnknown, pTableID: *const DBID, cColumnDescs: DBORDINAL, #[in] #[out] rgColumnDescs: [DBCOLUMNDESC; 0], cConstraintDescs: u32, rgConstraintDescs: [DBCONSTRAINTDESC; 0], riid: *const GUID, cPropertySets: u32, #[in] #[out] rgPropertySets: [DBPROPSET; 0], ppTableID: *mut *mut DBID, ppRowset: *mut IUnknown) -> HRESULT;
             fn DropConstraint(&self, pTableID: *const DBID, pConstraintID: *const DBID) -> HRESULT;
         }
         #[guid(0x0c733a5e_2a1c_11ce_ade5_00aa0044773d)]
@@ -2139,7 +2139,7 @@ mod Windows {
         }
         #[guid(0x0c733a98_2a1c_11ce_ade5_00aa0044773d)]
         interface IViewChapter: IUnknown {
-            fn GetSpecification(&self, riid: *const IID, ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetSpecification(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
             fn OpenViewChapter(&self, hSource: HCHAPTER, #[opt] phViewChapter: *mut HCHAPTER) -> HRESULT;
         }
         #[guid(0x0c733a9b_2a1c_11ce_ade5_00aa0044773d)]
@@ -2150,8 +2150,8 @@ mod Windows {
         }
         #[guid(0x0c733a97_2a1c_11ce_ade5_00aa0044773d)]
         interface IViewRowset: IUnknown {
-            fn GetSpecification(&self, riid: *const IID, ppObject: *mut IUnknown) -> HRESULT;
-            fn OpenViewRowset(&self, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppRowset: *mut IUnknown) -> HRESULT;
+            fn GetSpecification(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppObject: *mut *mut void) -> HRESULT;
+            fn OpenViewRowset(&self, #[opt] pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppRowset: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a9a_2a1c_11ce_ade5_00aa0044773d)]
         interface IViewSort: IUnknown {

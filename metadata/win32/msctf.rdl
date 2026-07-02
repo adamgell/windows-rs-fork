@@ -94,7 +94,7 @@ mod Windows {
         }
         #[guid(0xb246cb75_a93e_4652_bf8c_b3fe0cfd7e57)]
         interface ITfActiveLanguageProfileNotifySink: IUnknown {
-            fn OnActivated(&self, clsid: *const IID, guidProfile: *const GUID, fActivated: BOOL) -> HRESULT;
+            fn OnActivated(&self, clsid: *const GUID, guidProfile: *const GUID, fActivated: BOOL) -> HRESULT;
         }
         #[guid(0xea1ea138_19df_11d7_a6d2_00065b84435c)]
         interface ITfCandidateListUIElement: ITfUIElement {
@@ -115,16 +115,16 @@ mod Windows {
         }
         #[guid(0xc3acefb5_f69d_4905_938f_fcadcf4be830)]
         interface ITfCategoryMgr: IUnknown {
-            fn RegisterCategory(&self, rclsid: *const IID, rcatid: *const GUID, rguid: *const GUID) -> HRESULT;
-            fn UnregisterCategory(&self, rclsid: *const IID, rcatid: *const GUID, rguid: *const GUID) -> HRESULT;
+            fn RegisterCategory(&self, rclsid: *const GUID, rcatid: *const GUID, rguid: *const GUID) -> HRESULT;
+            fn UnregisterCategory(&self, rclsid: *const GUID, rcatid: *const GUID, rguid: *const GUID) -> HRESULT;
             fn EnumCategoriesInItem(&self, rguid: *const GUID, ppEnum: *mut IEnumGUID) -> HRESULT;
             fn EnumItemsInCategory(&self, rcatid: *const GUID, ppEnum: *mut IEnumGUID) -> HRESULT;
             fn FindClosestCategory(&self, rguid: *const GUID, pcatid: *mut GUID, ppcatidList: *const *const GUID, ulCount: u32) -> HRESULT;
-            fn RegisterGUIDDescription(&self, rclsid: *const IID, rguid: *const GUID, pchDesc: *const u16, cch: u32) -> HRESULT;
-            fn UnregisterGUIDDescription(&self, rclsid: *const IID, rguid: *const GUID) -> HRESULT;
+            fn RegisterGUIDDescription(&self, rclsid: *const GUID, rguid: *const GUID, pchDesc: *const u16, cch: u32) -> HRESULT;
+            fn UnregisterGUIDDescription(&self, rclsid: *const GUID, rguid: *const GUID) -> HRESULT;
             fn GetGUIDDescription(&self, rguid: *const GUID, pbstrDesc: *mut BSTR) -> HRESULT;
-            fn RegisterGUIDDWORD(&self, rclsid: *const IID, rguid: *const GUID, dw: u32) -> HRESULT;
-            fn UnregisterGUIDDWORD(&self, rclsid: *const IID, rguid: *const GUID) -> HRESULT;
+            fn RegisterGUIDDWORD(&self, rclsid: *const GUID, rguid: *const GUID, dw: u32) -> HRESULT;
+            fn UnregisterGUIDDWORD(&self, rclsid: *const GUID, rguid: *const GUID) -> HRESULT;
             fn GetGUIDDWORD(&self, rguid: *const GUID, pdw: *mut u32) -> HRESULT;
             fn RegisterGUID(&self, rguid: *const GUID, pguidatom: *mut TfGuidAtom) -> HRESULT;
             fn GetGUID(&self, guidatom: TfGuidAtom, pguid: *mut GUID) -> HRESULT;
@@ -141,7 +141,7 @@ mod Windows {
         }
         #[guid(0xd60a7b49_1b9f_4be2_b702_47e9dc05dec3)]
         interface ITfClientId: IUnknown {
-            fn GetClientId(&self, rclsid: *const IID, ptid: *mut TfClientId) -> HRESULT;
+            fn GetClientId(&self, rclsid: *const GUID, ptid: *mut TfClientId) -> HRESULT;
         }
         #[guid(0xbb08f7a9_607a_4384_8623_056892b64371)]
         interface ITfCompartment: IUnknown {
@@ -171,7 +171,7 @@ mod Windows {
         }
         #[guid(0xd7540241_f9a1_4364_befc_dbcd2c4395b7)]
         interface ITfCompositionView: IUnknown {
-            fn GetOwnerClsid(&self, pclsid: *mut CLSID) -> HRESULT;
+            fn GetOwnerClsid(&self, pclsid: *mut GUID) -> HRESULT;
             fn GetRange(&self, ppRange: *mut ITfRange) -> HRESULT;
         }
         #[guid(0x0d2c969a_bc9c_437c_84ee_951c49b1a764)]
@@ -264,7 +264,7 @@ mod Windows {
         interface ITfDisplayAttributeMgr: IUnknown {
             fn OnUpdateInfo(&self) -> HRESULT;
             fn EnumDisplayAttributeInfo(&self, ppEnum: *mut IEnumTfDisplayAttributeInfo) -> HRESULT;
-            fn GetDisplayAttributeInfo(&self, guid: *const GUID, ppInfo: *mut ITfDisplayAttributeInfo, pclsidOwner: *mut CLSID) -> HRESULT;
+            fn GetDisplayAttributeInfo(&self, guid: *const GUID, ppInfo: *mut ITfDisplayAttributeInfo, pclsidOwner: *mut GUID) -> HRESULT;
         }
         #[guid(0xad56f402_e162_4f25_908f_7d577cf9bda9)]
         interface ITfDisplayAttributeNotifySink: IUnknown {
@@ -306,51 +306,51 @@ mod Windows {
         interface ITfFunctionProvider: IUnknown {
             fn GetType(&self, pguid: *mut GUID) -> HRESULT;
             fn GetDescription(&self, pbstrDesc: *mut BSTR) -> HRESULT;
-            fn GetFunction(&self, rguid: *const GUID, riid: *const IID, ppunk: *mut IUnknown) -> HRESULT;
+            fn GetFunction(&self, rguid: *const GUID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppunk: *mut *mut void) -> HRESULT;
         }
         #[guid(0x71c6e74e_0f28_11d8_a82a_00065b84435c)]
         interface ITfInputProcessorProfileActivationSink: IUnknown {
-            fn OnActivated(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, catid: *const GUID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
+            fn OnActivated(&self, dwProfileType: u32, langid: LANGID, clsid: *const GUID, catid: *const GUID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x71c6e74c_0f28_11d8_a82a_00065b84435c)]
         interface ITfInputProcessorProfileMgr: IUnknown {
-            fn ActivateProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
-            fn DeactivateProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
-            fn GetProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, pProfile: *mut TF_INPUTPROCESSORPROFILE) -> HRESULT;
+            fn ActivateProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const GUID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
+            fn DeactivateProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const GUID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
+            fn GetProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const GUID, guidProfile: *const GUID, hkl: HKL, pProfile: *mut TF_INPUTPROCESSORPROFILE) -> HRESULT;
             fn EnumProfiles(&self, langid: LANGID, ppEnum: *mut IEnumTfInputProcessorProfiles) -> HRESULT;
-            fn ReleaseInputProcessor(&self, rclsid: *const IID, dwFlags: u32) -> HRESULT;
-            fn RegisterProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pchDesc: *const u16, cchDesc: u32, pchIconFile: *const u16, cchFile: u32, uIconIndex: u32, hklsubstitute: HKL, dwPreferredLayout: u32, bEnabledByDefault: BOOL, dwFlags: u32) -> HRESULT;
-            fn UnregisterProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, dwFlags: u32) -> HRESULT;
+            fn ReleaseInputProcessor(&self, rclsid: *const GUID, dwFlags: u32) -> HRESULT;
+            fn RegisterProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, pchDesc: *const u16, cchDesc: u32, pchIconFile: *const u16, cchFile: u32, uIconIndex: u32, hklsubstitute: HKL, dwPreferredLayout: u32, bEnabledByDefault: BOOL, dwFlags: u32) -> HRESULT;
+            fn UnregisterProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, dwFlags: u32) -> HRESULT;
             fn GetActiveProfile(&self, catid: *const GUID, pProfile: *mut TF_INPUTPROCESSORPROFILE) -> HRESULT;
         }
         #[guid(0x4fd67194_1002_4513_bff2_c0ddf6258552)]
         interface ITfInputProcessorProfileSubstituteLayout: IUnknown {
-            fn GetSubstituteKeyboardLayout(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, phKL: *mut HKL) -> HRESULT;
+            fn GetSubstituteKeyboardLayout(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, phKL: *mut HKL) -> HRESULT;
         }
         #[guid(0x1f02b6c5_7842_4ee6_8a0b_9a24183a95ca)]
         interface ITfInputProcessorProfiles: IUnknown {
-            fn Register(&self, rclsid: *const IID) -> HRESULT;
-            fn Unregister(&self, rclsid: *const IID) -> HRESULT;
-            fn AddLanguageProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pchDesc: *const u16, cchDesc: u32, pchIconFile: *const u16, cchFile: u32, uIconIndex: u32) -> HRESULT;
-            fn RemoveLanguageProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID) -> HRESULT;
+            fn Register(&self, rclsid: *const GUID) -> HRESULT;
+            fn Unregister(&self, rclsid: *const GUID) -> HRESULT;
+            fn AddLanguageProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, pchDesc: *const u16, cchDesc: u32, pchIconFile: *const u16, cchFile: u32, uIconIndex: u32) -> HRESULT;
+            fn RemoveLanguageProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID) -> HRESULT;
             fn EnumInputProcessorInfo(&self, ppEnum: *mut IEnumGUID) -> HRESULT;
-            fn GetDefaultLanguageProfile(&self, langid: LANGID, catid: *const GUID, pclsid: *mut CLSID, pguidProfile: *mut GUID) -> HRESULT;
-            fn SetDefaultLanguageProfile(&self, langid: LANGID, rclsid: *const IID, guidProfiles: *const GUID) -> HRESULT;
-            fn ActivateLanguageProfile(&self, rclsid: *const IID, langid: LANGID, guidProfiles: *const GUID) -> HRESULT;
-            fn GetActiveLanguageProfile(&self, rclsid: *const IID, plangid: *mut LANGID, pguidProfile: *mut GUID) -> HRESULT;
-            fn GetLanguageProfileDescription(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pbstrProfile: *mut BSTR) -> HRESULT;
+            fn GetDefaultLanguageProfile(&self, langid: LANGID, catid: *const GUID, pclsid: *mut GUID, pguidProfile: *mut GUID) -> HRESULT;
+            fn SetDefaultLanguageProfile(&self, langid: LANGID, rclsid: *const GUID, guidProfiles: *const GUID) -> HRESULT;
+            fn ActivateLanguageProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfiles: *const GUID) -> HRESULT;
+            fn GetActiveLanguageProfile(&self, rclsid: *const GUID, plangid: *mut LANGID, pguidProfile: *mut GUID) -> HRESULT;
+            fn GetLanguageProfileDescription(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, pbstrProfile: *mut BSTR) -> HRESULT;
             fn GetCurrentLanguage(&self, plangid: *mut LANGID) -> HRESULT;
             fn ChangeCurrentLanguage(&self, langid: LANGID) -> HRESULT;
             fn GetLanguageList(&self, ppLangId: *mut *mut LANGID, pulCount: *mut u32) -> HRESULT;
             fn EnumLanguageProfiles(&self, langid: LANGID, ppEnum: *mut IEnumTfLanguageProfiles) -> HRESULT;
-            fn EnableLanguageProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, fEnable: BOOL) -> HRESULT;
-            fn IsEnabledLanguageProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pfEnable: *mut BOOL) -> HRESULT;
-            fn EnableLanguageProfileByDefault(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, fEnable: BOOL) -> HRESULT;
-            fn SubstituteKeyboardLayout(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, hKL: HKL) -> HRESULT;
+            fn EnableLanguageProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, fEnable: BOOL) -> HRESULT;
+            fn IsEnabledLanguageProfile(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, pfEnable: *mut BOOL) -> HRESULT;
+            fn EnableLanguageProfileByDefault(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, fEnable: BOOL) -> HRESULT;
+            fn SubstituteKeyboardLayout(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, hKL: HKL) -> HRESULT;
         }
         #[guid(0x892f230f_fe00_4a41_a98e_fcd6de0d35ef)]
         interface ITfInputProcessorProfilesEx: ITfInputProcessorProfiles {
-            fn SetLanguageProfileDisplayName(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pchFile: *const u16, cchFile: u32, uResId: u32) -> HRESULT;
+            fn SetLanguageProfileDisplayName(&self, rclsid: *const GUID, langid: LANGID, guidProfile: *const GUID, pchFile: *const u16, cchFile: u32, uResId: u32) -> HRESULT;
         }
         #[guid(0x55ce16ba_3014_41c1_9ceb_fade1446ac6c)]
         interface ITfInsertAtSelection: IUnknown {
@@ -375,7 +375,7 @@ mod Windows {
         interface ITfKeystrokeMgr: IUnknown {
             fn AdviseKeyEventSink(&self, tid: TfClientId, pSink: ITfKeyEventSink, fForeground: BOOL) -> HRESULT;
             fn UnadviseKeyEventSink(&self, tid: TfClientId) -> HRESULT;
-            fn GetForeground(&self, pclsid: *mut CLSID) -> HRESULT;
+            fn GetForeground(&self, pclsid: *mut GUID) -> HRESULT;
             fn TestKeyDown(&self, wParam: WPARAM, lParam: LPARAM, pfEaten: *mut BOOL) -> HRESULT;
             fn TestKeyUp(&self, wParam: WPARAM, lParam: LPARAM, pfEaten: *mut BOOL) -> HRESULT;
             fn KeyDown(&self, wParam: WPARAM, lParam: LPARAM, pfEaten: *mut BOOL) -> HRESULT;
@@ -438,7 +438,7 @@ mod Windows {
             fn Shrink(&self, pRangeNew: ITfRange, pfFree: *mut BOOL) -> HRESULT;
             fn Divide(&self, pRangeThis: ITfRange, pRangeNew: ITfRange, ppPropStore: *mut ITfPropertyStore) -> HRESULT;
             fn Clone(&self, pPropStore: *mut ITfPropertyStore) -> HRESULT;
-            fn GetPropertyRangeCreator(&self, pclsid: *mut CLSID) -> HRESULT;
+            fn GetPropertyRangeCreator(&self, pclsid: *mut GUID) -> HRESULT;
             fn Serialize(&self, pStream: IStream, pcb: *mut u32) -> HRESULT;
         }
         #[guid(0x0fab9bdb_d250_4169_84e5_6be118fdd7a8)]
@@ -450,7 +450,7 @@ mod Windows {
             fn GetText(&self, ec: TfEditCookie, dwFlags: u32, pchText: *mut u16, cchMax: u32, pcch: *mut u32) -> HRESULT;
             fn SetText(&self, ec: TfEditCookie, dwFlags: u32, pchText: *const u16, cch: i32) -> HRESULT;
             fn GetFormattedText(&self, ec: TfEditCookie, ppDataObject: *mut IDataObject) -> HRESULT;
-            fn GetEmbedded(&self, ec: TfEditCookie, rguidService: *const GUID, riid: *const IID, ppunk: *mut IUnknown) -> HRESULT;
+            fn GetEmbedded(&self, ec: TfEditCookie, rguidService: *const GUID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppunk: *mut *mut void) -> HRESULT;
             fn InsertEmbedded(&self, ec: TfEditCookie, dwFlags: u32, pDataObject: IDataObject) -> HRESULT;
             fn ShiftStart(&self, ec: TfEditCookie, cchReq: i32, pcch: *mut i32, pHalt: *const TF_HALTCOND) -> HRESULT;
             fn ShiftEnd(&self, ec: TfEditCookie, cchReq: i32, pcch: *mut i32, pHalt: *const TF_HALTCOND) -> HRESULT;
@@ -510,13 +510,13 @@ mod Windows {
         }
         #[guid(0x4ea48a35_60ae_446f_8fd6_e6a8d82459f7)]
         interface ITfSource: IUnknown {
-            fn AdviseSink(&self, riid: *const IID, punk: IUnknown, pdwCookie: *mut u32) -> HRESULT;
+            fn AdviseSink(&self, riid: *const GUID, punk: IUnknown, pdwCookie: *mut u32) -> HRESULT;
             fn UnadviseSink(&self, dwCookie: u32) -> HRESULT;
         }
         #[guid(0x73131f9c_56a9_49dd_b0ee_d046633f7528)]
         interface ITfSourceSingle: IUnknown {
-            fn AdviseSingleSink(&self, tid: TfClientId, riid: *const IID, punk: IUnknown) -> HRESULT;
-            fn UnadviseSingleSink(&self, tid: TfClientId, riid: *const IID) -> HRESULT;
+            fn AdviseSingleSink(&self, tid: TfClientId, riid: *const GUID, punk: IUnknown) -> HRESULT;
+            fn UnadviseSingleSink(&self, tid: TfClientId, riid: *const GUID) -> HRESULT;
         }
         #[guid(0x6b7d8d73_b267_4f69_b32e_1ca321ce4f45)]
         interface ITfStatusSink: IUnknown {
@@ -554,7 +554,7 @@ mod Windows {
             fn SetFocus(&self, pdimFocus: ITfDocumentMgr) -> HRESULT;
             fn AssociateFocus(&self, hwnd: HWND, pdimNew: ITfDocumentMgr, ppdimPrev: *mut ITfDocumentMgr) -> HRESULT;
             fn IsThreadFocus(&self, pfThreadFocus: *mut BOOL) -> HRESULT;
-            fn GetFunctionProvider(&self, clsid: *const IID, ppFuncProv: *mut ITfFunctionProvider) -> HRESULT;
+            fn GetFunctionProvider(&self, clsid: *const GUID, ppFuncProv: *mut ITfFunctionProvider) -> HRESULT;
             fn EnumFunctionProviders(&self, ppEnum: *mut IEnumTfFunctionProviders) -> HRESULT;
             fn GetGlobalCompartment(&self, ppCompMgr: *mut ITfCompartmentMgr) -> HRESULT;
         }
@@ -567,7 +567,7 @@ mod Windows {
             fn GetFocus(&self, ppdimFocus: *mut ITfDocumentMgr) -> HRESULT;
             fn SetFocus(&self, pdimFocus: ITfDocumentMgr) -> HRESULT;
             fn IsThreadFocus(&self, pfThreadFocus: *mut BOOL) -> HRESULT;
-            fn GetFunctionProvider(&self, clsid: *const IID, ppFuncProv: *mut ITfFunctionProvider) -> HRESULT;
+            fn GetFunctionProvider(&self, clsid: *const GUID, ppFuncProv: *mut ITfFunctionProvider) -> HRESULT;
             fn EnumFunctionProviders(&self, ppEnum: *mut IEnumTfFunctionProviders) -> HRESULT;
             fn GetGlobalCompartment(&self, ppCompMgr: *mut ITfCompartmentMgr) -> HRESULT;
             fn ActivateEx(&self, ptid: *mut TfClientId, dwFlags: u32) -> HRESULT;
@@ -737,7 +737,7 @@ mod Windows {
         struct TF_INPUTPROCESSORPROFILE {
             dwProfileType: u32,
             langid: LANGID,
-            clsid: CLSID,
+            clsid: GUID,
             guidProfile: GUID,
             catid: GUID,
             hklSubstitute: HKL,
@@ -767,7 +767,7 @@ mod Windows {
         const TF_IPP_FLAG_SUBSTITUTEDBYINPUTPROCESSOR: u32 = 4;
         const TF_IPSINK_FLAG_ACTIVE: u32 = 1;
         struct TF_LANGUAGEPROFILE {
-            clsid: CLSID,
+            clsid: GUID,
             langid: LANGID,
             catid: GUID,
             fActive: BOOL,
@@ -790,7 +790,7 @@ mod Windows {
             cch: i32,
             cb: u32,
             dwPrivate: u32,
-            clsidTIP: CLSID,
+            clsidTIP: GUID,
         }
         const TF_POPF_ALL: u32 = 1;
         struct TF_PRESERVEDKEY {

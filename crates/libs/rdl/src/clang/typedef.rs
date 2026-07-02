@@ -21,6 +21,14 @@ impl Typedef {
             }));
         }
 
+        // `IID`/`CLSID`/`FMTID` are `typedef GUID X` synonyms; every reference collapses
+        // to `GUID` (see `guid_alias` in `to_type`), so the redundant alias item is never
+        // emitted — matching the reference metadata, which carries no such types. This
+        // holds in both faithful per-header and namespaced modes.
+        if guid_alias(&name) {
+            return Ok(None);
+        }
+
         // A pure fixed-width portability alias (`DWORD` -> u32, `WORD` -> u16, ...) or a
         // pointer-sized ABI alias (`ULONG_PTR`/`SIZE_T` -> usize, `LONG_PTR` -> isize, ...)
         // is collapsed to its primitive at every reference (`to_type`), so the redundant

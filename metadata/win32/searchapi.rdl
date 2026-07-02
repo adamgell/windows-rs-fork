@@ -80,7 +80,7 @@ mod Windows {
         }
         #[guid(0x0b63e385_9ccc_11d0_bcdb_00805fccce04)]
         interface IProtocolHandlerSite: IUnknown {
-            fn GetFilter(&self, pclsidObj: *const CLSID, pcwszContentType: PCWSTR, pcwszExtension: PCWSTR, ppFilter: *mut IFilter) -> HRESULT;
+            fn GetFilter(&self, pclsidObj: *const GUID, pcwszContentType: PCWSTR, pcwszExtension: PCWSTR, ppFilter: *mut IFilter) -> HRESULT;
         }
         #[guid(0x1551aea5_5d66_4b11_86f5_d5634cb211b9)]
         interface IRowsetEvents: IUnknown {
@@ -120,7 +120,7 @@ mod Windows {
             fn GetURLIndexingState(&self, pszURL: PCWSTR, #[retval] pdwState: *mut u32) -> HRESULT;
             fn GetPersistentItemsChangedSink(&self, #[retval] ppISearchPersistentItemsChangedSink: *mut ISearchPersistentItemsChangedSink) -> HRESULT;
             fn RegisterViewForNotification(&self, pszView: PCWSTR, pViewChangedSink: ISearchViewChangedSink, pdwCookie: *mut u32) -> HRESULT;
-            fn GetItemsChangedSink(&self, pISearchNotifyInlineSite: ISearchNotifyInlineSite, riid: *const IID, ppv: *mut *mut void, pGUIDCatalogResetSignature: *mut GUID, pGUIDCheckPointSignature: *mut GUID, pdwLastCheckPointNumber: *mut u32) -> HRESULT;
+            fn GetItemsChangedSink(&self, pISearchNotifyInlineSite: ISearchNotifyInlineSite, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void, pGUIDCatalogResetSignature: *mut GUID, pGUIDCheckPointSignature: *mut GUID, pdwLastCheckPointNumber: *mut u32) -> HRESULT;
             fn UnregisterViewForNotification(&self, dwCookie: u32) -> HRESULT;
             fn SetExtensionClusion(&self, pszExtension: PCWSTR, fExclude: BOOL) -> HRESULT;
             fn EnumerateExcludedExtensions(&self, #[retval] ppExtensions: *mut IEnumString) -> HRESULT;
@@ -172,8 +172,8 @@ mod Windows {
         interface ISearchLanguageSupport: IUnknown {
             fn SetDiacriticSensitivity(&self, fDiacriticSensitive: BOOL) -> HRESULT;
             fn GetDiacriticSensitivity(&self, #[retval] pfDiacriticSensitive: *mut BOOL) -> HRESULT;
-            fn LoadWordBreaker(&self, lcid: LCID, riid: *const IID, ppWordBreaker: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
-            fn LoadStemmer(&self, lcid: LCID, riid: *const IID, ppStemmer: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
+            fn LoadWordBreaker(&self, lcid: LCID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppWordBreaker: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
+            fn LoadStemmer(&self, lcid: LCID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppStemmer: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
             fn IsPrefixNormalized(&self, pwcsQueryToken: PCWSTR, cwcQueryToken: u32, pwcsDocumentToken: PCWSTR, cwcDocumentToken: u32, pulPrefixLength: *mut u32) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef69)]
@@ -349,7 +349,7 @@ mod Windows {
         interface IUrlAccessor: IUnknown {
             fn AddRequestParameter(&self, pSpec: *const PROPSPEC, pVar: *const PROPVARIANT) -> HRESULT;
             fn GetDocFormat(&self, #[out] wszDocFormat: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
-            fn GetCLSID(&self, pClsid: *mut CLSID) -> HRESULT;
+            fn GetCLSID(&self, pClsid: *mut GUID) -> HRESULT;
             fn GetHost(&self, #[out] wszHost: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn IsDirectory(&self) -> HRESULT;
             fn GetSize(&self, pllSize: *mut u64) -> HRESULT;
@@ -357,7 +357,7 @@ mod Windows {
             fn GetFileName(&self, #[out] wszFileName: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn GetSecurityDescriptor(&self, pSD: *mut u8, dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn GetRedirectedURL(&self, #[out] wszRedirectedURL: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
-            fn GetSecurityProvider(&self, pSPClsid: *mut CLSID) -> HRESULT;
+            fn GetSecurityProvider(&self, pSPClsid: *mut GUID) -> HRESULT;
             fn BindToStream(&self, ppStream: *mut IStream) -> HRESULT;
             fn BindToFilter(&self, ppFilter: *mut IFilter) -> HRESULT;
         }

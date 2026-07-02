@@ -954,12 +954,24 @@ impl Type {
                         // also keeps it architecture-neutral — no spurious x86-vs-64-bit
                         // `#[arch]` split. See [`pointer_sized_abi`].
                         scalar
+                    } else if guid_alias(&name) {
+                        // `IID`/`CLSID`/`FMTID` are `typedef GUID X` synonyms — no distinct
+                        // ABI, only a documentation name. Collapse them to `GUID` rather than
+                        // emitting redundant `type IID = GUID` aliases, matching the reference
+                        // metadata and enabling the ergonomic `QueryInterface<T>()`/
+                        // `Resolve<T>()` COM projection. See [`guid_alias`]; mirrors the
+                        // `fundamental_scalar` (`DWORD` -> u32) collapse.
+                        metadata::Type::value_named(parser.namespace, "GUID")
                     } else {
                         metadata::Type::value_named(parser.namespace, &name)
                     }
                 } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
+                } else if guid_alias(&name) {
+                    // `IID`/`CLSID`/`FMTID` collapse to `GUID` in every mode (see the
+                    // header_root branch above and [`guid_alias`]).
+                    metadata::Type::value_named(parser.namespace, "GUID")
                 } else if let Some(scalar) = collapse_scalar_typedef(&name, self) {
                     // A fundamental scalar typedef that the reference does not preserve
                     // as a distinct type (DWORD -> u32, UINT -> u32, ULONG_PTR -> usize,
@@ -1150,6 +1162,21 @@ pub(crate) fn fundamental_scalar(name: &str) -> Option<metadata::Type> {
         "LONGLONG" | "INT64" | "LONG64" | "int64_t" => metadata::Type::I64,
         _ => return None,
     })
+}
+
+/// Recognises the `GUID` synonym typedefs (`IID`, `CLSID`, `FMTID`, `UUID`) — each a
+/// `typedef GUID X` with no distinct ABI or semantics beyond a documentation-only name.
+/// They collapse to the `GUID` struct itself (which the `windows` projection maps to the
+/// `System.Guid` intrinsic), exactly as [`fundamental_scalar`] collapses `DWORD` -> `u32`:
+/// the redundant `type IID = GUID` alias is dropped and every reference resolves straight
+/// to `GUID`. This matches the reference metadata (which carries no `IID`/`CLSID`/`FMTID`/
+/// `UUID` types) and lets bindgen apply the ergonomic `QueryInterface<T>()` / `Resolve<T>()`
+/// COM projection, which keys off a `*const GUID` companion to the `ComOutPtr` out-param.
+///
+/// `REFIID`/`REFCLSID`/`REFGUID` are the `const *` forms; they collapse structurally to
+/// `*const GUID` once their `IID`/`CLSID` pointee resolves through here.
+pub(crate) fn guid_alias(name: &str) -> bool {
+    matches!(name, "IID" | "CLSID" | "FMTID" | "UUID")
 }
 
 /// Recognises a pointer-sized integer typedef by its ABI-defined name and returns

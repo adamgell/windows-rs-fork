@@ -260,8 +260,8 @@ mod Windows {
         interface IDispatch: IUnknown {
             fn GetTypeInfoCount(&self, pctinfo: *mut u32) -> HRESULT;
             fn GetTypeInfo(&self, iTInfo: u32, lcid: LCID, ppTInfo: *mut ITypeInfo) -> HRESULT;
-            fn GetIDsOfNames(&self, riid: *const IID, rgszNames: *const LPOLESTR, cNames: u32, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
-            fn Invoke(&self, dispIdMember: DISPID, riid: *const IID, lcid: LCID, wFlags: u16, pDispParams: *const DISPPARAMS, #[opt] pVarResult: *mut VARIANT, #[opt] pExcepInfo: *mut EXCEPINFO, #[opt] puArgErr: *mut u32) -> HRESULT;
+            fn GetIDsOfNames(&self, riid: *const GUID, rgszNames: *const LPOLESTR, cNames: u32, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
+            fn Invoke(&self, dispIdMember: DISPID, riid: *const GUID, lcid: LCID, wFlags: u16, pDispParams: *const DISPPARAMS, #[opt] pVarResult: *mut VARIANT, #[opt] pExcepInfo: *mut EXCEPINFO, #[opt] puArgErr: *mut u32) -> HRESULT;
         }
         #[guid(0x00020404_0000_0000_c000_000000000046)]
         interface IEnumVARIANT: IUnknown {
@@ -319,7 +319,7 @@ mod Windows {
         }
         #[guid(0xdf0b3d60_548f_101b_8e65_08002b2bd119)]
         interface ISupportErrorInfo: IUnknown {
-            fn InterfaceSupportsErrorInfo(&self, riid: *const IID) -> HRESULT;
+            fn InterfaceSupportsErrorInfo(&self, riid: *const GUID) -> HRESULT;
         }
         #[guid(0x00020410_0000_0000_c000_000000000046)]
         interface ITypeChangeEvents: IUnknown {
@@ -333,7 +333,7 @@ mod Windows {
         }
         #[guid(0x0000002e_0000_0000_c000_000000000046)]
         interface ITypeFactory: IUnknown {
-            fn CreateFromTypeInfo(&self, pTypeInfo: ITypeInfo, riid: *const IID, ppv: *mut IUnknown) -> HRESULT;
+            fn CreateFromTypeInfo(&self, pTypeInfo: ITypeInfo, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x00020401_0000_0000_c000_000000000046)]
         interface ITypeInfo: IUnknown {
@@ -350,7 +350,7 @@ mod Windows {
             fn GetDllEntry(&self, memid: MEMBERID, invKind: INVOKEKIND, pBstrDllName: *mut BSTR, pBstrName: *mut BSTR, pwOrdinal: *mut u16) -> HRESULT;
             fn GetRefTypeInfo(&self, hRefType: HREFTYPE, ppTInfo: *mut ITypeInfo) -> HRESULT;
             fn AddressOfMember(&self, memid: MEMBERID, invKind: INVOKEKIND, ppv: *mut PVOID) -> HRESULT;
-            fn CreateInstance(&self, pUnkOuter: IUnknown, riid: *const IID, ppvObj: *mut PVOID) -> HRESULT;
+            fn CreateInstance(&self, pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvObj: *mut *mut void) -> HRESULT;
             fn GetMops(&self, memid: MEMBERID, pBstrMops: *mut BSTR) -> HRESULT;
             fn GetContainingTypeLib(&self, ppTLib: *mut ITypeLib, pIndex: *mut u32) -> HRESULT;
             fn ReleaseTypeAttr(&self, pTypeAttr: *const TYPEATTR);
@@ -518,7 +518,7 @@ mod Windows {
         struct SAFEARR_HAVEIID {
             Size: u32,
             apUnknown: *mut IUnknown,
-            iid: IID,
+            iid: GUID,
         }
         struct SAFEARR_UNKNOWN {
             Size: u32,

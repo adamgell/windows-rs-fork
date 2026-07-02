@@ -234,7 +234,7 @@ mod Windows {
         }
         #[guid(0xfa993888_4383_415a_a930_dd472a8cf6f7)]
         interface IMFGetService: IUnknown {
-            fn GetService(&self, guidService: *const GUID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn GetService(&self, guidService: *const GUID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvObject: *mut *mut void) -> HRESULT;
         }
         #[guid(0xf779fddf_26e7_4270_8a8b_b983d1859de0)]
         interface IMFHttpDownloadRequest: IUnknown {
@@ -267,7 +267,7 @@ mod Windows {
         }
         #[guid(0xd19f8e98_b126_4446_890c_5dcb7ad71453)]
         interface IMFInputTrustAuthority: IUnknown {
-            fn GetDecrypter(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetDecrypter(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void) -> HRESULT;
             fn RequestAccess(&self, Action: MFPOLICYMANAGER_ACTION, ppContentEnablerActivate: *mut IMFActivate) -> HRESULT;
             fn GetPolicy(&self, Action: MFPOLICYMANAGER_ACTION, ppPolicy: *mut IMFOutputPolicy) -> HRESULT;
             fn BindAccess(&self, pParam: *const MFINPUTTRUSTAUTHORITY_ACCESS_PARAMS) -> HRESULT;
@@ -423,8 +423,8 @@ mod Windows {
         }
         #[guid(0x09ef5be3_c8a7_469e_8b70_73bf25bb193f)]
         interface IMFObjectReferenceStream: IUnknown {
-            fn SaveReference(&self, riid: *const IID, pUnk: IUnknown) -> HRESULT;
-            fn LoadReference(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn SaveReference(&self, riid: *const GUID, pUnk: IUnknown) -> HRESULT;
+            fn LoadReference(&self, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x7f00f10a_daed_41af_ab26_5fdfa4dfba3c)]
         interface IMFOutputPolicy: IMFAttributes {
@@ -455,19 +455,19 @@ mod Windows {
         interface IMFPMPHost: IUnknown {
             fn LockProcess(&self) -> HRESULT;
             fn UnlockProcess(&self) -> HRESULT;
-            fn CreateObjectByCLSID(&self, clsid: *const IID, pStream: IStream, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateObjectByCLSID(&self, clsid: *const GUID, pStream: IStream, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x84d2054a_3aa1_4728_a3b0_440a418cf49c)]
         interface IMFPMPHostApp: IUnknown {
             fn LockProcess(&self) -> HRESULT;
             fn UnlockProcess(&self) -> HRESULT;
-            fn ActivateClassById(&self, id: PCWSTR, pStream: IStream, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn ActivateClassById(&self, id: PCWSTR, pStream: IStream, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x994e23af_1cc2_493c_b9fa_46f1cb040fa4)]
         interface IMFPMPServer: IUnknown {
             fn LockProcess(&self) -> HRESULT;
             fn UnlockProcess(&self) -> HRESULT;
-            fn CreateObjectByCLSID(&self, clsid: *const IID, riid: *const IID, ppObject: *mut *mut void) -> HRESULT;
+            fn CreateObjectByCLSID(&self, clsid: *const GUID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppObject: *mut *mut void) -> HRESULT;
         }
         #[guid(0x868ce85c_8ea9_4f55_ab82_b009a910a805)]
         interface IMFPresentationClock: IMFClock {
@@ -562,8 +562,8 @@ mod Windows {
         }
         #[guid(0x994e23ad_1cc2_493c_b9fa_46f1cb040fa4)]
         interface IMFRemoteProxy: IUnknown {
-            fn GetRemoteObject(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
-            fn GetRemoteHost(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn GetRemoteObject(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void) -> HRESULT;
+            fn GetRemoteHost(&self, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa7e025dd_5303_4a62_89d6_e747e1efac73)]
         interface IMFSAMIStyle: IUnknown {
@@ -842,7 +842,7 @@ mod Windows {
         }
         #[guid(0x542612c4_a1b8_4632_b521_de11ea64a0b0)]
         interface IMFTrustedInput: IUnknown {
-            fn GetInputTrustAuthority(&self, dwStreamID: u32, riid: *const IID, ppunkObject: *mut IUnknown) -> HRESULT;
+            fn GetInputTrustAuthority(&self, dwStreamID: u32, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppunkObject: *mut *mut void) -> HRESULT;
         }
         #[guid(0xd19f8e95_b126_4446_890c_5dcb7ad71453)]
         interface IMFTrustedOutput: IUnknown {
@@ -1086,7 +1086,7 @@ mod Windows {
         #[library("MF.dll")]
         extern fn MFCreateMuxSink(guidOutputSubType: GUID, #[opt] pOutputAttributes: IMFAttributes, #[opt] pOutputByteStream: IMFByteStream, ppMuxSink: *mut IMFMediaSink) -> HRESULT;
         #[library("MF.dll")]
-        extern fn MFCreateNetSchemePlugin(riid: *const IID, ppvHandler: *mut LPVOID) -> HRESULT;
+        extern fn MFCreateNetSchemePlugin(riid: *const GUID, ppvHandler: *mut LPVOID) -> HRESULT;
         #[library("MF.dll")]
         extern fn MFCreatePMPMediaSession(dwCreationFlags: u32, pConfiguration: IMFAttributes, ppMediaSession: *mut IMFMediaSession, ppEnablerActivate: *mut IMFActivate) -> HRESULT;
         #[library("MF.dll")]
@@ -1096,7 +1096,7 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFCreatePresentationDescriptor(cStreamDescriptors: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] apStreamDescriptors: *const IMFStreamDescriptor, ppPresentationDescriptor: *mut IMFPresentationDescriptor) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFCreatePropertiesFromMediaType(pMediaType: IMFMediaType, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn MFCreatePropertiesFromMediaType(pMediaType: IMFMediaType, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("MF.dll")]
         extern fn MFCreateProtectedEnvironmentAccess(ppAccess: *mut IMFProtectedEnvironmentAccess) -> HRESULT;
         #[library("MF.dll")]
@@ -1134,7 +1134,7 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFCreateStreamOnMFByteStream(pByteStream: IMFByteStream, ppStream: *mut IStream) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFCreateStreamOnMFByteStreamEx(pByteStream: IMFByteStream, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn MFCreateStreamOnMFByteStreamEx(pByteStream: IMFByteStream, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFCreateSystemTimeSource(ppSystemTimeSource: *mut IMFPresentationTimeSource) -> HRESULT;
         #[library("MF.dll")]
@@ -1170,7 +1170,7 @@ mod Windows {
         #[library("MF.dll")]
         extern fn MFGetLocalId(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] verifier: *const u8, size: u32, id: *mut LPWSTR) -> HRESULT;
         #[library("MF.dll")]
-        extern fn MFGetService(punkObject: IUnknown, guidService: *const GUID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
+        extern fn MFGetService(punkObject: IUnknown, guidService: *const GUID, riid: *const GUID, ppvObject: *mut LPVOID) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFGetSupportedMimeTypes(pPropVarMimeTypeArray: *mut PROPVARIANT) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -1432,7 +1432,7 @@ mod Windows {
             },
         }
         struct MFT_REGISTRATION_INFO {
-            clsid: CLSID,
+            clsid: GUID,
             guidCategory: GUID,
             uiFlags: u32,
             pszName: LPCWSTR,

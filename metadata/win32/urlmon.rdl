@@ -102,7 +102,7 @@ mod Windows {
             dwOptionsFlags: u32,
             dwCodePage: u32,
             securityAttributes: SECURITY_ATTRIBUTES,
-            iid: IID,
+            iid: GUID,
             pUnk: IUnknown,
             dwReserved: u32,
         }
@@ -282,13 +282,13 @@ mod Windows {
             dwStyle: u32,
         }
         struct CONFIRMSAFETY {
-            clsid: CLSID,
+            clsid: GUID,
             pUnk: IUnknown,
             dwFlags: u32,
         }
         const CONFIRMSAFETYACTION_LOADOBJECT: u32 = 1;
         #[library("urlmon.dll")]
-        extern fn CoGetClassObjectFromURL(rCLASSID: *const IID, szCODE: PCWSTR, dwFileVersionMS: u32, dwFileVersionLS: u32, szTYPE: PCWSTR, pBindCtx: IBindCtx, dwClsContext: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
+        extern fn CoGetClassObjectFromURL(rCLASSID: *const GUID, szCODE: PCWSTR, dwFileVersionMS: u32, dwFileVersionLS: u32, szTYPE: PCWSTR, pBindCtx: IBindCtx, dwClsContext: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void, riid: *const GUID, ppv: *mut LPVOID) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn CoInternetCombineIUri(pBaseUri: IUri, pRelativeUri: IUri, dwCombineFlags: u32, ppCombinedUri: *mut IUri, #[opt] dwReserved: usize) -> HRESULT;
         #[library("urlmon.dll")]
@@ -328,7 +328,7 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn CompareSecurityIds(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pbSecurityId1: *const u8, dwLen1: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] pbSecurityId2: *const u8, dwLen2: u32, dwReserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn CompatFlagsFromClsid(pclsid: *const CLSID, pdwCompatFlags: *mut u32, pdwMiscStatusFlags: *mut u32) -> HRESULT;
+        extern fn CompatFlagsFromClsid(pclsid: *const GUID, pdwCompatFlags: *mut u32, pdwMiscStatusFlags: *mut u32) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn CopyBindInfo(pcbiSrc: *const BINDINFO, pbiDest: *mut BINDINFO) -> HRESULT;
         #[library("urlmon.dll")]
@@ -379,7 +379,7 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn FindMediaType(rgszTypes: PCSTR, rgcfTypes: *mut CLIPFORMAT) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn FindMediaTypeClass(pBC: IBindCtx, szType: PCSTR, pclsID: *mut CLSID, reserved: u32) -> HRESULT;
+        extern fn FindMediaTypeClass(pBC: IBindCtx, szType: PCSTR, pclsID: *mut GUID, reserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn FindMimeFromData(#[opt] pBC: IBindCtx, #[opt] pwzUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pBuffer: *const void, cbSize: u32, #[opt] pwzMimeProposed: PCWSTR, dwMimeFlags: u32, ppwzMimeOut: *mut LPWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32) -> HRESULT;
         const GET_FEATURE_FROM_PROCESS: u32 = 2;
@@ -391,9 +391,9 @@ mod Windows {
         const GET_FEATURE_FROM_THREAD_RESTRICTED: u32 = 128;
         const GET_FEATURE_FROM_THREAD_TRUSTED: u32 = 32;
         #[library("urlmon.dll")]
-        extern fn GetClassFileOrMime(#[opt] pBC: IBindCtx, #[opt] szFilename: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pBuffer: *const void, cbSize: u32, #[opt] szMime: PCWSTR, dwReserved: u32, pclsid: *mut CLSID) -> HRESULT;
+        extern fn GetClassFileOrMime(#[opt] pBC: IBindCtx, #[opt] szFilename: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pBuffer: *const void, cbSize: u32, #[opt] szMime: PCWSTR, dwReserved: u32, pclsid: *mut GUID) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn GetClassURL(szURL: PCWSTR, pClsID: *mut CLSID) -> HRESULT;
+        extern fn GetClassURL(szURL: PCWSTR, pClsID: *mut GUID) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn GetComponentIDFromCLSSPEC(pClassspec: *const uCLSSPEC, ppszComponentID: *mut LPSTR) -> HRESULT;
         #[library("urlmon.dll")]
@@ -432,8 +432,8 @@ mod Windows {
         #[guid(0xfc4801a1_2ba9_11cf_a229_00aa003d7352)]
         interface IBindHost: IUnknown {
             fn CreateMoniker(&self, szName: PCWSTR, pBC: IBindCtx, ppmk: *mut IMoniker, dwReserved: u32) -> HRESULT;
-            fn MonikerBindToStorage(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
-            fn MonikerBindToObject(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
+            fn MonikerBindToStorage(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
+            fn MonikerBindToObject(&self, pMk: IMoniker, pBC: IBindCtx, pBSC: IBindStatusCallback, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa9eda967_f50e_4a33_b358_206f6ef3086d)]
         interface IBindHttpSecurity: IUnknown {
@@ -452,7 +452,7 @@ mod Windows {
             fn OnStopBinding(&self, hresult: HRESULT, szError: PCWSTR) -> HRESULT;
             fn GetBindInfo(&self, grfBINDF: *mut u32, #[in] #[out] pbindinfo: *mut BINDINFO) -> HRESULT;
             fn OnDataAvailable(&self, grfBSCF: u32, dwSize: u32, pformatetc: *const FORMATETC, pstgmed: *const STGMEDIUM) -> HRESULT;
-            fn OnObjectAvailable(&self, riid: *const IID, punk: IUnknown) -> HRESULT;
+            fn OnObjectAvailable(&self, riid: *const GUID, punk: IUnknown) -> HRESULT;
         }
         #[guid(0xaaa74ef9_8ee7_4659_88d9_f8c504da73cc)]
         interface IBindStatusCallbackEx: IBindStatusCallback {
@@ -465,7 +465,7 @@ mod Windows {
             fn Resume(&self) -> HRESULT;
             fn SetPriority(&self, nPriority: i32) -> HRESULT;
             fn GetPriority(&self, pnPriority: *mut i32) -> HRESULT;
-            fn GetBindResult(&self, pclsidProtocol: *mut CLSID, pdwResult: *mut u32, pszResult: *mut LPOLESTR, #[in] #[out] pdwReserved: *mut u32) -> HRESULT;
+            fn GetBindResult(&self, pclsidProtocol: *mut GUID, pdwResult: *mut u32, pszResult: *mut LPOLESTR, #[in] #[out] pdwReserved: *mut u32) -> HRESULT;
         }
         #[guid(0x711c7600_6b48_11d1_b403_00aa00b92af1)]
         interface ICatalogFileInfo: IUnknown {
@@ -614,9 +614,9 @@ mod Windows {
         }
         #[guid(0x79eac9e7_baf9_11ce_8c82_00aa004ba90b)]
         interface IInternetSession: IUnknown {
-            fn RegisterNameSpace(&self, pCF: IClassFactory, rclsid: *const IID, pwzProtocol: PCWSTR, cPatterns: u32, ppwzPatterns: *const LPCWSTR, dwReserved: u32) -> HRESULT;
+            fn RegisterNameSpace(&self, pCF: IClassFactory, rclsid: *const GUID, pwzProtocol: PCWSTR, cPatterns: u32, ppwzPatterns: *const LPCWSTR, dwReserved: u32) -> HRESULT;
             fn UnregisterNameSpace(&self, pCF: IClassFactory, pszProtocol: PCWSTR) -> HRESULT;
-            fn RegisterMimeFilter(&self, pCF: IClassFactory, rclsid: *const IID, pwzType: PCWSTR) -> HRESULT;
+            fn RegisterMimeFilter(&self, pCF: IClassFactory, rclsid: *const GUID, pwzType: PCWSTR) -> HRESULT;
             fn UnregisterMimeFilter(&self, pCF: IClassFactory, pwzType: PCWSTR) -> HRESULT;
             fn CreateBinding(&self, pBC: IBindCtx, szUrl: PCWSTR, pUnkOuter: IUnknown, ppUnk: *mut IUnknown, ppOInetProt: *mut IInternetProtocol, dwOption: u32) -> HRESULT;
             fn SetSessionOption(&self, dwOption: u32, pBuffer: *const void, dwBufferLength: u32, dwReserved: u32) -> HRESULT;
@@ -724,7 +724,7 @@ mod Windows {
         }
         #[guid(0x79eac9c9_baf9_11ce_8c82_00aa004ba90b)]
         interface IPersistMoniker: IUnknown {
-            fn GetClassID(&self, pClassID: *mut CLSID) -> HRESULT;
+            fn GetClassID(&self, pClassID: *mut GUID) -> HRESULT;
             fn IsDirty(&self) -> HRESULT;
             fn Load(&self, fFullyAvailable: BOOL, pimkName: IMoniker, pibc: IBindCtx, grfMode: u32) -> HRESULT;
             fn Save(&self, pimkName: IMoniker, pbc: IBindCtx, fRemember: BOOL) -> HRESULT;
@@ -1059,7 +1059,7 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn RegisterFormatEnumerator(pBC: IBindCtx, pEFetc: IEnumFORMATETC, reserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn RegisterMediaTypeClass(pBC: IBindCtx, ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgszTypes: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgclsID: *const CLSID, reserved: u32) -> HRESULT;
+        extern fn RegisterMediaTypeClass(pBC: IBindCtx, ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgszTypes: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgclsID: *const GUID, reserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn RegisterMediaTypes(ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgszTypes: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgcfTypes: *mut CLIPFORMAT) -> HRESULT;
         #[library("urlmon.dll")]
@@ -1075,7 +1075,7 @@ mod Windows {
             dwOptionsFlags: u32,
             dwCodePage: u32,
             securityAttributes: REMSECURITY_ATTRIBUTES,
-            iid: IID,
+            iid: GUID,
             pUnk: IUnknown,
             dwReserved: u32,
         }
@@ -1134,7 +1134,7 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn SetSoftwareUpdateAdvertisementState(szDistUnit: PCWSTR, dwAdState: u32, dwAdvertisedVersionMS: u32, dwAdvertisedVersionLS: u32) -> HRESULT;
         struct StartParam {
-            iid: IID,
+            iid: GUID,
             pIBindCtx: IBindCtx,
             pItf: IUnknown,
         }

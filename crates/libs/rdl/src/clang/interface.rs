@@ -107,7 +107,20 @@ impl Interface {
                 };
                 // Pointer const-ness follows the SAL direction — see ledger #4 in
                 // `docs/crates/windows-rdl.md`.
-                let param_ty = param_metadata_type(&param.ty(), &annotation, parser);
+                let mut param_ty = param_metadata_type(&param.ty(), &annotation, parser);
+                // A `[iid_is]`/`_COM_Outptr_` output (`ComOutPtr`) is always modelled as
+                // `void**` in the canonical Win32 metadata: the concrete pointee type
+                // (`IInspectable**`, `IFoo**`, …) is redundant because the caller selects
+                // it via the sibling `REFIID`, and bindgen's ergonomic `QueryInterface<T>()`
+                // / `Resolve<T>() -> Result<T>` projection keys off the generic `*mut *mut
+                // c_void` slot. `void**` already-typed outputs (e.g. `IAgileReference::
+                // Resolve`) are unchanged; typed interface outputs are erased to match.
+                if annotation.com_out_ptr {
+                    param_ty = metadata::Type::PtrMut(
+                        Box::new(metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1)),
+                        1,
+                    );
+                }
                 param_idx += 1;
                 params.push(Param {
                     name: param_name,

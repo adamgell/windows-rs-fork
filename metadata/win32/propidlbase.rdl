@@ -23,7 +23,7 @@ mod Windows {
         }
         struct CACLSID {
             cElems: u32,
-            pElems: *mut CLSID,
+            pElems: *mut GUID,
         }
         struct CACY {
             cElems: u32,
@@ -105,9 +105,9 @@ mod Windows {
         }
         #[guid(0x0000013a_0000_0000_c000_000000000046)]
         interface IPropertySetStorage: IUnknown {
-            fn Create(&self, rfmtid: *const IID, pclsid: *const CLSID, grfFlags: u32, grfMode: u32, ppprstg: *mut IPropertyStorage) -> HRESULT;
-            fn Open(&self, rfmtid: *const IID, grfMode: u32, ppprstg: *mut IPropertyStorage) -> HRESULT;
-            fn Delete(&self, rfmtid: *const IID) -> HRESULT;
+            fn Create(&self, rfmtid: *const GUID, pclsid: *const GUID, grfFlags: u32, grfMode: u32, ppprstg: *mut IPropertyStorage) -> HRESULT;
+            fn Open(&self, rfmtid: *const GUID, grfMode: u32, ppprstg: *mut IPropertyStorage) -> HRESULT;
+            fn Delete(&self, rfmtid: *const GUID) -> HRESULT;
             fn Enum(&self, ppenum: *mut IEnumSTATPROPSETSTG) -> HRESULT;
         }
         #[guid(0x00000138_0000_0000_c000_000000000046)]
@@ -122,7 +122,7 @@ mod Windows {
             fn Revert(&self) -> HRESULT;
             fn Enum(&self, ppenum: *mut IEnumSTATPROPSTG) -> HRESULT;
             fn SetTimes(&self, pctime: *const FILETIME, patime: *const FILETIME, pmtime: *const FILETIME) -> HRESULT;
-            fn SetClass(&self, clsid: *const IID) -> HRESULT;
+            fn SetClass(&self, clsid: *const GUID) -> HRESULT;
             fn Stat(&self, pstatpsstg: *mut STATPROPSETSTG) -> HRESULT;
         }
         type LPENUMSTATPROPSETSTG = IEnumSTATPROPSETSTG;
@@ -198,7 +198,7 @@ mod Windows {
                         cyVal: CY,
                         date: DATE,
                         filetime: FILETIME,
-                        puuid: *mut CLSID,
+                        puuid: *mut GUID,
                         pclipdata: *mut CLIPDATA,
                         bstrVal: BSTR,
                         bstrblobVal: BSTRBLOB,
@@ -265,8 +265,8 @@ mod Windows {
         const PRSPEC_LPWSTR: u32 = 0;
         const PRSPEC_PROPID: u32 = 1;
         struct STATPROPSETSTG {
-            fmtid: FMTID,
-            clsid: CLSID,
+            fmtid: GUID,
+            clsid: GUID,
             grfFlags: u32,
             mtime: FILETIME,
             ctime: FILETIME,

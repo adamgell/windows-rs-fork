@@ -355,18 +355,10 @@ pub type HKEY = *mut core::ffi::c_void;
 pub const HKEY_LOCAL_MACHINE: HKEY = -2147483646 as _;
 pub type HWND = *mut core::ffi::c_void;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
-#[cfg(target_arch = "x86")]
-pub type LONG_PTR = i32;
-#[cfg(any(
-    target_arch = "aarch64",
-    target_arch = "arm64ec",
-    target_arch = "x86_64"
-))]
-pub type LONG_PTR = isize;
-pub type LPARAM = LONG_PTR;
+pub type LPARAM = isize;
 pub type LPCSTR = *const i8;
 pub type LPWSTR = *mut u16;
-pub type LRESULT = LONG_PTR;
+pub type LRESULT = isize;
 #[repr(C, align(16))]
 #[derive(Clone, Copy, Default)]
 pub struct M128A {
@@ -460,14 +452,6 @@ impl Default for STRRET_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-#[cfg(target_arch = "x86")]
-pub type UINT_PTR = u32;
-#[cfg(any(
-    target_arch = "aarch64",
-    target_arch = "arm64ec",
-    target_arch = "x86_64"
-))]
-pub type UINT_PTR = usize;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct WNDCLASSEXA {
@@ -497,7 +481,7 @@ pub type WNDPROC = Option<
         param_3: LPARAM,
     ) -> LRESULT,
 >;
-pub type WPARAM = UINT_PTR;
+pub type WPARAM = usize;
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 pub type XMM_SAVE_AREA32 = XSAVE_FORMAT;
 #[repr(C)]

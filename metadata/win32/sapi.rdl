@@ -627,10 +627,10 @@ mod Windows {
             fn SetId(&self, #[opt] pszCategoryId: PCWSTR, pszTokenId: PCWSTR, fCreateIfNotExist: BOOL) -> HRESULT;
             fn GetId(&self, ppszCoMemTokenId: *mut LPWSTR) -> HRESULT;
             fn GetCategory(&self, ppTokenCategory: *mut ISpObjectTokenCategory) -> HRESULT;
-            fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: u32, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
-            fn GetStorageFileName(&self, clsidCaller: *const IID, pszValueName: PCWSTR, #[opt] pszFileNameSpecifier: PCWSTR, nFolder: u32, ppszFilePath: *mut LPWSTR) -> HRESULT;
-            fn RemoveStorageFileName(&self, clsidCaller: *const IID, pszKeyName: PCWSTR, fDeleteFile: BOOL) -> HRESULT;
-            fn Remove(&self, #[opt] pclsidCaller: *const CLSID) -> HRESULT;
+            fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: u32, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvObject: *mut *mut void) -> HRESULT;
+            fn GetStorageFileName(&self, clsidCaller: *const GUID, pszValueName: PCWSTR, #[opt] pszFileNameSpecifier: PCWSTR, nFolder: u32, ppszFilePath: *mut LPWSTR) -> HRESULT;
+            fn RemoveStorageFileName(&self, clsidCaller: *const GUID, pszKeyName: PCWSTR, fDeleteFile: BOOL) -> HRESULT;
+            fn Remove(&self, #[opt] pclsidCaller: *const GUID) -> HRESULT;
             fn IsUISupported(&self, pszTypeOfUI: PCWSTR, pvExtraData: *const void, cbExtraData: u32, punkObject: IUnknown, pfSupported: *mut BOOL) -> HRESULT;
             fn DisplayUI(&self, hwndParent: HWND, pszTitle: PCWSTR, pszTypeOfUI: PCWSTR, pvExtraData: *const void, cbExtraData: u32, punkObject: IUnknown) -> HRESULT;
             fn MatchesAttributes(&self, pszAttributes: PCWSTR, pfMatches: *mut BOOL) -> HRESULT;
@@ -732,7 +732,7 @@ mod Windows {
             fn GetGrammarId(&self, pullGrammarId: *mut u64) -> HRESULT;
             fn GetRecoContext(&self, ppRecoCtxt: *mut ISpRecoContext) -> HRESULT;
             fn LoadCmdFromFile(&self, pszFileName: PCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
-            fn LoadCmdFromObject(&self, rcid: *const IID, pszGrammarName: PCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
+            fn LoadCmdFromObject(&self, rcid: *const GUID, pszGrammarName: PCWSTR, Options: SPLOADOPTIONS) -> HRESULT;
             fn LoadCmdFromResource(&self, hModule: HMODULE, pszResourceName: PCWSTR, pszResourceType: PCWSTR, wLanguage: u16, Options: SPLOADOPTIONS) -> HRESULT;
             fn LoadCmdFromMemory(&self, pGrammar: *const SPBINARYGRAMMAR, Options: SPLOADOPTIONS) -> HRESULT;
             fn LoadCmdFromProprietaryGrammar(&self, rguidParam: *const GUID, pszStringParam: PCWSTR, pvDataPrarm: *const void, cbDataSize: u32, Options: SPLOADOPTIONS) -> HRESULT;
@@ -813,7 +813,7 @@ mod Windows {
         #[guid(0x93384e18_5014_43d5_adbb_a78e055926bd)]
         interface ISpResourceManager: IServiceProvider {
             fn SetObject(&self, guidServiceId: *const GUID, pUnkObject: IUnknown) -> HRESULT;
-            fn GetObject(&self, guidServiceId: *const GUID, ObjectCLSID: *const IID, ObjectIID: *const IID, fReleaseWhenLastExternalRefReleased: BOOL, ppObject: *mut *mut void) -> HRESULT;
+            fn GetObject(&self, guidServiceId: *const GUID, ObjectCLSID: *const GUID, ObjectIID: *const GUID, fReleaseWhenLastExternalRefReleased: BOOL, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppObject: *mut *mut void) -> HRESULT;
         }
         #[guid(0x21b501a0_0ec7_46c9_92c3_a2bc784c54b9)]
         interface ISpSerializeState: IUnknown {
@@ -2174,7 +2174,7 @@ mod Windows {
             ullRecognitionStreamPos: u64,
             ulStreamNumber: u32,
             ulNumActive: u32,
-            clsidEngine: CLSID,
+            clsidEngine: GUID,
             cLangIDs: u32,
             aLangID: [u16; 20],
             ullRecognitionStreamTime: u64,

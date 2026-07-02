@@ -793,7 +793,7 @@ mod Windows {
         }
         #[guid(0xf90a6130_b658_11d2_ae49_0000f8754b99)]
         interface IAMDeviceRemoval: IUnknown {
-            fn DeviceInfo(&self, pclsidInterfaceClass: *mut CLSID, pwszSymbolicLink: *mut LPWSTR) -> HRESULT;
+            fn DeviceInfo(&self, pclsidInterfaceClass: *mut GUID, pwszSymbolicLink: *mut LPWSTR) -> HRESULT;
             fn Reassociate(&self) -> HRESULT;
             fn Disassociate(&self) -> HRESULT;
         }
@@ -861,7 +861,7 @@ mod Windows {
         }
         #[guid(0x632105fa_072e_11d3_8af9_00c04fb6bd3d)]
         interface IAMGraphStreams: IUnknown {
-            fn FindUpstreamInterface(&self, pPin: IPin, riid: *const IID, ppvInterface: *mut *mut void, dwFlags: u32) -> HRESULT;
+            fn FindUpstreamInterface(&self, pPin: IPin, riid: *const GUID, ppvInterface: *mut *mut void, dwFlags: u32) -> HRESULT;
             fn SyncUsingStreamOffset(&self, bUseStreamOffset: BOOL) -> HRESULT;
             fn SetMaxGraphLatency(&self, rtMaxGraphLatency: REFERENCE_TIME) -> HRESULT;
         }
@@ -886,12 +886,12 @@ mod Windows {
         }
         #[guid(0x0e26a181_f40c_4635_8786_976284b52981)]
         interface IAMPluginControl: IUnknown {
-            fn GetPreferredClsid(&self, subType: *const GUID, clsid: *mut CLSID) -> HRESULT;
-            fn GetPreferredClsidByIndex(&self, index: u32, subType: *mut GUID, clsid: *mut CLSID) -> HRESULT;
-            fn SetPreferredClsid(&self, subType: *const GUID, #[opt] clsid: *const CLSID) -> HRESULT;
-            fn IsDisabled(&self, clsid: *const IID) -> HRESULT;
-            fn GetDisabledByIndex(&self, index: u32, clsid: *mut CLSID) -> HRESULT;
-            fn SetDisabled(&self, clsid: *const IID, disabled: BOOL) -> HRESULT;
+            fn GetPreferredClsid(&self, subType: *const GUID, clsid: *mut GUID) -> HRESULT;
+            fn GetPreferredClsidByIndex(&self, index: u32, subType: *mut GUID, clsid: *mut GUID) -> HRESULT;
+            fn SetPreferredClsid(&self, subType: *const GUID, #[opt] clsid: *const GUID) -> HRESULT;
+            fn IsDisabled(&self, clsid: *const GUID) -> HRESULT;
+            fn GetDisabledByIndex(&self, index: u32, clsid: *mut GUID) -> HRESULT;
+            fn SetDisabled(&self, clsid: *const GUID, disabled: BOOL) -> HRESULT;
             fn IsLegacyDisabled(&self, dllName: PCWSTR) -> HRESULT;
         }
         #[guid(0xf185fe76_e64e_11d2_b76e_00c04fb6bd3d)]
@@ -1081,7 +1081,7 @@ mod Windows {
             fn SetFiltergraph(&self, pfg: IGraphBuilder) -> HRESULT;
             fn GetFiltergraph(&self, ppfg: *mut IGraphBuilder) -> HRESULT;
             fn SetOutputFileName(&self, pType: *const GUID, lpstrFile: PCWSTR, ppf: *mut IBaseFilter, ppSink: *mut IFileSinkFilter) -> HRESULT;
-            fn FindInterface(&self, #[opt] pCategory: *const GUID, pf: IBaseFilter, riid: *const IID, ppint: *mut *mut void) -> HRESULT;
+            fn FindInterface(&self, #[opt] pCategory: *const GUID, pf: IBaseFilter, riid: *const GUID, ppint: *mut *mut void) -> HRESULT;
             fn RenderStream(&self, #[opt] pCategory: *const GUID, pSource: IUnknown, pfCompressor: IBaseFilter, pfRenderer: IBaseFilter) -> HRESULT;
             fn ControlStream(&self, #[opt] pCategory: *const GUID, pFilter: IBaseFilter, pstart: *const REFERENCE_TIME, pstop: *const REFERENCE_TIME, wStartCookie: u16, wStopCookie: u16) -> HRESULT;
             fn AllocCapFile(&self, lpstr: PCWSTR, dwlSize: DWORDLONG) -> HRESULT;
@@ -1092,7 +1092,7 @@ mod Windows {
             fn SetFiltergraph(&self, pfg: IGraphBuilder) -> HRESULT;
             fn GetFiltergraph(&self, ppfg: *mut IGraphBuilder) -> HRESULT;
             fn SetOutputFileName(&self, pType: *const GUID, lpstrFile: PCWSTR, ppf: *mut IBaseFilter, ppSink: *mut IFileSinkFilter) -> HRESULT;
-            fn FindInterface(&self, #[opt] pCategory: *const GUID, #[opt] pType: *const GUID, pf: IBaseFilter, riid: *const IID, ppint: *mut *mut void) -> HRESULT;
+            fn FindInterface(&self, #[opt] pCategory: *const GUID, #[opt] pType: *const GUID, pf: IBaseFilter, riid: *const GUID, ppint: *mut *mut void) -> HRESULT;
             fn RenderStream(&self, #[opt] pCategory: *const GUID, pType: *const GUID, pSource: IUnknown, pfCompressor: IBaseFilter, pfRenderer: IBaseFilter) -> HRESULT;
             fn ControlStream(&self, pCategory: *const GUID, pType: *const GUID, pFilter: IBaseFilter, #[opt] pstart: *const REFERENCE_TIME, #[opt] pstop: *const REFERENCE_TIME, wStartCookie: u16, wStopCookie: u16) -> HRESULT;
             fn AllocCapFile(&self, lpstr: PCWSTR, dwlSize: DWORDLONG) -> HRESULT;
@@ -1133,7 +1133,7 @@ mod Windows {
         }
         #[guid(0x29840822_5b84_11d0_bd3b_00a0c911ce86)]
         interface ICreateDevEnum: IUnknown {
-            fn CreateClassEnumerator(&self, clsidDeviceClass: *const IID, ppEnumMoniker: *mut IEnumMoniker, dwFlags: u32) -> HRESULT;
+            fn CreateClassEnumerator(&self, clsidDeviceClass: *const GUID, ppEnumMoniker: *mut IEnumMoniker, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x153acc21_d83b_11d1_82bf_00a0c9696c8f)]
         interface IDDrawExclModeVideo: IUnknown {
@@ -1272,7 +1272,7 @@ mod Windows {
         #[guid(0xfcc152b6_f372_11d0_8e00_00c04fd7c08b)]
         interface IDvdGraphBuilder: IUnknown {
             fn GetFiltergraph(&self, ppGB: *mut IGraphBuilder) -> HRESULT;
-            fn GetDvdInterface(&self, riid: *const IID, ppvIF: *mut *mut void) -> HRESULT;
+            fn GetDvdInterface(&self, riid: *const GUID, ppvIF: *mut *mut void) -> HRESULT;
             fn RenderDvdVideoVolume(&self, lpcwszPathName: PCWSTR, dwFlags: u32, pStatus: *mut AM_DVD_RENDERSTATUS) -> HRESULT;
         }
         #[guid(0xa70efe60_e2a3_11d0_a9be_00aa0061be93)]
@@ -1438,21 +1438,21 @@ mod Windows {
         }
         #[guid(0x56a868a3_0ad4_11ce_b03a_0020af0ba770)]
         interface IFilterMapper: IUnknown {
-            fn RegisterFilter(&self, clsid: CLSID, Name: PCWSTR, dwMerit: u32) -> HRESULT;
-            fn RegisterFilterInstance(&self, clsid: CLSID, Name: PCWSTR, MRId: *mut CLSID) -> HRESULT;
-            fn RegisterPin(&self, Filter: CLSID, Name: PCWSTR, bRendered: BOOL, bOutput: BOOL, bZero: BOOL, bMany: BOOL, ConnectsToFilter: CLSID, ConnectsToPin: PCWSTR) -> HRESULT;
-            fn RegisterPinType(&self, clsFilter: CLSID, strName: PCWSTR, clsMajorType: CLSID, clsSubType: CLSID) -> HRESULT;
-            fn UnregisterFilter(&self, Filter: CLSID) -> HRESULT;
-            fn UnregisterFilterInstance(&self, MRId: CLSID) -> HRESULT;
-            fn UnregisterPin(&self, Filter: CLSID, Name: PCWSTR) -> HRESULT;
-            fn EnumMatchingFilters(&self, ppEnum: *mut IEnumRegFilters, dwMerit: u32, bInputNeeded: BOOL, clsInMaj: CLSID, clsInSub: CLSID, bRender: BOOL, bOututNeeded: BOOL, clsOutMaj: CLSID, clsOutSub: CLSID) -> HRESULT;
+            fn RegisterFilter(&self, clsid: GUID, Name: PCWSTR, dwMerit: u32) -> HRESULT;
+            fn RegisterFilterInstance(&self, clsid: GUID, Name: PCWSTR, MRId: *mut GUID) -> HRESULT;
+            fn RegisterPin(&self, Filter: GUID, Name: PCWSTR, bRendered: BOOL, bOutput: BOOL, bZero: BOOL, bMany: BOOL, ConnectsToFilter: GUID, ConnectsToPin: PCWSTR) -> HRESULT;
+            fn RegisterPinType(&self, clsFilter: GUID, strName: PCWSTR, clsMajorType: GUID, clsSubType: GUID) -> HRESULT;
+            fn UnregisterFilter(&self, Filter: GUID) -> HRESULT;
+            fn UnregisterFilterInstance(&self, MRId: GUID) -> HRESULT;
+            fn UnregisterPin(&self, Filter: GUID, Name: PCWSTR) -> HRESULT;
+            fn EnumMatchingFilters(&self, ppEnum: *mut IEnumRegFilters, dwMerit: u32, bInputNeeded: BOOL, clsInMaj: GUID, clsInSub: GUID, bRender: BOOL, bOututNeeded: BOOL, clsOutMaj: GUID, clsOutSub: GUID) -> HRESULT;
         }
         #[guid(0xb79bb0b0_33c1_11d1_abe1_00a0c905f375)]
         interface IFilterMapper2: IUnknown {
-            fn CreateCategory(&self, clsidCategory: *const IID, dwCategoryMerit: u32, Description: PCWSTR) -> HRESULT;
-            fn UnregisterFilter(&self, pclsidCategory: *const CLSID, szInstance: PCWSTR, Filter: *const IID) -> HRESULT;
-            fn RegisterFilter(&self, clsidFilter: *const IID, Name: PCWSTR, #[in] #[out] #[opt] ppMoniker: *mut IMoniker, pclsidCategory: *const CLSID, szInstance: PCWSTR, prf2: *const REGFILTER2) -> HRESULT;
-            fn EnumMatchingFilters(&self, ppEnum: *mut IEnumMoniker, dwFlags: u32, bExactMatch: BOOL, dwMerit: u32, bInputNeeded: BOOL, cInputTypes: u32, #[opt] pInputTypes: *const GUID, #[opt] pMedIn: *const REGPINMEDIUM, #[opt] pPinCategoryIn: *const CLSID, bRender: BOOL, bOutputNeeded: BOOL, cOutputTypes: u32, #[opt] pOutputTypes: *const GUID, #[opt] pMedOut: *const REGPINMEDIUM, #[opt] pPinCategoryOut: *const CLSID) -> HRESULT;
+            fn CreateCategory(&self, clsidCategory: *const GUID, dwCategoryMerit: u32, Description: PCWSTR) -> HRESULT;
+            fn UnregisterFilter(&self, pclsidCategory: *const GUID, szInstance: PCWSTR, Filter: *const GUID) -> HRESULT;
+            fn RegisterFilter(&self, clsidFilter: *const GUID, Name: PCWSTR, #[in] #[out] #[opt] ppMoniker: *mut IMoniker, pclsidCategory: *const GUID, szInstance: PCWSTR, prf2: *const REGFILTER2) -> HRESULT;
+            fn EnumMatchingFilters(&self, ppEnum: *mut IEnumMoniker, dwFlags: u32, bExactMatch: BOOL, dwMerit: u32, bInputNeeded: BOOL, cInputTypes: u32, #[opt] pInputTypes: *const GUID, #[opt] pMedIn: *const REGPINMEDIUM, #[opt] pPinCategoryIn: *const GUID, bRender: BOOL, bOutputNeeded: BOOL, cOutputTypes: u32, #[opt] pOutputTypes: *const GUID, #[opt] pMedOut: *const REGPINMEDIUM, #[opt] pPinCategoryOut: *const GUID) -> HRESULT;
         }
         #[guid(0xb79bb0b1_33c1_11d1_abe1_00a0c905f375)]
         interface IFilterMapper3: IFilterMapper2 {
@@ -1958,7 +1958,7 @@ mod Windows {
         }
         type REFTIME = f64;
         struct REGFILTER {
-            Clsid: CLSID,
+            Clsid: GUID,
             Name: LPWSTR,
         }
         struct REGFILTER2 {
@@ -1981,7 +1981,7 @@ mod Windows {
             bOutput: BOOL,
             bZero: BOOL,
             bMany: BOOL,
-            clsConnectsToFilter: *const CLSID,
+            clsConnectsToFilter: *const GUID,
             strConnectsToPin: *const u16,
             nMediaTypes: u32,
             lpMediaType: *const REGPINTYPES,
@@ -1993,16 +1993,16 @@ mod Windows {
             lpMediaType: *const REGPINTYPES,
             nMediums: u32,
             lpMedium: *const REGPINMEDIUM,
-            clsPinCategory: *const CLSID,
+            clsPinCategory: *const GUID,
         }
         struct REGPINMEDIUM {
-            clsMedium: CLSID,
+            clsMedium: GUID,
             dw1: u32,
             dw2: u32,
         }
         struct REGPINTYPES {
-            clsMajorType: *const CLSID,
-            clsMinorType: *const CLSID,
+            clsMajorType: *const GUID,
+            clsMinorType: *const GUID,
         }
         const REG_PINFLAG_B_MANY: i32 = 4;
         const REG_PINFLAG_B_OUTPUT: i32 = 8;

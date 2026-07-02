@@ -302,7 +302,7 @@ mod Windows {
         #[guid(0x23bc3f0a_698b_4357_886b_f24d50671334)]
         interface IWICComponentInfo: IUnknown {
             fn GetComponentType(&self, pType: *mut WICComponentType) -> HRESULT;
-            fn GetCLSID(&self, pclsid: *mut CLSID) -> HRESULT;
+            fn GetCLSID(&self, pclsid: *mut GUID) -> HRESULT;
             fn GetSigningStatus(&self, pStatus: *mut u32) -> HRESULT;
             fn GetAuthor(&self, cchAuthor: u32, #[in] #[out] wzAuthor: *mut u16, pcchActual: *mut u32) -> HRESULT;
             fn GetVendorGUID(&self, pguidVendor: *mut GUID) -> HRESULT;
@@ -312,9 +312,9 @@ mod Windows {
         }
         #[guid(0xcaf65cc4_8ebe_4718_a21f_8dbf40bb7e25)]
         interface IWICD3DTextureSource: IUnknown {
-            fn GetTexture(&self, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: *const IID, ppTexture: *mut *mut void) -> HRESULT;
-            fn GetTransformedTexture(&self, #[opt] prc: *const WICRect, uiWidth: u32, uiHeight: u32, #[opt] pguidDstFormat: *const WICPixelFormatGUID, dstTransform: WICBitmapTransformOptions, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: *const IID, ppTexture: *mut *mut void) -> HRESULT;
-            fn DoesSupportD3DDeviceType(&self, riid: *const IID, pfIsSupported: *mut BOOL) -> HRESULT;
+            fn GetTexture(&self, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: *const GUID, ppTexture: *mut *mut void) -> HRESULT;
+            fn GetTransformedTexture(&self, #[opt] prc: *const WICRect, uiWidth: u32, uiHeight: u32, #[opt] pguidDstFormat: *const WICPixelFormatGUID, dstTransform: WICBitmapTransformOptions, pD3DDevice: IUnknown, #[opt] pID3DTextureOptions: IPropertyBag2, riid: *const GUID, ppTexture: *mut *mut void) -> HRESULT;
+            fn DoesSupportD3DDeviceType(&self, riid: *const GUID, pfIsSupported: *mut BOOL) -> HRESULT;
             fn GetD3DTextureOptions(&self, ppID3DTextureOptions: *mut IPropertyBag2) -> HRESULT;
         }
         #[guid(0x409cd537_8532_40cb_9774_e2feb2df4e9c)]
@@ -420,7 +420,7 @@ mod Windows {
             fn CreateDecoderFromFilename(&self, wzFilename: PCWSTR, pguidVendor: *const GUID, dwDesiredAccess: u32, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromStream(&self, pIStream: IStream, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromFileHandle(&self, hFile: usize, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
-            fn CreateComponentInfo(&self, clsidComponent: *const IID, ppIInfo: *mut IWICComponentInfo) -> HRESULT;
+            fn CreateComponentInfo(&self, clsidComponent: *const GUID, ppIInfo: *mut IWICComponentInfo) -> HRESULT;
             fn CreateDecoder(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateEncoder(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, #[retval] ppIEncoder: *mut IWICBitmapEncoder) -> HRESULT;
             fn CreatePalette(&self, ppIPalette: *mut IWICPalette) -> HRESULT;

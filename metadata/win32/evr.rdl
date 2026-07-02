@@ -31,7 +31,7 @@ mod Windows {
         }
         #[guid(0xfa993889_4383_415a_a930_dd472a8cf6f7)]
         interface IMFTopologyServiceLookup: IUnknown {
-            fn LookupService(&self, Type: MF_SERVICE_LOOKUP_TYPE, dwIndex: u32, guidService: *const GUID, riid: *const IID, ppvObjects: *mut LPVOID, #[in] #[out] pnObjects: *mut u32) -> HRESULT;
+            fn LookupService(&self, Type: MF_SERVICE_LOOKUP_TYPE, dwIndex: u32, guidService: *const GUID, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvObjects: *mut *mut void, #[in] #[out] pnObjects: *mut u32) -> HRESULT;
         }
         #[guid(0xfa99388a_4383_415a_a930_dd472a8cf6f7)]
         interface IMFTopologyServiceLookupClient: IUnknown {
@@ -40,7 +40,7 @@ mod Windows {
         }
         #[guid(0xa38d9567_5a9c_4f3c_b293_8eb415b279ba)]
         interface IMFVideoDeviceID: IUnknown {
-            fn GetDeviceID(&self, pDeviceID: *mut IID) -> HRESULT;
+            fn GetDeviceID(&self, pDeviceID: *mut GUID) -> HRESULT;
         }
         #[guid(0xa490b1e4_ab84_4d31_a1b2_181e03b1077a)]
         interface IMFVideoDisplayControl: IUnknown {
@@ -87,15 +87,15 @@ mod Windows {
             fn InitializeRenderer(&self, #[opt] pVideoMixer: IMFTransform, #[opt] pVideoPresenter: IMFVideoPresenter) -> HRESULT;
         }
         #[library("")]
-        extern "C" fn MFCreateVideoMixer(#[opt] pOwner: IUnknown, riidDevice: *const IID, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern "C" fn MFCreateVideoMixer(#[opt] pOwner: IUnknown, riidDevice: *const GUID, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern "C" fn MFCreateVideoMixerAndPresenter(#[opt] pMixerOwner: IUnknown, #[opt] pPresenterOwner: IUnknown, riidMixer: *const IID, ppvVideoMixer: *mut *mut void, riidPresenter: *const IID, ppvVideoPresenter: *mut *mut void) -> HRESULT;
+        extern "C" fn MFCreateVideoMixerAndPresenter(#[opt] pMixerOwner: IUnknown, #[opt] pPresenterOwner: IUnknown, riidMixer: *const GUID, ppvVideoMixer: *mut *mut void, riidPresenter: *const GUID, ppvVideoPresenter: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern "C" fn MFCreateVideoPresenter(#[opt] pOwner: IUnknown, riidDevice: *const IID, riid: *const IID, ppVideoPresenter: *mut *mut void) -> HRESULT;
+        extern "C" fn MFCreateVideoPresenter(#[opt] pOwner: IUnknown, riidDevice: *const GUID, riid: *const GUID, ppVideoPresenter: *mut *mut void) -> HRESULT;
         #[library("MF.dll")]
-        extern "C" fn MFCreateVideoRenderer(riidRenderer: *const IID, ppVideoRenderer: *mut *mut void) -> HRESULT;
+        extern "C" fn MFCreateVideoRenderer(riidRenderer: *const GUID, ppVideoRenderer: *mut *mut void) -> HRESULT;
         #[library("")]
-        extern "C" fn MFCreateVideoSampleAllocator(riid: *const IID, ppSampleAllocator: *mut *mut void) -> HRESULT;
+        extern "C" fn MFCreateVideoSampleAllocator(riid: *const GUID, ppSampleAllocator: *mut *mut void) -> HRESULT;
         #[library("")]
         extern "C" fn MFCreateVideoSampleFromSurface(pUnkSurface: IUnknown, ppSample: *mut IMFSample) -> HRESULT;
         const MFEVRDLL: u32 = 0;

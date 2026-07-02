@@ -424,7 +424,7 @@ mod Windows {
         #[packed(1)]
         struct FILEDESCRIPTORA {
             dwFlags: u32,
-            clsid: CLSID,
+            clsid: GUID,
             sizel: SIZEL,
             pointl: POINTL,
             dwFileAttributes: u32,
@@ -438,7 +438,7 @@ mod Windows {
         #[packed(1)]
         struct FILEDESCRIPTORW {
             dwFlags: u32,
-            clsid: CLSID,
+            clsid: GUID,
             sizel: SIZEL,
             pointl: POINTL,
             dwFileAttributes: u32,
@@ -497,7 +497,7 @@ mod Windows {
         }
         #[guid(0xf490eb00_1240_11d1_9888_006097deacf9)]
         interface IActiveDesktop: IUnknown {
-            fn QueryInterface(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn QueryInterface(&self, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> u32;
             fn Release(&self) -> u32;
             fn ApplyChanges(&self, dwFlags: u32) -> HRESULT;
@@ -1242,19 +1242,19 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHAlloc(cb: usize) -> *mut void;
         #[library("SHELL32.dll")]
-        extern fn SHBindToFolderIDListParent(#[opt] psfRoot: IShellFolder, pidl: *const ITEMIDLIST, riid: *const IID, ppv: *mut *mut void, ppidlLast: *mut LPCITEMIDLIST) -> HRESULT;
+        extern fn SHBindToFolderIDListParent(#[opt] psfRoot: IShellFolder, pidl: *const ITEMIDLIST, riid: *const GUID, ppv: *mut *mut void, ppidlLast: *mut LPCITEMIDLIST) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHBindToFolderIDListParentEx(#[opt] psfRoot: IShellFolder, pidl: *const ITEMIDLIST, #[opt] ppbc: IBindCtx, riid: *const IID, ppv: *mut *mut void, ppidlLast: *mut LPCITEMIDLIST) -> HRESULT;
+        extern fn SHBindToFolderIDListParentEx(#[opt] psfRoot: IShellFolder, pidl: *const ITEMIDLIST, #[opt] ppbc: IBindCtx, riid: *const GUID, ppv: *mut *mut void, ppidlLast: *mut LPCITEMIDLIST) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHBindToObject(#[opt] psf: IShellFolder, pidl: *const ITEMIDLIST, #[opt] pbc: IBindCtx, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHBindToObject(#[opt] psf: IShellFolder, pidl: *const ITEMIDLIST, #[opt] pbc: IBindCtx, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHBindToParent(pidl: *const ITEMIDLIST, riid: *const IID, ppv: *mut *mut void, ppidlLast: *mut LPCITEMIDLIST) -> HRESULT;
+        extern fn SHBindToParent(pidl: *const ITEMIDLIST, riid: *const GUID, ppv: *mut *mut void, ppidlLast: *mut LPCITEMIDLIST) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHBrowseForFolderA(lpbi: *const BROWSEINFOA) -> LPITEMIDLIST;
         #[library("SHELL32.dll")]
         extern fn SHBrowseForFolderW(lpbi: *const BROWSEINFOW) -> LPITEMIDLIST;
         #[library("SHELL32.dll")]
-        extern fn SHCLSIDFromString(psz: PCWSTR, pclsid: *mut CLSID) -> HRESULT;
+        extern fn SHCLSIDFromString(psz: PCWSTR, pclsid: *mut GUID) -> HRESULT;
         const SHCNEE_MSI_CHANGE: u32 = 4;
         const SHCNEE_MSI_UNINSTALL: u32 = 5;
         const SHCNEE_ORDERCHANGED: u32 = 2;
@@ -1334,11 +1334,11 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHCloneSpecialIDList(#[Windows::Win32::Foundation::Metadata::Reserved] hwnd: HWND, csidl: i32, fCreate: BOOL) -> LPITEMIDLIST;
         #[library("SHELL32.dll")]
-        extern fn SHCoCreateInstance(#[opt] pszCLSID: PCWSTR, #[opt] pclsid: *const CLSID, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHCoCreateInstance(#[opt] pszCLSID: PCWSTR, #[opt] pclsid: *const GUID, #[opt] pUnkOuter: IUnknown, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHCreateDataObject(#[opt] pidlFolder: *const ITEMIDLIST, cidl: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, #[opt] pdtInner: IDataObject, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHCreateDataObject(#[opt] pidlFolder: *const ITEMIDLIST, cidl: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, #[opt] pdtInner: IDataObject, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHCreateDefaultContextMenu(pdcm: *const DEFCONTEXTMENU, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHCreateDefaultContextMenu(pdcm: *const DEFCONTEXTMENU, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHCreateDirectory(#[opt] hwnd: HWND, pszPath: PCWSTR) -> i32;
         #[library("SHELL32.dll")]
@@ -1346,9 +1346,9 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHCreateDirectoryExW(#[opt] hwnd: HWND, pszPath: PCWSTR, #[opt] psa: *const SECURITY_ATTRIBUTES) -> i32;
         #[library("")]
-        extern fn SHCreateFileExtractIconA(pszFile: PCSTR, dwFileAttributes: u32, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHCreateFileExtractIconA(pszFile: PCSTR, dwFileAttributes: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHCreateFileExtractIconW(pszFile: PCWSTR, dwFileAttributes: u32, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHCreateFileExtractIconW(pszFile: PCWSTR, dwFileAttributes: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHCreateShellFolderView(pcsfv: *const SFV_CREATE, ppsv: *mut IShellView) -> HRESULT;
         #[library("SHELL32.dll")]
@@ -1359,7 +1359,7 @@ mod Windows {
         extern fn SHCreateStdEnumFmtEtc(cfmt: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] afmt: [FORMATETC; 0], ppenumFormatEtc: *mut IEnumFORMATETC) -> HRESULT;
         struct SHDESCRIPTIONID {
             dwDescriptionId: u32,
-            clsid: CLSID,
+            clsid: GUID,
         }
         const SHDID_COMPUTER_AUDIO: u32 = 19;
         const SHDID_COMPUTER_CDROM: u32 = 10;
@@ -1471,7 +1471,7 @@ mod Windows {
             pszWebViewTemplateVersion: LPWSTR,
             pszInfoTip: LPWSTR,
             cchInfoTip: u32,
-            pclsid: *mut CLSID,
+            pclsid: *mut GUID,
             dwFlags: u32,
             pszIconFile: LPWSTR,
             cchIconFile: u32,
@@ -1524,7 +1524,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHGetKnownFolderIDList(rfid: *const KNOWNFOLDERID, dwFlags: u32, #[opt] hToken: HANDLE, ppidl: *mut LPITEMIDLIST) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHGetKnownFolderItem(rfid: *const KNOWNFOLDERID, flags: KNOWN_FOLDER_FLAG, #[opt] hToken: HANDLE, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHGetKnownFolderItem(rfid: *const KNOWNFOLDERID, flags: KNOWN_FOLDER_FLAG, #[opt] hToken: HANDLE, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHGetKnownFolderPath(rfid: *const KNOWNFOLDERID, dwFlags: u32, #[opt] hToken: HANDLE, ppszPath: *mut PWSTR) -> HRESULT;
         #[library("SHELL32.dll")]
@@ -1556,7 +1556,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHLimitInputEdit(hwndEdit: HWND, psf: IShellFolder) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHLoadInProc(rclsid: *const IID) -> HRESULT;
+        extern fn SHLoadInProc(rclsid: *const GUID) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHMapPIDLToSystemImageListIndex(pshf: IShellFolder, pidl: *const ITEMIDLIST, #[opt] piIndexSel: *mut i32) -> i32;
         const SHOP_FILEPATH: u32 = 2;
@@ -1582,7 +1582,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHPathPrepareForWriteW(#[opt] hwnd: HWND, #[opt] punkEnableModless: IUnknown, pszPath: PCWSTR, dwFlags: u32) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHPropStgCreate(psstg: IPropertySetStorage, fmtid: *const IID, #[opt] pclsid: *const CLSID, grfFlags: u32, grfMode: u32, dwDisposition: u32, ppstg: *mut IPropertyStorage, #[opt] puCodePage: *mut u32) -> HRESULT;
+        extern fn SHPropStgCreate(psstg: IPropertySetStorage, fmtid: *const GUID, #[opt] pclsid: *const GUID, grfFlags: u32, grfMode: u32, dwDisposition: u32, ppstg: *mut IPropertyStorage, #[opt] puCodePage: *mut u32) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHPropStgReadMultiple(pps: IPropertyStorage, uCodePage: u32, cpspec: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpspec: [PROPSPEC; 0], rgvar: [PROPVARIANT; 0]) -> HRESULT;
         #[library("SHELL32.dll")]
@@ -1661,7 +1661,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SignalFileOpen(pidl: *const ITEMIDLIST) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn StgMakeUniqueName(pstgParent: IStorage, pszFileSpec: PCWSTR, grfMode: u32, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn StgMakeUniqueName(pstgParent: IStorage, pszFileSpec: PCWSTR, grfMode: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         const VALIDATEUNC_CONNECT: u32 = 1;
         const VALIDATEUNC_NOUI: u32 = 2;
         const VALIDATEUNC_PERSIST: u32 = 8;
