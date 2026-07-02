@@ -10,7 +10,7 @@ mod Windows {
             ACTIVATIONTYPE_FROM_STREAM = 8,
             ACTIVATIONTYPE_FROM_FILE = 16,
         }
-        type APARTMENTID = DWORD;
+        type APARTMENTID = u32;
         #[repr(i32)]
         enum APTTYPE {
             APTTYPE_CURRENT = -1,
@@ -57,10 +57,10 @@ mod Windows {
             fn Finish_Push(&self) -> HRESULT;
         }
         struct COSERVERINFO {
-            dwReserved1: DWORD,
+            dwReserved1: u32,
             pwszName: LPWSTR,
             pAuthInfo: *mut COAUTHINFO,
-            dwReserved2: DWORD,
+            dwReserved2: u32,
         }
         #[repr(i32)]
         enum CO_MARSHALING_CONTEXT_ATTRIBUTES {
@@ -160,7 +160,7 @@ mod Windows {
         }
         #[guid(0x00000017_0000_0000_c000_000000000046)]
         interface IActivationFilter: IUnknown {
-            fn HandleActivation(&self, dwActivationType: DWORD, rclsid: *const IID, pReplacementClsId: *mut CLSID) -> HRESULT;
+            fn HandleActivation(&self, dwActivationType: u32, rclsid: *const IID, pReplacementClsId: *mut CLSID) -> HRESULT;
         }
         #[guid(0x00000148_0000_0000_c000_000000000046)]
         interface IAddrExclusionControl: IUnknown {
@@ -188,7 +188,7 @@ mod Windows {
         interface IAsyncRpcChannelBuffer: IRpcChannelBuffer2 {
             fn Send(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pSync: ISynchronize, pulStatus: *mut ULONG) -> HRESULT;
             fn Receive(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pulStatus: *mut ULONG) -> HRESULT;
-            fn GetDestCtxEx(&self, pMsg: *const RPCOLEMESSAGE, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
+            fn GetDestCtxEx(&self, pMsg: *const RPCOLEMESSAGE, pdwDestContext: *mut u32, ppvDestContext: *mut *mut void) -> HRESULT;
         }
         #[guid(0x1c733a30_2a1c_11ce_ade5_00aa0044773d)]
         interface ICallFactory: IUnknown {
@@ -203,15 +203,15 @@ mod Windows {
         interface IChannelHook: IUnknown {
             fn ClientGetSize(&self, uExtent: *const GUID, riid: *const IID, pDataSize: *mut ULONG);
             fn ClientFillBuffer(&self, uExtent: *const GUID, riid: *const IID, #[in] #[out] pDataSize: *mut ULONG, pDataBuffer: *const void);
-            fn ClientNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, pDataBuffer: *const void, lDataRep: DWORD, hrFault: HRESULT);
-            fn ServerNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, pDataBuffer: *const void, lDataRep: DWORD);
+            fn ClientNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, pDataBuffer: *const void, lDataRep: u32, hrFault: HRESULT);
+            fn ServerNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, pDataBuffer: *const void, lDataRep: u32);
             fn ServerGetSize(&self, uExtent: *const GUID, riid: *const IID, hrFault: HRESULT, pDataSize: *mut ULONG);
             fn ServerFillBuffer(&self, uExtent: *const GUID, riid: *const IID, #[in] #[out] pDataSize: *mut ULONG, pDataBuffer: *const void, hrFault: HRESULT);
         }
         #[guid(0x0000013d_0000_0000_c000_000000000046)]
         interface IClientSecurity: IUnknown {
-            fn QueryBlanket(&self, pProxy: IUnknown, pAuthnSvc: *mut DWORD, #[opt] pAuthzSvc: *mut DWORD, pServerPrincName: *mut *mut OLECHAR, #[opt] pAuthnLevel: *mut DWORD, #[opt] pImpLevel: *mut DWORD, pAuthInfo: *mut *mut void, #[opt] pCapabilites: *mut DWORD) -> HRESULT;
-            fn SetBlanket(&self, pProxy: IUnknown, dwAuthnSvc: DWORD, dwAuthzSvc: DWORD, pServerPrincName: *const OLECHAR, dwAuthnLevel: DWORD, dwImpLevel: DWORD, #[opt] pAuthInfo: *const void, dwCapabilities: DWORD) -> HRESULT;
+            fn QueryBlanket(&self, pProxy: IUnknown, pAuthnSvc: *mut u32, #[opt] pAuthzSvc: *mut u32, pServerPrincName: *mut *mut OLECHAR, #[opt] pAuthnLevel: *mut u32, #[opt] pImpLevel: *mut u32, pAuthInfo: *mut *mut void, #[opt] pCapabilites: *mut u32) -> HRESULT;
+            fn SetBlanket(&self, pProxy: IUnknown, dwAuthnSvc: u32, dwAuthzSvc: u32, pServerPrincName: *const OLECHAR, dwAuthnLevel: u32, dwImpLevel: u32, #[opt] pAuthInfo: *const void, dwCapabilities: u32) -> HRESULT;
             fn CopyProxy(&self, pProxy: IUnknown, ppCopy: *mut IUnknown) -> HRESULT;
         }
         #[guid(0x000001ce_0000_0000_c000_000000000046)]
@@ -239,16 +239,16 @@ mod Windows {
         }
         #[guid(0x00000019_0000_0000_c000_000000000046)]
         interface IExternalConnection: IUnknown {
-            fn AddConnection(&self, extconn: DWORD, reserved: DWORD) -> DWORD;
-            fn ReleaseConnection(&self, extconn: DWORD, reserved: DWORD, fLastReleaseCloses: BOOL) -> DWORD;
+            fn AddConnection(&self, extconn: u32, reserved: u32) -> u32;
+            fn ReleaseConnection(&self, extconn: u32, reserved: u32, fLastReleaseCloses: BOOL) -> u32;
         }
         #[guid(0x00000040_0000_0000_c000_000000000046)]
         interface IFastRundown: IUnknown {}
         #[guid(0x00000146_0000_0000_c000_000000000046)]
         interface IGlobalInterfaceTable: IUnknown {
-            fn RegisterInterfaceInGlobal(&self, pUnk: IUnknown, riid: *const IID, pdwCookie: *mut DWORD) -> HRESULT;
-            fn RevokeInterfaceFromGlobal(&self, dwCookie: DWORD) -> HRESULT;
-            fn GetInterfaceFromGlobal(&self, dwCookie: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn RegisterInterfaceInGlobal(&self, pUnk: IUnknown, riid: *const IID, pdwCookie: *mut u32) -> HRESULT;
+            fn RevokeInterfaceFromGlobal(&self, dwCookie: u32) -> HRESULT;
+            fn GetInterfaceFromGlobal(&self, dwCookie: u32, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0000015b_0000_0000_c000_000000000046)]
         interface IGlobalOptions: IUnknown {
@@ -276,12 +276,12 @@ mod Windows {
         }
         #[guid(0x00000003_0000_0000_c000_000000000046)]
         interface IMarshal: IUnknown {
-            fn GetUnmarshalClass(&self, riid: *const IID, #[opt] pv: *const void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: DWORD, pCid: *mut CLSID) -> HRESULT;
-            fn GetMarshalSizeMax(&self, riid: *const IID, #[opt] pv: *const void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: DWORD, pSize: *mut DWORD) -> HRESULT;
-            fn MarshalInterface(&self, pStm: IStream, riid: *const IID, #[opt] pv: *const void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: DWORD) -> HRESULT;
+            fn GetUnmarshalClass(&self, riid: *const IID, #[opt] pv: *const void, dwDestContext: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: u32, pCid: *mut CLSID) -> HRESULT;
+            fn GetMarshalSizeMax(&self, riid: *const IID, #[opt] pv: *const void, dwDestContext: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: u32, pSize: *mut u32) -> HRESULT;
+            fn MarshalInterface(&self, pStm: IStream, riid: *const IID, #[opt] pv: *const void, dwDestContext: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: u32) -> HRESULT;
             fn UnmarshalInterface(&self, pStm: IStream, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn ReleaseMarshalData(&self, pStm: IStream) -> HRESULT;
-            fn DisconnectObject(&self, dwReserved: DWORD) -> HRESULT;
+            fn DisconnectObject(&self, dwReserved: u32) -> HRESULT;
         }
         #[guid(0x000001cf_0000_0000_c000_000000000046)]
         interface IMarshal2: IMarshal {}
@@ -322,23 +322,23 @@ mod Windows {
         }
         #[guid(0x72380d55_8d2b_43a3_8513_2b6ef31434e9)]
         interface IProcessInitControl: IUnknown {
-            fn ResetInitializerTimeout(&self, dwSecondsRemaining: DWORD) -> HRESULT;
+            fn ResetInitializerTimeout(&self, dwSecondsRemaining: u32) -> HRESULT;
         }
         #[guid(0xeb0cb9e8_7996_11d2_872e_0000f8080859)]
         interface IReleaseMarshalBuffers: IUnknown {
-            fn ReleaseMarshalBuffer(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, dwFlags: DWORD, #[opt] pChnl: IUnknown) -> HRESULT;
+            fn ReleaseMarshalBuffer(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, dwFlags: u32, #[opt] pChnl: IUnknown) -> HRESULT;
         }
         #[guid(0xd5f56b60_593b_101a_b569_08002b2dbf7a)]
         interface IRpcChannelBuffer: IUnknown {
             fn GetBuffer(&self, #[in] #[out] pMessage: *mut RPCOLEMESSAGE, riid: *const IID) -> HRESULT;
             fn SendReceive(&self, #[in] #[out] pMessage: *mut RPCOLEMESSAGE, #[opt] pStatus: *mut ULONG) -> HRESULT;
             fn FreeBuffer(&self, #[in] #[out] pMessage: *mut RPCOLEMESSAGE) -> HRESULT;
-            fn GetDestCtx(&self, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
+            fn GetDestCtx(&self, pdwDestContext: *mut u32, ppvDestContext: *mut *mut void) -> HRESULT;
             fn IsConnected(&self) -> HRESULT;
         }
         #[guid(0x594f31d0_7f19_11d0_b194_00a0c90dc8bf)]
         interface IRpcChannelBuffer2: IRpcChannelBuffer {
-            fn GetProtocolVersion(&self, pdwVersion: *mut DWORD) -> HRESULT;
+            fn GetProtocolVersion(&self, pdwVersion: *mut u32) -> HRESULT;
         }
         #[guid(0x25b15600_0115_11d0_bf0d_00aa00b8dfd2)]
         interface IRpcChannelBuffer3: IRpcChannelBuffer2 {
@@ -346,13 +346,13 @@ mod Windows {
             fn Receive(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, ulSize: ULONG, pulStatus: *mut ULONG) -> HRESULT;
             fn Cancel(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE) -> HRESULT;
             fn GetCallContext(&self, pMsg: *const RPCOLEMESSAGE, riid: *const IID, pInterface: *mut *mut void) -> HRESULT;
-            fn GetDestCtxEx(&self, pMsg: *const RPCOLEMESSAGE, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
-            fn GetState(&self, pMsg: *const RPCOLEMESSAGE, pState: *mut DWORD) -> HRESULT;
+            fn GetDestCtxEx(&self, pMsg: *const RPCOLEMESSAGE, pdwDestContext: *mut u32, ppvDestContext: *mut *mut void) -> HRESULT;
+            fn GetState(&self, pMsg: *const RPCOLEMESSAGE, pState: *mut u32) -> HRESULT;
             fn RegisterAsync(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pAsyncMgr: IAsyncManager) -> HRESULT;
         }
         #[guid(0x00000149_0000_0000_c000_000000000046)]
         interface IRpcHelper: IUnknown {
-            fn GetDCOMProtocolVersion(&self, pComVersion: *mut DWORD) -> HRESULT;
+            fn GetDCOMProtocolVersion(&self, pComVersion: *mut u32) -> HRESULT;
             fn GetIIDFromOBJREF(&self, pObjRef: *const void, piid: *mut *mut IID) -> HRESULT;
         }
         #[guid(0x00000144_0000_0000_c000_000000000046)]
@@ -386,25 +386,25 @@ mod Windows {
         }
         #[guid(0x0000013e_0000_0000_c000_000000000046)]
         interface IServerSecurity: IUnknown {
-            fn QueryBlanket(&self, #[opt] pAuthnSvc: *mut DWORD, #[opt] pAuthzSvc: *mut DWORD, pServerPrincName: *mut *mut OLECHAR, #[opt] pAuthnLevel: *mut DWORD, #[opt] pImpLevel: *mut DWORD, pPrivs: *mut *mut void, #[in] #[out] #[opt] pCapabilities: *mut DWORD) -> HRESULT;
+            fn QueryBlanket(&self, #[opt] pAuthnSvc: *mut u32, #[opt] pAuthzSvc: *mut u32, pServerPrincName: *mut *mut OLECHAR, #[opt] pAuthnLevel: *mut u32, #[opt] pImpLevel: *mut u32, pPrivs: *mut *mut void, #[in] #[out] #[opt] pCapabilities: *mut u32) -> HRESULT;
             fn ImpersonateClient(&self) -> HRESULT;
             fn RevertToSelf(&self) -> HRESULT;
             fn IsImpersonating(&self) -> BOOL;
         }
         #[guid(0x00000018_0000_0000_c000_000000000046)]
         interface IStdMarshalInfo: IUnknown {
-            fn GetClassForHandler(&self, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, pClsid: *mut CLSID) -> HRESULT;
+            fn GetClassForHandler(&self, dwDestContext: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, pClsid: *mut CLSID) -> HRESULT;
         }
         #[guid(0x0000000c_0000_0000_c000_000000000046)]
         interface IStream: ISequentialStream {
-            fn Seek(&self, dlibMove: LARGE_INTEGER, dwOrigin: DWORD, #[opt] plibNewPosition: *mut ULARGE_INTEGER) -> HRESULT;
+            fn Seek(&self, dlibMove: LARGE_INTEGER, dwOrigin: u32, #[opt] plibNewPosition: *mut ULARGE_INTEGER) -> HRESULT;
             fn SetSize(&self, libNewSize: ULARGE_INTEGER) -> HRESULT;
             fn CopyTo(&self, pstm: IStream, cb: ULARGE_INTEGER, #[opt] pcbRead: *mut ULARGE_INTEGER, #[opt] pcbWritten: *mut ULARGE_INTEGER) -> HRESULT;
-            fn Commit(&self, grfCommitFlags: DWORD) -> HRESULT;
+            fn Commit(&self, grfCommitFlags: u32) -> HRESULT;
             fn Revert(&self) -> HRESULT;
-            fn LockRegion(&self, libOffset: ULARGE_INTEGER, cb: ULARGE_INTEGER, dwLockType: DWORD) -> HRESULT;
-            fn UnlockRegion(&self, libOffset: ULARGE_INTEGER, cb: ULARGE_INTEGER, dwLockType: DWORD) -> HRESULT;
-            fn Stat(&self, pstatstg: *mut STATSTG, grfStatFlag: DWORD) -> HRESULT;
+            fn LockRegion(&self, libOffset: ULARGE_INTEGER, cb: ULARGE_INTEGER, dwLockType: u32) -> HRESULT;
+            fn UnlockRegion(&self, libOffset: ULARGE_INTEGER, cb: ULARGE_INTEGER, dwLockType: u32) -> HRESULT;
+            fn Stat(&self, pstatstg: *mut STATSTG, grfStatFlag: u32) -> HRESULT;
             fn Clone(&self, ppstm: *mut IStream) -> HRESULT;
         }
         #[guid(0x765d1df2_f0af_4ef8_aa50_84789ca330ed)]
@@ -430,14 +430,14 @@ mod Windows {
         }
         #[guid(0x00000030_0000_0000_c000_000000000046)]
         interface ISynchronize: IUnknown {
-            fn Wait(&self, dwFlags: DWORD, dwMilliseconds: DWORD) -> HRESULT;
+            fn Wait(&self, dwFlags: u32, dwMilliseconds: u32) -> HRESULT;
             fn Signal(&self) -> HRESULT;
             fn Reset(&self) -> HRESULT;
         }
         #[guid(0x00000033_0000_0000_c000_000000000046)]
         interface ISynchronizeContainer: IUnknown {
             fn AddSynchronize(&self, pSync: ISynchronize) -> HRESULT;
-            fn WaitMultiple(&self, dwFlags: DWORD, dwTimeOut: DWORD, ppSync: *mut ISynchronize) -> HRESULT;
+            fn WaitMultiple(&self, dwFlags: u32, dwTimeOut: u32, ppSync: *mut ISynchronize) -> HRESULT;
         }
         #[guid(0x00000032_0000_0000_c000_000000000046)]
         interface ISynchronizeEvent: ISynchronizeHandle {
@@ -453,7 +453,7 @@ mod Windows {
         }
         #[guid(0x0000002b_0000_0000_c000_000000000046)]
         interface IWaitMultiple: IUnknown {
-            fn WaitMultiple(&self, timeout: DWORD, pSync: *mut ISynchronize) -> HRESULT;
+            fn WaitMultiple(&self, timeout: u32, pSync: *mut ISynchronize) -> HRESULT;
             fn AddSynchronize(&self, pSync: ISynchronize) -> HRESULT;
         }
         #[repr(i32)]
@@ -513,39 +513,39 @@ mod Windows {
         }
         struct SChannelHookCallInfo {
             iid: IID,
-            cbSize: DWORD,
+            cbSize: u32,
             uCausality: GUID,
-            dwServerPid: DWORD,
-            iMethod: DWORD,
+            dwServerPid: u32,
+            iMethod: u32,
             pObject: *mut void,
         }
         struct SOLE_AUTHENTICATION_INFO {
-            dwAuthnSvc: DWORD,
-            dwAuthzSvc: DWORD,
+            dwAuthnSvc: u32,
+            dwAuthzSvc: u32,
             pAuthInfo: *mut void,
         }
         struct SOLE_AUTHENTICATION_LIST {
-            cAuthInfo: DWORD,
+            cAuthInfo: u32,
             aAuthInfo: *mut SOLE_AUTHENTICATION_INFO,
         }
         struct SOLE_AUTHENTICATION_SERVICE {
-            dwAuthnSvc: DWORD,
-            dwAuthzSvc: DWORD,
+            dwAuthnSvc: u32,
+            dwAuthzSvc: u32,
             pPrincipalName: *mut OLECHAR,
             hr: HRESULT,
         }
         struct STATSTG {
             pwcsName: LPOLESTR,
-            r#type: DWORD,
+            r#type: u32,
             cbSize: ULARGE_INTEGER,
             mtime: FILETIME,
             ctime: FILETIME,
             atime: FILETIME,
-            grfMode: DWORD,
-            grfLocksSupported: DWORD,
+            grfMode: u32,
+            grfLocksSupported: u32,
             clsid: CLSID,
-            grfStateBits: DWORD,
-            reserved: DWORD,
+            grfStateBits: u32,
+            reserved: u32,
         }
         #[repr(i32)]
         enum STGTY {

@@ -26,9 +26,9 @@ mod Windows {
         const DEVINTERFACE_MIDI_INPUT: GUID = 0x504be32c_ccf6_4d2c_b73f_6f8b3747e22b;
         const DEVINTERFACE_MIDI_OUTPUT: GUID = 0x6dc23320_ab33_4ce4_80d4_bbb3ebbf2814;
         struct DIRECTX_AUDIO_ACTIVATION_PARAMS {
-            cbDirectXAudioActivationParams: DWORD,
+            cbDirectXAudioActivationParams: u32,
             guidAudioSession: GUID,
-            dwAudioStreamFlags: DWORD,
+            dwAudioStreamFlags: u32,
         }
         #[repr(i32)]
         enum EDataFlow {
@@ -78,9 +78,9 @@ mod Windows {
         }
         #[guid(0x302ae7f9_d7e0_43e4_971b_1f8293613d2a)]
         interface IAudioSystemEffectsPropertyStore: IUnknown {
-            fn OpenDefaultPropertyStore(&self, stgmAccess: DWORD, propStore: *mut IPropertyStore) -> HRESULT;
-            fn OpenUserPropertyStore(&self, stgmAccess: DWORD, propStore: *mut IPropertyStore) -> HRESULT;
-            fn OpenVolatilePropertyStore(&self, stgmAccess: DWORD, propStore: *mut IPropertyStore) -> HRESULT;
+            fn OpenDefaultPropertyStore(&self, stgmAccess: u32, propStore: *mut IPropertyStore) -> HRESULT;
+            fn OpenUserPropertyStore(&self, stgmAccess: u32, propStore: *mut IPropertyStore) -> HRESULT;
+            fn OpenVolatilePropertyStore(&self, stgmAccess: u32, propStore: *mut IPropertyStore) -> HRESULT;
             fn ResetUserPropertyStore(&self) -> HRESULT;
             fn ResetVolatilePropertyStore(&self) -> HRESULT;
             fn RegisterPropertyChangeNotification(&self, callback: IAudioSystemEffectsPropertyChangeNotificationClient) -> HRESULT;
@@ -88,10 +88,10 @@ mod Windows {
         }
         #[guid(0xd666063f_1587_4e43_81f1_b948e807363f)]
         interface IMMDevice: IUnknown {
-            fn Activate(&self, iid: *const IID, dwClsCtx: DWORD, #[opt] pActivationParams: *const PROPVARIANT, ppInterface: *mut *mut void) -> HRESULT;
-            fn OpenPropertyStore(&self, stgmAccess: DWORD, ppProperties: *mut IPropertyStore) -> HRESULT;
+            fn Activate(&self, iid: *const IID, dwClsCtx: u32, #[opt] pActivationParams: *const PROPVARIANT, ppInterface: *mut *mut void) -> HRESULT;
+            fn OpenPropertyStore(&self, stgmAccess: u32, ppProperties: *mut IPropertyStore) -> HRESULT;
             fn GetId(&self, ppstrId: *mut LPWSTR) -> HRESULT;
-            fn GetState(&self, pdwState: *mut DWORD) -> HRESULT;
+            fn GetState(&self, pdwState: *mut u32) -> HRESULT;
         }
         #[guid(0x3b0d0ea4_d0a9_4b0e_935b_09516746fac0)]
         interface IMMDeviceActivator: IUnknown {
@@ -104,7 +104,7 @@ mod Windows {
         }
         #[guid(0xa95664d2_9614_4f35_a746_de8db63617e6)]
         interface IMMDeviceEnumerator: IUnknown {
-            fn EnumAudioEndpoints(&self, dataFlow: EDataFlow, dwStateMask: DWORD, ppDevices: *mut IMMDeviceCollection) -> HRESULT;
+            fn EnumAudioEndpoints(&self, dataFlow: EDataFlow, dwStateMask: u32, ppDevices: *mut IMMDeviceCollection) -> HRESULT;
             fn GetDefaultAudioEndpoint(&self, dataFlow: EDataFlow, role: ERole, ppEndpoint: *mut IMMDevice) -> HRESULT;
             fn GetDevice(&self, pwstrId: PCWSTR, ppDevice: *mut IMMDevice) -> HRESULT;
             fn RegisterEndpointNotificationCallback(&self, pClient: IMMNotificationClient) -> HRESULT;
@@ -116,7 +116,7 @@ mod Windows {
         }
         #[guid(0x7991eec9_7e89_4d85_8390_6c703cec60c0)]
         interface IMMNotificationClient: IUnknown {
-            fn OnDeviceStateChanged(&self, pwstrDeviceId: PCWSTR, dwNewState: DWORD) -> HRESULT;
+            fn OnDeviceStateChanged(&self, pwstrDeviceId: PCWSTR, dwNewState: u32) -> HRESULT;
             fn OnDeviceAdded(&self, pwstrDeviceId: PCWSTR) -> HRESULT;
             fn OnDeviceRemoved(&self, pwstrDeviceId: PCWSTR) -> HRESULT;
             fn OnDefaultDeviceChanged(&self, flow: EDataFlow, role: ERole, #[opt] pwstrDefaultDeviceId: PCWSTR) -> HRESULT;

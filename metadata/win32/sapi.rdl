@@ -520,7 +520,7 @@ mod Windows {
         }
         #[guid(0x8565572f_c094_41cc_b56e_10bd9c3ff044)]
         interface ISpContainerLexicon: ISpLexicon {
-            fn AddLexicon(&self, pAddLexicon: ISpLexicon, dwFlags: DWORD) -> HRESULT;
+            fn AddLexicon(&self, pAddLexicon: ISpLexicon, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x14056581_e16c_11d2_bb90_00c04f8ee6c0)]
         interface ISpDataKey: IUnknown {
@@ -528,8 +528,8 @@ mod Windows {
             fn GetData(&self, pszValueName: PCWSTR, pcbData: *const ULONG, pData: *mut BYTE) -> HRESULT;
             fn SetStringValue(&self, #[opt] pszValueName: PCWSTR, pszValue: PCWSTR) -> HRESULT;
             fn GetStringValue(&self, #[opt] pszValueName: PCWSTR, ppszValue: *mut LPWSTR) -> HRESULT;
-            fn SetDWORD(&self, pszValueName: PCWSTR, dwValue: DWORD) -> HRESULT;
-            fn GetDWORD(&self, pszValueName: PCWSTR, pdwValue: *mut DWORD) -> HRESULT;
+            fn SetDWORD(&self, pszValueName: PCWSTR, dwValue: u32) -> HRESULT;
+            fn GetDWORD(&self, pszValueName: PCWSTR, pdwValue: *mut u32) -> HRESULT;
             fn OpenKey(&self, pszSubKeyName: PCWSTR, ppSubKey: *mut ISpDataKey) -> HRESULT;
             fn CreateKey(&self, pszSubKey: PCWSTR, ppSubKey: *mut ISpDataKey) -> HRESULT;
             fn DeleteKey(&self, pszSubKey: PCWSTR) -> HRESULT;
@@ -565,13 +565,13 @@ mod Windows {
         #[guid(0x8137828f_591a_4a42_be58_49ea7ebaac68)]
         interface ISpGrammarBuilder: IUnknown {
             fn ResetGrammar(&self, NewLanguage: WORD) -> HRESULT;
-            fn GetRule(&self, pszRuleName: PCWSTR, dwRuleId: DWORD, dwAttributes: DWORD, fCreateIfNotExist: BOOL, phInitialState: *mut SPSTATEHANDLE) -> HRESULT;
+            fn GetRule(&self, pszRuleName: PCWSTR, dwRuleId: u32, dwAttributes: u32, fCreateIfNotExist: BOOL, phInitialState: *mut SPSTATEHANDLE) -> HRESULT;
             fn ClearRule(&self, hState: SPSTATEHANDLE) -> HRESULT;
             fn CreateNewState(&self, hState: SPSTATEHANDLE, phState: *mut SPSTATEHANDLE) -> HRESULT;
             fn AddWordTransition(&self, hFromState: SPSTATEHANDLE, hToState: SPSTATEHANDLE, #[opt] psz: PCWSTR, #[opt] pszSeparators: PCWSTR, eWordType: SPGRAMMARWORDTYPE, Weight: f32, pPropInfo: *const SPPROPERTYINFO) -> HRESULT;
             fn AddRuleTransition(&self, hFromState: SPSTATEHANDLE, hToState: SPSTATEHANDLE, hRule: SPSTATEHANDLE, Weight: f32, pPropInfo: *const SPPROPERTYINFO) -> HRESULT;
             fn AddResource(&self, hRuleState: SPSTATEHANDLE, pszResourceName: PCWSTR, #[opt] pszResourceValue: PCWSTR) -> HRESULT;
-            fn Commit(&self, dwReserved: DWORD) -> HRESULT;
+            fn Commit(&self, dwReserved: u32) -> HRESULT;
         }
         #[guid(0x8ab10026_20cc_4b20_8c22_a49c9ba78f60)]
         interface ISpGrammarBuilder2: IUnknown {
@@ -580,12 +580,12 @@ mod Windows {
         }
         #[guid(0xda41a7c2_5383_4db2_916b_6c1719e3db58)]
         interface ISpLexicon: IUnknown {
-            fn GetPronunciations(&self, pszWord: PCWSTR, LangID: WORD, dwFlags: DWORD, #[in] #[out] pWordPronunciationList: *mut SPWORDPRONUNCIATIONLIST) -> HRESULT;
+            fn GetPronunciations(&self, pszWord: PCWSTR, LangID: WORD, dwFlags: u32, #[in] #[out] pWordPronunciationList: *mut SPWORDPRONUNCIATIONLIST) -> HRESULT;
             fn AddPronunciation(&self, pszWord: PCWSTR, LangID: WORD, ePartOfSpeech: SPPARTOFSPEECH, #[opt] pszPronunciation: PCSPPHONEID) -> HRESULT;
             fn RemovePronunciation(&self, pszWord: PCWSTR, LangID: WORD, ePartOfSpeech: SPPARTOFSPEECH, #[opt] pszPronunciation: PCSPPHONEID) -> HRESULT;
-            fn GetGeneration(&self, pdwGeneration: *mut DWORD) -> HRESULT;
-            fn GetGenerationChange(&self, dwFlags: DWORD, #[in] #[out] pdwGeneration: *mut DWORD, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
-            fn GetWords(&self, dwFlags: DWORD, #[in] #[out] pdwGeneration: *mut DWORD, #[in] #[out] #[opt] pdwCookie: *mut DWORD, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
+            fn GetGeneration(&self, pdwGeneration: *mut u32) -> HRESULT;
+            fn GetGenerationChange(&self, dwFlags: u32, #[in] #[out] pdwGeneration: *mut u32, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
+            fn GetWords(&self, dwFlags: u32, #[in] #[out] pdwGeneration: *mut u32, #[in] #[out] #[opt] pdwCookie: *mut u32, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
         }
         #[guid(0x15806f6e_1d70_4b48_98e6_3b1a007509ab)]
         interface ISpMMSysAudio: ISpAudio {
@@ -610,7 +610,7 @@ mod Windows {
             fn SetNotifyCallbackFunction(&self, pfnCallback: *const u8, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
             fn SetNotifyCallbackInterface(&self, pSpCallback: ISpNotifyCallback, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
             fn SetNotifyWin32Event(&self) -> HRESULT;
-            fn WaitForNotifyEvent(&self, dwMilliseconds: DWORD) -> HRESULT;
+            fn WaitForNotifyEvent(&self, dwMilliseconds: u32) -> HRESULT;
             fn GetNotifyEventHandle(&self) -> HANDLE;
         }
         #[guid(0xaca16614_5d3d_11d2_960e_00c04f8ee628)]
@@ -619,7 +619,7 @@ mod Windows {
             fn InitCallback(&self, pfnCallback: *const u8, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
             fn InitSpNotifyCallback(&self, pSpCallback: ISpNotifyCallback, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
             fn InitWin32Event(&self, hEvent: HANDLE, fCloseHandleOnRelease: BOOL) -> HRESULT;
-            fn Wait(&self, dwMilliseconds: DWORD) -> HRESULT;
+            fn Wait(&self, dwMilliseconds: u32) -> HRESULT;
             fn GetEventHandle(&self) -> HANDLE;
         }
         #[guid(0x14056589_e16c_11d2_bb90_00c04f8ee6c0)]
@@ -627,7 +627,7 @@ mod Windows {
             fn SetId(&self, #[opt] pszCategoryId: PCWSTR, pszTokenId: PCWSTR, fCreateIfNotExist: BOOL) -> HRESULT;
             fn GetId(&self, ppszCoMemTokenId: *mut LPWSTR) -> HRESULT;
             fn GetCategory(&self, ppTokenCategory: *mut ISpObjectTokenCategory) -> HRESULT;
-            fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: DWORD, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
+            fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: u32, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
             fn GetStorageFileName(&self, clsidCaller: *const IID, pszValueName: PCWSTR, #[opt] pszFileNameSpecifier: PCWSTR, nFolder: ULONG, ppszFilePath: *mut LPWSTR) -> HRESULT;
             fn RemoveStorageFileName(&self, clsidCaller: *const IID, pszKeyName: PCWSTR, fDeleteFile: BOOL) -> HRESULT;
             fn Remove(&self, #[opt] pclsidCaller: *const CLSID) -> HRESULT;
@@ -662,9 +662,9 @@ mod Windows {
         interface ISpPhoneticAlphabetConverter: IUnknown {
             fn GetLangId(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] pLangID: *mut WORD) -> HRESULT;
             fn SetLangId(&self, LangID: WORD) -> HRESULT;
-            fn SAPI2UPS(&self, pszSAPIId: *const SPPHONEID, pszUPSId: *mut SPPHONEID, cMaxLength: DWORD) -> HRESULT;
-            fn UPS2SAPI(&self, pszUPSId: *const SPPHONEID, pszSAPIId: *mut SPPHONEID, cMaxLength: DWORD) -> HRESULT;
-            fn GetMaxConvertLength(&self, cSrcLength: DWORD, bSAPI2UPS: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] pcMaxDestLength: *mut DWORD) -> HRESULT;
+            fn SAPI2UPS(&self, pszSAPIId: *const SPPHONEID, pszUPSId: *mut SPPHONEID, cMaxLength: u32) -> HRESULT;
+            fn UPS2SAPI(&self, pszUPSId: *const SPPHONEID, pszSAPIId: *mut SPPHONEID, cMaxLength: u32) -> HRESULT;
+            fn GetMaxConvertLength(&self, cSrcLength: u32, bSAPI2UPS: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] pcMaxDestLength: *mut u32) -> HRESULT;
         }
         #[guid(0xb2745efd_42ce_48ca_81f1_a96e02538a90)]
         interface ISpPhoneticAlphabetSelection: IUnknown {
@@ -676,7 +676,7 @@ mod Windows {
             fn GetPhrase(&self, ppCoMemPhrase: *mut *mut SPPHRASE) -> HRESULT;
             fn GetSerializedPhrase(&self, ppCoMemPhrase: *mut *mut SPSERIALIZEDPHRASE) -> HRESULT;
             fn GetText(&self, ulStart: ULONG, ulCount: ULONG, fUseTextReplacements: BOOL, ppszCoMemText: *mut LPWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] #[opt] pbDisplayAttributes: *mut BYTE) -> HRESULT;
-            fn Discard(&self, dwValueTypes: DWORD) -> HRESULT;
+            fn Discard(&self, dwValueTypes: u32) -> HRESULT;
         }
         #[guid(0xf264da52_e457_4696_b856_a737b717af79)]
         interface ISpPhrase2: ISpPhrase {
@@ -712,8 +712,8 @@ mod Windows {
             fn DeserializeResult(&self, pSerializedResult: *const SPSERIALIZEDRESULT, ppResult: *mut ISpRecoResult) -> HRESULT;
             fn Bookmark(&self, Options: SPBOOKMARKOPTIONS, ullStreamPosition: ULONGLONG, lparamEvent: LPARAM) -> HRESULT;
             fn SetAdaptationData(&self, pAdaptationData: PCWSTR, cch: ULONG) -> HRESULT;
-            fn Pause(&self, dwReserved: DWORD) -> HRESULT;
-            fn Resume(&self, dwReserved: DWORD) -> HRESULT;
+            fn Pause(&self, dwReserved: u32) -> HRESULT;
+            fn Resume(&self, dwReserved: u32) -> HRESULT;
             fn SetVoice(&self, pVoice: ISpVoice, fAllowFormatChanges: BOOL) -> HRESULT;
             fn GetVoice(&self, ppVoice: *mut ISpVoice) -> HRESULT;
             fn SetVoicePurgeEvent(&self, ullEventInterest: ULONGLONG) -> HRESULT;
@@ -723,9 +723,9 @@ mod Windows {
         }
         #[guid(0xbead311c_52ff_437f_9464_6b21054ca73d)]
         interface ISpRecoContext2: IUnknown {
-            fn SetGrammarOptions(&self, eGrammarOptions: DWORD) -> HRESULT;
-            fn GetGrammarOptions(&self, peGrammarOptions: *mut DWORD) -> HRESULT;
-            fn SetAdaptationData2(&self, pAdaptationData: PCWSTR, cch: ULONG, pTopicName: PCWSTR, eAdaptationSettings: DWORD, eRelevance: SPADAPTATIONRELEVANCE) -> HRESULT;
+            fn SetGrammarOptions(&self, eGrammarOptions: u32) -> HRESULT;
+            fn GetGrammarOptions(&self, peGrammarOptions: *mut u32) -> HRESULT;
+            fn SetAdaptationData2(&self, pAdaptationData: PCWSTR, cch: ULONG, pTopicName: PCWSTR, eAdaptationSettings: u32, eRelevance: SPADAPTATIONRELEVANCE) -> HRESULT;
         }
         #[guid(0x2177db29_7f45_47d0_8554_067e91c80502)]
         interface ISpRecoGrammar: ISpGrammarBuilder {
@@ -764,7 +764,7 @@ mod Windows {
             fn GetResultTimes(&self, pTimes: *mut SPRECORESULTTIMES) -> HRESULT;
             fn GetAlternates(&self, ulStartElement: ULONG, cElements: ULONG, ulRequestCount: ULONG, ppPhrases: *mut ISpPhraseAlt, pcPhrasesReturned: *mut ULONG) -> HRESULT;
             fn GetAudio(&self, ulStartElement: ULONG, cElements: ULONG, ppStream: *mut ISpStreamFormat) -> HRESULT;
-            fn SpeakAudio(&self, ulStartElement: ULONG, cElements: ULONG, dwFlags: DWORD, pulStreamNumber: *mut ULONG) -> HRESULT;
+            fn SpeakAudio(&self, ulStartElement: ULONG, cElements: ULONG, dwFlags: u32, pulStreamNumber: *mut ULONG) -> HRESULT;
             fn Serialize(&self, ppCoMemSerializedResult: *mut *mut SPSERIALIZEDRESULT) -> HRESULT;
             fn ScaleAudio(&self, pAudioFormatId: *const GUID, pWaveFormatEx: *const WAVEFORMATEX) -> HRESULT;
             fn GetRecoContext(&self, ppRecoContext: *mut ISpRecoContext) -> HRESULT;
@@ -772,7 +772,7 @@ mod Windows {
         #[guid(0x27cac6c4_88f2_41f2_8817_0c95e59f1e6e)]
         interface ISpRecoResult2: ISpRecoResult {
             fn CommitAlternate(&self, pPhraseAlt: ISpPhraseAlt, ppNewResult: *mut ISpRecoResult) -> HRESULT;
-            fn CommitText(&self, ulStartElement: ULONG, cElements: ULONG, #[opt] pszCorrectedData: PCWSTR, eCommitFlags: DWORD) -> HRESULT;
+            fn CommitText(&self, ulStartElement: ULONG, cElements: ULONG, #[opt] pszCorrectedData: PCWSTR, eCommitFlags: u32) -> HRESULT;
             fn SetTextFeedback(&self, pszFeedback: PCWSTR, fSuccessful: BOOL) -> HRESULT;
         }
         #[guid(0xc2b5f241_daa0_4507_9e16_5a1eaa2b7a5c)]
@@ -796,7 +796,7 @@ mod Windows {
         }
         #[guid(0x8fc6d974_c81e_4098_93c5_0147f61ed4d3)]
         interface ISpRecognizer2: IUnknown {
-            fn EmulateRecognitionEx(&self, pPhrase: ISpPhrase, dwCompareFlags: DWORD) -> HRESULT;
+            fn EmulateRecognitionEx(&self, pPhrase: ISpPhrase, dwCompareFlags: u32) -> HRESULT;
             fn SetTrainingState(&self, fDoingTraining: BOOL, fAdaptFromTrainingData: BOOL) -> HRESULT;
             fn ResetAcousticModelAdaptation(&self) -> HRESULT;
         }
@@ -817,19 +817,19 @@ mod Windows {
         }
         #[guid(0x21b501a0_0ec7_46c9_92c3_a2bc784c54b9)]
         interface ISpSerializeState: IUnknown {
-            fn GetSerializedState(&self, ppbData: *mut *mut BYTE, pulSize: *mut ULONG, dwReserved: DWORD) -> HRESULT;
-            fn SetSerializedState(&self, pbData: *const BYTE, ulSize: ULONG, dwReserved: DWORD) -> HRESULT;
+            fn GetSerializedState(&self, ppbData: *mut *mut BYTE, pulSize: *mut ULONG, dwReserved: u32) -> HRESULT;
+            fn SetSerializedState(&self, pbData: *const BYTE, ulSize: ULONG, dwReserved: u32) -> HRESULT;
         }
         #[guid(0x3df681e2_ea56_11d9_8bde_f66bad1e3f3a)]
         interface ISpShortcut: IUnknown {
             fn AddShortcut(&self, pszDisplay: PCWSTR, LangID: WORD, pszSpoken: PCWSTR, shType: SPSHORTCUTTYPE) -> HRESULT;
             fn RemoveShortcut(&self, pszDisplay: PCWSTR, LangID: WORD, pszSpoken: PCWSTR, shType: SPSHORTCUTTYPE) -> HRESULT;
             fn GetShortcuts(&self, LangID: WORD, #[in] #[out] pShortcutpairList: *mut SPSHORTCUTPAIRLIST) -> HRESULT;
-            fn GetGeneration(&self, pdwGeneration: *mut DWORD) -> HRESULT;
-            fn GetWordsFromGenerationChange(&self, #[in] #[out] pdwGeneration: *mut DWORD, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
-            fn GetWords(&self, #[in] #[out] pdwGeneration: *mut DWORD, #[in] #[out] pdwCookie: *mut DWORD, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
-            fn GetShortcutsForGeneration(&self, #[in] #[out] pdwGeneration: *mut DWORD, #[in] #[out] pdwCookie: *mut DWORD, #[in] #[out] pShortcutpairList: *mut SPSHORTCUTPAIRLIST) -> HRESULT;
-            fn GetGenerationChange(&self, #[in] #[out] pdwGeneration: *mut DWORD, #[in] #[out] pShortcutpairList: *mut SPSHORTCUTPAIRLIST) -> HRESULT;
+            fn GetGeneration(&self, pdwGeneration: *mut u32) -> HRESULT;
+            fn GetWordsFromGenerationChange(&self, #[in] #[out] pdwGeneration: *mut u32, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
+            fn GetWords(&self, #[in] #[out] pdwGeneration: *mut u32, #[in] #[out] pdwCookie: *mut u32, #[in] #[out] pWordList: *mut SPWORDLIST) -> HRESULT;
+            fn GetShortcutsForGeneration(&self, #[in] #[out] pdwGeneration: *mut u32, #[in] #[out] pdwCookie: *mut u32, #[in] #[out] pShortcutpairList: *mut SPSHORTCUTPAIRLIST) -> HRESULT;
+            fn GetGenerationChange(&self, #[in] #[out] pdwGeneration: *mut u32, #[in] #[out] pShortcutpairList: *mut SPSHORTCUTPAIRLIST) -> HRESULT;
         }
         #[guid(0x12e3cca9_7518_44c5_a5e7_ba5a79cb929e)]
         interface ISpStream: ISpStreamFormat {
@@ -865,8 +865,8 @@ mod Windows {
             fn Resume(&self) -> HRESULT;
             fn SetVoice(&self, pToken: ISpObjectToken) -> HRESULT;
             fn GetVoice(&self, ppToken: *mut ISpObjectToken) -> HRESULT;
-            fn Speak(&self, #[opt] pwcs: PCWSTR, dwFlags: DWORD, #[opt] pulStreamNumber: *mut ULONG) -> HRESULT;
-            fn SpeakStream(&self, pStream: IStream, dwFlags: DWORD, #[opt] pulStreamNumber: *mut ULONG) -> HRESULT;
+            fn Speak(&self, #[opt] pwcs: PCWSTR, dwFlags: u32, #[opt] pulStreamNumber: *mut ULONG) -> HRESULT;
+            fn SpeakStream(&self, pStream: IStream, dwFlags: u32, #[opt] pulStreamNumber: *mut ULONG) -> HRESULT;
             fn GetStatus(&self, pStatus: *mut SPVOICESTATUS, ppszLastBookmark: *mut LPWSTR) -> HRESULT;
             fn Skip(&self, pItemType: PCWSTR, lNumItems: i32, pulNumSkipped: *mut ULONG) -> HRESULT;
             fn SetPriority(&self, ePriority: SPVPRIORITY) -> HRESULT;
@@ -1702,8 +1702,8 @@ mod Windows {
             State: SPAUDIOSTATE,
             CurSeekPos: ULONGLONG,
             CurDevicePos: ULONGLONG,
-            dwAudioLevel: DWORD,
-            dwReserved2: DWORD,
+            dwAudioLevel: u32,
+            dwReserved2: u32,
         }
         struct SPBINARYGRAMMAR {
             ulTotalSerializedSize: ULONG,
@@ -2156,8 +2156,8 @@ mod Windows {
         struct SPRECOCONTEXTSTATUS {
             eInterference: SPINTERFERENCE,
             szRequestTypeOfUI: [WCHAR; 255],
-            dwReserved1: DWORD,
-            dwReserved2: DWORD,
+            dwReserved1: u32,
+            dwReserved2: u32,
         }
         #[repr(i32)]
         enum SPRECOEVENTFLAGS {
@@ -2182,7 +2182,7 @@ mod Windows {
         struct SPRECORESULTTIMES {
             ftStreamTime: FILETIME,
             ullLength: ULONGLONG,
-            dwTickCount: DWORD,
+            dwTickCount: u32,
             ullStart: ULONGLONG,
         }
         #[repr(i32)]
@@ -2204,7 +2204,7 @@ mod Windows {
         struct SPRULE {
             pszRuleName: LPCWSTR,
             ulRuleId: ULONG,
-            dwAttributes: DWORD,
+            dwAttributes: u32,
         }
         #[repr(i32)]
         enum SPRULESTATE {
@@ -2450,7 +2450,7 @@ mod Windows {
             ulCurrentStream: ULONG,
             ulLastStreamQueued: ULONG,
             hrLastResult: HRESULT,
-            dwRunningState: DWORD,
+            dwRunningState: u32,
             ulInputWordPos: ULONG,
             ulInputWordLen: ULONG,
             ulInputSentPos: ULONG,
@@ -2458,8 +2458,8 @@ mod Windows {
             lBookmarkId: LONG,
             PhonemeId: SPPHONEID,
             VisemeId: SPVISEMES,
-            dwReserved1: DWORD,
-            dwReserved2: DWORD,
+            dwReserved1: u32,
+            dwReserved2: u32,
         }
         struct SPVPITCH {
             MiddleAdj: i32,

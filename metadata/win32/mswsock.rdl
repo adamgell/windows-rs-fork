@@ -2,32 +2,32 @@
 mod Windows {
     mod Win32 {
         #[library("MSWSOCK.dll")]
-        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: *mut void, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, lpdwBytesReceived: *mut DWORD, #[in] #[out] lpOverlapped: *mut OVERLAPPED) -> BOOL;
+        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: *mut void, dwReceiveDataLength: u32, dwLocalAddressLength: u32, dwRemoteAddressLength: u32, lpdwBytesReceived: *mut u32, #[in] #[out] lpOverlapped: *mut OVERLAPPED) -> BOOL;
         const DE_REUSE_SOCKET: u32 = 2;
         #[library("MSWSOCK.dll")]
-        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: *const void, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: *mut i32, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: *mut i32);
-        extern fn LPFN_ACCEPTEX(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, lpdwBytesReceived: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
-        extern fn LPFN_CONNECTEX(s: SOCKET, name: *const SOCKADDR, namelen: i32, lpSendBuffer: PVOID, dwSendDataLength: DWORD, lpdwBytesSent: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
-        extern fn LPFN_DISCONNECTEX(s: SOCKET, lpOverlapped: LPOVERLAPPED, dwFlags: DWORD, dwReserved: DWORD) -> BOOL;
-        extern fn LPFN_GETACCEPTEXSOCKADDRS(lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: LPINT);
+        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: *const void, dwReceiveDataLength: u32, dwLocalAddressLength: u32, dwRemoteAddressLength: u32, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: *mut i32, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: *mut i32);
+        extern fn LPFN_ACCEPTEX(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: PVOID, dwReceiveDataLength: u32, dwLocalAddressLength: u32, dwRemoteAddressLength: u32, lpdwBytesReceived: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn LPFN_CONNECTEX(s: SOCKET, name: *const SOCKADDR, namelen: i32, lpSendBuffer: PVOID, dwSendDataLength: u32, lpdwBytesSent: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn LPFN_DISCONNECTEX(s: SOCKET, lpOverlapped: LPOVERLAPPED, dwFlags: u32, dwReserved: u32) -> BOOL;
+        extern fn LPFN_GETACCEPTEXSOCKADDRS(lpOutputBuffer: PVOID, dwReceiveDataLength: u32, dwLocalAddressLength: u32, dwRemoteAddressLength: u32, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: LPINT);
         extern fn LPFN_RIOCLOSECOMPLETIONQUEUE(CQ: RIO_CQ);
-        extern fn LPFN_RIOCREATECOMPLETIONQUEUE(QueueSize: DWORD, NotificationCompletion: PRIO_NOTIFICATION_COMPLETION) -> RIO_CQ;
+        extern fn LPFN_RIOCREATECOMPLETIONQUEUE(QueueSize: u32, NotificationCompletion: PRIO_NOTIFICATION_COMPLETION) -> RIO_CQ;
         extern fn LPFN_RIOCREATEREQUESTQUEUE(Socket: SOCKET, MaxOutstandingReceive: ULONG, MaxReceiveDataBuffers: ULONG, MaxOutstandingSend: ULONG, MaxSendDataBuffers: ULONG, ReceiveCQ: RIO_CQ, SendCQ: RIO_CQ, SocketContext: PVOID) -> RIO_RQ;
         extern fn LPFN_RIODEQUEUECOMPLETION(CQ: RIO_CQ, Array: PRIORESULT, ArraySize: ULONG) -> ULONG;
         extern fn LPFN_RIODEREGISTERBUFFER(BufferId: RIO_BUFFERID);
         extern fn LPFN_RIONOTIFY(CQ: RIO_CQ) -> INT;
-        extern fn LPFN_RIORECEIVE(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, Flags: DWORD, RequestContext: PVOID) -> BOOL;
-        extern fn LPFN_RIORECEIVEEX(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, pLocalAddress: PRIO_BUF, pRemoteAddress: PRIO_BUF, pControlContext: PRIO_BUF, pFlags: PRIO_BUF, Flags: DWORD, RequestContext: PVOID) -> i32;
-        extern fn LPFN_RIOREGISTERBUFFER(DataBuffer: PCHAR, DataLength: DWORD) -> RIO_BUFFERID;
-        extern fn LPFN_RIORESIZECOMPLETIONQUEUE(CQ: RIO_CQ, QueueSize: DWORD) -> BOOL;
-        extern fn LPFN_RIORESIZEREQUESTQUEUE(RQ: RIO_RQ, MaxOutstandingReceive: DWORD, MaxOutstandingSend: DWORD) -> BOOL;
-        extern fn LPFN_RIOSEND(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, Flags: DWORD, RequestContext: PVOID) -> BOOL;
-        extern fn LPFN_RIOSENDEX(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, pLocalAddress: PRIO_BUF, pRemoteAddress: PRIO_BUF, pControlContext: PRIO_BUF, pFlags: PRIO_BUF, Flags: DWORD, RequestContext: PVOID) -> BOOL;
-        extern fn LPFN_TRANSMITFILE(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, lpOverlapped: LPOVERLAPPED, lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
-        extern fn LPFN_TRANSMITPACKETS(hSocket: SOCKET, lpPacketArray: LPTRANSMIT_PACKETS_ELEMENT, nElementCount: DWORD, nSendSize: DWORD, lpOverlapped: LPOVERLAPPED, dwFlags: DWORD) -> BOOL;
+        extern fn LPFN_RIORECEIVE(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, Flags: u32, RequestContext: PVOID) -> BOOL;
+        extern fn LPFN_RIORECEIVEEX(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, pLocalAddress: PRIO_BUF, pRemoteAddress: PRIO_BUF, pControlContext: PRIO_BUF, pFlags: PRIO_BUF, Flags: u32, RequestContext: PVOID) -> i32;
+        extern fn LPFN_RIOREGISTERBUFFER(DataBuffer: PCHAR, DataLength: u32) -> RIO_BUFFERID;
+        extern fn LPFN_RIORESIZECOMPLETIONQUEUE(CQ: RIO_CQ, QueueSize: u32) -> BOOL;
+        extern fn LPFN_RIORESIZEREQUESTQUEUE(RQ: RIO_RQ, MaxOutstandingReceive: u32, MaxOutstandingSend: u32) -> BOOL;
+        extern fn LPFN_RIOSEND(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, Flags: u32, RequestContext: PVOID) -> BOOL;
+        extern fn LPFN_RIOSENDEX(SocketQueue: RIO_RQ, pData: PRIO_BUF, DataBufferCount: ULONG, pLocalAddress: PRIO_BUF, pRemoteAddress: PRIO_BUF, pControlContext: PRIO_BUF, pFlags: PRIO_BUF, Flags: u32, RequestContext: PVOID) -> BOOL;
+        extern fn LPFN_TRANSMITFILE(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: u32, nNumberOfBytesPerSend: u32, lpOverlapped: LPOVERLAPPED, lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: u32) -> BOOL;
+        extern fn LPFN_TRANSMITPACKETS(hSocket: SOCKET, lpPacketArray: LPTRANSMIT_PACKETS_ELEMENT, nElementCount: u32, nSendSize: u32, lpOverlapped: LPOVERLAPPED, dwFlags: u32) -> BOOL;
         extern fn LPFN_WSAPOLL(fdarray: LPWSAPOLLFD, nfds: ULONG, timeout: INT) -> INT;
         extern fn LPFN_WSARECVMSG(s: SOCKET, lpMsg: LPWSAMSG, lpdwNumberOfBytesRecvd: LPDWORD, lpOverlapped: LPWSAOVERLAPPED, lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> INT;
-        extern fn LPFN_WSASENDMSG(s: SOCKET, lpMsg: LPWSAMSG, dwFlags: DWORD, lpNumberOfBytesSent: LPDWORD, lpOverlapped: LPWSAOVERLAPPED, lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> INT;
+        extern fn LPFN_WSASENDMSG(s: SOCKET, lpMsg: LPWSAMSG, dwFlags: u32, lpNumberOfBytesSent: LPDWORD, lpOverlapped: LPWSAOVERLAPPED, lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> INT;
         type LPNLA_BLOB = *mut NLA_BLOB;
         type LPTRANSMIT_FILE_BUFFERS = *mut TRANSMIT_FILE_BUFFERS;
         type LPTRANSMIT_PACKETS_ELEMENT = *mut TRANSMIT_PACKETS_ELEMENT;
@@ -37,14 +37,14 @@ mod Windows {
         struct NLA_BLOB {
             header: struct {
                 r#type: NLA_BLOB_DATA_TYPE,
-                dwSize: DWORD,
-                nextOffset: DWORD,
+                dwSize: u32,
+                nextOffset: u32,
             },
             data: union {
                 rawData: [CHAR; 1],
                 interfaceData: struct {
-                    dwType: DWORD,
-                    dwSpeed: DWORD,
+                    dwType: u32,
+                    dwSpeed: u32,
                     adapterName: [CHAR; 1],
                 },
                 locationData: struct {
@@ -56,9 +56,9 @@ mod Windows {
                 },
                 ICS: struct {
                     remote: struct {
-                        speed: DWORD,
-                        r#type: DWORD,
-                        state: DWORD,
+                        speed: u32,
+                        r#type: u32,
+                        state: u32,
                         machineName: [WCHAR; 256],
                         sharedAdapterName: [WCHAR; 256],
                     },
@@ -97,7 +97,7 @@ mod Windows {
         type PTRANSMIT_FILE_BUFFERS = *mut TRANSMIT_FILE_BUFFERS;
         type PTRANSMIT_PACKETS_ELEMENT = *mut TRANSMIT_PACKETS_ELEMENT;
         struct RIO_EXTENSION_FUNCTION_TABLE {
-            cbSize: DWORD,
+            cbSize: u32,
             RIOReceive: LPFN_RIORECEIVE,
             RIOReceiveEx: LPFN_RIORECEIVEEX,
             RIOSend: LPFN_RIOSEND,
@@ -173,9 +173,9 @@ mod Windows {
         const TP_USE_SYSTEM_THREAD: u32 = 16;
         struct TRANSMIT_FILE_BUFFERS {
             Head: LPVOID,
-            HeadLength: DWORD,
+            HeadLength: u32,
             Tail: LPVOID,
-            TailLength: DWORD,
+            TailLength: u32,
         }
         struct TRANSMIT_PACKETS_ELEMENT {
             dwElFlags: ULONG,
@@ -189,7 +189,7 @@ mod Windows {
             },
         }
         #[library("MSWSOCK.dll")]
-        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpTransmitBuffers: *const TRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
+        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: u32, nNumberOfBytesPerSend: u32, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpTransmitBuffers: *const TRANSMIT_FILE_BUFFERS, dwReserved: u32) -> BOOL;
         struct WSAPOLLDATA {
             result: i32,
             fds: ULONG,
@@ -200,7 +200,7 @@ mod Windows {
         extern "C" fn WSARecvEx(s: SOCKET, buf: *mut CHAR, len: INT, #[in] #[out] flags: *mut INT) -> INT;
         struct WSASENDMSG {
             lpMsg: LPWSAMSG,
-            dwFlags: DWORD,
+            dwFlags: u32,
             lpNumberOfBytesSent: LPDWORD,
             lpOverlapped: LPWSAOVERLAPPED,
             lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE,

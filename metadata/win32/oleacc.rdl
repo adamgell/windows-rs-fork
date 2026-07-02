@@ -9,15 +9,15 @@ mod Windows {
         #[library("OLEACC.dll")]
         extern fn AccNotifyTouchInteraction(hwndApp: HWND, hwndTarget: HWND, ptTarget: POINT) -> HRESULT;
         #[library("OLEACC.dll")]
-        extern fn AccSetRunningUtilityState(hwndApp: HWND, dwUtilityStateMask: DWORD, dwUtilityState: DWORD) -> HRESULT;
+        extern fn AccSetRunningUtilityState(hwndApp: HWND, dwUtilityStateMask: u32, dwUtilityState: u32) -> HRESULT;
         #[library("OLEACC.dll")]
         extern fn AccessibleChildren(paccContainer: IAccessible, iChildStart: LONG, cChildren: LONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgvarChildren: *mut VARIANT, pcObtained: *mut LONG) -> HRESULT;
         #[library("OLEACC.dll")]
-        extern fn AccessibleObjectFromEvent(hwnd: HWND, dwId: DWORD, dwChildId: DWORD, ppacc: *mut IAccessible, pvarChild: *mut VARIANT) -> HRESULT;
+        extern fn AccessibleObjectFromEvent(hwnd: HWND, dwId: u32, dwChildId: u32, ppacc: *mut IAccessible, pvarChild: *mut VARIANT) -> HRESULT;
         #[library("OLEACC.dll")]
         extern fn AccessibleObjectFromPoint(ptScreen: POINT, ppacc: *mut IAccessible, pvarChild: *mut VARIANT) -> HRESULT;
         #[library("OLEACC.dll")]
-        extern fn AccessibleObjectFromWindow(hwnd: HWND, dwId: DWORD, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
+        extern fn AccessibleObjectFromWindow(hwnd: HWND, dwId: u32, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
         #[repr(i32)]
         enum AnnoScope {
             ANNO_THIS = 0,
@@ -51,40 +51,40 @@ mod Windows {
         const DISPID_ACC_STATE: i32 = -5007;
         const DISPID_ACC_VALUE: i32 = -5004;
         #[library("OLEACC.dll")]
-        extern fn GetOleaccVersionInfo(pVer: *mut DWORD, pBuild: *mut DWORD);
+        extern fn GetOleaccVersionInfo(pVer: *mut u32, pBuild: *mut u32);
         #[library("OLEACC.dll")]
-        extern fn GetRoleTextA(lRole: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszRole: PSTR, cchRoleMax: UINT) -> UINT;
+        extern fn GetRoleTextA(lRole: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszRole: PSTR, cchRoleMax: UINT) -> UINT;
         #[library("OLEACC.dll")]
-        extern fn GetRoleTextW(lRole: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszRole: PWSTR, cchRoleMax: UINT) -> UINT;
+        extern fn GetRoleTextW(lRole: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszRole: PWSTR, cchRoleMax: UINT) -> UINT;
         #[library("OLEACC.dll")]
-        extern fn GetStateTextA(lStateBit: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszState: PSTR, cchState: UINT) -> UINT;
+        extern fn GetStateTextA(lStateBit: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszState: PSTR, cchState: UINT) -> UINT;
         #[library("OLEACC.dll")]
-        extern fn GetStateTextW(lStateBit: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszState: PWSTR, cchState: UINT) -> UINT;
+        extern fn GetStateTextW(lStateBit: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpszState: PWSTR, cchState: UINT) -> UINT;
         #[guid(0x7852b78d_1cfd_41c1_a615_9c0c85960b5f)]
         interface IAccIdentity: IUnknown {
-            fn GetIdentityString(&self, dwIDChild: DWORD, ppIDString: *mut *mut BYTE, pdwIDStringLen: *mut DWORD) -> HRESULT;
+            fn GetIdentityString(&self, dwIDChild: u32, ppIDString: *mut *mut BYTE, pdwIDStringLen: *mut u32) -> HRESULT;
         }
         #[guid(0x76c0dbbb_15e0_4e7b_b61b_20eeea2001e0)]
         interface IAccPropServer: IUnknown {
-            fn GetPropValue(&self, pIDString: *const BYTE, dwIDStringLen: DWORD, idProp: MSAAPROPID, pvarValue: *mut VARIANT, pfHasProp: *mut BOOL) -> HRESULT;
+            fn GetPropValue(&self, pIDString: *const BYTE, dwIDStringLen: u32, idProp: MSAAPROPID, pvarValue: *mut VARIANT, pfHasProp: *mut BOOL) -> HRESULT;
         }
         #[guid(0x6e26e776_04f0_495d_80e4_3330352e3169)]
         interface IAccPropServices: IUnknown {
-            fn SetPropValue(&self, pIDString: *const BYTE, dwIDStringLen: DWORD, idProp: MSAAPROPID, var: VARIANT) -> HRESULT;
-            fn SetPropServer(&self, pIDString: *const BYTE, dwIDStringLen: DWORD, paProps: *const MSAAPROPID, cProps: i32, pServer: IAccPropServer, annoScope: AnnoScope) -> HRESULT;
-            fn ClearProps(&self, pIDString: *const BYTE, dwIDStringLen: DWORD, paProps: *const MSAAPROPID, cProps: i32) -> HRESULT;
-            fn SetHwndProp(&self, hwnd: HWND, idObject: DWORD, idChild: DWORD, idProp: MSAAPROPID, var: VARIANT) -> HRESULT;
-            fn SetHwndPropStr(&self, hwnd: HWND, idObject: DWORD, idChild: DWORD, idProp: MSAAPROPID, str: PCWSTR) -> HRESULT;
-            fn SetHwndPropServer(&self, hwnd: HWND, idObject: DWORD, idChild: DWORD, paProps: *const MSAAPROPID, cProps: i32, pServer: IAccPropServer, annoScope: AnnoScope) -> HRESULT;
-            fn ClearHwndProps(&self, hwnd: HWND, idObject: DWORD, idChild: DWORD, paProps: *const MSAAPROPID, cProps: i32) -> HRESULT;
-            fn ComposeHwndIdentityString(&self, hwnd: HWND, idObject: DWORD, idChild: DWORD, ppIDString: *mut *mut BYTE, pdwIDStringLen: *mut DWORD) -> HRESULT;
-            fn DecomposeHwndIdentityString(&self, pIDString: *const BYTE, dwIDStringLen: DWORD, phwnd: *mut HWND, pidObject: *mut DWORD, pidChild: *mut DWORD) -> HRESULT;
-            fn SetHmenuProp(&self, hmenu: HMENU, idChild: DWORD, idProp: MSAAPROPID, var: VARIANT) -> HRESULT;
-            fn SetHmenuPropStr(&self, hmenu: HMENU, idChild: DWORD, idProp: MSAAPROPID, str: PCWSTR) -> HRESULT;
-            fn SetHmenuPropServer(&self, hmenu: HMENU, idChild: DWORD, paProps: *const MSAAPROPID, cProps: i32, pServer: IAccPropServer, annoScope: AnnoScope) -> HRESULT;
-            fn ClearHmenuProps(&self, hmenu: HMENU, idChild: DWORD, paProps: *const MSAAPROPID, cProps: i32) -> HRESULT;
-            fn ComposeHmenuIdentityString(&self, hmenu: HMENU, idChild: DWORD, ppIDString: *mut *mut BYTE, pdwIDStringLen: *mut DWORD) -> HRESULT;
-            fn DecomposeHmenuIdentityString(&self, pIDString: *const BYTE, dwIDStringLen: DWORD, phmenu: *mut HMENU, pidChild: *mut DWORD) -> HRESULT;
+            fn SetPropValue(&self, pIDString: *const BYTE, dwIDStringLen: u32, idProp: MSAAPROPID, var: VARIANT) -> HRESULT;
+            fn SetPropServer(&self, pIDString: *const BYTE, dwIDStringLen: u32, paProps: *const MSAAPROPID, cProps: i32, pServer: IAccPropServer, annoScope: AnnoScope) -> HRESULT;
+            fn ClearProps(&self, pIDString: *const BYTE, dwIDStringLen: u32, paProps: *const MSAAPROPID, cProps: i32) -> HRESULT;
+            fn SetHwndProp(&self, hwnd: HWND, idObject: u32, idChild: u32, idProp: MSAAPROPID, var: VARIANT) -> HRESULT;
+            fn SetHwndPropStr(&self, hwnd: HWND, idObject: u32, idChild: u32, idProp: MSAAPROPID, str: PCWSTR) -> HRESULT;
+            fn SetHwndPropServer(&self, hwnd: HWND, idObject: u32, idChild: u32, paProps: *const MSAAPROPID, cProps: i32, pServer: IAccPropServer, annoScope: AnnoScope) -> HRESULT;
+            fn ClearHwndProps(&self, hwnd: HWND, idObject: u32, idChild: u32, paProps: *const MSAAPROPID, cProps: i32) -> HRESULT;
+            fn ComposeHwndIdentityString(&self, hwnd: HWND, idObject: u32, idChild: u32, ppIDString: *mut *mut BYTE, pdwIDStringLen: *mut u32) -> HRESULT;
+            fn DecomposeHwndIdentityString(&self, pIDString: *const BYTE, dwIDStringLen: u32, phwnd: *mut HWND, pidObject: *mut u32, pidChild: *mut u32) -> HRESULT;
+            fn SetHmenuProp(&self, hmenu: HMENU, idChild: u32, idProp: MSAAPROPID, var: VARIANT) -> HRESULT;
+            fn SetHmenuPropStr(&self, hmenu: HMENU, idChild: u32, idProp: MSAAPROPID, str: PCWSTR) -> HRESULT;
+            fn SetHmenuPropServer(&self, hmenu: HMENU, idChild: u32, paProps: *const MSAAPROPID, cProps: i32, pServer: IAccPropServer, annoScope: AnnoScope) -> HRESULT;
+            fn ClearHmenuProps(&self, hmenu: HMENU, idChild: u32, paProps: *const MSAAPROPID, cProps: i32) -> HRESULT;
+            fn ComposeHmenuIdentityString(&self, hmenu: HMENU, idChild: u32, ppIDString: *mut *mut BYTE, pdwIDStringLen: *mut u32) -> HRESULT;
+            fn DecomposeHmenuIdentityString(&self, pIDString: *const BYTE, dwIDStringLen: u32, phmenu: *mut HMENU, pidChild: *mut u32) -> HRESULT;
         }
         #[guid(0x618736e0_3c3d_11cf_810c_00aa00389b71)]
         interface IAccessible: IDispatch {
@@ -151,7 +151,7 @@ mod Windows {
         type LPACCESSIBLEWINDOWLESSSITE = IAccessibleWindowlessSite;
         extern fn LPFNACCESSIBLECHILDREN(paccContainer: IAccessible, iChildStart: LONG, cChildren: LONG, rgvarChildren: *mut VARIANT, pcObtained: *mut LONG) -> HRESULT;
         extern fn LPFNACCESSIBLEOBJECTFROMPOINT(ptScreen: POINT, ppacc: *mut IAccessible, pvarChild: *mut VARIANT) -> HRESULT;
-        extern fn LPFNACCESSIBLEOBJECTFROMWINDOW(hwnd: HWND, dwId: DWORD, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
+        extern fn LPFNACCESSIBLEOBJECTFROMWINDOW(hwnd: HWND, dwId: u32, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
         extern fn LPFNCREATESTDACCESSIBLEOBJECT(hwnd: HWND, idObject: LONG, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
         extern fn LPFNLRESULTFROMOBJECT(riid: *const IID, wParam: WPARAM, punk: LPUNKNOWN) -> LRESULT;
         extern fn LPFNOBJECTFROMLRESULT(lResult: LRESULT, riid: *const IID, wParam: WPARAM, ppvObject: *mut *mut void) -> HRESULT;
@@ -159,8 +159,8 @@ mod Windows {
         #[library("OLEACC.dll")]
         extern fn LresultFromObject(riid: *const IID, wParam: WPARAM, punk: IUnknown) -> LRESULT;
         struct MSAAMENUINFO {
-            dwMSAASignature: DWORD,
-            cchWText: DWORD,
+            dwMSAASignature: u32,
+            cchWText: u32,
             pszWText: LPWSTR,
         }
         type MSAAPROPID = GUID;

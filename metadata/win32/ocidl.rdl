@@ -7,7 +7,7 @@ mod Windows {
         }
         struct CADWORD {
             cElems: ULONG,
-            pElems: *mut DWORD,
+            pElems: *mut u32,
         }
         struct CALPOLESTR {
             cElems: ULONG,
@@ -19,13 +19,13 @@ mod Windows {
         }
         struct CONNECTDATA {
             pUnk: IUnknown,
-            dwCookie: DWORD,
+            dwCookie: u32,
         }
         struct CONTROLINFO {
             cb: ULONG,
             hAccel: HACCEL,
             cAccel: USHORT,
-            dwFlags: DWORD,
+            dwFlags: u32,
         }
         #[repr(i32)]
         enum CTRLINFO {
@@ -39,7 +39,7 @@ mod Windows {
         }
         struct DVASPECTINFO {
             cb: ULONG,
-            dwFlags: DWORD,
+            dwFlags: u32,
         }
         #[repr(i32)]
         enum DVASPECTINFOFLAG {
@@ -47,7 +47,7 @@ mod Windows {
         }
         struct DVEXTENTINFO {
             cb: ULONG,
-            dwExtentMode: DWORD,
+            dwExtentMode: u32,
             sizelProposed: SIZEL,
         }
         #[repr(i32)]
@@ -117,20 +117,20 @@ mod Windows {
         extern fn HRGN_UserUnmarshal64(param0: *mut u32, param1: *mut u8, param2: *mut HRGN) -> *mut u8;
         #[guid(0x3af24290_0c96_11ce_a0cf_00aa00600ab8)]
         interface IAdviseSinkEx: IAdviseSink {
-            fn OnViewStatusChange(&self, dwViewStatus: DWORD);
+            fn OnViewStatusChange(&self, dwViewStatus: u32);
         }
         #[guid(0xb196b28f_bab4_101a_b69c_00aa00341d07)]
         interface IClassFactory2: IClassFactory {
             fn GetLicInfo(&self, #[in] #[out] pLicInfo: *mut LICINFO) -> HRESULT;
-            fn RequestLicKey(&self, dwReserved: DWORD, pBstrKey: *mut BSTR) -> HRESULT;
+            fn RequestLicKey(&self, dwReserved: u32, pBstrKey: *mut BSTR) -> HRESULT;
             fn CreateInstanceLic(&self, #[opt] pUnkOuter: IUnknown, #[Windows::Win32::Foundation::Metadata::Reserved] pUnkReserved: IUnknown, riid: *const IID, bstrKey: BSTR, ppvObj: *mut PVOID) -> HRESULT;
         }
         #[guid(0xb196b286_bab4_101a_b69c_00aa00341d07)]
         interface IConnectionPoint: IUnknown {
             fn GetConnectionInterface(&self, pIID: *mut IID) -> HRESULT;
             fn GetConnectionPointContainer(&self, ppCPC: *mut IConnectionPointContainer) -> HRESULT;
-            fn Advise(&self, pUnkSink: IUnknown, pdwCookie: *mut DWORD) -> HRESULT;
-            fn Unadvise(&self, dwCookie: DWORD) -> HRESULT;
+            fn Advise(&self, pUnkSink: IUnknown, pdwCookie: *mut u32) -> HRESULT;
+            fn Unadvise(&self, dwCookie: u32) -> HRESULT;
             fn EnumConnections(&self, ppEnum: *mut IEnumConnections) -> HRESULT;
         }
         #[guid(0xb196b284_bab4_101a_b69c_00aa00341d07)]
@@ -207,8 +207,8 @@ mod Windows {
             fn OnControlInfoChanged(&self) -> HRESULT;
             fn LockInPlaceActive(&self, fLock: BOOL) -> HRESULT;
             fn GetExtendedControl(&self, ppDisp: *mut IDispatch) -> HRESULT;
-            fn TransformCoords(&self, #[in] #[out] pPtlHimetric: *mut POINTL, #[in] #[out] pPtfContainer: *mut POINTF, dwFlags: DWORD) -> HRESULT;
-            fn TranslateAccelerator(&self, pMsg: *const MSG, grfModifiers: DWORD) -> HRESULT;
+            fn TransformCoords(&self, #[in] #[out] pPtlHimetric: *mut POINTL, #[in] #[out] pPtfContainer: *mut POINTF, dwFlags: u32) -> HRESULT;
+            fn TranslateAccelerator(&self, pMsg: *const MSG, grfModifiers: u32) -> HRESULT;
             fn OnFocus(&self, fGotFocus: BOOL) -> HRESULT;
             fn ShowPropertyFrame(&self) -> HRESULT;
         }
@@ -219,7 +219,7 @@ mod Windows {
         }
         #[guid(0x9c2cad80_3424_11cf_b670_00aa004cd6d8)]
         interface IOleInPlaceSiteEx: IOleInPlaceSite {
-            fn OnInPlaceActivateEx(&self, pfNoRedraw: *mut BOOL, dwFlags: DWORD) -> HRESULT;
+            fn OnInPlaceActivateEx(&self, pfNoRedraw: *mut BOOL, dwFlags: u32) -> HRESULT;
             fn OnInPlaceDeactivateEx(&self, fNoRedraw: BOOL) -> HRESULT;
             fn RequestUIActivate(&self) -> HRESULT;
         }
@@ -230,7 +230,7 @@ mod Windows {
             fn SetCapture(&self, fCapture: BOOL) -> HRESULT;
             fn GetFocus(&self) -> HRESULT;
             fn SetFocus(&self, fFocus: BOOL) -> HRESULT;
-            fn GetDC(&self, pRect: *const RECT, grfFlags: DWORD, phDC: *mut HDC) -> HRESULT;
+            fn GetDC(&self, pRect: *const RECT, grfFlags: u32, phDC: *mut HDC) -> HRESULT;
             fn ReleaseDC(&self, hDC: HDC) -> HRESULT;
             fn InvalidateRect(&self, pRect: *const RECT, fErase: BOOL) -> HRESULT;
             fn InvalidateRgn(&self, hRGN: HRGN, fErase: BOOL) -> HRESULT;
@@ -244,14 +244,14 @@ mod Windows {
             fn Close(&self, pPUU: IOleParentUndoUnit, fCommit: BOOL) -> HRESULT;
             fn Add(&self, pUU: IOleUndoUnit) -> HRESULT;
             fn FindUnit(&self, pUU: IOleUndoUnit) -> HRESULT;
-            fn GetParentState(&self, pdwState: *mut DWORD) -> HRESULT;
+            fn GetParentState(&self, pdwState: *mut u32) -> HRESULT;
         }
         #[guid(0xd001f200_ef97_11ce_9bc9_00aa00608e01)]
         interface IOleUndoManager: IUnknown {
             fn Open(&self, pPUU: IOleParentUndoUnit) -> HRESULT;
             fn Close(&self, pPUU: IOleParentUndoUnit, fCommit: BOOL) -> HRESULT;
             fn Add(&self, pUU: IOleUndoUnit) -> HRESULT;
-            fn GetOpenParentState(&self, pdwState: *mut DWORD) -> HRESULT;
+            fn GetOpenParentState(&self, pdwState: *mut u32) -> HRESULT;
             fn DiscardFrom(&self, pUU: IOleUndoUnit) -> HRESULT;
             fn UndoTo(&self, pUU: IOleUndoUnit) -> HRESULT;
             fn RedoTo(&self, pUU: IOleUndoUnit) -> HRESULT;
@@ -273,7 +273,7 @@ mod Windows {
             fn GetDisplayString(&self, dispID: DISPID, pBstr: *mut BSTR) -> HRESULT;
             fn MapPropertyToPage(&self, dispID: DISPID, pClsid: *mut CLSID) -> HRESULT;
             fn GetPredefinedStrings(&self, dispID: DISPID, pCaStringsOut: *mut CALPOLESTR, pCaCookiesOut: *mut CADWORD) -> HRESULT;
-            fn GetPredefinedValue(&self, dispID: DISPID, dwCookie: DWORD, pVarOut: *mut VARIANT) -> HRESULT;
+            fn GetPredefinedValue(&self, dispID: DISPID, dwCookie: u32, pVarOut: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xbd1ae5e0_a6ae_11ce_bd37_504200c10000)]
         interface IPersistMemory: IPersist {
@@ -319,7 +319,7 @@ mod Windows {
             fn put_KeepOriginalFormat(&self, keep: BOOL) -> HRESULT;
             fn PictureChanged(&self) -> HRESULT;
             fn SaveAsFile(&self, pStream: IStream, fSaveMemCopy: BOOL, pCbSize: *mut LONG) -> HRESULT;
-            fn get_Attributes(&self, pDwAttr: *mut DWORD) -> HRESULT;
+            fn get_Attributes(&self, pDwAttr: *mut u32) -> HRESULT;
         }
         #[guid(0xf5185dd8_2012_4b0b_aad9_f052c6bd482b)]
         interface IPicture2: IUnknown {
@@ -336,15 +336,15 @@ mod Windows {
             fn put_KeepOriginalFormat(&self, keep: BOOL) -> HRESULT;
             fn PictureChanged(&self) -> HRESULT;
             fn SaveAsFile(&self, pStream: IStream, fSaveMemCopy: BOOL, pCbSize: *mut LONG) -> HRESULT;
-            fn get_Attributes(&self, pDwAttr: *mut DWORD) -> HRESULT;
+            fn get_Attributes(&self, pDwAttr: *mut u32) -> HRESULT;
         }
         #[guid(0x7bf80981_bf32_101a_8bbb_00aa00300cab)]
         interface IPictureDisp: IDispatch {}
         #[guid(0x55980ba0_35aa_11cf_b671_00aa004cd6d8)]
         interface IPointerInactive: IUnknown {
-            fn GetActivationPolicy(&self, pdwPolicy: *mut DWORD) -> HRESULT;
-            fn OnInactiveMouseMove(&self, pRectBounds: *const RECT, x: LONG, y: LONG, grfKeyState: DWORD) -> HRESULT;
-            fn OnInactiveSetCursor(&self, pRectBounds: *const RECT, x: LONG, y: LONG, dwMouseMsg: DWORD, fSetAlways: BOOL) -> HRESULT;
+            fn GetActivationPolicy(&self, pdwPolicy: *mut u32) -> HRESULT;
+            fn OnInactiveMouseMove(&self, pRectBounds: *const RECT, x: LONG, y: LONG, grfKeyState: u32) -> HRESULT;
+            fn OnInactiveSetCursor(&self, pRectBounds: *const RECT, x: LONG, y: LONG, dwMouseMsg: u32, fSetAlways: BOOL) -> HRESULT;
         }
         #[guid(0x22f55882_280b_11d0_a8a9_00a0c90c2004)]
         interface IPropertyBag2: IUnknown {
@@ -352,7 +352,7 @@ mod Windows {
             fn Write(&self, cProperties: ULONG, pPropBag: *const PROPBAG2, pvarValue: *const VARIANT) -> HRESULT;
             fn CountProperties(&self, pcProperties: *mut ULONG) -> HRESULT;
             fn GetPropertyInfo(&self, iProperty: ULONG, cProperties: ULONG, pPropBag: *mut PROPBAG2, pcProperties: *mut ULONG) -> HRESULT;
-            fn LoadObject(&self, pstrName: *const OLECHAR, dwHint: DWORD, pUnkObject: IUnknown, pErrLog: IErrorLog) -> HRESULT;
+            fn LoadObject(&self, pstrName: PCWSTR, dwHint: u32, pUnkObject: IUnknown, pErrLog: IErrorLog) -> HRESULT;
         }
         #[guid(0x9bfbbc02_eff1_101a_84ed_00aa00341d07)]
         interface IPropertyNotifySink: IUnknown {
@@ -370,7 +370,7 @@ mod Windows {
             fn Move(&self, pRect: *const RECT) -> HRESULT;
             fn IsPageDirty(&self) -> HRESULT;
             fn Apply(&self) -> HRESULT;
-            fn Help(&self, pszHelpDir: *const OLECHAR) -> HRESULT;
+            fn Help(&self, pszHelpDir: PCWSTR) -> HRESULT;
             fn TranslateAccelerator(&self, pMsg: *const MSG) -> HRESULT;
         }
         #[guid(0x01e44665_24ac_101b_84ed_08002b2ec713)]
@@ -379,7 +379,7 @@ mod Windows {
         }
         #[guid(0xb196b28c_bab4_101a_b69c_00aa00341d07)]
         interface IPropertyPageSite: IUnknown {
-            fn OnStatusChange(&self, dwFlags: DWORD) -> HRESULT;
+            fn OnStatusChange(&self, dwFlags: u32) -> HRESULT;
             fn GetLocaleID(&self, pLocaleID: *mut LCID) -> HRESULT;
             fn GetPageContainer(&self, ppUnk: *mut IUnknown) -> HRESULT;
             fn TranslateAccelerator(&self, pMsg: *const MSG) -> HRESULT;
@@ -390,12 +390,12 @@ mod Windows {
         }
         #[guid(0xa6bc3ac0_dbaa_11ce_9de3_00aa004bb851)]
         interface IProvideClassInfo2: IProvideClassInfo {
-            fn GetGUID(&self, dwGuidKind: DWORD, pGUID: *mut GUID) -> HRESULT;
+            fn GetGUID(&self, dwGuidKind: u32, pGUID: *mut GUID) -> HRESULT;
         }
         #[guid(0xa7aba9c1_8983_11cf_8f20_00805f2cd064)]
         interface IProvideMultipleClassInfo: IProvideClassInfo2 {
             fn GetMultiTypeInfoCount(&self, pcti: *mut ULONG) -> HRESULT;
-            fn GetInfoOfIndex(&self, iti: ULONG, dwFlags: DWORD, pptiCoClass: *mut ITypeInfo, pdwTIFlags: *mut DWORD, pcdispidReserved: *mut ULONG, piidPrimary: *mut IID, piidSource: *mut IID) -> HRESULT;
+            fn GetInfoOfIndex(&self, iti: ULONG, dwFlags: u32, pptiCoClass: *mut ITypeInfo, pdwTIFlags: *mut u32, pcdispidReserved: *mut ULONG, piidPrimary: *mut IID, piidSource: *mut IID) -> HRESULT;
         }
         #[guid(0xcf51ed10_62fe_11cf_bf86_00a0c9034836)]
         interface IQuickActivate: IUnknown {
@@ -405,8 +405,8 @@ mod Windows {
         }
         #[guid(0x742b0e01_14e6_101b_914e_00aa00300cab)]
         interface ISimpleFrameSite: IUnknown {
-            fn PreMessageFilter(&self, hWnd: HWND, msg: UINT, wp: WPARAM, lp: LPARAM, plResult: *mut LRESULT, pdwCookie: *mut DWORD) -> HRESULT;
-            fn PostMessageFilter(&self, hWnd: HWND, msg: UINT, wp: WPARAM, lp: LPARAM, plResult: *mut LRESULT, dwCookie: DWORD) -> HRESULT;
+            fn PreMessageFilter(&self, hWnd: HWND, msg: UINT, wp: WPARAM, lp: LPARAM, plResult: *mut LRESULT, pdwCookie: *mut u32) -> HRESULT;
+            fn PostMessageFilter(&self, hWnd: HWND, msg: UINT, wp: WPARAM, lp: LPARAM, plResult: *mut LRESULT, dwCookie: u32) -> HRESULT;
         }
         #[guid(0xb196b28b_bab4_101a_b69c_00aa00341d07)]
         interface ISpecifyPropertyPages: IUnknown {
@@ -414,11 +414,11 @@ mod Windows {
         }
         #[guid(0x3af24292_0c96_11ce_a0cf_00aa00600ab8)]
         interface IViewObjectEx: IViewObject2 {
-            fn GetRect(&self, dwAspect: DWORD, pRect: *mut RECTL) -> HRESULT;
-            fn GetViewStatus(&self, pdwStatus: *mut DWORD) -> HRESULT;
-            fn QueryHitPoint(&self, dwAspect: DWORD, pRectBounds: *const RECT, ptlLoc: POINT, lCloseHint: LONG, pHitResult: *mut DWORD) -> HRESULT;
-            fn QueryHitRect(&self, dwAspect: DWORD, pRectBounds: *const RECT, pRectLoc: *const RECT, lCloseHint: LONG, pHitResult: *mut DWORD) -> HRESULT;
-            fn GetNaturalExtent(&self, dwAspect: DWORD, lindex: LONG, ptd: *const DVTARGETDEVICE, hicTargetDev: HDC, pExtentInfo: *const DVEXTENTINFO, pSizel: *mut SIZE) -> HRESULT;
+            fn GetRect(&self, dwAspect: u32, pRect: *mut RECTL) -> HRESULT;
+            fn GetViewStatus(&self, pdwStatus: *mut u32) -> HRESULT;
+            fn QueryHitPoint(&self, dwAspect: u32, pRectBounds: *const RECT, ptlLoc: POINT, lCloseHint: LONG, pHitResult: *mut u32) -> HRESULT;
+            fn QueryHitRect(&self, dwAspect: u32, pRectBounds: *const RECT, pRectLoc: *const RECT, lCloseHint: LONG, pHitResult: *mut u32) -> HRESULT;
+            fn GetNaturalExtent(&self, dwAspect: u32, lindex: LONG, ptd: *const DVTARGETDEVICE, hicTargetDev: HDC, pExtentInfo: *const DVEXTENTINFO, pSizel: *mut SIZE) -> HRESULT;
         }
         struct LICINFO {
             cbLicInfo: LONG,
@@ -484,7 +484,7 @@ mod Windows {
             OLEDC_PAINTBKGND = 2,
             OLEDC_OFFSCREEN = 4,
         }
-        type OLE_COLOR = DWORD;
+        type OLE_COLOR = u32;
         type OLE_HANDLE = UINT;
         type OLE_XPOS_HIMETRIC = LONG;
         type OLE_XSIZE_HIMETRIC = LONG;
@@ -511,10 +511,10 @@ mod Windows {
             y: FLOAT,
         }
         struct PROPBAG2 {
-            dwType: DWORD,
+            dwType: u32,
             vt: VARTYPE,
             cfType: CLIPFORMAT,
-            dwHint: DWORD,
+            dwHint: u32,
             pstrName: LPOLESTR,
             clsid: CLSID,
         }
@@ -534,7 +534,7 @@ mod Windows {
             size: SIZE,
             pszDocString: LPOLESTR,
             pszHelpFile: LPOLESTR,
-            dwHelpContext: DWORD,
+            dwHelpContext: u32,
         }
         #[repr(i32)]
         enum PROPPAGESTATUS {
@@ -548,12 +548,12 @@ mod Windows {
             pAdviseSink: IAdviseSinkEx,
             pPropertyNotifySink: IPropertyNotifySink,
             pUnkEventSink: IUnknown,
-            dwAmbientFlags: DWORD,
+            dwAmbientFlags: u32,
             colorFore: OLE_COLOR,
             colorBack: OLE_COLOR,
             pFont: IFont,
             pUndoMgr: IOleUndoManager,
-            dwAppearance: DWORD,
+            dwAppearance: u32,
             lcid: LONG,
             hpal: HPALETTE,
             pBindHost: IBindHost,
@@ -573,11 +573,11 @@ mod Windows {
         }
         struct QACONTROL {
             cbSize: ULONG,
-            dwMiscStatus: DWORD,
-            dwViewStatus: DWORD,
-            dwEventCookie: DWORD,
-            dwPropNotifyCookie: DWORD,
-            dwPointerActivationPolicy: DWORD,
+            dwMiscStatus: u32,
+            dwViewStatus: u32,
+            dwEventCookie: u32,
+            dwPropNotifyCookie: u32,
+            dwPointerActivationPolicy: u32,
         }
         #[repr(i32)]
         enum READYSTATE {

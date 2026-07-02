@@ -6,9 +6,9 @@ mod Windows {
         const BOOT_LOG_CONF: u32 = 3;
         #[packed(1)]
         struct BUSNUMBER_DES {
-            BUSD_Count: DWORD,
-            BUSD_Type: DWORD,
-            BUSD_Flags: DWORD,
+            BUSD_Count: u32,
+            BUSD_Type: u32,
+            BUSD_Flags: u32,
             BUSD_Alloc_Base: ULONG,
             BUSD_Alloc_End: ULONG,
         }
@@ -24,7 +24,7 @@ mod Windows {
             BusNumber_Data: [BUSNUMBER_RANGE; 1],
         }
         #[library("SETUPAPI.dll")]
-        extern "C" fn CMP_WaitNoPendingInstallEvents(dwTimeout: DWORD) -> DWORD;
+        extern "C" fn CMP_WaitNoPendingInstallEvents(dwTimeout: u32) -> u32;
         const CM_ADD_ID_BITS: u32 = 1;
         const CM_ADD_ID_COMPATIBLE: u32 = 1;
         const CM_ADD_ID_HARDWARE: u32 = 0;
@@ -181,7 +181,7 @@ mod Windows {
         #[library("SETUPAPI.dll")]
         extern fn CM_Delete_Device_Interface_Key_ExW(pszDeviceInterface: PCWSTR, ulFlags: ULONG, #[opt] hMachine: HMACHINE) -> CONFIGRET;
         #[library("")]
-        extern "C" fn CM_Delete_PowerScheme(SchemeGuid: *const GUID, Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_Delete_PowerScheme(SchemeGuid: *const GUID, Error: *mut u32) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
         extern fn CM_Delete_Range(ullStartValue: DWORDLONG, ullEndValue: DWORDLONG, rlh: RANGE_LIST, ulFlags: ULONG) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
@@ -197,7 +197,7 @@ mod Windows {
         #[library("SETUPAPI.dll")]
         extern fn CM_Dup_Range_List(rlhOld: RANGE_LIST, rlhNew: RANGE_LIST, ulFlags: ULONG) -> CONFIGRET;
         #[library("")]
-        extern "C" fn CM_Duplicate_PowerScheme(SourceSchemeGuid: *const GUID, #[in] #[out] DestinationSchemeGuid: *mut *mut GUID, Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_Duplicate_PowerScheme(SourceSchemeGuid: *const GUID, #[in] #[out] DestinationSchemeGuid: *mut *mut GUID, Error: *mut u32) -> CONFIGRET;
         const CM_ENUMERATE_CLASSES_BITS: u32 = 1;
         const CM_ENUMERATE_CLASSES_INSTALLER: u32 = 0;
         const CM_ENUMERATE_CLASSES_INTERFACE: u32 = 1;
@@ -452,7 +452,7 @@ mod Windows {
         const CM_INSTALL_STATE_INSTALLED: u32 = 0;
         const CM_INSTALL_STATE_NEEDS_REINSTALL: u32 = 1;
         #[library("")]
-        extern "C" fn CM_Import_PowerScheme(ImportFileNamePath: PCWSTR, #[in] #[out] DestinationSchemeGuid: *mut *mut GUID, Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_Import_PowerScheme(ImportFileNamePath: PCWSTR, #[in] #[out] DestinationSchemeGuid: *mut *mut GUID, Error: *mut u32) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
         extern fn CM_Intersect_Range_List(rlhOld1: RANGE_LIST, rlhOld2: RANGE_LIST, rlhNew: RANGE_LIST, ulFlags: ULONG) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
@@ -484,7 +484,7 @@ mod Windows {
         #[library("SETUPAPI.dll")]
         extern fn CM_Locate_DevNode_ExW(pdnDevInst: *mut DEVNODE, #[opt] pDeviceID: *const WCHAR, ulFlags: ULONG, #[opt] hMachine: HMACHINE) -> CONFIGRET;
         #[library("CFGMGR32.dll")]
-        extern fn CM_MapCrToWin32Err(CmReturnCode: CONFIGRET, DefaultErr: DWORD) -> DWORD;
+        extern fn CM_MapCrToWin32Err(CmReturnCode: CONFIGRET, DefaultErr: u32) -> u32;
         #[library("SETUPAPI.dll")]
         extern fn CM_Merge_Range_List(rlhOld1: RANGE_LIST, rlhOld2: RANGE_LIST, rlhNew: RANGE_LIST, ulFlags: ULONG) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
@@ -513,7 +513,7 @@ mod Windows {
         }
         struct CM_NOTIFY_EVENT_DATA {
             FilterType: CM_NOTIFY_FILTER_TYPE,
-            Reserved: DWORD,
+            Reserved: u32,
             u: union {
                 DeviceInterface: struct {
                     ClassGuid: GUID,
@@ -522,7 +522,7 @@ mod Windows {
                 DeviceHandle: struct {
                     EventGuid: GUID,
                     NameOffset: LONG,
-                    DataSize: DWORD,
+                    DataSize: u32,
                     Data: [BYTE; 1],
                 },
                 DeviceInstance: struct {
@@ -531,10 +531,10 @@ mod Windows {
             },
         }
         struct CM_NOTIFY_FILTER {
-            cbSize: DWORD,
-            Flags: DWORD,
+            cbSize: u32,
+            Flags: u32,
             FilterType: CM_NOTIFY_FILTER_TYPE,
-            Reserved: DWORD,
+            Reserved: u32,
             u: union {
                 DeviceInterface: struct {
                     ClassGuid: GUID,
@@ -671,9 +671,9 @@ mod Windows {
         #[library("SETUPAPI.dll")]
         extern fn CM_Request_Eject_PC_Ex(#[opt] hMachine: HMACHINE) -> CONFIGRET;
         #[library("")]
-        extern "C" fn CM_RestoreAll_DefaultPowerSchemes(Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_RestoreAll_DefaultPowerSchemes(Error: *mut u32) -> CONFIGRET;
         #[library("")]
-        extern "C" fn CM_Restore_DefaultPowerScheme(SchemeGuid: *const GUID, Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_Restore_DefaultPowerScheme(SchemeGuid: *const GUID, Error: *mut u32) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
         extern fn CM_Run_Detection(ulFlags: ULONG) -> CONFIGRET;
         #[library("SETUPAPI.dll")]
@@ -703,7 +703,7 @@ mod Windows {
         const CM_SET_HW_PROF_FLAGS_BITS: u32 = 1;
         const CM_SET_HW_PROF_FLAGS_UI_NOT_OK: u32 = 1;
         #[library("")]
-        extern "C" fn CM_Set_ActiveScheme(SchemeGuid: *const GUID, Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_Set_ActiveScheme(SchemeGuid: *const GUID, Error: *mut u32) -> CONFIGRET;
         #[library("CFGMGR32.dll")]
         extern fn CM_Set_Class_PropertyW(ClassGUID: *const GUID, PropertyKey: *const DEVPROPKEY, PropertyType: DEVPROPTYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] PropertyBuffer: *const BYTE, PropertyBufferSize: ULONG, ulFlags: ULONG) -> CONFIGRET;
         #[library("CFGMGR32.dll")]
@@ -765,7 +765,7 @@ mod Windows {
         #[library("CFGMGR32.dll")]
         extern fn CM_Unregister_Notification(NotifyContext: HCMNOTIFICATION) -> CONFIGRET;
         #[library("")]
-        extern "C" fn CM_Write_UserPowerKey(#[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, AccessFlags: ULONG, Type: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] Buffer: *const UCHAR, BufferSize: DWORD, Error: *mut DWORD) -> CONFIGRET;
+        extern "C" fn CM_Write_UserPowerKey(#[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, AccessFlags: ULONG, Type: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] Buffer: *const UCHAR, BufferSize: u32, Error: *mut u32) -> CONFIGRET;
         const CONFIGMG_VERSION: u32 = 1024;
         type CONFIGRET = RETURN_TYPE;
         type CONFLICT_DETAILS = CONFLICT_DETAILS_A;
@@ -788,8 +788,8 @@ mod Windows {
         type CONFLICT_LIST = ULONG_PTR;
         #[packed(1)]
         struct CONNECTION_DES {
-            COND_Type: DWORD,
-            COND_Flags: DWORD,
+            COND_Type: u32,
+            COND_Flags: u32,
             COND_Class: BYTE,
             COND_ClassType: BYTE,
             COND_Reserved1: BYTE,
@@ -865,38 +865,38 @@ mod Windows {
         const CR_WRONG_TYPE: u32 = 38;
         #[packed(1)]
         struct CS_DES {
-            CSD_SignatureLength: DWORD,
-            CSD_LegacyDataOffset: DWORD,
-            CSD_LegacyDataSize: DWORD,
-            CSD_Flags: DWORD,
+            CSD_SignatureLength: u32,
+            CSD_LegacyDataOffset: u32,
+            CSD_LegacyDataSize: u32,
+            CSD_Flags: u32,
             CSD_ClassGuid: GUID,
             CSD_Signature: [BYTE; 1],
         }
         struct CS_RESOURCE {
             CS_Header: CS_DES,
         }
-        type DEVINST = DWORD;
+        type DEVINST = u32;
         type DEVINSTID = DEVINSTID_A;
         type DEVINSTID_A = *mut CHAR;
         type DEVINSTID_W = *mut WCHAR;
-        type DEVNODE = DWORD;
+        type DEVNODE = u32;
         type DEVNODEID = DEVNODEID_A;
         type DEVNODEID_A = *mut CHAR;
         type DEVNODEID_W = *mut WCHAR;
         #[packed(1)]
         struct DEVPRIVATE_DES {
-            PD_Count: DWORD,
-            PD_Type: DWORD,
-            PD_Data1: DWORD,
-            PD_Data2: DWORD,
-            PD_Data3: DWORD,
-            PD_Flags: DWORD,
+            PD_Count: u32,
+            PD_Type: u32,
+            PD_Data1: u32,
+            PD_Data2: u32,
+            PD_Data3: u32,
+            PD_Flags: u32,
         }
         #[packed(1)]
         struct DEVPRIVATE_RANGE {
-            PR_Data1: DWORD,
-            PR_Data2: DWORD,
-            PR_Data3: DWORD,
+            PR_Data1: u32,
+            PR_Data2: u32,
+            PR_Data3: u32,
         }
         struct DEVPRIVATE_RESOURCE {
             PRV_Header: DEVPRIVATE_DES,
@@ -904,9 +904,9 @@ mod Windows {
         }
         #[packed(1)]
         struct DMA_DES {
-            DD_Count: DWORD,
-            DD_Type: DWORD,
-            DD_Flags: DWORD,
+            DD_Count: u32,
+            DD_Type: u32,
+            DD_Flags: u32,
             DD_Alloc_Chan: ULONG,
         }
         #[packed(1)]
@@ -928,13 +928,13 @@ mod Windows {
         struct HWPROFILEINFO_A {
             HWPI_ulHWProfile: ULONG,
             HWPI_szFriendlyName: [CHAR; 80],
-            HWPI_dwFlags: DWORD,
+            HWPI_dwFlags: u32,
         }
         #[packed(1)]
         struct HWPROFILEINFO_W {
             HWPI_ulHWProfile: ULONG,
             HWPI_szFriendlyName: [WCHAR; 80],
-            HWPI_dwFlags: DWORD,
+            HWPI_dwFlags: u32,
         }
         const IOA_Local: u32 = 255;
         const IO_ALIAS_10_BIT_DECODE: u32 = 4;
@@ -943,19 +943,19 @@ mod Windows {
         const IO_ALIAS_POSITIVE_DECODE: u32 = 255;
         #[packed(1)]
         struct IO_DES {
-            IOD_Count: DWORD,
-            IOD_Type: DWORD,
+            IOD_Count: u32,
+            IOD_Type: u32,
             IOD_Alloc_Base: DWORDLONG,
             IOD_Alloc_End: DWORDLONG,
-            IOD_DesFlags: DWORD,
+            IOD_DesFlags: u32,
         }
         #[packed(1)]
         struct IO_RANGE {
             IOR_Align: DWORDLONG,
-            IOR_nPorts: DWORD,
+            IOR_nPorts: u32,
             IOR_Min: DWORDLONG,
             IOR_Max: DWORDLONG,
-            IOR_RangeFlags: DWORD,
+            IOR_RangeFlags: u32,
             IOR_Alias: DWORDLONG,
         }
         struct IO_RESOURCE {
@@ -968,17 +968,17 @@ mod Windows {
         type IRQ_DES = IRQ_DES_32;
         #[packed(1)]
         struct IRQ_DES_32 {
-            IRQD_Count: DWORD,
-            IRQD_Type: DWORD,
-            IRQD_Flags: DWORD,
+            IRQD_Count: u32,
+            IRQD_Type: u32,
+            IRQD_Flags: u32,
             IRQD_Alloc_Num: ULONG,
             IRQD_Affinity: ULONG32,
         }
         #[packed(1)]
         struct IRQ_DES_64 {
-            IRQD_Count: DWORD,
-            IRQD_Type: DWORD,
-            IRQD_Flags: DWORD,
+            IRQD_Count: u32,
+            IRQD_Type: u32,
+            IRQD_Flags: u32,
             IRQD_Alloc_Num: ULONG,
             IRQD_Affinity: ULONG64,
         }
@@ -1014,21 +1014,21 @@ mod Windows {
         const MAX_MEM_REGISTERS: u32 = 9;
         #[packed(1)]
         struct MEM_DES {
-            MD_Count: DWORD,
-            MD_Type: DWORD,
+            MD_Count: u32,
+            MD_Type: u32,
             MD_Alloc_Base: DWORDLONG,
             MD_Alloc_End: DWORDLONG,
-            MD_Flags: DWORD,
-            MD_Reserved: DWORD,
+            MD_Flags: u32,
+            MD_Reserved: u32,
         }
         #[packed(1)]
         struct MEM_LARGE_DES {
-            MLD_Count: DWORD,
-            MLD_Type: DWORD,
+            MLD_Count: u32,
+            MLD_Type: u32,
             MLD_Alloc_Base: DWORDLONG,
             MLD_Alloc_End: DWORDLONG,
-            MLD_Flags: DWORD,
-            MLD_Reserved: DWORD,
+            MLD_Flags: u32,
+            MLD_Reserved: u32,
         }
         #[packed(1)]
         struct MEM_LARGE_RANGE {
@@ -1036,8 +1036,8 @@ mod Windows {
             MLR_nBytes: ULONGLONG,
             MLR_Min: DWORDLONG,
             MLR_Max: DWORDLONG,
-            MLR_Flags: DWORD,
-            MLR_Reserved: DWORD,
+            MLR_Flags: u32,
+            MLR_Reserved: u32,
         }
         struct MEM_LARGE_RESOURCE {
             MEM_LARGE_Header: MEM_LARGE_DES,
@@ -1049,8 +1049,8 @@ mod Windows {
             MR_nBytes: ULONG,
             MR_Min: DWORDLONG,
             MR_Max: DWORDLONG,
-            MR_Flags: DWORD,
-            MR_Reserved: DWORD,
+            MR_Flags: u32,
+            MR_Reserved: u32,
         }
         struct MEM_RESOURCE {
             MEM_Header: MEM_DES,
@@ -1058,13 +1058,13 @@ mod Windows {
         }
         #[packed(1)]
         struct MFCARD_DES {
-            PMF_Count: DWORD,
-            PMF_Type: DWORD,
-            PMF_Flags: DWORD,
+            PMF_Count: u32,
+            PMF_Type: u32,
+            PMF_Flags: u32,
             PMF_ConfigOptions: BYTE,
             PMF_IoResourceIndex: BYTE,
             PMF_Reserved: [BYTE; 2],
-            PMF_ConfigRegisterBase: DWORD,
+            PMF_ConfigRegisterBase: u32,
         }
         struct MFCARD_RESOURCE {
             MfCard_Header: MFCARD_DES,
@@ -1077,14 +1077,14 @@ mod Windows {
         type PBUSNUMBER_RESOURCE = *mut BUSNUMBER_RESOURCE;
         #[packed(1)]
         struct PCCARD_DES {
-            PCD_Count: DWORD,
-            PCD_Type: DWORD,
-            PCD_Flags: DWORD,
+            PCD_Count: u32,
+            PCD_Type: u32,
+            PCD_Flags: u32,
             PCD_ConfigIndex: BYTE,
             PCD_Reserved: [BYTE; 3],
-            PCD_MemoryCardBase1: DWORD,
-            PCD_MemoryCardBase2: DWORD,
-            PCD_MemoryCardBase: [DWORD; 2],
+            PCD_MemoryCardBase1: u32,
+            PCD_MemoryCardBase2: u32,
+            PCD_MemoryCardBase: [u32; 2],
             PCD_MemoryFlags: [WORD; 2],
             PCD_IoFlags: [BYTE; 2],
         }
@@ -1094,7 +1094,7 @@ mod Windows {
         const PCD_MAX_IO: u32 = 2;
         const PCD_MAX_MEMORY: u32 = 2;
         type PCM_NOTIFY_ACTION = *mut CM_NOTIFY_ACTION;
-        extern fn PCM_NOTIFY_CALLBACK(hNotify: HCMNOTIFICATION, Context: PVOID, Action: CM_NOTIFY_ACTION, EventData: PCM_NOTIFY_EVENT_DATA, EventDataSize: DWORD) -> DWORD;
+        extern fn PCM_NOTIFY_CALLBACK(hNotify: HCMNOTIFICATION, Context: PVOID, Action: CM_NOTIFY_ACTION, EventData: PCM_NOTIFY_EVENT_DATA, EventDataSize: u32) -> u32;
         type PCM_NOTIFY_EVENT_DATA = *mut CM_NOTIFY_EVENT_DATA;
         type PCM_NOTIFY_FILTER = *mut CM_NOTIFY_FILTER;
         type PCM_NOTIFY_FILTER_TYPE = *mut CM_NOTIFY_FILTER_TYPE;
@@ -1161,7 +1161,7 @@ mod Windows {
         type REGDISPOSITION = ULONG;
         type RESOURCEID = ULONG;
         type RES_DES = DWORD_PTR;
-        type RETURN_TYPE = DWORD;
+        type RETURN_TYPE = u32;
         const RegDisposition_Bits: u32 = 1;
         const RegDisposition_OpenAlways: u32 = 0;
         const RegDisposition_OpenExisting: u32 = 1;

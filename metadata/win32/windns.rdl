@@ -42,32 +42,32 @@ mod Windows {
         }
         struct DNS_CONNECTION_IFINDEX_ENTRY {
             pwszConnectionName: PCWSTR,
-            dwIfIndex: DWORD,
+            dwIfIndex: u32,
         }
         struct DNS_CONNECTION_IFINDEX_LIST {
             pConnectionIfIndexEntries: *mut DNS_CONNECTION_IFINDEX_ENTRY,
-            nEntries: DWORD,
+            nEntries: u32,
         }
         struct DNS_CONNECTION_NAME {
             wszName: [WCHAR; 65],
         }
         struct DNS_CONNECTION_NAME_LIST {
-            cNames: DWORD,
+            cNames: u32,
             pNames: *mut DNS_CONNECTION_NAME,
         }
         const DNS_CONNECTION_NAME_MAX_LENGTH: u32 = 64;
         struct DNS_CONNECTION_POLICY_ENTRY {
             pwszHost: PCWSTR,
             pwszAppId: PCWSTR,
-            cbAppSid: DWORD,
+            cbAppSid: u32,
             pbAppSid: PBYTE,
-            nConnections: DWORD,
+            nConnections: u32,
             ppwszConnections: *mut PCWSTR,
-            dwPolicyEntryFlags: DWORD,
+            dwPolicyEntryFlags: u32,
         }
         struct DNS_CONNECTION_POLICY_ENTRY_LIST {
             pPolicyEntries: *mut DNS_CONNECTION_POLICY_ENTRY,
-            nEntries: DWORD,
+            nEntries: u32,
         }
         const DNS_CONNECTION_POLICY_ENTRY_ONDEMAND: u32 = 1;
         #[repr(i32)]
@@ -81,9 +81,9 @@ mod Windows {
             Info: DNS_CONNECTION_PROXY_INFO,
         }
         struct DNS_CONNECTION_PROXY_INFO {
-            Version: DWORD,
+            Version: u32,
             pwszFriendlyName: *mut WCHAR,
-            Flags: DWORD,
+            Flags: u32,
             Switch: DNS_CONNECTION_PROXY_INFO_SWITCH,
             Anonymous: union {
                 Config: DNS_CONNECTION_PROXY_INFO_0_0,
@@ -106,7 +106,7 @@ mod Windows {
         const DNS_CONNECTION_PROXY_INFO_CURRENT_VERSION: u32 = 1;
         struct DNS_CONNECTION_PROXY_INFO_EX {
             ProxyInfo: DNS_CONNECTION_PROXY_INFO,
-            dwInterfaceIndex: DWORD,
+            dwInterfaceIndex: u32,
             pwszConnectionName: *mut WCHAR,
             fDirectConfiguration: BOOL,
             hConnection: HANDLE,
@@ -126,7 +126,7 @@ mod Windows {
         }
         const DNS_CONNECTION_PROXY_INFO_USERNAME_MAX_LENGTH: u32 = 128;
         struct DNS_CONNECTION_PROXY_LIST {
-            cProxies: DWORD,
+            cProxies: u32,
             pProxies: *mut DNS_CONNECTION_PROXY_ELEMENT,
         }
         #[repr(i32)]
@@ -282,8 +282,8 @@ mod Windows {
             pQueryCompletionCallback: PDNS_QUERY_COMPLETION_ROUTINE,
             pQueryContext: PVOID,
             IsNetworkQueryRequired: BOOL,
-            RequiredNetworkIndex: DWORD,
-            cCustomServers: DWORD,
+            RequiredNetworkIndex: u32,
+            cCustomServers: u32,
             pCustomServers: *mut DNS_CUSTOM_SERVER,
         }
         const DNS_QUERY_REQUEST_VERSION1: u32 = 1;
@@ -337,7 +337,7 @@ mod Windows {
             pFirstRR: PDNS_RECORD,
             pLastRR: PDNS_RECORD,
         }
-        extern fn DNS_SERVICE_BROWSE_CALLBACK(Status: DWORD, pQueryContext: PVOID, pDnsRecord: PDNS_RECORD);
+        extern fn DNS_SERVICE_BROWSE_CALLBACK(Status: u32, pQueryContext: PVOID, pDnsRecord: PDNS_RECORD);
         struct DNS_SERVICE_BROWSE_REQUEST {
             Version: ULONG,
             InterfaceIndex: ULONG,
@@ -359,12 +359,12 @@ mod Windows {
             wPort: WORD,
             wPriority: WORD,
             wWeight: WORD,
-            dwPropertyCount: DWORD,
+            dwPropertyCount: u32,
             keys: *mut PWSTR,
             values: *mut PWSTR,
-            dwInterfaceIndex: DWORD,
+            dwInterfaceIndex: u32,
         }
-        extern fn DNS_SERVICE_REGISTER_COMPLETE(Status: DWORD, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn DNS_SERVICE_REGISTER_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
         struct DNS_SERVICE_REGISTER_REQUEST {
             Version: ULONG,
             InterfaceIndex: ULONG,
@@ -374,7 +374,7 @@ mod Windows {
             hCredentials: HANDLE,
             unicastEnabled: BOOL,
         }
-        extern fn DNS_SERVICE_RESOLVE_COMPLETE(Status: DWORD, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn DNS_SERVICE_RESOLVE_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
         struct DNS_SERVICE_RESOLVE_REQUEST {
             Version: ULONG,
             InterfaceIndex: ULONG,
@@ -412,21 +412,21 @@ mod Windows {
         struct DNS_WIRE_RECORD {
             RecordType: WORD,
             RecordClass: WORD,
-            TimeToLive: DWORD,
+            TimeToLive: u32,
             DataLength: WORD,
         }
         #[library("DNSAPI.dll")]
-        extern fn DnsAcquireContextHandle_A(CredentialFlags: DWORD, #[opt] Credentials: *const void, pContext: *mut HANDLE) -> DNS_STATUS;
+        extern fn DnsAcquireContextHandle_A(CredentialFlags: u32, #[opt] Credentials: *const void, pContext: *mut HANDLE) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsAcquireContextHandle_W(CredentialFlags: DWORD, #[opt] Credentials: *const void, pContext: *mut HANDLE) -> DNS_STATUS;
+        extern fn DnsAcquireContextHandle_W(CredentialFlags: u32, #[opt] Credentials: *const void, pContext: *mut HANDLE) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsCancelQuery(pCancelHandle: *const DNS_QUERY_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsCancelQueryRaw(cancelHandle: *const DNS_QUERY_RAW_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionDeletePolicyEntries(PolicyEntryTag: DNS_CONNECTION_POLICY_TAG) -> DWORD;
+        extern "C" fn DnsConnectionDeletePolicyEntries(PolicyEntryTag: DNS_CONNECTION_POLICY_TAG) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionDeleteProxyInfo(pwszConnectionName: PCWSTR, Type: DNS_CONNECTION_PROXY_TYPE) -> DWORD;
+        extern "C" fn DnsConnectionDeleteProxyInfo(pwszConnectionName: PCWSTR, Type: DNS_CONNECTION_PROXY_TYPE) -> u32;
         #[library("DNSAPI.dll")]
         extern "C" fn DnsConnectionFreeNameList(#[in] #[out] pNameList: *mut DNS_CONNECTION_NAME_LIST);
         #[library("DNSAPI.dll")]
@@ -436,21 +436,21 @@ mod Windows {
         #[library("DNSAPI.dll")]
         extern "C" fn DnsConnectionFreeProxyList(#[in] #[out] pProxyList: *mut DNS_CONNECTION_PROXY_LIST);
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionGetNameList(pNameList: *mut DNS_CONNECTION_NAME_LIST) -> DWORD;
+        extern "C" fn DnsConnectionGetNameList(pNameList: *mut DNS_CONNECTION_NAME_LIST) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionGetProxyInfo(pwszConnectionName: PCWSTR, Type: DNS_CONNECTION_PROXY_TYPE, pProxyInfo: *mut DNS_CONNECTION_PROXY_INFO) -> DWORD;
+        extern "C" fn DnsConnectionGetProxyInfo(pwszConnectionName: PCWSTR, Type: DNS_CONNECTION_PROXY_TYPE, pProxyInfo: *mut DNS_CONNECTION_PROXY_INFO) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionGetProxyInfoForHostUrl(pwszHostUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pSelectionContext: *const BYTE, dwSelectionContextLength: DWORD, dwExplicitInterfaceIndex: DWORD, pProxyInfoEx: *mut DNS_CONNECTION_PROXY_INFO_EX) -> DWORD;
+        extern "C" fn DnsConnectionGetProxyInfoForHostUrl(pwszHostUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pSelectionContext: *const BYTE, dwSelectionContextLength: u32, dwExplicitInterfaceIndex: u32, pProxyInfoEx: *mut DNS_CONNECTION_PROXY_INFO_EX) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionGetProxyInfoForHostUrlEx(pwszHostUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pSelectionContext: *const BYTE, dwSelectionContextLength: DWORD, dwExplicitInterfaceIndex: DWORD, #[opt] pwszConnectionName: PCWSTR, pProxyInfoEx: *mut DNS_CONNECTION_PROXY_INFO_EX) -> DWORD;
+        extern "C" fn DnsConnectionGetProxyInfoForHostUrlEx(pwszHostUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pSelectionContext: *const BYTE, dwSelectionContextLength: u32, dwExplicitInterfaceIndex: u32, #[opt] pwszConnectionName: PCWSTR, pProxyInfoEx: *mut DNS_CONNECTION_PROXY_INFO_EX) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionGetProxyList(pwszConnectionName: PCWSTR, pProxyList: *mut DNS_CONNECTION_PROXY_LIST) -> DWORD;
+        extern "C" fn DnsConnectionGetProxyList(pwszConnectionName: PCWSTR, pProxyList: *mut DNS_CONNECTION_PROXY_LIST) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionSetPolicyEntries(PolicyEntryTag: DNS_CONNECTION_POLICY_TAG, pPolicyEntryList: *const DNS_CONNECTION_POLICY_ENTRY_LIST) -> DWORD;
+        extern "C" fn DnsConnectionSetPolicyEntries(PolicyEntryTag: DNS_CONNECTION_POLICY_TAG, pPolicyEntryList: *const DNS_CONNECTION_POLICY_ENTRY_LIST) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionSetProxyInfo(pwszConnectionName: PCWSTR, Type: DNS_CONNECTION_PROXY_TYPE, pProxyInfo: *const DNS_CONNECTION_PROXY_INFO) -> DWORD;
+        extern "C" fn DnsConnectionSetProxyInfo(pwszConnectionName: PCWSTR, Type: DNS_CONNECTION_PROXY_TYPE, pProxyInfo: *const DNS_CONNECTION_PROXY_INFO) -> u32;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsConnectionUpdateIfIndexTable(pConnectionIfIndexEntries: *const DNS_CONNECTION_IFINDEX_LIST) -> DWORD;
+        extern "C" fn DnsConnectionUpdateIfIndexTable(pConnectionIfIndexEntries: *const DNS_CONNECTION_IFINDEX_LIST) -> u32;
         #[library("DNSAPI.dll")]
         extern fn DnsExtractRecordsFromMessage_UTF8(pDnsBuffer: *const DNS_MESSAGE_BUFFER, wMessageLength: WORD, ppRecord: *mut PDNS_RECORD) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
@@ -458,30 +458,30 @@ mod Windows {
         #[library("DNSAPI.dll")]
         extern fn DnsFree(pData: *mut void, FreeType: DNS_FREE_TYPE);
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsFreeCustomServers(#[in] #[out] pcServers: *mut DWORD, #[in] #[out] ppServers: *mut *mut DNS_CUSTOM_SERVER);
+        extern "C" fn DnsFreeCustomServers(#[in] #[out] pcServers: *mut u32, #[in] #[out] ppServers: *mut *mut DNS_CUSTOM_SERVER);
         #[library("DNSAPI.dll")]
         extern fn DnsFreeProxyName(proxyName: PWSTR);
         const DnsFreeRecordListDeep: u32 = 1;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsGetApplicationSettings(pcServers: *mut DWORD, ppDefaultServers: *mut *mut DNS_CUSTOM_SERVER, #[opt] pSettings: *mut DNS_APPLICATION_SETTINGS) -> DWORD;
+        extern "C" fn DnsGetApplicationSettings(pcServers: *mut u32, ppDefaultServers: *mut *mut DNS_CUSTOM_SERVER, #[opt] pSettings: *mut DNS_APPLICATION_SETTINGS) -> u32;
         #[library("DNSAPI.dll")]
-        extern fn DnsGetProxyInformation(hostName: PCWSTR, #[in] #[out] proxyInformation: *mut DNS_PROXY_INFORMATION, #[in] #[out] #[opt] defaultProxyInformation: *mut DNS_PROXY_INFORMATION, #[opt] completionRoutine: DNS_PROXY_COMPLETION_ROUTINE, #[opt] completionContext: *const void) -> DWORD;
+        extern fn DnsGetProxyInformation(hostName: PCWSTR, #[in] #[out] proxyInformation: *mut DNS_PROXY_INFORMATION, #[in] #[out] #[opt] defaultProxyInformation: *mut DNS_PROXY_INFORMATION, #[opt] completionRoutine: DNS_PROXY_COMPLETION_ROUTINE, #[opt] completionContext: *const void) -> u32;
         #[library("DNSAPI.dll")]
         extern fn DnsIsFlatRecord(pRecord: *const DNS_RECORDA, ullFlags: ULONG64, pfFlat: *mut BOOL) -> DNS_STATUS;
         #[library("")]
         extern fn DnsIsZtEnabled() -> BOOL;
         #[library("DNSAPI.dll")]
-        extern fn DnsModifyRecordsInSet_A(#[opt] pAddRecords: *const DNS_RECORDA, #[opt] pDeleteRecords: *const DNS_RECORDA, Options: DWORD, #[opt] hCredentials: HANDLE, #[in] #[out] #[opt] pExtraList: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
+        extern fn DnsModifyRecordsInSet_A(#[opt] pAddRecords: *const DNS_RECORDA, #[opt] pDeleteRecords: *const DNS_RECORDA, Options: u32, #[opt] hCredentials: HANDLE, #[in] #[out] #[opt] pExtraList: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsModifyRecordsInSet_UTF8(#[opt] pAddRecords: *const DNS_RECORDA, #[opt] pDeleteRecords: *const DNS_RECORDA, Options: DWORD, #[opt] hCredentials: HANDLE, #[in] #[out] #[opt] pExtraList: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
+        extern fn DnsModifyRecordsInSet_UTF8(#[opt] pAddRecords: *const DNS_RECORDA, #[opt] pDeleteRecords: *const DNS_RECORDA, Options: u32, #[opt] hCredentials: HANDLE, #[in] #[out] #[opt] pExtraList: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsModifyRecordsInSet_W(#[opt] pAddRecords: *const DNS_RECORDA, #[opt] pDeleteRecords: *const DNS_RECORDA, Options: DWORD, #[opt] hCredentials: HANDLE, #[in] #[out] #[opt] pExtraList: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
+        extern fn DnsModifyRecordsInSet_W(#[opt] pAddRecords: *const DNS_RECORDA, #[opt] pDeleteRecords: *const DNS_RECORDA, Options: u32, #[opt] hCredentials: HANDLE, #[in] #[out] #[opt] pExtraList: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsNameCompare_A(pName1: PCSTR, pName2: PCSTR) -> BOOL;
         #[library("DNSAPI.dll")]
         extern fn DnsNameCompare_W(pName1: PCWSTR, pName2: PCWSTR) -> BOOL;
         #[library("DNSAPI.dll")]
-        extern fn DnsQueryConfig(Config: DNS_CONFIG_TYPE, Flag: DWORD, #[opt] pwsAdapterName: PCWSTR, #[opt] pReserved: *const void, pBuffer: *mut void, #[in] #[out] pBufLen: *mut DWORD) -> DNS_STATUS;
+        extern fn DnsQueryConfig(Config: DNS_CONFIG_TYPE, Flag: u32, #[opt] pwsAdapterName: PCWSTR, #[opt] pReserved: *const void, pBuffer: *mut void, #[in] #[out] pBufLen: *mut u32) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsQueryEx(pQueryRequest: *const DNS_QUERY_REQUEST, #[in] #[out] pQueryResults: *mut DNS_QUERY_RESULT, #[in] #[out] #[opt] pCancelHandle: *mut DNS_QUERY_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
@@ -489,11 +489,11 @@ mod Windows {
         #[library("DNSAPI.dll")]
         extern fn DnsQueryRawResultFree(queryResults: *mut DNS_QUERY_RAW_RESULT);
         #[library("DNSAPI.dll")]
-        extern fn DnsQuery_A(pszName: PCSTR, wType: WORD, Options: DWORD, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
+        extern fn DnsQuery_A(pszName: PCSTR, wType: WORD, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsQuery_UTF8(pszName: PCSTR, wType: WORD, Options: DWORD, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
+        extern fn DnsQuery_UTF8(pszName: PCSTR, wType: WORD, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsQuery_W(pszName: PCWSTR, wType: WORD, Options: DWORD, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
+        extern fn DnsQuery_W(pszName: PCWSTR, wType: WORD, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsRecordCompare(pRecord1: *const DNS_RECORDA, pRecord2: *const DNS_RECORDA) -> BOOL;
         #[library("DNSAPI.dll")]
@@ -507,33 +507,33 @@ mod Windows {
         #[library("DNSAPI.dll")]
         extern fn DnsReleaseContextHandle(hContext: HANDLE);
         #[library("DNSAPI.dll")]
-        extern fn DnsReplaceRecordSetA(pReplaceSet: *const DNS_RECORDA, Options: DWORD, #[opt] hContext: HANDLE, #[in] #[out] #[opt] pExtraInfo: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
+        extern fn DnsReplaceRecordSetA(pReplaceSet: *const DNS_RECORDA, Options: u32, #[opt] hContext: HANDLE, #[in] #[out] #[opt] pExtraInfo: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsReplaceRecordSetUTF8(pReplaceSet: *const DNS_RECORDA, Options: DWORD, #[opt] hContext: HANDLE, #[in] #[out] #[opt] pExtraInfo: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
+        extern fn DnsReplaceRecordSetUTF8(pReplaceSet: *const DNS_RECORDA, Options: u32, #[opt] hContext: HANDLE, #[in] #[out] #[opt] pExtraInfo: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsReplaceRecordSetW(pReplaceSet: *const DNS_RECORDA, Options: DWORD, #[opt] hContext: HANDLE, #[in] #[out] #[opt] pExtraInfo: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
+        extern fn DnsReplaceRecordSetW(pReplaceSet: *const DNS_RECORDA, Options: u32, #[opt] hContext: HANDLE, #[in] #[out] #[opt] pExtraInfo: *mut void, #[in] #[out] #[opt] pReserved: *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsServiceBrowse(pRequest: *const DNS_SERVICE_BROWSE_REQUEST, #[in] #[out] pCancel: *mut DNS_SERVICE_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsServiceBrowseCancel(pCancelHandle: *const DNS_SERVICE_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsServiceConstructInstance(pServiceName: PCWSTR, pHostName: PCWSTR, #[opt] pIp4: *const DWORD, #[opt] pIp6: *const IP6_ADDRESS, wPort: WORD, wPriority: WORD, wWeight: WORD, dwPropertiesCount: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] keys: *const PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] values: *const PCWSTR) -> PDNS_SERVICE_INSTANCE;
+        extern fn DnsServiceConstructInstance(pServiceName: PCWSTR, pHostName: PCWSTR, #[opt] pIp4: *const u32, #[opt] pIp6: *const IP6_ADDRESS, wPort: WORD, wPriority: WORD, wWeight: WORD, dwPropertiesCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] keys: *const PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] values: *const PCWSTR) -> PDNS_SERVICE_INSTANCE;
         #[library("DNSAPI.dll")]
         extern fn DnsServiceCopyInstance(pOrig: *const DNS_SERVICE_INSTANCE) -> PDNS_SERVICE_INSTANCE;
         #[library("DNSAPI.dll")]
-        extern fn DnsServiceDeRegister(pRequest: *const DNS_SERVICE_REGISTER_REQUEST, #[in] #[out] #[opt] pCancel: *mut DNS_SERVICE_CANCEL) -> DWORD;
+        extern fn DnsServiceDeRegister(pRequest: *const DNS_SERVICE_REGISTER_REQUEST, #[in] #[out] #[opt] pCancel: *mut DNS_SERVICE_CANCEL) -> u32;
         #[library("DNSAPI.dll")]
         extern fn DnsServiceFreeInstance(pInstance: *const DNS_SERVICE_INSTANCE);
         #[library("DNSAPI.dll")]
-        extern fn DnsServiceRegister(pRequest: *const DNS_SERVICE_REGISTER_REQUEST, #[in] #[out] #[opt] pCancel: *mut DNS_SERVICE_CANCEL) -> DWORD;
+        extern fn DnsServiceRegister(pRequest: *const DNS_SERVICE_REGISTER_REQUEST, #[in] #[out] #[opt] pCancel: *mut DNS_SERVICE_CANCEL) -> u32;
         #[library("DNSAPI.dll")]
-        extern fn DnsServiceRegisterCancel(pCancelHandle: *const DNS_SERVICE_CANCEL) -> DWORD;
+        extern fn DnsServiceRegisterCancel(pCancelHandle: *const DNS_SERVICE_CANCEL) -> u32;
         #[library("DNSAPI.dll")]
         extern fn DnsServiceResolve(pRequest: *const DNS_SERVICE_RESOLVE_REQUEST, #[in] #[out] pCancel: *mut DNS_SERVICE_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsServiceResolveCancel(pCancelHandle: *const DNS_SERVICE_CANCEL) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsSetApplicationSettings(cServers: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pServers: *const DNS_CUSTOM_SERVER, #[opt] pSettings: *const DNS_APPLICATION_SETTINGS) -> DWORD;
+        extern "C" fn DnsSetApplicationSettings(cServers: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pServers: *const DNS_CUSTOM_SERVER, #[opt] pSettings: *const DNS_APPLICATION_SETTINGS) -> u32;
         #[library("DNSAPI.dll")]
         extern fn DnsStartMulticastQuery(pQueryRequest: *const MDNS_QUERY_REQUEST, #[in] #[out] pHandle: *mut MDNS_QUERY_HANDLE) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
@@ -545,15 +545,15 @@ mod Windows {
         #[library("DNSAPI.dll")]
         extern "C" fn DnsValidateName_W(pszName: PCWSTR, Format: DNS_NAME_FORMAT) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern "C" fn DnsValidateServerStatus(server: *const SOCKADDR, #[opt] queryName: PCWSTR, serverStatus: *mut DWORD) -> DNS_STATUS;
+        extern "C" fn DnsValidateServerStatus(server: *const SOCKADDR, #[opt] queryName: PCWSTR, serverStatus: *mut u32) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsWriteQuestionToBuffer_UTF8(#[in] #[out] pDnsBuffer: *mut DNS_MESSAGE_BUFFER, #[in] #[out] pdwBufferSize: *mut DWORD, pszName: PCSTR, wType: WORD, Xid: WORD, fRecursionDesired: BOOL) -> BOOL;
+        extern fn DnsWriteQuestionToBuffer_UTF8(#[in] #[out] pDnsBuffer: *mut DNS_MESSAGE_BUFFER, #[in] #[out] pdwBufferSize: *mut u32, pszName: PCSTR, wType: WORD, Xid: WORD, fRecursionDesired: BOOL) -> BOOL;
         #[library("DNSAPI.dll")]
-        extern fn DnsWriteQuestionToBuffer_W(#[in] #[out] pDnsBuffer: *mut DNS_MESSAGE_BUFFER, #[in] #[out] pdwBufferSize: *mut DWORD, pszName: PCWSTR, wType: WORD, Xid: WORD, fRecursionDesired: BOOL) -> BOOL;
+        extern fn DnsWriteQuestionToBuffer_W(#[in] #[out] pDnsBuffer: *mut DNS_MESSAGE_BUFFER, #[in] #[out] pdwBufferSize: *mut u32, pszName: PCWSTR, wType: WORD, Xid: WORD, fRecursionDesired: BOOL) -> BOOL;
         const INTERNET_DEFAULT_DNS_PORT: u32 = 53;
         const INTERNET_DEFAULT_DOT_PORT: u32 = 853;
         struct IP4_ARRAY {
-            AddrCount: DWORD,
+            AddrCount: u32,
             AddrArray: [IP4_ADDRESS; 1],
         }
         const IP6_ADDRESS_STRING_BUFFER_LENGTH: u32 = 65;
@@ -587,13 +587,13 @@ mod Windows {
         type PDNS_QUERY_REQUEST3 = *mut DNS_QUERY_REQUEST3;
         type PDNS_QUERY_RESULT = *mut DNS_QUERY_RESULT;
         type PDNS_RRSET = *mut DNS_RRSET;
-        extern fn PDNS_SERVICE_BROWSE_CALLBACK(Status: DWORD, pQueryContext: PVOID, pDnsRecord: PDNS_RECORD);
+        extern fn PDNS_SERVICE_BROWSE_CALLBACK(Status: u32, pQueryContext: PVOID, pDnsRecord: PDNS_RECORD);
         type PDNS_SERVICE_BROWSE_REQUEST = *mut DNS_SERVICE_BROWSE_REQUEST;
         type PDNS_SERVICE_CANCEL = *mut DNS_SERVICE_CANCEL;
         type PDNS_SERVICE_INSTANCE = *mut DNS_SERVICE_INSTANCE;
-        extern fn PDNS_SERVICE_REGISTER_COMPLETE(Status: DWORD, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn PDNS_SERVICE_REGISTER_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
         type PDNS_SERVICE_REGISTER_REQUEST = *mut DNS_SERVICE_REGISTER_REQUEST;
-        extern fn PDNS_SERVICE_RESOLVE_COMPLETE(Status: DWORD, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn PDNS_SERVICE_RESOLVE_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
         type PDNS_SERVICE_RESOLVE_REQUEST = *mut DNS_SERVICE_RESOLVE_REQUEST;
         type PDNS_WIRE_QUESTION = *mut DNS_WIRE_QUESTION;
         type PDNS_WIRE_RECORD = *mut DNS_WIRE_RECORD;

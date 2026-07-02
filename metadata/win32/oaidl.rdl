@@ -55,7 +55,7 @@ mod Windows {
         struct CLEANLOCALSTORAGE {
             pInterface: IUnknown,
             pStorage: PVOID,
-            flags: DWORD,
+            flags: u32,
         }
         #[library("")]
         extern fn CLEANLOCALSTORAGE_UserFree(param0: *mut u32, param1: *mut CLEANLOCALSTORAGE);
@@ -75,7 +75,7 @@ mod Windows {
         extern fn CLEANLOCALSTORAGE_UserUnmarshal64(param0: *mut u32, param1: *mut u8, param2: *mut CLEANLOCALSTORAGE) -> *mut u8;
         type CURRENCY = CY;
         struct CUSTDATA {
-            cCustData: DWORD,
+            cCustData: u32,
             prgCustData: LPCUSTDATAITEM,
         }
         struct CUSTDATAITEM {
@@ -119,7 +119,7 @@ mod Windows {
             bstrSource: BSTR,
             bstrDescription: BSTR,
             bstrHelpFile: BSTR,
-            dwHelpContext: DWORD,
+            dwHelpContext: u32,
             pvReserved: PVOID,
             pfnDeferredFillIn: *mut u8,
             scode: SCODE,
@@ -174,37 +174,37 @@ mod Windows {
             FUNC_STATIC = 3,
             FUNC_DISPATCH = 4,
         }
-        type HREFTYPE = DWORD;
+        type HREFTYPE = u32;
         #[guid(0x22f03340_547d_101b_8e65_08002b2bd119)]
         interface ICreateErrorInfo: IUnknown {
             fn SetGUID(&self, rguid: *const GUID) -> HRESULT;
-            fn SetSource(&self, szSource: *const OLECHAR) -> HRESULT;
-            fn SetDescription(&self, szDescription: *const OLECHAR) -> HRESULT;
-            fn SetHelpFile(&self, szHelpFile: *const OLECHAR) -> HRESULT;
-            fn SetHelpContext(&self, dwHelpContext: DWORD) -> HRESULT;
+            fn SetSource(&self, szSource: PCWSTR) -> HRESULT;
+            fn SetDescription(&self, szDescription: PCWSTR) -> HRESULT;
+            fn SetHelpFile(&self, szHelpFile: PCWSTR) -> HRESULT;
+            fn SetHelpContext(&self, dwHelpContext: u32) -> HRESULT;
         }
         #[guid(0x00020405_0000_0000_c000_000000000046)]
         interface ICreateTypeInfo: IUnknown {
             fn SetGuid(&self, guid: *const GUID) -> HRESULT;
             fn SetTypeFlags(&self, uTypeFlags: UINT) -> HRESULT;
-            fn SetDocString(&self, pStrDoc: *const OLECHAR) -> HRESULT;
-            fn SetHelpContext(&self, dwHelpContext: DWORD) -> HRESULT;
+            fn SetDocString(&self, pStrDoc: PCWSTR) -> HRESULT;
+            fn SetHelpContext(&self, dwHelpContext: u32) -> HRESULT;
             fn SetVersion(&self, wMajorVerNum: WORD, wMinorVerNum: WORD) -> HRESULT;
             fn AddRefTypeInfo(&self, pTInfo: ITypeInfo, phRefType: *const HREFTYPE) -> HRESULT;
             fn AddFuncDesc(&self, index: UINT, pFuncDesc: *const FUNCDESC) -> HRESULT;
             fn AddImplType(&self, index: UINT, hRefType: HREFTYPE) -> HRESULT;
             fn SetImplTypeFlags(&self, index: UINT, implTypeFlags: INT) -> HRESULT;
             fn SetAlignment(&self, cbAlignment: WORD) -> HRESULT;
-            fn SetSchema(&self, pStrSchema: *const OLECHAR) -> HRESULT;
+            fn SetSchema(&self, pStrSchema: PCWSTR) -> HRESULT;
             fn AddVarDesc(&self, index: UINT, pVarDesc: *const VARDESC) -> HRESULT;
             fn SetFuncAndParamNames(&self, index: UINT, rgszNames: *const LPOLESTR, cNames: UINT) -> HRESULT;
-            fn SetVarName(&self, index: UINT, szName: *const OLECHAR) -> HRESULT;
+            fn SetVarName(&self, index: UINT, szName: PCWSTR) -> HRESULT;
             fn SetTypeDescAlias(&self, pTDescAlias: *const TYPEDESC) -> HRESULT;
-            fn DefineFuncAsDllEntry(&self, index: UINT, szDllName: *const OLECHAR, szProcName: *const OLECHAR) -> HRESULT;
-            fn SetFuncDocString(&self, index: UINT, szDocString: *const OLECHAR) -> HRESULT;
-            fn SetVarDocString(&self, index: UINT, szDocString: *const OLECHAR) -> HRESULT;
-            fn SetFuncHelpContext(&self, index: UINT, dwHelpContext: DWORD) -> HRESULT;
-            fn SetVarHelpContext(&self, index: UINT, dwHelpContext: DWORD) -> HRESULT;
+            fn DefineFuncAsDllEntry(&self, index: UINT, szDllName: PCWSTR, szProcName: PCWSTR) -> HRESULT;
+            fn SetFuncDocString(&self, index: UINT, szDocString: PCWSTR) -> HRESULT;
+            fn SetVarDocString(&self, index: UINT, szDocString: PCWSTR) -> HRESULT;
+            fn SetFuncHelpContext(&self, index: UINT, dwHelpContext: u32) -> HRESULT;
+            fn SetVarHelpContext(&self, index: UINT, dwHelpContext: u32) -> HRESULT;
             fn SetMops(&self, index: UINT, bstrMops: BSTR) -> HRESULT;
             fn SetTypeIdldesc(&self, pIdlDesc: *const IDLDESC) -> HRESULT;
             fn LayOut(&self) -> HRESULT;
@@ -225,27 +225,27 @@ mod Windows {
             fn SetFuncHelpStringContext(&self, index: UINT, dwHelpStringContext: ULONG) -> HRESULT;
             fn SetVarHelpStringContext(&self, index: UINT, dwHelpStringContext: ULONG) -> HRESULT;
             fn Invalidate(&self) -> HRESULT;
-            fn SetName(&self, szName: *const OLECHAR) -> HRESULT;
+            fn SetName(&self, szName: PCWSTR) -> HRESULT;
         }
         #[guid(0x00020406_0000_0000_c000_000000000046)]
         interface ICreateTypeLib: IUnknown {
-            fn CreateTypeInfo(&self, szName: *const OLECHAR, tkind: TYPEKIND, ppCTInfo: *mut ICreateTypeInfo) -> HRESULT;
-            fn SetName(&self, szName: *const OLECHAR) -> HRESULT;
+            fn CreateTypeInfo(&self, szName: PCWSTR, tkind: TYPEKIND, ppCTInfo: *mut ICreateTypeInfo) -> HRESULT;
+            fn SetName(&self, szName: PCWSTR) -> HRESULT;
             fn SetVersion(&self, wMajorVerNum: WORD, wMinorVerNum: WORD) -> HRESULT;
             fn SetGuid(&self, guid: *const GUID) -> HRESULT;
-            fn SetDocString(&self, szDoc: *const OLECHAR) -> HRESULT;
-            fn SetHelpFileName(&self, szHelpFileName: *const OLECHAR) -> HRESULT;
-            fn SetHelpContext(&self, dwHelpContext: DWORD) -> HRESULT;
+            fn SetDocString(&self, szDoc: PCWSTR) -> HRESULT;
+            fn SetHelpFileName(&self, szHelpFileName: PCWSTR) -> HRESULT;
+            fn SetHelpContext(&self, dwHelpContext: u32) -> HRESULT;
             fn SetLcid(&self, lcid: LCID) -> HRESULT;
             fn SetLibFlags(&self, uLibFlags: UINT) -> HRESULT;
             fn SaveAllChanges(&self) -> HRESULT;
         }
         #[guid(0x0002040f_0000_0000_c000_000000000046)]
         interface ICreateTypeLib2: ICreateTypeLib {
-            fn DeleteTypeInfo(&self, szName: *const OLECHAR) -> HRESULT;
+            fn DeleteTypeInfo(&self, szName: PCWSTR) -> HRESULT;
             fn SetCustData(&self, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
             fn SetHelpStringContext(&self, dwHelpStringContext: ULONG) -> HRESULT;
-            fn SetHelpStringDll(&self, szFileName: *const OLECHAR) -> HRESULT;
+            fn SetHelpStringDll(&self, szFileName: PCWSTR) -> HRESULT;
         }
         struct IDLDESC {
             dwReserved: ULONG_PTR,
@@ -276,11 +276,11 @@ mod Windows {
             fn GetSource(&self, pBstrSource: *mut BSTR) -> HRESULT;
             fn GetDescription(&self, pBstrDescription: *mut BSTR) -> HRESULT;
             fn GetHelpFile(&self, pBstrHelpFile: *mut BSTR) -> HRESULT;
-            fn GetHelpContext(&self, pdwHelpContext: *mut DWORD) -> HRESULT;
+            fn GetHelpContext(&self, pdwHelpContext: *mut u32) -> HRESULT;
         }
         #[guid(0x3127ca40_446e_11ce_8135_00aa004bb851)]
         interface IErrorLog: IUnknown {
-            fn AddError(&self, pszPropName: *const OLECHAR, pExcepInfo: *const EXCEPINFO) -> HRESULT;
+            fn AddError(&self, pszPropName: PCWSTR, pExcepInfo: *const EXCEPINFO) -> HRESULT;
         }
         const IMPLTYPEFLAG_FDEFAULT: u32 = 1;
         const IMPLTYPEFLAG_FDEFAULTVTABLE: u32 = 8;
@@ -295,8 +295,8 @@ mod Windows {
         }
         #[guid(0x55272a00_42cb_11ce_8135_00aa004bb851)]
         interface IPropertyBag: IUnknown {
-            fn Read(&self, pszPropName: *const OLECHAR, #[in] #[out] pVar: *mut VARIANT, pErrorLog: IErrorLog) -> HRESULT;
-            fn Write(&self, pszPropName: *const OLECHAR, pVar: *const VARIANT) -> HRESULT;
+            fn Read(&self, pszPropName: PCWSTR, #[in] #[out] pVar: *mut VARIANT, pErrorLog: IErrorLog) -> HRESULT;
+            fn Write(&self, pszPropName: PCWSTR, pVar: *const VARIANT) -> HRESULT;
         }
         #[guid(0x0000002f_0000_0000_c000_000000000046)]
         interface IRecordInfo: IUnknown {
@@ -307,10 +307,10 @@ mod Windows {
             fn GetName(&self, pbstrName: *mut BSTR) -> HRESULT;
             fn GetSize(&self, pcbSize: *mut ULONG) -> HRESULT;
             fn GetTypeInfo(&self, ppTypeInfo: *mut ITypeInfo) -> HRESULT;
-            fn GetField(&self, pvData: *const void, szFieldName: *const OLECHAR, pvarField: *mut VARIANT) -> HRESULT;
-            fn GetFieldNoCopy(&self, pvData: *const void, szFieldName: *const OLECHAR, pvarField: *mut VARIANT, ppvDataCArray: *mut PVOID) -> HRESULT;
-            fn PutField(&self, wFlags: ULONG, #[in] #[out] pvData: *mut void, szFieldName: *const OLECHAR, pvarField: *const VARIANT) -> HRESULT;
-            fn PutFieldNoCopy(&self, wFlags: ULONG, #[in] #[out] pvData: *mut void, szFieldName: *const OLECHAR, pvarField: *const VARIANT) -> HRESULT;
+            fn GetField(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT) -> HRESULT;
+            fn GetFieldNoCopy(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT, ppvDataCArray: *mut PVOID) -> HRESULT;
+            fn PutField(&self, wFlags: ULONG, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
+            fn PutFieldNoCopy(&self, wFlags: ULONG, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
             fn GetFieldNames(&self, #[in] #[out] pcNames: *mut ULONG, rgBstrNames: *mut BSTR) -> HRESULT;
             fn IsMatchingType(&self, pRecordInfo: IRecordInfo) -> BOOL;
             fn RecordCreate(&self) -> PVOID;
@@ -323,13 +323,13 @@ mod Windows {
         }
         #[guid(0x00020410_0000_0000_c000_000000000046)]
         interface ITypeChangeEvents: IUnknown {
-            fn RequestTypeChange(&self, changeKind: CHANGEKIND, pTInfoBefore: ITypeInfo, pStrName: *const OLECHAR, pfCancel: *mut INT) -> HRESULT;
-            fn AfterTypeChange(&self, changeKind: CHANGEKIND, pTInfoAfter: ITypeInfo, pStrName: *const OLECHAR) -> HRESULT;
+            fn RequestTypeChange(&self, changeKind: CHANGEKIND, pTInfoBefore: ITypeInfo, pStrName: PCWSTR, pfCancel: *mut INT) -> HRESULT;
+            fn AfterTypeChange(&self, changeKind: CHANGEKIND, pTInfoAfter: ITypeInfo, pStrName: PCWSTR) -> HRESULT;
         }
         #[guid(0x00020403_0000_0000_c000_000000000046)]
         interface ITypeComp: IUnknown {
-            fn Bind(&self, szName: *const OLECHAR, lHashVal: ULONG, wFlags: WORD, ppTInfo: *mut ITypeInfo, pDescKind: *mut DESCKIND, pBindPtr: *mut BINDPTR) -> HRESULT;
-            fn BindType(&self, szName: *const OLECHAR, lHashVal: ULONG, ppTInfo: *mut ITypeInfo, ppTComp: *mut ITypeComp) -> HRESULT;
+            fn Bind(&self, szName: PCWSTR, lHashVal: ULONG, wFlags: WORD, ppTInfo: *mut ITypeInfo, pDescKind: *mut DESCKIND, pBindPtr: *mut BINDPTR) -> HRESULT;
+            fn BindType(&self, szName: PCWSTR, lHashVal: ULONG, ppTInfo: *mut ITypeInfo, ppTComp: *mut ITypeComp) -> HRESULT;
         }
         #[guid(0x0000002e_0000_0000_c000_000000000046)]
         interface ITypeFactory: IUnknown {
@@ -346,7 +346,7 @@ mod Windows {
             fn GetImplTypeFlags(&self, index: UINT, pImplTypeFlags: *mut INT) -> HRESULT;
             fn GetIDsOfNames(&self, rgszNames: *const LPOLESTR, cNames: UINT, pMemId: *mut MEMBERID) -> HRESULT;
             fn Invoke(&self, pvInstance: *const void, memid: MEMBERID, wFlags: WORD, #[in] #[out] pDispParams: *mut DISPPARAMS, pVarResult: *mut VARIANT, pExcepInfo: *mut EXCEPINFO, puArgErr: *mut UINT) -> HRESULT;
-            fn GetDocumentation(&self, memid: MEMBERID, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut DWORD, pBstrHelpFile: *mut BSTR) -> HRESULT;
+            fn GetDocumentation(&self, memid: MEMBERID, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
             fn GetDllEntry(&self, memid: MEMBERID, invKind: INVOKEKIND, pBstrDllName: *mut BSTR, pBstrName: *mut BSTR, pwOrdinal: *mut WORD) -> HRESULT;
             fn GetRefTypeInfo(&self, hRefType: HREFTYPE, ppTInfo: *mut ITypeInfo) -> HRESULT;
             fn AddressOfMember(&self, memid: MEMBERID, invKind: INVOKEKIND, ppv: *mut PVOID) -> HRESULT;
@@ -368,7 +368,7 @@ mod Windows {
             fn GetParamCustData(&self, indexFunc: UINT, indexParam: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
             fn GetVarCustData(&self, index: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
             fn GetImplTypeCustData(&self, index: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
-            fn GetDocumentation2(&self, memid: MEMBERID, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut DWORD, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
+            fn GetDocumentation2(&self, memid: MEMBERID, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut u32, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
             fn GetAllCustData(&self, pCustData: *mut CUSTDATA) -> HRESULT;
             fn GetAllFuncCustData(&self, index: UINT, pCustData: *mut CUSTDATA) -> HRESULT;
             fn GetAllParamCustData(&self, indexFunc: UINT, indexParam: UINT, pCustData: *mut CUSTDATA) -> HRESULT;
@@ -383,16 +383,16 @@ mod Windows {
             fn GetTypeInfoOfGuid(&self, guid: *const GUID, ppTinfo: *mut ITypeInfo) -> HRESULT;
             fn GetLibAttr(&self, ppTLibAttr: *mut *mut TLIBATTR) -> HRESULT;
             fn GetTypeComp(&self, ppTComp: *mut ITypeComp) -> HRESULT;
-            fn GetDocumentation(&self, index: INT, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut DWORD, pBstrHelpFile: *mut BSTR) -> HRESULT;
-            fn IsName(&self, #[in] #[out] szNameBuf: *mut OLECHAR, lHashVal: ULONG, pfName: *mut BOOL) -> HRESULT;
-            fn FindName(&self, #[in] #[out] szNameBuf: *mut OLECHAR, lHashVal: ULONG, ppTInfo: *mut ITypeInfo, rgMemId: *mut MEMBERID, #[in] #[out] pcFound: *mut USHORT) -> HRESULT;
+            fn GetDocumentation(&self, index: INT, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
+            fn IsName(&self, #[in] #[out] szNameBuf: PWSTR, lHashVal: ULONG, pfName: *mut BOOL) -> HRESULT;
+            fn FindName(&self, #[in] #[out] szNameBuf: PWSTR, lHashVal: ULONG, ppTInfo: *mut ITypeInfo, rgMemId: *mut MEMBERID, #[in] #[out] pcFound: *mut USHORT) -> HRESULT;
             fn ReleaseTLibAttr(&self, pTLibAttr: *const TLIBATTR);
         }
         #[guid(0x00020411_0000_0000_c000_000000000046)]
         interface ITypeLib2: ITypeLib {
             fn GetCustData(&self, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
             fn GetLibStatistics(&self, pcUniqueNames: *mut ULONG, pcchUniqueNames: *mut ULONG) -> HRESULT;
-            fn GetDocumentation2(&self, index: INT, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut DWORD, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
+            fn GetDocumentation2(&self, index: INT, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut u32, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
             fn GetAllCustData(&self, pCustData: *mut CUSTDATA) -> HRESULT;
         }
         #[guid(0x76a3e735_02df_4a12_98eb_043ad3600af3)]
@@ -403,7 +403,7 @@ mod Windows {
             fn GetWin32Path(&self, pWin32Path: *mut BSTR) -> HRESULT;
             fn GetWin64Path(&self, pWin64Path: *mut BSTR) -> HRESULT;
             fn GetDisplayName(&self, pDisplayName: *mut BSTR) -> HRESULT;
-            fn GetFlags(&self, pFlags: *mut DWORD) -> HRESULT;
+            fn GetFlags(&self, pFlags: *mut u32) -> HRESULT;
             fn GetHelpDir(&self, pHelpDir: *mut BSTR) -> HRESULT;
         }
         #[guid(0xed6a8a2a_b160_4e77_8f73_aa7435cd5c27)]
@@ -412,9 +412,9 @@ mod Windows {
         }
         #[guid(0x0000002d_0000_0000_c000_000000000046)]
         interface ITypeMarshal: IUnknown {
-            fn Size(&self, pvType: *const void, dwDestContext: DWORD, pvDestContext: *const void, pSize: *mut ULONG) -> HRESULT;
-            fn Marshal(&self, pvType: *const void, dwDestContext: DWORD, pvDestContext: *const void, cbBufferLength: ULONG, pBuffer: *mut BYTE, pcbWritten: *mut ULONG) -> HRESULT;
-            fn Unmarshal(&self, pvType: *mut void, dwFlags: DWORD, cbBufferLength: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBuffer: *const BYTE, pcbRead: *mut ULONG) -> HRESULT;
+            fn Size(&self, pvType: *const void, dwDestContext: u32, pvDestContext: *const void, pSize: *mut ULONG) -> HRESULT;
+            fn Marshal(&self, pvType: *const void, dwDestContext: u32, pvDestContext: *const void, cbBufferLength: ULONG, pBuffer: *mut BYTE, pcbWritten: *mut ULONG) -> HRESULT;
+            fn Unmarshal(&self, pvType: *mut void, dwFlags: u32, cbBufferLength: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBuffer: *const BYTE, pcbRead: *mut ULONG) -> HRESULT;
             fn Free(&self, pvType: *const void) -> HRESULT;
         }
         #[repr(i32)]
@@ -560,7 +560,7 @@ mod Windows {
         struct TYPEATTR {
             guid: GUID,
             lcid: LCID,
-            dwReserved: DWORD,
+            dwReserved: u32,
             memidConstructor: MEMBERID,
             memidDestructor: MEMBERID,
             lpstrSchema: LPOLESTR,
@@ -743,8 +743,8 @@ mod Windows {
             rgsabound: [SAFEARRAYBOUND; 1],
         }
         struct _wireVARIANT {
-            clSize: DWORD,
-            rpcReserved: DWORD,
+            clSize: u32,
+            rpcReserved: u32,
             vt: USHORT,
             wReserved1: USHORT,
             wReserved2: USHORT,

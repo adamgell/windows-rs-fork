@@ -21,6 +21,13 @@ impl Typedef {
             }));
         }
 
+        // An opinionated global scalar collapse (`DWORD` -> u32): every reference resolves
+        // to the primitive (`to_type`), so the redundant `type DWORD = u32` item is not
+        // emitted — matching the reference metadata, which has no `DWORD` type.
+        if scalar_alias(&name).is_some() {
+            return Ok(None);
+        }
+
         // Skip idiomatic C `typedef struct Foo Foo;` aliases. They share a name with
         // the underlying record and would produce a nonsensical `type Foo = Foo;`.
         //

@@ -1,4 +1,4 @@
-windows_link::link!("gdi32.dll" "system" fn BitBlt(hdc : HDC, x : i32, y : i32, cx : i32, cy : i32, hdcsrc : HDC, x1 : i32, y1 : i32, rop : DWORD) -> BOOL);
+windows_link::link!("gdi32.dll" "system" fn BitBlt(hdc : HDC, x : i32, y : i32, cx : i32, cy : i32, hdcsrc : HDC, x1 : i32, y1 : i32, rop : u32) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn CreateCompatibleBitmap(hdc : HDC, cx : i32, cy : i32) -> HBITMAP);
 windows_link::link!("gdi32.dll" "system" fn CreateCompatibleDC(hdc : HDC) -> HDC);
 windows_link::link!("gdi32.dll" "system" fn DeleteDC(hdc : HDC) -> BOOL);
@@ -11,17 +11,17 @@ windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ)
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
 #[derive(Clone, Copy)]
 pub struct ARM64_NT_CONTEXT {
-    pub ContextFlags: DWORD,
-    pub Cpsr: DWORD,
+    pub ContextFlags: u32,
+    pub Cpsr: u32,
     pub Anonymous: ARM64_NT_CONTEXT_0,
     pub Sp: DWORD64,
     pub Pc: DWORD64,
     pub V: [ARM64_NT_NEON128; 32],
-    pub Fpcr: DWORD,
-    pub Fpsr: DWORD,
-    pub Bcr: [DWORD; 8],
+    pub Fpcr: u32,
+    pub Fpsr: u32,
+    pub Bcr: [u32; 8],
     pub Bvr: [DWORD64; 8],
-    pub Wcr: [DWORD; 2],
+    pub Wcr: [u32; 2],
     pub Wvr: [DWORD64; 2],
 }
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86", target_arch = "x86_64"))]
@@ -83,17 +83,17 @@ pub struct ARM64_NT_CONTEXT_0_0 {
 #[cfg(target_arch = "aarch64")]
 #[derive(Clone, Copy)]
 pub struct ARM64_NT_CONTEXT {
-    pub ContextFlags: DWORD,
-    pub Cpsr: DWORD,
+    pub ContextFlags: u32,
+    pub Cpsr: u32,
     pub Anonymous: ARM64_NT_CONTEXT_0,
     pub Sp: DWORD64,
     pub Pc: DWORD64,
     pub V: [NEON128; 32],
-    pub Fpcr: DWORD,
-    pub Fpsr: DWORD,
-    pub Bcr: [DWORD; 8],
+    pub Fpcr: u32,
+    pub Fpsr: u32,
+    pub Bcr: [u32; 8],
     pub Bvr: [DWORD64; 8],
-    pub Wcr: [DWORD; 2],
+    pub Wcr: [u32; 2],
     pub Wvr: [DWORD64; 2],
 }
 #[cfg(target_arch = "aarch64")]
@@ -177,30 +177,30 @@ pub type BYTE = u8;
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
 pub struct CONTEXT {
-    pub ContextFlags: DWORD,
-    pub Dr0: DWORD,
-    pub Dr1: DWORD,
-    pub Dr2: DWORD,
-    pub Dr3: DWORD,
-    pub Dr6: DWORD,
-    pub Dr7: DWORD,
+    pub ContextFlags: u32,
+    pub Dr0: u32,
+    pub Dr1: u32,
+    pub Dr2: u32,
+    pub Dr3: u32,
+    pub Dr6: u32,
+    pub Dr7: u32,
     pub FloatSave: FLOATING_SAVE_AREA,
-    pub SegGs: DWORD,
-    pub SegFs: DWORD,
-    pub SegEs: DWORD,
-    pub SegDs: DWORD,
-    pub Edi: DWORD,
-    pub Esi: DWORD,
-    pub Ebx: DWORD,
-    pub Edx: DWORD,
-    pub Ecx: DWORD,
-    pub Eax: DWORD,
-    pub Ebp: DWORD,
-    pub Eip: DWORD,
-    pub SegCs: DWORD,
-    pub EFlags: DWORD,
-    pub Esp: DWORD,
-    pub SegSs: DWORD,
+    pub SegGs: u32,
+    pub SegFs: u32,
+    pub SegEs: u32,
+    pub SegDs: u32,
+    pub Edi: u32,
+    pub Esi: u32,
+    pub Ebx: u32,
+    pub Edx: u32,
+    pub Ecx: u32,
+    pub Eax: u32,
+    pub Ebp: u32,
+    pub Eip: u32,
+    pub SegCs: u32,
+    pub EFlags: u32,
+    pub Esp: u32,
+    pub SegSs: u32,
     pub ExtendedRegisters: [BYTE; 512],
 }
 #[cfg(target_arch = "x86")]
@@ -219,15 +219,15 @@ pub struct CONTEXT {
     pub P4Home: DWORD64,
     pub P5Home: DWORD64,
     pub P6Home: DWORD64,
-    pub ContextFlags: DWORD,
-    pub MxCsr: DWORD,
+    pub ContextFlags: u32,
+    pub MxCsr: u32,
     pub SegCs: WORD,
     pub SegDs: WORD,
     pub SegEs: WORD,
     pub SegFs: WORD,
     pub SegGs: WORD,
     pub SegSs: WORD,
-    pub EFlags: DWORD,
+    pub EFlags: u32,
     pub Dr0: DWORD64,
     pub Dr1: DWORD64,
     pub Dr2: DWORD64,
@@ -310,21 +310,20 @@ impl Default for CONTEXT_0_0 {
 }
 #[cfg(target_arch = "aarch64")]
 pub type CONTEXT = ARM64_NT_CONTEXT;
-pub type DWORD = u32;
 pub type DWORD64 = u64;
 #[repr(C)]
 #[cfg(target_arch = "x86")]
 #[derive(Clone, Copy)]
 pub struct FLOATING_SAVE_AREA {
-    pub ControlWord: DWORD,
-    pub StatusWord: DWORD,
-    pub TagWord: DWORD,
-    pub ErrorOffset: DWORD,
-    pub ErrorSelector: DWORD,
-    pub DataOffset: DWORD,
-    pub DataSelector: DWORD,
+    pub ControlWord: u32,
+    pub StatusWord: u32,
+    pub TagWord: u32,
+    pub ErrorOffset: u32,
+    pub ErrorSelector: u32,
+    pub DataOffset: u32,
+    pub DataSelector: u32,
     pub RegisterArea: [BYTE; 80],
-    pub Spare0: DWORD,
+    pub Spare0: u32,
 }
 #[cfg(target_arch = "x86")]
 impl Default for FLOATING_SAVE_AREA {
@@ -382,10 +381,10 @@ pub type MENUTEMPLATEA = core::ffi::c_void;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct MONITORINFO {
-    pub cbSize: DWORD,
+    pub cbSize: u32,
     pub rcMonitor: RECT,
     pub rcWork: RECT,
-    pub dwFlags: DWORD,
+    pub dwFlags: u32,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -405,7 +404,7 @@ pub struct MSG {
     pub message: UINT,
     pub wParam: WPARAM,
     pub lParam: LPARAM,
-    pub time: DWORD,
+    pub time: u32,
     pub pt: POINT,
 }
 impl Default for MSG {
@@ -518,14 +517,14 @@ pub struct XSAVE_FORMAT {
     pub TagWord: BYTE,
     pub Reserved1: BYTE,
     pub ErrorOpcode: WORD,
-    pub ErrorOffset: DWORD,
+    pub ErrorOffset: u32,
     pub ErrorSelector: WORD,
     pub Reserved2: WORD,
-    pub DataOffset: DWORD,
+    pub DataOffset: u32,
     pub DataSelector: WORD,
     pub Reserved3: WORD,
-    pub MxCsr: DWORD,
-    pub MxCsr_Mask: DWORD,
+    pub MxCsr: u32,
+    pub MxCsr_Mask: u32,
     pub FloatRegisters: [M128A; 8],
     pub XmmRegisters: [M128A; 8],
     pub Reserved4: [BYTE; 224],
@@ -549,14 +548,14 @@ pub struct XSAVE_FORMAT {
     pub TagWord: BYTE,
     pub Reserved1: BYTE,
     pub ErrorOpcode: WORD,
-    pub ErrorOffset: DWORD,
+    pub ErrorOffset: u32,
     pub ErrorSelector: WORD,
     pub Reserved2: WORD,
-    pub DataOffset: DWORD,
+    pub DataOffset: u32,
     pub DataSelector: WORD,
     pub Reserved3: WORD,
-    pub MxCsr: DWORD,
-    pub MxCsr_Mask: DWORD,
+    pub MxCsr: u32,
+    pub MxCsr_Mask: u32,
     pub FloatRegisters: [M128A; 8],
     pub XmmRegisters: [M128A; 16],
     pub Reserved4: [BYTE; 96],

@@ -8,8 +8,8 @@ mod Windows {
             hProcess: HANDLE,
             hThread: HANDLE,
             lpBaseOfImage: LPVOID,
-            dwDebugInfoFileOffset: DWORD,
-            nDebugInfoSize: DWORD,
+            dwDebugInfoFileOffset: u32,
+            nDebugInfoSize: u32,
             lpThreadLocalBase: LPVOID,
             lpStartAddress: LPTHREAD_START_ROUTINE,
             lpImageName: LPVOID,
@@ -24,9 +24,9 @@ mod Windows {
         type CRITICAL_SECTION = RTL_CRITICAL_SECTION;
         type CRITICAL_SECTION_DEBUG = RTL_CRITICAL_SECTION_DEBUG;
         struct DEBUG_EVENT {
-            dwDebugEventCode: DWORD,
-            dwProcessId: DWORD,
-            dwThreadId: DWORD,
+            dwDebugEventCode: u32,
+            dwProcessId: u32,
+            dwThreadId: u32,
             u: union {
                 Exception: EXCEPTION_DEBUG_INFO,
                 CreateThread: CREATE_THREAD_DEBUG_INFO,
@@ -46,7 +46,7 @@ mod Windows {
         const EXCEPTION_DEBUG_EVENT: u32 = 1;
         struct EXCEPTION_DEBUG_INFO {
             ExceptionRecord: EXCEPTION_RECORD,
-            dwFirstChance: DWORD,
+            dwFirstChance: u32,
         }
         const EXCEPTION_FLT_DENORMAL_OPERAND: i32 = -1073741683;
         const EXCEPTION_FLT_DIVIDE_BY_ZERO: i32 = -1073741682;
@@ -69,11 +69,11 @@ mod Windows {
         const EXCEPTION_STACK_OVERFLOW: i32 = -1073741571;
         const EXIT_PROCESS_DEBUG_EVENT: u32 = 5;
         struct EXIT_PROCESS_DEBUG_INFO {
-            dwExitCode: DWORD,
+            dwExitCode: u32,
         }
         const EXIT_THREAD_DEBUG_EVENT: u32 = 4;
         struct EXIT_THREAD_DEBUG_INFO {
-            dwExitCode: DWORD,
+            dwExitCode: u32,
         }
         #[repr(i32)]
         enum FILE_INFO_BY_HANDLE_CLASS {
@@ -149,8 +149,8 @@ mod Windows {
         struct LOAD_DLL_DEBUG_INFO {
             hFile: HANDLE,
             lpBaseOfDll: LPVOID,
-            dwDebugInfoFileOffset: DWORD,
-            nDebugInfoSize: DWORD,
+            dwDebugInfoFileOffset: u32,
+            nDebugInfoSize: u32,
             lpImageName: LPVOID,
             fUnicode: WORD,
         }
@@ -169,7 +169,7 @@ mod Windows {
         type LPLOAD_DLL_DEBUG_INFO = *mut LOAD_DLL_DEBUG_INFO;
         type LPOUTPUT_DEBUG_STRING_INFO = *mut OUTPUT_DEBUG_STRING_INFO;
         type LPOVERLAPPED = *mut OVERLAPPED;
-        extern fn LPOVERLAPPED_COMPLETION_ROUTINE(dwErrorCode: DWORD, dwNumberOfBytesTransfered: DWORD, lpOverlapped: LPOVERLAPPED);
+        extern fn LPOVERLAPPED_COMPLETION_ROUTINE(dwErrorCode: u32, dwNumberOfBytesTransfered: u32, lpOverlapped: LPOVERLAPPED);
         type LPOVERLAPPED_ENTRY = *mut OVERLAPPED_ENTRY;
         type LPPROCESS_HEAP_ENTRY = *mut PROCESS_HEAP_ENTRY;
         type LPRIP_INFO = *mut RIP_INFO;
@@ -195,8 +195,8 @@ mod Windows {
             InternalHigh: ULONG_PTR,
             Anonymous: union {
                 Anonymous: struct {
-                    Offset: DWORD,
-                    OffsetHigh: DWORD,
+                    Offset: u32,
+                    OffsetHigh: u32,
                 },
                 Pointer: PVOID,
             },
@@ -206,7 +206,7 @@ mod Windows {
             lpCompletionKey: ULONG_PTR,
             lpOverlapped: LPOVERLAPPED,
             Internal: ULONG_PTR,
-            dwNumberOfBytesTransferred: DWORD,
+            dwNumberOfBytesTransferred: u32,
         }
         type PCRITICAL_SECTION = PRTL_CRITICAL_SECTION;
         type PCRITICAL_SECTION_DEBUG = PRTL_CRITICAL_SECTION_DEBUG;
@@ -218,18 +218,18 @@ mod Windows {
         type PREASON_CONTEXT = *mut REASON_CONTEXT;
         struct PROCESS_HEAP_ENTRY {
             lpData: PVOID,
-            cbData: DWORD,
+            cbData: u32,
             cbOverhead: BYTE,
             iRegionIndex: BYTE,
             wFlags: WORD,
             Anonymous: union {
                 Block: struct {
                     hMem: HANDLE,
-                    dwReserved: [DWORD; 3],
+                    dwReserved: [u32; 3],
                 },
                 Region: struct {
-                    dwCommittedSize: DWORD,
-                    dwUnCommittedSize: DWORD,
+                    dwCommittedSize: u32,
+                    dwUnCommittedSize: u32,
                     lpFirstBlock: LPVOID,
                     lpLastBlock: LPVOID,
                 },
@@ -243,7 +243,7 @@ mod Windows {
         const PROCESS_HEAP_UNCOMMITTED_RANGE: u32 = 2;
         type PSECURITY_ATTRIBUTES = *mut SECURITY_ATTRIBUTES;
         type PSYSTEMTIME = *mut SYSTEMTIME;
-        extern fn PTHREAD_START_ROUTINE(lpThreadParameter: LPVOID) -> DWORD;
+        extern fn PTHREAD_START_ROUTINE(lpThreadParameter: LPVOID) -> u32;
         type PWIN32_FIND_DATA = PWIN32_FIND_DATAA;
         type PWIN32_FIND_DATAA = *mut WIN32_FIND_DATAA;
         type PWIN32_FIND_DATAW = *mut WIN32_FIND_DATAW;
@@ -256,7 +256,7 @@ mod Windows {
         }
         struct REASON_CONTEXT {
             Version: ULONG,
-            Flags: DWORD,
+            Flags: u32,
             Reason: union {
                 Detailed: struct {
                     LocalizedReasonModule: HMODULE,
@@ -269,11 +269,11 @@ mod Windows {
         }
         const RIP_EVENT: u32 = 9;
         struct RIP_INFO {
-            dwError: DWORD,
-            dwType: DWORD,
+            dwError: u32,
+            dwType: u32,
         }
         struct SECURITY_ATTRIBUTES {
-            nLength: DWORD,
+            nLength: u32,
             lpSecurityDescriptor: LPVOID,
             bInheritHandle: BOOL,
         }
@@ -294,26 +294,26 @@ mod Windows {
         }
         type WIN32_FIND_DATA = WIN32_FIND_DATAA;
         struct WIN32_FIND_DATAA {
-            dwFileAttributes: DWORD,
+            dwFileAttributes: u32,
             ftCreationTime: FILETIME,
             ftLastAccessTime: FILETIME,
             ftLastWriteTime: FILETIME,
-            nFileSizeHigh: DWORD,
-            nFileSizeLow: DWORD,
-            dwReserved0: DWORD,
-            dwReserved1: DWORD,
+            nFileSizeHigh: u32,
+            nFileSizeLow: u32,
+            dwReserved0: u32,
+            dwReserved1: u32,
             cFileName: [CHAR; 260],
             cAlternateFileName: [CHAR; 14],
         }
         struct WIN32_FIND_DATAW {
-            dwFileAttributes: DWORD,
+            dwFileAttributes: u32,
             ftCreationTime: FILETIME,
             ftLastAccessTime: FILETIME,
             ftLastWriteTime: FILETIME,
-            nFileSizeHigh: DWORD,
-            nFileSizeLow: DWORD,
-            dwReserved0: DWORD,
-            dwReserved1: DWORD,
+            nFileSizeHigh: u32,
+            nFileSizeLow: u32,
+            dwReserved0: u32,
+            dwReserved1: u32,
             cFileName: [WCHAR; 260],
             cAlternateFileName: [WCHAR; 14],
         }

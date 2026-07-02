@@ -12,12 +12,12 @@ mod Windows {
         #[guid(0x625e2df8_6392_4cf0_9ad1_3cfa5f17775c)]
         interface IPortableDevice: IUnknown {
             fn Open(&self, pszPnPDeviceID: PCWSTR, pClientInfo: IPortableDeviceValues) -> HRESULT;
-            fn SendCommand(&self, dwFlags: DWORD, pParameters: IPortableDeviceValues, ppResults: *mut IPortableDeviceValues) -> HRESULT;
+            fn SendCommand(&self, dwFlags: u32, pParameters: IPortableDeviceValues, ppResults: *mut IPortableDeviceValues) -> HRESULT;
             fn Content(&self, ppContent: *mut IPortableDeviceContent) -> HRESULT;
             fn Capabilities(&self, ppCapabilities: *mut IPortableDeviceCapabilities) -> HRESULT;
             fn Cancel(&self) -> HRESULT;
             fn Close(&self) -> HRESULT;
-            fn Advise(&self, dwFlags: DWORD, pCallback: IPortableDeviceEventCallback, pParameters: IPortableDeviceValues, ppszCookie: *mut LPWSTR) -> HRESULT;
+            fn Advise(&self, dwFlags: u32, pCallback: IPortableDeviceEventCallback, pParameters: IPortableDeviceValues, ppszCookie: *mut LPWSTR) -> HRESULT;
             fn Unadvise(&self, pszCookie: PCWSTR) -> HRESULT;
             fn GetPnPDeviceID(&self, ppszPnPDeviceID: *mut LPWSTR) -> HRESULT;
         }
@@ -37,12 +37,12 @@ mod Windows {
         }
         #[guid(0x6a96ed84_7c73_4480_9938_bf5af477d426)]
         interface IPortableDeviceContent: IUnknown {
-            fn EnumObjects(&self, dwFlags: DWORD, pszParentObjectID: PCWSTR, pFilter: IPortableDeviceValues, ppEnum: *mut IEnumPortableDeviceObjectIDs) -> HRESULT;
+            fn EnumObjects(&self, dwFlags: u32, pszParentObjectID: PCWSTR, pFilter: IPortableDeviceValues, ppEnum: *mut IEnumPortableDeviceObjectIDs) -> HRESULT;
             fn Properties(&self, ppProperties: *mut IPortableDeviceProperties) -> HRESULT;
             fn Transfer(&self, ppResources: *mut IPortableDeviceResources) -> HRESULT;
             fn CreateObjectWithPropertiesOnly(&self, pValues: IPortableDeviceValues, #[in] #[out] ppszObjectID: *mut LPWSTR) -> HRESULT;
-            fn CreateObjectWithPropertiesAndData(&self, pValues: IPortableDeviceValues, ppData: *mut IStream, #[in] #[out] pdwOptimalWriteBufferSize: *mut DWORD, #[in] #[out] ppszCookie: *mut LPWSTR) -> HRESULT;
-            fn Delete(&self, dwOptions: DWORD, pObjectIDs: IPortableDevicePropVariantCollection, #[in] #[out] ppResults: *mut IPortableDevicePropVariantCollection) -> HRESULT;
+            fn CreateObjectWithPropertiesAndData(&self, pValues: IPortableDeviceValues, ppData: *mut IStream, #[in] #[out] pdwOptimalWriteBufferSize: *mut u32, #[in] #[out] ppszCookie: *mut LPWSTR) -> HRESULT;
+            fn Delete(&self, dwOptions: u32, pObjectIDs: IPortableDevicePropVariantCollection, #[in] #[out] ppResults: *mut IPortableDevicePropVariantCollection) -> HRESULT;
             fn GetObjectIDsFromPersistentUniqueIDs(&self, pPersistentUniqueIDs: IPortableDevicePropVariantCollection, ppObjectIDs: *mut IPortableDevicePropVariantCollection) -> HRESULT;
             fn Cancel(&self) -> HRESULT;
             fn Move(&self, pObjectIDs: IPortableDevicePropVariantCollection, pszDestinationFolderObjectID: PCWSTR, #[in] #[out] ppResults: *mut IPortableDevicePropVariantCollection) -> HRESULT;
@@ -50,7 +50,7 @@ mod Windows {
         }
         #[guid(0x9b4add96_f6bf_4034_8708_eca72bf10554)]
         interface IPortableDeviceContent2: IPortableDeviceContent {
-            fn UpdateObjectWithPropertiesAndData(&self, pszObjectID: PCWSTR, pProperties: IPortableDeviceValues, ppData: *mut IStream, #[in] #[out] pdwOptimalWriteBufferSize: *mut DWORD) -> HRESULT;
+            fn UpdateObjectWithPropertiesAndData(&self, pszObjectID: PCWSTR, pProperties: IPortableDeviceValues, ppData: *mut IStream, #[in] #[out] pdwOptimalWriteBufferSize: *mut u32) -> HRESULT;
         }
         #[guid(0x88e04db3_1012_4d64_9996_f703a950d3f4)]
         interface IPortableDeviceDataStream: IStream {
@@ -67,13 +67,13 @@ mod Windows {
         }
         #[guid(0xa1567595_4c2f_4574_a6fa_ecef917b9a40)]
         interface IPortableDeviceManager: IUnknown {
-            fn GetDevices(&self, #[in] #[out] pPnPDeviceIDs: *mut LPWSTR, #[in] #[out] pcPnPDeviceIDs: *mut DWORD) -> HRESULT;
+            fn GetDevices(&self, #[in] #[out] pPnPDeviceIDs: *mut LPWSTR, #[in] #[out] pcPnPDeviceIDs: *mut u32) -> HRESULT;
             fn RefreshDeviceList(&self) -> HRESULT;
-            fn GetDeviceFriendlyName(&self, pszPnPDeviceID: PCWSTR, #[in] #[out] pDeviceFriendlyName: *mut WCHAR, #[in] #[out] pcchDeviceFriendlyName: *mut DWORD) -> HRESULT;
-            fn GetDeviceDescription(&self, pszPnPDeviceID: PCWSTR, #[in] #[out] pDeviceDescription: *mut WCHAR, #[in] #[out] pcchDeviceDescription: *mut DWORD) -> HRESULT;
-            fn GetDeviceManufacturer(&self, pszPnPDeviceID: PCWSTR, #[in] #[out] pDeviceManufacturer: *mut WCHAR, #[in] #[out] pcchDeviceManufacturer: *mut DWORD) -> HRESULT;
-            fn GetDeviceProperty(&self, pszPnPDeviceID: PCWSTR, pszDevicePropertyName: PCWSTR, #[in] #[out] pData: *mut BYTE, #[in] #[out] pcbData: *mut DWORD, #[in] #[out] pdwType: *mut DWORD) -> HRESULT;
-            fn GetPrivateDevices(&self, #[in] #[out] pPnPDeviceIDs: *mut LPWSTR, #[in] #[out] pcPnPDeviceIDs: *mut DWORD) -> HRESULT;
+            fn GetDeviceFriendlyName(&self, pszPnPDeviceID: PCWSTR, #[in] #[out] pDeviceFriendlyName: *mut WCHAR, #[in] #[out] pcchDeviceFriendlyName: *mut u32) -> HRESULT;
+            fn GetDeviceDescription(&self, pszPnPDeviceID: PCWSTR, #[in] #[out] pDeviceDescription: *mut WCHAR, #[in] #[out] pcchDeviceDescription: *mut u32) -> HRESULT;
+            fn GetDeviceManufacturer(&self, pszPnPDeviceID: PCWSTR, #[in] #[out] pDeviceManufacturer: *mut WCHAR, #[in] #[out] pcchDeviceManufacturer: *mut u32) -> HRESULT;
+            fn GetDeviceProperty(&self, pszPnPDeviceID: PCWSTR, pszDevicePropertyName: PCWSTR, #[in] #[out] pData: *mut BYTE, #[in] #[out] pcbData: *mut u32, #[in] #[out] pdwType: *mut u32) -> HRESULT;
+            fn GetPrivateDevices(&self, #[in] #[out] pPnPDeviceIDs: *mut LPWSTR, #[in] #[out] pcPnPDeviceIDs: *mut u32) -> HRESULT;
         }
         #[guid(0x7f6d695c_03df_4439_a809_59266beee3a6)]
         interface IPortableDeviceProperties: IUnknown {
@@ -87,7 +87,7 @@ mod Windows {
         #[guid(0x482b05c0_4056_44ed_9e0f_5e23b009da93)]
         interface IPortableDevicePropertiesBulk: IUnknown {
             fn QueueGetValuesByObjectList(&self, pObjectIDs: IPortableDevicePropVariantCollection, pKeys: IPortableDeviceKeyCollection, pCallback: IPortableDevicePropertiesBulkCallback, pContext: *mut GUID) -> HRESULT;
-            fn QueueGetValuesByObjectFormat(&self, pguidObjectFormat: *const GUID, pszParentObjectID: PCWSTR, dwDepth: DWORD, pKeys: IPortableDeviceKeyCollection, pCallback: IPortableDevicePropertiesBulkCallback, pContext: *mut GUID) -> HRESULT;
+            fn QueueGetValuesByObjectFormat(&self, pguidObjectFormat: *const GUID, pszParentObjectID: PCWSTR, dwDepth: u32, pKeys: IPortableDeviceKeyCollection, pCallback: IPortableDevicePropertiesBulkCallback, pContext: *mut GUID) -> HRESULT;
             fn QueueSetValuesByObjectList(&self, pObjectValues: IPortableDeviceValuesCollection, pCallback: IPortableDevicePropertiesBulkCallback, pContext: *mut GUID) -> HRESULT;
             fn Start(&self, pContext: *const GUID) -> HRESULT;
             fn Cancel(&self, pContext: *const GUID) -> HRESULT;
@@ -102,10 +102,10 @@ mod Windows {
         interface IPortableDeviceResources: IUnknown {
             fn GetSupportedResources(&self, pszObjectID: PCWSTR, ppKeys: *mut IPortableDeviceKeyCollection) -> HRESULT;
             fn GetResourceAttributes(&self, pszObjectID: PCWSTR, Key: *const PROPERTYKEY, ppResourceAttributes: *mut IPortableDeviceValues) -> HRESULT;
-            fn GetStream(&self, pszObjectID: PCWSTR, Key: *const PROPERTYKEY, dwMode: DWORD, #[in] #[out] pdwOptimalBufferSize: *mut DWORD, ppStream: *mut IStream) -> HRESULT;
+            fn GetStream(&self, pszObjectID: PCWSTR, Key: *const PROPERTYKEY, dwMode: u32, #[in] #[out] pdwOptimalBufferSize: *mut u32, ppStream: *mut IStream) -> HRESULT;
             fn Delete(&self, pszObjectID: PCWSTR, pKeys: IPortableDeviceKeyCollection) -> HRESULT;
             fn Cancel(&self) -> HRESULT;
-            fn CreateResource(&self, pResourceAttributes: IPortableDeviceValues, ppData: *mut IStream, #[in] #[out] pdwOptimalWriteBufferSize: *mut DWORD, #[in] #[out] ppszCookie: *mut LPWSTR) -> HRESULT;
+            fn CreateResource(&self, pResourceAttributes: IPortableDeviceValues, ppData: *mut IStream, #[in] #[out] pdwOptimalWriteBufferSize: *mut u32, #[in] #[out] ppszCookie: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0xd3bd3a44_d7b5_40a9_98b7_2fa4d01dec08)]
         interface IPortableDeviceService: IUnknown {
@@ -117,9 +117,9 @@ mod Windows {
             fn Close(&self) -> HRESULT;
             fn GetServiceObjectID(&self, ppszServiceObjectID: *mut LPWSTR) -> HRESULT;
             fn GetPnPServiceID(&self, ppszPnPServiceID: *mut LPWSTR) -> HRESULT;
-            fn Advise(&self, dwFlags: DWORD, pCallback: IPortableDeviceEventCallback, pParameters: IPortableDeviceValues, ppszCookie: *mut LPWSTR) -> HRESULT;
+            fn Advise(&self, dwFlags: u32, pCallback: IPortableDeviceEventCallback, pParameters: IPortableDeviceValues, ppszCookie: *mut LPWSTR) -> HRESULT;
             fn Unadvise(&self, pszCookie: PCWSTR) -> HRESULT;
-            fn SendCommand(&self, dwFlags: DWORD, pParameters: IPortableDeviceValues, ppResults: *mut IPortableDeviceValues) -> HRESULT;
+            fn SendCommand(&self, dwFlags: u32, pParameters: IPortableDeviceValues, ppResults: *mut IPortableDeviceValues) -> HRESULT;
         }
         #[guid(0xe56b0534_d9b9_425c_9b99_75f97cb3d7c8)]
         interface IPortableDeviceServiceActivation: IUnknown {
@@ -139,7 +139,7 @@ mod Windows {
             fn GetSupportedEvents(&self, ppEvents: *mut IPortableDevicePropVariantCollection) -> HRESULT;
             fn GetEventAttributes(&self, Event: *const GUID, ppAttributes: *mut IPortableDeviceValues) -> HRESULT;
             fn GetEventParameterAttributes(&self, Event: *const GUID, Parameter: *const PROPERTYKEY, ppAttributes: *mut IPortableDeviceValues) -> HRESULT;
-            fn GetInheritedServices(&self, dwInheritanceType: DWORD, ppServices: *mut IPortableDevicePropVariantCollection) -> HRESULT;
+            fn GetInheritedServices(&self, dwInheritanceType: u32, ppServices: *mut IPortableDevicePropVariantCollection) -> HRESULT;
             fn GetFormatRenderingProfiles(&self, Format: *const GUID, ppRenderingProfiles: *mut IPortableDeviceValuesCollection) -> HRESULT;
             fn GetSupportedCommands(&self, ppCommands: *mut IPortableDeviceKeyCollection) -> HRESULT;
             fn GetCommandOptions(&self, Command: *const PROPERTYKEY, ppOptions: *mut IPortableDeviceValues) -> HRESULT;
@@ -147,7 +147,7 @@ mod Windows {
         }
         #[guid(0xa8abc4e9_a84a_47a9_80b3_c5d9b172a961)]
         interface IPortableDeviceServiceManager: IUnknown {
-            fn GetDeviceServices(&self, pszPnPDeviceID: PCWSTR, guidServiceCategory: *const GUID, #[in] #[out] pServices: *mut LPWSTR, #[in] #[out] pcServices: *mut DWORD) -> HRESULT;
+            fn GetDeviceServices(&self, pszPnPDeviceID: PCWSTR, guidServiceCategory: *const GUID, #[in] #[out] pServices: *mut LPWSTR, #[in] #[out] pcServices: *mut u32) -> HRESULT;
             fn GetDeviceForService(&self, pszPnPServiceID: PCWSTR, ppszPnPDeviceID: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0xc424233c_afce_4828_a756_7ed7a2350083)]
@@ -166,7 +166,7 @@ mod Windows {
         }
         #[guid(0x5e98025f_bfc4_47a2_9a5f_bc900a507c67)]
         interface IPortableDeviceUnitsStream: IUnknown {
-            fn SeekInUnits(&self, dlibMove: LARGE_INTEGER, units: WPD_STREAM_UNITS, dwOrigin: DWORD, #[opt] plibNewPosition: *mut ULARGE_INTEGER) -> HRESULT;
+            fn SeekInUnits(&self, dlibMove: LARGE_INTEGER, units: WPD_STREAM_UNITS, dwOrigin: u32, #[opt] plibNewPosition: *mut ULARGE_INTEGER) -> HRESULT;
             fn Cancel(&self) -> HRESULT;
         }
         #[guid(0x94fc7953_5ca1_483a_8aee_df52e7747d00)]

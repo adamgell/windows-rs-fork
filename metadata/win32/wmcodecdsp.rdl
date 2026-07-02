@@ -45,7 +45,7 @@ mod Windows {
             fNoiseLevel: f32,
             fERLE: f32,
             fAvgERLE: f32,
-            dwReserved: DWORD,
+            dwReserved: u32,
         }
         const CAC3DecMediaObject: GUID = 0x03d7c802_ecfa_47d9_b268_5fb3e310dee4;
         const CClusterDetectorDmo: GUID = 0x36e820c4_165a_4521_863c_619e1160d4d4;
@@ -175,7 +175,7 @@ mod Windows {
         #[guid(0x3f07f7b7_c680_41d9_9423_915107ec9ff9)]
         interface IClusterDetector: IUnknown {
             fn Initialize(&self, wBaseEntryLevel: WORD, wClusterEntryLevel: WORD) -> HRESULT;
-            fn Detect(&self, dwMaxNumClusters: DWORD, fMinClusterDuration: FLOAT, fMaxClusterDuration: FLOAT, pSrcToc: IToc, ppDstToc: *mut IToc) -> HRESULT;
+            fn Detect(&self, dwMaxNumClusters: u32, fMinClusterDuration: FLOAT, fMaxClusterDuration: FLOAT, pSrcToc: IToc, ppDstToc: *mut IToc) -> HRESULT;
         }
         #[guid(0xbfccd196_1244_4840_ab44_480975c4ffe4)]
         interface IFileClient: IUnknown {
@@ -193,7 +193,7 @@ mod Windows {
             fn IsEndOfStream(&self, pbEndOfStream: *mut BOOL) -> HRESULT;
             fn Read(&self, pbt: *const BYTE, ul: ULONG, pulRead: *mut ULONG) -> HRESULT;
             fn Write(&self, pbt: *const BYTE, ul: ULONG, pulWritten: *mut ULONG) -> HRESULT;
-            fn Seek(&self, eSeekOrigin: SEEK_ORIGIN, qwSeekOffset: QWORD, dwSeekFlags: DWORD, pqwCurrentPosition: *mut QWORD) -> HRESULT;
+            fn Seek(&self, eSeekOrigin: SEEK_ORIGIN, qwSeekOffset: QWORD, dwSeekFlags: u32, pqwCurrentPosition: *mut QWORD) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0xd6f05441_a919_423b_91a0_89d5b4a8ab77)]
@@ -202,8 +202,8 @@ mod Windows {
             fn GetDescriptor(&self, pDescriptor: *mut TOC_DESCRIPTOR) -> HRESULT;
             fn SetDescription(&self, pwszDescription: PCWSTR) -> HRESULT;
             fn GetDescription(&self, #[in] #[out] pwDescriptionSize: *mut WORD, #[out] #[opt] pwszDescription: PWSTR) -> HRESULT;
-            fn SetContext(&self, dwContextSize: DWORD, pbtContext: *const BYTE) -> HRESULT;
-            fn GetContext(&self, #[in] #[out] pdwContextSize: *mut DWORD, pbtContext: *mut BYTE) -> HRESULT;
+            fn SetContext(&self, dwContextSize: u32, pbtContext: *const BYTE) -> HRESULT;
+            fn GetContext(&self, #[in] #[out] pdwContextSize: *mut u32, pbtContext: *mut BYTE) -> HRESULT;
             fn GetEntryListCount(&self, pwCount: *mut WORD) -> HRESULT;
             fn GetEntryListByIndex(&self, wEntryListIndex: WORD, ppEntryList: *mut ITocEntryList) -> HRESULT;
             fn AddEntryList(&self, pEntryList: ITocEntryList, pwEntryListIndex: *mut WORD) -> HRESULT;
@@ -212,11 +212,11 @@ mod Windows {
         }
         #[guid(0x23fee831_ae96_42df_b170_25a04847a3ca)]
         interface ITocCollection: IUnknown {
-            fn GetEntryCount(&self, pdwEntryCount: *mut DWORD) -> HRESULT;
-            fn GetEntryByIndex(&self, dwEntryIndex: DWORD, ppToc: *mut IToc) -> HRESULT;
-            fn AddEntry(&self, pToc: IToc, pdwEntryIndex: *mut DWORD) -> HRESULT;
-            fn AddEntryByIndex(&self, dwEntryIndex: DWORD, pToc: IToc) -> HRESULT;
-            fn RemoveEntryByIndex(&self, dwEntryIndex: DWORD) -> HRESULT;
+            fn GetEntryCount(&self, pdwEntryCount: *mut u32) -> HRESULT;
+            fn GetEntryByIndex(&self, dwEntryIndex: u32, ppToc: *mut IToc) -> HRESULT;
+            fn AddEntry(&self, pToc: IToc, pdwEntryIndex: *mut u32) -> HRESULT;
+            fn AddEntryByIndex(&self, dwEntryIndex: u32, pToc: IToc) -> HRESULT;
+            fn RemoveEntryByIndex(&self, dwEntryIndex: u32) -> HRESULT;
         }
         #[guid(0xf22f5e06_585c_4def_8523_6555cfbc0cb3)]
         interface ITocEntry: IUnknown {
@@ -224,33 +224,33 @@ mod Windows {
             fn GetTitle(&self, #[in] #[out] pwTitleSize: *mut WORD, #[out] #[opt] pwszTitle: PWSTR) -> HRESULT;
             fn SetDescriptor(&self, pDescriptor: *const TOC_ENTRY_DESCRIPTOR) -> HRESULT;
             fn GetDescriptor(&self, pDescriptor: *mut TOC_ENTRY_DESCRIPTOR) -> HRESULT;
-            fn SetSubEntries(&self, dwNumSubEntries: DWORD, pwSubEntryIndices: *const WORD) -> HRESULT;
-            fn GetSubEntries(&self, #[in] #[out] pdwNumSubEntries: *mut DWORD, pwSubEntryIndices: *mut WORD) -> HRESULT;
-            fn SetDescriptionData(&self, dwDescriptionDataSize: DWORD, pbtDescriptionData: *const BYTE, pguidType: *const GUID) -> HRESULT;
-            fn GetDescriptionData(&self, #[in] #[out] pdwDescriptionDataSize: *mut DWORD, pbtDescriptionData: *mut BYTE, pGuidType: *mut GUID) -> HRESULT;
+            fn SetSubEntries(&self, dwNumSubEntries: u32, pwSubEntryIndices: *const WORD) -> HRESULT;
+            fn GetSubEntries(&self, #[in] #[out] pdwNumSubEntries: *mut u32, pwSubEntryIndices: *mut WORD) -> HRESULT;
+            fn SetDescriptionData(&self, dwDescriptionDataSize: u32, pbtDescriptionData: *const BYTE, pguidType: *const GUID) -> HRESULT;
+            fn GetDescriptionData(&self, #[in] #[out] pdwDescriptionDataSize: *mut u32, pbtDescriptionData: *mut BYTE, pGuidType: *mut GUID) -> HRESULT;
         }
         #[guid(0x3a8cccbd_0efd_43a3_b838_f38a552ba237)]
         interface ITocEntryList: IUnknown {
-            fn GetEntryCount(&self, pdwEntryCount: *mut DWORD) -> HRESULT;
-            fn GetEntryByIndex(&self, dwEntryIndex: DWORD, ppEntry: *mut ITocEntry) -> HRESULT;
-            fn AddEntry(&self, pEntry: ITocEntry, pdwEntryIndex: *mut DWORD) -> HRESULT;
-            fn AddEntryByIndex(&self, dwEntryIndex: DWORD, pEntry: ITocEntry) -> HRESULT;
-            fn RemoveEntryByIndex(&self, dwEntryIndex: DWORD) -> HRESULT;
+            fn GetEntryCount(&self, pdwEntryCount: *mut u32) -> HRESULT;
+            fn GetEntryByIndex(&self, dwEntryIndex: u32, ppEntry: *mut ITocEntry) -> HRESULT;
+            fn AddEntry(&self, pEntry: ITocEntry, pdwEntryIndex: *mut u32) -> HRESULT;
+            fn AddEntryByIndex(&self, dwEntryIndex: u32, pEntry: ITocEntry) -> HRESULT;
+            fn RemoveEntryByIndex(&self, dwEntryIndex: u32) -> HRESULT;
         }
         #[guid(0xecfb9a55_9298_4f49_887f_0b36206599d2)]
         interface ITocParser: IUnknown {
             fn Init(&self, pwszFileName: PCWSTR) -> HRESULT;
-            fn GetTocCount(&self, enumTocPosType: TOC_POS_TYPE, pdwTocCount: *mut DWORD) -> HRESULT;
-            fn GetTocByIndex(&self, enumTocPosType: TOC_POS_TYPE, dwTocIndex: DWORD, ppToc: *mut IToc) -> HRESULT;
+            fn GetTocCount(&self, enumTocPosType: TOC_POS_TYPE, pdwTocCount: *mut u32) -> HRESULT;
+            fn GetTocByIndex(&self, enumTocPosType: TOC_POS_TYPE, dwTocIndex: u32, ppToc: *mut IToc) -> HRESULT;
             fn GetTocByType(&self, enumTocPosType: TOC_POS_TYPE, guidTocType: GUID, ppTocs: *mut ITocCollection) -> HRESULT;
-            fn AddToc(&self, enumTocPosType: TOC_POS_TYPE, pToc: IToc, pdwTocIndex: *mut DWORD) -> HRESULT;
-            fn RemoveTocByIndex(&self, enumTocPosType: TOC_POS_TYPE, dwTocIndex: DWORD) -> HRESULT;
+            fn AddToc(&self, enumTocPosType: TOC_POS_TYPE, pToc: IToc, pdwTocIndex: *mut u32) -> HRESULT;
+            fn RemoveTocByIndex(&self, enumTocPosType: TOC_POS_TYPE, dwTocIndex: u32) -> HRESULT;
             fn RemoveTocByType(&self, enumTocPosType: TOC_POS_TYPE, guidTocType: GUID) -> HRESULT;
             fn Commit(&self) -> HRESULT;
         }
         #[guid(0x04a578b2_e778_422a_a805_b3ee54d90bd9)]
         interface IValidateBinding: IUnknown {
-            fn GetIdentifier(&self, guidLicensorID: GUID, pbEphemeron: *const BYTE, cbEphemeron: DWORD, ppbBlobValidationID: *mut *mut BYTE, pcbBlobSize: *mut DWORD) -> HRESULT;
+            fn GetIdentifier(&self, guidLicensorID: GUID, pbEphemeron: *const BYTE, cbEphemeron: u32, ppbBlobValidationID: *mut *mut BYTE, pcbBlobSize: *mut u32) -> HRESULT;
         }
         #[guid(0xa81ba647_6227_43b7_b231_c7b15135dd7d)]
         interface IWMCodecLeakyBucket: IUnknown {
@@ -270,8 +270,8 @@ mod Windows {
         }
         #[guid(0x2573e11a_f01a_4fdd_a98d_63b8e0ba9589)]
         interface IWMCodecProps: IUnknown {
-            fn GetFormatProp(&self, pmt: *const DMO_MEDIA_TYPE, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
-            fn GetCodecProp(&self, dwFormat: DWORD, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetFormatProp(&self, pmt: *const DMO_MEDIA_TYPE, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut BYTE, #[in] #[out] pdwSize: *mut u32) -> HRESULT;
+            fn GetCodecProp(&self, dwFormat: u32, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut BYTE, #[in] #[out] pdwSize: *mut u32) -> HRESULT;
         }
         #[guid(0xa7b2504b_e58a_47fb_958b_cac7165a057d)]
         interface IWMCodecStrings: IUnknown {
@@ -328,7 +328,7 @@ mod Windows {
         }
         #[guid(0x45bda2ac_88e2_4923_98ba_3949080711a3)]
         interface IWMVideoDecoderReconBuffer: IUnknown {
-            fn GetReconstructedVideoFrameSize(&self, pdwSize: *mut DWORD) -> HRESULT;
+            fn GetReconstructedVideoFrameSize(&self, pdwSize: *mut u32) -> HRESULT;
             fn GetReconstructedVideoFrame(&self, #[out] pBuf: IMediaBuffer) -> HRESULT;
             fn SetReconstructedVideoFrame(&self, pBuf: IMediaBuffer) -> HRESULT;
         }

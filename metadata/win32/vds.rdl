@@ -58,7 +58,7 @@ mod Windows {
             fn AssignDriveLetter(&self, ullOffset: ULONGLONG, wcLetter: WCHAR) -> HRESULT;
             fn DeleteDriveLetter(&self, ullOffset: ULONGLONG, wcLetter: WCHAR) -> HRESULT;
             fn GetDriveLetter(&self, ullOffset: ULONGLONG, pwcLetter: *mut WCHAR) -> HRESULT;
-            fn FormatPartition(&self, ullOffset: ULONGLONG, r#type: VDS_FILE_SYSTEM_TYPE, pwszLabel: PCWSTR, dwUnitAllocationSize: DWORD, bForce: BOOL, bQuickFormat: BOOL, bEnableCompression: BOOL, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn FormatPartition(&self, ullOffset: ULONGLONG, r#type: VDS_FILE_SYSTEM_TYPE, pwszLabel: PCWSTR, dwUnitAllocationSize: u32, bForce: BOOL, bQuickFormat: BOOL, bEnableCompression: BOOL, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn Clean(&self, bForce: BOOL, bForceOEM: BOOL, bFullClean: BOOL, ppAsync: *mut IVdsAsync) -> HRESULT;
         }
         #[guid(0x9723f420_9355_42de_ab66_e31bb15beeac)]
@@ -140,7 +140,7 @@ mod Windows {
         }
         #[guid(0x9cbe50ca_f2d2_4bf4_ace1_96896b729625)]
         interface IVdsDiskPartitionMF2: IUnknown {
-            fn FormatPartitionEx2(&self, ullOffset: ULONGLONG, pwszFileSystemTypeName: PCWSTR, usFileSystemRevision: USHORT, ulDesiredUnitAllocationSize: ULONG, pwszLabel: PCWSTR, Options: DWORD, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn FormatPartitionEx2(&self, ullOffset: ULONGLONG, pwszFileSystemTypeName: PCWSTR, usFileSystemRevision: USHORT, ulDesiredUnitAllocationSize: ULONG, pwszLabel: PCWSTR, Options: u32, ppAsync: *mut IVdsAsync) -> HRESULT;
         }
         #[guid(0xff24efa4_aade_4b6b_898b_eaa6a20887c7)]
         interface IVdsDrive: IUnknown {
@@ -339,17 +339,17 @@ mod Windows {
             fn IsServiceReady(&self) -> HRESULT;
             fn WaitForServiceReady(&self) -> HRESULT;
             fn GetProperties(&self, pServiceProp: *mut VDS_SERVICE_PROP) -> HRESULT;
-            fn QueryProviders(&self, masks: DWORD, ppEnum: *mut IEnumVdsObject) -> HRESULT;
+            fn QueryProviders(&self, masks: u32, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn QueryMaskedDisks(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn QueryUnallocatedDisks(&self, ppEnum: *mut IEnumVdsObject) -> HRESULT;
             fn GetObject(&self, ObjectId: VDS_OBJECT_ID, r#type: VDS_OBJECT_TYPE, ppObjectUnk: *mut IUnknown) -> HRESULT;
-            fn QueryDriveLetters(&self, wcFirstLetter: WCHAR, count: DWORD, pDriveLetterPropArray: *mut VDS_DRIVE_LETTER_PROP) -> HRESULT;
+            fn QueryDriveLetters(&self, wcFirstLetter: WCHAR, count: u32, pDriveLetterPropArray: *mut VDS_DRIVE_LETTER_PROP) -> HRESULT;
             fn QueryFileSystemTypes(&self, ppFileSystemTypeProps: *mut *mut VDS_FILE_SYSTEM_TYPE_PROP, plNumberOfFileSystems: *mut LONG) -> HRESULT;
             fn Reenumerate(&self) -> HRESULT;
             fn Refresh(&self) -> HRESULT;
             fn CleanupObsoleteMountPoints(&self) -> HRESULT;
-            fn Advise(&self, pSink: IVdsAdviseSink, pdwCookie: *mut DWORD) -> HRESULT;
-            fn Unadvise(&self, dwCookie: DWORD) -> HRESULT;
+            fn Advise(&self, pSink: IVdsAdviseSink, pdwCookie: *mut u32) -> HRESULT;
+            fn Unadvise(&self, dwCookie: u32) -> HRESULT;
             fn Reboot(&self) -> HRESULT;
             fn SetFlags(&self, ulFlags: ULONG) -> HRESULT;
             fn ClearFlags(&self, ulFlags: ULONG) -> HRESULT;
@@ -482,7 +482,7 @@ mod Windows {
         #[guid(0xee2d5ded_6236_4169_931d_b9778ce03dc6)]
         interface IVdsVolumeMF: IUnknown {
             fn GetFileSystemProperties(&self, pFileSystemProp: *mut VDS_FILE_SYSTEM_PROP) -> HRESULT;
-            fn Format(&self, r#type: VDS_FILE_SYSTEM_TYPE, pwszLabel: PCWSTR, dwUnitAllocationSize: DWORD, bForce: BOOL, bQuickFormat: BOOL, bEnableCompression: BOOL, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn Format(&self, r#type: VDS_FILE_SYSTEM_TYPE, pwszLabel: PCWSTR, dwUnitAllocationSize: u32, bForce: BOOL, bQuickFormat: BOOL, bEnableCompression: BOOL, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn AddAccessPath(&self, pwszPath: PCWSTR) -> HRESULT;
             fn QueryAccessPaths(&self, pwszPathArray: *mut *mut LPWSTR, plNumberOfAccessPaths: *mut LONG) -> HRESULT;
             fn QueryReparsePoints(&self, ppReparsePointProps: *mut *mut VDS_REPARSE_POINT_PROP, plNumberOfReparsePointProps: *mut LONG) -> HRESULT;
@@ -501,7 +501,7 @@ mod Windows {
         #[guid(0x6788faf9_214e_4b85_ba59_266953616e09)]
         interface IVdsVolumeMF3: IUnknown {
             fn QueryVolumeGuidPathnames(&self, pwszPathArray: *mut *mut LPWSTR, pulNumberOfPaths: *mut ULONG) -> HRESULT;
-            fn FormatEx2(&self, pwszFileSystemTypeName: PCWSTR, usFileSystemRevision: USHORT, ulDesiredUnitAllocationSize: ULONG, pwszLabel: PCWSTR, Options: DWORD, ppAsync: *mut IVdsAsync) -> HRESULT;
+            fn FormatEx2(&self, pwszFileSystemTypeName: PCWSTR, usFileSystemRevision: USHORT, ulDesiredUnitAllocationSize: ULONG, pwszLabel: PCWSTR, Options: u32, ppAsync: *mut IVdsAsync) -> HRESULT;
             fn OfflineVolume(&self) -> HRESULT;
         }
         #[guid(0x1be2275a_b315_4f70_9e44_879b3a2a53f2)]
@@ -591,11 +591,11 @@ mod Windows {
             BusType: VDS_STORAGE_BUS_TYPE,
             PartitionStyle: VDS_PARTITION_STYLE,
             Anonymous: union {
-                dwSignature: DWORD,
+                dwSignature: u32,
                 DiskGuid: GUID,
             },
             ulFlags: ULONG,
-            dwDeviceType: DWORD,
+            dwDeviceType: u32,
         }
         struct VDS_ASYNC_OUTPUT {
             r#type: VDS_ASYNC_OUTPUT_TYPE,
@@ -767,8 +767,8 @@ mod Windows {
             status: VDS_DISK_STATUS,
             ReserveMode: VDS_LUN_RESERVE_MODE,
             health: VDS_HEALTH,
-            dwDeviceType: DWORD,
-            dwMediaType: DWORD,
+            dwDeviceType: u32,
+            dwMediaType: u32,
             ullSize: ULONGLONG,
             ulBytesPerSector: ULONG,
             ulSectorsPerTrack: ULONG,
@@ -777,7 +777,7 @@ mod Windows {
             BusType: VDS_STORAGE_BUS_TYPE,
             PartitionStyle: VDS_PARTITION_STYLE,
             Anonymous: union {
-                dwSignature: DWORD,
+                dwSignature: u32,
                 DiskGuid: GUID,
             },
             pwszDiskAddress: LPWSTR,
@@ -792,8 +792,8 @@ mod Windows {
             OfflineReason: VDS_DISK_OFFLINE_REASON,
             ReserveMode: VDS_LUN_RESERVE_MODE,
             health: VDS_HEALTH,
-            dwDeviceType: DWORD,
-            dwMediaType: DWORD,
+            dwDeviceType: u32,
+            dwMediaType: u32,
             ullSize: ULONGLONG,
             ulBytesPerSector: ULONG,
             ulSectorsPerTrack: ULONG,
@@ -802,7 +802,7 @@ mod Windows {
             BusType: VDS_STORAGE_BUS_TYPE,
             PartitionStyle: VDS_PARTITION_STYLE,
             Anonymous: union {
-                dwSignature: DWORD,
+                dwSignature: u32,
                 DiskGuid: GUID,
             },
             pwszDiskAddress: LPWSTR,
@@ -925,7 +925,7 @@ mod Windows {
         struct VDS_FILE_SYSTEM_NOTIFICATION {
             ulEvent: ULONG,
             volumeId: VDS_OBJECT_ID,
-            dwPercentCompleted: DWORD,
+            dwPercentCompleted: u32,
         }
         struct VDS_FILE_SYSTEM_PROP {
             r#type: VDS_FILE_SYSTEM_TYPE,
@@ -1489,7 +1489,7 @@ mod Windows {
             dwPartitionStyle: __VDS_PARTITION_STYLE,
             ullStartingOffset: ULONGLONG,
             ullPartitionLength: ULONGLONG,
-            dwPartitionNumber: DWORD,
+            dwPartitionNumber: u32,
             bRewritePartition: BOOLEAN,
             Anonymous: union {
                 Mbr: VDS_PARTITION_INFO_MBR,
@@ -1506,7 +1506,7 @@ mod Windows {
             partitionType: BYTE,
             bootIndicator: BOOLEAN,
             recognizedPartition: BOOLEAN,
-            hiddenSectors: DWORD,
+            hiddenSectors: u32,
         }
         struct VDS_PARTITION_NOTIFICATION {
             ulEvent: ULONG,

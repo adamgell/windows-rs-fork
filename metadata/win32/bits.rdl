@@ -7,7 +7,7 @@ mod Windows {
             fn Finish_JobTransferred(&self) -> HRESULT;
             fn Begin_JobError(&self, pJob: IBackgroundCopyJob, pError: IBackgroundCopyError) -> HRESULT;
             fn Finish_JobError(&self) -> HRESULT;
-            fn Begin_JobModification(&self, pJob: IBackgroundCopyJob, dwReserved: DWORD) -> HRESULT;
+            fn Begin_JobModification(&self, pJob: IBackgroundCopyJob, dwReserved: u32) -> HRESULT;
             fn Finish_JobModification(&self) -> HRESULT;
         }
         #[repr(i32)]
@@ -87,14 +87,14 @@ mod Windows {
         interface IBackgroundCopyCallback: IUnknown {
             fn JobTransferred(&self, pJob: IBackgroundCopyJob) -> HRESULT;
             fn JobError(&self, pJob: IBackgroundCopyJob, pError: IBackgroundCopyError) -> HRESULT;
-            fn JobModification(&self, pJob: IBackgroundCopyJob, dwReserved: DWORD) -> HRESULT;
+            fn JobModification(&self, pJob: IBackgroundCopyJob, dwReserved: u32) -> HRESULT;
         }
         #[guid(0x19c613a0_fcb8_4f28_81ae_897c3d078f81)]
         interface IBackgroundCopyError: IUnknown {
             fn GetError(&self, pContext: *mut BG_ERROR_CONTEXT, pCode: *mut HRESULT) -> HRESULT;
             fn GetFile(&self, pVal: *mut IBackgroundCopyFile) -> HRESULT;
-            fn GetErrorDescription(&self, LanguageId: DWORD, pErrorDescription: *mut LPWSTR) -> HRESULT;
-            fn GetErrorContextDescription(&self, LanguageId: DWORD, pContextDescription: *mut LPWSTR) -> HRESULT;
+            fn GetErrorDescription(&self, LanguageId: u32, pErrorDescription: *mut LPWSTR) -> HRESULT;
+            fn GetErrorContextDescription(&self, LanguageId: u32, pContextDescription: *mut LPWSTR) -> HRESULT;
             fn GetProtocol(&self, pProtocol: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0x01b7bd23_fb88_4a77_8490_5891d3e4653a)]
@@ -142,8 +142,8 @@ mod Windows {
         interface IBackgroundCopyManager: IUnknown {
             fn CreateJob(&self, DisplayName: PCWSTR, Type: BG_JOB_TYPE, pJobId: *mut GUID, ppJob: *mut IBackgroundCopyJob) -> HRESULT;
             fn GetJob(&self, jobID: *const GUID, ppJob: *mut IBackgroundCopyJob) -> HRESULT;
-            fn EnumJobs(&self, dwFlags: DWORD, ppEnum: *mut IEnumBackgroundCopyJobs) -> HRESULT;
-            fn GetErrorDescription(&self, hResult: HRESULT, LanguageId: DWORD, pErrorDescription: *mut LPWSTR) -> HRESULT;
+            fn EnumJobs(&self, dwFlags: u32, ppEnum: *mut IEnumBackgroundCopyJobs) -> HRESULT;
+            fn GetErrorDescription(&self, hResult: HRESULT, LanguageId: u32, pErrorDescription: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0xca51e165_c365_424c_8d41_24aaa4ff3c40)]
         interface IEnumBackgroundCopyFiles: IUnknown {

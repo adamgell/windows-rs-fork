@@ -31,12 +31,12 @@ mod Windows {
         #[guid(0xb722bccb_4e68_101b_a2bc_00aa00404770)]
         interface IOleCommandTarget: IUnknown {
             fn QueryStatus(&self, pguidCmdGroup: *const GUID, cCmds: ULONG, #[in] #[out] prgCmds: [OLECMD; 0], #[in] #[out] pCmdText: *mut OLECMDTEXT) -> HRESULT;
-            fn Exec(&self, pguidCmdGroup: *const GUID, nCmdID: DWORD, nCmdexecopt: DWORD, pvaIn: *const VARIANT, #[in] #[out] pvaOut: *mut VARIANT) -> HRESULT;
+            fn Exec(&self, pguidCmdGroup: *const GUID, nCmdID: u32, nCmdexecopt: u32, pvaIn: *const VARIANT, #[in] #[out] pvaOut: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xb722bcc5_4e68_101b_a2bc_00aa00404770)]
         interface IOleDocument: IUnknown {
-            fn CreateView(&self, pIPSite: IOleInPlaceSite, pstm: IStream, dwReserved: DWORD, ppView: *mut IOleDocumentView) -> HRESULT;
-            fn GetDocMiscStatus(&self, pdwStatus: *mut DWORD) -> HRESULT;
+            fn CreateView(&self, pIPSite: IOleInPlaceSite, pstm: IStream, dwReserved: u32, ppView: *mut IOleDocumentView) -> HRESULT;
+            fn GetDocMiscStatus(&self, pdwStatus: *mut u32) -> HRESULT;
             fn EnumViews(&self, ppEnum: *mut IEnumOleDocumentViews, ppView: *mut IOleDocumentView) -> HRESULT;
         }
         #[guid(0xb722bcc7_4e68_101b_a2bc_00aa00404770)]
@@ -54,7 +54,7 @@ mod Windows {
             fn Show(&self, fShow: BOOL) -> HRESULT;
             fn UIActivate(&self, fUIActivate: BOOL) -> HRESULT;
             fn Open(&self) -> HRESULT;
-            fn CloseView(&self, dwReserved: DWORD) -> HRESULT;
+            fn CloseView(&self, dwReserved: u32) -> HRESULT;
             fn SaveViewState(&self, pstm: IStream) -> HRESULT;
             fn ApplyViewState(&self, pstm: IStream) -> HRESULT;
             fn Clone(&self, pIPSiteNew: IOleInPlaceSite, ppViewNew: *mut IOleDocumentView) -> HRESULT;
@@ -63,7 +63,7 @@ mod Windows {
         interface IPrint: IUnknown {
             fn SetInitialPageNum(&self, nFirstPage: LONG) -> HRESULT;
             fn GetPageInfo(&self, pnFirstPage: *mut LONG, pcPages: *mut LONG) -> HRESULT;
-            fn Print(&self, grfFlags: DWORD, #[in] #[out] pptd: *mut *mut DVTARGETDEVICE, #[in] #[out] ppPageSet: *mut *mut PAGESET, #[in] #[out] pstgmOptions: *mut STGMEDIUM, pcallback: IContinueCallback, nFirstPage: LONG, pcPagesPrinted: *mut LONG, pnLastPage: *mut LONG) -> HRESULT;
+            fn Print(&self, grfFlags: u32, #[in] #[out] pptd: *mut *mut DVTARGETDEVICE, #[in] #[out] ppPageSet: *mut *mut PAGESET, #[in] #[out] pstgmOptions: *mut STGMEDIUM, pcallback: IContinueCallback, nFirstPage: LONG, pcPagesPrinted: *mut LONG, pnLastPage: *mut LONG) -> HRESULT;
         }
         #[guid(0xd81f90a3_8156_44f7_ad28_5abb87003274)]
         interface IProtectFocus: IUnknown {
@@ -132,7 +132,7 @@ mod Windows {
         const MSOCMDTEXTF_STATUS: u32 = 2;
         struct OLECMD {
             cmdID: ULONG,
-            cmdf: DWORD,
+            cmdf: u32,
         }
         const OLECMDARGINDEX_ACTIVEXINSTALL_CLSID: u32 = 2;
         const OLECMDARGINDEX_ACTIVEXINSTALL_DISPLAYNAME: u32 = 1;
@@ -344,7 +344,7 @@ mod Windows {
             OLECMDIDF_WINDOWSTATE_ENABLED_VALID = 131072,
         }
         struct OLECMDTEXT {
-            cmdtextf: DWORD,
+            cmdtextf: u32,
             cwActual: ULONG,
             cwBuf: ULONG,
             rgwz: [u16; 1],

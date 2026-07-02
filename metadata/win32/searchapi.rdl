@@ -2,7 +2,7 @@
 mod Windows {
     mod Win32 {
         struct AUTHENTICATION_INFO {
-            dwSize: DWORD,
+            dwSize: u32,
             atAuthenticationType: AUTH_TYPE,
             pcwszUser: LPCWSTR,
             pcwszPassword: LPCWSTR,
@@ -69,7 +69,7 @@ mod Windows {
             fn Clone(&self, #[retval] ppenum: *mut IEnumSearchScopeRules) -> HRESULT;
         }
         struct INCREMENTAL_ACCESS_INFO {
-            dwSize: DWORD,
+            dwSize: u32,
             ftLastModifiedTime: FILETIME,
         }
         #[guid(0xc731065d_ac80_11d1_8df3_00c04fb6ef4f)]
@@ -91,9 +91,9 @@ mod Windows {
         }
         #[guid(0x42811652_079d_481b_87a2_09a69ecc5f44)]
         interface IRowsetPrioritization: IUnknown {
-            fn SetScopePriority(&self, priority: PRIORITY_LEVEL, scopeStatisticsEventFrequency: DWORD) -> HRESULT;
-            fn GetScopePriority(&self, priority: *mut PRIORITY_LEVEL, scopeStatisticsEventFrequency: *mut DWORD) -> HRESULT;
-            fn GetScopeStatistics(&self, indexedDocumentCount: *mut DWORD, oustandingAddCount: *mut DWORD, oustandingModifyCount: *mut DWORD) -> HRESULT;
+            fn SetScopePriority(&self, priority: PRIORITY_LEVEL, scopeStatisticsEventFrequency: u32) -> HRESULT;
+            fn GetScopePriority(&self, priority: *mut PRIORITY_LEVEL, scopeStatisticsEventFrequency: *mut u32) -> HRESULT;
+            fn GetScopeStatistics(&self, indexedDocumentCount: *mut u32, oustandingAddCount: *mut u32, oustandingModifyCount: *mut u32) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef50)]
         interface ISearchCatalogManager: IUnknown {
@@ -107,21 +107,21 @@ mod Windows {
             fn ReindexMatchingURLs(&self, pszPattern: PCWSTR) -> HRESULT;
             fn ReindexSearchRoot(&self, pszRootURL: PCWSTR) -> HRESULT;
             #[special]
-            fn put_ConnectTimeout(&self, dwConnectTimeout: DWORD) -> HRESULT;
+            fn put_ConnectTimeout(&self, dwConnectTimeout: u32) -> HRESULT;
             #[special]
-            fn get_ConnectTimeout(&self, #[retval] pdwConnectTimeout: *mut DWORD) -> HRESULT;
+            fn get_ConnectTimeout(&self, #[retval] pdwConnectTimeout: *mut u32) -> HRESULT;
             #[special]
-            fn put_DataTimeout(&self, dwDataTimeout: DWORD) -> HRESULT;
+            fn put_DataTimeout(&self, dwDataTimeout: u32) -> HRESULT;
             #[special]
-            fn get_DataTimeout(&self, #[retval] pdwDataTimeout: *mut DWORD) -> HRESULT;
+            fn get_DataTimeout(&self, #[retval] pdwDataTimeout: *mut u32) -> HRESULT;
             fn NumberOfItems(&self, #[retval] plCount: *mut LONG) -> HRESULT;
             fn NumberOfItemsToIndex(&self, plIncrementalCount: *mut LONG, plNotificationQueue: *mut LONG, plHighPriorityQueue: *mut LONG) -> HRESULT;
             fn URLBeingIndexed(&self, #[retval] pszUrl: *mut LPWSTR) -> HRESULT;
-            fn GetURLIndexingState(&self, pszURL: PCWSTR, #[retval] pdwState: *mut DWORD) -> HRESULT;
+            fn GetURLIndexingState(&self, pszURL: PCWSTR, #[retval] pdwState: *mut u32) -> HRESULT;
             fn GetPersistentItemsChangedSink(&self, #[retval] ppISearchPersistentItemsChangedSink: *mut ISearchPersistentItemsChangedSink) -> HRESULT;
-            fn RegisterViewForNotification(&self, pszView: PCWSTR, pViewChangedSink: ISearchViewChangedSink, pdwCookie: *mut DWORD) -> HRESULT;
-            fn GetItemsChangedSink(&self, pISearchNotifyInlineSite: ISearchNotifyInlineSite, riid: *const IID, ppv: *mut *mut void, pGUIDCatalogResetSignature: *mut GUID, pGUIDCheckPointSignature: *mut GUID, pdwLastCheckPointNumber: *mut DWORD) -> HRESULT;
-            fn UnregisterViewForNotification(&self, dwCookie: DWORD) -> HRESULT;
+            fn RegisterViewForNotification(&self, pszView: PCWSTR, pViewChangedSink: ISearchViewChangedSink, pdwCookie: *mut u32) -> HRESULT;
+            fn GetItemsChangedSink(&self, pISearchNotifyInlineSite: ISearchNotifyInlineSite, riid: *const IID, ppv: *mut *mut void, pGUIDCatalogResetSignature: *mut GUID, pGUIDCheckPointSignature: *mut GUID, pdwLastCheckPointNumber: *mut u32) -> HRESULT;
+            fn UnregisterViewForNotification(&self, dwCookie: u32) -> HRESULT;
             fn SetExtensionClusion(&self, pszExtension: PCWSTR, fExclude: BOOL) -> HRESULT;
             fn EnumerateExcludedExtensions(&self, #[retval] ppExtensions: *mut IEnumString) -> HRESULT;
             fn GetQueryHelper(&self, #[retval] ppSearchQueryHelper: *mut ISearchQueryHelper) -> HRESULT;
@@ -141,12 +141,12 @@ mod Windows {
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef55)]
         interface ISearchCrawlScopeManager: IUnknown {
-            fn AddDefaultScopeRule(&self, pszURL: PCWSTR, fInclude: BOOL, fFollowFlags: DWORD) -> HRESULT;
+            fn AddDefaultScopeRule(&self, pszURL: PCWSTR, fInclude: BOOL, fFollowFlags: u32) -> HRESULT;
             fn AddRoot(&self, pSearchRoot: ISearchRoot) -> HRESULT;
             fn RemoveRoot(&self, pszURL: PCWSTR) -> HRESULT;
             fn EnumerateRoots(&self, #[retval] ppSearchRoots: *mut IEnumSearchRoots) -> HRESULT;
             fn AddHierarchicalScope(&self, pszURL: PCWSTR, fInclude: BOOL, fDefault: BOOL, fOverrideChildren: BOOL) -> HRESULT;
-            fn AddUserScopeRule(&self, pszURL: PCWSTR, fInclude: BOOL, fOverrideChildren: BOOL, fFollowFlags: DWORD) -> HRESULT;
+            fn AddUserScopeRule(&self, pszURL: PCWSTR, fInclude: BOOL, fOverrideChildren: BOOL, fFollowFlags: u32) -> HRESULT;
             fn RemoveScopeRule(&self, pszRule: PCWSTR) -> HRESULT;
             fn EnumerateScopeRules(&self, #[retval] ppSearchScopeRules: *mut IEnumSearchScopeRules) -> HRESULT;
             fn HasParentScopeRule(&self, pszURL: PCWSTR, #[retval] pfHasParentRule: *mut BOOL) -> HRESULT;
@@ -166,7 +166,7 @@ mod Windows {
         interface ISearchItemsChangedSink: IUnknown {
             fn StartedMonitoringScope(&self, pszURL: PCWSTR) -> HRESULT;
             fn StoppedMonitoringScope(&self, pszURL: PCWSTR) -> HRESULT;
-            fn OnItemsChanged(&self, dwNumberOfChanges: DWORD, rgDataChangeEntries: [SEARCH_ITEM_CHANGE; 0], #[out] rgdwDocIds: [DWORD; 0], #[out] rghrCompletionCodes: [HRESULT; 0]) -> HRESULT;
+            fn OnItemsChanged(&self, dwNumberOfChanges: u32, rgDataChangeEntries: [SEARCH_ITEM_CHANGE; 0], #[out] rgdwDocIds: [u32; 0], #[out] rghrCompletionCodes: [HRESULT; 0]) -> HRESULT;
         }
         #[guid(0x24c3cbaa_ebc1_491a_9ef1_9f6d8deb1b8f)]
         interface ISearchLanguageSupport: IUnknown {
@@ -179,14 +179,14 @@ mod Windows {
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef69)]
         interface ISearchManager: IUnknown {
             fn GetIndexerVersionStr(&self, ppszVersionString: *mut LPWSTR) -> HRESULT;
-            fn GetIndexerVersion(&self, pdwMajor: *mut DWORD, pdwMinor: *mut DWORD) -> HRESULT;
+            fn GetIndexerVersion(&self, pdwMajor: *mut u32, pdwMinor: *mut u32) -> HRESULT;
             fn GetParameter(&self, pszName: PCWSTR, #[retval] ppValue: *mut *mut PROPVARIANT) -> HRESULT;
             fn SetParameter(&self, pszName: PCWSTR, pValue: *const PROPVARIANT) -> HRESULT;
             #[special]
             fn get_ProxyName(&self, #[retval] ppszProxyName: *mut LPWSTR) -> HRESULT;
             #[special]
             fn get_BypassList(&self, #[retval] ppszBypassList: *mut LPWSTR) -> HRESULT;
-            fn SetProxy(&self, sUseProxy: PROXY_ACCESS, fLocalByPassProxy: BOOL, dwPortNumber: DWORD, pszProxyName: PCWSTR, pszByPassList: PCWSTR) -> HRESULT;
+            fn SetProxy(&self, sUseProxy: PROXY_ACCESS, fLocalByPassProxy: BOOL, dwPortNumber: u32, pszProxyName: PCWSTR, pszByPassList: PCWSTR) -> HRESULT;
             fn GetCatalog(&self, pszCatalog: PCWSTR, #[retval] ppCatalogManager: *mut ISearchCatalogManager) -> HRESULT;
             #[special]
             fn get_UserAgent(&self, #[retval] ppszUserAgent: *mut LPWSTR) -> HRESULT;
@@ -197,7 +197,7 @@ mod Windows {
             #[special]
             fn get_LocalBypass(&self, #[retval] pfLocalBypass: *mut BOOL) -> HRESULT;
             #[special]
-            fn get_PortNumber(&self, #[retval] pdwPortNumber: *mut DWORD) -> HRESULT;
+            fn get_PortNumber(&self, #[retval] pdwPortNumber: *mut u32) -> HRESULT;
         }
         #[guid(0xdbab3f73_db19_4a79_bfc0_a61a93886ddf)]
         interface ISearchManager2: ISearchManager {
@@ -206,14 +206,14 @@ mod Windows {
         }
         #[guid(0xb5702e61_e75c_4b64_82a1_6cb4f832fccf)]
         interface ISearchNotifyInlineSite: IUnknown {
-            fn OnItemIndexedStatusChange(&self, sipStatus: SEARCH_INDEXING_PHASE, dwNumEntries: DWORD, rgItemStatusEntries: [SEARCH_ITEM_INDEXING_STATUS; 0]) -> HRESULT;
-            fn OnCatalogStatusChange(&self, guidCatalogResetSignature: *const GUID, guidCheckPointSignature: *const GUID, dwLastCheckPointNumber: DWORD) -> HRESULT;
+            fn OnItemIndexedStatusChange(&self, sipStatus: SEARCH_INDEXING_PHASE, dwNumEntries: u32, rgItemStatusEntries: [SEARCH_ITEM_INDEXING_STATUS; 0]) -> HRESULT;
+            fn OnCatalogStatusChange(&self, guidCatalogResetSignature: *const GUID, guidCheckPointSignature: *const GUID, dwLastCheckPointNumber: u32) -> HRESULT;
         }
         #[guid(0xa2ffdf9b_4758_4f84_b729_df81a1a0612f)]
         interface ISearchPersistentItemsChangedSink: IUnknown {
             fn StartedMonitoringScope(&self, pszURL: PCWSTR) -> HRESULT;
             fn StoppedMonitoringScope(&self, pszURL: PCWSTR) -> HRESULT;
-            fn OnItemsChanged(&self, dwNumberOfChanges: DWORD, DataChangeEntries: [SEARCH_ITEM_PERSISTENT_CHANGE; 0], #[out] hrCompletionCodes: [HRESULT; 0]) -> HRESULT;
+            fn OnItemsChanged(&self, dwNumberOfChanges: u32, DataChangeEntries: [SEARCH_ITEM_PERSISTENT_CHANGE; 0], #[out] hrCompletionCodes: [HRESULT; 0]) -> HRESULT;
         }
         #[guid(0xc73106ba_ac80_11d1_8df3_00c04fb6ef4f)]
         interface ISearchProtocol: IUnknown {
@@ -230,7 +230,7 @@ mod Windows {
         interface ISearchProtocolThreadContext: IUnknown {
             fn ThreadInit(&self) -> HRESULT;
             fn ThreadShutdown(&self) -> HRESULT;
-            fn ThreadIdle(&self, dwTimeElaspedSinceLastCallInMS: DWORD) -> HRESULT;
+            fn ThreadIdle(&self, dwTimeElaspedSinceLastCallInMS: u32) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef63)]
         interface ISearchQueryHelper: IUnknown {
@@ -269,7 +269,7 @@ mod Windows {
             #[special]
             fn get_QuerySorting(&self, #[retval] ppszSorting: *mut LPWSTR) -> HRESULT;
             fn GenerateSQLFromUserQuery(&self, pszQuery: PCWSTR, #[retval] ppszSQL: *mut LPWSTR) -> HRESULT;
-            fn WriteProperties(&self, itemID: ITEMID, dwNumberOfColumns: DWORD, pColumns: *const PROPERTYKEY, pValues: *const SEARCH_COLUMN_PROPERTIES, pftGatherModifiedTime: *const FILETIME) -> HRESULT;
+            fn WriteProperties(&self, itemID: ITEMID, dwNumberOfColumns: u32, pColumns: *const PROPERTYKEY, pValues: *const SEARCH_COLUMN_PROPERTIES, pftGatherModifiedTime: *const FILETIME) -> HRESULT;
             #[special]
             fn put_QueryMaxResults(&self, cMaxResults: LONG) -> HRESULT;
             #[special]
@@ -298,13 +298,13 @@ mod Windows {
             #[special]
             fn get_UseNotificationsOnly(&self, #[retval] pfUseNotificationsOnly: *mut BOOL) -> HRESULT;
             #[special]
-            fn put_EnumerationDepth(&self, dwDepth: DWORD) -> HRESULT;
+            fn put_EnumerationDepth(&self, dwDepth: u32) -> HRESULT;
             #[special]
-            fn get_EnumerationDepth(&self, #[retval] pdwDepth: *mut DWORD) -> HRESULT;
+            fn get_EnumerationDepth(&self, #[retval] pdwDepth: *mut u32) -> HRESULT;
             #[special]
-            fn put_HostDepth(&self, dwDepth: DWORD) -> HRESULT;
+            fn put_HostDepth(&self, dwDepth: u32) -> HRESULT;
             #[special]
-            fn get_HostDepth(&self, #[retval] pdwDepth: *mut DWORD) -> HRESULT;
+            fn get_HostDepth(&self, #[retval] pdwDepth: *mut u32) -> HRESULT;
             #[special]
             fn put_FollowDirectories(&self, fFollowDirectories: BOOL) -> HRESULT;
             #[special]
@@ -331,7 +331,7 @@ mod Windows {
             #[special]
             fn get_IsDefault(&self, #[retval] pfIsDefault: *mut BOOL) -> HRESULT;
             #[special]
-            fn get_FollowFlags(&self, #[retval] pFollowFlags: *mut DWORD) -> HRESULT;
+            fn get_FollowFlags(&self, #[retval] pFollowFlags: *mut u32) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef65)]
         interface ISearchViewChangedSink: IUnknown {
@@ -339,7 +339,7 @@ mod Windows {
         }
         type ITEMID = LONG;
         struct ITEM_INFO {
-            dwSize: DWORD,
+            dwSize: u32,
             pcwszFromEMail: LPCWSTR,
             pcwszApplicationName: LPCWSTR,
             pcwszCatalogName: LPCWSTR,
@@ -348,28 +348,28 @@ mod Windows {
         #[guid(0x0b63e318_9ccc_11d0_bcdb_00805fccce04)]
         interface IUrlAccessor: IUnknown {
             fn AddRequestParameter(&self, pSpec: *const PROPSPEC, pVar: *const PROPVARIANT) -> HRESULT;
-            fn GetDocFormat(&self, #[out] wszDocFormat: [WCHAR; 0], dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
+            fn GetDocFormat(&self, #[out] wszDocFormat: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn GetCLSID(&self, pClsid: *mut CLSID) -> HRESULT;
-            fn GetHost(&self, #[out] wszHost: [WCHAR; 0], dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
+            fn GetHost(&self, #[out] wszHost: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn IsDirectory(&self) -> HRESULT;
             fn GetSize(&self, pllSize: *mut ULONGLONG) -> HRESULT;
             fn GetLastModified(&self, pftLastModified: *mut FILETIME) -> HRESULT;
-            fn GetFileName(&self, #[out] wszFileName: [WCHAR; 0], dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
-            fn GetSecurityDescriptor(&self, pSD: *mut BYTE, dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
-            fn GetRedirectedURL(&self, #[out] wszRedirectedURL: [WCHAR; 0], dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
+            fn GetFileName(&self, #[out] wszFileName: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetSecurityDescriptor(&self, pSD: *mut BYTE, dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetRedirectedURL(&self, #[out] wszRedirectedURL: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn GetSecurityProvider(&self, pSPClsid: *mut CLSID) -> HRESULT;
             fn BindToStream(&self, ppStream: *mut IStream) -> HRESULT;
             fn BindToFilter(&self, ppFilter: *mut IFilter) -> HRESULT;
         }
         #[guid(0xc7310734_ac80_11d1_8df3_00c04fb6ef4f)]
         interface IUrlAccessor2: IUrlAccessor {
-            fn GetDisplayUrl(&self, #[out] wszDocUrl: [WCHAR; 0], dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
+            fn GetDisplayUrl(&self, #[out] wszDocUrl: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn IsDocument(&self) -> HRESULT;
-            fn GetCodePage(&self, #[out] wszCodePage: [WCHAR; 0], dwSize: DWORD, pdwLength: *mut DWORD) -> HRESULT;
+            fn GetCodePage(&self, #[out] wszCodePage: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
         }
         #[guid(0x6fbc7005_0455_4874_b8ff_7439450241a3)]
         interface IUrlAccessor3: IUrlAccessor2 {
-            fn GetImpersonationSidBlobs(&self, pcwszURL: PCWSTR, pcSidCount: *mut DWORD, ppSidBlobs: *mut *mut BLOB) -> HRESULT;
+            fn GetImpersonationSidBlobs(&self, pcwszURL: PCWSTR, pcSidCount: *mut u32, ppSidBlobs: *mut *mut BLOB) -> HRESULT;
         }
         #[guid(0x5cc51041_c8d2_41d7_bca3_9e9e286297dc)]
         interface IUrlAccessor4: IUrlAccessor3 {
@@ -391,11 +391,11 @@ mod Windows {
             PROXY_ACCESS_PROXY = 2,
         }
         struct PROXY_INFO {
-            dwSize: DWORD,
+            dwSize: u32,
             pcwszUserAgent: LPCWSTR,
             paUseProxy: PROXY_ACCESS,
             fLocalBypass: BOOL,
-            dwPortNumber: DWORD,
+            dwPortNumber: u32,
             pcwszProxyName: LPCWSTR,
             pcwszBypassList: LPCWSTR,
         }
@@ -429,7 +429,7 @@ mod Windows {
             lpwszOldURL: LPWSTR,
         }
         struct SEARCH_ITEM_INDEXING_STATUS {
-            dwDocID: DWORD,
+            dwDocID: u32,
             hrIndexingStatus: HRESULT,
         }
         struct SEARCH_ITEM_PERSISTENT_CHANGE {
@@ -466,9 +466,9 @@ mod Windows {
             SEARCH_TERM_STEM_ALL = 2,
         }
         struct TIMEOUT_INFO {
-            dwSize: DWORD,
-            dwConnectTimeout: DWORD,
-            dwDataTimeout: DWORD,
+            dwSize: u32,
+            dwConnectTimeout: u32,
+            dwDataTimeout: u32,
         }
         #[repr(i32)]
         enum tagPRIORITIZE_FLAGS {

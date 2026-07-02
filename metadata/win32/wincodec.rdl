@@ -153,7 +153,7 @@ mod Windows {
         const GUID_WICPixelFormatDontCare: GUID = 0x6fddc324_4e03_4bfe_b185_3d77768dc900;
         #[guid(0x00000121_a8f2_4877_ba0a_fd2b6645fb94)]
         interface IWICBitmap: IWICBitmapSource {
-            fn Lock(&self, prcLock: *const WICRect, flags: DWORD, ppILock: *mut IWICBitmapLock) -> HRESULT;
+            fn Lock(&self, prcLock: *const WICRect, flags: u32, ppILock: *mut IWICBitmapLock) -> HRESULT;
             fn SetPalette(&self, pIPalette: IWICPalette) -> HRESULT;
             fn SetResolution(&self, dpiX: f64, dpiY: f64) -> HRESULT;
         }
@@ -178,11 +178,11 @@ mod Windows {
         }
         #[guid(0x64c1024e_c3cf_4462_8078_88c2b11c46d9)]
         interface IWICBitmapCodecProgressNotification: IUnknown {
-            fn RegisterProgressNotification(&self, #[opt] pfnProgressNotification: PFNProgressNotification, #[opt] pvData: *const void, dwProgressFlags: DWORD) -> HRESULT;
+            fn RegisterProgressNotification(&self, #[opt] pfnProgressNotification: PFNProgressNotification, #[opt] pvData: *const void, dwProgressFlags: u32) -> HRESULT;
         }
         #[guid(0x9edde9e7_8dee_47ea_99df_e6faf2ed44bf)]
         interface IWICBitmapDecoder: IUnknown {
-            fn QueryCapability(&self, pIStream: IStream, pdwCapability: *mut DWORD) -> HRESULT;
+            fn QueryCapability(&self, pIStream: IStream, pdwCapability: *mut u32) -> HRESULT;
             fn Initialize(&self, pIStream: IStream, cacheOptions: WICDecodeOptions) -> HRESULT;
             fn GetContainerFormat(&self, pguidContainerFormat: *mut GUID) -> HRESULT;
             fn GetDecoderInfo(&self, ppIDecoderInfo: *mut IWICBitmapDecoderInfo) -> HRESULT;
@@ -303,7 +303,7 @@ mod Windows {
         interface IWICComponentInfo: IUnknown {
             fn GetComponentType(&self, pType: *mut WICComponentType) -> HRESULT;
             fn GetCLSID(&self, pclsid: *mut CLSID) -> HRESULT;
-            fn GetSigningStatus(&self, pStatus: *mut DWORD) -> HRESULT;
+            fn GetSigningStatus(&self, pStatus: *mut u32) -> HRESULT;
             fn GetAuthor(&self, cchAuthor: UINT, #[in] #[out] wzAuthor: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
             fn GetVendorGUID(&self, pguidVendor: *mut GUID) -> HRESULT;
             fn GetVersion(&self, cchVersion: UINT, #[in] #[out] wzVersion: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
@@ -417,7 +417,7 @@ mod Windows {
         }
         #[guid(0xec5ec8a9_c395_4314_9c77_54d7a935ff70)]
         interface IWICImagingFactory: IUnknown {
-            fn CreateDecoderFromFilename(&self, wzFilename: PCWSTR, pguidVendor: *const GUID, dwDesiredAccess: DWORD, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
+            fn CreateDecoderFromFilename(&self, wzFilename: PCWSTR, pguidVendor: *const GUID, dwDesiredAccess: u32, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromStream(&self, pIStream: IStream, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromFileHandle(&self, hFile: ULONG_PTR, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateComponentInfo(&self, clsidComponent: *const IID, ppIInfo: *mut IWICComponentInfo) -> HRESULT;
@@ -437,7 +437,7 @@ mod Windows {
             fn CreateBitmapFromMemory(&self, uiWidth: UINT, uiHeight: UINT, pixelFormat: REFWICPixelFormatGUID, cbStride: UINT, cbBufferSize: UINT, pbBuffer: *const BYTE, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateBitmapFromHBITMAP(&self, hBitmap: HBITMAP, hPalette: HPALETTE, options: WICBitmapAlphaChannelOption, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateBitmapFromHICON(&self, hIcon: HICON, ppIBitmap: *mut IWICBitmap) -> HRESULT;
-            fn CreateComponentEnumerator(&self, componentTypes: DWORD, options: DWORD, ppIEnumUnknown: *mut IEnumUnknown) -> HRESULT;
+            fn CreateComponentEnumerator(&self, componentTypes: u32, options: u32, ppIEnumUnknown: *mut IEnumUnknown) -> HRESULT;
             fn CreateFastMetadataEncoderFromDecoder(&self, pIDecoder: IWICBitmapDecoder, ppIFastEncoder: *mut IWICFastMetadataEncoder) -> HRESULT;
             fn CreateFastMetadataEncoderFromFrameDecode(&self, pIFrameDecoder: IWICBitmapFrameDecode, ppIFastEncoder: *mut IWICFastMetadataEncoder) -> HRESULT;
             fn CreateQueryWriter(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
@@ -537,8 +537,8 @@ mod Windows {
         #[guid(0x135ff860_22b7_4ddf_b0f6_218f4f299a43)]
         interface IWICStream: IStream {
             fn InitializeFromIStream(&self, pIStream: IStream) -> HRESULT;
-            fn InitializeFromFilename(&self, wzFileName: PCWSTR, dwDesiredAccess: DWORD) -> HRESULT;
-            fn InitializeFromMemory(&self, pbBuffer: *const BYTE, cbBufferSize: DWORD) -> HRESULT;
+            fn InitializeFromFilename(&self, wzFileName: PCWSTR, dwDesiredAccess: u32) -> HRESULT;
+            fn InitializeFromMemory(&self, pbBuffer: *const BYTE, cbBufferSize: u32) -> HRESULT;
             fn InitializeFromIStreamRegion(&self, pIStream: IStream, ulOffset: ULARGE_INTEGER, ulMaxSize: ULARGE_INTEGER) -> HRESULT;
         }
         extern fn PFNProgressNotification(pvData: LPVOID, uFrameNum: ULONG, operation: WICProgressOperation, dblProgress: f64) -> HRESULT;
@@ -881,9 +881,9 @@ mod Windows {
             TransferMatrix: WICJpegTransferMatrix,
             ScanType: WICJpegScanType,
             cComponents: UINT,
-            ComponentIdentifiers: DWORD,
-            SampleFactors: DWORD,
-            QuantizationTableIndices: DWORD,
+            ComponentIdentifiers: u32,
+            SampleFactors: u32,
+            QuantizationTableIndices: u32,
         }
         #[repr(i32)]
         enum WICJpegIndexingOptions {
@@ -899,8 +899,8 @@ mod Windows {
         struct WICJpegScanHeader {
             cComponents: UINT,
             RestartInterval: UINT,
-            ComponentSelectors: DWORD,
-            HuffmanTableIndices: DWORD,
+            ComponentSelectors: u32,
+            HuffmanTableIndices: u32,
             StartSpectralSelection: BYTE,
             EndSpectralSelection: BYTE,
             SuccessiveApproximationHigh: BYTE,

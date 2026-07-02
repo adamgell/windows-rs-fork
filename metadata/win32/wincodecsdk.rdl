@@ -136,9 +136,9 @@ mod Windows {
         const GUID_MetadataFormatXMPStruct: GUID = 0x22383cf1_ed17_4e2e_af17_d85b8f6b30d0;
         #[guid(0x412d0c3a_9650_44fa_af5b_dd2a06c8e8fb)]
         interface IWICComponentFactory: IWICImagingFactory {
-            fn CreateMetadataReader(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, dwOptions: DWORD, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
-            fn CreateMetadataReaderFromContainer(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, dwOptions: DWORD, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
-            fn CreateMetadataWriter(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, dwMetadataOptions: DWORD, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
+            fn CreateMetadataReader(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, dwOptions: u32, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
+            fn CreateMetadataReaderFromContainer(&self, guidContainerFormat: *const GUID, pguidVendor: *const GUID, dwOptions: u32, pIStream: IStream, ppIReader: *mut IWICMetadataReader) -> HRESULT;
+            fn CreateMetadataWriter(&self, guidMetadataFormat: *const GUID, pguidVendor: *const GUID, dwMetadataOptions: u32, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
             fn CreateMetadataWriterFromReader(&self, pIReader: IWICMetadataReader, pguidVendor: *const GUID, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
             fn CreateQueryReaderFromBlockReader(&self, pIBlockReader: IWICMetadataBlockReader, ppIQueryReader: *mut IWICMetadataQueryReader) -> HRESULT;
             fn CreateQueryWriterFromBlockWriter(&self, pIBlockWriter: IWICMetadataBlockWriter, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
@@ -198,13 +198,13 @@ mod Windows {
         }
         #[guid(0x00675040_6908_45f8_86a3_49c7dfd6d9ad)]
         interface IWICPersistStream: IPersistStream {
-            fn LoadEx(&self, pIStream: IStream, pguidPreferredVendor: *const GUID, dwPersistOptions: DWORD) -> HRESULT;
-            fn SaveEx(&self, pIStream: IStream, dwPersistOptions: DWORD, fClearDirty: BOOL) -> HRESULT;
+            fn LoadEx(&self, pIStream: IStream, pguidPreferredVendor: *const GUID, dwPersistOptions: u32) -> HRESULT;
+            fn SaveEx(&self, pIStream: IStream, dwPersistOptions: u32, fClearDirty: BOOL) -> HRESULT;
         }
         #[guid(0x449494bc_b468_4927_96d7_ba90d31ab505)]
         interface IWICStreamProvider: IUnknown {
             fn GetStream(&self, ppIStream: *mut IStream) -> HRESULT;
-            fn GetPersistOptions(&self, pdwPersistOptions: *mut DWORD) -> HRESULT;
+            fn GetPersistOptions(&self, pdwPersistOptions: *mut u32) -> HRESULT;
             fn GetPreferredVendorGUID(&self, pguidPreferredVendor: *mut GUID) -> HRESULT;
             fn RefreshStream(&self) -> HRESULT;
         }
@@ -243,6 +243,6 @@ mod Windows {
             WICPersistOptionMask = 65535,
         }
         #[library("")]
-        extern fn WICSerializeMetadataContent(guidContainerFormat: *const GUID, pIWriter: IWICMetadataWriter, dwPersistOptions: DWORD, pIStream: IStream) -> HRESULT;
+        extern fn WICSerializeMetadataContent(guidContainerFormat: *const GUID, pIWriter: IWICMetadataWriter, dwPersistOptions: u32, pIStream: IStream) -> HRESULT;
     }
 }

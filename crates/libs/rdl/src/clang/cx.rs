@@ -961,7 +961,12 @@ impl Type {
                     // the typedef's name, which resolves within the flat namespace.
                     // (`LSTATUS` is the sole remap — the Win32 error-code domain.)
                     let name = error_code_typedef(&name).unwrap_or(&name);
-                    metadata::Type::value_named(parser.namespace, name)
+                    if let Some(scalar) = scalar_alias(name) {
+                        // An opinionated scalar collapse (`DWORD` -> u32) applied globally.
+                        scalar
+                    } else {
+                        metadata::Type::value_named(parser.namespace, name)
+                    }
                 } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
                     metadata::Type::value_named(ns, &name)
@@ -1206,6 +1211,17 @@ fn alias_policy(name: &str) -> Option<AliasPolicy> {
             canonical: NARROW.1,
             mut_name: NARROW.0,
             const_name: NARROW.1,
+        },
+        // The OLE string family (`OLECHAR` = `wchar_t`): same wide wrappers as `LP*WSTR`.
+        "LPOLESTR" | "POLESTR" => AliasPolicy::String {
+            canonical: WIDE.0,
+            mut_name: WIDE.0,
+            const_name: WIDE.1,
+        },
+        "LPCOLESTR" | "PCOLESTR" => AliasPolicy::String {
+            canonical: WIDE.1,
+            mut_name: WIDE.0,
+            const_name: WIDE.1,
         },
         "PVOID" | "LPVOID" | "LPCVOID" | "PCVOID" | "PVOID64" | "LPCTVOID" => {
             AliasPolicy::CollapseVoid

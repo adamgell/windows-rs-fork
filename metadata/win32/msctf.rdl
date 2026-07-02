@@ -98,7 +98,7 @@ mod Windows {
         }
         #[guid(0xea1ea138_19df_11d7_a6d2_00065b84435c)]
         interface ITfCandidateListUIElement: ITfUIElement {
-            fn GetUpdatedFlags(&self, pdwFlags: *mut DWORD) -> HRESULT;
+            fn GetUpdatedFlags(&self, pdwFlags: *mut u32) -> HRESULT;
             fn GetDocumentMgr(&self, ppdim: *mut ITfDocumentMgr) -> HRESULT;
             fn GetCount(&self, puCount: *mut UINT) -> HRESULT;
             fn GetSelection(&self, puIndex: *mut UINT) -> HRESULT;
@@ -123,9 +123,9 @@ mod Windows {
             fn RegisterGUIDDescription(&self, rclsid: *const IID, rguid: *const GUID, pchDesc: *const WCHAR, cch: ULONG) -> HRESULT;
             fn UnregisterGUIDDescription(&self, rclsid: *const IID, rguid: *const GUID) -> HRESULT;
             fn GetGUIDDescription(&self, rguid: *const GUID, pbstrDesc: *mut BSTR) -> HRESULT;
-            fn RegisterGUIDDWORD(&self, rclsid: *const IID, rguid: *const GUID, dw: DWORD) -> HRESULT;
+            fn RegisterGUIDDWORD(&self, rclsid: *const IID, rguid: *const GUID, dw: u32) -> HRESULT;
             fn UnregisterGUIDDWORD(&self, rclsid: *const IID, rguid: *const GUID) -> HRESULT;
-            fn GetGUIDDWORD(&self, rguid: *const GUID, pdw: *mut DWORD) -> HRESULT;
+            fn GetGUIDDWORD(&self, rguid: *const GUID, pdw: *mut u32) -> HRESULT;
             fn RegisterGUID(&self, rguid: *const GUID, pguidatom: *mut TfGuidAtom) -> HRESULT;
             fn GetGUID(&self, guidatom: TfGuidAtom, pguid: *mut GUID) -> HRESULT;
             fn IsEqualTfGuidAtom(&self, guidatom: TfGuidAtom, rguid: *const GUID, pfEqual: *mut BOOL) -> HRESULT;
@@ -181,7 +181,7 @@ mod Windows {
         }
         #[guid(0xaa80e7fd_2021_11d2_93e0_0060b067b86e)]
         interface ITfContext: IUnknown {
-            fn RequestEditSession(&self, tid: TfClientId, pes: ITfEditSession, dwFlags: DWORD, phrSession: *mut HRESULT) -> HRESULT;
+            fn RequestEditSession(&self, tid: TfClientId, pes: ITfEditSession, dwFlags: u32, phrSession: *mut HRESULT) -> HRESULT;
             fn InWriteSession(&self, tid: TfClientId, pfWriteSession: *mut BOOL) -> HRESULT;
             fn GetSelection(&self, ec: TfEditCookie, ulIndex: ULONG, ulCount: ULONG, pSelection: *mut TF_SELECTION, pcFetched: *mut ULONG) -> HRESULT;
             fn SetSelection(&self, ec: TfEditCookie, ulCount: ULONG, pSelection: *const TF_SELECTION) -> HRESULT;
@@ -213,7 +213,7 @@ mod Windows {
         }
         #[guid(0xaa80e80c_2021_11d2_93e0_0060b067b86e)]
         interface ITfContextOwner: IUnknown {
-            fn GetACPFromPoint(&self, ptScreen: *const POINT, dwFlags: DWORD, pacp: *mut LONG) -> HRESULT;
+            fn GetACPFromPoint(&self, ptScreen: *const POINT, dwFlags: u32, pacp: *mut LONG) -> HRESULT;
             fn GetTextExt(&self, acpStart: LONG, acpEnd: LONG, prc: *mut RECT, pfClipped: *mut BOOL) -> HRESULT;
             fn GetScreenExt(&self, prc: *mut RECT) -> HRESULT;
             fn GetStatus(&self, pdcs: *mut TF_STATUS) -> HRESULT;
@@ -233,7 +233,7 @@ mod Windows {
         #[guid(0xb23eb630_3e1c_11d3_a745_0050040ab407)]
         interface ITfContextOwnerServices: IUnknown {
             fn OnLayoutChange(&self) -> HRESULT;
-            fn OnStatusChange(&self, dwFlags: DWORD) -> HRESULT;
+            fn OnStatusChange(&self, dwFlags: u32) -> HRESULT;
             fn OnAttributeChange(&self, rguidAttribute: *const GUID) -> HRESULT;
             fn Serialize(&self, pProp: ITfProperty, pRange: ITfRange, pHdr: *mut TF_PERSISTENT_PROPERTY_HEADER_ACP, pStream: IStream) -> HRESULT;
             fn Unserialize(&self, pProp: ITfProperty, pHdr: *const TF_PERSISTENT_PROPERTY_HEADER_ACP, pStream: IStream, pLoader: ITfPersistentPropertyLoaderACP) -> HRESULT;
@@ -242,7 +242,7 @@ mod Windows {
         }
         #[guid(0x2433bf8e_0f9b_435c_ba2c_180611978c30)]
         interface ITfContextView: IUnknown {
-            fn GetRangeFromPoint(&self, ec: TfEditCookie, ppt: *const POINT, dwFlags: DWORD, ppRange: *mut ITfRange) -> HRESULT;
+            fn GetRangeFromPoint(&self, ec: TfEditCookie, ppt: *const POINT, dwFlags: u32, ppRange: *mut ITfRange) -> HRESULT;
             fn GetTextExt(&self, ec: TfEditCookie, pRange: ITfRange, prc: *mut RECT, pfClipped: *mut BOOL) -> HRESULT;
             fn GetScreenExt(&self, prc: *mut RECT) -> HRESULT;
             fn GetWnd(&self, phwnd: *mut HWND) -> HRESULT;
@@ -277,9 +277,9 @@ mod Windows {
         }
         #[guid(0xaa80e7f4_2021_11d2_93e0_0060b067b86e)]
         interface ITfDocumentMgr: IUnknown {
-            fn CreateContext(&self, tidOwner: TfClientId, dwFlags: DWORD, punk: IUnknown, ppic: *mut ITfContext, pecTextStore: *mut TfEditCookie) -> HRESULT;
+            fn CreateContext(&self, tidOwner: TfClientId, dwFlags: u32, punk: IUnknown, ppic: *mut ITfContext, pecTextStore: *mut TfEditCookie) -> HRESULT;
             fn Push(&self, pic: ITfContext) -> HRESULT;
-            fn Pop(&self, dwFlags: DWORD) -> HRESULT;
+            fn Pop(&self, dwFlags: u32) -> HRESULT;
             fn GetTop(&self, ppic: *mut ITfContext) -> HRESULT;
             fn GetBase(&self, ppic: *mut ITfContext) -> HRESULT;
             fn EnumContexts(&self, ppEnum: *mut IEnumTfContexts) -> HRESULT;
@@ -287,7 +287,7 @@ mod Windows {
         #[guid(0x42d4d099_7c1a_4a89_b836_6c6f22160df0)]
         interface ITfEditRecord: IUnknown {
             fn GetSelectionStatus(&self, pfChanged: *mut BOOL) -> HRESULT;
-            fn GetTextAndPropertyUpdates(&self, dwFlags: DWORD, prgProperties: *const *const GUID, cProperties: ULONG, ppEnum: *mut IEnumTfRanges) -> HRESULT;
+            fn GetTextAndPropertyUpdates(&self, dwFlags: u32, prgProperties: *const *const GUID, cProperties: ULONG, ppEnum: *mut IEnumTfRanges) -> HRESULT;
         }
         #[guid(0xaa80e803_2021_11d2_93e0_0060b067b86e)]
         interface ITfEditSession: IUnknown {
@@ -310,17 +310,17 @@ mod Windows {
         }
         #[guid(0x71c6e74e_0f28_11d8_a82a_00065b84435c)]
         interface ITfInputProcessorProfileActivationSink: IUnknown {
-            fn OnActivated(&self, dwProfileType: DWORD, langid: LANGID, clsid: *const IID, catid: *const GUID, guidProfile: *const GUID, hkl: HKL, dwFlags: DWORD) -> HRESULT;
+            fn OnActivated(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, catid: *const GUID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x71c6e74c_0f28_11d8_a82a_00065b84435c)]
         interface ITfInputProcessorProfileMgr: IUnknown {
-            fn ActivateProfile(&self, dwProfileType: DWORD, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, dwFlags: DWORD) -> HRESULT;
-            fn DeactivateProfile(&self, dwProfileType: DWORD, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, dwFlags: DWORD) -> HRESULT;
-            fn GetProfile(&self, dwProfileType: DWORD, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, pProfile: *mut TF_INPUTPROCESSORPROFILE) -> HRESULT;
+            fn ActivateProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
+            fn DeactivateProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, dwFlags: u32) -> HRESULT;
+            fn GetProfile(&self, dwProfileType: u32, langid: LANGID, clsid: *const IID, guidProfile: *const GUID, hkl: HKL, pProfile: *mut TF_INPUTPROCESSORPROFILE) -> HRESULT;
             fn EnumProfiles(&self, langid: LANGID, ppEnum: *mut IEnumTfInputProcessorProfiles) -> HRESULT;
-            fn ReleaseInputProcessor(&self, rclsid: *const IID, dwFlags: DWORD) -> HRESULT;
-            fn RegisterProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pchDesc: *const WCHAR, cchDesc: ULONG, pchIconFile: *const WCHAR, cchFile: ULONG, uIconIndex: ULONG, hklsubstitute: HKL, dwPreferredLayout: DWORD, bEnabledByDefault: BOOL, dwFlags: DWORD) -> HRESULT;
-            fn UnregisterProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, dwFlags: DWORD) -> HRESULT;
+            fn ReleaseInputProcessor(&self, rclsid: *const IID, dwFlags: u32) -> HRESULT;
+            fn RegisterProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, pchDesc: *const WCHAR, cchDesc: ULONG, pchIconFile: *const WCHAR, cchFile: ULONG, uIconIndex: ULONG, hklsubstitute: HKL, dwPreferredLayout: u32, bEnabledByDefault: BOOL, dwFlags: u32) -> HRESULT;
+            fn UnregisterProfile(&self, rclsid: *const IID, langid: LANGID, guidProfile: *const GUID, dwFlags: u32) -> HRESULT;
             fn GetActiveProfile(&self, catid: *const GUID, pProfile: *mut TF_INPUTPROCESSORPROFILE) -> HRESULT;
         }
         #[guid(0x4fd67194_1002_4513_bff2_c0ddf6258552)]
@@ -354,8 +354,8 @@ mod Windows {
         }
         #[guid(0x55ce16ba_3014_41c1_9ceb_fade1446ac6c)]
         interface ITfInsertAtSelection: IUnknown {
-            fn InsertTextAtSelection(&self, ec: TfEditCookie, dwFlags: DWORD, pchText: *const WCHAR, cch: LONG, ppRange: *mut ITfRange) -> HRESULT;
-            fn InsertEmbeddedAtSelection(&self, ec: TfEditCookie, dwFlags: DWORD, pDataObject: IDataObject, ppRange: *mut ITfRange) -> HRESULT;
+            fn InsertTextAtSelection(&self, ec: TfEditCookie, dwFlags: u32, pchText: *const WCHAR, cch: LONG, ppRange: *mut ITfRange) -> HRESULT;
+            fn InsertEmbeddedAtSelection(&self, ec: TfEditCookie, dwFlags: u32, pDataObject: IDataObject, ppRange: *mut ITfRange) -> HRESULT;
         }
         #[guid(0xaa80e7f5_2021_11d2_93e0_0060b067b86e)]
         interface ITfKeyEventSink: IUnknown {
@@ -402,17 +402,17 @@ mod Windows {
         }
         #[guid(0xa1adaaa2_3a24_449d_ac96_5183e7f5c217)]
         interface ITfMouseSink: IUnknown {
-            fn OnMouseEvent(&self, uEdge: ULONG, uQuadrant: ULONG, dwBtnStatus: DWORD, pfEaten: *mut BOOL) -> HRESULT;
+            fn OnMouseEvent(&self, uEdge: ULONG, uQuadrant: ULONG, dwBtnStatus: u32, pfEaten: *mut BOOL) -> HRESULT;
         }
         #[guid(0x09d146cd_a544_4132_925b_7afa8ef322d0)]
         interface ITfMouseTracker: IUnknown {
-            fn AdviseMouseSink(&self, range: ITfRange, pSink: ITfMouseSink, pdwCookie: *mut DWORD) -> HRESULT;
-            fn UnadviseMouseSink(&self, dwCookie: DWORD) -> HRESULT;
+            fn AdviseMouseSink(&self, range: ITfRange, pSink: ITfMouseSink, pdwCookie: *mut u32) -> HRESULT;
+            fn UnadviseMouseSink(&self, dwCookie: u32) -> HRESULT;
         }
         #[guid(0x3bdd78e2_c16e_47fd_b883_ce6facc1a208)]
         interface ITfMouseTrackerACP: IUnknown {
-            fn AdviseMouseSink(&self, range: ITfRangeACP, pSink: ITfMouseSink, pdwCookie: *mut DWORD) -> HRESULT;
-            fn UnadviseMouseSink(&self, dwCookie: DWORD) -> HRESULT;
+            fn AdviseMouseSink(&self, range: ITfRangeACP, pSink: ITfMouseSink, pdwCookie: *mut u32) -> HRESULT;
+            fn UnadviseMouseSink(&self, dwCookie: u32) -> HRESULT;
         }
         #[guid(0x4ef89150_0807_11d3_8df0_00105a2799b5)]
         interface ITfPersistentPropertyLoaderACP: IUnknown {
@@ -432,9 +432,9 @@ mod Windows {
         #[guid(0x6834b120_88cb_11d2_bf45_00105a2799b5)]
         interface ITfPropertyStore: IUnknown {
             fn GetType(&self, pguid: *mut GUID) -> HRESULT;
-            fn GetDataType(&self, pdwReserved: *mut DWORD) -> HRESULT;
+            fn GetDataType(&self, pdwReserved: *mut u32) -> HRESULT;
             fn GetData(&self, pvarValue: *mut VARIANT) -> HRESULT;
-            fn OnTextUpdated(&self, dwFlags: DWORD, pRangeNew: ITfRange, pfAccept: *mut BOOL) -> HRESULT;
+            fn OnTextUpdated(&self, dwFlags: u32, pRangeNew: ITfRange, pfAccept: *mut BOOL) -> HRESULT;
             fn Shrink(&self, pRangeNew: ITfRange, pfFree: *mut BOOL) -> HRESULT;
             fn Divide(&self, pRangeThis: ITfRange, pRangeNew: ITfRange, ppPropStore: *mut ITfPropertyStore) -> HRESULT;
             fn Clone(&self, pPropStore: *mut ITfPropertyStore) -> HRESULT;
@@ -447,11 +447,11 @@ mod Windows {
         }
         #[guid(0xaa80e7ff_2021_11d2_93e0_0060b067b86e)]
         interface ITfRange: IUnknown {
-            fn GetText(&self, ec: TfEditCookie, dwFlags: DWORD, pchText: *mut WCHAR, cchMax: ULONG, pcch: *mut ULONG) -> HRESULT;
-            fn SetText(&self, ec: TfEditCookie, dwFlags: DWORD, pchText: *const WCHAR, cch: LONG) -> HRESULT;
+            fn GetText(&self, ec: TfEditCookie, dwFlags: u32, pchText: *mut WCHAR, cchMax: ULONG, pcch: *mut ULONG) -> HRESULT;
+            fn SetText(&self, ec: TfEditCookie, dwFlags: u32, pchText: *const WCHAR, cch: LONG) -> HRESULT;
             fn GetFormattedText(&self, ec: TfEditCookie, ppDataObject: *mut IDataObject) -> HRESULT;
             fn GetEmbedded(&self, ec: TfEditCookie, rguidService: *const GUID, riid: *const IID, ppunk: *mut IUnknown) -> HRESULT;
-            fn InsertEmbedded(&self, ec: TfEditCookie, dwFlags: DWORD, pDataObject: IDataObject) -> HRESULT;
+            fn InsertEmbedded(&self, ec: TfEditCookie, dwFlags: u32, pDataObject: IDataObject) -> HRESULT;
             fn ShiftStart(&self, ec: TfEditCookie, cchReq: LONG, pcch: *mut LONG, pHalt: *const TF_HALTCOND) -> HRESULT;
             fn ShiftEnd(&self, ec: TfEditCookie, cchReq: LONG, pcch: *mut LONG, pHalt: *const TF_HALTCOND) -> HRESULT;
             fn ShiftStartToRange(&self, ec: TfEditCookie, pRange: ITfRange, aPos: TfAnchor) -> HRESULT;
@@ -488,7 +488,7 @@ mod Windows {
         }
         #[guid(0xea1ea139_19df_11d7_a6d2_00065b84435c)]
         interface ITfReadingInformationUIElement: ITfUIElement {
-            fn GetUpdatedFlags(&self, pdwFlags: *mut DWORD) -> HRESULT;
+            fn GetUpdatedFlags(&self, pdwFlags: *mut u32) -> HRESULT;
             fn GetContext(&self, ppic: *mut ITfContext) -> HRESULT;
             fn GetString(&self, pstr: *mut BSTR) -> HRESULT;
             fn GetMaxReadingStringLength(&self, pcchMax: *mut UINT) -> HRESULT;
@@ -506,12 +506,12 @@ mod Windows {
         }
         #[guid(0xb643c236_c493_41b6_abb3_692412775cc4)]
         interface ITfReverseConversionMgr: IUnknown {
-            fn GetReverseConversion(&self, langid: LANGID, guidProfile: *const GUID, dwflag: DWORD, ppReverseConversion: *mut ITfReverseConversion) -> HRESULT;
+            fn GetReverseConversion(&self, langid: LANGID, guidProfile: *const GUID, dwflag: u32, ppReverseConversion: *mut ITfReverseConversion) -> HRESULT;
         }
         #[guid(0x4ea48a35_60ae_446f_8fd6_e6a8d82459f7)]
         interface ITfSource: IUnknown {
-            fn AdviseSink(&self, riid: *const IID, punk: IUnknown, pdwCookie: *mut DWORD) -> HRESULT;
-            fn UnadviseSink(&self, dwCookie: DWORD) -> HRESULT;
+            fn AdviseSink(&self, riid: *const IID, punk: IUnknown, pdwCookie: *mut u32) -> HRESULT;
+            fn UnadviseSink(&self, dwCookie: u32) -> HRESULT;
         }
         #[guid(0x73131f9c_56a9_49dd_b0ee_d046633f7528)]
         interface ITfSourceSingle: IUnknown {
@@ -520,7 +520,7 @@ mod Windows {
         }
         #[guid(0x6b7d8d73_b267_4f69_b32e_1ca321ce4f45)]
         interface ITfStatusSink: IUnknown {
-            fn OnStatusChange(&self, pic: ITfContext, dwFlags: DWORD) -> HRESULT;
+            fn OnStatusChange(&self, pic: ITfContext, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x8127d409_ccd3_4683_967a_b43d5b482bf7)]
         interface ITfTextEditSink: IUnknown {
@@ -533,7 +533,7 @@ mod Windows {
         }
         #[guid(0x6e4e2102_f9cd_433d_b496_303ce03a6507)]
         interface ITfTextInputProcessorEx: ITfTextInputProcessor {
-            fn ActivateEx(&self, ptim: ITfThreadMgr, tid: TfClientId, dwFlags: DWORD) -> HRESULT;
+            fn ActivateEx(&self, ptim: ITfThreadMgr, tid: TfClientId, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x2af2d06a_dd5b_4927_a0b4_54f19c91fade)]
         interface ITfTextLayoutSink: IUnknown {
@@ -570,8 +570,8 @@ mod Windows {
             fn GetFunctionProvider(&self, clsid: *const IID, ppFuncProv: *mut ITfFunctionProvider) -> HRESULT;
             fn EnumFunctionProviders(&self, ppEnum: *mut IEnumTfFunctionProviders) -> HRESULT;
             fn GetGlobalCompartment(&self, ppCompMgr: *mut ITfCompartmentMgr) -> HRESULT;
-            fn ActivateEx(&self, ptid: *mut TfClientId, dwFlags: DWORD) -> HRESULT;
-            fn GetActiveFlags(&self, lpdwFlags: *mut DWORD) -> HRESULT;
+            fn ActivateEx(&self, ptid: *mut TfClientId, dwFlags: u32) -> HRESULT;
+            fn GetActiveFlags(&self, lpdwFlags: *mut u32) -> HRESULT;
             fn SuspendKeystrokeHandling(&self) -> HRESULT;
             fn ResumeKeystrokeHandling(&self) -> HRESULT;
         }
@@ -585,8 +585,8 @@ mod Windows {
         }
         #[guid(0x3e90ade3_7594_4cb0_bb58_69628f5f458c)]
         interface ITfThreadMgrEx: ITfThreadMgr {
-            fn ActivateEx(&self, ptid: *mut TfClientId, dwFlags: DWORD) -> HRESULT;
-            fn GetActiveFlags(&self, lpdwFlags: *mut DWORD) -> HRESULT;
+            fn ActivateEx(&self, ptid: *mut TfClientId, dwFlags: u32) -> HRESULT;
+            fn GetActiveFlags(&self, lpdwFlags: *mut u32) -> HRESULT;
         }
         #[guid(0x52b18b5c_555d_46b2_b00a_fa680144fbdb)]
         interface ITfToolTipUIElement: ITfUIElement {
@@ -609,17 +609,17 @@ mod Windows {
         }
         #[guid(0xea1ea135_19df_11d7_a6d2_00065b84435c)]
         interface ITfUIElementMgr: IUnknown {
-            fn BeginUIElement(&self, pElement: ITfUIElement, #[in] #[out] pbShow: *mut BOOL, pdwUIElementId: *mut DWORD) -> HRESULT;
-            fn UpdateUIElement(&self, dwUIElementId: DWORD) -> HRESULT;
-            fn EndUIElement(&self, dwUIElementId: DWORD) -> HRESULT;
-            fn GetUIElement(&self, dwUIELementId: DWORD, ppElement: *mut ITfUIElement) -> HRESULT;
+            fn BeginUIElement(&self, pElement: ITfUIElement, #[in] #[out] pbShow: *mut BOOL, pdwUIElementId: *mut u32) -> HRESULT;
+            fn UpdateUIElement(&self, dwUIElementId: u32) -> HRESULT;
+            fn EndUIElement(&self, dwUIElementId: u32) -> HRESULT;
+            fn GetUIElement(&self, dwUIELementId: u32, ppElement: *mut ITfUIElement) -> HRESULT;
             fn EnumUIElements(&self, ppEnum: *mut IEnumTfUIElements) -> HRESULT;
         }
         #[guid(0xea1ea136_19df_11d7_a6d2_00065b84435c)]
         interface ITfUIElementSink: IUnknown {
-            fn BeginUIElement(&self, dwUIElementId: DWORD, #[in] #[out] pbShow: *mut BOOL) -> HRESULT;
-            fn UpdateUIElement(&self, dwUIElementId: DWORD) -> HRESULT;
-            fn EndUIElement(&self, dwUIElementId: DWORD) -> HRESULT;
+            fn BeginUIElement(&self, dwUIElementId: u32, #[in] #[out] pbShow: *mut BOOL) -> HRESULT;
+            fn UpdateUIElement(&self, dwUIElementId: u32) -> HRESULT;
+            fn EndUIElement(&self, dwUIElementId: u32) -> HRESULT;
         }
         const TF_CHAR_EMBEDDED: u32 = 65532;
         const TF_CLIENTID_NULL: TfClientId = 0;
@@ -727,7 +727,7 @@ mod Windows {
         struct TF_HALTCOND {
             pHaltRange: ITfRange,
             aHaltPos: TfAnchor,
-            dwFlags: DWORD,
+            dwFlags: u32,
         }
         const TF_HF_OBJECT: u32 = 1;
         const TF_IAS_NOQUERY: u32 = 1;
@@ -735,15 +735,15 @@ mod Windows {
         const TF_IAS_QUERYONLY: u32 = 2;
         const TF_IE_CORRECTION: u32 = 1;
         struct TF_INPUTPROCESSORPROFILE {
-            dwProfileType: DWORD,
+            dwProfileType: u32,
             langid: LANGID,
             clsid: CLSID,
             guidProfile: GUID,
             catid: GUID,
             hklSubstitute: HKL,
-            dwCaps: DWORD,
+            dwCaps: u32,
             hkl: HKL,
-            dwFlags: DWORD,
+            dwFlags: u32,
         }
         const TF_INVALID_COOKIE: u32 = 4294967295;
         const TF_INVALID_EDIT_COOKIE: u32 = 0;
@@ -789,7 +789,7 @@ mod Windows {
             ichStart: LONG,
             cch: LONG,
             cb: ULONG,
-            dwPrivate: DWORD,
+            dwPrivate: u32,
             clsidTIP: CLSID,
         }
         const TF_POPF_ALL: u32 = 1;
@@ -895,14 +895,14 @@ mod Windows {
             TF_ANCHOR_START = 0,
             TF_ANCHOR_END = 1,
         }
-        type TfClientId = DWORD;
-        type TfEditCookie = DWORD;
+        type TfClientId = u32;
+        type TfEditCookie = u32;
         #[repr(i32)]
         enum TfGravity {
             TF_GRAVITY_BACKWARD = 0,
             TF_GRAVITY_FORWARD = 1,
         }
-        type TfGuidAtom = DWORD;
+        type TfGuidAtom = u32;
         #[repr(i32)]
         enum TfLayoutCode {
             TF_LC_CREATE = 0,

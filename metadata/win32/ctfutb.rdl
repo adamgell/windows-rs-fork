@@ -10,17 +10,17 @@ mod Windows {
         }
         #[guid(0x18a4e900_e0ae_11d2_afdd_00105a2799b5)]
         interface ITfLangBarEventSink: IUnknown {
-            fn OnSetFocus(&self, dwThreadId: DWORD) -> HRESULT;
-            fn OnThreadTerminate(&self, dwThreadId: DWORD) -> HRESULT;
-            fn OnThreadItemChange(&self, dwThreadId: DWORD) -> HRESULT;
-            fn OnModalInput(&self, dwThreadId: DWORD, uMsg: UINT, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
-            fn ShowFloating(&self, dwFlags: DWORD) -> HRESULT;
-            fn GetItemFloatingRect(&self, dwThreadId: DWORD, rguid: *const GUID, prc: *mut RECT) -> HRESULT;
+            fn OnSetFocus(&self, dwThreadId: u32) -> HRESULT;
+            fn OnThreadTerminate(&self, dwThreadId: u32) -> HRESULT;
+            fn OnThreadItemChange(&self, dwThreadId: u32) -> HRESULT;
+            fn OnModalInput(&self, dwThreadId: u32, uMsg: UINT, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
+            fn ShowFloating(&self, dwFlags: u32) -> HRESULT;
+            fn GetItemFloatingRect(&self, dwThreadId: u32, rguid: *const GUID, prc: *mut RECT) -> HRESULT;
         }
         #[guid(0x73540d69_edeb_4ee9_96c9_23aa30b25916)]
         interface ITfLangBarItem: IUnknown {
             fn GetInfo(&self, pInfo: *mut TF_LANGBARITEMINFO) -> HRESULT;
-            fn GetStatus(&self, pdwStatus: *mut DWORD) -> HRESULT;
+            fn GetStatus(&self, pdwStatus: *mut u32) -> HRESULT;
             fn Show(&self, fShow: BOOL) -> HRESULT;
             fn GetTooltipString(&self, pbstrToolTip: *mut BSTR) -> HRESULT;
         }
@@ -34,7 +34,7 @@ mod Windows {
         interface ITfLangBarItemBitmap: ITfLangBarItem {
             fn OnClick(&self, click: TfLBIClick, pt: POINT, prcArea: *const RECT) -> HRESULT;
             fn GetPreferredSize(&self, pszDefault: *const SIZE, psz: *mut SIZE) -> HRESULT;
-            fn DrawBitmap(&self, bmWidth: LONG, bmHeight: LONG, dwFlags: DWORD, phbmp: *mut HBITMAP, phbmpMask: *mut HBITMAP) -> HRESULT;
+            fn DrawBitmap(&self, bmWidth: LONG, bmHeight: LONG, dwFlags: u32, phbmp: *mut HBITMAP, phbmpMask: *mut HBITMAP) -> HRESULT;
         }
         #[guid(0xa26a0525_3fae_4fa0_89ee_88a964f9f1b5)]
         interface ITfLangBarItemBitmapButton: ITfLangBarItem {
@@ -42,7 +42,7 @@ mod Windows {
             fn InitMenu(&self, pMenu: ITfMenu) -> HRESULT;
             fn OnMenuSelect(&self, wID: UINT) -> HRESULT;
             fn GetPreferredSize(&self, pszDefault: *const SIZE, psz: *mut SIZE) -> HRESULT;
-            fn DrawBitmap(&self, bmWidth: LONG, bmHeight: LONG, dwFlags: DWORD, phbmp: *mut HBITMAP, phbmpMask: *mut HBITMAP) -> HRESULT;
+            fn DrawBitmap(&self, bmWidth: LONG, bmHeight: LONG, dwFlags: u32, phbmp: *mut HBITMAP, phbmpMask: *mut HBITMAP) -> HRESULT;
             fn GetText(&self, pbstrText: *mut BSTR) -> HRESULT;
         }
         #[guid(0x28c7f1d0_de25_11d2_afdd_00105a2799b5)]
@@ -59,39 +59,39 @@ mod Windows {
             fn GetItem(&self, rguid: *const GUID, ppItem: *mut ITfLangBarItem) -> HRESULT;
             fn AddItem(&self, punk: ITfLangBarItem) -> HRESULT;
             fn RemoveItem(&self, punk: ITfLangBarItem) -> HRESULT;
-            fn AdviseItemSink(&self, punk: ITfLangBarItemSink, pdwCookie: *mut DWORD, rguidItem: *const GUID) -> HRESULT;
-            fn UnadviseItemSink(&self, dwCookie: DWORD) -> HRESULT;
-            fn GetItemFloatingRect(&self, dwThreadId: DWORD, rguid: *const GUID, prc: *mut RECT) -> HRESULT;
-            fn GetItemsStatus(&self, ulCount: ULONG, prgguid: *const GUID, pdwStatus: *mut DWORD) -> HRESULT;
+            fn AdviseItemSink(&self, punk: ITfLangBarItemSink, pdwCookie: *mut u32, rguidItem: *const GUID) -> HRESULT;
+            fn UnadviseItemSink(&self, dwCookie: u32) -> HRESULT;
+            fn GetItemFloatingRect(&self, dwThreadId: u32, rguid: *const GUID, prc: *mut RECT) -> HRESULT;
+            fn GetItemsStatus(&self, ulCount: ULONG, prgguid: *const GUID, pdwStatus: *mut u32) -> HRESULT;
             fn GetItemNum(&self, pulCount: *mut ULONG) -> HRESULT;
-            fn GetItems(&self, ulCount: ULONG, ppItem: *mut ITfLangBarItem, pInfo: *mut TF_LANGBARITEMINFO, pdwStatus: *mut DWORD, #[in] #[out] pcFetched: *mut ULONG) -> HRESULT;
-            fn AdviseItemsSink(&self, ulCount: ULONG, ppunk: *const ITfLangBarItemSink, pguidItem: *const GUID, pdwCookie: *mut DWORD) -> HRESULT;
-            fn UnadviseItemsSink(&self, ulCount: ULONG, pdwCookie: *const DWORD) -> HRESULT;
+            fn GetItems(&self, ulCount: ULONG, ppItem: *mut ITfLangBarItem, pInfo: *mut TF_LANGBARITEMINFO, pdwStatus: *mut u32, #[in] #[out] pcFetched: *mut ULONG) -> HRESULT;
+            fn AdviseItemsSink(&self, ulCount: ULONG, ppunk: *const ITfLangBarItemSink, pguidItem: *const GUID, pdwCookie: *mut u32) -> HRESULT;
+            fn UnadviseItemsSink(&self, ulCount: ULONG, pdwCookie: *const u32) -> HRESULT;
         }
         #[guid(0x57dbe1a0_de25_11d2_afdd_00105a2799b5)]
         interface ITfLangBarItemSink: IUnknown {
-            fn OnUpdate(&self, dwFlags: DWORD) -> HRESULT;
+            fn OnUpdate(&self, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x87955690_e627_11d2_8ddb_00105a2799b5)]
         interface ITfLangBarMgr: IUnknown {
-            fn AdviseEventSink(&self, pSink: ITfLangBarEventSink, hwnd: HWND, dwFlags: DWORD, pdwCookie: *const DWORD) -> HRESULT;
-            fn UnadviseEventSink(&self, dwCookie: DWORD) -> HRESULT;
-            fn GetThreadMarshalInterface(&self, dwThreadId: DWORD, dwType: DWORD, riid: *const IID, ppunk: *mut IUnknown) -> HRESULT;
-            fn GetThreadLangBarItemMgr(&self, dwThreadId: DWORD, pplbi: *mut ITfLangBarItemMgr, pdwThreadid: *mut DWORD) -> HRESULT;
-            fn GetInputProcessorProfiles(&self, dwThreadId: DWORD, ppaip: *mut ITfInputProcessorProfiles, pdwThreadid: *mut DWORD) -> HRESULT;
-            fn RestoreLastFocus(&self, pdwThreadId: *mut DWORD, fPrev: BOOL) -> HRESULT;
-            fn SetModalInput(&self, pSink: ITfLangBarEventSink, dwThreadId: DWORD, dwFlags: DWORD) -> HRESULT;
-            fn ShowFloating(&self, dwFlags: DWORD) -> HRESULT;
-            fn GetShowFloatingStatus(&self, pdwFlags: *mut DWORD) -> HRESULT;
+            fn AdviseEventSink(&self, pSink: ITfLangBarEventSink, hwnd: HWND, dwFlags: u32, pdwCookie: *const u32) -> HRESULT;
+            fn UnadviseEventSink(&self, dwCookie: u32) -> HRESULT;
+            fn GetThreadMarshalInterface(&self, dwThreadId: u32, dwType: u32, riid: *const IID, ppunk: *mut IUnknown) -> HRESULT;
+            fn GetThreadLangBarItemMgr(&self, dwThreadId: u32, pplbi: *mut ITfLangBarItemMgr, pdwThreadid: *mut u32) -> HRESULT;
+            fn GetInputProcessorProfiles(&self, dwThreadId: u32, ppaip: *mut ITfInputProcessorProfiles, pdwThreadid: *mut u32) -> HRESULT;
+            fn RestoreLastFocus(&self, pdwThreadId: *mut u32, fPrev: BOOL) -> HRESULT;
+            fn SetModalInput(&self, pSink: ITfLangBarEventSink, dwThreadId: u32, dwFlags: u32) -> HRESULT;
+            fn ShowFloating(&self, dwFlags: u32) -> HRESULT;
+            fn GetShowFloatingStatus(&self, pdwFlags: *mut u32) -> HRESULT;
         }
         #[guid(0x6f8a98e4_aaa0_4f15_8c5b_07e0df0a3dd8)]
         interface ITfMenu: IUnknown {
-            fn AddMenuItem(&self, uId: UINT, dwFlags: DWORD, hbmp: HBITMAP, hbmpMask: HBITMAP, pch: *const WCHAR, cch: ULONG, #[in] #[out] ppMenu: *mut ITfMenu) -> HRESULT;
+            fn AddMenuItem(&self, uId: UINT, dwFlags: u32, hbmp: HBITMAP, hbmpMask: HBITMAP, pch: *const WCHAR, cch: ULONG, #[in] #[out] ppMenu: *mut ITfMenu) -> HRESULT;
         }
         #[guid(0x45672eb9_9059_46a2_838d_4530355f6a77)]
         interface ITfSystemDeviceTypeLangBarItem: IUnknown {
-            fn SetIconMode(&self, dwFlags: DWORD) -> HRESULT;
-            fn GetIconMode(&self, pdwFlags: *mut DWORD) -> HRESULT;
+            fn SetIconMode(&self, dwFlags: u32) -> HRESULT;
+            fn GetIconMode(&self, pdwFlags: *mut u32) -> HRESULT;
         }
         #[guid(0x1e13e9ec_6b33_4d4a_b5eb_8a92f029f356)]
         interface ITfSystemLangBarItem: IUnknown {
@@ -117,7 +117,7 @@ mod Windows {
         struct TF_LANGBARITEMINFO {
             clsidService: CLSID,
             guidItem: GUID,
-            dwStyle: DWORD,
+            dwStyle: u32,
             ulSort: ULONG,
             szDescription: [WCHAR; 32],
         }

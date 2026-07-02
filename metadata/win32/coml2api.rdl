@@ -6,18 +6,18 @@ mod Windows {
         #[library("ole32.dll")]
         extern fn CreateILockBytesOnHGlobal(#[opt] hGlobal: HGLOBAL, fDeleteOnRelease: BOOL, pplkbyt: *mut LPLOCKBYTES) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn FmtIdToPropStgName(pfmtid: *const FMTID, oszName: *mut OLECHAR) -> HRESULT;
+        extern fn FmtIdToPropStgName(pfmtid: *const FMTID, #[out] oszName: PWSTR) -> HRESULT;
         #[library("ole32.dll")]
         extern fn GetConvertStg(pStg: IStorage) -> HRESULT;
         #[library("ole32.dll")]
         extern fn GetHGlobalFromILockBytes(plkbyt: ILockBytes, phglobal: *mut HGLOBAL) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn PropStgNameToFmtId(oszName: *const OLECHAR, pfmtid: *mut FMTID) -> HRESULT;
+        extern fn PropStgNameToFmtId(oszName: PCWSTR, pfmtid: *mut FMTID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn ReadClassStg(pStg: IStorage, pclsid: *mut CLSID) -> HRESULT;
         #[library("ole32.dll")]
         extern fn ReadClassStm(pStm: IStream, pclsid: *mut CLSID) -> HRESULT;
-        type STGFMT = DWORD;
+        type STGFMT = u32;
         const STGFMT_ANY: u32 = 4;
         const STGFMT_DOCFILE: u32 = 5;
         const STGFMT_DOCUMENT: u32 = 0;
@@ -50,27 +50,27 @@ mod Windows {
         }
         const STGOPTIONS_VERSION: u32 = 2;
         #[library("ole32.dll")]
-        extern fn StgCreateDocfile(#[opt] pwcsName: *const WCHAR, grfMode: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] reserved: DWORD, ppstgOpen: *mut IStorage) -> HRESULT;
+        extern fn StgCreateDocfile(#[opt] pwcsName: *const WCHAR, grfMode: u32, #[Windows::Win32::Foundation::Metadata::Reserved] reserved: u32, ppstgOpen: *mut IStorage) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgCreateDocfileOnILockBytes(plkbyt: ILockBytes, grfMode: DWORD, reserved: DWORD, ppstgOpen: *mut IStorage) -> HRESULT;
+        extern fn StgCreateDocfileOnILockBytes(plkbyt: ILockBytes, grfMode: u32, reserved: u32, ppstgOpen: *mut IStorage) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgCreatePropSetStg(pStorage: IStorage, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD, ppPropSetStg: *mut IPropertySetStorage) -> HRESULT;
+        extern fn StgCreatePropSetStg(pStorage: IStorage, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32, ppPropSetStg: *mut IPropertySetStorage) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgCreatePropStg(pUnk: IUnknown, fmtid: *const IID, pclsid: *const CLSID, grfFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD, ppPropStg: *mut IPropertyStorage) -> HRESULT;
+        extern fn StgCreatePropStg(pUnk: IUnknown, fmtid: *const IID, pclsid: *const CLSID, grfFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32, ppPropStg: *mut IPropertyStorage) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgCreateStorageEx(#[opt] pwcsName: *const WCHAR, grfMode: DWORD, stgfmt: DWORD, grfAttrs: DWORD, #[in] #[out] #[opt] pStgOptions: *mut STGOPTIONS, #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, riid: *const IID, ppObjectOpen: *mut *mut void) -> HRESULT;
+        extern fn StgCreateStorageEx(#[opt] pwcsName: *const WCHAR, grfMode: u32, stgfmt: u32, grfAttrs: u32, #[in] #[out] #[opt] pStgOptions: *mut STGOPTIONS, #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, riid: *const IID, ppObjectOpen: *mut *mut void) -> HRESULT;
         #[library("ole32.dll")]
         extern fn StgIsStorageFile(pwcsName: *const WCHAR) -> HRESULT;
         #[library("ole32.dll")]
         extern fn StgIsStorageILockBytes(plkbyt: ILockBytes) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgOpenPropStg(pUnk: IUnknown, fmtid: *const IID, grfFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: DWORD, ppPropStg: *mut IPropertyStorage) -> HRESULT;
+        extern fn StgOpenPropStg(pUnk: IUnknown, fmtid: *const IID, grfFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32, ppPropStg: *mut IPropertyStorage) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgOpenStorage(#[opt] pwcsName: *const WCHAR, #[opt] pstgPriority: IStorage, grfMode: DWORD, #[opt] snbExclude: *const LPOLESTR, reserved: DWORD, ppstgOpen: *mut IStorage) -> HRESULT;
+        extern fn StgOpenStorage(#[opt] pwcsName: *const WCHAR, #[opt] pstgPriority: IStorage, grfMode: u32, #[opt] snbExclude: *const LPOLESTR, reserved: u32, ppstgOpen: *mut IStorage) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgOpenStorageEx(pwcsName: *const WCHAR, grfMode: DWORD, stgfmt: DWORD, grfAttrs: DWORD, #[in] #[out] #[opt] pStgOptions: *mut STGOPTIONS, #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, riid: *const IID, ppObjectOpen: *mut *mut void) -> HRESULT;
+        extern fn StgOpenStorageEx(pwcsName: *const WCHAR, grfMode: u32, stgfmt: u32, grfAttrs: u32, #[in] #[out] #[opt] pStgOptions: *mut STGOPTIONS, #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, riid: *const IID, ppObjectOpen: *mut *mut void) -> HRESULT;
         #[library("ole32.dll")]
-        extern fn StgOpenStorageOnILockBytes(plkbyt: ILockBytes, #[opt] pstgPriority: IStorage, grfMode: DWORD, #[opt] snbExclude: *const LPOLESTR, #[Windows::Win32::Foundation::Metadata::Reserved] reserved: DWORD, ppstgOpen: *mut IStorage) -> HRESULT;
+        extern fn StgOpenStorageOnILockBytes(plkbyt: ILockBytes, #[opt] pstgPriority: IStorage, grfMode: u32, #[opt] snbExclude: *const LPOLESTR, #[Windows::Win32::Foundation::Metadata::Reserved] reserved: u32, ppstgOpen: *mut IStorage) -> HRESULT;
         #[library("ole32.dll")]
         extern fn StgSetTimes(lpszName: *const WCHAR, #[opt] pctime: *const FILETIME, #[opt] patime: *const FILETIME, #[opt] pmtime: *const FILETIME) -> HRESULT;
         #[library("ole32.dll")]

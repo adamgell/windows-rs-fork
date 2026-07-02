@@ -11,32 +11,32 @@ mod Windows {
         type PSAFER_URLZONE_IDENTIFICATION = *mut SAFER_URLZONE_IDENTIFICATION;
         type SAFER_CODE_PROPERTIES = SAFER_CODE_PROPERTIES_V2;
         struct SAFER_CODE_PROPERTIES_V1 {
-            cbSize: DWORD,
-            dwCheckFlags: DWORD,
+            cbSize: u32,
+            dwCheckFlags: u32,
             ImagePath: LPCWSTR,
             hImageFileHandle: HANDLE,
-            UrlZoneId: DWORD,
+            UrlZoneId: u32,
             ImageHash: [BYTE; 64],
-            dwImageHashSize: DWORD,
+            dwImageHashSize: u32,
             ImageSize: LARGE_INTEGER,
             HashAlgorithm: ALG_ID,
             pByteBlock: LPBYTE,
             hWndParent: HWND,
-            dwWVTUIChoice: DWORD,
+            dwWVTUIChoice: u32,
         }
         struct SAFER_CODE_PROPERTIES_V2 {
-            cbSize: DWORD,
-            dwCheckFlags: DWORD,
+            cbSize: u32,
+            dwCheckFlags: u32,
             ImagePath: LPCWSTR,
             hImageFileHandle: HANDLE,
-            UrlZoneId: DWORD,
+            UrlZoneId: u32,
             ImageHash: [BYTE; 64],
-            dwImageHashSize: DWORD,
+            dwImageHashSize: u32,
             ImageSize: LARGE_INTEGER,
             HashAlgorithm: ALG_ID,
             pByteBlock: LPBYTE,
             hWndParent: HWND,
-            dwWVTUIChoice: DWORD,
+            dwWVTUIChoice: u32,
             PackageMoniker: LPCWSTR,
             PackagePublisher: LPCWSTR,
             PackageName: LPCWSTR,
@@ -54,21 +54,21 @@ mod Windows {
             header: SAFER_IDENTIFICATION_HEADER,
             Description: [WCHAR; 256],
             FriendlyName: [WCHAR; 256],
-            HashSize: DWORD,
+            HashSize: u32,
             ImageHash: [BYTE; 64],
             HashAlgorithm: ALG_ID,
             ImageSize: LARGE_INTEGER,
-            dwSaferFlags: DWORD,
+            dwSaferFlags: u32,
         }
         struct SAFER_HASH_IDENTIFICATION2 {
             hashIdentification: SAFER_HASH_IDENTIFICATION,
-            HashSize: DWORD,
+            HashSize: u32,
             ImageHash: [BYTE; 64],
             HashAlgorithm: ALG_ID,
         }
         struct SAFER_IDENTIFICATION_HEADER {
             dwIdentificationType: SAFER_IDENTIFICATION_TYPES,
-            cbStructSize: DWORD,
+            cbStructSize: u32,
             IdentificationGuid: GUID,
             lastModified: FILETIME,
         }
@@ -113,7 +113,7 @@ mod Windows {
             header: SAFER_IDENTIFICATION_HEADER,
             Description: [WCHAR; 256],
             ImageName: PWCHAR,
-            dwSaferFlags: DWORD,
+            dwSaferFlags: u32,
         }
         const SAFER_POLICY_BLOCK_CLIENT_UI: u32 = 8192;
         const SAFER_POLICY_HASH_DUPLICATE: u32 = 262144;
@@ -145,8 +145,8 @@ mod Windows {
         const SAFER_TOKEN_WANT_FLAGS: u32 = 8;
         struct SAFER_URLZONE_IDENTIFICATION {
             header: SAFER_IDENTIFICATION_HEADER,
-            UrlZoneId: DWORD,
-            dwSaferFlags: DWORD,
+            UrlZoneId: u32,
+            dwSaferFlags: u32,
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
         const SRP_POLICY_APPX: String = "APPX";
@@ -173,21 +173,21 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn SaferCloseLevel(hLevelHandle: SAFER_LEVEL_HANDLE) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferComputeTokenFromLevel(LevelHandle: SAFER_LEVEL_HANDLE, #[opt] InAccessToken: HANDLE, OutAccessToken: *mut HANDLE, dwFlags: DWORD, #[in] #[out] #[opt] lpReserved: *mut void) -> BOOL;
+        extern fn SaferComputeTokenFromLevel(LevelHandle: SAFER_LEVEL_HANDLE, #[opt] InAccessToken: HANDLE, OutAccessToken: *mut HANDLE, dwFlags: u32, #[in] #[out] #[opt] lpReserved: *mut void) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferCreateLevel(dwScopeId: DWORD, dwLevelId: DWORD, OpenFlags: DWORD, pLevelHandle: *mut SAFER_LEVEL_HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
+        extern fn SaferCreateLevel(dwScopeId: u32, dwLevelId: u32, OpenFlags: u32, pLevelHandle: *mut SAFER_LEVEL_HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferGetLevelInformation(LevelHandle: SAFER_LEVEL_HANDLE, dwInfoType: SAFER_OBJECT_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpQueryBuffer: *mut void, dwInBufferSize: DWORD, lpdwOutBufferSize: *mut DWORD) -> BOOL;
+        extern fn SaferGetLevelInformation(LevelHandle: SAFER_LEVEL_HANDLE, dwInfoType: SAFER_OBJECT_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpQueryBuffer: *mut void, dwInBufferSize: u32, lpdwOutBufferSize: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferGetPolicyInformation(dwScopeId: DWORD, SaferPolicyInfoClass: SAFER_POLICY_INFO_CLASS, InfoBufferSize: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] InfoBuffer: *mut void, InfoBufferRetSize: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
+        extern fn SaferGetPolicyInformation(dwScopeId: u32, SaferPolicyInfoClass: SAFER_POLICY_INFO_CLASS, InfoBufferSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] InfoBuffer: *mut void, InfoBufferRetSize: *mut u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferIdentifyLevel(dwNumProperties: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pCodeProperties: *const SAFER_CODE_PROPERTIES_V2, pLevelHandle: *mut SAFER_LEVEL_HANDLE, #[opt] lpReserved: *const void) -> BOOL;
+        extern fn SaferIdentifyLevel(dwNumProperties: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pCodeProperties: *const SAFER_CODE_PROPERTIES_V2, pLevelHandle: *mut SAFER_LEVEL_HANDLE, #[opt] lpReserved: *const void) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn SaferRecordEventLogEntry(hLevel: SAFER_LEVEL_HANDLE, szTargetPath: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferSetLevelInformation(LevelHandle: SAFER_LEVEL_HANDLE, dwInfoType: SAFER_OBJECT_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpQueryBuffer: *const void, dwInBufferSize: DWORD) -> BOOL;
+        extern fn SaferSetLevelInformation(LevelHandle: SAFER_LEVEL_HANDLE, dwInfoType: SAFER_OBJECT_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpQueryBuffer: *const void, dwInBufferSize: u32) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn SaferSetPolicyInformation(dwScopeId: DWORD, SaferPolicyInfoClass: SAFER_POLICY_INFO_CLASS, InfoBufferSize: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] InfoBuffer: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
+        extern fn SaferSetPolicyInformation(dwScopeId: u32, SaferPolicyInfoClass: SAFER_POLICY_INFO_CLASS, InfoBufferSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] InfoBuffer: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn SaferiIsExecutableFileType(szFullPathname: PCWSTR, bFromShellExecute: BOOLEAN) -> BOOL;
     }

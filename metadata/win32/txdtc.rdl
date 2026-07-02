@@ -57,14 +57,14 @@ mod Windows {
         }
         #[guid(0x4131e760_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuConfigure: IUnknown {
-            fn Add(&self, pucLuPair: *const byte, cbLuPair: DWORD) -> HRESULT;
-            fn Delete(&self, pucLuPair: *const byte, cbLuPair: DWORD) -> HRESULT;
+            fn Add(&self, pucLuPair: *const byte, cbLuPair: u32) -> HRESULT;
+            fn Delete(&self, pucLuPair: *const byte, cbLuPair: u32) -> HRESULT;
         }
         #[guid(0xac2b8ad2_d6f0_11d0_b386_00a0c9083365)]
         interface IDtcLuRecovery: IUnknown {}
         #[guid(0x4131e762_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuRecoveryFactory: IUnknown {
-            fn Create(&self, pucLuPair: *const byte, cbLuPair: DWORD, ppRecovery: *mut IDtcLuRecovery) -> HRESULT;
+            fn Create(&self, pucLuPair: *const byte, cbLuPair: u32, ppRecovery: *mut IDtcLuRecovery) -> HRESULT;
         }
         #[guid(0x4131e764_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuRecoveryInitiatedByDtc: IUnknown {
@@ -76,13 +76,13 @@ mod Windows {
         }
         #[guid(0x4131e765_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuRecoveryInitiatedByDtcTransWork: IUnknown {
-            fn GetLogNameSizes(&self, pcbOurLogName: *mut DWORD, pcbRemoteLogName: *mut DWORD) -> HRESULT;
-            fn GetOurXln(&self, pXln: *mut DTCLUXLN, #[in] #[out] pOurLogName: *mut u8, #[in] #[out] pRemoteLogName: *mut u8, pdwProtocol: *mut DWORD) -> HRESULT;
+            fn GetLogNameSizes(&self, pcbOurLogName: *mut u32, pcbRemoteLogName: *mut u32) -> HRESULT;
+            fn GetOurXln(&self, pXln: *mut DTCLUXLN, #[in] #[out] pOurLogName: *mut u8, #[in] #[out] pRemoteLogName: *mut u8, pdwProtocol: *mut u32) -> HRESULT;
             fn HandleConfirmationFromOurXln(&self, Confirmation: DTCLUXLNCONFIRMATION) -> HRESULT;
-            fn HandleTheirXlnResponse(&self, Xln: DTCLUXLN, pRemoteLogName: *const u8, cbRemoteLogName: DWORD, dwProtocol: DWORD, pConfirmation: *mut DTCLUXLNCONFIRMATION) -> HRESULT;
+            fn HandleTheirXlnResponse(&self, Xln: DTCLUXLN, pRemoteLogName: *const u8, cbRemoteLogName: u32, dwProtocol: u32, pConfirmation: *mut DTCLUXLNCONFIRMATION) -> HRESULT;
             fn HandleErrorFromOurXln(&self, Error: DTCLUXLNERROR) -> HRESULT;
             fn CheckForCompareStates(&self, fCompareStates: *mut BOOL) -> HRESULT;
-            fn GetOurTransIdSize(&self, #[in] #[out] pcbOurTransId: *mut DWORD) -> HRESULT;
+            fn GetOurTransIdSize(&self, #[in] #[out] pcbOurTransId: *mut u32) -> HRESULT;
             fn GetOurCompareStates(&self, #[in] #[out] pOurTransId: *mut u8, pCompareState: *mut DTCLUCOMPARESTATE) -> HRESULT;
             fn HandleTheirCompareStatesResponse(&self, CompareState: DTCLUCOMPARESTATE, pConfirmation: *mut DTCLUCOMPARESTATESCONFIRMATION) -> HRESULT;
             fn HandleErrorFromOurCompareStates(&self, Error: DTCLUCOMPARESTATESERROR) -> HRESULT;
@@ -96,11 +96,11 @@ mod Windows {
         }
         #[guid(0xac2b8ad1_d6f0_11d0_b386_00a0c9083365)]
         interface IDtcLuRecoveryInitiatedByLuWork: IUnknown {
-            fn HandleTheirXln(&self, lRecoverySeqNum: LONG, Xln: DTCLUXLN, pRemoteLogName: *const u8, cbRemoteLogName: DWORD, pOurLogName: *const u8, cbOurLogName: DWORD, dwProtocol: DWORD, pResponse: *mut DTCLUXLNRESPONSE) -> HRESULT;
-            fn GetOurLogNameSize(&self, #[in] #[out] pcbOurLogName: *mut DWORD) -> HRESULT;
-            fn GetOurXln(&self, pXln: *mut DTCLUXLN, #[in] #[out] pOurLogName: *mut u8, pdwProtocol: *mut DWORD) -> HRESULT;
+            fn HandleTheirXln(&self, lRecoverySeqNum: LONG, Xln: DTCLUXLN, pRemoteLogName: *const u8, cbRemoteLogName: u32, pOurLogName: *const u8, cbOurLogName: u32, dwProtocol: u32, pResponse: *mut DTCLUXLNRESPONSE) -> HRESULT;
+            fn GetOurLogNameSize(&self, #[in] #[out] pcbOurLogName: *mut u32) -> HRESULT;
+            fn GetOurXln(&self, pXln: *mut DTCLUXLN, #[in] #[out] pOurLogName: *mut u8, pdwProtocol: *mut u32) -> HRESULT;
             fn HandleConfirmationOfOurXln(&self, Confirmation: DTCLUXLNCONFIRMATION) -> HRESULT;
-            fn HandleTheirCompareStates(&self, #[in] #[out] pRemoteTransId: *mut u8, cbRemoteTransId: DWORD, CompareState: DTCLUCOMPARESTATE, pResponse: *mut DTCLUCOMPARESTATESRESPONSE, pCompareState: *mut DTCLUCOMPARESTATE) -> HRESULT;
+            fn HandleTheirCompareStates(&self, #[in] #[out] pRemoteTransId: *mut u8, cbRemoteTransId: u32, CompareState: DTCLUCOMPARESTATE, pResponse: *mut DTCLUCOMPARESTATESRESPONSE, pCompareState: *mut DTCLUCOMPARESTATE) -> HRESULT;
             fn HandleConfirmationOfOurCompareStates(&self, Confirmation: DTCLUCOMPARESTATESCONFIRMATION) -> HRESULT;
             fn HandleErrorFromOurCompareStates(&self, Error: DTCLUCOMPARESTATESERROR) -> HRESULT;
             fn ConversationLost(&self) -> HRESULT;
@@ -116,7 +116,7 @@ mod Windows {
         }
         #[guid(0x4131e771_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuRmEnlistmentFactory: IUnknown {
-            fn Create(&self, pucLuPair: *const u8, cbLuPair: DWORD, pITransaction: ITransaction, pTransId: *const u8, cbTransId: DWORD, pRmEnlistmentSink: IDtcLuRmEnlistmentSink, #[in] #[out] ppRmEnlistment: *mut IDtcLuRmEnlistment) -> HRESULT;
+            fn Create(&self, pucLuPair: *const u8, cbLuPair: u32, pITransaction: ITransaction, pTransId: *const u8, cbTransId: u32, pRmEnlistmentSink: IDtcLuRmEnlistmentSink, #[in] #[out] ppRmEnlistment: *mut IDtcLuRmEnlistment) -> HRESULT;
         }
         #[guid(0x4131e770_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuRmEnlistmentSink: IUnknown {
@@ -142,7 +142,7 @@ mod Windows {
         }
         #[guid(0x4131e775_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuSubordinateDtcFactory: IUnknown {
-            fn Create(&self, pucLuPair: *const u8, cbLuPair: DWORD, punkTransactionOuter: IUnknown, isoLevel: ISOLEVEL, isoFlags: ULONG, pOptions: ITransactionOptions, ppTransaction: *mut ITransaction, pTransId: *const u8, cbTransId: DWORD, pSubordinateDtcSink: IDtcLuSubordinateDtcSink, #[in] #[out] ppSubordinateDtc: *mut IDtcLuSubordinateDtc) -> HRESULT;
+            fn Create(&self, pucLuPair: *const u8, cbLuPair: u32, punkTransactionOuter: IUnknown, isoLevel: ISOLEVEL, isoFlags: ULONG, pOptions: ITransactionOptions, ppTransaction: *mut ITransaction, pTransId: *const u8, cbTransId: u32, pSubordinateDtcSink: IDtcLuSubordinateDtcSink, #[in] #[out] ppSubordinateDtc: *mut IDtcLuSubordinateDtc) -> HRESULT;
         }
         #[guid(0x4131e774_1aea_11d0_944b_00a0c905416e)]
         interface IDtcLuSubordinateDtcSink: IUnknown {
@@ -176,13 +176,13 @@ mod Windows {
         }
         #[guid(0xe793f6d1_f53d_11cf_a60d_00a0c905416e)]
         interface IRMHelper: IUnknown {
-            fn RMCount(&self, dwcTotalNumberOfRMs: DWORD) -> HRESULT;
+            fn RMCount(&self, dwcTotalNumberOfRMs: u32) -> HRESULT;
             fn RMInfo(&self, pXa_Switch: *const xa_switch_t, fCDeclCallingConv: BOOL, pszOpenString: *const i8, pszCloseString: *const i8, guidRMRecovery: GUID) -> HRESULT;
         }
         #[guid(0xd136c69a_f749_11d1_8f47_00c04f8ee57d)]
         interface IResourceManager2: IResourceManager {
             fn Enlist2(&self, pTransaction: ITransaction, pResAsync: ITransactionResourceAsync, pUOW: *mut XACTUOW, pisoLevel: *mut LONG, pXid: *mut XID, ppEnlist: *mut ITransactionEnlistmentAsync) -> HRESULT;
-            fn Reenlist2(&self, pXid: *const XID, dwTimeout: DWORD, pXactStat: *mut XACTSTAT) -> HRESULT;
+            fn Reenlist2(&self, pXid: *const XID, dwTimeout: u32, pXactStat: *mut XACTSTAT) -> HRESULT;
         }
         #[guid(0x13741d20_87eb_11ce_8081_0080c758527e)]
         interface IResourceManagerFactory: IUnknown {
@@ -194,7 +194,7 @@ mod Windows {
         }
         #[guid(0x6f6de620_b5df_4f3e_9cfa_c8aebd05172b)]
         interface IResourceManagerRejoinable: IResourceManager2 {
-            fn Rejoin(&self, pPrepInfo: *const byte, cbPrepInfo: ULONG, lTimeout: DWORD, pXactStat: *mut XACTSTAT) -> HRESULT;
+            fn Rejoin(&self, pPrepInfo: *const byte, cbPrepInfo: ULONG, lTimeout: u32, pXactStat: *mut XACTSTAT) -> HRESULT;
         }
         #[guid(0x0d563181_defb_11ce_aed1_00aa0051e2c4)]
         interface IResourceManagerSink: IUnknown {
