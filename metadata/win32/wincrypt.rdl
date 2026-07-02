@@ -1307,7 +1307,7 @@ mod Windows {
             cbSize: u32,
             dwRevocationResult: u32,
             pszRevocationOid: LPCSTR,
-            pvOidSpecificInfo: LPVOID,
+            pvOidSpecificInfo: *mut void,
             fHasFreshnessTime: BOOL,
             dwFreshnessTime: u32,
             pCrlInfo: PCERT_REVOCATION_CRL_INFO,
@@ -1400,7 +1400,7 @@ mod Windows {
             pcbUsedSize: *mut u32,
             pwszOcspDirectory: PWSTR,
             pfnUpdateCallback: PFN_CERT_SERVER_OCSP_RESPONSE_UPDATE_CALLBACK,
-            pvUpdateCallbackArg: PVOID,
+            pvUpdateCallbackArg: *mut void,
         }
         const CERT_SERVER_OCSP_RESPONSE_OPEN_PARA_READ_FLAG: u32 = 1;
         const CERT_SERVER_OCSP_RESPONSE_OPEN_PARA_WRITE_FLAG: u32 = 2;
@@ -2613,7 +2613,7 @@ mod Windows {
         const CRYPT_ASYNC_RETRIEVAL: u32 = 16;
         struct CRYPT_ASYNC_RETRIEVAL_COMPLETION {
             pfnCompletion: PFN_CRYPT_ASYNC_RETRIEVAL_COMPLETION_FUNC,
-            pvCompletion: LPVOID,
+            pvCompletion: *mut void,
         }
         struct CRYPT_ATTRIBUTE {
             pszObjId: LPSTR,
@@ -2656,7 +2656,7 @@ mod Windows {
         struct CRYPT_CREDENTIALS {
             cbSize: u32,
             pszCredentialsOid: LPCSTR,
-            pvCredentials: LPVOID,
+            pvCredentials: *mut void,
         }
         struct CRYPT_CSP_PROVIDER {
             dwKeySpec: u32,
@@ -3093,14 +3093,14 @@ mod Windows {
             dwKeySpec: u32,
             pszPrivateKeyObjId: LPSTR,
             pEncryptPrivateKeyFunc: PCRYPT_ENCRYPT_PRIVATE_KEY_FUNC,
-            pVoidEncryptFunc: LPVOID,
+            pVoidEncryptFunc: *mut void,
         }
         struct CRYPT_PKCS8_IMPORT_PARAMS {
             PrivateKey: CRYPT_DIGEST_BLOB,
             pResolvehCryptProvFunc: PCRYPT_RESOLVE_HCRYPTPROV_FUNC,
-            pVoidResolveFunc: LPVOID,
+            pVoidResolveFunc: *mut void,
             pDecryptPrivateKeyFunc: PCRYPT_DECRYPT_PRIVATE_KEY_FUNC,
-            pVoidDecryptFunc: LPVOID,
+            pVoidDecryptFunc: *mut void,
         }
         const CRYPT_POLICY_OID_GROUP_ID: u32 = 8;
         const CRYPT_PREGEN: u32 = 64;
@@ -3700,7 +3700,7 @@ mod Windows {
         #[library("CRYPT32.dll")]
         extern fn CertVerifyCertificateChainPolicy(pszPolicyOID: PCSTR, pChainContext: *const CERT_CHAIN_CONTEXT, pPolicyPara: *const CERT_CHAIN_POLICY_PARA, #[in] #[out] pPolicyStatus: *mut CERT_CHAIN_POLICY_STATUS) -> BOOL;
         #[library("CRYPT32.dll")]
-        extern fn CertVerifyRevocation(dwEncodingType: u32, dwRevType: u32, cContext: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpvContext: [PVOID; 0], dwFlags: u32, #[opt] pRevPara: *const CERT_REVOCATION_PARA, #[in] #[out] pRevStatus: *mut CERT_REVOCATION_STATUS) -> BOOL;
+        extern fn CertVerifyRevocation(dwEncodingType: u32, dwRevType: u32, cContext: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpvContext: [*mut void; 0], dwFlags: u32, #[opt] pRevPara: *const CERT_REVOCATION_PARA, #[in] #[out] pRevStatus: *mut CERT_REVOCATION_STATUS) -> BOOL;
         #[library("CRYPT32.dll")]
         extern fn CertVerifySubjectCertificateContext(pSubject: *const CERT_CONTEXT, #[opt] pIssuer: *const CERT_CONTEXT, #[in] #[out] pdwFlags: *mut u32) -> BOOL;
         #[library("CRYPT32.dll")]
@@ -3802,7 +3802,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CryptGenRandom(hProv: HCRYPTPROV, dwLen: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] pbBuffer: *mut u8) -> BOOL;
         #[library("CRYPT32.dll")]
-        extern fn CryptGetAsyncParam(hAsync: HCRYPTASYNC, pszParamOid: PCSTR, ppvParam: *mut LPVOID, ppfnFree: *mut PFN_CRYPT_ASYNC_PARAM_FREE_FUNC) -> BOOL;
+        extern fn CryptGetAsyncParam(hAsync: HCRYPTASYNC, pszParamOid: PCSTR, ppvParam: *mut *mut void, ppfnFree: *mut PFN_CRYPT_ASYNC_PARAM_FREE_FUNC) -> BOOL;
         #[library("CRYPT32.dll")]
         extern fn CryptGetDefaultOIDDllList(hFuncSet: HCRYPTOIDFUNCSET, dwEncodingType: u32, pwszDllList: *mut u16, #[in] #[out] pcchDllList: *mut u32) -> BOOL;
         #[library("CRYPT32.dll")]
@@ -3830,7 +3830,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CryptGetProvParam(hProv: HCRYPTPROV, dwParam: u32, pbData: *mut u8, #[in] #[out] pdwDataLen: *mut u32, dwFlags: u32) -> BOOL;
         #[library("")]
-        extern fn CryptGetTimeValidObject(pszTimeValidOid: PCSTR, pvPara: *const void, pIssuer: *const CERT_CONTEXT, #[opt] pftValidFor: *const FILETIME, dwFlags: u32, dwTimeout: u32, ppvObject: *mut LPVOID, #[opt] pCredentials: *const CRYPT_CREDENTIALS, #[in] #[out] #[opt] pExtraInfo: *mut CRYPT_GET_TIME_VALID_OBJECT_EXTRA_INFO) -> BOOL;
+        extern fn CryptGetTimeValidObject(pszTimeValidOid: PCSTR, pvPara: *const void, pIssuer: *const CERT_CONTEXT, #[opt] pftValidFor: *const FILETIME, dwFlags: u32, dwTimeout: u32, ppvObject: *mut *mut void, #[opt] pCredentials: *const CRYPT_CREDENTIALS, #[in] #[out] #[opt] pExtraInfo: *mut CRYPT_GET_TIME_VALID_OBJECT_EXTRA_INFO) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn CryptGetUserKey(hProv: HCRYPTPROV, dwKeySpec: u32, phUserKey: *mut HCRYPTKEY) -> BOOL;
         #[library("CRYPT32.dll")]
@@ -3866,11 +3866,11 @@ mod Windows {
         #[library("CRYPT32.dll")]
         extern fn CryptInstallOIDFunctionAddress(#[opt] hModule: HMODULE, dwEncodingType: u32, pszFuncName: PCSTR, cFuncEntry: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] rgFuncEntry: [CRYPT_OID_FUNC_ENTRY; 0], dwFlags: u32) -> BOOL;
         #[library("CRYPT32.dll")]
-        extern fn CryptMemAlloc(cbSize: u32) -> LPVOID;
+        extern fn CryptMemAlloc(cbSize: u32) -> *mut void;
         #[library("CRYPT32.dll")]
         extern fn CryptMemFree(#[opt] pv: *const void);
         #[library("CRYPT32.dll")]
-        extern fn CryptMemRealloc(#[opt] pv: *const void, cbSize: u32) -> LPVOID;
+        extern fn CryptMemRealloc(#[opt] pv: *const void, cbSize: u32) -> *mut void;
         #[library("CRYPT32.dll")]
         extern fn CryptMsgCalculateEncodedLength(dwMsgEncodingType: u32, dwFlags: u32, dwMsgType: u32, pvMsgEncodeInfo: *const void, #[opt] pszInnerContentObjID: PCSTR, cbData: u32) -> u32;
         #[library("CRYPT32.dll")]
@@ -3912,9 +3912,9 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CryptReleaseContext(hProv: HCRYPTPROV, dwFlags: u32) -> BOOL;
         #[library("")]
-        extern fn CryptRetrieveObjectByUrlA(pszUrl: PCSTR, #[opt] pszObjectOid: PCSTR, dwRetrievalFlags: u32, dwTimeout: u32, ppvObject: *mut LPVOID, #[opt] hAsyncRetrieve: HCRYPTASYNC, #[opt] pCredentials: *const CRYPT_CREDENTIALS, #[opt] pvVerify: *const void, #[in] #[out] #[opt] pAuxInfo: *mut CRYPT_RETRIEVE_AUX_INFO) -> BOOL;
+        extern fn CryptRetrieveObjectByUrlA(pszUrl: PCSTR, #[opt] pszObjectOid: PCSTR, dwRetrievalFlags: u32, dwTimeout: u32, ppvObject: *mut *mut void, #[opt] hAsyncRetrieve: HCRYPTASYNC, #[opt] pCredentials: *const CRYPT_CREDENTIALS, #[opt] pvVerify: *const void, #[in] #[out] #[opt] pAuxInfo: *mut CRYPT_RETRIEVE_AUX_INFO) -> BOOL;
         #[library("")]
-        extern fn CryptRetrieveObjectByUrlW(pszUrl: PCWSTR, #[opt] pszObjectOid: PCSTR, dwRetrievalFlags: u32, dwTimeout: u32, ppvObject: *mut LPVOID, #[opt] hAsyncRetrieve: HCRYPTASYNC, #[opt] pCredentials: *const CRYPT_CREDENTIALS, #[opt] pvVerify: *const void, #[in] #[out] #[opt] pAuxInfo: *mut CRYPT_RETRIEVE_AUX_INFO) -> BOOL;
+        extern fn CryptRetrieveObjectByUrlW(pszUrl: PCWSTR, #[opt] pszObjectOid: PCSTR, dwRetrievalFlags: u32, dwTimeout: u32, ppvObject: *mut *mut void, #[opt] hAsyncRetrieve: HCRYPTASYNC, #[opt] pCredentials: *const CRYPT_CREDENTIALS, #[opt] pvVerify: *const void, #[in] #[out] #[opt] pAuxInfo: *mut CRYPT_RETRIEVE_AUX_INFO) -> BOOL;
         #[library("CRYPT32.dll")]
         extern fn CryptRetrieveTimeStamp(wszUrl: PCWSTR, dwRetrievalFlags: u32, dwTimeout: u32, pszHashId: PCSTR, #[opt] pPara: *const CRYPT_TIMESTAMP_PARA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] pbData: *const u8, cbData: u32, ppTsContext: *mut PCRYPT_TIMESTAMP_CONTEXT, ppTsSigner: *mut PCCERT_CONTEXT, #[opt] phStore: *mut HCERTSTORE) -> BOOL;
         #[library("CRYPT32.dll")]
@@ -4471,7 +4471,7 @@ mod Windows {
         type PCRYPT_DATA_BLOB = *mut CRYPT_INTEGER_BLOB;
         type PCRYPT_DECODE_PARA = *mut CRYPT_DECODE_PARA;
         type PCRYPT_DECRYPT_MESSAGE_PARA = *mut CRYPT_DECRYPT_MESSAGE_PARA;
-        extern fn PCRYPT_DECRYPT_PRIVATE_KEY_FUNC(Algorithm: CRYPT_ALGORITHM_IDENTIFIER, EncryptedPrivateKey: CRYPT_DATA_BLOB, pbClearTextKey: *mut u8, pcbClearTextKey: *mut u32, pVoidDecryptFunc: LPVOID) -> BOOL;
+        extern fn PCRYPT_DECRYPT_PRIVATE_KEY_FUNC(Algorithm: CRYPT_ALGORITHM_IDENTIFIER, EncryptedPrivateKey: CRYPT_DATA_BLOB, pbClearTextKey: *mut u8, pcbClearTextKey: *mut u32, pVoidDecryptFunc: *mut void) -> BOOL;
         type PCRYPT_DEFAULT_CONTEXT_MULTI_OID_PARA = *mut CRYPT_DEFAULT_CONTEXT_MULTI_OID_PARA;
         type PCRYPT_DER_BLOB = *mut CRYPT_INTEGER_BLOB;
         type PCRYPT_DES_KEY_STATE = *mut CRYPT_DES_KEY_STATE;
@@ -4481,7 +4481,7 @@ mod Windows {
         type PCRYPT_ENCODE_PARA = *mut CRYPT_ENCODE_PARA;
         type PCRYPT_ENCRYPTED_PRIVATE_KEY_INFO = *mut CRYPT_ENCRYPTED_PRIVATE_KEY_INFO;
         type PCRYPT_ENCRYPT_MESSAGE_PARA = *mut CRYPT_ENCRYPT_MESSAGE_PARA;
-        extern fn PCRYPT_ENCRYPT_PRIVATE_KEY_FUNC(pAlgorithm: *mut CRYPT_ALGORITHM_IDENTIFIER, pClearTextPrivateKey: *mut CRYPT_DATA_BLOB, pbEncryptedKey: *mut u8, pcbEncryptedKey: *mut u32, pVoidEncryptFunc: LPVOID) -> BOOL;
+        extern fn PCRYPT_ENCRYPT_PRIVATE_KEY_FUNC(pAlgorithm: *mut CRYPT_ALGORITHM_IDENTIFIER, pClearTextPrivateKey: *mut CRYPT_DATA_BLOB, pbEncryptedKey: *mut u8, pcbEncryptedKey: *mut u32, pVoidEncryptFunc: *mut void) -> BOOL;
         type PCRYPT_ENROLLMENT_NAME_VALUE_PAIR = *mut CRYPT_ENROLLMENT_NAME_VALUE_PAIR;
         type PCRYPT_GET_TIME_VALID_OBJECT_EXTRA_INFO = *mut CRYPT_GET_TIME_VALID_OBJECT_EXTRA_INFO;
         type PCRYPT_HASH_BLOB = *mut CRYPT_INTEGER_BLOB;
@@ -4508,7 +4508,7 @@ mod Windows {
         type PCRYPT_PSOURCE_ALGORITHM = *mut CRYPT_PSOURCE_ALGORITHM;
         type PCRYPT_RC2_CBC_PARAMETERS = *mut CRYPT_RC2_CBC_PARAMETERS;
         type PCRYPT_RC4_KEY_STATE = *mut CRYPT_RC4_KEY_STATE;
-        extern fn PCRYPT_RESOLVE_HCRYPTPROV_FUNC(pPrivateKeyInfo: *mut CRYPT_PRIVATE_KEY_INFO, phCryptProv: *mut HCRYPTPROV, pVoidResolveFunc: LPVOID) -> BOOL;
+        extern fn PCRYPT_RESOLVE_HCRYPTPROV_FUNC(pPrivateKeyInfo: *mut CRYPT_PRIVATE_KEY_INFO, phCryptProv: *mut HCRYPTPROV, pVoidResolveFunc: *mut void) -> BOOL;
         type PCRYPT_RETRIEVE_AUX_INFO = *mut CRYPT_RETRIEVE_AUX_INFO;
         type PCRYPT_RSAES_OAEP_PARAMETERS = *mut CRYPT_RSAES_OAEP_PARAMETERS;
         type PCRYPT_RSA_SSA_PSS_PARAMETERS = *mut CRYPT_RSA_SSA_PSS_PARAMETERS;
@@ -4553,7 +4553,7 @@ mod Windows {
         extern fn PFN_CERT_ENUM_SYSTEM_STORE(pvSystemStore: *const void, dwFlags: u32, pStoreInfo: PCERT_SYSTEM_STORE_INFO, pvReserved: *mut void, pvArg: *mut void) -> BOOL;
         extern fn PFN_CERT_ENUM_SYSTEM_STORE_LOCATION(pwszStoreLocation: LPCWSTR, dwFlags: u32, pvReserved: *mut void, pvArg: *mut void) -> BOOL;
         extern fn PFN_CERT_IS_WEAK_HASH(dwHashUseType: u32, pwszCNGHashAlgid: LPCWSTR, dwChainFlags: u32, pSignerChainContext: PCCERT_CHAIN_CONTEXT, pTimeStamp: LPFILETIME, pwszFileName: LPCWSTR) -> BOOL;
-        extern fn PFN_CERT_SERVER_OCSP_RESPONSE_UPDATE_CALLBACK(pChainContext: PCCERT_CHAIN_CONTEXT, pServerOcspResponseContext: PCCERT_SERVER_OCSP_RESPONSE_CONTEXT, pNewCrlContext: PCCRL_CONTEXT, pPrevCrlContext: PCCRL_CONTEXT, pvArg: PVOID, dwWriteOcspFileError: u32);
+        extern fn PFN_CERT_SERVER_OCSP_RESPONSE_UPDATE_CALLBACK(pChainContext: PCCERT_CHAIN_CONTEXT, pServerOcspResponseContext: PCCERT_SERVER_OCSP_RESPONSE_CONTEXT, pNewCrlContext: PCCRL_CONTEXT, pPrevCrlContext: PCCRL_CONTEXT, pvArg: *mut void, dwWriteOcspFileError: u32);
         extern fn PFN_CERT_STORE_PROV_CLOSE(hStoreProv: HCERTSTOREPROV, dwFlags: u32);
         extern fn PFN_CERT_STORE_PROV_CONTROL(hStoreProv: HCERTSTOREPROV, dwFlags: u32, dwCtrlType: u32, pvCtrlPara: *const void) -> BOOL;
         extern fn PFN_CERT_STORE_PROV_DELETE_CERT(hStoreProv: HCERTSTOREPROV, pCertContext: PCCERT_CONTEXT, dwFlags: u32) -> BOOL;
@@ -4587,15 +4587,15 @@ mod Windows {
         extern fn PFN_CMSG_EXPORT_MAIL_LIST(pContentEncryptInfo: PCMSG_CONTENT_ENCRYPT_INFO, pMailListEncodeInfo: PCMSG_MAIL_LIST_RECIPIENT_ENCODE_INFO, pMailListEncryptInfo: PCMSG_MAIL_LIST_ENCRYPT_INFO, dwFlags: u32, pvReserved: *mut void) -> BOOL;
         extern fn PFN_CMSG_FREE(pv: *mut void);
         extern fn PFN_CMSG_GEN_CONTENT_ENCRYPT_KEY(pContentEncryptInfo: PCMSG_CONTENT_ENCRYPT_INFO, dwFlags: u32, pvReserved: *mut void) -> BOOL;
-        extern fn PFN_CMSG_GEN_ENCRYPT_KEY(phCryptProv: *mut HCRYPTPROV, paiEncrypt: PCRYPT_ALGORITHM_IDENTIFIER, pvEncryptAuxInfo: PVOID, pPublicKeyInfo: PCERT_PUBLIC_KEY_INFO, pfnAlloc: PFN_CMSG_ALLOC, phEncryptKey: *mut HCRYPTKEY, ppbEncryptParameters: *mut PBYTE, pcbEncryptParameters: PDWORD) -> BOOL;
+        extern fn PFN_CMSG_GEN_ENCRYPT_KEY(phCryptProv: *mut HCRYPTPROV, paiEncrypt: PCRYPT_ALGORITHM_IDENTIFIER, pvEncryptAuxInfo: *mut void, pPublicKeyInfo: PCERT_PUBLIC_KEY_INFO, pfnAlloc: PFN_CMSG_ALLOC, phEncryptKey: *mut HCRYPTKEY, ppbEncryptParameters: *mut PBYTE, pcbEncryptParameters: PDWORD) -> BOOL;
         extern fn PFN_CMSG_IMPORT_ENCRYPT_KEY(hCryptProv: HCRYPTPROV, dwKeySpec: u32, paiEncrypt: PCRYPT_ALGORITHM_IDENTIFIER, paiPubKey: PCRYPT_ALGORITHM_IDENTIFIER, pbEncodedKey: PBYTE, cbEncodedKey: u32, phEncryptKey: *mut HCRYPTKEY) -> BOOL;
         extern fn PFN_CMSG_IMPORT_KEY_AGREE(pContentEncryptionAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER, pKeyAgreeDecryptPara: PCMSG_CTRL_KEY_AGREE_DECRYPT_PARA, dwFlags: u32, pvReserved: *mut void, phContentEncryptKey: *mut HCRYPTKEY) -> BOOL;
         extern fn PFN_CMSG_IMPORT_KEY_TRANS(pContentEncryptionAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER, pKeyTransDecryptPara: PCMSG_CTRL_KEY_TRANS_DECRYPT_PARA, dwFlags: u32, pvReserved: *mut void, phContentEncryptKey: *mut HCRYPTKEY) -> BOOL;
         extern fn PFN_CMSG_IMPORT_MAIL_LIST(pContentEncryptionAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER, pMailListDecryptPara: PCMSG_CTRL_MAIL_LIST_DECRYPT_PARA, dwFlags: u32, pvReserved: *mut void, phContentEncryptKey: *mut HCRYPTKEY) -> BOOL;
         extern fn PFN_CMSG_STREAM_OUTPUT(pvArg: *const void, pbData: *mut u8, cbData: u32, fFinal: BOOL) -> BOOL;
-        extern fn PFN_CRYPT_ALLOC(cbSize: usize) -> LPVOID;
-        extern fn PFN_CRYPT_ASYNC_PARAM_FREE_FUNC(pszParamOid: LPSTR, pvParam: LPVOID);
-        extern fn PFN_CRYPT_ASYNC_RETRIEVAL_COMPLETION_FUNC(pvCompletion: LPVOID, dwCompletionCode: u32, pszUrl: LPCSTR, pszObjectOid: LPSTR, pvObject: LPVOID);
+        extern fn PFN_CRYPT_ALLOC(cbSize: usize) -> *mut void;
+        extern fn PFN_CRYPT_ASYNC_PARAM_FREE_FUNC(pszParamOid: LPSTR, pvParam: *mut void);
+        extern fn PFN_CRYPT_ASYNC_RETRIEVAL_COMPLETION_FUNC(pvCompletion: *mut void, dwCompletionCode: u32, pszUrl: LPCSTR, pszObjectOid: LPSTR, pvObject: *mut void);
         extern fn PFN_CRYPT_CANCEL_RETRIEVAL(dwFlags: u32, pvArg: *mut void) -> BOOL;
         extern fn PFN_CRYPT_ENUM_KEYID_PROP(pKeyIdentifier: *const CRYPT_HASH_BLOB, dwFlags: u32, pvReserved: *mut void, pvArg: *mut void, cProp: u32, rgdwPropId: *mut u32, rgpvData: *mut *mut void, rgcbData: *mut u32) -> BOOL;
         extern fn PFN_CRYPT_ENUM_OID_FUNC(dwEncodingType: u32, pszFuncName: LPCSTR, pszOID: LPCSTR, cValue: u32, rgdwValueType: [u32; 0], rgpwszValueName: [LPCWSTR; 0], rgpbValueData: [*const u8; 0], rgcbValueData: [u32; 0], pvArg: *mut void) -> BOOL;
@@ -4603,19 +4603,19 @@ mod Windows {
         extern fn PFN_CRYPT_EXPORT_PUBLIC_KEY_INFO_EX2_FUNC(hNCryptKey: NCRYPT_KEY_HANDLE, dwCertEncodingType: u32, pszPublicKeyObjId: LPSTR, dwFlags: u32, pvAuxInfo: *mut void, pInfo: PCERT_PUBLIC_KEY_INFO, pcbInfo: *mut u32) -> BOOL;
         extern fn PFN_CRYPT_EXPORT_PUBLIC_KEY_INFO_FROM_BCRYPT_HANDLE_FUNC(hBCryptKey: BCRYPT_KEY_HANDLE, dwCertEncodingType: u32, pszPublicKeyObjId: LPSTR, dwFlags: u32, pvAuxInfo: *mut void, pInfo: PCERT_PUBLIC_KEY_INFO, pcbInfo: *mut u32) -> BOOL;
         extern fn PFN_CRYPT_EXTRACT_ENCODED_SIGNATURE_PARAMETERS_FUNC(dwCertEncodingType: u32, pSignatureAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER, ppvDecodedSignPara: *mut *mut void, ppwszCNGHashAlgid: *mut LPWSTR) -> BOOL;
-        extern fn PFN_CRYPT_FREE(pv: LPVOID);
+        extern fn PFN_CRYPT_FREE(pv: *mut void);
         extern fn PFN_CRYPT_GET_SIGNER_CERTIFICATE(pvGetArg: *mut void, dwCertEncodingType: u32, pSignerId: PCERT_INFO, hMsgCertStore: HCERTSTORE) -> PCCERT_CONTEXT;
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FLUSH(pContext: LPVOID, rgIdentifierOrNameList: *mut PCERT_NAME_BLOB, dwIdentifierOrNameListCount: u32) -> BOOL;
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FREE(pPluginContext: LPVOID, pbData: PBYTE);
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FREE_IDENTIFIER(pPluginContext: LPVOID, pIdentifier: PCRYPT_DATA_BLOB);
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FREE_PASSWORD(pPluginContext: LPVOID, pwszPassword: PCWSTR);
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_GET(pPluginContext: LPVOID, pIdentifier: PCRYPT_DATA_BLOB, dwNameType: u32, pNameBlob: PCERT_NAME_BLOB, ppbContent: *mut PBYTE, pcbContent: *mut u32, ppwszPassword: *mut PCWSTR, ppIdentifier: *mut PCRYPT_DATA_BLOB) -> BOOL;
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_INITIALIZE(pfnFlush: PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FLUSH, pContext: LPVOID, pdwExpectedObjectCount: *mut u32, ppFuncTable: *mut PCRYPT_OBJECT_LOCATOR_PROVIDER_TABLE, ppPluginContext: *mut *mut void) -> BOOL;
-        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_RELEASE(dwReason: u32, pPluginContext: LPVOID);
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FLUSH(pContext: *mut void, rgIdentifierOrNameList: *mut PCERT_NAME_BLOB, dwIdentifierOrNameListCount: u32) -> BOOL;
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FREE(pPluginContext: *mut void, pbData: PBYTE);
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FREE_IDENTIFIER(pPluginContext: *mut void, pIdentifier: PCRYPT_DATA_BLOB);
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FREE_PASSWORD(pPluginContext: *mut void, pwszPassword: PCWSTR);
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_GET(pPluginContext: *mut void, pIdentifier: PCRYPT_DATA_BLOB, dwNameType: u32, pNameBlob: PCERT_NAME_BLOB, ppbContent: *mut PBYTE, pcbContent: *mut u32, ppwszPassword: *mut PCWSTR, ppIdentifier: *mut PCRYPT_DATA_BLOB) -> BOOL;
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_INITIALIZE(pfnFlush: PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_FLUSH, pContext: *mut void, pdwExpectedObjectCount: *mut u32, ppFuncTable: *mut PCRYPT_OBJECT_LOCATOR_PROVIDER_TABLE, ppPluginContext: *mut *mut void) -> BOOL;
+        extern fn PFN_CRYPT_OBJECT_LOCATOR_PROVIDER_RELEASE(dwReason: u32, pPluginContext: *mut void);
         extern fn PFN_CRYPT_SIGN_AND_ENCODE_HASH_FUNC(hKey: NCRYPT_KEY_HANDLE, dwCertEncodingType: u32, pSignatureAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER, pvDecodedSignPara: *mut void, pwszCNGPubKeyAlgid: LPCWSTR, pwszCNGHashAlgid: LPCWSTR, pbComputedHash: *mut u8, cbComputedHash: u32, pbSignature: *mut u8, pcbSignature: *mut u32) -> BOOL;
         extern fn PFN_CRYPT_VERIFY_ENCODED_SIGNATURE_FUNC(dwCertEncodingType: u32, pPubKeyInfo: PCERT_PUBLIC_KEY_INFO, pSignatureAlgorithm: PCRYPT_ALGORITHM_IDENTIFIER, pvDecodedSignPara: *mut void, pwszCNGPubKeyAlgid: LPCWSTR, pwszCNGHashAlgid: LPCWSTR, pbComputedHash: *mut u8, cbComputedHash: u32, pbSignature: *mut u8, cbSignature: u32) -> BOOL;
         extern fn PFN_EXPORT_PRIV_KEY_FUNC(hCryptProv: HCRYPTPROV, dwKeySpec: u32, pszPrivateKeyObjId: LPSTR, dwFlags: u32, pvAuxInfo: *mut void, pPrivateKeyInfo: *mut CRYPT_PRIVATE_KEY_INFO, pcbPrivateKeyInfo: *mut u32) -> BOOL;
-        extern fn PFN_FREE_ENCODED_OBJECT_FUNC(pszObjectOid: LPCSTR, pObject: PCRYPT_BLOB_ARRAY, pvFreeContext: LPVOID);
+        extern fn PFN_FREE_ENCODED_OBJECT_FUNC(pszObjectOid: LPCSTR, pObject: PCRYPT_BLOB_ARRAY, pvFreeContext: *mut void);
         extern fn PFN_IMPORT_PRIV_KEY_FUNC(hCryptProv: HCRYPTPROV, pPrivateKeyInfo: *mut CRYPT_PRIVATE_KEY_INFO, dwFlags: u32, pvAuxInfo: *mut void) -> BOOL;
         extern fn PFN_IMPORT_PUBLIC_KEY_INFO_EX2_FUNC(dwCertEncodingType: u32, pInfo: PCERT_PUBLIC_KEY_INFO, dwFlags: u32, pvAuxInfo: *mut void, phKey: *mut BCRYPT_KEY_HANDLE) -> BOOL;
         #[library("CRYPT32.dll")]
@@ -4661,7 +4661,7 @@ mod Windows {
         const PKCS12_PBES2_ALG_AES256_SHA256: String = "AES256-SHA256";
         struct PKCS12_PBES2_EXPORT_PARAMS {
             dwSize: u32,
-            hNcryptDescriptor: PVOID,
+            hNcryptDescriptor: *mut void,
             pwszPbes2Alg: LPWSTR,
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]

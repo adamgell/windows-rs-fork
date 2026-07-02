@@ -290,7 +290,7 @@ mod Windows {
         }
         const ANSI_NULL: i8 = 0;
         const ANYSIZE_ARRAY: u32 = 1;
-        extern fn APC_CALLBACK_FUNCTION(param_0: u32, param_1: PVOID, param_2: PVOID);
+        extern fn APC_CALLBACK_FUNCTION(param_0: u32, param_1: *mut void, param_2: *mut void);
         struct APPLICATIONLAUNCH_SETTING_VALUE {
             ActivationTime: LARGE_INTEGER,
             Flags: u32,
@@ -646,7 +646,7 @@ mod Windows {
         const CLAIM_SECURITY_ATTRIBUTE_MANDATORY: u32 = 32;
         const CLAIM_SECURITY_ATTRIBUTE_NON_INHERITABLE: u32 = 1;
         struct CLAIM_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE {
-            pValue: PVOID,
+            pValue: *mut void,
             ValueLength: u32,
         }
         struct CLAIM_SECURITY_ATTRIBUTE_RELATIVE_V1 {
@@ -1049,7 +1049,7 @@ mod Windows {
             TargetIp: u64,
             ContextRecord: PCONTEXT,
             LanguageHandler: PEXCEPTION_ROUTINE,
-            HandlerData: PVOID,
+            HandlerData: *mut void,
             HistoryTable: *mut UNWIND_HISTORY_TABLE,
             ScopeIndex: u32,
             Fill0: u32,
@@ -1063,7 +1063,7 @@ mod Windows {
             TargetPc: usize,
             ContextRecord: PARM64_NT_CONTEXT,
             LanguageHandler: PEXCEPTION_ROUTINE,
-            HandlerData: PVOID,
+            HandlerData: *mut void,
             HistoryTable: *mut UNWIND_HISTORY_TABLE,
             ScopeIndex: u32,
             ControlPcIsUnwound: BOOLEAN,
@@ -1078,7 +1078,7 @@ mod Windows {
             TargetPc: usize,
             ContextRecord: PARM64_NT_CONTEXT,
             LanguageHandler: PEXCEPTION_ROUTINE,
-            HandlerData: PVOID,
+            HandlerData: *mut void,
             HistoryTable: *mut _UNWIND_HISTORY_TABLE,
             ScopeIndex: u32,
             ControlPcIsUnwound: BOOLEAN,
@@ -1263,7 +1263,7 @@ mod Windows {
         }
         const ENCLAVE_LONG_ID_LENGTH: u32 = 32;
         const ENCLAVE_SHORT_ID_LENGTH: u32 = 16;
-        extern fn ENCLAVE_TARGET_FUNCTION(param_0: PVOID) -> PVOID;
+        extern fn ENCLAVE_TARGET_FUNCTION(param_0: *mut void) -> *mut void;
         const ENCLAVE_TYPE_SGX: u32 = 1;
         const ENCLAVE_TYPE_SGX2: u32 = 2;
         const ENCLAVE_TYPE_VBS: u32 = 16;
@@ -1365,7 +1365,7 @@ mod Windows {
             ExceptionCode: u32,
             ExceptionFlags: u32,
             ExceptionRecord: *mut EXCEPTION_RECORD,
-            ExceptionAddress: PVOID,
+            ExceptionAddress: *mut void,
             NumberParameters: u32,
             ExceptionInformation: [usize; 15],
         }
@@ -1391,9 +1391,9 @@ mod Windows {
             Handler: PEXCEPTION_ROUTINE,
         }
         #[arch(Arm64)]
-        extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut ARM64_NT_CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
+        extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: *mut void, ContextRecord: *mut ARM64_NT_CONTEXT, DispatcherContext: *mut void) -> EXCEPTION_DISPOSITION;
         #[arch(X86 | X64)]
-        extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
+        extern fn EXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: *mut void, ContextRecord: *mut CONTEXT, DispatcherContext: *mut void) -> EXCEPTION_DISPOSITION;
         const EXCEPTION_SOFTWARE_ORIGINATE: u32 = 128;
         const EXCEPTION_STACK_INVALID: u32 = 8;
         const EXCEPTION_TARGET_UNWIND: u32 = 32;
@@ -1737,7 +1737,7 @@ mod Windows {
         const GENERIC_READ: u32 = 2147483648;
         const GENERIC_WRITE: u32 = 1073741824;
         #[arch(X64 | Arm64)]
-        extern fn GET_RUNTIME_FUNCTION_CALLBACK(ControlPc: u64, Context: PVOID) -> PRUNTIME_FUNCTION;
+        extern fn GET_RUNTIME_FUNCTION_CALLBACK(ControlPc: u64, Context: *mut void) -> PRUNTIME_FUNCTION;
         struct GROUP_AFFINITY {
             Mask: KAFFINITY,
             Group: u16,
@@ -3824,7 +3824,7 @@ mod Windows {
             MaxJobObjectInfoClass = 52,
         }
         struct JOBOBJECT_ASSOCIATE_COMPLETION_PORT {
-            CompletionKey: PVOID,
+            CompletionKey: *mut void,
             CompletionPort: HANDLE,
         }
         struct JOBOBJECT_BASIC_ACCOUNTING_INFORMATION {
@@ -4568,8 +4568,8 @@ mod Windows {
         const MEMORY_ALLOCATION_ALIGNMENT: u32 = 8;
         #[arch(X64 | Arm64)]
         struct MEMORY_BASIC_INFORMATION {
-            BaseAddress: PVOID,
-            AllocationBase: PVOID,
+            BaseAddress: *mut void,
+            AllocationBase: *mut void,
             AllocationProtect: u32,
             PartitionId: u16,
             RegionSize: usize,
@@ -4579,8 +4579,8 @@ mod Windows {
         }
         #[arch(X86)]
         struct MEMORY_BASIC_INFORMATION {
-            BaseAddress: PVOID,
-            AllocationBase: PVOID,
+            BaseAddress: *mut void,
+            AllocationBase: *mut void,
             AllocationProtect: u32,
             RegionSize: usize,
             State: u32,
@@ -4637,8 +4637,8 @@ mod Windows {
         const MEM_4MB_PAGES: u32 = 2147483648;
         const MEM_64K_PAGES: u32 = 541065216;
         struct MEM_ADDRESS_REQUIREMENTS {
-            LowestStartingAddress: PVOID,
-            HighestEndingAddress: PVOID,
+            LowestStartingAddress: *mut void,
+            HighestEndingAddress: *mut void,
             Alignment: usize,
         }
         const MEM_COALESCE_PLACEHOLDERS: u32 = 1;
@@ -4660,7 +4660,7 @@ mod Windows {
             },
             Anonymous2: union {
                 ULong64: u64,
-                Pointer: PVOID,
+                Pointer: *mut void,
                 Size: usize,
                 Handle: HANDLE,
                 ULong: u32,
@@ -4772,14 +4772,14 @@ mod Windows {
         type NPSTR = *mut i8;
         struct NT_TIB {
             ExceptionList: *mut EXCEPTION_REGISTRATION_RECORD,
-            StackBase: PVOID,
-            StackLimit: PVOID,
-            SubSystemTib: PVOID,
+            StackBase: *mut void,
+            StackLimit: *mut void,
+            SubSystemTib: *mut void,
             Anonymous: union {
-                FiberData: PVOID,
+                FiberData: *mut void,
                 Version: u32,
             },
-            ArbitraryUserPointer: PVOID,
+            ArbitraryUserPointer: *mut void,
             Self_: *mut NT_TIB,
         }
         struct NT_TIB32 {
@@ -4887,7 +4887,7 @@ mod Windows {
             OS_DEPLOYMENT_COMPACT = 2,
         }
         #[arch(X64 | Arm64)]
-        extern fn OUT_OF_PROCESS_FUNCTION_TABLE_CALLBACK(Process: HANDLE, TableAddress: PVOID, Entries: PDWORD, Functions: *mut PRUNTIME_FUNCTION) -> u32;
+        extern fn OUT_OF_PROCESS_FUNCTION_TABLE_CALLBACK(Process: HANDLE, TableAddress: *mut void, Entries: PDWORD, Functions: *mut PRUNTIME_FUNCTION) -> u32;
         #[arch(X64 | Arm64)]
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const OUT_OF_PROCESS_FUNCTION_TABLE_CALLBACK_EXPORT_NAME: String = "OutOfProcessFunctionTableCallback";
@@ -4902,7 +4902,7 @@ mod Windows {
         type PACCESS_DENIED_OBJECT_ACE = *mut ACCESS_DENIED_OBJECT_ACE;
         type PACCESS_MASK = *mut ACCESS_MASK;
         type PACCESS_REASONS = *mut ACCESS_REASONS;
-        type PACCESS_TOKEN = PVOID;
+        type PACCESS_TOKEN = *mut void;
         type PACE_HEADER = *mut ACE_HEADER;
         struct PACKEDEVENTINFO {
             ulSize: u32,
@@ -4976,7 +4976,7 @@ mod Windows {
         type PCIMAGE_DELAYLOAD_DESCRIPTOR = *const IMAGE_DELAYLOAD_DESCRIPTOR;
         type PCIMAGE_POLICY_ENTRY = *const IMAGE_POLICY_ENTRY;
         type PCIMAGE_POLICY_METADATA = *const IMAGE_POLICY_METADATA;
-        type PCLAIMS_BLOB = PVOID;
+        type PCLAIMS_BLOB = *mut void;
         type PCLAIM_SECURITY_ATTRIBUTES_INFORMATION = *mut CLAIM_SECURITY_ATTRIBUTES_INFORMATION;
         type PCLAIM_SECURITY_ATTRIBUTE_FQBN_VALUE = *mut CLAIM_SECURITY_ATTRIBUTE_FQBN_VALUE;
         type PCLAIM_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE = *mut CLAIM_SECURITY_ATTRIBUTE_OCTET_STRING_VALUE;
@@ -5068,16 +5068,16 @@ mod Windows {
         type PEVENTLOGRECORD = *mut EVENTLOGRECORD;
         type PEVENTSFORLOGFILE = *mut EVENTSFORLOGFILE;
         #[arch(X64 | Arm64)]
-        extern fn PEXCEPTION_FILTER(ExceptionPointers: *mut EXCEPTION_POINTERS, EstablisherFrame: PVOID) -> i32;
+        extern fn PEXCEPTION_FILTER(ExceptionPointers: *mut EXCEPTION_POINTERS, EstablisherFrame: *mut void) -> i32;
         type PEXCEPTION_POINTERS = *mut EXCEPTION_POINTERS;
         type PEXCEPTION_RECORD = *mut EXCEPTION_RECORD;
         type PEXCEPTION_RECORD32 = *mut EXCEPTION_RECORD32;
         type PEXCEPTION_RECORD64 = *mut EXCEPTION_RECORD64;
         type PEXCEPTION_REGISTRATION_RECORD = *mut EXCEPTION_REGISTRATION_RECORD;
         #[arch(Arm64)]
-        extern fn PEXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut ARM64_NT_CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
+        extern fn PEXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: *mut void, ContextRecord: *mut ARM64_NT_CONTEXT, DispatcherContext: *mut void) -> EXCEPTION_DISPOSITION;
         #[arch(X86 | X64)]
-        extern fn PEXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: PVOID, ContextRecord: *mut CONTEXT, DispatcherContext: PVOID) -> EXCEPTION_DISPOSITION;
+        extern fn PEXCEPTION_ROUTINE(ExceptionRecord: *mut EXCEPTION_RECORD, EstablisherFrame: *mut void, ContextRecord: *mut CONTEXT, DispatcherContext: *mut void) -> EXCEPTION_DISPOSITION;
         type PEXECUTION_STATE = *mut u32;
         type PFILE_CASE_SENSITIVE_INFORMATION = *mut FILE_CASE_SENSITIVE_INFORMATION;
         type PFILE_ID_128 = *mut FILE_ID_128;
@@ -5092,7 +5092,7 @@ mod Windows {
         type PFLOAT128 = *mut FLOAT128;
         #[arch(X86)]
         type PFLOATING_SAVE_AREA = *mut FLOATING_SAVE_AREA;
-        extern fn PFLS_CALLBACK_FUNCTION(lpFlsData: PVOID);
+        extern fn PFLS_CALLBACK_FUNCTION(lpFlsData: *mut void);
         type PFPO_DATA = *mut FPO_DATA;
         const PF_3DNOW_INSTRUCTIONS_AVAILABLE: u32 = 7;
         const PF_ALPHA_BYTE_INSTRUCTIONS: u32 = 5;
@@ -5322,7 +5322,7 @@ mod Windows {
         type PIMAGE_THUNK_DATA = PIMAGE_THUNK_DATA32;
         type PIMAGE_THUNK_DATA32 = *mut IMAGE_THUNK_DATA32;
         type PIMAGE_THUNK_DATA64 = *mut IMAGE_THUNK_DATA64;
-        extern fn PIMAGE_TLS_CALLBACK(DllHandle: PVOID, Reason: u32, Reserved: PVOID);
+        extern fn PIMAGE_TLS_CALLBACK(DllHandle: *mut void, Reason: u32, Reserved: *mut void);
         #[arch(X64 | Arm64)]
         type PIMAGE_TLS_DIRECTORY = PIMAGE_TLS_DIRECTORY64;
         #[arch(X86)]
@@ -5892,7 +5892,7 @@ mod Windows {
             Count: u32,
             TargetState: u32,
             OldState: u32,
-            TargetProcessors: PVOID,
+            TargetProcessors: *mut void,
             State: [PPM_WMI_IDLE_STATE; 1],
         }
         struct PPM_WMI_LEGACY_PERFSTATE {
@@ -5952,7 +5952,7 @@ mod Windows {
             Type: u8,
             Reserved: u8,
             TimerInterval: u32,
-            TargetProcessors: PVOID,
+            TargetProcessors: *mut void,
             PStateHandler: u32,
             PStateContext: u32,
             TStateHandler: u32,
@@ -6592,7 +6592,7 @@ mod Windows {
         type PRTL_RUN_ONCE = *mut RTL_RUN_ONCE;
         type PRTL_SRWLOCK = *mut RTL_SRWLOCK;
         type PRTL_SYSTEM_GLOBAL_DATA_ID = *mut RTL_SYSTEM_GLOBAL_DATA_ID;
-        extern fn PRTL_UMS_SCHEDULER_ENTRY_POINT(Reason: RTL_UMS_SCHEDULER_REASON, ActivationPayload: usize, SchedulerParam: PVOID);
+        extern fn PRTL_UMS_SCHEDULER_ENTRY_POINT(Reason: RTL_UMS_SCHEDULER_REASON, ActivationPayload: usize, SchedulerParam: *mut void);
         type PRTL_UMS_SCHEDULER_REASON = *mut RTL_UMS_SCHEDULER_REASON;
         type PRTL_UMS_THREAD_INFO_CLASS = *mut RTL_UMS_THREAD_INFO_CLASS;
         #[arch(X64 | Arm64)]
@@ -6609,11 +6609,11 @@ mod Windows {
         type PSCRUB_DATA_OUTPUT = *mut SCRUB_DATA_OUTPUT;
         type PSCRUB_PARITY_EXTENT = *mut SCRUB_PARITY_EXTENT;
         type PSCRUB_PARITY_EXTENT_DATA = *mut SCRUB_PARITY_EXTENT_DATA;
-        extern fn PSECURE_MEMORY_CACHE_CALLBACK(Addr: PVOID, Range: usize) -> BOOLEAN;
-        type PSECURITY_ATTRIBUTES_OPAQUE = PVOID;
+        extern fn PSECURE_MEMORY_CACHE_CALLBACK(Addr: *mut void, Range: usize) -> BOOLEAN;
+        type PSECURITY_ATTRIBUTES_OPAQUE = *mut void;
         type PSECURITY_CAPABILITIES = *mut SECURITY_CAPABILITIES;
         type PSECURITY_CONTEXT_TRACKING_MODE = *mut BOOLEAN;
-        type PSECURITY_DESCRIPTOR = PVOID;
+        type PSECURITY_DESCRIPTOR = *mut void;
         type PSECURITY_DESCRIPTOR_CONTROL = *mut u16;
         type PSECURITY_IMPERSONATION_LEVEL = *mut SECURITY_IMPERSONATION_LEVEL;
         type PSECURITY_INFORMATION = *mut u32;
@@ -6634,7 +6634,7 @@ mod Windows {
         type PSHARED_VIRTUAL_DISK_SUPPORT = *mut SHARED_VIRTUAL_DISK_SUPPORT;
         type PSHORT = *mut i16;
         type PSHUFFLE_FILE_DATA = *mut SHUFFLE_FILE_DATA;
-        type PSID = PVOID;
+        type PSID = *mut void;
         type PSID_AND_ATTRIBUTES = *mut SID_AND_ATTRIBUTES;
         type PSID_AND_ATTRIBUTES_ARRAY = *mut SID_AND_ATTRIBUTES_ARRAY;
         type PSID_AND_ATTRIBUTES_HASH = *mut SID_AND_ATTRIBUTES_HASH;
@@ -6689,7 +6689,7 @@ mod Windows {
         type PTCH = LPCH;
         type PTCHAR = *mut i8;
         #[arch(X64 | Arm64)]
-        extern fn PTERMINATION_HANDLER(_abnormal_termination: BOOLEAN, EstablisherFrame: PVOID);
+        extern fn PTERMINATION_HANDLER(_abnormal_termination: BOOLEAN, EstablisherFrame: *mut void);
         type PTOKEN_ACCESS_INFORMATION = *mut TOKEN_ACCESS_INFORMATION;
         type PTOKEN_APPCONTAINER_INFORMATION = *mut TOKEN_APPCONTAINER_INFORMATION;
         type PTOKEN_AUDIT_POLICY = *mut TOKEN_AUDIT_POLICY;
@@ -6719,18 +6719,18 @@ mod Windows {
         type PTP_CALLBACK_ENVIRON = *mut TP_CALLBACK_ENVIRON_V3;
         type PTP_CALLBACK_INSTANCE = *mut TP_CALLBACK_INSTANCE;
         type PTP_CLEANUP_GROUP = *mut TP_CLEANUP_GROUP;
-        extern fn PTP_CLEANUP_GROUP_CANCEL_CALLBACK(ObjectContext: PVOID, CleanupContext: PVOID);
+        extern fn PTP_CLEANUP_GROUP_CANCEL_CALLBACK(ObjectContext: *mut void, CleanupContext: *mut void);
         type PTP_IO = *mut TP_IO;
         type PTP_POOL = *mut TP_POOL;
         type PTP_POOL_STACK_INFORMATION = *mut TP_POOL_STACK_INFORMATION;
-        extern fn PTP_SIMPLE_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID);
+        extern fn PTP_SIMPLE_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void);
         type PTP_TIMER = *mut TP_TIMER;
-        extern fn PTP_TIMER_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID, Timer: PTP_TIMER);
+        extern fn PTP_TIMER_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void, Timer: PTP_TIMER);
         type PTP_VERSION = *mut u32;
         type PTP_WAIT = *mut TP_WAIT;
-        extern fn PTP_WAIT_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID, Wait: PTP_WAIT, WaitResult: TP_WAIT_RESULT);
+        extern fn PTP_WAIT_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void, Wait: PTP_WAIT, WaitResult: TP_WAIT_RESULT);
         type PTP_WORK = *mut TP_WORK;
-        extern fn PTP_WORK_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID, Work: PTP_WORK);
+        extern fn PTP_WORK_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void, Work: PTP_WORK);
         type PTRANSACTIONMANAGER_BASIC_INFORMATION = *mut TRANSACTIONMANAGER_BASIC_INFORMATION;
         type PTRANSACTIONMANAGER_LOGPATH_INFORMATION = *mut TRANSACTIONMANAGER_LOGPATH_INFORMATION;
         type PTRANSACTIONMANAGER_LOG_INFORMATION = *mut TRANSACTIONMANAGER_LOG_INFORMATION;
@@ -6764,8 +6764,6 @@ mod Windows {
         type PUZZTSTR = PZZSTR;
         type PUZZWSTR = *mut u16;
         extern fn PVECTORED_EXCEPTION_HANDLER(ExceptionInfo: *mut EXCEPTION_POINTERS) -> i32;
-        type PVOID = *mut void;
-        type PVOID64 = *mut void;
         type PWCH = *mut u16;
         type PWCHAR = *mut u16;
         type PWOW64_CONTEXT = *mut WOW64_CONTEXT;
@@ -6945,7 +6943,7 @@ mod Windows {
             Reserved5: u32,
         }
         struct RTL_CONDITION_VARIABLE {
-            Ptr: PVOID,
+            Ptr: *mut void,
         }
         const RTL_CONDITION_VARIABLE_LOCKMODE_SHARED: u32 = 1;
         const RTL_CORRELATION_VECTOR_STRING_LENGTH: u32 = 129;
@@ -6989,14 +6987,14 @@ mod Windows {
         type RTL_REFERENCE_COUNT32 = i32;
         type RTL_RESOURCE_DEBUG = RTL_CRITICAL_SECTION_DEBUG;
         union RTL_RUN_ONCE {
-            Ptr: PVOID,
+            Ptr: *mut void,
         }
         const RTL_RUN_ONCE_ASYNC: u32 = 2;
         const RTL_RUN_ONCE_CHECK_ONLY: u32 = 1;
         const RTL_RUN_ONCE_CTX_RESERVED_BITS: u32 = 2;
         const RTL_RUN_ONCE_INIT_FAILED: u32 = 4;
         struct RTL_SRWLOCK {
-            Ptr: PVOID,
+            Ptr: *mut void,
         }
         #[repr(i32)]
         enum RTL_SYSTEM_GLOBAL_DATA_ID {
@@ -7020,7 +7018,7 @@ mod Windows {
             GlobalDataIdQpcData = 17,
             GlobalDataIdQpcBias = 18,
         }
-        extern fn RTL_UMS_SCHEDULER_ENTRY_POINT(Reason: RTL_UMS_SCHEDULER_REASON, ActivationPayload: usize, SchedulerParam: PVOID);
+        extern fn RTL_UMS_SCHEDULER_ENTRY_POINT(Reason: RTL_UMS_SCHEDULER_REASON, ActivationPayload: usize, SchedulerParam: *mut void);
         #[repr(i32)]
         enum RTL_UMS_SCHEDULER_REASON {
             UmsSchedulerStartup = 0,
@@ -7121,10 +7119,10 @@ mod Windows {
         extern "C" fn RtlAddFunctionTable(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] FunctionTable: *const RUNTIME_FUNCTION, EntryCount: u32, BaseAddress: u64) -> BOOLEAN;
         #[arch(Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: *const ARM64_RUNTIME_FUNCTION, EntryCount: u32, MaximumEntryCount: u32, RangeBase: usize, RangeEnd: usize) -> u32;
+        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut *mut void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: *const ARM64_RUNTIME_FUNCTION, EntryCount: u32, MaximumEntryCount: u32, RangeBase: usize, RangeEnd: usize) -> u32;
         #[arch(X64)]
         #[library("ntdll.dll")]
-        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: *const RUNTIME_FUNCTION, EntryCount: u32, MaximumEntryCount: u32, RangeBase: usize, RangeEnd: usize) -> u32;
+        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut *mut void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: *const RUNTIME_FUNCTION, EntryCount: u32, MaximumEntryCount: u32, RangeBase: usize, RangeEnd: usize) -> u32;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
         extern fn RtlCaptureContext(ContextRecord: *mut ARM64_NT_CONTEXT);
@@ -7135,7 +7133,7 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn RtlCaptureContext2(#[in] #[out] ContextRecord: *mut CONTEXT);
         #[library("KERNEL32.dll")]
-        extern fn RtlCaptureStackBackTrace(FramesToSkip: u32, FramesToCapture: u32, BackTrace: *mut PVOID, #[opt] BackTraceHash: *mut u32) -> u16;
+        extern fn RtlCaptureStackBackTrace(FramesToSkip: u32, FramesToCapture: u32, BackTrace: *mut *mut void, #[opt] BackTraceHash: *mut u32) -> u16;
         #[arch(Arm64)]
         #[library("")]
         extern fn RtlCompareDeviceMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Source1: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Source2: *const void, Length: usize) -> usize;
@@ -7186,7 +7184,7 @@ mod Windows {
         extern fn RtlGetDeviceFamilyInfoEnum(#[opt] pullUAPInfo: *mut u64, #[opt] pulDeviceFamily: *mut u32, #[opt] pulDeviceForm: *mut u32);
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlGetNonVolatileToken(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] NvBuffer: *const void, Size: usize, NvToken: *mut PVOID) -> u32;
+        extern fn RtlGetNonVolatileToken(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] NvBuffer: *const void, Size: usize, NvToken: *mut *mut void) -> u32;
         #[library("ntdll.dll")]
         extern fn RtlGetProductInfo(OSMajorVersion: u32, OSMinorVersion: u32, SpMajorVersion: u32, SpMinorVersion: u32, ReturnedProductType: *mut u32) -> BOOLEAN;
         #[library("ntdll.dll")]
@@ -7239,7 +7237,7 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn RtlOsDeploymentState(Flags: u32) -> OS_DEPLOYEMENT_STATE_VALUES;
         #[library("KERNEL32.dll")]
-        extern fn RtlPcToFileHeader(PcValue: *const void, BaseOfImage: *mut PVOID) -> PVOID;
+        extern fn RtlPcToFileHeader(PcValue: *const void, BaseOfImage: *mut *mut void) -> *mut void;
         #[library("ntdll.dll")]
         extern fn RtlQueryDepthSList(ListHead: *const SLIST_HEADER) -> u16;
         #[library("ntdll.dll")]
@@ -7270,10 +7268,10 @@ mod Windows {
         extern fn RtlValidateCorrelationVector(Vector: *const CORRELATION_VECTOR) -> u32;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlVirtualUnwind(HandlerType: u32, ImageBase: usize, ControlPc: usize, FunctionEntry: *const ARM64_RUNTIME_FUNCTION, #[in] #[out] ContextRecord: *mut ARM64_NT_CONTEXT, HandlerData: *mut PVOID, EstablisherFrame: *mut u64, #[in] #[out] #[opt] ContextPointers: *mut KNONVOLATILE_CONTEXT_POINTERS_ARM64) -> PEXCEPTION_ROUTINE;
+        extern fn RtlVirtualUnwind(HandlerType: u32, ImageBase: usize, ControlPc: usize, FunctionEntry: *const ARM64_RUNTIME_FUNCTION, #[in] #[out] ContextRecord: *mut ARM64_NT_CONTEXT, HandlerData: *mut *mut void, EstablisherFrame: *mut u64, #[in] #[out] #[opt] ContextPointers: *mut KNONVOLATILE_CONTEXT_POINTERS_ARM64) -> PEXCEPTION_ROUTINE;
         #[arch(X64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlVirtualUnwind(HandlerType: u32, ImageBase: u64, ControlPc: u64, FunctionEntry: *const RUNTIME_FUNCTION, #[in] #[out] ContextRecord: *mut CONTEXT, HandlerData: *mut PVOID, EstablisherFrame: *mut u64, #[in] #[out] #[opt] ContextPointers: *mut KNONVOLATILE_CONTEXT_POINTERS) -> PEXCEPTION_ROUTINE;
+        extern fn RtlVirtualUnwind(HandlerType: u32, ImageBase: u64, ControlPc: u64, FunctionEntry: *const RUNTIME_FUNCTION, #[in] #[out] ContextRecord: *mut CONTEXT, HandlerData: *mut *mut void, EstablisherFrame: *mut u64, #[in] #[out] #[opt] ContextPointers: *mut KNONVOLATILE_CONTEXT_POINTERS) -> PEXCEPTION_ROUTINE;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
         extern fn RtlWriteNonVolatileMemory(NvToken: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] NvDestination: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Source: *const void, Size: usize, Flags: u32) -> u32;
@@ -7605,8 +7603,8 @@ mod Windows {
             State: SERVERSILO_STATE,
             ExitStatus: u32,
             Reserved: BOOLEAN,
-            ApiSetSchema: PVOID,
-            HostApiSetSchema: PVOID,
+            ApiSetSchema: *mut void,
+            HostApiSetSchema: *mut void,
             ContainerBuildNumber: u32,
             HostBuildNumber: u32,
         }
@@ -8705,7 +8703,7 @@ mod Windows {
         struct TAPE_WMI_OPERATIONS {
             Method: u32,
             DataBufferSize: u32,
-            DataBuffer: PVOID,
+            DataBuffer: *mut void,
         }
         struct TAPE_WRITE_MARKS {
             Type: u32,
@@ -8952,7 +8950,7 @@ mod Windows {
             Pool: PTP_POOL,
             CleanupGroup: PTP_CLEANUP_GROUP,
             CleanupGroupCancelCallback: PTP_CLEANUP_GROUP_CANCEL_CALLBACK,
-            RaceDll: PVOID,
+            RaceDll: *mut void,
             ActivationContext: *mut _ACTIVATION_CONTEXT,
             FinalizationCallback: PTP_SIMPLE_CALLBACK,
             u: union {
@@ -8974,22 +8972,22 @@ mod Windows {
             TP_CALLBACK_PRIORITY_COUNT = 3,
         }
         struct TP_CLEANUP_GROUP {}
-        extern fn TP_CLEANUP_GROUP_CANCEL_CALLBACK(ObjectContext: PVOID, CleanupContext: PVOID);
+        extern fn TP_CLEANUP_GROUP_CANCEL_CALLBACK(ObjectContext: *mut void, CleanupContext: *mut void);
         struct TP_IO {}
         struct TP_POOL {}
         struct TP_POOL_STACK_INFORMATION {
             StackReserve: usize,
             StackCommit: usize,
         }
-        extern fn TP_SIMPLE_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID);
+        extern fn TP_SIMPLE_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void);
         struct TP_TIMER {}
-        extern fn TP_TIMER_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID, Timer: PTP_TIMER);
+        extern fn TP_TIMER_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void, Timer: PTP_TIMER);
         type TP_VERSION = u32;
         struct TP_WAIT {}
-        extern fn TP_WAIT_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID, Wait: PTP_WAIT, WaitResult: TP_WAIT_RESULT);
+        extern fn TP_WAIT_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void, Wait: PTP_WAIT, WaitResult: TP_WAIT_RESULT);
         type TP_WAIT_RESULT = u32;
         struct TP_WORK {}
-        extern fn TP_WORK_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: PVOID, Work: PTP_WORK);
+        extern fn TP_WORK_CALLBACK(Instance: PTP_CALLBACK_INSTANCE, Context: *mut void, Work: PTP_WORK);
         const TRANSACTIONMANAGER_ALL_ACCESS: u32 = 983103;
         struct TRANSACTIONMANAGER_BASIC_INFORMATION {
             TmIdentity: GUID,
@@ -9113,8 +9111,8 @@ mod Windows {
         }
         struct UMS_CREATE_THREAD_ATTRIBUTES {
             UmsVersion: u32,
-            UmsContext: PVOID,
-            UmsCompletionList: PVOID,
+            UmsContext: *mut void,
+            UmsCompletionList: *mut void,
         }
         const UNICODE_NULL: u16 = 0;
         const UNICODE_STRING_MAX_BYTES: u16 = 65534;
@@ -9221,7 +9219,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn VerSetConditionMask(ConditionMask: u64, TypeMask: u32, Condition: u8) -> u64;
         type WAITORTIMERCALLBACK = WAITORTIMERCALLBACKFUNC;
-        extern fn WAITORTIMERCALLBACKFUNC(param_0: PVOID, param_1: BOOLEAN);
+        extern fn WAITORTIMERCALLBACKFUNC(param_0: *mut void, param_1: BOOLEAN);
         #[repr(i32)]
         enum WELL_KNOWN_SID_TYPE {
             WinNullSid = 0,
@@ -9347,7 +9345,7 @@ mod Windows {
             WinBuiltinUserModeHardwareOperatorsSid = 120,
             WinBuiltinOpenSSHUsersSid = 121,
         }
-        extern fn WORKERCALLBACKFUNC(param_0: PVOID);
+        extern fn WORKERCALLBACKFUNC(param_0: *mut void);
         struct WOW64_CONTEXT {
             ContextFlags: u32,
             Dr0: u32,
@@ -9583,7 +9581,7 @@ mod Windows {
             Flags: u8,
             Reserved0: [u8; 3],
             Area: PXSAVE_AREA,
-            Buffer: PVOID,
+            Buffer: *mut void,
         }
         #[arch(X86)]
         struct XSTATE_CONTEXT {
@@ -9593,7 +9591,7 @@ mod Windows {
             Reserved0: [u8; 3],
             Area: PXSAVE_AREA,
             Reserved2: u32,
-            Buffer: PVOID,
+            Buffer: *mut void,
             Reserved3: u32,
         }
         const XSTATE_CONTEXT_FLAG_LOOKASIDE: u32 = 1;
@@ -9705,7 +9703,7 @@ mod Windows {
         extern "C" fn _InterlockedCompareExchange64(#[in] #[out] Destination: *mut i64, ExChange: i64, Comperand: i64) -> i64;
         #[arch(X64)]
         #[library("")]
-        extern "C" fn _InterlockedCompareExchangePointer(#[in] #[out] Destination: *mut PVOID, #[opt] Exchange: *const void, #[opt] Comperand: *const void) -> PVOID;
+        extern "C" fn _InterlockedCompareExchangePointer(#[in] #[out] Destination: *mut *mut void, #[opt] Exchange: *const void, #[opt] Comperand: *const void) -> *mut void;
         #[arch(X86 | X64)]
         #[library("")]
         extern "C" fn _InterlockedDecrement(#[in] #[out] Addend: *mut i32) -> i32;
@@ -9738,7 +9736,7 @@ mod Windows {
         extern "C" fn _InterlockedExchangeAdd8(#[in] #[out] _Addend: *mut i8, _Value: i8) -> i8;
         #[arch(X64)]
         #[library("")]
-        extern "C" fn _InterlockedExchangePointer(#[in] #[out] Target: *mut PVOID, #[opt] Value: *const void) -> PVOID;
+        extern "C" fn _InterlockedExchangePointer(#[in] #[out] Target: *mut *mut void, #[opt] Value: *const void) -> *mut void;
         #[arch(X86 | X64)]
         #[library("")]
         extern "C" fn _InterlockedIncrement(#[in] #[out] Addend: *mut i32) -> i32;

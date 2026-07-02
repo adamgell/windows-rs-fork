@@ -98,8 +98,8 @@ mod Windows {
         struct CRYPT_PROVIDER_DEFUSAGE {
             cbStruct: u32,
             gActionID: GUID,
-            pDefPolicyCallbackData: LPVOID,
-            pDefSIPClientData: LPVOID,
+            pDefPolicyCallbackData: *mut void,
+            pDefSIPClientData: *mut void,
         }
         struct CRYPT_PROVIDER_FUNCTIONS {
             cbStruct: u32,
@@ -210,7 +210,7 @@ mod Windows {
         #[library("WINTRUST.dll")]
         extern fn OpenPersonalTrustDBDialog(#[opt] hwndParent: HWND) -> BOOL;
         #[library("WINTRUST.dll")]
-        extern fn OpenPersonalTrustDBDialogEx(#[opt] hwndParent: HWND, dwFlags: u32, #[in] #[out] #[opt] pvReserved: *mut PVOID) -> BOOL;
+        extern fn OpenPersonalTrustDBDialogEx(#[opt] hwndParent: HWND, dwFlags: u32, #[in] #[out] #[opt] pvReserved: *mut *mut void) -> BOOL;
         type PCAT_MEMBERINFO = *mut CAT_MEMBERINFO;
         type PCAT_MEMBERINFO2 = *mut CAT_MEMBERINFO2;
         type PCAT_NAMEVALUE = *mut CAT_NAMEVALUE;
@@ -471,8 +471,8 @@ mod Windows {
         const WINTRUST_CONFIG_REGPATH: String = "Software\\\\Microsoft\\\\Cryptography\\\\Wintrust\\\\Config";
         struct WINTRUST_DATA {
             cbStruct: u32,
-            pPolicyCallbackData: LPVOID,
-            pSIPClientData: LPVOID,
+            pPolicyCallbackData: *mut void,
+            pSIPClientData: *mut void,
             dwUIChoice: u32,
             fdwRevocationChecks: u32,
             dwUnionChoice: u32,
@@ -563,7 +563,7 @@ mod Windows {
             SubjectType: *mut GUID,
             Subject: WIN_TRUST_SUBJECT,
         }
-        type WIN_TRUST_SUBJECT = LPVOID;
+        type WIN_TRUST_SUBJECT = *mut void;
         struct WIN_TRUST_SUBJECT_FILE {
             hFile: HANDLE,
             lpPath: LPCWSTR,

@@ -662,7 +662,7 @@ mod Windows {
         #[library("ncrypt.dll")]
         extern fn NCryptEnumAlgorithms(hProvider: NCRYPT_PROV_HANDLE, dwAlgOperations: u32, pdwAlgCount: *mut u32, ppAlgList: *mut *mut NCryptAlgorithmName, dwFlags: u32) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptEnumKeys(hProvider: NCRYPT_PROV_HANDLE, #[opt] pszScope: PCWSTR, ppKeyName: *mut *mut NCryptKeyName, #[in] #[out] ppEnumState: *mut PVOID, dwFlags: u32) -> SECURITY_STATUS;
+        extern fn NCryptEnumKeys(hProvider: NCRYPT_PROV_HANDLE, #[opt] pszScope: PCWSTR, ppKeyName: *mut *mut NCryptKeyName, #[in] #[out] ppEnumState: *mut *mut void, dwFlags: u32) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptEnumStorageProviders(pdwProviderCount: *mut u32, ppProviderList: *mut *mut NCryptProviderName, dwFlags: u32) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
@@ -711,8 +711,8 @@ mod Windows {
         extern fn NCryptVerifyClaim(hSubjectKey: NCRYPT_KEY_HANDLE, #[opt] hAuthorityKey: NCRYPT_KEY_HANDLE, dwClaimType: u32, #[opt] pParameterList: *const NCryptBufferDesc, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbClaimBlob: *const u8, cbClaimBlob: u32, pOutput: *mut NCryptBufferDesc, dwFlags: u32) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptVerifySignature(hKey: NCRYPT_KEY_HANDLE, #[opt] pPaddingInfo: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHashValue: *const u8, cbHashValue: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSignature: *const u8, cbSignature: u32, dwFlags: u32) -> SECURITY_STATUS;
-        extern fn PFN_NCRYPT_ALLOC(cbSize: usize) -> LPVOID;
-        extern fn PFN_NCRYPT_FREE(pv: LPVOID);
+        extern fn PFN_NCRYPT_ALLOC(cbSize: usize) -> *mut void;
+        extern fn PFN_NCRYPT_FREE(pv: *mut void);
         type PNCRYPT_CIPHER_PADDING_INFO = *mut NCRYPT_CIPHER_PADDING_INFO;
         type PNCRYPT_EXPORTED_ISOLATED_KEY_ENVELOPE = *mut NCRYPT_EXPORTED_ISOLATED_KEY_ENVELOPE;
         type PNCRYPT_EXPORTED_ISOLATED_KEY_HEADER = *mut NCRYPT_EXPORTED_ISOLATED_KEY_HEADER;

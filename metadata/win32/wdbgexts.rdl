@@ -6,7 +6,7 @@ mod Windows {
             BusDataType: u32,
             BusNumber: u32,
             SlotNumber: u32,
-            Buffer: PVOID,
+            Buffer: *mut void,
             Offset: u32,
             Length: u32,
         }
@@ -167,10 +167,10 @@ mod Windows {
             IndexedSize: u64,
             ImageTimeDateStamp: u32,
             ImageCheckSum: u32,
-            ExtraInfo: PVOID,
+            ExtraInfo: *mut void,
             ExtraInfoSize: u32,
             Flags: u32,
-            FileMapping: PVOID,
+            FileMapping: *mut void,
             FileMappingSize: u64,
             FileHandle: HANDLE,
             FoundFileName: PWSTR,
@@ -237,8 +237,8 @@ mod Windows {
             fOptions: u32,
             address: u64,
             Anonymous: union {
-                fieldCallBack: PVOID,
-                pBuffer: PVOID,
+                fieldCallBack: *mut void,
+                pBuffer: *mut void,
             },
             TypeId: u32,
             FieldOffset: u32,
@@ -253,7 +253,7 @@ mod Windows {
         struct GET_CONTEXT_EX {
             Status: u32,
             ContextSize: u32,
-            pContext: PVOID,
+            pContext: *mut void,
         }
         struct GET_CURRENT_PROCESS_ADDRESS {
             Processor: u32,
@@ -711,7 +711,7 @@ mod Windows {
             NumberProcessors: u16,
         }
         type PSEARCHMEMORY = *mut SEARCHMEMORY;
-        extern fn PSYM_DUMP_FIELD_CALLBACK(pField: *mut FIELD_INFO, UserContext: PVOID) -> u32;
+        extern fn PSYM_DUMP_FIELD_CALLBACK(pField: *mut FIELD_INFO, UserContext: *mut void) -> u32;
         type PSYM_DUMP_PARAM = *mut SYM_DUMP_PARAM;
         type PTRANSLATE_VIRTUAL_TO_PHYSICAL = *mut TRANSLATE_VIRTUAL_TO_PHYSICAL;
         const PTR_SEARCH_NO_SYMBOL_CHECK: u32 = 2147483648;
@@ -742,28 +742,28 @@ mod Windows {
         extern fn PWINDBG_GET_EXPRESSION(lpExpression: PCSTR) -> usize;
         extern fn PWINDBG_GET_EXPRESSION32(lpExpression: PCSTR) -> u32;
         extern fn PWINDBG_GET_EXPRESSION64(lpExpression: PCSTR) -> u64;
-        extern fn PWINDBG_GET_SYMBOL(offset: PVOID, pchBuffer: PCHAR, pDisplacement: *mut usize);
+        extern fn PWINDBG_GET_SYMBOL(offset: *mut void, pchBuffer: PCHAR, pDisplacement: *mut usize);
         extern fn PWINDBG_GET_SYMBOL32(offset: u32, pchBuffer: PCHAR, pDisplacement: PULONG);
         extern fn PWINDBG_GET_SYMBOL64(offset: u64, pchBuffer: PCHAR, pDisplacement: PULONG64);
         extern fn PWINDBG_GET_THREAD_CONTEXT_ROUTINE(Processor: u32, lpContext: PCONTEXT, cbSizeOfContext: u32) -> u32;
-        extern fn PWINDBG_IOCTL_ROUTINE(IoctlType: u16, lpvData: PVOID, cbSize: u32) -> u32;
+        extern fn PWINDBG_IOCTL_ROUTINE(IoctlType: u16, lpvData: *mut void, cbSize: u32) -> u32;
         type PWINDBG_OLDKD_EXTENSION_APIS = *mut WINDBG_OLDKD_EXTENSION_APIS;
         extern fn PWINDBG_OLDKD_EXTENSION_ROUTINE(dwCurrentPc: u32, lpExtensionApis: PWINDBG_OLDKD_EXTENSION_APIS, lpArgumentString: PCSTR);
-        extern fn PWINDBG_OLDKD_READ_PHYSICAL_MEMORY(address: u64, buffer: PVOID, count: u32, bytesread: PULONG) -> u32;
-        extern fn PWINDBG_OLDKD_WRITE_PHYSICAL_MEMORY(address: u64, buffer: PVOID, length: u32, byteswritten: PULONG) -> u32;
+        extern fn PWINDBG_OLDKD_READ_PHYSICAL_MEMORY(address: u64, buffer: *mut void, count: u32, bytesread: PULONG) -> u32;
+        extern fn PWINDBG_OLDKD_WRITE_PHYSICAL_MEMORY(address: u64, buffer: *mut void, length: u32, byteswritten: PULONG) -> u32;
         type PWINDBG_OLD_EXTENSION_APIS = *mut WINDBG_OLD_EXTENSION_APIS;
         extern fn PWINDBG_OLD_EXTENSION_ROUTINE(dwCurrentPc: u32, lpExtensionApis: PWINDBG_EXTENSION_APIS, lpArgumentString: PCSTR);
         type PWINDBG_OUTPUT_ROUTINE = *mut u8;
-        extern fn PWINDBG_READ_PROCESS_MEMORY_ROUTINE(offset: usize, lpBuffer: PVOID, cb: u32, lpcbBytesRead: PULONG) -> u32;
-        extern fn PWINDBG_READ_PROCESS_MEMORY_ROUTINE32(offset: u32, lpBuffer: PVOID, cb: u32, lpcbBytesRead: PULONG) -> u32;
-        extern fn PWINDBG_READ_PROCESS_MEMORY_ROUTINE64(offset: u64, lpBuffer: PVOID, cb: u32, lpcbBytesRead: PULONG) -> u32;
+        extern fn PWINDBG_READ_PROCESS_MEMORY_ROUTINE(offset: usize, lpBuffer: *mut void, cb: u32, lpcbBytesRead: PULONG) -> u32;
+        extern fn PWINDBG_READ_PROCESS_MEMORY_ROUTINE32(offset: u32, lpBuffer: *mut void, cb: u32, lpcbBytesRead: PULONG) -> u32;
+        extern fn PWINDBG_READ_PROCESS_MEMORY_ROUTINE64(offset: u64, lpBuffer: *mut void, cb: u32, lpcbBytesRead: PULONG) -> u32;
         extern fn PWINDBG_SET_THREAD_CONTEXT_ROUTINE(Processor: u32, lpContext: PCONTEXT, cbSizeOfContext: u32) -> u32;
         extern fn PWINDBG_STACKTRACE_ROUTINE(FramePointer: u32, StackPointer: u32, ProgramCounter: u32, StackFrames: PEXTSTACKTRACE, Frames: u32) -> u32;
         extern fn PWINDBG_STACKTRACE_ROUTINE32(FramePointer: u32, StackPointer: u32, ProgramCounter: u32, StackFrames: PEXTSTACKTRACE32, Frames: u32) -> u32;
         extern fn PWINDBG_STACKTRACE_ROUTINE64(FramePointer: u64, StackPointer: u64, ProgramCounter: u64, StackFrames: PEXTSTACKTRACE64, Frames: u32) -> u32;
-        extern fn PWINDBG_WRITE_PROCESS_MEMORY_ROUTINE(offset: usize, lpBuffer: LPCVOID, cb: u32, lpcbBytesWritten: PULONG) -> u32;
-        extern fn PWINDBG_WRITE_PROCESS_MEMORY_ROUTINE32(offset: u32, lpBuffer: LPCVOID, cb: u32, lpcbBytesWritten: PULONG) -> u32;
-        extern fn PWINDBG_WRITE_PROCESS_MEMORY_ROUTINE64(offset: u64, lpBuffer: LPCVOID, cb: u32, lpcbBytesWritten: PULONG) -> u32;
+        extern fn PWINDBG_WRITE_PROCESS_MEMORY_ROUTINE(offset: usize, lpBuffer: *const void, cb: u32, lpcbBytesWritten: PULONG) -> u32;
+        extern fn PWINDBG_WRITE_PROCESS_MEMORY_ROUTINE32(offset: u32, lpBuffer: *const void, cb: u32, lpcbBytesWritten: PULONG) -> u32;
+        extern fn PWINDBG_WRITE_PROCESS_MEMORY_ROUTINE64(offset: u64, lpBuffer: *const void, cb: u32, lpcbBytesWritten: PULONG) -> u32;
         struct READCONTROLSPACE {
             Processor: u16,
             Address: u32,
@@ -791,7 +791,7 @@ mod Windows {
             SearchLength: u64,
             FoundAddress: u64,
             PatternLength: u32,
-            Pattern: PVOID,
+            Pattern: *mut void,
         }
         const SYMBOL_TYPE_INDEX_NOT_FOUND: u32 = 2;
         const SYMBOL_TYPE_INFO_NOT_FOUND: u32 = 3;
@@ -802,8 +802,8 @@ mod Windows {
             addr: u64,
             listLink: PFIELD_INFO,
             Anonymous: union {
-                Context: PVOID,
-                pBuffer: PVOID,
+                Context: *mut void,
+                pBuffer: *mut void,
             },
             CallbackRoutine: PSYM_DUMP_FIELD_CALLBACK,
             nFields: u32,
@@ -832,7 +832,7 @@ mod Windows {
         const WDBGEXTS_ADDRESS_SEG32: u32 = 2;
         struct WDBGEXTS_CLR_DATA_INTERFACE {
             Iid: *const GUID,
-            Iface: PVOID,
+            Iface: *mut void,
         }
         struct WDBGEXTS_DISASSEMBLE_BUFFER {
             InOffset: u64,
@@ -841,7 +841,7 @@ mod Windows {
             FormatFlags: u32,
             DataBufferBytes: u32,
             DisasmBufferChars: u32,
-            DataBuffer: PVOID,
+            DataBuffer: *mut void,
             DisasmBuffer: PWSTR,
             Reserved0: [u64; 3],
         }
@@ -854,7 +854,7 @@ mod Windows {
         }
         struct WDBGEXTS_QUERY_INTERFACE {
             Iid: *const GUID,
-            Iface: PVOID,
+            Iface: *mut void,
         }
         struct WDBGEXTS_THREAD_OS_INFO {
             ThreadId: u32,

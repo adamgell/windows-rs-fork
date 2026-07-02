@@ -36,11 +36,11 @@ mod Windows {
         struct ACTCTX_SECTION_KEYED_DATA {
             cbSize: u32,
             ulDataFormatVersion: u32,
-            lpData: PVOID,
+            lpData: *mut void,
             ulLength: u32,
-            lpSectionGlobalData: PVOID,
+            lpSectionGlobalData: *mut void,
             ulSectionGlobalDataLength: u32,
-            lpSectionBase: PVOID,
+            lpSectionBase: *mut void,
             ulSectionTotalLength: u32,
             hActCtx: HANDLE,
             ulAssemblyRosterIndex: u32,
@@ -50,20 +50,20 @@ mod Windows {
         struct ACTCTX_SECTION_KEYED_DATA_2600 {
             cbSize: u32,
             ulDataFormatVersion: u32,
-            lpData: PVOID,
+            lpData: *mut void,
             ulLength: u32,
-            lpSectionGlobalData: PVOID,
+            lpSectionGlobalData: *mut void,
             ulSectionGlobalDataLength: u32,
-            lpSectionBase: PVOID,
+            lpSectionBase: *mut void,
             ulSectionTotalLength: u32,
             hActCtx: HANDLE,
             ulAssemblyRosterIndex: u32,
         }
         struct ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA {
-            lpInformation: PVOID,
-            lpSectionBase: PVOID,
+            lpInformation: *mut void,
+            lpSectionBase: *mut void,
             ulSectionLength: u32,
-            lpSectionGlobalDataBase: PVOID,
+            lpSectionGlobalDataBase: *mut void,
             ulSectionGlobalDataLength: u32,
         }
         struct ACTIVATION_CONTEXT_BASIC_INFORMATION {
@@ -75,7 +75,7 @@ mod Windows {
         const AC_LINE_OFFLINE: u32 = 0;
         const AC_LINE_ONLINE: u32 = 1;
         const AC_LINE_UNKNOWN: u32 = 255;
-        extern fn APPLICATION_RECOVERY_CALLBACK(pvParameter: PVOID) -> u32;
+        extern fn APPLICATION_RECOVERY_CALLBACK(pvParameter: *mut void) -> u32;
         const ATOM_FLAG_GLOBAL: u32 = 2;
         #[library("ADVAPI32.dll")]
         extern fn AccessCheckAndAuditAlarmA(SubsystemName: PCSTR, #[opt] HandleId: *const void, ObjectTypeName: PCSTR, #[opt] ObjectName: PCSTR, SecurityDescriptor: PSECURITY_DESCRIPTOR, DesiredAccess: u32, GenericMapping: *const GENERIC_MAPPING, ObjectCreation: BOOL, GrantedAccess: *mut u32, AccessStatus: *mut BOOL, pfGenerateOnClose: *mut BOOL) -> BOOL;
@@ -153,11 +153,11 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn BackupEventLogW(hEventLog: HANDLE, lpBackupFileName: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn BackupRead(hFile: HANDLE, lpBuffer: *mut u8, nNumberOfBytesToRead: u32, lpNumberOfBytesRead: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
+        extern fn BackupRead(hFile: HANDLE, lpBuffer: *mut u8, nNumberOfBytesToRead: u32, lpNumberOfBytesRead: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn BackupSeek(hFile: HANDLE, dwLowBytesToSeek: u32, dwHighBytesToSeek: u32, lpdwLowByteSeeked: *mut u32, lpdwHighByteSeeked: *mut u32, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
+        extern fn BackupSeek(hFile: HANDLE, dwLowBytesToSeek: u32, dwHighBytesToSeek: u32, lpdwLowByteSeeked: *mut u32, lpdwHighByteSeeked: *mut u32, #[in] #[out] lpContext: *mut *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn BackupWrite(hFile: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const u8, nNumberOfBytesToWrite: u32, lpNumberOfBytesWritten: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
+        extern fn BackupWrite(hFile: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const u8, nNumberOfBytesToWrite: u32, lpNumberOfBytesWritten: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn BeginUpdateResourceA(pFileName: PCSTR, bDeleteExistingResources: BOOL) -> HANDLE;
         #[library("KERNEL32.dll")]
@@ -266,20 +266,20 @@ mod Windows {
             dwCopyFlags: u32,
             pfCancel: *mut BOOL,
             pProgressRoutine: PCOPYFILE2_PROGRESS_ROUTINE,
-            pvCallbackContext: PVOID,
+            pvCallbackContext: *mut void,
         }
         struct COPYFILE2_EXTENDED_PARAMETERS_V2 {
             dwSize: u32,
             dwCopyFlags: u32,
             pfCancel: *mut BOOL,
             pProgressRoutine: PCOPYFILE2_PROGRESS_ROUTINE,
-            pvCallbackContext: PVOID,
+            pvCallbackContext: *mut void,
             dwCopyFlagsV2: u32,
             ioDesiredSize: u32,
             ioDesiredRate: u32,
             pProgressRoutineOld: LPPROGRESS_ROUTINE,
             SourceOplockKeys: PCOPYFILE2_CREATE_OPLOCK_KEYS,
-            reserved: [PVOID; 6],
+            reserved: [*mut void; 6],
         }
         const COPYFILE2_IO_CYCLE_SIZE_MAX: u32 = 1073741824;
         const COPYFILE2_IO_CYCLE_SIZE_MIN: u32 = 4096;
@@ -433,9 +433,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn ConvertFiberToThread() -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ConvertThreadToFiber(#[opt] lpParameter: *const void) -> LPVOID;
+        extern fn ConvertThreadToFiber(#[opt] lpParameter: *const void) -> *mut void;
         #[library("KERNEL32.dll")]
-        extern fn ConvertThreadToFiberEx(#[opt] lpParameter: *const void, dwFlags: u32) -> LPVOID;
+        extern fn ConvertThreadToFiberEx(#[opt] lpParameter: *const void, dwFlags: u32) -> *mut void;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
         extern fn CopyContext(#[in] #[out] Destination: *mut ARM64_NT_CONTEXT, ContextFlags: u32, Source: *const ARM64_NT_CONTEXT) -> BOOL;
@@ -471,9 +471,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn CreateDirectoryTransactedW(#[opt] lpTemplateDirectory: PCWSTR, lpNewDirectory: PCWSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, hTransaction: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn CreateFiber(dwStackSize: usize, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> LPVOID;
+        extern fn CreateFiber(dwStackSize: usize, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> *mut void;
         #[library("KERNEL32.dll")]
-        extern fn CreateFiberEx(dwStackCommitSize: usize, dwStackReserveSize: usize, dwFlags: u32, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> LPVOID;
+        extern fn CreateFiberEx(dwStackCommitSize: usize, dwStackReserveSize: usize, dwFlags: u32, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> *mut void;
         #[library("KERNEL32.dll")]
         extern fn CreateFileMappingA(hFile: HANDLE, #[opt] lpFileMappingAttributes: *const SECURITY_ATTRIBUTES, flProtect: u32, dwMaximumSizeHigh: u32, dwMaximumSizeLow: u32, #[opt] lpName: PCSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
@@ -999,7 +999,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetActiveProcessorGroupCount() -> u16;
         #[library("KERNEL32.dll")]
-        extern fn GetApplicationRecoveryCallback(hProcess: HANDLE, pRecoveryCallback: *mut APPLICATION_RECOVERY_CALLBACK, ppvParameter: *mut PVOID, #[opt] pdwPingInterval: *mut u32, #[opt] pdwFlags: *mut u32) -> HRESULT;
+        extern fn GetApplicationRecoveryCallback(hProcess: HANDLE, pRecoveryCallback: *mut APPLICATION_RECOVERY_CALLBACK, ppvParameter: *mut *mut void, #[opt] pdwPingInterval: *mut u32, #[opt] pdwFlags: *mut u32) -> HRESULT;
         #[library("KERNEL32.dll")]
         extern fn GetApplicationRestartSettings(hProcess: HANDLE, #[out] #[opt] pwzCommandline: PWSTR, #[in] #[out] pcchSize: *mut u32, #[opt] pdwFlags: *mut u32) -> HRESULT;
         #[library("KERNEL32.dll")]
@@ -1233,7 +1233,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalHandle(pMem: *const void) -> HGLOBAL;
         #[library("KERNEL32.dll")]
-        extern fn GlobalLock(hMem: HGLOBAL) -> LPVOID;
+        extern fn GlobalLock(hMem: HGLOBAL) -> *mut void;
         #[library("KERNEL32.dll")]
         extern fn GlobalMemoryStatus(lpBuffer: *mut MEMORYSTATUS);
         #[library("KERNEL32.dll")]
@@ -1247,7 +1247,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalUnlock(hMem: HGLOBAL) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GlobalWire(hMem: HGLOBAL) -> LPVOID;
+        extern fn GlobalWire(hMem: HGLOBAL) -> *mut void;
         const HANDLE_FLAG_INHERIT: u32 = 1;
         const HANDLE_FLAG_PROTECT_FROM_CLOSE: u32 = 2;
         const HIGH_PRIORITY_CLASS: u32 = 128;
@@ -1349,13 +1349,13 @@ mod Windows {
         type LPJIT_DEBUG_INFO32 = *mut JIT_DEBUG_INFO;
         type LPJIT_DEBUG_INFO64 = *mut JIT_DEBUG_INFO;
         #[arch(X64 | Arm64)]
-        type LPLDT_ENTRY = LPVOID;
+        type LPLDT_ENTRY = *mut void;
         #[arch(X86)]
         type LPLDT_ENTRY = PLDT_ENTRY;
         type LPMEMORYSTATUS = *mut MEMORYSTATUS;
         type LPOFSTRUCT = *mut OFSTRUCT;
         type LPPOWER_REQUEST_CONTEXT = *mut REASON_CONTEXT;
-        extern fn LPPROGRESS_ROUTINE(TotalFileSize: LARGE_INTEGER, TotalBytesTransferred: LARGE_INTEGER, StreamSize: LARGE_INTEGER, StreamBytesTransferred: LARGE_INTEGER, dwStreamNumber: u32, dwCallbackReason: u32, hSourceFile: HANDLE, hDestinationFile: HANDLE, lpData: LPVOID) -> u32;
+        extern fn LPPROGRESS_ROUTINE(TotalFileSize: LARGE_INTEGER, TotalBytesTransferred: LARGE_INTEGER, StreamSize: LARGE_INTEGER, StreamBytesTransferred: LARGE_INTEGER, dwStreamNumber: u32, dwCallbackReason: u32, hSourceFile: HANDLE, hDestinationFile: HANDLE, lpData: *mut void) -> u32;
         type LPSTARTUPINFOEX = LPSTARTUPINFOEXA;
         type LPSTARTUPINFOEXA = *mut STARTUPINFOEXA;
         type LPSTARTUPINFOEXW = *mut STARTUPINFOEXW;
@@ -1377,7 +1377,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn LocalHandle(pMem: *const void) -> HLOCAL;
         #[library("KERNEL32.dll")]
-        extern fn LocalLock(hMem: HLOCAL) -> LPVOID;
+        extern fn LocalLock(hMem: HLOCAL) -> *mut void;
         #[library("KERNEL32.dll")]
         extern fn LocalReAlloc(hMem: HLOCAL, uBytes: usize, uFlags: u32) -> HLOCAL;
         #[library("KERNEL32.dll")]
@@ -1388,16 +1388,16 @@ mod Windows {
         extern fn LocalUnlock(hMem: HLOCAL) -> BOOL;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn LocateXStateFeature(Context: *const ARM64_NT_CONTEXT, FeatureId: u32, #[opt] Length: *mut u32) -> PVOID;
+        extern fn LocateXStateFeature(Context: *const ARM64_NT_CONTEXT, FeatureId: u32, #[opt] Length: *mut u32) -> *mut void;
         #[arch(X86 | X64)]
         #[library("KERNEL32.dll")]
-        extern fn LocateXStateFeature(Context: *const CONTEXT, FeatureId: u32, #[opt] Length: *mut u32) -> PVOID;
+        extern fn LocateXStateFeature(Context: *const CONTEXT, FeatureId: u32, #[opt] Length: *mut u32) -> *mut void;
         #[library("ADVAPI32.dll")]
         extern fn LogonUserA(lpszUsername: PCSTR, #[opt] lpszDomain: PCSTR, #[opt] lpszPassword: PCSTR, dwLogonType: u32, dwLogonProvider: u32, phToken: *mut HANDLE) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn LogonUserExA(lpszUsername: PCSTR, #[opt] lpszDomain: PCSTR, #[opt] lpszPassword: PCSTR, dwLogonType: u32, dwLogonProvider: u32, phToken: *mut HANDLE, ppLogonSid: *mut PSID, ppProfileBuffer: *mut PVOID, #[opt] pdwProfileLength: *mut u32, #[opt] pQuotaLimits: *mut QUOTA_LIMITS) -> BOOL;
+        extern fn LogonUserExA(lpszUsername: PCSTR, #[opt] lpszDomain: PCSTR, #[opt] lpszPassword: PCSTR, dwLogonType: u32, dwLogonProvider: u32, phToken: *mut HANDLE, ppLogonSid: *mut PSID, ppProfileBuffer: *mut *mut void, #[opt] pdwProfileLength: *mut u32, #[opt] pQuotaLimits: *mut QUOTA_LIMITS) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn LogonUserExW(lpszUsername: PCWSTR, #[opt] lpszDomain: PCWSTR, #[opt] lpszPassword: PCWSTR, dwLogonType: u32, dwLogonProvider: u32, phToken: *mut HANDLE, ppLogonSid: *mut PSID, ppProfileBuffer: *mut PVOID, #[opt] pdwProfileLength: *mut u32, #[opt] pQuotaLimits: *mut QUOTA_LIMITS) -> BOOL;
+        extern fn LogonUserExW(lpszUsername: PCWSTR, #[opt] lpszDomain: PCWSTR, #[opt] lpszPassword: PCWSTR, dwLogonType: u32, dwLogonProvider: u32, phToken: *mut HANDLE, ppLogonSid: *mut PSID, ppProfileBuffer: *mut *mut void, #[opt] pdwProfileLength: *mut u32, #[opt] pQuotaLimits: *mut QUOTA_LIMITS) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn LogonUserW(lpszUsername: PCWSTR, #[opt] lpszDomain: PCWSTR, #[opt] lpszPassword: PCWSTR, dwLogonType: u32, dwLogonProvider: u32, phToken: *mut HANDLE) -> BOOL;
         #[library("ADVAPI32.dll")]
@@ -1456,12 +1456,12 @@ mod Windows {
         const MS_RLSD_ON: u32 = 128;
         #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const PVOID, NumberOfPages: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u64) -> BOOL;
+        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const *const void, NumberOfPages: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u64) -> BOOL;
         #[arch(X86)]
         #[library("KERNEL32.dll")]
-        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const PVOID, NumberOfPages: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u32) -> BOOL;
+        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const *const void, NumberOfPages: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn MapViewOfFileExNuma(hFileMappingObject: HANDLE, dwDesiredAccess: u32, dwFileOffsetHigh: u32, dwFileOffsetLow: u32, dwNumberOfBytesToMap: usize, #[opt] lpBaseAddress: *const void, nndPreferred: u32) -> LPVOID;
+        extern fn MapViewOfFileExNuma(hFileMappingObject: HANDLE, dwDesiredAccess: u32, dwFileOffsetHigh: u32, dwFileOffsetLow: u32, dwNumberOfBytesToMap: usize, #[opt] lpBaseAddress: *const void, nndPreferred: u32) -> *mut void;
         #[library("KERNEL32.dll")]
         extern fn MoveFileA(lpExistingFileName: PCSTR, lpNewFileName: PCSTR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1545,9 +1545,9 @@ mod Windows {
         #[library("")]
         extern fn OpenCommPort(uPortNumber: u32, dwDesiredAccess: u32, dwFlagsAndAttributes: u32) -> HANDLE;
         #[library("ADVAPI32.dll")]
-        extern fn OpenEncryptedFileRawA(lpFileName: PCSTR, ulFlags: u32, pvContext: *mut PVOID) -> u32;
+        extern fn OpenEncryptedFileRawA(lpFileName: PCSTR, ulFlags: u32, pvContext: *mut *mut void) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn OpenEncryptedFileRawW(lpFileName: PCWSTR, ulFlags: u32, pvContext: *mut PVOID) -> u32;
+        extern fn OpenEncryptedFileRawW(lpFileName: PCWSTR, ulFlags: u32, pvContext: *mut *mut void) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn OpenEventLogA(#[opt] lpUNCServerName: PCSTR, lpSourceName: PCSTR) -> HANDLE;
         #[library("ADVAPI32.dll")]
@@ -1602,11 +1602,11 @@ mod Windows {
         const PCF_TOTALTIMEOUTS: u32 = 64;
         const PCF_XONXOFF: u32 = 16;
         type PCOPYFILE2_CREATE_OPLOCK_KEYS = *mut COPYFILE2_CREATE_OPLOCK_KEYS;
-        extern fn PCOPYFILE2_PROGRESS_ROUTINE(pMessage: *const COPYFILE2_MESSAGE, pvCallbackContext: PVOID) -> COPYFILE2_MESSAGE_ACTION;
-        extern fn PFE_EXPORT_FUNC(pbData: PBYTE, pvCallbackContext: PVOID, ulLength: u32) -> u32;
-        extern fn PFE_IMPORT_FUNC(pbData: PBYTE, pvCallbackContext: PVOID, ulLength: PULONG) -> u32;
-        extern fn PFIBER_CALLOUT_ROUTINE(lpParameter: LPVOID) -> LPVOID;
-        extern fn PFIBER_START_ROUTINE(lpFiberParameter: LPVOID);
+        extern fn PCOPYFILE2_PROGRESS_ROUTINE(pMessage: *const COPYFILE2_MESSAGE, pvCallbackContext: *mut void) -> COPYFILE2_MESSAGE_ACTION;
+        extern fn PFE_EXPORT_FUNC(pbData: PBYTE, pvCallbackContext: *mut void, ulLength: u32) -> u32;
+        extern fn PFE_IMPORT_FUNC(pbData: PBYTE, pvCallbackContext: *mut void, ulLength: PULONG) -> u32;
+        extern fn PFIBER_CALLOUT_ROUTINE(lpParameter: *mut void) -> *mut void;
+        extern fn PFIBER_START_ROUTINE(lpFiberParameter: *mut void);
         type PFILE_ALIGNMENT_INFO = *mut FILE_ALIGNMENT_INFO;
         type PFILE_ALLOCATION_INFO = *mut FILE_ALLOCATION_INFO;
         type PFILE_ATTRIBUTE_TAG_INFO = *mut FILE_ATTRIBUTE_TAG_INFO;
@@ -1650,7 +1650,7 @@ mod Windows {
         type POWER_REQUEST_CONTEXT = REASON_CONTEXT;
         type PPOWER_REQUEST_CONTEXT = *mut REASON_CONTEXT;
         type PPROCESS_CREATION_SVE_VECTOR_LENGTH = *mut PROCESS_CREATION_SVE_VECTOR_LENGTH;
-        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: PVOID, ulInfoClass: u32, pvBuffer: PVOID, cbBuffer: usize, pcbWrittenOrRequired: *mut usize) -> BOOL;
+        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: *mut void, ulInfoClass: u32, pvBuffer: *mut void, cbBuffer: usize, pcbWrittenOrRequired: *mut usize) -> BOOL;
         #[repr(i32)]
         enum PRIORITY_HINT {
             IoPriorityHintVeryLow = 0,
@@ -2272,7 +2272,7 @@ mod Windows {
             UmsVersion: u32,
             CompletionList: PUMS_COMPLETION_LIST,
             SchedulerProc: PUMS_SCHEDULER_ENTRY_POINT,
-            SchedulerParam: PVOID,
+            SchedulerParam: *mut void,
         }
         struct UMS_SYSTEM_THREAD_INFORMATION {
             UmsVersion: u32,

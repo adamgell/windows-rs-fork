@@ -283,7 +283,7 @@ mod Windows {
         const CLUSAPI_NO_ACCESS: u32 = 4;
         const CLUSAPI_READ_ACCESS: u32 = 1;
         struct CLUSAPI_REASON_HANDLER {
-            lpParameter: LPVOID,
+            lpParameter: *mut void,
             pfnHandler: PCLUSAPI_PFN_REASON_HANDLER,
         }
         const CLUSAPI_RESOURCE_OFFLINE_DO_NOT_UPDATE_PERSISTENT_STATE: u32 = 4;
@@ -1770,9 +1770,9 @@ mod Windows {
             lpszOwnerNode: LPWSTR,
             dwFlags: u32,
             cbProperties: u32,
-            pProperties: PVOID,
+            pProperties: *mut void,
             cbRoProperties: u32,
-            pRoProperties: PVOID,
+            pRoProperties: *mut void,
         }
         const CLUSTER_GROUP_ENUM_ITEM_VERSION: u32 = 1;
         const CLUSTER_GROUP_ENUM_ITEM_VERSION_1: u32 = 1;
@@ -2076,9 +2076,9 @@ mod Windows {
             cbOwnerGroupId: u32,
             lpszOwnerGroupId: LPWSTR,
             cbProperties: u32,
-            pProperties: PVOID,
+            pProperties: *mut void,
             cbRoProperties: u32,
-            pRoProperties: PVOID,
+            pRoProperties: *mut void,
         }
         const CLUSTER_RESOURCE_ENUM_ITEM_VERSION: u32 = 1;
         const CLUSTER_RESOURCE_ENUM_ITEM_VERSION_1: u32 = 1;
@@ -3282,8 +3282,8 @@ mod Windows {
         extern fn PCLUSAPI_ADD_CLUSTER_GROUP_GROUPSET_DEPENDENCY_EX(hDependentGroupSet: HGROUPSET, hProviderGroupSet: HGROUPSET, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_ADD_CLUSTER_GROUP_TO_GROUP_GROUPSET_DEPENDENCY(hDependentGroup: HGROUP, hProviderGroupSet: HGROUPSET) -> u32;
         extern fn PCLUSAPI_ADD_CLUSTER_GROUP_TO_GROUP_GROUPSET_DEPENDENCY_EX(hDependentGroup: HGROUP, hProviderGroupSet: HGROUPSET, lpszReason: LPCWSTR) -> u32;
-        extern fn PCLUSAPI_ADD_CLUSTER_NODE(hCluster: HCLUSTER, lpszNodeName: PCWSTR, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: PVOID) -> HNODE;
-        extern fn PCLUSAPI_ADD_CLUSTER_NODE_EX(hCluster: HCLUSTER, lpszNodeName: PCWSTR, dwFlags: u32, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: PVOID) -> HNODE;
+        extern fn PCLUSAPI_ADD_CLUSTER_NODE(hCluster: HCLUSTER, lpszNodeName: PCWSTR, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: *mut void) -> HNODE;
+        extern fn PCLUSAPI_ADD_CLUSTER_NODE_EX(hCluster: HCLUSTER, lpszNodeName: PCWSTR, dwFlags: u32, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: *mut void) -> HNODE;
         extern fn PCLUSAPI_ADD_CLUSTER_RESOURCE_DEPENDENCY(hResource: HRESOURCE, hDependsOn: HRESOURCE) -> u32;
         extern fn PCLUSAPI_ADD_CLUSTER_RESOURCE_DEPENDENCY_EX(hResource: HRESOURCE, hDependsOn: HRESOURCE, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_ADD_CLUSTER_RESOURCE_NODE(hResource: HRESOURCE, hNode: HNODE) -> u32;
@@ -3306,11 +3306,11 @@ mod Windows {
         extern fn PCLUSAPI_CLUSTER_ADD_GROUP_TO_AFFINITY_RULE(hCluster: HCLUSTER, ruleName: LPCWSTR, hGroup: HGROUP) -> u32;
         extern fn PCLUSAPI_CLUSTER_ADD_GROUP_TO_GROUPSET_WITH_DOMAINS_EX(hGroupSet: HGROUPSET, hGroup: HGROUP, faultDomain: u32, updateDomain: u32, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_ADD_GROUP_TO_GROUP_GROUPSET(hGroupSet: HGROUPSET, hGroup: HGROUP) -> u32;
-        extern fn PCLUSAPI_CLUSTER_AFFINITY_RULE_CONTROL(hCluster: HCLUSTER, affinityRuleName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, cbInBufferSize: u32, lpOutBuffer: LPVOID, cbOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_AFFINITY_RULE_CONTROL(hCluster: HCLUSTER, affinityRuleName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, cbInBufferSize: u32, lpOutBuffer: *mut void, cbOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_CLOSE_ENUM(hEnum: HCLUSENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_CLOSE_ENUM_EX(hClusterEnum: HCLUSENUMEX) -> u32;
-        extern fn PCLUSAPI_CLUSTER_CONTROL(hCluster: HCLUSTER, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_CONTROL_EX(hCluster: HCLUSTER, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_CONTROL(hCluster: HCLUSTER, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_CONTROL_EX(hCluster: HCLUSTER, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_CREATE_AFFINITY_RULE(hCluster: HCLUSTER, ruleName: LPCWSTR, ruleType: CLUS_AFFINITY_RULE_TYPE) -> u32;
         extern fn PCLUSAPI_CLUSTER_ENUM(hEnum: HCLUSENUM, dwIndex: u32, lpdwType: LPDWORD, lpszName: LPWSTR, lpcchName: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_ENUM_EX(hClusterEnum: HCLUSENUMEX, dwIndex: u32, pItem: PCLUSTER_ENUM_ITEM, cbItem: LPDWORD) -> u32;
@@ -3318,36 +3318,36 @@ mod Windows {
         extern fn PCLUSAPI_CLUSTER_GET_ENUM_COUNT_EX(hClusterEnum: HCLUSENUMEX) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_CLOSE_ENUM(hGroupEnum: HGROUPENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_CLOSE_ENUM_EX(hGroupEnumEx: HGROUPENUMEX) -> u32;
-        extern fn PCLUSAPI_CLUSTER_GROUP_CONTROL(hGroup: HGROUP, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_GROUP_CONTROL_EX(hGroup: HGROUP, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_GROUP_CONTROL(hGroup: HGROUP, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_GROUP_CONTROL_EX(hGroup: HGROUP, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_ENUM(hGroupEnum: HGROUPENUM, dwIndex: u32, lpdwType: LPDWORD, lpszResourceName: LPWSTR, lpcchName: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_ENUM_EX(hGroupEnumEx: HGROUPENUMEX, dwIndex: u32, pItem: PCLUSTER_GROUP_ENUM_ITEM, cbItem: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_GET_ENUM_COUNT(hGroupEnum: HGROUPENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_GET_ENUM_COUNT_EX(hGroupEnumEx: HGROUPENUMEX) -> u32;
-        extern fn PCLUSAPI_CLUSTER_GROUP_GROUPSET_CONTROL(hGroupSet: HGROUPSET, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, cbInBufferSize: u32, lpOutBuffer: LPVOID, cbOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_GROUP_GROUPSET_CONTROL_EX(hGroupSet: HGROUPSET, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, cbInBufferSize: u32, lpOutBuffer: LPVOID, cbOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_GROUP_GROUPSET_CONTROL(hGroupSet: HGROUPSET, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, cbInBufferSize: u32, lpOutBuffer: *mut void, cbOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_GROUP_GROUPSET_CONTROL_EX(hGroupSet: HGROUPSET, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, cbInBufferSize: u32, lpOutBuffer: *mut void, cbOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_GROUP_OPEN_ENUM(hGroup: HGROUP, dwType: u32) -> HGROUPENUM;
         extern fn PCLUSAPI_CLUSTER_GROUP_OPEN_ENUM_EX(hCluster: HCLUSTER, lpszProperties: LPCWSTR, cbProperties: u32, lpszRoProperties: LPCWSTR, cbRoProperties: u32, dwFlags: u32) -> HGROUPENUMEX;
         extern fn PCLUSAPI_CLUSTER_NETWORK_CLOSE_ENUM(hNetworkEnum: HNETWORKENUM) -> u32;
-        extern fn PCLUSAPI_CLUSTER_NETWORK_CONTROL(hNetwork: HNETWORK, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_NETWORK_CONTROL_EX(hNetwork: HNETWORK, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_NETWORK_CONTROL(hNetwork: HNETWORK, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_NETWORK_CONTROL_EX(hNetwork: HNETWORK, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_NETWORK_ENUM(hNetworkEnum: HNETWORKENUM, dwIndex: u32, lpdwType: LPDWORD, lpszName: LPWSTR, lpcchName: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_NETWORK_GET_ENUM_COUNT(hNetworkEnum: HNETWORKENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_NETWORK_OPEN_ENUM(hNetwork: HNETWORK, dwType: u32) -> HNETWORKENUM;
-        extern fn PCLUSAPI_CLUSTER_NET_INTERFACE_CONTROL(hNetInterface: HNETINTERFACE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_NET_INTERFACE_CONTROL_EX(hNetInterface: HNETINTERFACE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_NET_INTERFACE_CONTROL(hNetInterface: HNETINTERFACE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_NET_INTERFACE_CONTROL_EX(hNetInterface: HNETINTERFACE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_CLOSE_ENUM(hNodeEnum: HNODEENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_CLOSE_ENUM_EX(hNodeEnum: HNODEENUMEX) -> u32;
-        extern fn PCLUSAPI_CLUSTER_NODE_CONTROL(hNode: HNODE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_NODE_CONTROL_EX(hNode: HNODE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_NODE_CONTROL(hNode: HNODE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_NODE_CONTROL_EX(hNode: HNODE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_ENUM(hNodeEnum: HNODEENUM, dwIndex: u32, lpdwType: LPDWORD, lpszName: LPWSTR, lpcchName: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_ENUM_EX(hNodeEnum: HNODEENUMEX, dwIndex: u32, pItem: PCLUSTER_ENUM_ITEM, cbItem: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_GET_ENUM_COUNT(hNodeEnum: HNODEENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_GET_ENUM_COUNT_EX(hNodeEnum: HNODEENUMEX) -> u32;
         extern fn PCLUSAPI_CLUSTER_NODE_OPEN_ENUM(hNode: HNODE, dwType: u32) -> HNODEENUM;
-        extern fn PCLUSAPI_CLUSTER_NODE_OPEN_ENUM_EX(hNode: HNODE, dwType: u32, pOptions: PVOID) -> HNODEENUMEX;
+        extern fn PCLUSAPI_CLUSTER_NODE_OPEN_ENUM_EX(hNode: HNODE, dwType: u32, pOptions: *mut void) -> HNODEENUMEX;
         extern fn PCLUSAPI_CLUSTER_OPEN_ENUM(hCluster: HCLUSTER, dwType: u32) -> HCLUSENUM;
-        extern fn PCLUSAPI_CLUSTER_OPEN_ENUM_EX(hCluster: HCLUSTER, dwType: u32, pOptions: PVOID) -> HCLUSENUMEX;
+        extern fn PCLUSAPI_CLUSTER_OPEN_ENUM_EX(hCluster: HCLUSTER, dwType: u32, pOptions: *mut void) -> HCLUSENUMEX;
         extern fn PCLUSAPI_CLUSTER_REG_CLOSE_KEY(hKey: HKEY) -> i32;
         extern fn PCLUSAPI_CLUSTER_REG_CREATE_BATCH(hKey: HKEY, pHREGBATCH: *mut HREGBATCH) -> i32;
         extern fn PCLUSAPI_CLUSTER_REG_CREATE_KEY(hKey: HKEY, lpszSubKey: LPCWSTR, dwOptions: u32, samDesired: REGSAM, lpSecurityAttributes: LPSECURITY_ATTRIBUTES, phkResult: PHKEY, lpdwDisposition: LPDWORD) -> i32;
@@ -3373,9 +3373,9 @@ mod Windows {
         extern fn PCLUSAPI_CLUSTER_REMOVE_GROUP_FROM_GROUPSET_EX(hGroupSet: HGROUPSET, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_CLOSE_ENUM(hResEnum: HRESENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_CLOSE_ENUM_EX(hResourceEnumEx: HRESENUMEX) -> u32;
-        extern fn PCLUSAPI_CLUSTER_RESOURCE_CONTROL(hResource: HRESOURCE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, cbInBufferSize: u32, lpOutBuffer: LPVOID, cbOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_RESOURCE_CONTROL_AS_USER_EX(hResource: HRESOURCE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, cbInBufferSize: u32, lpOutBuffer: LPVOID, cbOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
-        extern fn PCLUSAPI_CLUSTER_RESOURCE_CONTROL_EX(hResource: HRESOURCE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, cbInBufferSize: u32, lpOutBuffer: LPVOID, cbOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_RESOURCE_CONTROL(hResource: HRESOURCE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, cbInBufferSize: u32, lpOutBuffer: *mut void, cbOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_RESOURCE_CONTROL_AS_USER_EX(hResource: HRESOURCE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, cbInBufferSize: u32, lpOutBuffer: *mut void, cbOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_RESOURCE_CONTROL_EX(hResource: HRESOURCE, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, cbInBufferSize: u32, lpOutBuffer: *mut void, cbOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_ENUM(hResEnum: HRESENUM, dwIndex: u32, lpdwType: LPDWORD, lpszName: LPWSTR, lpcchName: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_ENUM_EX(hResourceEnumEx: HRESENUMEX, dwIndex: u32, pItem: PCLUSTER_RESOURCE_ENUM_ITEM, cbItem: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_GET_ENUM_COUNT(hResEnum: HRESENUM) -> u32;
@@ -3383,20 +3383,20 @@ mod Windows {
         extern fn PCLUSAPI_CLUSTER_RESOURCE_OPEN_ENUM(hResource: HRESOURCE, dwType: u32) -> HRESENUM;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_OPEN_ENUM_EX(hCluster: HCLUSTER, lpszProperties: LPCWSTR, cbProperties: u32, lpszRoProperties: LPCWSTR, cbRoProperties: u32, dwFlags: u32) -> HRESENUMEX;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CLOSE_ENUM(hResTypeEnum: HRESTYPEENUM) -> u32;
-        extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CONTROL(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
-        extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CONTROL_AS_USER_EX(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
-        extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CONTROL_EX(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: LPVOID, nInBufferSize: u32, lpOutBuffer: LPVOID, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CONTROL(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD) -> u32;
+        extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CONTROL_AS_USER_EX(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
+        extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_CONTROL_EX(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, hHostNode: HNODE, dwControlCode: u32, lpInBuffer: *mut void, nInBufferSize: u32, lpOutBuffer: *mut void, nOutBufferSize: u32, lpBytesReturned: LPDWORD, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_ENUM(hResTypeEnum: HRESTYPEENUM, dwIndex: u32, lpdwType: LPDWORD, lpszName: LPWSTR, lpcchName: LPDWORD) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_GET_ENUM_COUNT(hResTypeEnum: HRESTYPEENUM) -> u32;
         extern fn PCLUSAPI_CLUSTER_RESOURCE_TYPE_OPEN_ENUM(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR, dwType: u32) -> HRESTYPEENUM;
-        extern fn PCLUSAPI_CLUSTER_UPGRADE(hCluster: HCLUSTER, perform: BOOL, pfnProgressCallback: PCLUSTER_UPGRADE_PROGRESS_CALLBACK, pvCallbackArg: PVOID) -> u32;
-        extern fn PCLUSAPI_CREATE_CLUSTER(pConfig: PCREATE_CLUSTER_CONFIG, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: PVOID) -> HCLUSTER;
+        extern fn PCLUSAPI_CLUSTER_UPGRADE(hCluster: HCLUSTER, perform: BOOL, pfnProgressCallback: PCLUSTER_UPGRADE_PROGRESS_CALLBACK, pvCallbackArg: *mut void) -> u32;
+        extern fn PCLUSAPI_CREATE_CLUSTER(pConfig: PCREATE_CLUSTER_CONFIG, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: *mut void) -> HCLUSTER;
         extern fn PCLUSAPI_CREATE_CLUSTER_AVAILABILITY_SET(hCluster: HCLUSTER, lpAvailabilitySetName: LPCWSTR, pAvailabilitySetConfig: PCLUSTER_AVAILABILITY_SET_CONFIG) -> HGROUPSET;
-        extern fn PCLUSAPI_CREATE_CLUSTER_CNOLESS(pConfig: PCREATE_CLUSTER_CONFIG, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: PVOID) -> HCLUSTER;
+        extern fn PCLUSAPI_CREATE_CLUSTER_CNOLESS(pConfig: PCREATE_CLUSTER_CONFIG, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: *mut void) -> HCLUSTER;
         extern fn PCLUSAPI_CREATE_CLUSTER_GROUP(hCluster: HCLUSTER, lpszGroupName: LPCWSTR) -> HGROUP;
         extern fn PCLUSAPI_CREATE_CLUSTER_GROUPEX(hCluster: HCLUSTER, lpszGroupName: LPCWSTR, pGroupInfo: PCLUSTER_CREATE_GROUP_INFO) -> HGROUP;
         extern fn PCLUSAPI_CREATE_CLUSTER_GROUP_GROUPSET(hCluster: HCLUSTER, lpszGroupSetName: LPCWSTR) -> HGROUPSET;
-        extern fn PCLUSAPI_CREATE_CLUSTER_NAME_ACCOUNT(hCluster: HCLUSTER, pConfig: PCREATE_CLUSTER_NAME_ACCOUNT, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: PVOID) -> u32;
+        extern fn PCLUSAPI_CREATE_CLUSTER_NAME_ACCOUNT(hCluster: HCLUSTER, pConfig: PCREATE_CLUSTER_NAME_ACCOUNT, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: *mut void) -> u32;
         extern fn PCLUSAPI_CREATE_CLUSTER_NOTIFY_PORT(hChange: HCHANGE, hCluster: HCLUSTER, dwFilter: u32, dwNotifyKey: usize) -> HCHANGE;
         extern fn PCLUSAPI_CREATE_CLUSTER_NOTIFY_PORT_V2(hChange: HCHANGE, hCluster: HCLUSTER, Filters: *mut NOTIFY_FILTER_AND_TYPE, dwFilterCount: u32, dwNotifyKey: usize) -> HCHANGE;
         extern fn PCLUSAPI_CREATE_CLUSTER_RESOURCE(hGroup: HGROUP, lpszResourceName: LPCWSTR, lpszResourceType: LPCWSTR, dwFlags: u32) -> HRESOURCE;
@@ -3411,7 +3411,7 @@ mod Windows {
         extern fn PCLUSAPI_DELETE_CLUSTER_RESOURCE_EX(hResource: HRESOURCE, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_DELETE_CLUSTER_RESOURCE_TYPE(hCluster: HCLUSTER, lpszResourceTypeName: LPCWSTR) -> u32;
         extern fn PCLUSAPI_DELETE_CLUSTER_RESOURCE_TYPE_EX(hCluster: HCLUSTER, lpszTypeName: LPCWSTR, lpszReason: LPCWSTR) -> u32;
-        extern fn PCLUSAPI_DESTROY_CLUSTER(hCluster: HCLUSTER, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: PVOID, fdeleteVirtualComputerObjects: BOOL) -> u32;
+        extern fn PCLUSAPI_DESTROY_CLUSTER(hCluster: HCLUSTER, pfnProgressCallback: PCLUSTER_SETUP_PROGRESS_CALLBACK, pvCallbackArg: *mut void, fdeleteVirtualComputerObjects: BOOL) -> u32;
         extern fn PCLUSAPI_DESTROY_CLUSTER_GROUP(hGroup: HGROUP) -> u32;
         extern fn PCLUSAPI_DESTROY_CLUSTER_GROUP_EX(hGroup: HGROUP, lpszReason: LPCWSTR) -> u32;
         extern fn PCLUSAPI_EVICT_CLUSTER_NODE(hNode: HNODE) -> u32;
@@ -3471,7 +3471,7 @@ mod Windows {
         extern fn PCLUSAPI_PAUSE_CLUSTER_NODE(hNode: HNODE) -> u32;
         extern fn PCLUSAPI_PAUSE_CLUSTER_NODE_EX(hNode: HNODE, bDrainNode: BOOL, dwPauseFlags: u32, hNodeDrainTarget: HNODE) -> u32;
         extern fn PCLUSAPI_PAUSE_CLUSTER_NODE_EX2(hNode: HNODE, bDrainNode: BOOL, dwPauseFlags: u32, hNodeDrainTarget: HNODE, lpszReason: LPCWSTR) -> u32;
-        extern fn PCLUSAPI_PFN_REASON_HANDLER(lpParameter: LPVOID, hCluster: HCLUSTER, szReason: LPWSTR, lpSize: LPDWORD) -> BOOL;
+        extern fn PCLUSAPI_PFN_REASON_HANDLER(lpParameter: *mut void, hCluster: HCLUSTER, szReason: LPWSTR, lpSize: LPDWORD) -> BOOL;
         type PCLUSAPI_REASON_HANDLER = *mut CLUSAPI_REASON_HANDLER;
         extern fn PCLUSAPI_REGISTER_CLUSTER_NOTIFY(hChange: HCHANGE, dwFilterType: u32, hObject: HANDLE, dwNotifyKey: usize) -> u32;
         extern fn PCLUSAPI_REGISTER_CLUSTER_NOTIFY_V2(hChange: HCHANGE, Filter: NOTIFY_FILTER_AND_TYPE, hObject: HANDLE, dwNotifyKey: usize) -> u32;
@@ -3570,7 +3570,7 @@ mod Windows {
         extern fn PCLUSTER_REG_READ_BATCH_ADD_COMMAND(hRegReadBatch: HREGREADBATCH, wzSubkeyName: LPCWSTR, wzValueName: LPCWSTR) -> i32;
         extern fn PCLUSTER_REG_READ_BATCH_REPLY_NEXT_COMMAND(hRegReadBatchReply: HREGREADBATCHREPLY, pBatchCommand: *mut CLUSTER_READ_BATCH_COMMAND) -> i32;
         type PCLUSTER_RESOURCE_ENUM_ITEM = *mut CLUSTER_RESOURCE_ENUM_ITEM;
-        extern fn PCLUSTER_SETUP_PROGRESS_CALLBACK(pvCallbackArg: PVOID, eSetupPhase: CLUSTER_SETUP_PHASE, ePhaseType: CLUSTER_SETUP_PHASE_TYPE, ePhaseSeverity: CLUSTER_SETUP_PHASE_SEVERITY, dwPercentComplete: u32, lpszObjectName: PCWSTR, dwStatus: u32) -> BOOL;
+        extern fn PCLUSTER_SETUP_PROGRESS_CALLBACK(pvCallbackArg: *mut void, eSetupPhase: CLUSTER_SETUP_PHASE, ePhaseType: CLUSTER_SETUP_PHASE_TYPE, ePhaseSeverity: CLUSTER_SETUP_PHASE_SEVERITY, dwPercentComplete: u32, lpszObjectName: PCWSTR, dwStatus: u32) -> BOOL;
         extern fn PCLUSTER_SET_ACCOUNT_ACCESS(hCluster: HCLUSTER, szAccountSID: LPCWSTR, dwAccess: u32, dwControlType: u32) -> u32;
         type PCLUSTER_SET_PASSWORD_STATUS = *mut CLUSTER_SET_PASSWORD_STATUS;
         type PCLUSTER_SHARED_VOLUME_BACKUP_STATE = *mut CLUSTER_SHARED_VOLUME_BACKUP_STATE;
@@ -3583,7 +3583,7 @@ mod Windows {
         type PCLUSTER_SHARED_VOLUME_STATE = *mut CLUSTER_SHARED_VOLUME_STATE;
         type PCLUSTER_SHARED_VOLUME_STATE_INFO = *mut CLUSTER_SHARED_VOLUME_STATE_INFO;
         type PCLUSTER_SHARED_VOLUME_STATE_INFO_EX = *mut CLUSTER_SHARED_VOLUME_STATE_INFO_EX;
-        extern fn PCLUSTER_UPGRADE_PROGRESS_CALLBACK(pvCallbackArg: PVOID, eUpgradePhase: CLUSTER_UPGRADE_PHASE) -> BOOL;
+        extern fn PCLUSTER_UPGRADE_PROGRESS_CALLBACK(pvCallbackArg: *mut void, eUpgradePhase: CLUSTER_UPGRADE_PHASE) -> BOOL;
         type PCLUSTER_VALIDATE_CSV_FILENAME = *mut CLUSTER_VALIDATE_CSV_FILENAME;
         type PCLUSTER_VALIDATE_DIRECTORY = *mut CLUSTER_VALIDATE_DIRECTORY;
         type PCLUSTER_VALIDATE_NETNAME = *mut CLUSTER_VALIDATE_NETNAME;

@@ -76,12 +76,12 @@ mod Windows {
         struct LDAPMessage {
             lm_msgid: u32,
             lm_msgtype: u32,
-            lm_ber: PVOID,
+            lm_ber: *mut void,
             lm_chain: *mut LDAPMessage,
             lm_next: *mut LDAPMessage,
             lm_time: u32,
             Connection: PLDAP,
-            Request: PVOID,
+            Request: *mut void,
             lm_returncode: u32,
             lm_referral: u16,
             lm_chased: BOOLEAN,
@@ -394,7 +394,7 @@ mod Windows {
         extern "C" fn LdapUTF8ToUnicode(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lpSrcStr: PCSTR, cchSrc: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] lpDestStr: PWSTR, cchDest: i32) -> i32;
         #[library("WLDAP32.dll")]
         extern "C" fn LdapUnicodeToUTF8(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lpSrcStr: PCWSTR, cchSrc: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] lpDestStr: PSTR, cchDest: i32) -> i32;
-        extern fn NOTIFYOFNEWCONNECTION(PrimaryConnection: PLDAP, ReferralFromConnection: PLDAP, NewDN: PWCHAR, HostName: PCHAR, NewConnection: PLDAP, PortNumber: u32, SecAuthIdentity: PVOID, CurrentUser: PVOID, ErrorCodeFromBind: u32) -> BOOLEAN;
+        extern fn NOTIFYOFNEWCONNECTION(PrimaryConnection: PLDAP, ReferralFromConnection: PLDAP, NewDN: PWCHAR, HostName: PCHAR, NewConnection: PLDAP, PortNumber: u32, SecAuthIdentity: *mut void, CurrentUser: *mut void, ErrorCodeFromBind: u32) -> BOOLEAN;
         type PBERVAL = *mut LDAP_BERVAL;
         type PLDAP = *mut LDAP;
         type PLDAPControlA = *mut LDAPControlA;
@@ -411,7 +411,7 @@ mod Windows {
         type PLDAP_TIMEVAL = *mut LDAP_TIMEVAL;
         type PLDAP_VERSION_INFO = *mut LDAP_VERSION_INFO;
         extern fn QUERYCLIENTCERT(Connection: PLDAP, trusted_CAs: PSecPkgContext_IssuerListInfoEx, ppCertificate: *mut PCCERT_CONTEXT) -> BOOLEAN;
-        extern fn QUERYFORCONNECTION(PrimaryConnection: PLDAP, ReferralFromConnection: PLDAP, NewDN: PWCHAR, HostName: PCHAR, PortNumber: u32, SecAuthIdentity: PVOID, CurrentUserToken: PVOID, ConnectionToUse: *mut PLDAP) -> u32;
+        extern fn QUERYFORCONNECTION(PrimaryConnection: PLDAP, ReferralFromConnection: PLDAP, NewDN: PWCHAR, HostName: PCHAR, PortNumber: u32, SecAuthIdentity: *mut void, CurrentUserToken: *mut void, ConnectionToUse: *mut PLDAP) -> u32;
         extern fn VERIFYSERVERCERT(Connection: PLDAP, pServerCert: *mut PCCERT_CONTEXT) -> BOOLEAN;
         #[library("WLDAP32.dll")]
         extern "C" fn ber_bvfree(bv: *mut LDAP_BERVAL);

@@ -363,7 +363,6 @@ illustrates the "faithful, not curated" stance in miniature:
 | Reference (win32metadata) | In-house scrape | Why |
 | --- | --- | --- |
 | `dwflags: HEAP_FLAGS` | `dwflags: u32` | no synthetic `HEAP_FLAGS` flag-enum; faithful `DWORD` |
-| `-> *mut c_void` | `-> LPVOID` | preserves the source typedef name |
 | `HeapFree(lpmem: *const c_void)` | `*mut c_void` | source `LPVOID lpMem` is non-`const` — in-house is *more* faithful |
 | `SysAllocStringLen(strin: PCWSTR)` | `*const OLECHAR` | source is `const OLECHAR*`; `OLECHAR = u16` |
 
@@ -371,8 +370,11 @@ None of these change the ABI, and the hand-written `windows-strings` code compil
 against the more faithful names unchanged. (`HeapAlloc`'s `dwbytes: SIZE_T` originally
 stayed a named `SIZE_T`→`ULONG_PTR` arch-`cfg` alias chain here, but the pointer-sized
 collapse described above subsequently aligned it to `usize`, matching the reference —
-and removed the arch-split `ULONG_PTR = u32`/`usize` typedefs from the bindings.) This is
-the template for porting the remaining `tool_bindings` filters one crate at a time.
+and removed the arch-split `ULONG_PTR = u32`/`usize` typedefs from the bindings.
+Likewise `HeapAlloc`'s `-> LPVOID` return originally kept the named `type LPVOID =
+*mut c_void` alias, but the generic void-pointer collapse subsequently erased it to a
+bare `-> *mut c_void`, matching the reference.) This is the template for porting the
+remaining `tool_bindings` filters one crate at a time.
 
 ### Cutover status — which crates are on the in-house winmd
 
@@ -386,8 +388,9 @@ no cutover — it never depended on win32metadata in the first place.
 `windows-registry`, `windows-services`, `windows-threading`. Each diff is the same faithful-vs-curated
 shape: flag-enum newtypes collapse to `u32` (`HEAP_FLAGS`, `REG_SAM_FLAGS`→`REGSAM`,
 `FORMAT_MESSAGE_OPTIONS`, `LOAD_LIBRARY_FLAGS`, `REG_VALUE_TYPE`, …), `WIN32_ERROR`/`RPC_STATUS`
-consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`LPVOID`/`REGSAM`/
-`PTP_POOL = *mut TP_POOL` vs the curated `PWSTR`/`isize`), and opaque handles keep their real
+consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REGSAM`/
+`PTP_POOL = *mut TP_POOL` vs the curated `PWSTR`/`isize`), generic void-pointer aliases
+(`LPVOID`/`PVOID`) collapse to a bare `*mut c_void`, and opaque handles keep their real
 `*mut _TAG` shape. All ABI-identical. `windows-services` needed a one-line hand-code edit
 (`service_main`'s ignored `_args: *mut PWSTR` → `*mut LPWSTR`, the faithful spelling).
 
@@ -404,12 +407,19 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`LPV
    (`IID`/`CLSID`/`FMTID`/`UUID`→`GUID`) so the riid companion is the literal `*const GUID` the
    projection keys off. `IAgileReference::Resolve<T>()` and `IWeakReference::Resolve<T>()` now project
    byte-identically to the reference. **Note:** `windows-core` still does not fully cut over — the
-   remaining diffs are *separate* curation blockers below (void-pointer aliases, `RPC_STATUS`,
+   remaining diffs are *separate* curation blockers below (`RPC_STATUS`,
    `LOAD_LIBRARY_FLAGS`, an over-eager `FARPROC` arch-gate, and the `HINSTANCE`/`HMODULE` alias chain).
-2. **Void-pointer aliases (`LPVOID`/`PVOID`) and `RPC_STATUS` (blocks `windows-core`).** The reference
-   erases `LPVOID`/`PVOID`→`*mut c_void` (like `DWORD`→`u32`) and maps `RPC_STATUS` to a core intrinsic;
-   the faithful scrape keeps `type LPVOID = *mut c_void` / `type RPC_STATUS = i32` and references them.
-   ABI-identical, but not byte-identical — candidate for the same name-keyed collapse treatment.
+2. **Void-pointer aliases (`LPVOID`/`PVOID`) — RESOLVED; `RPC_STATUS` still open (blocks `windows-core`).**
+   The reference erases `LPVOID`/`PVOID`→`*mut c_void` (like `DWORD`→`u32`) and maps `RPC_STATUS` to a
+   core intrinsic. The void-pointer half is now handled by the same name-keyed everywhere-collapse:
+   `void_pointer_alias` maps `PVOID`/`LPVOID`/`PVOID64`→`*mut void` and `LPCVOID`/`PCVOID`/`LPCTVOID`
+   →`*const void` at every site (param, return, field, nested pointer), and the `type LPVOID = …`
+   definition is suppressed — matching the reference exactly (`HeapAlloc`/`CoTaskMemAlloc`/`EncodePointer`
+   now return a bare `*mut c_void`, and `SECURITY_ATTRIBUTES.lpSecurityDescriptor` is `*mut c_void`). A
+   `void*` *handle* (`HANDLE`) is excluded structurally and stays named (`type HANDLE = *mut void`),
+   preserving the semantic/noise distinction. Guarded by `test_clang void_alias`. `RPC_STATUS` remains:
+   the faithful scrape keeps `type RPC_STATUS = i32` where the reference has a core intrinsic — ABI-identical,
+   not byte-identical, and a candidate for a similar remap.
 3. **C-enum vs flag-enum modelling (blocks `windows-animation`, `windows-canvas`).** A real C `enum`
    like `CLSCTX`/`D3D11_CREATE_DEVICE_FLAG` is scraped as a named enum type, but a filter that pulls in
    only one *member constant* (`CLSCTX_INPROC_SERVER`) emits `pub const … : CLSCTX = 1` without the
@@ -1448,13 +1458,15 @@ metadata. Some confirm the direction; some are gaps to close.
      expensive macro re-evaluation is skipped in pass 1 (it only yields `const`s, never the target
      of a *type* reference), so the cost is one extra cheap AST walk per spec — parse is still once.
      - **Single-owner rule (the critical correctness constraint).** A name emitted by **more than
-       one** namespace is a namespace-local typedef artifact — the pointer aliases (`LPVOID`,
-       `PSHARED`, …) that every namespace independently re-emits — **not** an authoritative
-       cross-namespace owner. Such conflicting names are dropped from the table (`owners` stores
-       `Option<String>`, set to `None` on the second distinct owner) so they keep resolving
-       locally. Without this rule the first namespace to emit `LPVOID` would "win" it and every
-       other namespace's `LPVOID` reference would be wrongly qualified to it (observed regression:
-       `Gdi`'s `SetDeviceGammaRamp(lpRamp: LPVOID)` qualifying to `ToolHelp::LPVOID`). An
+       one** namespace is a namespace-local typedef artifact — the per-namespace aliases (e.g.
+       `PSHARED`, and formerly the void-pointer spellings before they were collapsed) that every
+       namespace independently re-emits — **not** an authoritative cross-namespace owner. Such
+       conflicting names are dropped from the table (`owners` stores `Option<String>`, set to
+       `None` on the second distinct owner) so they keep resolving locally. Without this rule the
+       first namespace to emit such an alias would "win" it and every other namespace's reference
+       would be wrongly qualified to it (the original regression was `Gdi`'s
+       `SetDeviceGammaRamp(lpRamp: LPVOID)` qualifying to `ToolHelp::LPVOID` — now moot, since
+       `LPVOID` collapses to a bare `*mut void` everywhere and is never emitted as a named type). An
        authoritative cross-namespace type has exactly one owner: its owner emits it from its header
        filter, every consumer resolves it via the map and never emits it.
      - **Validated byte-identical:** with `Gdi`+`HiDpi`+`ToolHelp` built in-house, the only diff
@@ -2649,47 +2661,45 @@ rule**, because conflating them is what makes external mapping files unmaintaina
   shape alone, need no name list, and are self-maintaining as the SDK grows.
 - **One name-keyed policy table** — `alias_policy(name) -> Option<AliasPolicy>` in
   `clang/cx.rs` is the *single source of truth* for the small set of aliases that structure
-  **cannot** disambiguate: a `void*` handle vs a `void*` data pointer are the same C type,
-  and `BSTR` and `LPCWSTR` are both `wchar_t*`. The `AliasPolicy` enum has exactly three
-  cases — `String { canonical, mut_name, const_name }` (the four string wrappers, kept named
-  for the projection; SAL flips the const variant), `CollapseVoid` (`PVOID`/`LPVOID`/… → raw
-  `*mut void`), and `KeepNamed` (`BSTR`). `collapse_pointer_alias_param` and
-  `apply_sal_constness` both consult this one table instead of the previous scattered
-  `normalize_string_alias` / `string_const_variant` / `is_generic_void_pointer` / inline
-  `if name == "BSTR"` predicates.
+  **cannot** disambiguate: `BSTR` and `LPCWSTR` are both `wchar_t*`. The `AliasPolicy` enum has
+  exactly two cases — `String { canonical, mut_name, const_name }` (the string wrappers, kept
+  named for the projection; SAL flips the const variant) and `KeepNamed` (`BSTR`).
+  `collapse_pointer_alias_param` and `apply_sal_constness` both consult this one table instead of
+  the previous scattered `normalize_string_alias` / `string_const_variant` / inline
+  `if name == "BSTR"` predicates. The generic void-pointer aliases (`PVOID`/`LPVOID`/…) are a
+  third name-keyed list, `void_pointer_alias`, but they collapse *everywhere* (in `to_type`, like
+  `fundamental_scalar` / `guid_alias`), not just at parameter sites, so they are handled before
+  the param-only policy table rather than inside it — a `void*` handle (`HANDLE`) is still
+  distinguished from a `void*` data pointer, but structurally (the handle stays named; only the
+  listed data-pointer spellings collapse).
 
 Adding a future opinionated alias (e.g. `VARIANT_BOOL`, `SAFEARRAY`) is now a single new row
 in `alias_policy`, and the audit of "where are we tipping the scales by name?" is that one
 function — not a hunt across the file.
 
-#### Future study: unwrap `LPVOID`/`PVOID` everywhere, like `DWORD` *(soon)*
+#### Generic void-pointer aliases collapse everywhere, like `DWORD` — DONE
 
-The `CollapseVoid` policy already recognises the generic void-pointer spellings
-(`PVOID`/`LPVOID`/`LPCVOID`/`PCVOID`/…), but it is consulted **only** by
-`collapse_pointer_alias_param` — i.e. at *parameter* sites. So a `PVOID` parameter collapses to
-`*mut void`, but a `PVOID`/`LPVOID` **return type** or **struct field** does not, and the
-`type LPVOID = *mut c_void` / `type PVOID = *mut c_void` **definitions** are still emitted. This
-is exactly the residue the `windows-core` cutover diff shows — `CoTaskMemAlloc(...) -> LPVOID`,
-`EncodePointer(...) -> PVOID`, and two dangling alias definitions — where the reference has a bare
-`*mut c_void` everywhere and no alias types.
+`PVOID`/`LPVOID`/`LPCVOID`/… are pure portability spellings of `void*` with no domain
+meaning — the pointer-world analog of `DWORD` (deviation #6, a spelling of `unsigned long`).
+They now collapse to the raw pointer they spell at **every** site (parameter, return, struct
+field, nested pointer), and no `type LPVOID = …` alias is emitted — matching the reference
+metadata, which has a bare `*mut c_void` everywhere and no such alias types.
 
-Collapsing them everywhere is a **natural extension of the existing philosophy**: `PVOID`/`LPVOID`
-are the pointer-world analog of `DWORD` (deviation #6) — pure portability spellings of `void*` with
-no domain meaning, exactly the way `DWORD` is a spelling of `unsigned long`. The crucial
-distinction the current design already draws — a `void*` *handle* (`HANDLE`) is **semantic** and
-stays named, while a `void*` *data pointer* (`PVOID`) is noise — is precisely the `HFILE`-vs-`DWORD`
-judgement `fundamental_scalar` makes, so the collapse stays name-keyed and auditable (only the
-generic-void spellings are listed; handles are excluded structurally).
+The collapse is name-keyed via `void_pointer_alias(name) -> Option<metadata::Type>` in
+`clang/cx.rs`: `PVOID`/`LPVOID`/`PVOID64` → `*mut void`, `LPCVOID`/`PCVOID`/`LPCTVOID` →
+`*const void` (the alias name carries the const-ness — there is no pointee to hold SAL const).
+It is consulted in both `CXType_Typedef` branches of `Type::to_type` (flat and namespaced),
+alongside `fundamental_scalar` / `guid_alias`, and the definition is suppressed in
+`clang/typedef.rs` — the same two-site shape every other everywhere-collapse uses. Because the
+collapse now happens in `to_type`, the old param-only `CollapseVoid` policy became redundant and
+was removed; `collapse_pointer_alias_param` no longer sees these aliases (they arrive already
+collapsed to a raw pointer).
 
-Implementation sketch: promote the `CollapseVoid` decision out of the param-only path into the
-general `CXType_Typedef` branch of `Type::to_type` (alongside `fundamental_scalar` / `guid_alias`),
-and suppress the `type LPVOID/PVOID = …` definition in `clang/typedef.rs` — the same two-site shape
-every other everywhere-collapse uses. The one nuance vs. `DWORD` is const-ness: the alias name
-carries it (there is no pointee to hold SAL const), so the collapse must resolve to the underlying
-pointer — `PVOID`/`LPVOID` → `*mut void`, `LPCVOID`/`PCVOID` → `*const void` — which the param path
-already does today via `underlying.to_type`. This would add (or broaden #5/#6 into) a ledger row:
-*generic void-pointer aliases collapse to `*mut`/`*const void` at every site, matching the
-reference*.
+The crucial distinction the design draws — a `void*` *handle* (`HANDLE`) is **semantic** and
+stays named (`type HANDLE = *mut void`), while a `void*` *data pointer* (`PVOID`) is noise — is
+precisely the `HFILE`-vs-`DWORD` judgement `fundamental_scalar` makes: only the generic-void
+spellings are listed; handles are excluded structurally. Guarded by `test_clang void_alias`
+(param/return/field/nested `LPVOID*` → `*mut *mut void`, plus the `HANDLE` stays-named case).
 
 #### Future study: move the collapse into `windows-bindgen` (keep RDL maximally faithful)
 

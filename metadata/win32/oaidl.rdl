@@ -54,7 +54,7 @@ mod Windows {
         }
         struct CLEANLOCALSTORAGE {
             pInterface: IUnknown,
-            pStorage: PVOID,
+            pStorage: *mut void,
             flags: u32,
         }
         #[library("")]
@@ -120,7 +120,7 @@ mod Windows {
             bstrDescription: BSTR,
             bstrHelpFile: BSTR,
             dwHelpContext: u32,
-            pvReserved: PVOID,
+            pvReserved: *mut void,
             pfnDeferredFillIn: *mut u8,
             scode: SCODE,
         }
@@ -308,13 +308,13 @@ mod Windows {
             fn GetSize(&self, pcbSize: *mut u32) -> HRESULT;
             fn GetTypeInfo(&self, ppTypeInfo: *mut ITypeInfo) -> HRESULT;
             fn GetField(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT) -> HRESULT;
-            fn GetFieldNoCopy(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT, ppvDataCArray: *mut PVOID) -> HRESULT;
+            fn GetFieldNoCopy(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT, ppvDataCArray: *mut *mut void) -> HRESULT;
             fn PutField(&self, wFlags: u32, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
             fn PutFieldNoCopy(&self, wFlags: u32, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
             fn GetFieldNames(&self, #[in] #[out] pcNames: *mut u32, rgBstrNames: *mut BSTR) -> HRESULT;
             fn IsMatchingType(&self, pRecordInfo: IRecordInfo) -> BOOL;
-            fn RecordCreate(&self) -> PVOID;
-            fn RecordCreateCopy(&self, pvSource: *const void, ppvDest: *mut PVOID) -> HRESULT;
+            fn RecordCreate(&self) -> *mut void;
+            fn RecordCreateCopy(&self, pvSource: *const void, ppvDest: *mut *mut void) -> HRESULT;
             fn RecordDestroy(&self, pvRecord: *const void) -> HRESULT;
         }
         #[guid(0xdf0b3d60_548f_101b_8e65_08002b2bd119)]
@@ -349,7 +349,7 @@ mod Windows {
             fn GetDocumentation(&self, memid: MEMBERID, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
             fn GetDllEntry(&self, memid: MEMBERID, invKind: INVOKEKIND, pBstrDllName: *mut BSTR, pBstrName: *mut BSTR, pwOrdinal: *mut u16) -> HRESULT;
             fn GetRefTypeInfo(&self, hRefType: HREFTYPE, ppTInfo: *mut ITypeInfo) -> HRESULT;
-            fn AddressOfMember(&self, memid: MEMBERID, invKind: INVOKEKIND, ppv: *mut PVOID) -> HRESULT;
+            fn AddressOfMember(&self, memid: MEMBERID, invKind: INVOKEKIND, ppv: *mut *mut void) -> HRESULT;
             fn CreateInstance(&self, pUnkOuter: IUnknown, riid: *const GUID, #[Windows::Win32::Foundation::Metadata::ComOutPtr] ppvObj: *mut *mut void) -> HRESULT;
             fn GetMops(&self, memid: MEMBERID, pBstrMops: *mut BSTR) -> HRESULT;
             fn GetContainingTypeLib(&self, ppTLib: *mut ITypeLib, pIndex: *mut u32) -> HRESULT;
@@ -480,7 +480,7 @@ mod Windows {
             fFeatures: u16,
             cbElements: u32,
             cLocks: u32,
-            pvData: PVOID,
+            pvData: *mut void,
             rgsabound: [SAFEARRAYBOUND; 1],
         }
         struct SAFEARRAYBOUND {
@@ -681,7 +681,7 @@ mod Windows {
                         ppdispVal: *mut IDispatch,
                         pparray: *mut *mut SAFEARRAY,
                         pvarVal: *mut VARIANT,
-                        byref: PVOID,
+                        byref: *mut void,
                         cVal: i8,
                         uiVal: u16,
                         ulVal: u32,
@@ -696,7 +696,7 @@ mod Windows {
                         pintVal: *mut i32,
                         puintVal: *mut u32,
                         Anonymous: struct {
-                            pvRecord: PVOID,
+                            pvRecord: *mut void,
                             pRecInfo: IRecordInfo,
                         },
                     },

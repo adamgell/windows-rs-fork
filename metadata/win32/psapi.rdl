@@ -11,7 +11,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern "C" fn K32EmptyWorkingSet(hProcess: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern "C" fn K32EnumDeviceDrivers(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] lpImageBase: *mut LPVOID, cb: u32, lpcbNeeded: *mut u32) -> BOOL;
+        extern "C" fn K32EnumDeviceDrivers(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] lpImageBase: *mut *mut void, cb: u32, lpcbNeeded: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern "C" fn K32EnumPageFilesA(pCallBackRoutine: PENUM_PAGE_FILE_CALLBACKA, pContext: *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -68,12 +68,12 @@ mod Windows {
         const LIST_MODULES_DEFAULT: u32 = 0;
         type LPMODULEINFO = *mut MODULEINFO;
         struct MODULEINFO {
-            lpBaseOfDll: LPVOID,
+            lpBaseOfDll: *mut void,
             SizeOfImage: u32,
-            EntryPoint: LPVOID,
+            EntryPoint: *mut void,
         }
-        extern fn PENUM_PAGE_FILE_CALLBACKA(pContext: LPVOID, pPageFileInfo: PENUM_PAGE_FILE_INFORMATION, lpFilename: LPCSTR) -> BOOL;
-        extern fn PENUM_PAGE_FILE_CALLBACKW(pContext: LPVOID, pPageFileInfo: PENUM_PAGE_FILE_INFORMATION, lpFilename: LPCWSTR) -> BOOL;
+        extern fn PENUM_PAGE_FILE_CALLBACKA(pContext: *mut void, pPageFileInfo: PENUM_PAGE_FILE_INFORMATION, lpFilename: LPCSTR) -> BOOL;
+        extern fn PENUM_PAGE_FILE_CALLBACKW(pContext: *mut void, pPageFileInfo: PENUM_PAGE_FILE_INFORMATION, lpFilename: LPCWSTR) -> BOOL;
         type PENUM_PAGE_FILE_INFORMATION = *mut ENUM_PAGE_FILE_INFORMATION;
         type PERFORMACE_INFORMATION = PERFORMANCE_INFORMATION;
         struct PERFORMANCE_INFORMATION {
@@ -162,7 +162,7 @@ mod Windows {
             },
         }
         struct PSAPI_WORKING_SET_EX_INFORMATION {
-            VirtualAddress: PVOID,
+            VirtualAddress: *mut void,
             VirtualAttributes: PSAPI_WORKING_SET_EX_BLOCK,
         }
         struct PSAPI_WORKING_SET_INFORMATION {
@@ -170,8 +170,8 @@ mod Windows {
             WorkingSetInfo: [PSAPI_WORKING_SET_BLOCK; 1],
         }
         struct PSAPI_WS_WATCH_INFORMATION {
-            FaultingPc: LPVOID,
-            FaultingVa: LPVOID,
+            FaultingPc: *mut void,
+            FaultingVa: *mut void,
         }
         struct PSAPI_WS_WATCH_INFORMATION_EX {
             BasicInfo: PSAPI_WS_WATCH_INFORMATION,

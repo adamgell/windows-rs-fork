@@ -4,16 +4,16 @@ mod Windows {
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
         const APPCRASH_EVENT: String = "APPCRASH";
         type HREPORT = HANDLE;
-        type HREPORTSTORE = PVOID;
+        type HREPORTSTORE = *mut void;
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
         const PACKAGED_APPCRASH_EVENT: String = "MoAppCrash";
         type PCWER_DUMP_CUSTOM_OPTIONS_V3 = *const WER_DUMP_CUSTOM_OPTIONS_V3;
         type PCWER_REPORT_INFORMATION_V4 = *const WER_REPORT_INFORMATION_V4;
         type PCWER_REPORT_INFORMATION_V5 = *const WER_REPORT_INFORMATION_V5;
-        extern fn PFN_WER_RUNTIME_EXCEPTION_DEBUGGER_LAUNCH(pContext: PVOID, pExceptionInformation: PWER_RUNTIME_EXCEPTION_INFORMATION, pbIsCustomDebugger: PBOOL, pwszDebuggerLaunch: PWSTR, pchDebuggerLaunch: PDWORD, pbIsDebuggerAutolaunch: PBOOL) -> HRESULT;
-        extern fn PFN_WER_RUNTIME_EXCEPTION_EVENT(pContext: PVOID, pExceptionInformation: PWER_RUNTIME_EXCEPTION_INFORMATION, pbOwnershipClaimed: *mut BOOL, pwszEventName: PWSTR, pchSize: PDWORD, pdwSignatureCount: PDWORD) -> HRESULT;
-        extern fn PFN_WER_RUNTIME_EXCEPTION_EVENT_SIGNATURE(pContext: PVOID, pExceptionInformation: PWER_RUNTIME_EXCEPTION_INFORMATION, dwIndex: u32, pwszName: PWSTR, pchName: PDWORD, pwszValue: PWSTR, pchValue: PDWORD) -> HRESULT;
-        type PHREPORTSTORE = *mut PVOID;
+        extern fn PFN_WER_RUNTIME_EXCEPTION_DEBUGGER_LAUNCH(pContext: *mut void, pExceptionInformation: PWER_RUNTIME_EXCEPTION_INFORMATION, pbIsCustomDebugger: PBOOL, pwszDebuggerLaunch: PWSTR, pchDebuggerLaunch: PDWORD, pbIsDebuggerAutolaunch: PBOOL) -> HRESULT;
+        extern fn PFN_WER_RUNTIME_EXCEPTION_EVENT(pContext: *mut void, pExceptionInformation: PWER_RUNTIME_EXCEPTION_INFORMATION, pbOwnershipClaimed: *mut BOOL, pwszEventName: PWSTR, pchSize: PDWORD, pdwSignatureCount: PDWORD) -> HRESULT;
+        extern fn PFN_WER_RUNTIME_EXCEPTION_EVENT_SIGNATURE(pContext: *mut void, pExceptionInformation: PWER_RUNTIME_EXCEPTION_INFORMATION, dwIndex: u32, pwszName: PWSTR, pchName: PDWORD, pwszValue: PWSTR, pchValue: PDWORD) -> HRESULT;
+        type PHREPORTSTORE = *mut *mut void;
         type PWER_DUMP_CUSTOM_OPTIONS = *mut WER_DUMP_CUSTOM_OPTIONS;
         type PWER_DUMP_CUSTOM_OPTIONS_V2 = *mut WER_DUMP_CUSTOM_OPTIONS_V2;
         type PWER_DUMP_CUSTOM_OPTIONS_V3 = *mut WER_DUMP_CUSTOM_OPTIONS_V3;
@@ -89,7 +89,7 @@ mod Windows {
             wzPreferredModuleList: [u16; 256],
             dwPreferredModuleResetFlags: u32,
             dwOtherModuleResetFlags: u32,
-            pvDumpKey: PVOID,
+            pvDumpKey: *mut void,
             hSnapshot: HANDLE,
             dwThreadID: u32,
         }
@@ -409,7 +409,7 @@ mod Windows {
         #[library("wer.dll")]
         extern "C" fn WerStoreGetSizeOnDisk(hReportStore: HREPORTSTORE, pqwSizeInBytes: *mut u64) -> HRESULT;
         #[library("wer.dll")]
-        extern "C" fn WerStoreOpen(repStoreType: REPORT_STORE_TYPES, phReportStore: *mut PVOID) -> HRESULT;
+        extern "C" fn WerStoreOpen(repStoreType: REPORT_STORE_TYPES, phReportStore: *mut *mut void) -> HRESULT;
         #[library("wer.dll")]
         extern "C" fn WerStorePurge() -> HRESULT;
         #[library("wer.dll")]

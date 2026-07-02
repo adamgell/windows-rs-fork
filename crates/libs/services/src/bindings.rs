@@ -6,13 +6,12 @@ pub type LPHANDLER_FUNCTION_EX = Option<
     unsafe extern "system" fn(
         dwcontrol: u32,
         dweventtype: u32,
-        lpeventdata: LPVOID,
-        lpcontext: LPVOID,
+        lpeventdata: *mut core::ffi::c_void,
+        lpcontext: *mut core::ffi::c_void,
     ) -> u32,
 >;
 pub type LPSERVICE_MAIN_FUNCTIONW =
     Option<unsafe extern "system" fn(dwnumservicesargs: u32, lpserviceargvectors: *mut LPWSTR)>;
-pub type LPVOID = *mut core::ffi::c_void;
 pub type LPWSTR = *mut u16;
 pub const NO_ERROR: u32 = 0;
 pub type PCWSTR = *const u16;

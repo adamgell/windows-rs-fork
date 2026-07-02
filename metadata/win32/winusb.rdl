@@ -1,11 +1,11 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        type PWINUSB_INTERFACE_HANDLE = *mut PVOID;
-        type PWINUSB_ISOCH_BUFFER_HANDLE = *mut PVOID;
+        type PWINUSB_INTERFACE_HANDLE = *mut *mut void;
+        type PWINUSB_ISOCH_BUFFER_HANDLE = *mut *mut void;
         type PWINUSB_SETUP_PACKET = *mut WINUSB_SETUP_PACKET;
-        type WINUSB_INTERFACE_HANDLE = PVOID;
-        type WINUSB_ISOCH_BUFFER_HANDLE = PVOID;
+        type WINUSB_INTERFACE_HANDLE = *mut void;
+        type WINUSB_ISOCH_BUFFER_HANDLE = *mut void;
         #[packed(1)]
         struct WINUSB_SETUP_PACKET {
             RequestType: u8,
@@ -25,7 +25,7 @@ mod Windows {
         #[library("WINUSB.DLL")]
         extern fn WinUsb_GetAdjustedFrameNumber(#[in] #[out] CurrentFrameNumber: *mut u32, TimeStamp: LARGE_INTEGER) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_GetAssociatedInterface(InterfaceHandle: WINUSB_INTERFACE_HANDLE, AssociatedInterfaceIndex: u8, AssociatedInterfaceHandle: *mut PVOID) -> BOOL;
+        extern fn WinUsb_GetAssociatedInterface(InterfaceHandle: WINUSB_INTERFACE_HANDLE, AssociatedInterfaceIndex: u8, AssociatedInterfaceHandle: *mut *mut void) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_GetCurrentAlternateSetting(InterfaceHandle: WINUSB_INTERFACE_HANDLE, SettingNumber: *mut u8) -> BOOL;
         #[library("WINUSB.DLL")]
@@ -41,7 +41,7 @@ mod Windows {
         #[library("WINUSB.DLL")]
         extern fn WinUsb_GetPowerPolicy(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PolicyType: u32, #[in] #[out] ValueLength: *mut u32, Value: *mut void) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_Initialize(DeviceHandle: HANDLE, InterfaceHandle: *mut PVOID) -> BOOL;
+        extern fn WinUsb_Initialize(DeviceHandle: HANDLE, InterfaceHandle: *mut *mut void) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_ParseConfigurationDescriptor(ConfigurationDescriptor: *const USB_CONFIGURATION_DESCRIPTOR, StartPosition: *const void, InterfaceNumber: i32, AlternateSetting: i32, InterfaceClass: i32, InterfaceSubClass: i32, InterfaceProtocol: i32) -> PUSB_INTERFACE_DESCRIPTOR;
         #[library("WINUSB.DLL")]
@@ -61,7 +61,7 @@ mod Windows {
         #[library("WINUSB.DLL")]
         extern fn WinUsb_ReadPipe(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, Buffer: *mut u8, BufferLength: u32, #[opt] LengthTransferred: *mut u32, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_RegisterIsochBuffer(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[in] #[out] Buffer: *mut u8, BufferLength: u32, IsochBufferHandle: *mut PVOID) -> BOOL;
+        extern fn WinUsb_RegisterIsochBuffer(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[in] #[out] Buffer: *mut u8, BufferLength: u32, IsochBufferHandle: *mut *mut void) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_ResetPipe(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8) -> BOOL;
         #[library("WINUSB.DLL")]

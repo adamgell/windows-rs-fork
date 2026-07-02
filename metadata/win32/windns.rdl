@@ -204,7 +204,7 @@ mod Windows {
         struct DNS_QUERY_CANCEL {
             Reserved: [i8; 32],
         }
-        extern fn DNS_QUERY_COMPLETION_ROUTINE(pQueryContext: PVOID, pQueryResults: PDNS_QUERY_RESULT);
+        extern fn DNS_QUERY_COMPLETION_ROUTINE(pQueryContext: *mut void, pQueryResults: PDNS_QUERY_RESULT);
         const DNS_QUERY_DISABLE_IDN_ENCODING: u32 = 2097152;
         const DNS_QUERY_DNSSEC_CHECKING_DISABLED: u32 = 33554432;
         const DNS_QUERY_DNSSEC_OK: u32 = 16777216;
@@ -270,7 +270,7 @@ mod Windows {
             pDnsServerList: PDNS_ADDR_ARRAY,
             InterfaceIndex: u32,
             pQueryCompletionCallback: PDNS_QUERY_COMPLETION_ROUTINE,
-            pQueryContext: PVOID,
+            pQueryContext: *mut void,
         }
         struct DNS_QUERY_REQUEST3 {
             Version: u32,
@@ -280,7 +280,7 @@ mod Windows {
             pDnsServerList: PDNS_ADDR_ARRAY,
             InterfaceIndex: u32,
             pQueryCompletionCallback: PDNS_QUERY_COMPLETION_ROUTINE,
-            pQueryContext: PVOID,
+            pQueryContext: *mut void,
             IsNetworkQueryRequired: BOOL,
             RequiredNetworkIndex: u32,
             cCustomServers: u32,
@@ -295,7 +295,7 @@ mod Windows {
             QueryStatus: DNS_STATUS,
             QueryOptions: u64,
             pQueryRecords: PDNS_RECORD,
-            Reserved: PVOID,
+            Reserved: *mut void,
         }
         const DNS_QUERY_RESULTS_VERSION1: u32 = 1;
         const DNS_QUERY_RETURN_MESSAGE: u32 = 512;
@@ -337,7 +337,7 @@ mod Windows {
             pFirstRR: PDNS_RECORD,
             pLastRR: PDNS_RECORD,
         }
-        extern fn DNS_SERVICE_BROWSE_CALLBACK(Status: u32, pQueryContext: PVOID, pDnsRecord: PDNS_RECORD);
+        extern fn DNS_SERVICE_BROWSE_CALLBACK(Status: u32, pQueryContext: *mut void, pDnsRecord: PDNS_RECORD);
         struct DNS_SERVICE_BROWSE_REQUEST {
             Version: u32,
             InterfaceIndex: u32,
@@ -346,10 +346,10 @@ mod Windows {
                 pBrowseCallback: PDNS_SERVICE_BROWSE_CALLBACK,
                 pBrowseCallbackV2: *mut u8,
             },
-            pQueryContext: PVOID,
+            pQueryContext: *mut void,
         }
         struct DNS_SERVICE_CANCEL {
-            reserved: PVOID,
+            reserved: *mut void,
         }
         struct DNS_SERVICE_INSTANCE {
             pszInstanceName: LPWSTR,
@@ -364,23 +364,23 @@ mod Windows {
             values: *mut PWSTR,
             dwInterfaceIndex: u32,
         }
-        extern fn DNS_SERVICE_REGISTER_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn DNS_SERVICE_REGISTER_COMPLETE(Status: u32, pQueryContext: *mut void, pInstance: PDNS_SERVICE_INSTANCE);
         struct DNS_SERVICE_REGISTER_REQUEST {
             Version: u32,
             InterfaceIndex: u32,
             pServiceInstance: PDNS_SERVICE_INSTANCE,
             pRegisterCompletionCallback: PDNS_SERVICE_REGISTER_COMPLETE,
-            pQueryContext: PVOID,
+            pQueryContext: *mut void,
             hCredentials: HANDLE,
             unicastEnabled: BOOL,
         }
-        extern fn DNS_SERVICE_RESOLVE_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn DNS_SERVICE_RESOLVE_COMPLETE(Status: u32, pQueryContext: *mut void, pInstance: PDNS_SERVICE_INSTANCE);
         struct DNS_SERVICE_RESOLVE_REQUEST {
             Version: u32,
             InterfaceIndex: u32,
             QueryName: PWSTR,
             pResolveCompletionCallback: PDNS_SERVICE_RESOLVE_COMPLETE,
-            pQueryContext: PVOID,
+            pQueryContext: *mut void,
         }
         const DNS_UPDATE_CACHE_SECURITY_CONTEXT: u32 = 512;
         const DNS_UPDATE_FORCE_SECURITY_NEGO: u32 = 2048;
@@ -489,11 +489,11 @@ mod Windows {
         #[library("DNSAPI.dll")]
         extern fn DnsQueryRawResultFree(queryResults: *mut DNS_QUERY_RAW_RESULT);
         #[library("DNSAPI.dll")]
-        extern fn DnsQuery_A(pszName: PCSTR, wType: u16, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
+        extern fn DnsQuery_A(pszName: PCSTR, wType: u16, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsQuery_UTF8(pszName: PCSTR, wType: u16, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
+        extern fn DnsQuery_UTF8(pszName: PCSTR, wType: u16, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
-        extern fn DnsQuery_W(pszName: PCWSTR, wType: u16, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut PVOID) -> DNS_STATUS;
+        extern fn DnsQuery_W(pszName: PCWSTR, wType: u16, Options: u32, #[in] #[out] #[opt] pExtra: *mut void, ppQueryResults: *mut PDNS_RECORD, pReserved: *mut *mut void) -> DNS_STATUS;
         #[library("DNSAPI.dll")]
         extern fn DnsRecordCompare(pRecord1: *const DNS_RECORDA, pRecord2: *const DNS_RECORDA) -> BOOL;
         #[library("DNSAPI.dll")]
@@ -558,12 +558,12 @@ mod Windows {
         }
         const IP6_ADDRESS_STRING_BUFFER_LENGTH: u32 = 65;
         const IP6_ADDRESS_STRING_LENGTH: u32 = 65;
-        extern fn MDNS_QUERY_CALLBACK(pQueryContext: PVOID, pQueryHandle: PMDNS_QUERY_HANDLE, pQueryResults: PDNS_QUERY_RESULT);
+        extern fn MDNS_QUERY_CALLBACK(pQueryContext: *mut void, pQueryHandle: PMDNS_QUERY_HANDLE, pQueryResults: PDNS_QUERY_RESULT);
         struct MDNS_QUERY_HANDLE {
             nameBuf: [u16; 256],
             wType: u16,
-            pSubscription: PVOID,
-            pWnfCallbackParams: PVOID,
+            pSubscription: *mut void,
+            pWnfCallbackParams: *mut void,
             stateNameData: [u32; 2],
         }
         struct MDNS_QUERY_REQUEST {
@@ -574,7 +574,7 @@ mod Windows {
             QueryOptions: u64,
             InterfaceIndex: u32,
             pQueryCallback: PMDNS_QUERY_CALLBACK,
-            pQueryContext: PVOID,
+            pQueryContext: *mut void,
             fAnswerReceived: BOOL,
             ulResendCount: u32,
         }
@@ -582,23 +582,23 @@ mod Windows {
         type PDNS_CONNECTION_PROXY_INFO = *mut DNS_CONNECTION_PROXY_INFO;
         type PDNS_CONNECTION_PROXY_INFO_EX = *mut DNS_CONNECTION_PROXY_INFO_EX;
         type PDNS_QUERY_CANCEL = *mut DNS_QUERY_CANCEL;
-        extern fn PDNS_QUERY_COMPLETION_ROUTINE(pQueryContext: PVOID, pQueryResults: PDNS_QUERY_RESULT);
+        extern fn PDNS_QUERY_COMPLETION_ROUTINE(pQueryContext: *mut void, pQueryResults: PDNS_QUERY_RESULT);
         type PDNS_QUERY_REQUEST = *mut DNS_QUERY_REQUEST;
         type PDNS_QUERY_REQUEST3 = *mut DNS_QUERY_REQUEST3;
         type PDNS_QUERY_RESULT = *mut DNS_QUERY_RESULT;
         type PDNS_RRSET = *mut DNS_RRSET;
-        extern fn PDNS_SERVICE_BROWSE_CALLBACK(Status: u32, pQueryContext: PVOID, pDnsRecord: PDNS_RECORD);
+        extern fn PDNS_SERVICE_BROWSE_CALLBACK(Status: u32, pQueryContext: *mut void, pDnsRecord: PDNS_RECORD);
         type PDNS_SERVICE_BROWSE_REQUEST = *mut DNS_SERVICE_BROWSE_REQUEST;
         type PDNS_SERVICE_CANCEL = *mut DNS_SERVICE_CANCEL;
         type PDNS_SERVICE_INSTANCE = *mut DNS_SERVICE_INSTANCE;
-        extern fn PDNS_SERVICE_REGISTER_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn PDNS_SERVICE_REGISTER_COMPLETE(Status: u32, pQueryContext: *mut void, pInstance: PDNS_SERVICE_INSTANCE);
         type PDNS_SERVICE_REGISTER_REQUEST = *mut DNS_SERVICE_REGISTER_REQUEST;
-        extern fn PDNS_SERVICE_RESOLVE_COMPLETE(Status: u32, pQueryContext: PVOID, pInstance: PDNS_SERVICE_INSTANCE);
+        extern fn PDNS_SERVICE_RESOLVE_COMPLETE(Status: u32, pQueryContext: *mut void, pInstance: PDNS_SERVICE_INSTANCE);
         type PDNS_SERVICE_RESOLVE_REQUEST = *mut DNS_SERVICE_RESOLVE_REQUEST;
         type PDNS_WIRE_QUESTION = *mut DNS_WIRE_QUESTION;
         type PDNS_WIRE_RECORD = *mut DNS_WIRE_RECORD;
         type PIP4_ARRAY = *mut IP4_ARRAY;
-        extern fn PMDNS_QUERY_CALLBACK(pQueryContext: PVOID, pQueryHandle: PMDNS_QUERY_HANDLE, pQueryResults: PDNS_QUERY_RESULT);
+        extern fn PMDNS_QUERY_CALLBACK(pQueryContext: *mut void, pQueryHandle: PMDNS_QUERY_HANDLE, pQueryResults: PDNS_QUERY_RESULT);
         type PMDNS_QUERY_HANDLE = *mut MDNS_QUERY_HANDLE;
         type PMDNS_QUERY_REQUEST = *mut MDNS_QUERY_REQUEST;
     }

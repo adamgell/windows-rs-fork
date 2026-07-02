@@ -4,7 +4,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn AddDllDirectory(NewDirectory: PCWSTR) -> DLL_DIRECTORY_COOKIE;
         const CURRENT_IMPORT_REDIRECTION_VERSION: u32 = 1;
-        type DLL_DIRECTORY_COOKIE = PVOID;
+        type DLL_DIRECTORY_COOKIE = *mut void;
         const DONT_RESOLVE_DLL_REFERENCES: u32 = 1;
         #[library("KERNEL32.dll")]
         extern fn DisableThreadLibraryCalls(hLibModule: HMODULE) -> BOOL;
@@ -97,10 +97,10 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn LoadStringW(#[opt] hInstance: HINSTANCE, uID: u32, lpBuffer: PWSTR, cchBufferMax: i32) -> i32;
         #[library("KERNEL32.dll")]
-        extern fn LockResource(hResData: HGLOBAL) -> LPVOID;
+        extern fn LockResource(hResData: HGLOBAL) -> *mut void;
         type PCREDIRECTION_DESCRIPTOR = *const REDIRECTION_DESCRIPTOR;
         type PCREDIRECTION_FUNCTION_DESCRIPTOR = *const REDIRECTION_FUNCTION_DESCRIPTOR;
-        type PDLL_DIRECTORY_COOKIE = *mut PVOID;
+        type PDLL_DIRECTORY_COOKIE = *mut *mut void;
         type PENUMUILANG = *mut ENUMUILANG;
         extern fn PGET_MODULE_HANDLE_EXA(dwFlags: u32, lpModuleName: LPCSTR, phModule: *mut HMODULE) -> BOOL;
         extern fn PGET_MODULE_HANDLE_EXW(dwFlags: u32, lpModuleName: LPCWSTR, phModule: *mut HMODULE) -> BOOL;
@@ -114,7 +114,7 @@ mod Windows {
         struct REDIRECTION_FUNCTION_DESCRIPTOR {
             DllName: PCSTR,
             FunctionName: PCSTR,
-            RedirectionTarget: PVOID,
+            RedirectionTarget: *mut void,
         }
         const RESOURCE_ENUM_LN: u32 = 1;
         const RESOURCE_ENUM_MODULE_EXACT: u32 = 16;

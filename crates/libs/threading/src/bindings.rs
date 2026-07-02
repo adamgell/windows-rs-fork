@@ -11,12 +11,16 @@ windows_link::link!("kernel32.dll" "system" fn TrySubmitThreadpoolCallback(pfns 
 pub type BOOL = i32;
 pub type PTP_CALLBACK_INSTANCE = *mut TP_CALLBACK_INSTANCE;
 pub type PTP_CLEANUP_GROUP = *mut TP_CLEANUP_GROUP;
-pub type PTP_CLEANUP_GROUP_CANCEL_CALLBACK =
-    Option<unsafe extern "system" fn(objectcontext: PVOID, cleanupcontext: PVOID)>;
+pub type PTP_CLEANUP_GROUP_CANCEL_CALLBACK = Option<
+    unsafe extern "system" fn(
+        objectcontext: *mut core::ffi::c_void,
+        cleanupcontext: *mut core::ffi::c_void,
+    ),
+>;
 pub type PTP_POOL = *mut TP_POOL;
-pub type PTP_SIMPLE_CALLBACK =
-    Option<unsafe extern "system" fn(instance: PTP_CALLBACK_INSTANCE, context: PVOID)>;
-pub type PVOID = *mut core::ffi::c_void;
+pub type PTP_SIMPLE_CALLBACK = Option<
+    unsafe extern "system" fn(instance: PTP_CALLBACK_INSTANCE, context: *mut core::ffi::c_void),
+>;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct TP_CALLBACK_ENVIRON_V3 {
@@ -24,7 +28,7 @@ pub struct TP_CALLBACK_ENVIRON_V3 {
     pub Pool: PTP_POOL,
     pub CleanupGroup: PTP_CLEANUP_GROUP,
     pub CleanupGroupCancelCallback: PTP_CLEANUP_GROUP_CANCEL_CALLBACK,
-    pub RaceDll: PVOID,
+    pub RaceDll: *mut core::ffi::c_void,
     pub ActivationContext: *mut _ACTIVATION_CONTEXT,
     pub FinalizationCallback: PTP_SIMPLE_CALLBACK,
     pub u: TP_CALLBACK_ENVIRON_V3_0,

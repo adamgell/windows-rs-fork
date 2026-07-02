@@ -65,7 +65,7 @@ mod Windows {
         struct IO_STATUS_BLOCK {
             Anonymous: union {
                 Status: NTSTATUS,
-                Pointer: PVOID,
+                Pointer: *mut void,
             },
             Information: usize,
         }
@@ -87,17 +87,17 @@ mod Windows {
         }
         type KPRIORITY = i32;
         struct LDR_DATA_TABLE_ENTRY {
-            Reserved1: [PVOID; 2],
+            Reserved1: [*mut void; 2],
             InMemoryOrderLinks: LIST_ENTRY,
-            Reserved2: [PVOID; 2],
-            DllBase: PVOID,
-            Reserved3: [PVOID; 2],
+            Reserved2: [*mut void; 2],
+            DllBase: *mut void,
+            Reserved3: [*mut void; 2],
             FullDllName: UNICODE_STRING,
             Reserved4: [u8; 8],
-            Reserved5: [PVOID; 3],
+            Reserved5: [*mut void; 3],
             Anonymous: union {
                 CheckSum: u32,
-                Reserved6: PVOID,
+                Reserved6: *mut void,
             },
             TimeDateStamp: u32,
         }
@@ -160,29 +160,29 @@ mod Windows {
             Reserved1: [u8; 2],
             BeingDebugged: u8,
             Reserved2: [u8; 1],
-            Reserved3: [PVOID; 2],
+            Reserved3: [*mut void; 2],
             Ldr: PPEB_LDR_DATA,
             ProcessParameters: PRTL_USER_PROCESS_PARAMETERS,
-            Reserved4: [PVOID; 3],
-            AtlThunkSListPtr: PVOID,
-            Reserved5: PVOID,
+            Reserved4: [*mut void; 3],
+            AtlThunkSListPtr: *mut void,
+            Reserved5: *mut void,
             Reserved6: u32,
-            Reserved7: PVOID,
+            Reserved7: *mut void,
             Reserved8: u32,
             AtlThunkSListPtr32: u32,
-            Reserved9: [PVOID; 45],
+            Reserved9: [*mut void; 45],
             Reserved10: [u8; 96],
             PostProcessInitRoutine: PPS_POST_PROCESS_INIT_ROUTINE,
             Reserved11: [u8; 128],
-            Reserved12: [PVOID; 1],
+            Reserved12: [*mut void; 1],
             SessionId: u32,
         }
         struct PEB_LDR_DATA {
             Reserved1: [u8; 8],
-            Reserved2: [PVOID; 3],
+            Reserved2: [*mut void; 3],
             InMemoryOrderModuleList: LIST_ENTRY,
         }
-        extern fn PIO_APC_ROUTINE(ApcContext: PVOID, IoStatusBlock: PIO_STATUS_BLOCK, Reserved: u32);
+        extern fn PIO_APC_ROUTINE(ApcContext: *mut void, IoStatusBlock: PIO_STATUS_BLOCK, Reserved: u32);
         type PIO_STATUS_BLOCK = *mut IO_STATUS_BLOCK;
         type PKEY_VALUE_ENTRY = *mut KEY_VALUE_ENTRY;
         type PLDR_DATA_TABLE_ENTRY = *mut LDR_DATA_TABLE_ENTRY;
@@ -202,11 +202,11 @@ mod Windows {
             ProcessBreakOnTermination = 29,
         }
         struct PROCESS_BASIC_INFORMATION {
-            Reserved1: PVOID,
+            Reserved1: *mut void,
             PebBaseAddress: PPEB,
-            Reserved2: [PVOID; 2],
+            Reserved2: [*mut void; 2],
             UniqueProcessId: usize,
-            Reserved3: PVOID,
+            Reserved3: *mut void,
         }
         type PRTL_USER_PROCESS_PARAMETERS = *mut RTL_USER_PROCESS_PARAMETERS;
         type PSYSTEM_BASICPROCESS_INFORMATION = *mut SYSTEM_BASICPROCESS_INFORMATION;
@@ -237,10 +237,10 @@ mod Windows {
             Reserved: [u32; 22],
         }
         type PWINSTATIONINFORMATIONW = *mut WINSTATIONINFORMATIONW;
-        extern fn PWINSTATIONQUERYINFORMATIONW(param_0: HANDLE, param_1: u32, param_2: WINSTATIONINFOCLASS, param_3: PVOID, param_4: u32, param_5: PULONG) -> BOOLEAN;
+        extern fn PWINSTATIONQUERYINFORMATIONW(param_0: HANDLE, param_1: u32, param_2: WINSTATIONINFOCLASS, param_3: *mut void, param_4: u32, param_5: PULONG) -> BOOLEAN;
         struct RTL_USER_PROCESS_PARAMETERS {
             Reserved1: [u8; 16],
-            Reserved2: [PVOID; 10],
+            Reserved2: [*mut void; 10],
             ImagePathName: UNICODE_STRING,
             CommandLine: UNICODE_STRING,
         }
@@ -291,7 +291,7 @@ mod Windows {
         }
         struct SYSTEM_BASIC_INFORMATION {
             Reserved1: [u8; 24],
-            Reserved2: [PVOID; 4],
+            Reserved2: [*mut void; 4],
             NumberOfProcessors: CCHAR,
         }
         struct SYSTEM_CODEINTEGRITY_INFORMATION {
@@ -332,7 +332,7 @@ mod Windows {
             Reserved1: [u8; 312],
         }
         struct SYSTEM_POLICY_INFORMATION {
-            Reserved1: [PVOID; 2],
+            Reserved1: [*mut void; 2],
             Reserved2: [u32; 3],
         }
         struct SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION {
@@ -349,18 +349,18 @@ mod Windows {
             ImageName: UNICODE_STRING,
             BasePriority: KPRIORITY,
             UniqueProcessId: HANDLE,
-            Reserved2: PVOID,
+            Reserved2: *mut void,
             HandleCount: u32,
             SessionId: u32,
-            Reserved3: PVOID,
+            Reserved3: *mut void,
             PeakVirtualSize: usize,
             VirtualSize: usize,
             Reserved4: u32,
             PeakWorkingSetSize: usize,
             WorkingSetSize: usize,
-            Reserved5: PVOID,
+            Reserved5: *mut void,
             QuotaPagedPoolUsage: usize,
-            Reserved6: PVOID,
+            Reserved6: *mut void,
             QuotaNonPagedPoolUsage: usize,
             PagefileUsage: usize,
             PeakPagefileUsage: usize,
@@ -370,12 +370,12 @@ mod Windows {
         struct SYSTEM_REGISTRY_QUOTA_INFORMATION {
             RegistryQuotaAllowed: u32,
             RegistryQuotaUsed: u32,
-            Reserved1: PVOID,
+            Reserved1: *mut void,
         }
         struct SYSTEM_THREAD_INFORMATION {
             Reserved1: [LARGE_INTEGER; 3],
             Reserved2: u32,
-            StartAddress: PVOID,
+            StartAddress: *mut void,
             ClientId: CLIENT_ID,
             Priority: KPRIORITY,
             BasePriority: i32,
@@ -387,16 +387,16 @@ mod Windows {
             Reserved1: [u8; 48],
         }
         struct TEB {
-            Reserved1: [PVOID; 12],
+            Reserved1: [*mut void; 12],
             ProcessEnvironmentBlock: PPEB,
-            Reserved2: [PVOID; 399],
+            Reserved2: [*mut void; 399],
             Reserved3: [u8; 1952],
-            TlsSlots: [PVOID; 64],
+            TlsSlots: [*mut void; 64],
             Reserved4: [u8; 8],
-            Reserved5: [PVOID; 26],
-            ReservedForOle: PVOID,
-            Reserved6: [PVOID; 4],
-            TlsExpansionSlots: PVOID,
+            Reserved5: [*mut void; 26],
+            ReservedForOle: *mut void,
+            Reserved6: [*mut void; 4],
+            TlsExpansionSlots: *mut void,
         }
         #[repr(i32)]
         enum THREADINFOCLASS {

@@ -64,7 +64,7 @@ mod Windows {
         const ERROR_WINHTTP_UNABLE_TO_DOWNLOAD_SCRIPT: u32 = 12167;
         const ERROR_WINHTTP_UNHANDLED_SCRIPT_TYPE: u32 = 12176;
         const ERROR_WINHTTP_UNRECOGNIZED_SCHEME: u32 = 12006;
-        type HINTERNET = LPVOID;
+        type HINTERNET = *mut void;
         const HTTP_STATUS_ACCEPTED: u32 = 202;
         const HTTP_STATUS_AMBIGUOUS: u32 = 300;
         const HTTP_STATUS_BAD_GATEWAY: u32 = 502;
@@ -239,7 +239,7 @@ mod Windows {
             dwFlags: u32,
             dwAutoDetectFlags: u32,
             lpszAutoConfigUrl: LPCWSTR,
-            lpvReserved: LPVOID,
+            lpvReserved: *mut void,
             dwReserved: u32,
             fAutoLogonIfChallenged: BOOL,
         }
@@ -709,8 +709,8 @@ mod Windows {
             WINHTTP_PROTOCOL_SEND_OPERATION = 0,
             WINHTTP_PROTOCOL_RECEIVE_OPERATION = 1,
         }
-        extern fn WINHTTP_PROXY_CHANGE_CALLBACK(ullFlags: u64, pvContext: PVOID);
-        type WINHTTP_PROXY_CHANGE_REGISTRATION_HANDLE = PVOID;
+        extern fn WINHTTP_PROXY_CHANGE_CALLBACK(ullFlags: u64, pvContext: *mut void);
+        type WINHTTP_PROXY_CHANGE_REGISTRATION_HANDLE = *mut void;
         const WINHTTP_PROXY_DISABLE_AUTH_LOCAL_SERVICE: u32 = 256;
         const WINHTTP_PROXY_DISABLE_SCHEME_BASIC: u32 = 1;
         const WINHTTP_PROXY_DISABLE_SCHEME_DIGEST: u32 = 2;
@@ -1037,7 +1037,7 @@ mod Windows {
         const WINHTTP_SERVER_CERT_CHAIN_CACHE_ONLY_URL_RETRIEVAL: u32 = 4;
         const WINHTTP_SERVER_CERT_CHAIN_DISABLE_AIA: u32 = 8192;
         const WINHTTP_SERVER_CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY: u32 = 2147483648;
-        extern fn WINHTTP_STATUS_CALLBACK(hInternet: HINTERNET, dwContext: usize, dwInternetStatus: u32, lpvStatusInformation: LPVOID, dwStatusInformationLength: u32);
+        extern fn WINHTTP_STATUS_CALLBACK(hInternet: HINTERNET, dwContext: usize, dwInternetStatus: u32, lpvStatusInformation: *mut void, dwStatusInformationLength: u32);
         const WINHTTP_TIME_FORMAT_BUFSIZE: u32 = 62;
         struct WINHTTP_WEB_SOCKET_ASYNC_RESULT {
             AsyncResult: WINHTTP_ASYNC_RESULT,
@@ -1140,7 +1140,7 @@ mod Windows {
         #[library("WINHTTP.dll")]
         extern fn WinHttpProtocolSend(ProtocolHandle: HINTERNET, Flags: u64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] pvBuffer: *const void, dwBufferLength: u32) -> u32;
         #[library("")]
-        extern fn WinHttpQueryAuthParams(hRequest: HINTERNET, AuthScheme: u32, pAuthParams: *mut LPVOID) -> BOOL;
+        extern fn WinHttpQueryAuthParams(hRequest: HINTERNET, AuthScheme: u32, pAuthParams: *mut *mut void) -> BOOL;
         #[library("WINHTTP.dll")]
         extern fn WinHttpQueryAuthSchemes(hRequest: HINTERNET, lpdwSupportedSchemes: *mut u32, lpdwFirstScheme: *mut u32, pdwAuthTarget: *mut u32) -> BOOL;
         #[library("WINHTTP.dll")]

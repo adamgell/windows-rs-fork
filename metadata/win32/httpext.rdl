@@ -27,7 +27,7 @@ mod Windows {
         }
         #[library("")]
         extern fn GetExtensionVersion(pVer: *mut HSE_VERSION_INFO) -> BOOL;
-        type HCONN = LPVOID;
+        type HCONN = *mut void;
         const HSE_APPEND_LOG_PARAMETER: u32 = 1003;
         const HSE_APP_FLAG_IN_PROCESS: u32 = 0;
         const HSE_APP_FLAG_ISOLATED_OOP: u32 = 1;
@@ -53,7 +53,7 @@ mod Windows {
         const HSE_EXEC_URL_DISABLE_CUSTOM_ERROR: u32 = 32;
         struct HSE_EXEC_URL_ENTITY_INFO {
             cbAvailable: u32,
-            lpbData: LPVOID,
+            lpbData: *mut void,
         }
         const HSE_EXEC_URL_HTTP_CACHE_ELIGIBLE: u32 = 128;
         const HSE_EXEC_URL_IGNORE_CURRENT_INTERCEPTOR: u32 = 4;
@@ -152,14 +152,14 @@ mod Windows {
         const HSE_TERM_MUST_UNLOAD: u32 = 2;
         struct HSE_TF_INFO {
             pfnHseIO: PFN_HSE_IO_COMPLETION,
-            pContext: PVOID,
+            pContext: *mut void,
             hFile: HANDLE,
             pszStatusCode: LPCSTR,
             BytesToWrite: u32,
             Offset: u32,
-            pHead: PVOID,
+            pHead: *mut void,
             HeadLength: u32,
-            pTail: PVOID,
+            pTail: *mut void,
             TailLength: u32,
             dwFlags: u32,
         }
@@ -196,7 +196,7 @@ mod Windows {
         }
         struct HSE_VECTOR_ELEMENT {
             ElementType: u32,
-            pvContext: PVOID,
+            pvContext: *mut void,
             cbOffset: u64,
             cbSize: u64,
         }
@@ -229,8 +229,8 @@ mod Windows {
         type LPHSE_VERSION_INFO = *mut HSE_VERSION_INFO;
         extern fn PFN_GETEXTENSIONVERSION(pVer: *mut HSE_VERSION_INFO) -> BOOL;
         extern fn PFN_HSE_CACHE_INVALIDATION_CALLBACK(pszUrl: *mut u16) -> HRESULT;
-        extern fn PFN_HSE_GET_PROTOCOL_MANAGER_CUSTOM_INTERFACE_CALLBACK(pszProtocolManagerDll: LPCWSTR, pszProtocolManagerDllInitFunction: LPCWSTR, dwCustomInterfaceId: u32, ppCustomInterface: *mut PVOID) -> HRESULT;
-        extern fn PFN_HSE_IO_COMPLETION(pECB: *mut EXTENSION_CONTROL_BLOCK, pContext: PVOID, cbIO: u32, dwError: u32);
+        extern fn PFN_HSE_GET_PROTOCOL_MANAGER_CUSTOM_INTERFACE_CALLBACK(pszProtocolManagerDll: LPCWSTR, pszProtocolManagerDllInitFunction: LPCWSTR, dwCustomInterfaceId: u32, ppCustomInterface: *mut *mut void) -> HRESULT;
+        extern fn PFN_HSE_IO_COMPLETION(pECB: *mut EXTENSION_CONTROL_BLOCK, pContext: *mut void, cbIO: u32, dwError: u32);
         extern fn PFN_HTTPEXTENSIONPROC(pECB: *mut EXTENSION_CONTROL_BLOCK) -> u32;
         extern fn PFN_TERMINATEEXTENSION(dwFlags: u32) -> BOOL;
         #[library("")]

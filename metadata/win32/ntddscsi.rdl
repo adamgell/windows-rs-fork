@@ -17,7 +17,7 @@ mod Windows {
             DataTransferLength: u32,
             TimeOutValue: u32,
             ReservedAsUlong: u32,
-            DataBuffer: PVOID,
+            DataBuffer: *mut void,
             PreviousTaskFile: [u8; 8],
             CurrentTaskFile: [u8; 8],
         }
@@ -76,14 +76,14 @@ mod Windows {
             DataSetRangesCount: u32,
             DataSetRanges: [MP_DEVICE_DATA_SET_RANGE; 1],
         }
-        extern fn DUMP_DEVICE_POWERON_ROUTINE(Context: PVOID) -> i32;
+        extern fn DUMP_DEVICE_POWERON_ROUTINE(Context: *mut void) -> i32;
         struct DUMP_DRIVER {
-            DumpDriverList: PVOID,
+            DumpDriverList: *mut void,
             DriverName: [u16; 15],
             BaseName: [u16; 15],
         }
         struct DUMP_DRIVER_EX {
-            DumpDriverList: PVOID,
+            DumpDriverList: *mut void,
             DriverName: [u16; 15],
             BaseName: [u16; 15],
             DriverFullPath: NTSCSI_UNICODE_STRING,
@@ -95,33 +95,33 @@ mod Windows {
         const DUMP_EX_FLAG_SUPPORT_DD_TELEMETRY: u32 = 2;
         struct DUMP_POINTERS {
             AdapterObject: *mut _ADAPTER_OBJECT,
-            MappedRegisterBase: PVOID,
-            DumpData: PVOID,
-            CommonBufferVa: PVOID,
+            MappedRegisterBase: *mut void,
+            DumpData: *mut void,
+            CommonBufferVa: *mut void,
             CommonBufferPa: LARGE_INTEGER,
             CommonBufferSize: u32,
             AllocateCommonBuffers: BOOLEAN,
             UseDiskDump: BOOLEAN,
             Spare1: [u8; 2],
-            DeviceObject: PVOID,
+            DeviceObject: *mut void,
         }
         struct DUMP_POINTERS_EX {
             Header: DUMP_POINTERS_VERSION,
-            DumpData: PVOID,
-            CommonBufferVa: PVOID,
+            DumpData: *mut void,
+            CommonBufferVa: *mut void,
             CommonBufferSize: u32,
             AllocateCommonBuffers: BOOLEAN,
-            DeviceObject: PVOID,
-            DriverList: PVOID,
+            DeviceObject: *mut void,
+            DriverList: *mut void,
             dwPortFlags: u32,
             MaxDeviceDumpSectionSize: u32,
             MaxDeviceDumpLevel: u32,
             MaxTransferSize: u32,
-            AdapterObject: PVOID,
-            MappedRegisterBase: PVOID,
+            AdapterObject: *mut void,
+            MappedRegisterBase: *mut void,
             DeviceReady: PBOOLEAN,
             DumpDevicePowerOn: PDUMP_DEVICE_POWERON_ROUTINE,
-            DumpDevicePowerOnContext: PVOID,
+            DumpDevicePowerOnContext: *mut void,
         }
         #[arch(X64 | Arm64)]
         const DUMP_POINTERS_EX_V2_SIZE: u32 = 48;
@@ -671,7 +671,7 @@ mod Windows {
             DataIn: u8,
             DataTransferLength: u32,
             TimeOutValue: u32,
-            DataBuffer: PVOID,
+            DataBuffer: *mut void,
             SenseInfoOffset: u32,
             Cdb: [u8; 16],
         }

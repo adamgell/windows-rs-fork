@@ -16,9 +16,9 @@ mod Windows {
             dwQuality: u32,
             dwBytesPerSecond: u32,
             dwFlags: u32,
-            lpFormat: LPVOID,
+            lpFormat: *mut void,
             cbFormat: u32,
-            lpParms: LPVOID,
+            lpParms: *mut void,
             cbParms: u32,
             dwInterleaveEvery: u32,
         }
@@ -217,7 +217,7 @@ mod Windows {
         #[library("AVIFIL32.dll")]
         extern fn AVIStreamFindSample(pavi: IAVIStream, lPos: i32, lFlags: i32) -> i32;
         #[library("AVIFIL32.dll")]
-        extern fn AVIStreamGetFrame(pg: IGetFrame, lPos: i32) -> LPVOID;
+        extern fn AVIStreamGetFrame(pg: IGetFrame, lPos: i32) -> *mut void;
         #[library("AVIFIL32.dll")]
         extern fn AVIStreamGetFrameClose(pg: IGetFrame) -> HRESULT;
         #[library("AVIFIL32.dll")]
@@ -290,7 +290,7 @@ mod Windows {
         extern fn CAPERRORCALLBACKW(hWnd: HWND, nID: i32, lpsz: LPCWSTR) -> LRESULT;
         struct CAPINFOCHUNK {
             fccInfoID: FOURCC,
-            lpData: LPVOID,
+            lpData: *mut void,
             cbData: i32,
         }
         struct CAPSTATUS {
@@ -363,14 +363,14 @@ mod Windows {
             fccHandler: u32,
             lpbiIn: LPBITMAPINFO,
             lpbiOut: LPBITMAPINFO,
-            lpBitsOut: LPVOID,
-            lpBitsPrev: LPVOID,
+            lpBitsOut: *mut void,
+            lpBitsPrev: *mut void,
             lFrame: i32,
             lKey: i32,
             lDataRate: i32,
             lQ: i32,
             lKeyCount: i32,
-            lpState: LPVOID,
+            lpState: *mut void,
             cbState: i32,
         }
         const CONTROLCALLBACK_CAPTURING: u32 = 2;
@@ -460,7 +460,7 @@ mod Windows {
         #[library("")]
         extern fn DrawDibError(hdd: HDRAWDIB) -> u32;
         #[library("MSVFW32.dll")]
-        extern fn DrawDibGetBuffer(hdd: HDRAWDIB, lpbi: *mut BITMAPINFOHEADER, dwSize: u32, dwFlags: u32) -> LPVOID;
+        extern fn DrawDibGetBuffer(hdd: HDRAWDIB, lpbi: *mut BITMAPINFOHEADER, dwSize: u32, dwFlags: u32) -> *mut void;
         #[library("MSVFW32.dll")]
         extern fn DrawDibGetPalette(hdd: HDRAWDIB) -> HPALETTE;
         #[library("")]
@@ -522,7 +522,7 @@ mod Windows {
         type HVIDEO = *mut void;
         #[guid(0x00020024_0000_0000_c000_000000000046)]
         interface IAVIEditStream: IUnknown {
-            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut LPVOID) -> HRESULT;
+            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> u32;
             fn Release(&self) -> u32;
             fn Cut(&self, #[in] #[out] plStart: *mut i32, #[in] #[out] plLength: *mut i32, ppResult: *mut PAVISTREAM) -> HRESULT;
@@ -533,7 +533,7 @@ mod Windows {
         }
         #[guid(0x00020020_0000_0000_c000_000000000046)]
         interface IAVIFile: IUnknown {
-            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut LPVOID) -> HRESULT;
+            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> u32;
             fn Release(&self) -> u32;
             fn Info(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pfi: *mut AVIFILEINFOW, lSize: i32) -> HRESULT;
@@ -550,7 +550,7 @@ mod Windows {
         }
         #[guid(0x00020021_0000_0000_c000_000000000046)]
         interface IAVIStream: IUnknown {
-            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut LPVOID) -> HRESULT;
+            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> u32;
             fn Release(&self) -> u32;
             fn Create(&self, lParam1: LPARAM, lParam2: LPARAM) -> HRESULT;
@@ -567,7 +567,7 @@ mod Windows {
         }
         #[guid(0x00020022_0000_0000_c000_000000000046)]
         interface IAVIStreaming: IUnknown {
-            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut LPVOID) -> HRESULT;
+            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> u32;
             fn Release(&self) -> u32;
             fn Begin(&self, lStart: i32, lEnd: i32, lRate: i32) -> HRESULT;
@@ -576,16 +576,16 @@ mod Windows {
         struct ICCOMPRESS {
             dwFlags: u32,
             lpbiOutput: LPBITMAPINFOHEADER,
-            lpOutput: LPVOID,
+            lpOutput: *mut void,
             lpbiInput: LPBITMAPINFOHEADER,
-            lpInput: LPVOID,
+            lpInput: *mut void,
             lpckid: LPDWORD,
             lpdwFlags: LPDWORD,
             lFrameNum: i32,
             dwFrameSize: u32,
             dwQuality: u32,
             lpbiPrev: LPBITMAPINFOHEADER,
-            lpPrev: LPVOID,
+            lpPrev: *mut void,
         }
         struct ICCOMPRESSFRAMES {
             dwFlags: u32,
@@ -618,17 +618,17 @@ mod Windows {
         struct ICDECOMPRESS {
             dwFlags: u32,
             lpbiInput: LPBITMAPINFOHEADER,
-            lpInput: LPVOID,
+            lpInput: *mut void,
             lpbiOutput: LPBITMAPINFOHEADER,
-            lpOutput: LPVOID,
+            lpOutput: *mut void,
             ckid: u32,
         }
         struct ICDECOMPRESSEX {
             dwFlags: u32,
             lpbiSrc: LPBITMAPINFOHEADER,
-            lpSrc: LPVOID,
+            lpSrc: *mut void,
             lpbiDst: LPBITMAPINFOHEADER,
-            lpDst: LPVOID,
+            lpDst: *mut void,
             xDst: i32,
             yDst: i32,
             dxDst: i32,
@@ -645,8 +645,8 @@ mod Windows {
         const ICDECOMPRESS_UPDATE: u32 = 1073741824;
         struct ICDRAW {
             dwFlags: u32,
-            lpFormat: LPVOID,
-            lpData: LPVOID,
+            lpFormat: *mut void,
+            lpData: *mut void,
             cbData: u32,
             lTime: i32,
         }
@@ -826,8 +826,8 @@ mod Windows {
             dwVersion: u32,
             dwFlags: u32,
             dwError: LRESULT,
-            pV1Reserved: LPVOID,
-            pV2Reserved: LPVOID,
+            pV1Reserved: *mut void,
+            pV2Reserved: *mut void,
             dnDevNode: u32,
         }
         #[library("MSVFW32.dll")]
@@ -858,7 +858,7 @@ mod Windows {
         #[library("MSVFW32.dll")]
         extern fn ICSendMessage(hic: HIC, msg: u32, dw1: usize, dw2: usize) -> LRESULT;
         #[library("MSVFW32.dll")]
-        extern fn ICSeqCompressFrame(pc: *const COMPVARS, #[Windows::Win32::Foundation::Metadata::Reserved] uiFlags: u32, lpBits: *const void, pfKey: *mut BOOL, #[in] #[out] #[opt] plSize: *mut i32) -> LPVOID;
+        extern fn ICSeqCompressFrame(pc: *const COMPVARS, #[Windows::Win32::Foundation::Metadata::Reserved] uiFlags: u32, lpBits: *const void, pfKey: *mut BOOL, #[in] #[out] #[opt] plSize: *mut i32) -> *mut void;
         #[library("MSVFW32.dll")]
         extern fn ICSeqCompressFrameEnd(pc: *const COMPVARS);
         #[library("MSVFW32.dll")]
@@ -924,10 +924,10 @@ mod Windows {
         const IDS_CAP_WRITEERROR: u32 = 414;
         #[guid(0x00020023_0000_0000_c000_000000000046)]
         interface IGetFrame: IUnknown {
-            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut LPVOID) -> HRESULT;
+            fn QueryInterface(&self, riid: *const GUID, ppvObj: *mut *mut void) -> HRESULT;
             fn AddRef(&self) -> u32;
             fn Release(&self) -> u32;
-            fn GetFrame(&self, lPos: i32) -> LPVOID;
+            fn GetFrame(&self, lPos: i32) -> *mut void;
             fn Begin(&self, lStart: i32, lEnd: i32, lRate: i32) -> HRESULT;
             fn End(&self) -> HRESULT;
             fn SetFormat(&self, lpbi: *const BITMAPINFOHEADER, #[opt] lpBits: *const void, x: i32, y: i32, dx: i32, dy: i32) -> HRESULT;

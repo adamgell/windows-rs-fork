@@ -11,8 +11,8 @@ mod Windows {
         extern fn AlignReservedLog(pvMarshal: *mut void, cReservedRecords: u32, rgcbReservation: [i64; 0], pcbAlignReservation: *mut i64) -> BOOL;
         #[library("")]
         extern fn AllocReservedLog(pvMarshal: *mut void, cReservedRecords: u32, pcbAdjustment: *mut i64) -> BOOL;
-        type CLFS_LOG_ARCHIVE_CONTEXT = PVOID;
-        extern fn CLFS_PRINT_RECORD_ROUTINE(pstrmOut: PFILE, fRecordType: CLFS_RECORD_TYPE, pvBuffer: PVOID, cbBuffer: u32) -> u32;
+        type CLFS_LOG_ARCHIVE_CONTEXT = *mut void;
+        extern fn CLFS_PRINT_RECORD_ROUTINE(pstrmOut: PFILE, fRecordType: CLFS_RECORD_TYPE, pvBuffer: *mut void, cbBuffer: u32) -> u32;
         #[library("")]
         extern fn CloseAndResetLogFile(hLog: HANDLE) -> BOOL;
         #[library("")]
@@ -20,7 +20,7 @@ mod Windows {
         #[library("")]
         extern fn CreateLogFile(pszLogFileName: PCWSTR, fDesiredAccess: ACCESS_MASK, dwShareMode: u32, psaLogFile: *mut SECURITY_ATTRIBUTES, fCreateDisposition: u32, fFlagsAndAttributes: u32) -> HANDLE;
         #[library("")]
-        extern fn CreateLogMarshallingArea(hLog: HANDLE, pfnAllocBuffer: CLFS_BLOCK_ALLOCATION, pfnFreeBuffer: CLFS_BLOCK_DEALLOCATION, pvBlockAllocContext: *mut void, cbMarshallingBuffer: u32, cMaxWriteBuffers: u32, cMaxReadBuffers: u32, ppvMarshal: *mut PVOID) -> BOOL;
+        extern fn CreateLogMarshallingArea(hLog: HANDLE, pfnAllocBuffer: CLFS_BLOCK_ALLOCATION, pfnFreeBuffer: CLFS_BLOCK_DEALLOCATION, pvBlockAllocContext: *mut void, cbMarshallingBuffer: u32, cMaxWriteBuffers: u32, cMaxReadBuffers: u32, ppvMarshal: *mut *mut void) -> BOOL;
         #[library("")]
         extern fn DeleteLogByHandle(hLog: HANDLE) -> BOOL;
         #[library("")]
@@ -45,20 +45,20 @@ mod Windows {
         extern fn GetLogReservationInfo(pvMarshal: *const void, pcbRecordNumber: *mut u32, pcbUserReservation: *mut i64, pcbCommitReservation: *mut i64) -> BOOL;
         #[library("")]
         extern fn GetNextLogArchiveExtent(pvArchiveContext: CLFS_LOG_ARCHIVE_CONTEXT, rgadExtent: [CLFS_ARCHIVE_DESCRIPTOR; 0], cDescriptors: u32, pcDescriptorsReturned: *mut u32) -> BOOL;
-        extern fn PCLFS_COMPLETION_ROUTINE(pvOverlapped: PVOID, ulReserved: u32);
-        type PCLFS_LOG_ARCHIVE_CONTEXT = *mut PVOID;
+        extern fn PCLFS_COMPLETION_ROUTINE(pvOverlapped: *mut void, ulReserved: u32);
+        type PCLFS_LOG_ARCHIVE_CONTEXT = *mut *mut void;
         #[library("")]
-        extern fn PrepareLogArchive(hLog: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] pszBaseLogFileName: PWSTR, cLen: u32, #[opt] plsnLow: *const CLFS_LSN, #[opt] plsnHigh: *const CLFS_LSN, #[opt] pcActualLength: *mut u32, poffBaseLogFileData: *mut u64, pcbBaseLogFileLength: *mut u64, plsnBase: *mut CLFS_LSN, plsnLast: *mut CLFS_LSN, plsnCurrentArchiveTail: *mut CLFS_LSN, ppvArchiveContext: *mut PVOID) -> BOOL;
+        extern fn PrepareLogArchive(hLog: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] pszBaseLogFileName: PWSTR, cLen: u32, #[opt] plsnLow: *const CLFS_LSN, #[opt] plsnHigh: *const CLFS_LSN, #[opt] pcActualLength: *mut u32, poffBaseLogFileData: *mut u64, pcbBaseLogFileLength: *mut u64, plsnBase: *mut CLFS_LSN, plsnLast: *mut CLFS_LSN, plsnCurrentArchiveTail: *mut CLFS_LSN, ppvArchiveContext: *mut *mut void) -> BOOL;
         #[library("")]
         extern fn ReadLogArchiveMetadata(pvArchiveContext: CLFS_LOG_ARCHIVE_CONTEXT, cbOffset: u32, cbBytesToRead: u32, pbReadBuffer: *mut u8, pcbBytesRead: *mut u32) -> BOOL;
         #[library("")]
-        extern fn ReadLogRecord(pvMarshal: *mut void, plsnFirst: *mut CLFS_LSN, eContextMode: CLFS_CONTEXT_MODE, ppvReadBuffer: *mut PVOID, pcbReadBuffer: *mut u32, peRecordType: *mut CLS_RECORD_TYPE, plsnUndoNext: *mut CLFS_LSN, plsnPrevious: *mut CLFS_LSN, ppvReadContext: *mut PVOID, pOverlapped: *mut OVERLAPPED) -> BOOL;
+        extern fn ReadLogRecord(pvMarshal: *mut void, plsnFirst: *mut CLFS_LSN, eContextMode: CLFS_CONTEXT_MODE, ppvReadBuffer: *mut *mut void, pcbReadBuffer: *mut u32, peRecordType: *mut CLS_RECORD_TYPE, plsnUndoNext: *mut CLFS_LSN, plsnPrevious: *mut CLFS_LSN, ppvReadContext: *mut *mut void, pOverlapped: *mut OVERLAPPED) -> BOOL;
         #[library("")]
-        extern fn ReadLogRestartArea(pvMarshal: *mut void, ppvRestartBuffer: *mut PVOID, pcbRestartBuffer: *mut u32, plsn: *mut CLFS_LSN, ppvContext: *mut PVOID, pOverlapped: *mut OVERLAPPED) -> BOOL;
+        extern fn ReadLogRestartArea(pvMarshal: *mut void, ppvRestartBuffer: *mut *mut void, pcbRestartBuffer: *mut u32, plsn: *mut CLFS_LSN, ppvContext: *mut *mut void, pOverlapped: *mut OVERLAPPED) -> BOOL;
         #[library("")]
-        extern fn ReadNextLogRecord(pvReadContext: *mut void, ppvBuffer: *mut PVOID, pcbBuffer: *mut u32, peRecordType: *mut CLS_RECORD_TYPE, plsnUser: *mut CLFS_LSN, plsnUndoNext: *mut CLFS_LSN, plsnPrevious: *mut CLFS_LSN, plsnRecord: *mut CLFS_LSN, pOverlapped: *mut OVERLAPPED) -> BOOL;
+        extern fn ReadNextLogRecord(pvReadContext: *mut void, ppvBuffer: *mut *mut void, pcbBuffer: *mut u32, peRecordType: *mut CLS_RECORD_TYPE, plsnUser: *mut CLFS_LSN, plsnUndoNext: *mut CLFS_LSN, plsnPrevious: *mut CLFS_LSN, plsnRecord: *mut CLFS_LSN, pOverlapped: *mut OVERLAPPED) -> BOOL;
         #[library("")]
-        extern fn ReadPreviousLogRestartArea(pvReadContext: *mut void, ppvRestartBuffer: *mut PVOID, pcbRestartBuffer: *mut u32, plsnRestart: *mut CLFS_LSN, pOverlapped: *mut OVERLAPPED) -> BOOL;
+        extern fn ReadPreviousLogRestartArea(pvReadContext: *mut void, ppvRestartBuffer: *mut *mut void, pcbRestartBuffer: *mut u32, plsnRestart: *mut CLFS_LSN, pOverlapped: *mut OVERLAPPED) -> BOOL;
         #[library("")]
         extern fn RemoveLogContainer(hLog: HANDLE, pwszContainerPath: PCWSTR, fForce: BOOL, #[in] #[out] #[opt] pReserved: *mut void) -> BOOL;
         #[library("")]

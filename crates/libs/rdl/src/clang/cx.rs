@@ -962,6 +962,15 @@ impl Type {
                         // `Resolve<T>()` COM projection. See [`guid_alias`]; mirrors the
                         // `fundamental_scalar` (`DWORD` -> u32) collapse.
                         metadata::Type::value_named(parser.namespace, "GUID")
+                    } else if let Some(ptr) = void_pointer_alias(&name) {
+                        // `PVOID`/`LPVOID`/`LPCVOID`/... are generic void-pointer portability
+                        // spellings with no domain meaning; collapse them to the raw
+                        // `*mut void` / `*const void` they spell at every site (matching the
+                        // reference metadata's bare `*mut c_void`), rather than emitting a
+                        // named alias. The pointer-world analog of the `DWORD` -> u32 collapse;
+                        // a `void*` *handle* (`HANDLE`) is excluded and stays named. See
+                        // [`void_pointer_alias`].
+                        ptr
                     } else {
                         metadata::Type::value_named(parser.namespace, &name)
                     }
@@ -972,6 +981,10 @@ impl Type {
                     // `IID`/`CLSID`/`FMTID` collapse to `GUID` in every mode (see the
                     // header_root branch above and [`guid_alias`]).
                     metadata::Type::value_named(parser.namespace, "GUID")
+                } else if let Some(ptr) = void_pointer_alias(&name) {
+                    // Generic void-pointer aliases collapse to `*mut`/`*const void` in every
+                    // mode (see the header_root branch above and [`void_pointer_alias`]).
+                    ptr
                 } else if let Some(scalar) = collapse_scalar_typedef(&name, self) {
                     // A fundamental scalar typedef that the reference does not preserve
                     // as a distinct type (DWORD -> u32, UINT -> u32, ULONG_PTR -> usize,
@@ -1179,6 +1192,30 @@ pub(crate) fn guid_alias(name: &str) -> bool {
     matches!(name, "IID" | "CLSID" | "FMTID" | "UUID")
 }
 
+/// Recognises the generic `void*` portability aliases (`PVOID`, `LPVOID`, `LPCVOID`, …)
+/// and returns the raw pointer they spell — `*mut void` for the writable spellings,
+/// `*const void` for the `const void*` ones. These carry no domain meaning beyond
+/// "a void pointer": they are the pointer-world analog of [`fundamental_scalar`]'s
+/// `DWORD` -> `u32` (a pure spelling of `unsigned long`), so they collapse at **every**
+/// use site — parameter, return, field, or nested pointer — and no `type LPVOID = …`
+/// alias item is emitted, matching the reference metadata (which has a bare `*mut c_void`
+/// everywhere and no such alias types).
+///
+/// The collapse is name-keyed rather than structural because a `void*` *handle*
+/// (`HANDLE`) is structurally identical but **semantic** — it stays named. That is the
+/// same `HFILE`-vs-`DWORD` judgement [`fundamental_scalar`] makes: only the generic-void
+/// spellings are listed here; handles are excluded and kept named by the structural
+/// handle rule.
+pub(crate) fn void_pointer_alias(name: &str) -> Option<metadata::Type> {
+    Some(match name {
+        "PVOID" | "LPVOID" | "PVOID64" => metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1),
+        "LPCVOID" | "PCVOID" | "LPCTVOID" => {
+            metadata::Type::PtrConst(Box::new(metadata::Type::Void), 1)
+        }
+        _ => return None,
+    })
+}
+
 /// Recognises a pointer-sized integer typedef by its ABI-defined name and returns
 /// `usize`/`isize`. Covers both the Windows aliases from `basetsd.h` (`ULONG_PTR`,
 /// `UINT_PTR`, `LONG_PTR`, `SIZE_T`, ...) and the C-runtime equivalents (`size_t`,
@@ -1243,18 +1280,15 @@ enum AliasPolicy {
         mut_name: &'static str,
         const_name: &'static str,
     },
-    /// A generic `void*` data pointer (`PVOID`, `LPVOID`, …): collapse to raw `*mut void`.
-    /// (A `void*` *handle* is structurally identical but kept named by the structural
-    /// rule, so it is deliberately absent here.) See ledger #5.
-    CollapseVoid,
     /// Kept named verbatim, never collapsed. `BSTR` is a length-prefixed,
     /// `SysAllocString`-owned COM string, not a bare `OLECHAR*`. See ledger #5.
     KeepNamed,
 }
 
 /// Look up the name-keyed [`AliasPolicy`] for a parameter alias, or `None` to fall through
-/// to the structural rules. This is the one place string wrappers, the `void*` families
-/// and `BSTR` are enumerated.
+/// to the structural rules. This is the one place the string wrappers and `BSTR` are
+/// enumerated. (Generic `void*` aliases are handled earlier via [`void_pointer_alias`],
+/// which collapses them at every site, not just parameters.)
 fn alias_policy(name: &str) -> Option<AliasPolicy> {
     const WIDE: (&str, &str) = ("PWSTR", "PCWSTR");
     const NARROW: (&str, &str) = ("PSTR", "PCSTR");
@@ -1290,9 +1324,6 @@ fn alias_policy(name: &str) -> Option<AliasPolicy> {
             mut_name: WIDE.0,
             const_name: WIDE.1,
         },
-        "PVOID" | "LPVOID" | "LPCVOID" | "PCVOID" | "PVOID64" | "LPCTVOID" => {
-            AliasPolicy::CollapseVoid
-        }
         "BSTR" => AliasPolicy::KeepNamed,
         _ => return None,
     })
@@ -1319,8 +1350,10 @@ fn collapse_pointer_alias_param(
         return base;
     };
     // Consult the single name-keyed policy table first; anything not listed falls through
-    // to the structural rules below.
-    let collapse_void = match alias_policy(&type_name.name) {
+    // to the structural rules below. (Generic `void*` aliases never reach here: `to_type`
+    // has already collapsed them to raw `*mut`/`*const void` via [`void_pointer_alias`],
+    // so `base` is a pointer, not a `ValueName`.)
+    match alias_policy(&type_name.name) {
         // A canonical string wrapper: kept named as its `canonical` variant; SAL later
         // selects the const/non-const form.
         Some(AliasPolicy::String { canonical, .. }) => {
@@ -1328,10 +1361,8 @@ fn collapse_pointer_alias_param(
         }
         // Kept named verbatim (`BSTR`).
         Some(AliasPolicy::KeepNamed) => return base,
-        // A generic `void*` data pointer collapses to `*mut void` (below).
-        Some(AliasPolicy::CollapseVoid) => true,
-        None => false,
-    };
+        None => {}
+    }
     // Resolve one typedef level; a pointer alias's underlying type is the pointer.
     let mut underlying = cursor_ty.ty().typedef_underlying_type();
     if underlying.kind() == CXType_Elaborated {
@@ -1346,9 +1377,9 @@ fn collapse_pointer_alias_param(
     // (`struct HWND__` / `HKEY`) is classified by its underlying shape.
     let pointee_canon = pointee.canonical_type();
     match pointee_canon.kind() {
-        // A `void*` handle (`HANDLE`) is an opaque value; only the generic-void data
-        // pointers (`PVOID`, …) collapse.
-        CXType_Void if !collapse_void => base,
+        // A `void*` handle (`HANDLE`) is an opaque value kept named; the generic-void data
+        // pointers (`PVOID`, …) were already collapsed by `to_type`.
+        CXType_Void => base,
         // A `DECLARE_HANDLE` tag (`struct X__ *`) is an opaque handle value.
         CXType_Record if pointee_canon.ty().name().ends_with("__") => base,
         // A function-pointer alias (`FARPROC`, …) is kept named — it is emitted as a

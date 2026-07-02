@@ -40,14 +40,14 @@ mod Windows {
         struct COINSTALLER_CONTEXT_DATA {
             PostProcessing: BOOL,
             InstallResult: u32,
-            PrivateData: PVOID,
+            PrivateData: *mut void,
         }
         #[packed(1)]
         #[arch(X86)]
         struct COINSTALLER_CONTEXT_DATA {
             PostProcessing: BOOL,
             InstallResult: u32,
-            PrivateData: PVOID,
+            PrivateData: *mut void,
         }
         const COPYFLG_FORCE_FILE_IN_USE: u32 = 8;
         const COPYFLG_IN_USE_TRY_RENAME: u32 = 16384;
@@ -568,11 +568,11 @@ mod Windows {
         const FLG_PROFITEM_GROUP: u32 = 4;
         const FLG_REGSVR_DLLINSTALL: u32 = 2;
         const FLG_REGSVR_DLLREGISTER: u32 = 1;
-        type HDEVINFO = PVOID;
-        type HDSKSPC = PVOID;
-        type HINF = PVOID;
-        type HSPFILELOG = PVOID;
-        type HSPFILEQ = PVOID;
+        type HDEVINFO = *mut void;
+        type HDSKSPC = *mut void;
+        type HINF = *mut void;
+        type HSPFILELOG = *mut void;
+        type HSPFILEQ = *mut void;
         const IDD_DYNAWIZ_ANALYZEDEV_PAGE: u32 = 10010;
         const IDD_DYNAWIZ_ANALYZE_NEXTPAGE: u32 = 10004;
         const IDD_DYNAWIZ_ANALYZE_PREVPAGE: u32 = 10003;
@@ -609,16 +609,16 @@ mod Windows {
         const IDI_RESOURCEOVERLAYLAST: u32 = 161;
         #[arch(X64 | Arm64)]
         struct INFCONTEXT {
-            Inf: PVOID,
-            CurrentInf: PVOID,
+            Inf: *mut void,
+            CurrentInf: *mut void,
             Section: u32,
             Line: u32,
         }
         #[packed(1)]
         #[arch(X86)]
         struct INFCONTEXT {
-            Inf: PVOID,
-            CurrentInf: PVOID,
+            Inf: *mut void,
+            CurrentInf: *mut void,
             Section: u32,
             Line: u32,
         }
@@ -672,7 +672,7 @@ mod Windows {
         type PCABINET_INFO_A = *mut CABINET_INFO_A;
         type PCABINET_INFO_W = *mut CABINET_INFO_W;
         type PCOINSTALLER_CONTEXT_DATA = *mut COINSTALLER_CONTEXT_DATA;
-        extern fn PDETECT_PROGRESS_NOTIFY(ProgressNotifyParam: PVOID, DetectComplete: u32) -> BOOL;
+        extern fn PDETECT_PROGRESS_NOTIFY(ProgressNotifyParam: *mut void, DetectComplete: u32) -> BOOL;
         type PFILEPATHS = PFILEPATHS_A;
         type PFILEPATHS_A = *mut FILEPATHS_A;
         type PFILEPATHS_SIGNERINFO = PFILEPATHS_SIGNERINFO_A;
@@ -703,7 +703,7 @@ mod Windows {
         type PSP_CLASSIMAGELIST_DATA = *mut SP_CLASSIMAGELIST_DATA;
         type PSP_CLASSINSTALL_HEADER = *mut SP_CLASSINSTALL_HEADER;
         type PSP_DETECTDEVICE_PARAMS = *mut SP_DETECTDEVICE_PARAMS;
-        extern fn PSP_DETSIG_CMPPROC(DeviceInfoSet: HDEVINFO, NewDeviceData: PSP_DEVINFO_DATA, ExistingDeviceData: PSP_DEVINFO_DATA, CompareContext: PVOID) -> u32;
+        extern fn PSP_DETSIG_CMPPROC(DeviceInfoSet: HDEVINFO, NewDeviceData: PSP_DEVINFO_DATA, ExistingDeviceData: PSP_DEVINFO_DATA, CompareContext: *mut void) -> u32;
         type PSP_DEVICE_INTERFACE_DATA = *mut SP_DEVICE_INTERFACE_DATA;
         type PSP_DEVICE_INTERFACE_DETAIL_DATA = PSP_DEVICE_INTERFACE_DETAIL_DATA_A;
         type PSP_DEVICE_INTERFACE_DETAIL_DATA_A = *mut SP_DEVICE_INTERFACE_DETAIL_DATA_A;
@@ -729,8 +729,8 @@ mod Windows {
         type PSP_DRVINFO_DETAIL_DATA_W = *mut SP_DRVINFO_DETAIL_DATA_W;
         type PSP_DRVINSTALL_PARAMS = *mut SP_DRVINSTALL_PARAMS;
         type PSP_ENABLECLASS_PARAMS = *mut SP_ENABLECLASS_PARAMS;
-        extern fn PSP_FILE_CALLBACK_A(Context: PVOID, Notification: u32, Param1: usize, Param2: usize) -> u32;
-        extern fn PSP_FILE_CALLBACK_W(Context: PVOID, Notification: u32, Param1: usize, Param2: usize) -> u32;
+        extern fn PSP_FILE_CALLBACK_A(Context: *mut void, Notification: u32, Param1: usize, Param2: usize) -> u32;
+        extern fn PSP_FILE_CALLBACK_W(Context: *mut void, Notification: u32, Param1: usize, Param2: usize) -> u32;
         type PSP_FILE_COPY_PARAMS = PSP_FILE_COPY_PARAMS_A;
         type PSP_FILE_COPY_PARAMS_A = *mut SP_FILE_COPY_PARAMS_A;
         type PSP_FILE_COPY_PARAMS_W = *mut SP_FILE_COPY_PARAMS_W;
@@ -1194,14 +1194,14 @@ mod Windows {
         struct SP_DETECTDEVICE_PARAMS {
             ClassInstallHeader: SP_CLASSINSTALL_HEADER,
             DetectProgressNotify: PDETECT_PROGRESS_NOTIFY,
-            ProgressNotifyParam: PVOID,
+            ProgressNotifyParam: *mut void,
         }
         #[packed(1)]
         #[arch(X86)]
         struct SP_DETECTDEVICE_PARAMS {
             ClassInstallHeader: SP_CLASSINSTALL_HEADER,
             DetectProgressNotify: PDETECT_PROGRESS_NOTIFY,
-            ProgressNotifyParam: PVOID,
+            ProgressNotifyParam: *mut void,
         }
         #[arch(X64 | Arm64)]
         struct SP_DEVICE_INTERFACE_DATA {
@@ -1295,7 +1295,7 @@ mod Windows {
             FlagsEx: u32,
             hwndParent: HWND,
             InstallMsgHandler: PSP_FILE_CALLBACK_A,
-            InstallMsgHandlerContext: PVOID,
+            InstallMsgHandlerContext: *mut void,
             FileQueue: HSPFILEQ,
             ClassInstallReserved: usize,
             Reserved: u32,
@@ -1309,7 +1309,7 @@ mod Windows {
             FlagsEx: u32,
             hwndParent: HWND,
             InstallMsgHandler: PSP_FILE_CALLBACK_A,
-            InstallMsgHandlerContext: PVOID,
+            InstallMsgHandlerContext: *mut void,
             FileQueue: HSPFILEQ,
             ClassInstallReserved: usize,
             Reserved: u32,
@@ -1322,7 +1322,7 @@ mod Windows {
             FlagsEx: u32,
             hwndParent: HWND,
             InstallMsgHandler: PSP_FILE_CALLBACK_A,
-            InstallMsgHandlerContext: PVOID,
+            InstallMsgHandlerContext: *mut void,
             FileQueue: HSPFILEQ,
             ClassInstallReserved: usize,
             Reserved: u32,
@@ -1336,7 +1336,7 @@ mod Windows {
             FlagsEx: u32,
             hwndParent: HWND,
             InstallMsgHandler: PSP_FILE_CALLBACK_A,
-            InstallMsgHandlerContext: PVOID,
+            InstallMsgHandlerContext: *mut void,
             FileQueue: HSPFILEQ,
             ClassInstallReserved: usize,
             Reserved: u32,
@@ -2366,9 +2366,9 @@ mod Windows {
         #[library("SETUPAPI.dll")]
         extern fn SetupGetThreadLogToken() -> SP_LOG_TOKEN;
         #[library("SETUPAPI.dll")]
-        extern fn SetupInitDefaultQueueCallback(#[opt] OwnerWindow: HWND) -> PVOID;
+        extern fn SetupInitDefaultQueueCallback(#[opt] OwnerWindow: HWND) -> *mut void;
         #[library("SETUPAPI.dll")]
-        extern fn SetupInitDefaultQueueCallbackEx(#[opt] OwnerWindow: HWND, #[opt] AlternateProgressWindow: HWND, ProgressMessage: u32, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: u32, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: *const void) -> PVOID;
+        extern fn SetupInitDefaultQueueCallbackEx(#[opt] OwnerWindow: HWND, #[opt] AlternateProgressWindow: HWND, ProgressMessage: u32, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: u32, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: *const void) -> *mut void;
         #[library("SETUPAPI.dll")]
         extern fn SetupInitializeFileLogA(#[opt] LogFileName: PCSTR, Flags: u32) -> HSPFILELOG;
         #[library("SETUPAPI.dll")]

@@ -957,7 +957,7 @@ mod Windows {
             NetbiosName: LSA_UNICODE_STRING,
         }
         const LSA_FTRECORD_DISABLED_REASONS: u32 = 65535;
-        type LSA_HANDLE = PVOID;
+        type LSA_HANDLE = *mut void;
         struct LSA_LAST_INTER_LOGON_INFO {
             LastSuccessfulLogon: LARGE_INTEGER,
             LastFailedLogon: LARGE_INTEGER,
@@ -985,13 +985,13 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn LsaAddAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] UserRights: *const LSA_UNICODE_STRING, CountOfRights: u32) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaCallAuthenticationPackage(LsaHandle: HANDLE, AuthenticationPackage: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProtocolSubmitBuffer: *const void, SubmitBufferLength: u32, ProtocolReturnBuffer: *mut PVOID, #[opt] ReturnBufferLength: *mut u32, #[opt] ProtocolStatus: *mut i32) -> NTSTATUS;
+        extern fn LsaCallAuthenticationPackage(LsaHandle: HANDLE, AuthenticationPackage: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProtocolSubmitBuffer: *const void, SubmitBufferLength: u32, ProtocolReturnBuffer: *mut *mut void, #[opt] ReturnBufferLength: *mut u32, #[opt] ProtocolStatus: *mut i32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaClose(ObjectHandle: LSA_HANDLE) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaConnectUntrusted(LsaHandle: *mut HANDLE) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaCreateTrustedDomainEx(PolicyHandle: LSA_HANDLE, TrustedDomainInformation: *const TRUSTED_DOMAIN_INFORMATION_EX, AuthenticationInformation: *const TRUSTED_DOMAIN_AUTH_INFORMATION, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut PVOID) -> NTSTATUS;
+        extern fn LsaCreateTrustedDomainEx(PolicyHandle: LSA_HANDLE, TrustedDomainInformation: *const TRUSTED_DOMAIN_INFORMATION_EX, AuthenticationInformation: *const TRUSTED_DOMAIN_AUTH_INFORMATION, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaDeleteTrustedDomain(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID) -> NTSTATUS;
         #[library("Secur32.dll")]
@@ -999,13 +999,13 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn LsaEnumerateAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, UserRights: *mut PLSA_UNICODE_STRING, CountOfRights: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateAccountsWithUserRight(PolicyHandle: LSA_HANDLE, #[opt] UserRight: *const LSA_UNICODE_STRING, Buffer: *mut PVOID, CountReturned: *mut u32) -> NTSTATUS;
+        extern fn LsaEnumerateAccountsWithUserRight(PolicyHandle: LSA_HANDLE, #[opt] UserRight: *const LSA_UNICODE_STRING, Buffer: *mut *mut void, CountReturned: *mut u32) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaEnumerateLogonSessions(LogonSessionCount: *mut u32, LogonSessionList: *mut PLUID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateTrustedDomains(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: *mut u32, Buffer: *mut PVOID, PreferedMaximumLength: u32, CountReturned: *mut u32) -> NTSTATUS;
+        extern fn LsaEnumerateTrustedDomains(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: *mut u32, Buffer: *mut *mut void, PreferedMaximumLength: u32, CountReturned: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateTrustedDomainsEx(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: *mut u32, Buffer: *mut PVOID, PreferedMaximumLength: u32, CountReturned: *mut u32) -> NTSTATUS;
+        extern fn LsaEnumerateTrustedDomainsEx(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: *mut u32, Buffer: *mut *mut void, PreferedMaximumLength: u32, CountReturned: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaFreeMemory(#[opt] Buffer: *const void) -> NTSTATUS;
         #[library("Secur32.dll")]
@@ -1017,7 +1017,7 @@ mod Windows {
         #[library("")]
         extern "C" fn LsaInsertProtectedProcessAddress(BufferAddress: *mut void, BufferSize: u32) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaLogonUser(LsaHandle: HANDLE, OriginName: *const LSA_STRING, LogonType: SECURITY_LOGON_TYPE, AuthenticationPackage: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] AuthenticationInformation: *const void, AuthenticationInformationLength: u32, #[opt] LocalGroups: *const TOKEN_GROUPS, SourceContext: *const TOKEN_SOURCE, ProfileBuffer: *mut PVOID, ProfileBufferLength: *mut u32, #[in] #[out] LogonId: *mut LUID, Token: *mut HANDLE, Quotas: *mut QUOTA_LIMITS, SubStatus: *mut i32) -> NTSTATUS;
+        extern fn LsaLogonUser(LsaHandle: HANDLE, OriginName: *const LSA_STRING, LogonType: SECURITY_LOGON_TYPE, AuthenticationPackage: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] AuthenticationInformation: *const void, AuthenticationInformationLength: u32, #[opt] LocalGroups: *const TOKEN_GROUPS, SourceContext: *const TOKEN_SOURCE, ProfileBuffer: *mut *mut void, ProfileBufferLength: *mut u32, #[in] #[out] LogonId: *mut LUID, Token: *mut HANDLE, Quotas: *mut QUOTA_LIMITS, SubStatus: *mut i32) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaLookupAuthenticationPackage(LsaHandle: HANDLE, PackageName: *const LSA_STRING, AuthenticationPackage: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
@@ -1031,23 +1031,23 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn LsaNtStatusToWinError(Status: NTSTATUS) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn LsaOpenPolicy(#[opt] SystemName: *const LSA_UNICODE_STRING, ObjectAttributes: *const LSA_OBJECT_ATTRIBUTES, DesiredAccess: ACCESS_MASK, PolicyHandle: *mut PVOID) -> NTSTATUS;
+        extern fn LsaOpenPolicy(#[opt] SystemName: *const LSA_UNICODE_STRING, ObjectAttributes: *const LSA_OBJECT_ATTRIBUTES, DesiredAccess: ACCESS_MASK, PolicyHandle: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaOpenTrustedDomainByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut PVOID) -> NTSTATUS;
+        extern fn LsaOpenTrustedDomainByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] CAPIDs: *const PSID, CAPIDCount: u32, CAPs: *mut PCENTRAL_ACCESS_POLICY, CAPCount: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
+        extern fn LsaQueryDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, Buffer: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryForestTrustInformation(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryForestTrustInformation2(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, HighestRecordType: LSA_FOREST_TRUST_RECORD_TYPE, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION2) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
+        extern fn LsaQueryInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_INFORMATION_CLASS, Buffer: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryTrustedDomainInfo(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
+        extern fn LsaQueryTrustedDomainInfo(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryTrustedDomainInfoByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
+        extern fn LsaQueryTrustedDomainInfoByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut *mut void) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaRegisterLogonProcess(LogonProcessName: *const LSA_STRING, LsaHandle: *mut HANDLE, SecurityMode: *mut u32) -> NTSTATUS;
         #[library("Secur32.dll")]
@@ -1384,8 +1384,8 @@ mod Windows {
         }
         struct NEGOTIATE_PACKAGE_PREFIX {
             PackageId: usize,
-            PackageDataA: PVOID,
-            PackageDataW: PVOID,
+            PackageDataA: *mut void,
+            PackageDataW: *mut void,
             PrefixLen: usize,
             Prefix: [u8; 32],
         }
@@ -1524,7 +1524,7 @@ mod Windows {
         type PLSA_FOREST_TRUST_RECORD = *mut LSA_FOREST_TRUST_RECORD;
         type PLSA_FOREST_TRUST_RECORD2 = *mut LSA_FOREST_TRUST_RECORD2;
         type PLSA_FOREST_TRUST_SCANNER_INFO = *mut LSA_FOREST_TRUST_SCANNER_INFO;
-        type PLSA_HANDLE = *mut PVOID;
+        type PLSA_HANDLE = *mut *mut void;
         type PLSA_LAST_INTER_LOGON_INFO = *mut LSA_LAST_INTER_LOGON_INFO;
         type PLSA_OPERATIONAL_MODE = *mut u32;
         type PLSA_TRANSLATED_SID = *mut LSA_TRANSLATED_SID;
@@ -1851,7 +1851,7 @@ mod Windows {
             Type: SE_ADT_PARAMETER_TYPE,
             Length: u32,
             Data: [usize; 2],
-            Address: PVOID,
+            Address: *mut void,
         }
         struct SE_ADT_PARAMETER_ARRAY_EX {
             CategoryId: u32,

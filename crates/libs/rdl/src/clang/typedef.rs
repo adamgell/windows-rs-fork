@@ -29,6 +29,16 @@ impl Typedef {
             return Ok(None);
         }
 
+        // `PVOID`/`LPVOID`/`LPCVOID`/... are generic void-pointer portability spellings that
+        // collapse to raw `*mut void` / `*const void` at every reference (see
+        // [`void_pointer_alias`] in `to_type`), so the redundant `type LPVOID = *mut c_void`
+        // item is never emitted — matching the reference metadata, which has a bare
+        // `*mut c_void` everywhere and no such alias types. A `void*` *handle* (`HANDLE`,
+        // the `DECLARE_HANDLE` tags) is excluded and still emitted as a named opaque handle.
+        if void_pointer_alias(&name).is_some() {
+            return Ok(None);
+        }
+
         // A pure fixed-width portability alias (`DWORD` -> u32, `WORD` -> u16, ...) or a
         // pointer-sized ABI alias (`ULONG_PTR`/`SIZE_T` -> usize, `LONG_PTR` -> isize, ...)
         // is collapsed to its primitive at every reference (`to_type`), so the redundant

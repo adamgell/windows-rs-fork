@@ -112,7 +112,7 @@ mod Windows {
             DeviceAddress: DOT11_MAC_ADDRESS,
             GroupSSID: DOT11_SSID,
         }
-        extern fn WFD_OPEN_SESSION_COMPLETE_CALLBACK(hSessionHandle: HANDLE, pvContext: PVOID, guidSessionInterface: GUID, dwError: u32, dwReasonCode: u32);
+        extern fn WFD_OPEN_SESSION_COMPLETE_CALLBACK(hSessionHandle: HANDLE, pvContext: *mut void, guidSessionInterface: GUID, dwError: u32, dwReasonCode: u32);
         #[repr(i32)]
         enum WFD_ROLE_TYPE {
             WFD_ROLE_TYPE_NONE = 0,
@@ -542,7 +542,7 @@ mod Windows {
             wlan_notification_acm_operational_state_change = 27,
             wlan_notification_acm_end = 28,
         }
-        extern fn WLAN_NOTIFICATION_CALLBACK(param_0: PWLAN_NOTIFICATION_DATA, param_1: PVOID);
+        extern fn WLAN_NOTIFICATION_CALLBACK(param_0: PWLAN_NOTIFICATION_DATA, param_1: *mut void);
         type WLAN_NOTIFICATION_DATA = L2_NOTIFICATION_DATA;
         #[repr(i32)]
         enum WLAN_NOTIFICATION_MSM {
@@ -894,7 +894,7 @@ mod Windows {
             WLAdvPage = 2,
         }
         #[library("wlanapi.dll")]
-        extern fn WlanAllocateMemory(dwMemorySize: u32) -> PVOID;
+        extern fn WlanAllocateMemory(dwMemorySize: u32) -> *mut void;
         #[library("wlanapi.dll")]
         extern fn WlanCloseHandle(hClientHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void) -> u32;
         #[library("wlanapi.dll")]
@@ -940,7 +940,7 @@ mod Windows {
         #[library("wlanapi.dll")]
         extern fn WlanHostedNetworkInitSettings(hClientHandle: HANDLE, #[opt] pFailReason: *mut WLAN_HOSTED_NETWORK_REASON, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void) -> u32;
         #[library("wlanapi.dll")]
-        extern fn WlanHostedNetworkQueryProperty(hClientHandle: HANDLE, OpCode: WLAN_HOSTED_NETWORK_OPCODE, pdwDataSize: *mut u32, ppvData: *mut PVOID, pWlanOpcodeValueType: *mut WLAN_OPCODE_VALUE_TYPE, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void) -> u32;
+        extern fn WlanHostedNetworkQueryProperty(hClientHandle: HANDLE, OpCode: WLAN_HOSTED_NETWORK_OPCODE, pdwDataSize: *mut u32, ppvData: *mut *mut void, pWlanOpcodeValueType: *mut WLAN_OPCODE_VALUE_TYPE, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void) -> u32;
         #[library("wlanapi.dll")]
         extern fn WlanHostedNetworkQuerySecondaryKey(hClientHandle: HANDLE, pdwKeyLength: *mut u32, ppucKeyData: *mut PUCHAR, pbIsPassPhrase: *mut BOOL, pbPersistent: *mut BOOL, #[opt] pFailReason: *mut WLAN_HOSTED_NETWORK_REASON, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void) -> u32;
         #[library("wlanapi.dll")]
@@ -960,9 +960,9 @@ mod Windows {
         #[library("wlanapi.dll")]
         extern fn WlanOpenHandle(dwClientVersion: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void, pdwNegotiatedVersion: *mut u32, phClientHandle: *mut HANDLE) -> u32;
         #[library("wlanapi.dll")]
-        extern fn WlanQueryAutoConfigParameter(hClientHandle: HANDLE, OpCode: WLAN_AUTOCONF_OPCODE, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void, pdwDataSize: *mut u32, ppData: *mut PVOID, #[opt] pWlanOpcodeValueType: *mut WLAN_OPCODE_VALUE_TYPE) -> u32;
+        extern fn WlanQueryAutoConfigParameter(hClientHandle: HANDLE, OpCode: WLAN_AUTOCONF_OPCODE, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void, pdwDataSize: *mut u32, ppData: *mut *mut void, #[opt] pWlanOpcodeValueType: *mut WLAN_OPCODE_VALUE_TYPE) -> u32;
         #[library("wlanapi.dll")]
-        extern fn WlanQueryInterface(hClientHandle: HANDLE, pInterfaceGuid: *const GUID, OpCode: WLAN_INTF_OPCODE, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void, pdwDataSize: *mut u32, ppData: *mut PVOID, #[opt] pWlanOpcodeValueType: *mut WLAN_OPCODE_VALUE_TYPE) -> u32;
+        extern fn WlanQueryInterface(hClientHandle: HANDLE, pInterfaceGuid: *const GUID, OpCode: WLAN_INTF_OPCODE, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void, pdwDataSize: *mut u32, ppData: *mut *mut void, #[opt] pWlanOpcodeValueType: *mut WLAN_OPCODE_VALUE_TYPE) -> u32;
         #[library("wlanapi.dll")]
         extern fn WlanReasonCodeToString(dwReasonCode: u32, dwBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pStringBuffer: *const u16, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void) -> u32;
         #[library("wlanapi.dll")]

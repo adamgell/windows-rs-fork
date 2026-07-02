@@ -595,7 +595,7 @@ mod Windows {
         struct D3DKMT_CHANGESURFACEPOINTER {
             hDC: HDC,
             hBitmap: HANDLE,
-            pSurfacePointer: LPVOID,
+            pSurfacePointer: *mut void,
             Width: u32,
             Height: u32,
             Pitch: u32,
@@ -1693,13 +1693,13 @@ mod Windows {
             hDevice: D3DKMT_HANDLE,
             hAllocation: D3DKMT_HANDLE,
             Flags: D3DDDICB_LOCK2FLAGS,
-            pData: PVOID,
+            pData: *mut void,
         }
         struct D3DKMT_MAPPROCESSDEBUGBLOB {
             hDevice: D3DKMT_HANDLE,
             Flags: D3DKMT_MAPPROCESSDEBUGBLOB_FLAGS,
             BufferSize: usize,
-            pBuffer: PVOID,
+            pBuffer: *mut void,
         }
         struct D3DKMT_MAPPROCESSDEBUGBLOB_FLAGS {
             Anonymous: union {
@@ -2191,7 +2191,7 @@ mod Windows {
             hAdapter: D3DKMT_HANDLE,
             VidPnSourceId: D3DDDI_VIDEO_PRESENT_SOURCE_ID,
             BufferSizeSupplied: u32,
-            pShapeBuffer: PVOID,
+            pShapeBuffer: *mut void,
             BufferSizeRequired: u32,
             ShapeInfo: D3DKMT_OUTDUPL_POINTER_SHAPE_INFO,
         }
@@ -2203,7 +2203,7 @@ mod Windows {
             VidPnSourceId: D3DDDI_VIDEO_PRESENT_SOURCE_ID,
             Type: D3DKMT_OUTPUTDUPL_METADATATYPE,
             BufferSizeSupplied: u32,
-            pBuffer: PVOID,
+            pBuffer: *mut void,
             BufferSizeRequired: u32,
         }
         #[repr(i32)]
@@ -2305,7 +2305,7 @@ mod Windows {
             BroadcastSrcAllocation: *mut D3DKMT_HANDLE,
             BroadcastDstAllocation: *mut D3DKMT_HANDLE,
             PrivateDriverDataSize: u32,
-            pPrivateDriverData: PVOID,
+            pPrivateDriverData: *mut void,
             bOptimizeForComposition: BOOLEAN,
         }
         struct D3DKMT_PRESENTFLAGS {
@@ -2410,7 +2410,7 @@ mod Windows {
             Flags: D3DKMT_PRESENT_REDIRECTED_FLAGS,
             hSource: D3DKMT_HANDLE,
             PrivateDriverDataSize: u32,
-            pPrivateDriverData: PVOID,
+            pPrivateDriverData: *mut void,
         }
         struct D3DKMT_PRESENT_REDIRECTED_FLAGS {
             Anonymous: union {
@@ -3443,7 +3443,7 @@ mod Windows {
         }
         struct D3DKMT_UNMAPPROCESSDEBUGBLOB {
             hDevice: D3DKMT_HANDLE,
-            pBuffer: PVOID,
+            pBuffer: *mut void,
             Flags: D3DKMT_UNMAPPROCESSDEBUGBLOB_FLAGS,
         }
         struct D3DKMT_UNMAPPROCESSDEBUGBLOB_FLAGS {
@@ -3792,14 +3792,14 @@ mod Windows {
         type DXGK_GRAPHICSPOWER_REGISTER_INPUT = DXGK_GRAPHICSPOWER_REGISTER_INPUT_V_1_2;
         struct DXGK_GRAPHICSPOWER_REGISTER_INPUT_V_1_2 {
             Version: u32,
-            PrivateHandle: PVOID,
+            PrivateHandle: *mut void,
             PowerNotificationCb: PDXGK_POWER_NOTIFICATION,
             RemovalNotificationCb: PDXGK_REMOVAL_NOTIFICATION,
             FStateNotificationCb: PDXGK_FSTATE_NOTIFICATION,
             InitialComponentStateCb: PDXGK_INITIAL_COMPONENT_STATE,
         }
         struct DXGK_GRAPHICSPOWER_REGISTER_OUTPUT {
-            DeviceHandle: PVOID,
+            DeviceHandle: *mut void,
             InitialGrfxPowerState: DEVICE_POWER_STATE,
             SetSharedPowerComponentStateCb: PDXGK_SET_SHARED_POWER_COMPONENT_STATE,
             UnregisterCb: PDXGK_GRAPHICSPOWER_UNREGISTER,
@@ -3918,8 +3918,8 @@ mod Windows {
             RootDirectory: HANDLE,
             ObjectName: PUNICODE_STRING,
             Attributes: u32,
-            SecurityDescriptor: PVOID,
-            SecurityQualityOfService: PVOID,
+            SecurityDescriptor: *mut void,
+            SecurityQualityOfService: *mut void,
         }
         #[arch(X86 | X64 | Arm64)]
         struct OBJECT_ATTRIBUTES {}
@@ -3942,15 +3942,15 @@ mod Windows {
         type PD3DKMT_MIRACAST_DISPLAY_DEVICE_CAPS = *mut D3DKMT_MIRACAST_DISPLAY_DEVICE_CAPS;
         type PD3DKMT_MIRACAST_DISPLAY_DEVICE_STATUS = *mut D3DKMT_MIRACAST_DISPLAY_DEVICE_STATUS;
         type PD3DKMT_MIRACAST_DISPLAY_STOP_SESSIONS = *mut D3DKMT_MIRACAST_DISPLAY_STOP_SESSIONS;
-        extern fn PDXGK_FSTATE_NOTIFICATION(GraphicsDeviceHandle: PVOID, ComponentIndex: u32, NewFState: u32, PreNotification: BOOLEAN, PrivateHandle: PVOID);
+        extern fn PDXGK_FSTATE_NOTIFICATION(GraphicsDeviceHandle: *mut void, ComponentIndex: u32, NewFState: u32, PreNotification: BOOLEAN, PrivateHandle: *mut void);
         type PDXGK_GRAPHICSPOWER_REGISTER_INPUT = *mut DXGK_GRAPHICSPOWER_REGISTER_INPUT;
         type PDXGK_GRAPHICSPOWER_REGISTER_INPUT_V_1_2 = *mut DXGK_GRAPHICSPOWER_REGISTER_INPUT_V_1_2;
         type PDXGK_GRAPHICSPOWER_REGISTER_OUTPUT = *mut DXGK_GRAPHICSPOWER_REGISTER_OUTPUT;
-        extern fn PDXGK_GRAPHICSPOWER_UNREGISTER(DeviceHandle: PVOID, PrivateHandle: PVOID) -> NTSTATUS;
-        extern fn PDXGK_INITIAL_COMPONENT_STATE(GraphicsDeviceHandle: PVOID, PrivateHandle: PVOID, ComponentIndex: u32, IsBlockingType: BOOLEAN, InitialFState: u32, ComponentGuid: GUID, PowerComponentMappingFlag: u32);
-        extern fn PDXGK_POWER_NOTIFICATION(GraphicsDeviceHandle: PVOID, NewGrfxPowerState: DEVICE_POWER_STATE, PreNotification: BOOLEAN, PrivateHandle: PVOID);
-        extern fn PDXGK_REMOVAL_NOTIFICATION(GraphicsDeviceHandle: PVOID, PrivateHandle: PVOID);
-        extern fn PDXGK_SET_SHARED_POWER_COMPONENT_STATE(DeviceHandle: PVOID, PrivateHandle: PVOID, ComponentIndex: u32, Active: BOOLEAN) -> NTSTATUS;
+        extern fn PDXGK_GRAPHICSPOWER_UNREGISTER(DeviceHandle: *mut void, PrivateHandle: *mut void) -> NTSTATUS;
+        extern fn PDXGK_INITIAL_COMPONENT_STATE(GraphicsDeviceHandle: *mut void, PrivateHandle: *mut void, ComponentIndex: u32, IsBlockingType: BOOLEAN, InitialFState: u32, ComponentGuid: GUID, PowerComponentMappingFlag: u32);
+        extern fn PDXGK_POWER_NOTIFICATION(GraphicsDeviceHandle: *mut void, NewGrfxPowerState: DEVICE_POWER_STATE, PreNotification: BOOLEAN, PrivateHandle: *mut void);
+        extern fn PDXGK_REMOVAL_NOTIFICATION(GraphicsDeviceHandle: *mut void, PrivateHandle: *mut void);
+        extern fn PDXGK_SET_SHARED_POWER_COMPONENT_STATE(DeviceHandle: *mut void, PrivateHandle: *mut void, ComponentIndex: u32, Active: BOOLEAN) -> NTSTATUS;
         extern fn PFND3DKMT_ACQUIREKEYEDMUTEX(param_0: *mut D3DKMT_ACQUIREKEYEDMUTEX) -> NTSTATUS;
         extern fn PFND3DKMT_ACQUIREKEYEDMUTEX2(param_0: *mut D3DKMT_ACQUIREKEYEDMUTEX2) -> NTSTATUS;
         extern fn PFND3DKMT_ADJUSTFULLSCREENGAMMA(param_0: *mut D3DKMT_ADJUSTFULLSCREENGAMMA) -> NTSTATUS;

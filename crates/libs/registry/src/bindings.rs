@@ -2,7 +2,7 @@ windows_link::link!("kernel32.dll" "system" fn CloseHandle(hobject : HANDLE) -> 
 windows_link::link!("ktmw32.dll" "system" fn CommitTransaction(transactionhandle : HANDLE) -> BOOL);
 windows_link::link!("ktmw32.dll" "system" fn CreateTransaction(lptransactionattributes : *mut SECURITY_ATTRIBUTES, uow : *mut GUID, createoptions : u32, isolationlevel : u32, isolationflags : u32, timeout : u32, description : PCWSTR) -> HANDLE);
 windows_link::link!("kernel32.dll" "system" fn GetProcessHeap() -> HANDLE);
-windows_link::link!("kernel32.dll" "system" fn HeapAlloc(hheap : HANDLE, dwflags : u32, dwbytes : usize) -> LPVOID);
+windows_link::link!("kernel32.dll" "system" fn HeapAlloc(hheap : HANDLE, dwflags : u32, dwbytes : usize) -> *mut core::ffi::c_void);
 windows_link::link!("kernel32.dll" "system" fn HeapFree(hheap : HANDLE, dwflags : u32, lpmem : *mut core::ffi::c_void) -> BOOL);
 windows_link::link!("advapi32.dll" "system" fn RegCloseKey(hkey : HKEY) -> WIN32_ERROR);
 windows_link::link!("advapi32.dll" "system" fn RegCreateKeyExW(hkey : HKEY, lpsubkey : PCWSTR, reserved : u32, lpclass : PCWSTR, dwoptions : u32, samdesired : REGSAM, lpsecurityattributes : *const SECURITY_ATTRIBUTES, phkresult : *mut HKEY, lpdwdisposition : *mut u32) -> WIN32_ERROR);
@@ -45,7 +45,6 @@ pub const HKEY_USERS: HKEY = -2147483645 as _;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub const KEY_READ: u32 = 131097;
 pub const KEY_WRITE: u32 = 131078;
-pub type LPVOID = *mut core::ffi::c_void;
 pub type PCWSTR = *const u16;
 pub type REGSAM = ACCESS_MASK;
 pub const REG_BINARY: u32 = 3;
@@ -60,7 +59,7 @@ pub const REG_SZ: u32 = 1;
 #[derive(Clone, Copy)]
 pub struct SECURITY_ATTRIBUTES {
     pub nLength: u32,
-    pub lpSecurityDescriptor: LPVOID,
+    pub lpSecurityDescriptor: *mut core::ffi::c_void,
     pub bInheritHandle: BOOL,
 }
 impl Default for SECURITY_ATTRIBUTES {

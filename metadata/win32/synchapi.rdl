@@ -52,11 +52,11 @@ mod Windows {
         const INIT_ONCE_CTX_RESERVED_BITS: u32 = 2;
         const INIT_ONCE_INIT_FAILED: u32 = 4;
         #[library("KERNEL32.dll")]
-        extern fn InitOnceBeginInitialize(#[in] #[out] lpInitOnce: LPINIT_ONCE, dwFlags: u32, fPending: *mut BOOL, lpContext: *mut LPVOID) -> BOOL;
+        extern fn InitOnceBeginInitialize(#[in] #[out] lpInitOnce: LPINIT_ONCE, dwFlags: u32, fPending: *mut BOOL, lpContext: *mut *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn InitOnceComplete(#[in] #[out] lpInitOnce: LPINIT_ONCE, dwFlags: u32, #[opt] lpContext: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn InitOnceExecuteOnce(#[in] #[out] InitOnce: PINIT_ONCE, InitFn: PINIT_ONCE_FN, #[in] #[out] #[opt] Parameter: *mut void, Context: *mut LPVOID) -> BOOL;
+        extern fn InitOnceExecuteOnce(#[in] #[out] InitOnce: PINIT_ONCE, InitFn: PINIT_ONCE_FN, #[in] #[out] #[opt] Parameter: *mut void, Context: *mut *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn InitOnceInitialize(#[out] InitOnce: PINIT_ONCE);
         #[library("KERNEL32.dll")]
@@ -89,10 +89,10 @@ mod Windows {
         extern fn OpenWaitableTimerW(dwDesiredAccess: u32, bInheritHandle: BOOL, lpTimerName: PCWSTR) -> HANDLE;
         type PCONDITION_VARIABLE = *mut RTL_CONDITION_VARIABLE;
         type PINIT_ONCE = PRTL_RUN_ONCE;
-        extern fn PINIT_ONCE_FN(InitOnce: PINIT_ONCE, Parameter: PVOID, Context: *mut PVOID) -> BOOL;
+        extern fn PINIT_ONCE_FN(InitOnce: PINIT_ONCE, Parameter: *mut void, Context: *mut *mut void) -> BOOL;
         type PSRWLOCK = *mut RTL_SRWLOCK;
         type PSYNCHRONIZATION_BARRIER = PRTL_BARRIER;
-        extern fn PTIMERAPCROUTINE(lpArgToCompletionRoutine: LPVOID, dwTimerLowValue: u32, dwTimerHighValue: u32);
+        extern fn PTIMERAPCROUTINE(lpArgToCompletionRoutine: *mut void, dwTimerLowValue: u32, dwTimerHighValue: u32);
         #[library("KERNEL32.dll")]
         extern fn ReleaseMutex(hMutex: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]

@@ -8,14 +8,14 @@ mod Windows {
             AccountDomainInformation = 5,
             DnsDomainInformation = 12,
         }
-        type LSA_LOOKUP_HANDLE = PVOID;
+        type LSA_LOOKUP_HANDLE = *mut void;
         struct LSA_OBJECT_ATTRIBUTES {
             Length: u32,
             RootDirectory: HANDLE,
             ObjectName: PLSA_UNICODE_STRING,
             Attributes: u32,
-            SecurityDescriptor: PVOID,
-            SecurityQualityOfService: PVOID,
+            SecurityDescriptor: *mut void,
+            SecurityQualityOfService: *mut void,
         }
         struct LSA_REFERENCED_DOMAIN_LIST {
             Entries: u32,
@@ -51,15 +51,15 @@ mod Windows {
         #[library("")]
         extern "C" fn LsaLookupFreeMemory(Buffer: *const void) -> NTSTATUS;
         #[library("")]
-        extern "C" fn LsaLookupGetDomainInfo(PolicyHandle: LSA_LOOKUP_HANDLE, DomainInfoClass: LSA_LOOKUP_DOMAIN_INFO_CLASS, DomainInfo: *mut PVOID) -> NTSTATUS;
+        extern "C" fn LsaLookupGetDomainInfo(PolicyHandle: LSA_LOOKUP_HANDLE, DomainInfoClass: LSA_LOOKUP_DOMAIN_INFO_CLASS, DomainInfo: *mut *mut void) -> NTSTATUS;
         #[library("")]
-        extern "C" fn LsaLookupOpenLocalPolicy(ObjectAttributes: *const LSA_OBJECT_ATTRIBUTES, AccessMask: ACCESS_MASK, #[in] #[out] PolicyHandle: *mut PVOID) -> NTSTATUS;
+        extern "C" fn LsaLookupOpenLocalPolicy(ObjectAttributes: *const LSA_OBJECT_ATTRIBUTES, AccessMask: ACCESS_MASK, #[in] #[out] PolicyHandle: *mut *mut void) -> NTSTATUS;
         #[library("")]
         extern "C" fn LsaLookupTranslateNames(PolicyHandle: LSA_LOOKUP_HANDLE, Flags: u32, Count: u32, Names: *const LSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID2) -> NTSTATUS;
         #[library("")]
         extern "C" fn LsaLookupTranslateSids(PolicyHandle: LSA_LOOKUP_HANDLE, Count: u32, Sids: *const PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
         type PLSA_LOOKUP_DOMAIN_INFO_CLASS = *mut LSA_LOOKUP_DOMAIN_INFO_CLASS;
-        type PLSA_LOOKUP_HANDLE = *mut PVOID;
+        type PLSA_LOOKUP_HANDLE = *mut *mut void;
         type PLSA_OBJECT_ATTRIBUTES = *mut LSA_OBJECT_ATTRIBUTES;
         type PLSA_REFERENCED_DOMAIN_LIST = *mut LSA_REFERENCED_DOMAIN_LIST;
         type PLSA_STRING = *mut LSA_STRING;

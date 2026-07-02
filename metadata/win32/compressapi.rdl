@@ -12,7 +12,7 @@ mod Windows {
         struct COMPRESS_ALLOCATION_ROUTINES {
             Allocate: PFN_COMPRESS_ALLOCATE,
             Free: PFN_COMPRESS_FREE,
-            UserContext: PVOID,
+            UserContext: *mut void,
         }
         #[repr(i32)]
         enum COMPRESS_INFORMATION_CLASS {
@@ -37,8 +37,8 @@ mod Windows {
         type PCOMPRESSOR_HANDLE = *mut COMPRESSOR_HANDLE;
         type PCOMPRESS_ALLOCATION_ROUTINES = *mut COMPRESS_ALLOCATION_ROUTINES;
         type PDECOMPRESSOR_HANDLE = *mut COMPRESSOR_HANDLE;
-        extern fn PFN_COMPRESS_ALLOCATE(UserContext: PVOID, Size: usize) -> PVOID;
-        extern fn PFN_COMPRESS_FREE(UserContext: PVOID, Memory: PVOID);
+        extern fn PFN_COMPRESS_ALLOCATE(UserContext: *mut void, Size: usize) -> *mut void;
+        extern fn PFN_COMPRESS_FREE(UserContext: *mut void, Memory: *mut void);
         #[library("Cabinet.dll")]
         extern fn QueryCompressorInformation(CompressorHandle: COMPRESSOR_HANDLE, CompressInformationClass: COMPRESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] CompressInformation: *mut void, CompressInformationSize: usize) -> BOOL;
         #[library("Cabinet.dll")]

@@ -15,13 +15,13 @@ mod Windows {
         #[arch(X86)]
         struct MINIDUMP_CALLBACK_INFORMATION {
             CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
-            CallbackParam: PVOID,
+            CallbackParam: *mut void,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
         struct MINIDUMP_CALLBACK_INFORMATION {
             CallbackRoutine: MINIDUMP_CALLBACK_ROUTINE,
-            CallbackParam: PVOID,
+            CallbackParam: *mut void,
         }
         struct MINIDUMP_CALLBACK_INPUT {
             ProcessId: u32,
@@ -102,7 +102,7 @@ mod Windows {
                 Status: HRESULT,
             },
         }
-        extern fn MINIDUMP_CALLBACK_ROUTINE(CallbackParam: PVOID, CallbackInput: PMINIDUMP_CALLBACK_INPUT, CallbackOutput: PMINIDUMP_CALLBACK_OUTPUT) -> BOOL;
+        extern fn MINIDUMP_CALLBACK_ROUTINE(CallbackParam: *mut void, CallbackInput: PMINIDUMP_CALLBACK_INPUT, CallbackOutput: PMINIDUMP_CALLBACK_OUTPUT) -> BOOL;
         #[repr(i32)]
         enum MINIDUMP_CALLBACK_TYPE {
             ModuleCallback = 0,
@@ -260,7 +260,7 @@ mod Windows {
         struct MINIDUMP_IO_CALLBACK {
             Handle: HANDLE,
             Offset: u64,
-            Buffer: PVOID,
+            Buffer: *mut void,
             BufferBytes: u32,
         }
         struct MINIDUMP_LOCATION_DESCRIPTOR {
@@ -422,9 +422,9 @@ mod Windows {
             CheckSum: u32,
             TimeDateStamp: u32,
             VersionInfo: VS_FIXEDFILEINFO,
-            CvRecord: PVOID,
+            CvRecord: *mut void,
             SizeOfCvRecord: u32,
-            MiscRecord: PVOID,
+            MiscRecord: *mut void,
             SizeOfMiscRecord: u32,
         }
         struct MINIDUMP_MODULE_LIST {
@@ -970,14 +970,14 @@ mod Windows {
         struct MINIDUMP_USER_STREAM {
             Type: u32,
             BufferSize: u32,
-            Buffer: PVOID,
+            Buffer: *mut void,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
         struct MINIDUMP_USER_STREAM {
             Type: u32,
             BufferSize: u32,
-            Buffer: PVOID,
+            Buffer: *mut void,
         }
         #[arch(X86)]
         struct MINIDUMP_USER_STREAM_INFORMATION {
@@ -994,7 +994,7 @@ mod Windows {
         #[packed(4)]
         struct MINIDUMP_VM_POST_READ_CALLBACK {
             Offset: u64,
-            Buffer: PVOID,
+            Buffer: *mut void,
             Size: u32,
             Completed: u32,
             Status: HRESULT,
@@ -1002,7 +1002,7 @@ mod Windows {
         #[packed(4)]
         struct MINIDUMP_VM_PRE_READ_CALLBACK {
             Offset: u64,
-            Buffer: PVOID,
+            Buffer: *mut void,
             Size: u32,
         }
         #[packed(4)]
@@ -1020,7 +1020,7 @@ mod Windows {
             ModuleWriteCodeSegs = 64,
         }
         #[library("dbghelp.dll")]
-        extern fn MiniDumpReadDumpStream(BaseOfDump: *const void, StreamNumber: u32, Dir: *mut PMINIDUMP_DIRECTORY, StreamPointer: *mut PVOID, #[opt] StreamSize: *mut u32) -> BOOL;
+        extern fn MiniDumpReadDumpStream(BaseOfDump: *const void, StreamNumber: u32, Dir: *mut PMINIDUMP_DIRECTORY, StreamPointer: *mut *mut void, #[opt] StreamSize: *mut u32) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn MiniDumpWriteDump(hProcess: HANDLE, ProcessId: u32, hFile: HANDLE, DumpType: MINIDUMP_TYPE, #[opt] ExceptionParam: *const MINIDUMP_EXCEPTION_INFORMATION, #[opt] UserStreamParam: *const MINIDUMP_USER_STREAM_INFORMATION, #[opt] CallbackParam: *const MINIDUMP_CALLBACK_INFORMATION) -> BOOL;
         type PCPU_INFORMATION = *mut CPU_INFORMATION;
