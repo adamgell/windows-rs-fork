@@ -3,10 +3,17 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use windows_rdl::*;
 
-/// Where the binary winmd artifact (the merged `Windows.Win32.winmd`) is written.
-/// This is under `target` and not tracked — winmd is a binary format regenerated
-/// on demand.
+/// Where intermediate binary winmd artifacts (per-arch throwaways and the x64
+/// scrape that feeds arch-merge) are written. This is under `target` and not
+/// tracked — these are regenerated on demand.
 const OUT_DIR: &str = "target/win32";
+
+/// The committed, canonical merged winmd. Unlike the per-arch intermediates this
+/// is checked in alongside the `metadata/win32` RDL corpus so downstream
+/// `tool_bindings` filters can point `--in` at a stable in-repo winmd without
+/// re-running this tool. Re-derived from the RDL corpus (the source of truth) on
+/// every run; treat it as generated output.
+const WINMD: &str = "metadata/windows.win32.winmd";
 
 /// Where the per-header RDL snapshot is written. Unlike the binary winmd, the
 /// `.rdl` text is committed to the repository so the canonical Windows API surface
@@ -212,7 +219,9 @@ fn main() {
     // writes the committed RDL snapshot (no resource dir — x64 has no builtin conflict);
     // each extra arch writes a throwaway RDL dir + winmd. Every job writes to its own
     // directory and winmd with no shared mutable state, so they parse concurrently.
-    let winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
+    // The x64 job's winmd is an intermediate (arch-merge input); the committed final
+    // winmd is re-derived into `WINMD` from the merged RDL corpus below.
+    let x64_winmd = format!("{OUT_DIR}/Windows.Win32.winmd");
     let extra: Vec<&Arch> = ARCHES
         .iter()
         .filter(|a| a.bits != X64.bits && manifest.archs.iter().any(|n| n == a.name))
@@ -230,7 +239,7 @@ fn main() {
     let mut jobs = vec![Job {
         arch: X64,
         rdl_dir: RDL_DIR.to_string(),
-        winmd: winmd.clone(),
+        winmd: x64_winmd.clone(),
     }];
     for arch in &extra {
         jobs.push(Job {
@@ -293,7 +302,7 @@ fn main() {
         let w = std::time::Instant::now();
         reader()
             .input(RDL_DIR)
-            .output(&winmd)
+            .output(WINMD)
             .write()
             .unwrap_or_else(|e| panic!("failed to compile merged winmd: {e}"));
         winmd_wall = w.elapsed().as_secs_f32();
@@ -302,6 +311,11 @@ fn main() {
             "Arch-merged: x64 + {}",
             extra.iter().map(|a| a.name).collect::<Vec<_>>().join(" + ")
         );
+    } else {
+        // Single-arch: no arch-merge step, so the x64 job's winmd is already the
+        // canonical output — publish it to the committed location.
+        std::fs::copy(&x64_winmd, WINMD)
+            .unwrap_or_else(|e| panic!("failed to publish winmd to `{WINMD}`: {e}"));
     }
 
     // Per-phase timing summary. Scrape rows are per-arch wall-clock (they overlap), so the
@@ -322,7 +336,7 @@ fn main() {
         println!("  arch-merge             {merge_wall:>8.2}s");
         println!("  final winmd            {winmd_wall:>8.2}s");
     }
-    println!("Wrote {winmd} ({partition_count} partition(s))");
+    println!("Wrote {WINMD} ({partition_count} partition(s))");
     println!("Finished in {:.2}s", time.elapsed().as_secs_f32());
 }
 

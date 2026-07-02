@@ -348,7 +348,31 @@ their `_bitfieldN` backing fields; we therefore only need to emit the backing fi
 (faithful to the struct's actual layout), not a `NativeBitfield` descriptor. Every one
 of these can simply be omitted.
 
-### Lessons from win32metadata — adopt vs. avoid
+### First cutover — `windows-strings` on the in-house winmd
+
+The scrape is now wired into the build as a committed artifact. The merged winmd is
+re-derived from the RDL corpus on every `cargo run -p tool_win32` and published to
+`metadata/windows.win32.winmd` (checked in alongside the `metadata/win32` RDL text;
+the per-arch intermediates stay under the untracked `target/win32`). A `tool_bindings`
+filter opts into it with an explicit `--in metadata/windows.win32.winmd` (otherwise the
+bundled `crates/libs/bindgen/default` reference winmds are used). `windows-strings` is
+the first crate flipped over — it builds under `-D warnings` and passes its tests. The
+diff versus the reference-winmd output is entirely cosmetic and ABI-identical, and
+illustrates the "faithful, not curated" stance in miniature:
+
+| Reference (win32metadata) | In-house scrape | Why |
+| --- | --- | --- |
+| `dwflags: HEAP_FLAGS` | `dwflags: u32` | no synthetic `HEAP_FLAGS` flag-enum; faithful `DWORD` |
+| `dwbytes: usize` | `dwbytes: SIZE_T` (`= ULONG_PTR`, arch-`cfg`) | keeps the real `SIZE_T`→`ULONG_PTR` alias chain instead of collapsing to `usize` |
+| `-> *mut c_void` | `-> LPVOID` | preserves the source typedef name |
+| `HeapFree(lpmem: *const c_void)` | `*mut c_void` | source `LPVOID lpMem` is non-`const` — in-house is *more* faithful |
+| `SysAllocStringLen(strin: PCWSTR)` | `*const OLECHAR` | source is `const OLECHAR*`; `OLECHAR = u16` |
+
+None of these change the ABI, and the hand-written `windows-strings` code compiles
+against the more faithful names unchanged. This is the template for porting the
+remaining `tool_bindings` filters one crate at a time.
+
+
 
 A discerning study of win32metadata (it is a large, organically-grown system) separates
 the genuinely-hard problems it solved from the editorial machinery we deliberately reject:
@@ -1729,7 +1753,10 @@ present** in the recovered AST (all three probe enums parsed); any that were swa
 in progressively halved sub-batches (`Const::evaluate_names`) until the poison is isolated to a
 singleton batch (where it evaluates to nothing and is dropped) while its victims are recovered. Both
 signals are pure functions of the AST, so the final constant set is **independent of the chunk count**
-(`available_parallelism`) and of the environment — the property CI requires.
+(`available_parallelism`) and of the environment — the property CI requires. The
+`macro_poison_swallow` clang fixture locks this in: a `#define POISON OPEN_BRACE` (balanced raw tokens,
+expands to `{`) precedes several `AFTER_POISON_*` constants, and the golden `.rdl` asserts the victims
+are recovered while the poison and the bare-`{` macro are dropped.
 
 **Scrape cost & scalability — now bounded by worker count, not partition count.** With union-batching
 the closure is re-parsed only `num_workers` times per scrape regardless of how many partitions carry
