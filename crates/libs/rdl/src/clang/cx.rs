@@ -1149,54 +1149,70 @@ pub(crate) fn error_code_typedef(name: &str) -> Option<&'static str> {
     (name == "LSTATUS").then_some("WIN32_ERROR")
 }
 
-/// Normalise a string pointer alias to its canonical `P*` wrapper name, preserving the
-/// alias's own const-ness (`LPWSTR`/`PWSTR` → `PWSTR`; `LPCWSTR`/`PCWSTR` → `PCWSTR`;
-/// and the narrow `*STR` family → `PSTR`/`PCSTR`). These four are kept *named* — not
-/// collapsed to a raw `*mut u16` / `*const i8` — so the `windows` projection can project
-/// them to its ergonomic string wrappers. SAL then flips the const/non-const variant via
-/// [`string_const_variant`]. See the "Editorial deviations" ledger #5.
-fn normalize_string_alias(name: &str) -> Option<&'static str> {
-    Some(match name {
-        "LPWSTR" | "PWSTR" => "PWSTR",
-        "LPCWSTR" | "PCWSTR" => "PCWSTR",
-        "LPSTR" | "PSTR" => "PSTR",
-        "LPCSTR" | "PCSTR" => "PCSTR",
-        _ => return None,
-    })
+/// The single source of truth for the handful of parameter aliases whose treatment
+/// **cannot be decided structurally** and so must be keyed on the alias's spelling.
+///
+/// Structure alone is ambiguous for these: a `void*` *handle* (`HANDLE`) and a `void*`
+/// *data pointer* (`PVOID`) are the same C type; `BSTR` and `LPCWSTR` are both
+/// `wchar_t*`. Everything **not** listed in [`alias_policy`] is decided purely
+/// structurally by [`collapse_pointer_alias_param`] (interface / handle-tag /
+/// function-pointer / raw-pointer collapse) and needs no name entry — that keeps the
+/// name-based editorialising to this one small, auditable table rather than the scattered
+/// per-type mappings that make external metadata unmaintainable.
+#[derive(Clone, Copy)]
+enum AliasPolicy {
+    /// A canonical string-pointer wrapper, kept *named* so the `windows` projection can
+    /// map it to an ergonomic string type (rather than a raw `*mut u16` / `*const i8`).
+    /// `canonical` is the variant this exact spelling denotes; `mut_name`/`const_name` are
+    /// the writable/read-only variants SAL selects between (`PWSTR`↔`PCWSTR`,
+    /// `PSTR`↔`PCSTR`). See ledger #4/#5.
+    String {
+        canonical: &'static str,
+        mut_name: &'static str,
+        const_name: &'static str,
+    },
+    /// A generic `void*` data pointer (`PVOID`, `LPVOID`, …): collapse to raw `*mut void`.
+    /// (A `void*` *handle* is structurally identical but kept named by the structural
+    /// rule, so it is deliberately absent here.) See ledger #5.
+    CollapseVoid,
+    /// Kept named verbatim, never collapsed. `BSTR` is a length-prefixed,
+    /// `SysAllocString`-owned COM string, not a bare `OLECHAR*`. See ledger #5.
+    KeepNamed,
 }
 
-/// Select the const or non-const variant of a canonical string wrapper for a parameter's
-/// SAL direction: an `_In_` (read-only) string is `PCWSTR`/`PCSTR`; an `_Out_`/`_Inout_`
-/// (writable) string is `PWSTR`/`PSTR`. See ledger #4.
-fn string_const_variant(name: &str, make_const: bool) -> Option<&'static str> {
+/// Look up the name-keyed [`AliasPolicy`] for a parameter alias, or `None` to fall through
+/// to the structural rules. This is the one place string wrappers, the `void*` families
+/// and `BSTR` are enumerated.
+fn alias_policy(name: &str) -> Option<AliasPolicy> {
+    const WIDE: (&str, &str) = ("PWSTR", "PCWSTR");
+    const NARROW: (&str, &str) = ("PSTR", "PCSTR");
     Some(match name {
-        "PWSTR" | "PCWSTR" => {
-            if make_const {
-                "PCWSTR"
-            } else {
-                "PWSTR"
-            }
+        "LPWSTR" | "PWSTR" => AliasPolicy::String {
+            canonical: WIDE.0,
+            mut_name: WIDE.0,
+            const_name: WIDE.1,
+        },
+        "LPCWSTR" | "PCWSTR" => AliasPolicy::String {
+            canonical: WIDE.1,
+            mut_name: WIDE.0,
+            const_name: WIDE.1,
+        },
+        "LPSTR" | "PSTR" => AliasPolicy::String {
+            canonical: NARROW.0,
+            mut_name: NARROW.0,
+            const_name: NARROW.1,
+        },
+        "LPCSTR" | "PCSTR" => AliasPolicy::String {
+            canonical: NARROW.1,
+            mut_name: NARROW.0,
+            const_name: NARROW.1,
+        },
+        "PVOID" | "LPVOID" | "LPCVOID" | "PCVOID" | "PVOID64" | "LPCTVOID" => {
+            AliasPolicy::CollapseVoid
         }
-        "PSTR" | "PCSTR" => {
-            if make_const {
-                "PCSTR"
-            } else {
-                "PSTR"
-            }
-        }
+        "BSTR" => AliasPolicy::KeepNamed,
         _ => return None,
     })
-}
-
-/// The generic `void*` pointer aliases (`PVOID`, `LPVOID`, `LPCVOID`, …) that are plain
-/// data pointers, as opposed to `void*` *handle* typedefs (`HANDLE`, `HGLOBAL`, …) which
-/// are structurally identical but semantically opaque values passed by name. Only the
-/// former are collapsed to a raw `*mut void`; a handle is kept named. See ledger #5.
-fn is_generic_void_pointer(name: &str) -> bool {
-    matches!(
-        name,
-        "PVOID" | "LPVOID" | "LPCVOID" | "PCVOID" | "PVOID64" | "LPCTVOID"
-    )
 }
 
 /// Collapse an `LP*`/`P*` *pointer* typedef parameter (`LPDWORD`, `PHKEY`,
@@ -1219,18 +1235,20 @@ fn collapse_pointer_alias_param(
     let metadata::Type::ValueName(ref type_name) = base else {
         return base;
     };
-    let name = type_name.name.clone();
-    // The four canonical string wrappers are kept named; normalise `LP*` aliases to the
-    // `P*` form (preserving const), then SAL selects the const/non-const variant.
-    if let Some(normalized) = normalize_string_alias(&name) {
-        return metadata::Type::value_named(&type_name.namespace, normalized);
-    }
-    // `BSTR` is a distinct COM string type — a length-prefixed, `SysAllocString`-owned
-    // buffer, not a plain `OLECHAR*`. Keep it named (like the string wrappers, but with
-    // no const-variant) rather than collapsing it to a raw `*const OLECHAR`. See ledger #5.
-    if name == "BSTR" {
-        return base;
-    }
+    // Consult the single name-keyed policy table first; anything not listed falls through
+    // to the structural rules below.
+    let collapse_void = match alias_policy(&type_name.name) {
+        // A canonical string wrapper: kept named as its `canonical` variant; SAL later
+        // selects the const/non-const form.
+        Some(AliasPolicy::String { canonical, .. }) => {
+            return metadata::Type::value_named(&type_name.namespace, canonical);
+        }
+        // Kept named verbatim (`BSTR`).
+        Some(AliasPolicy::KeepNamed) => return base,
+        // A generic `void*` data pointer collapses to `*mut void` (below).
+        Some(AliasPolicy::CollapseVoid) => true,
+        None => false,
+    };
     // Resolve one typedef level; a pointer alias's underlying type is the pointer.
     let mut underlying = cursor_ty.ty().typedef_underlying_type();
     if underlying.kind() == CXType_Elaborated {
@@ -1247,7 +1265,7 @@ fn collapse_pointer_alias_param(
     match pointee_canon.kind() {
         // A `void*` handle (`HANDLE`) is an opaque value; only the generic-void data
         // pointers (`PVOID`, …) collapse.
-        CXType_Void if !is_generic_void_pointer(&name) => base,
+        CXType_Void if !collapse_void => base,
         // A `DECLARE_HANDLE` tag (`struct X__ *`) is an opaque handle value.
         CXType_Record if pointee_canon.ty().name().ends_with("__") => base,
         // A function-pointer alias (`FARPROC`, …) is kept named — it is emitted as a
@@ -1287,12 +1305,19 @@ fn apply_sal_constness(ty: metadata::Type, annotation: &ParamAnnotation) -> meta
             }
         }
         // A canonical string wrapper flips between its const/non-const named variant
-        // (`PWSTR` ↔ `PCWSTR`, `PSTR` ↔ `PCSTR`).
-        metadata::Type::ValueName(ref type_name)
-            if string_const_variant(&type_name.name, make_const).is_some() =>
-        {
-            let variant = string_const_variant(&type_name.name, make_const).unwrap();
-            metadata::Type::value_named(&type_name.namespace, variant)
+        // (`PWSTR` ↔ `PCWSTR`, `PSTR` ↔ `PCSTR`), per the same name-keyed policy.
+        metadata::Type::ValueName(ref type_name) => {
+            if let Some(AliasPolicy::String {
+                mut_name,
+                const_name,
+                ..
+            }) = alias_policy(&type_name.name)
+            {
+                let variant = if make_const { const_name } else { mut_name };
+                metadata::Type::value_named(&type_name.namespace, variant)
+            } else {
+                ty
+            }
         }
         other => other,
     }

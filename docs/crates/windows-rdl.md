@@ -2447,7 +2447,7 @@ metadata diverge from a literal reading of the headers, it belongs in this table
 | 2 | **`_HRESULT_TYPEDEF_(x)` etc. → typed `HRESULT`** | A hardcoded 3-macro map of the canonical SDK error-typedef cast macros routes through `parse_named_cast`. | 3 SDK macros (`_HRESULT_TYPEDEF_`, `_NDIS_ERROR_TYPEDEF_`, …) | `clang/const.rs` | The macro *is* the author's type annotation; `E_FAIL` is an `HRESULT`, not a bare `i32`. |
 | 3 | **`LSTATUS` → `WIN32_ERROR` (`type WIN32_ERROR = u32`)** | `error_code_typedef` remaps the one canonical error-code typedef at both its definition and every reference. | 1 typedef (`LSTATUS`) | `clang/cx.rs`, `clang/typedef.rs` | `LSTATUS` is definitionally an unsigned `ERROR_*` domain despite its signed `LONG` spelling. Plain `u32` typedef, **not** win32metadata's synthetic enum. |
 | 4 | **Pointer const-ness follows SAL direction (parameters)** | `_In_`/`_In_opt_`/`_Reserved_` (read-only) pointer param → `*const`; `_Out_`/`_Inout_` (writable) → `*mut`. Overrides the C typedef's own mutability. A string wrapper flips its *named* const variant instead (`PWSTR`↔`PCWSTR`, `PSTR`↔`PCSTR`). | — | `clang/cx.rs` (`apply_sal_constness`), applied from `clang/fn.rs`, `clang/interface.rs` | SAL is the author's read/write contract; `_In_ LPWSTR` is a *read-only* string despite `LPWSTR` being `*mut`. Matches the reference. Parameters only — struct fields keep their C const-ness. |
-| 5 | **`LP*`/`P*` pointer aliases collapse to raw pointers (parameters only)** | At a parameter site, a typedef whose one-level underlying type is a pointer is inlined to the raw pointer it spells, keeping the *named* pointee (`LPDWORD`→`*mut DWORD`, `PHKEY`→`*mut HKEY`, `LPSECURITY_ATTRIBUTES`→`*const SECURITY_ATTRIBUTES`). The four string wrappers are normalised to `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` and kept named (SAL picks the const variant, #4). | Kept named: string wrappers; **`BSTR`** (a length-prefixed, `SysAllocString`-owned COM string — not a plain `OLECHAR*`, so it is never collapsed to `*const OLECHAR`); handles — a `void*` handle (`HANDLE`) or a `DECLARE_HANDLE` tag (`HWND`=`struct HWND__*`); function-pointer aliases (`FARPROC`); and non-pointer aliases (`DWORD`, records, enums). | `clang/cx.rs` (`collapse_pointer_alias_param`) | These aliases are pure portability spelling (`LPDWORD`=`DWORD*`); the pointer *is* the ABI, and SAL const (#4) cannot be expressed while it is hidden inside an opaque `*mut` alias. Collapsing **only at parameter sites** keeps the change surgical — fields, returns and constants keep their named aliases, so no `type LP* = …` definition is ever left dangling — and reproduces the reference's registry signatures. The pointee keeps its Win32 name (`*mut DWORD`, not the reference's canonical `*mut u32`): ABI-identical, and consistent with the rest of the corpus, which does not collapse scalar aliases. |
+| 5 | **`LP*`/`P*` pointer aliases collapse to raw pointers (parameters only)** | At a parameter site, a typedef whose one-level underlying type is a pointer is inlined to the raw pointer it spells, keeping the *named* pointee (`LPDWORD`→`*mut DWORD`, `PHKEY`→`*mut HKEY`, `LPSECURITY_ATTRIBUTES`→`*const SECURITY_ATTRIBUTES`). The four string wrappers are normalised to `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` and kept named (SAL picks the const variant, #4). | Kept named: string wrappers; **`BSTR`** (a length-prefixed, `SysAllocString`-owned COM string — not a plain `OLECHAR*`, so it is never collapsed to `*const OLECHAR`); handles — a `void*` handle (`HANDLE`) or a `DECLARE_HANDLE` tag (`HWND`=`struct HWND__*`); function-pointer aliases (`FARPROC`); and non-pointer aliases (`DWORD`, records, enums). | `clang/cx.rs` (`collapse_pointer_alias_param`; name-keyed cases in `alias_policy`) | These aliases are pure portability spelling (`LPDWORD`=`DWORD*`); the pointer *is* the ABI, and SAL const (#4) cannot be expressed while it is hidden inside an opaque `*mut` alias. Collapsing **only at parameter sites** keeps the change surgical — fields, returns and constants keep their named aliases, so no `type LP* = …` definition is ever left dangling — and reproduces the reference's registry signatures. The pointee keeps its Win32 name (`*mut DWORD`, not the reference's canonical `*mut u32`): ABI-identical, and consistent with the rest of the corpus, which does not collapse scalar aliases. |
 
 Guard-rails: entries #4–#5 are the only ones that touch *every* pointer parameter in the corpus, so they
 are validated by re-scraping and by compiling the bootstrap consumer (`windows-registry`) against the
@@ -2456,6 +2456,56 @@ are the entire curated surface; everything else is derived from the header text.
 aliases (`DWORD`, `WORD`, …) are deliberately **not** collapsed to their primitive — they stay named
 throughout, diverging from the reference (which has no `DWORD` type) but remaining ABI-identical and
 faithful to the header spelling.
+
+#### One name-keyed policy table, structural rules kept separate
+
+The alias handling that deviations #4/#5 describe is deliberately split into **two kinds of
+rule**, because conflating them is what makes external mapping files unmaintainable:
+
+- **Structural classifiers** — *interface* (walks the base chain, `has_interface_base`),
+  *handle* (`void*` / `struct X__*`), *function-pointer*. These are decided from the type's
+  shape alone, need no name list, and are self-maintaining as the SDK grows.
+- **One name-keyed policy table** — `alias_policy(name) -> Option<AliasPolicy>` in
+  `clang/cx.rs` is the *single source of truth* for the small set of aliases that structure
+  **cannot** disambiguate: a `void*` handle vs a `void*` data pointer are the same C type,
+  and `BSTR` and `LPCWSTR` are both `wchar_t*`. The `AliasPolicy` enum has exactly three
+  cases — `String { canonical, mut_name, const_name }` (the four string wrappers, kept named
+  for the projection; SAL flips the const variant), `CollapseVoid` (`PVOID`/`LPVOID`/… → raw
+  `*mut void`), and `KeepNamed` (`BSTR`). `collapse_pointer_alias_param` and
+  `apply_sal_constness` both consult this one table instead of the previous scattered
+  `normalize_string_alias` / `string_const_variant` / `is_generic_void_pointer` / inline
+  `if name == "BSTR"` predicates.
+
+Adding a future opinionated alias (e.g. `VARIANT_BOOL`, `SAFEARRAY`) is now a single new row
+in `alias_policy`, and the audit of "where are we tipping the scales by name?" is that one
+function — not a hunt across the file.
+
+#### Future study: move the collapse into `windows-bindgen` (keep RDL maximally faithful)
+
+The parameter-alias collapse (#5) and the string-wrapper projection currently happen **in the
+scrape**, so the committed RDL already editorialises (`LPDWORD` becomes `*mut DWORD`, the
+string wrappers are normalised). The collapse only exists because `windows-bindgen` cannot
+apply SAL const-ness to an opaque alias, which blocked the bootstrap consumer
+(`windows-registry`) from compiling. A cleaner long-term shape is:
+
+- **RDL stays a faithful mirror of the headers** — it preserves the exact typedef spelling
+  (`LPCWSTR`, `LPDWORD`, `BSTR`), with SAL captured as metadata but *no* pointer collapse or
+  string normalisation applied.
+- **`windows-bindgen` owns the projection** — the single `alias_policy` table (and the
+  pointer collapse) moves to the projection layer, where bindgen already performs many
+  header→Rust transformations and already knows the ergonomic `PCWSTR`/`PWSTR` newtypes. All
+  name-based editorialising is then confined to one place in the *generator*, and the
+  `metadata/win32/*.rdl` corpus becomes purely descriptive.
+
+This is the right direction — bindgen is where the other opinionated transformations already
+live — but it is a **large, carefully-validated change to `windows-bindgen`**, whose output
+also feeds the published `windows`/`windows-sys` crates and every downstream generator
+(`tool_bindings`, `tool_package`, `tool_reactor`, `tool_webview`). It would also resolve the
+`--minimal --flat` `PCWSTR` collision seen in webview (a raw `type PCWSTR = *const u16`
+clashing with the `windows_core` newtype), which is a symptom of string normalisation leaking
+into flat mode. The plan is to keep the collapse in the scrape for now (one consolidated
+table gives us the insight into exactly which transformations bindgen would have to absorb),
+then port that table to bindgen behind full gen-matrix + bootstrap-compile validation.
 
 ### Future study: direct-to-winmd scrape (fewer files, mostly in-memory)
 
