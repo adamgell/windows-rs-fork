@@ -309,7 +309,18 @@ impl<'a> Parser<'a> {
                         *kind == CXToken_Literal
                             && (spelling.starts_with('"') || spelling.starts_with("L\""))
                     });
-                    if !body_has_non_type_keyword && !body_has_string_literal {
+                    // A valid integer constant expression has balanced delimiters.
+                    // A macro whose replacement list has unbalanced parentheses or
+                    // braces (e.g. a `#define ...END... }, };` initializer tail) is,
+                    // once interpolated into the batch evaluator's synthetic
+                    // `enum { __rdl_eval_X = (X) };`, able to swallow the enum
+                    // declarations that follow it up to a matching delimiter —
+                    // silently dropping every constant emitted after it. Reject
+                    // such macros so they cannot poison their neighbours. (The
+                    // evaluator also recovers from any residual swallow, but this
+                    // cheap pre-filter keeps that rare and fast.)
+                    let body_is_balanced = tokens_balanced(tokens.iter().skip(1));
+                    if !body_has_non_type_keyword && !body_has_string_literal && body_is_balanced {
                         // The token parser returned None for a candidate
                         // object-like macro.  Defer to the batch evaluator.
                         self.pending_macros.push(child.name());
@@ -1878,6 +1889,35 @@ fn is_type_keyword(spelling: &str) -> bool {
             | "__int32"
             | "__int64"
     )
+}
+
+/// Returns `true` if the delimiters `()`, `[]`, `{}` in the token stream are
+/// balanced and correctly nested. Used to reject object-like macros whose
+/// replacement list has unbalanced delimiters before they reach the batch macro
+/// evaluator, where an unbalanced `{` or `(` would swallow the enum declarations
+/// of every following candidate in the same synthetic translation unit.
+///
+/// Delimiter *characters* are counted (skipping string/character literals and
+/// comments, whose contents may contain unmatched `(`/`{`), so a delimiter glued
+/// to a line-continuation by the tokenizer (e.g. `"\\\r\n}"`) is still counted
+/// correctly and a valid multi-line scalar macro is never mis-rejected.
+fn tokens_balanced<'a>(tokens: impl Iterator<Item = &'a (CXTokenKind, String)>) -> bool {
+    let mut stack: Vec<char> = vec![];
+    for (kind, spelling) in tokens {
+        if *kind == CXToken_Literal || *kind == CXToken_Comment {
+            continue;
+        }
+        for ch in spelling.chars() {
+            match ch {
+                '(' => stack.push(')'),
+                '[' => stack.push(']'),
+                '{' => stack.push('}'),
+                ')' | ']' | '}' if stack.pop() != Some(ch) => return false,
+                _ => {}
+            }
+        }
+    }
+    stack.is_empty()
 }
 
 fn collect_macro_defs(tu: &TranslationUnit) -> HashMap<String, Vec<String>> {

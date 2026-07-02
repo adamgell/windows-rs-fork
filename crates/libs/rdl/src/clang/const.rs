@@ -102,18 +102,20 @@ impl Const {
     /// references to other macros).
     ///
     /// The technique is the industry-standard approach used by tools such as
-    /// `bindgen`: for each candidate macro name we inject a dedicated anonymous
-    /// `enum` into a synthetic in-memory translation unit that `#include`s the
+    /// `bindgen`: for each candidate macro name we inject dedicated anonymous
+    /// `enum`s into a synthetic in-memory translation unit that `#include`s the
     /// original header.  The C/C++ compiler then evaluates the constant
     /// expression in full — handling operator precedence, integer promotions,
     /// cross-macro references, etc. — and records the result as an
     /// `EnumConstantDecl` in the AST.  We read the evaluated value via
     /// `clang_getEnumConstantDeclValue`.
     ///
-    /// Using one `enum` per name means that a single bad macro (e.g. one whose
-    /// replacement list is not a valid integer constant expression) does not
-    /// prevent the other macros from being evaluated.  Combining
-    /// `CXTranslationUnit_KeepGoing` ensures libclang continues past errors.
+    /// Using independent `enum`s per name (see [`eval_probe`]) means that a
+    /// single bad macro (e.g. one whose replacement list is not a valid integer
+    /// constant expression) does not prevent the other macros from being
+    /// evaluated, and a paired `__rdl_ok_` enumerator lets us discard it from the
+    /// AST alone. Combining `CXTranslationUnit_KeepGoing` ensures libclang
+    /// continues past errors.
     ///
     /// # Type inference
     ///
@@ -133,7 +135,7 @@ impl Const {
             return Ok(vec![]);
         }
 
-        // Build the synthetic source.  Use the basename of `input` in the
+        // Build the synthetic source prefix.  Use the basename of `input` in the
         // #include so that libclang resolves it relative to the synthetic
         // file's own directory (which shares the same parent directory as the
         // real header).
@@ -141,44 +143,13 @@ impl Const {
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or(input);
-
-        let mut source = format!("#include \"{input_basename}\"\n");
-        // Track the physical line each candidate's evaluation enum lands on, so a
-        // clang diagnostic at that line (the macro is not a valid integer constant
-        // expression — empty include guards, string/keyword macros, etc.) can drop
-        // the bogus error-recovered `0` value instead of emitting a junk constant.
-        let mut line_of_name: HashMap<String, u32> = HashMap::new();
-        for name in names {
-            // Guard against macro names that are not valid C identifiers.  In
-            // practice every name that reaches this point came from libclang's
-            // own cursor spelling (a validated preprocessor token), but we
-            // sanitise anyway before interpolating into generated C++ code.
-            if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-                continue;
-            }
-            let line = source.matches('\n').count() as u32 + 1;
-            line_of_name.insert(name.clone(), line);
-            source.push_str(&format!("enum {{ __rdl_eval_{name} = {name} }};\n"));
-        }
+        let prefix = format!("#include \"{input_basename}\"\n{NARG_PROLOGUE}");
 
         // Name the synthetic file in the same directory as the real header so
         // that relative #include paths inside the header continue to resolve.
         let synthetic = format!("{input}.__rdl_eval__.cpp");
 
-        // Parse with KeepGoing so that macros that are not valid integer
-        // constant expressions (e.g. string macros) don't abort the TU, and with
-        // an unlimited error count (`-ferror-limit=0`) so that *every* bad macro is
-        // reported as an error and dropped — clang's default limit (~19) would
-        // silently stop reporting once a batch of candidates exceeds it, leaking the
-        // error-recovered `0` values of the un-reported macros.
-        let eval_args: Vec<&str> = args.iter().copied().chain(["-ferror-limit=0"]).collect();
-        let tu =
-            index.parse_unsaved(&synthetic, &source, &eval_args, CXTranslationUnit_KeepGoing)?;
-
-        let mut results = collect_eval_results(&tu)?;
-        let bad = errored_macro_names(&tu, &synthetic, &line_of_name);
-        results.retain(|c| !bad.contains(&c.name));
-        Ok(results)
+        Self::evaluate_names(&prefix, &synthetic, names, index, args)
     }
 
     /// Evaluate a batch of macro names from an in-memory source string.
@@ -203,43 +174,209 @@ impl Const {
         // Embed the original content directly; relative #includes inside that
         // content will not resolve (there is no on-disk directory context) but
         // simple self-contained headers work fine.
-        let mut source = format!("{content}\n");
-        let mut line_of_name: HashMap<String, u32> = HashMap::new();
-        for name in names {
-            if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-                continue;
-            }
-            let line = source.matches('\n').count() as u32 + 1;
-            line_of_name.insert(name.clone(), line);
-            source.push_str(&format!("enum {{ __rdl_eval_{name} = {name} }};\n"));
-        }
-
+        let prefix = format!("{content}\n{NARG_PROLOGUE}");
         const SYNTHETIC: &str = "__rdl_input_str_eval__.cpp";
 
-        // `-ferror-limit=0` (unlimited) so every non-constant macro in the batch is
-        // reported and dropped; clang's default limit would let macros past the cutoff
-        // leak their error-recovered `0` value. See [`Const::evaluate_macros`].
-        let eval_args: Vec<&str> = args.iter().copied().chain(["-ferror-limit=0"]).collect();
-        let tu =
-            index.parse_unsaved(SYNTHETIC, &source, &eval_args, CXTranslationUnit_KeepGoing)?;
+        Self::evaluate_names(&prefix, SYNTHETIC, names, index, args)
+    }
 
-        let mut results = collect_eval_results(&tu)?;
-        let bad = errored_macro_names(&tu, SYNTHETIC, &line_of_name);
-        results.retain(|c| !bad.contains(&c.name));
+    /// Evaluate `names` by packing per-candidate probe enums (see [`eval_probe`])
+    /// after `prefix` into a single synthetic translation unit and reading the
+    /// recovered enum values.
+    ///
+    /// Parsing uses `CXTranslationUnit_KeepGoing` and `-ferror-limit=0` so clang
+    /// error-recovers every bad enumerator and evaluates the rest; validity is
+    /// read from the recovered enum *values*, never from diagnostics, so the
+    /// result is a deterministic function of the AST.
+    ///
+    /// A candidate whose replacement list expands to an unbalanced `{`/`(` would
+    /// otherwise swallow the enum declarations of every following candidate in the
+    /// same TU (an unbalanced delimiter consumes tokens up to a matching one),
+    /// silently dropping valid constants. [`collect_eval_results`] reports which
+    /// candidates were *fully present* in the recovered AST; any that were
+    /// swallowed are re-evaluated here in progressively smaller sub-batches until
+    /// the poison macro is isolated (and dropped) while its victims are recovered.
+    /// This keeps the outcome deterministic and independent of how the union batch
+    /// happened to be chunked.
+    fn evaluate_names(
+        prefix: &str,
+        synthetic: &str,
+        names: &[String],
+        index: &Index,
+        args: &[&str],
+    ) -> Result<Vec<Self>, Error> {
+        let eval_args = with_unlimited_errors(args);
+        let mut results = vec![];
+        // Work list of candidate batches still to evaluate. A batch that suffers
+        // a swallow re-queues just its swallowed names, split in half, so the
+        // poison converges to a singleton batch (where it is simply dropped).
+        let mut queue: Vec<Vec<String>> = vec![names.to_vec()];
+        while let Some(batch) = queue.pop() {
+            let mut source = String::from(prefix);
+            for name in &batch {
+                // Guard against macro names that are not valid C identifiers. In
+                // practice every name that reaches this point came from libclang's
+                // own cursor spelling (a validated preprocessor token), but we
+                // sanitise anyway before interpolating into generated C++ code.
+                if !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                    continue;
+                }
+                source.push_str(&eval_probe(name));
+            }
+            let tu =
+                index.parse_unsaved(synthetic, &source, &eval_args, CXTranslationUnit_KeepGoing)?;
+            let (consts, present) = collect_eval_results(&tu);
+            results.extend(consts);
+
+            // Names whose probe enums never made it into the AST were swallowed by
+            // a poison macro earlier in this batch. Re-evaluate them isolated.
+            let missing: Vec<String> = batch
+                .iter()
+                .filter(|n| n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+                .filter(|n| !present.contains(n.as_str()))
+                .cloned()
+                .collect();
+            if !missing.is_empty() && batch.len() > 1 {
+                // If nothing was recovered the poison is at the batch head, so
+                // split the whole batch; otherwise retry only the swallowed names.
+                let retry = if missing.len() == batch.len() {
+                    &batch
+                } else {
+                    &missing
+                };
+                if retry.len() > 1 {
+                    let mid = retry.len() / 2;
+                    queue.push(retry[mid..].to_vec());
+                    queue.push(retry[..mid].to_vec());
+                }
+                // A singleton `retry` is an isolated poison: it evaluates to
+                // nothing on its own and is dropped (its constants were never
+                // added), so no further work is queued.
+            }
+        }
         Ok(results)
     }
 }
 
-/// Collect the values of all `__rdl_eval_*` enum constants from a synthetic
-/// evaluation translation unit.
+/// Append `-ferror-limit=0` to the parse arguments for a synthetic evaluation TU.
 ///
-/// Both [`Const::evaluate_macros`] and [`Const::evaluate_macros_str`] produce
-/// translation units that contain one anonymous `enum` per candidate macro,
-/// where the enumerator is named `__rdl_eval_<original_name>`.  This helper
-/// walks the TU cursor, strips the prefix, and converts the evaluated integer
-/// value to the narrowest fitting [`metadata::Value`] variant.
-fn collect_eval_results(tu: &TranslationUnit) -> Result<Vec<Const>, Error> {
-    let mut results = vec![];
+/// A batch eval TU packs hundreds of candidate macros, and every macro that is
+/// not a valid integer constant expression (a pointer-valued `MAKEINTRESOURCE`,
+/// a function-style alias, …) produces a compile error on its `__rdl_eval_`/
+/// `__rdl_ok_` enums. Under clang's *default* error limit (~20) the TU is aborted
+/// with "too many errors emitted, stopping now" once the cap is hit, so every
+/// enum declared after that point is never created — and the valid integer macros
+/// among them silently vanish. Worse, *which* macros fall past the cap depends on
+/// how the union batch is chunked, making the drop set environment-dependent.
+/// `-ferror-limit=0` (unlimited) keeps clang error-recovering each bad enumerator
+/// independently and evaluating the rest, so every macro's `__rdl_ok_`/`__rdl_eval_`
+/// pair is present in the AST and the keep/drop decision is deterministic.
+fn with_unlimited_errors<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    let mut out = args.to_vec();
+    out.push("-ferror-limit=0");
+    out
+}
+
+/// Preprocessor argument-counting macros injected once at the top of every
+/// synthetic evaluation TU. `__RDL_NARG(X)` expands to the number of top-level,
+/// comma-separated elements `X` yields *after* full macro expansion — `1` for a
+/// scalar constant, `> 1` for an initializer list.
+///
+/// This is what rejects GUID-valued macros. Some are raw comma lists
+/// (`#define STATIC_X 0x17f89cb3, 0xc38d, …`); others hide the commas behind a
+/// helper macro (`#define STATIC_KSDATAFORMAT_SUBTYPE_ADPCM
+/// DEFINE_WAVEFORMATEX_GUID(WAVE_FORMAT_ADPCM)`, which expands to
+/// `(USHORT)(…), 0x0000, 0x0010, …`). Wrapped in `(X)` by the value probe, the C
+/// comma operator would silently fold either form to its last element and leak a
+/// bogus integer. A raw-token comma scan cannot see the post-expansion form, but
+/// passing `X` as a *macro argument* expands it first, so the count is exact for
+/// both. The sequence runs to 20 to cover the 11-element GUID initializer.
+const NARG_PROLOGUE: &str = "\
+#define __RDL_NARG(...) __RDL_NARG_(__VA_ARGS__,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0)\n\
+#define __RDL_NARG_(_1,_2,_3,_4,_5,_6,_7,_8,_9,_10,_11,_12,_13,_14,_15,_16,_17,_18,_19,_20,N,...) N\n";
+
+/// The synthetic probe emitted for one candidate macro. It carries three
+/// *separate* anonymous enums:
+///
+/// - `__rdl_eval_<name> = (<name>)` — the evaluated value.
+/// - `__rdl_ok_<name>   = ((<name>) & 0) + 1` — a type gate that is `1` for
+///   **any** valid *integer* constant `<name>` on every architecture (`x & 0` is
+///   `0` for every integer value, so the enumerator is a fixed `1`), and
+///   error-recovers to `0` (the first enumerator of its own enum) when `<name>`
+///   is not a valid integer constant expression.
+/// - `__rdl_nc_<name>   = __RDL_NARG(<name>)` — a shape gate: the count of
+///   top-level comma-separated elements `<name>` expands to. A scalar constant
+///   yields `1`; a GUID/initializer list yields `> 1`.
+///
+/// A candidate is kept only when `__rdl_ok_ == 1` **and** `__rdl_nc_ == 1`.
+///
+/// The `& 0` type gate is deliberate: bitwise-and requires *integer* operands, so
+/// a macro that expands to a pointer (`MAKEINTRESOURCE(n)` → `(LPWSTR)…`,
+/// `&global`) or a floating/string expression makes the gate ill-typed and clang
+/// error-recovers it to `0`. An earlier `(<name>) - (<name>) + 1` gate accepted
+/// those, because pointer *subtraction* is a valid integer expression
+/// (`ptr - ptr == 0`), so `MAKEINTRESOURCE`-style macros leaked as bogus
+/// `const X = 0`. The `__RDL_NARG` shape gate (see [`NARG_PROLOGUE`]) independently
+/// rejects comma-separated GUID initializers, which the type gate alone cannot —
+/// the comma operator folds them to a single valid integer.
+///
+/// Reading validity from the recovered enum *values* — rather than matching clang
+/// error diagnostics by line, as the previous implementation did — makes the
+/// keep/drop decision a deterministic function of the AST. Diagnostic emission is
+/// environment-dependent (clang may cap or reorder it under `-ferror-limit`), so
+/// the old approach dropped different valid constants on different machines,
+/// producing spurious per-architecture `#[arch(...)]` tags on arch-invariant
+/// integer `#define`s (e.g. the IIS metabase `MD_*` ids). The enums must be
+/// independent so a bad `__rdl_eval` cannot bump a following gate to a non-zero
+/// error-recovery value.
+fn eval_probe(name: &str) -> String {
+    format!(
+        "enum {{ __rdl_eval_{name} = ({name}) }};\n\
+         enum {{ __rdl_ok_{name} = (({name}) & 0) + 1 }};\n\
+         enum {{ __rdl_nc_{name} = __RDL_NARG({name}) }};\n"
+    )
+}
+
+/// Collect the values of the `__rdl_eval_*` enum constants from a synthetic
+/// evaluation translation unit, keeping only those the paired `__rdl_ok_*` (type)
+/// and `__rdl_nc_*` (shape) enumerators both validate.
+///
+/// Both [`Const::evaluate_macros`] and [`Const::evaluate_macros_str`] emit three
+/// anonymous enums per candidate macro (see [`eval_probe`]): `__rdl_eval_<name>`
+/// holds the evaluated value, `__rdl_ok_<name>` is `1` iff `<name>` is a valid
+/// *integer* constant expression, and `__rdl_nc_<name>` is the count of top-level
+/// comma-separated elements (`1` for a scalar, `> 1` for a GUID/initializer list).
+/// A macro that fails to evaluate (a string macro, an empty include guard, keyword
+/// tokens like `STDAPI`, a pointer cast) error-recovers its type gate to `0`; a
+/// comma-list macro trips the shape gate. Only macros passing *both* gates are
+/// kept — no diagnostics are consulted, so the decision is a deterministic
+/// function of the AST across architectures and environments.
+/// Collect the values of the `__rdl_eval_*` enum constants from a synthetic
+/// evaluation translation unit, keeping only those the paired `__rdl_ok_*` (type)
+/// and `__rdl_nc_*` (shape) enumerators both validate.
+///
+/// Returns the kept constants together with the set of candidate names that were
+/// *fully present* in the recovered AST — i.e. all three of their `__rdl_eval_`,
+/// `__rdl_ok_`, and `__rdl_nc_` enums were parsed. A name that is absent from
+/// this set was **swallowed**: a preceding candidate whose replacement list
+/// expands to an unbalanced `{`/`(` consumed the following enum declarations up
+/// to a matching delimiter. The caller re-evaluates swallowed names in smaller
+/// sub-batches (see [`Const::evaluate_names`]) so a single poison macro cannot
+/// silently drop every constant emitted after it. A name that *is* present but
+/// fails a gate (a pointer/string/init-list macro) is a genuine reject and is
+/// not retried.
+///
+/// Both [`Const::evaluate_macros`] and [`Const::evaluate_macros_str`] emit three
+/// anonymous enums per candidate macro (see [`eval_probe`]). No diagnostics are
+/// consulted, so the decision is a deterministic function of the AST across
+/// architectures and environments.
+fn collect_eval_results(tu: &TranslationUnit) -> (Vec<Const>, HashSet<String>) {
+    let mut evals: Vec<(String, i64)> = vec![];
+    let mut eval_seen: HashSet<String> = HashSet::new();
+    let mut ok_seen: HashSet<String> = HashSet::new();
+    let mut nc_seen: HashSet<String> = HashSet::new();
+    let mut type_ok: HashSet<String> = HashSet::new();
+    let mut shape_ok: HashSet<String> = HashSet::new();
     for child in tu.cursor().children() {
         if !child.is_from_main_file() {
             continue;
@@ -253,73 +390,54 @@ fn collect_eval_results(tu: &TranslationUnit) -> Result<Vec<Const>, Error> {
             }
             let const_name = constant.name();
             if let Some(original_name) = const_name.strip_prefix("__rdl_eval_") {
-                let raw = constant.enum_value();
-                // Non-negative results default to unsigned (matching the Win32
-                // metadata convention for flag/mask macros); negative results
-                // stay signed. Widen to 64-bit only on overflow of the 32-bit type.
-                let value = if raw >= 0 {
-                    if let Ok(v) = u32::try_from(raw) {
-                        metadata::Value::U32(v)
-                    } else {
-                        metadata::Value::U64(raw as u64)
-                    }
-                } else if let Ok(v) = i32::try_from(raw) {
-                    metadata::Value::I32(v)
-                } else {
-                    metadata::Value::I64(raw)
-                };
-                results.push(Const {
-                    name: original_name.to_string(),
-                    value,
-                });
+                evals.push((original_name.to_string(), constant.enum_value()));
+                eval_seen.insert(original_name.to_string());
+            } else if let Some(original_name) = const_name.strip_prefix("__rdl_ok_") {
+                ok_seen.insert(original_name.to_string());
+                if constant.enum_value() == 1 {
+                    type_ok.insert(original_name.to_string());
+                }
+            } else if let Some(original_name) = const_name.strip_prefix("__rdl_nc_") {
+                nc_seen.insert(original_name.to_string());
+                if constant.enum_value() == 1 {
+                    shape_ok.insert(original_name.to_string());
+                }
             }
         }
     }
-    Ok(results)
-}
 
-/// Identify candidate macros whose evaluation enum produced a clang error.
-///
-/// When a macro is not a valid integer constant expression — an empty include
-/// guard (`#define X`), a string macro, or one that expands (transitively) to
-/// keyword tokens like `STDAPI` — the synthetic `enum { __rdl_eval_X = X }` fails
-/// to compile. Under `KeepGoing` clang error-recovers the enumerator to `0`,
-/// which would otherwise leak as a bogus `const X = 0`. Each candidate's enum
-/// sits on a known physical line of the synthetic file, so an error diagnostic at
-/// that line marks the macro as not a constant and it is dropped.
-fn errored_macro_names(
-    tu: &TranslationUnit,
-    synthetic: &str,
-    line_of_name: &HashMap<String, u32>,
-) -> HashSet<String> {
-    let synthetic = synthetic.replace('\\', "/");
-    let error_lines: HashSet<u32> = tu
-        .diagnostics()
+    // A candidate is "fully present" only when all three of its probe enums were
+    // parsed. If any is missing, the candidate was swallowed by a poison macro
+    // and must be retried in isolation rather than silently dropped.
+    let present: HashSet<String> = eval_seen
         .iter()
-        .filter(|d| d.is_err())
-        .flat_map(|d| {
-            // Match an error reported either directly at the evaluation enum line
-            // or at the macro use site reached through an expansion (the spelling
-            // location then points into the macro definition instead).
-            let mut lines = vec![];
-            if d.file_name.replace('\\', "/").ends_with(&synthetic) {
-                lines.push(d.line);
-            }
-            if d.expansion_file_name
-                .replace('\\', "/")
-                .ends_with(&synthetic)
-            {
-                lines.push(d.expansion_line);
-            }
-            lines
+        .filter(|n| ok_seen.contains(*n) && nc_seen.contains(*n))
+        .cloned()
+        .collect();
+
+    let kept = evals
+        .into_iter()
+        .filter(|(name, _)| type_ok.contains(name) && shape_ok.contains(name))
+        .map(|(name, raw)| {
+            // Non-negative results default to unsigned (matching the Win32
+            // metadata convention for flag/mask macros); negative results stay
+            // signed. Widen to 64-bit only on overflow of the 32-bit type.
+            let value = if raw >= 0 {
+                if let Ok(v) = u32::try_from(raw) {
+                    metadata::Value::U32(v)
+                } else {
+                    metadata::Value::U64(raw as u64)
+                }
+            } else if let Ok(v) = i32::try_from(raw) {
+                metadata::Value::I32(v)
+            } else {
+                metadata::Value::I64(raw)
+            };
+            Const { name, value }
         })
         .collect();
 
-    line_of_name
-        .iter()
-        .filter(|(_, line)| error_lines.contains(line))
-        .map(|(name, _)| name.clone())
-        .collect()
+    (kept, present)
 }
 
 /// Parse a Win32-style `#define` replacement-list token sequence.

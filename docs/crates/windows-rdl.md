@@ -1657,8 +1657,11 @@ restore -PackagesDirectory` produces), so both reproduce byte-for-byte.
 **Scrape performance — union-batched macro evaluation.** Profiling the full `windows.h`-closure
 scrape showed the libclang *parse* is cheap (~0.7 s for the whole closure); the wall time was
 dominated (~85%) by the macro **second pass**. The scraper cannot fold complex `#define`s (`(A|B)`,
-casts, …) from tokens alone, so it builds a synthetic TU (the header closure plus one
-`enum { __rdl_eval_NAME = NAME };` per candidate macro) and reads the evaluated enumerator values.
+casts, …) from tokens alone, so it builds a synthetic TU (the header closure plus three
+`enum`s per candidate macro — `enum { __rdl_eval_NAME = (NAME); }` for the value,
+`enum { __rdl_ok_NAME = ((NAME) & 0) + 1; }` as a *type* gate, and
+`enum { __rdl_nc_NAME = __RDL_NARG(NAME); }` as a *shape* gate) and reads the evaluated
+enumerator values.
 The original design did this **per defining-header partition** — a few hundred *full re-parses* of
 the closure. Because a macro's value is partition-independent (the synthetic TU always embeds the
 whole closure), the partition split only decides *which file owns* the constant, never its value. So
@@ -1673,22 +1676,60 @@ handle in thread-local storage), since a `CXIndex` must not be shared across thr
 indexes parse safely in parallel. End-to-end scrape time dropped a further ~2× (≈390 s → ≈193 s on an
 8-thread box) on top of the earlier parallelisation.
 
-**Batching is only safe with `-ferror-limit=0`.** Packing hundreds of candidate macros into one eval
-TU blows past clang's default diagnostic cap (~19 errors), after which clang stops *reporting* errors
-— so a non-constant macro beyond the cap (a function-style alias like `#define SetEntriesInAcl
-SetEntriesInAclW`, or a wide-string `#define`) would produce no diagnostic, slip past the
-error-attribution filter, and leak as a bogus `const X = 0`. Both synthetic eval functions therefore
-pass **`-ferror-limit=0`** (unlimited): error-limit only governs which *errors* are reported, never
-which valid integer macros get values, so an unlimited limit can only drop *more* bad macros, never a
-good one. This directly reverses the earlier worry that batching corrupts neighbours — with the cap
-removed, every non-constant macro in the batch is reported and dropped, exactly as in the isolated
-case. Fixing this also exposed a **latent bug in the per-partition code**: it *already* leaked bogus
-`=0` consts wherever a single big header (winnt, certsrv, cfgmgr32, …) carried more than ~19
-non-constant macros in its pending set. Enabling the unlimited limit removed **4,578 bogus consts**
-(~4,495 uppercase function-alias macros + ~49 wide-string macros) — a fidelity improvement, not a
-loss: those names were never integer constants. win32metadata emits the function aliases as
-*functions*; the wide-string `#define`s (some of which are token-concatenations of other string
-macros, e.g. `wszA wszB`) remain a separate, lower-priority *string-const* recovery task.
+**Validity is read from the AST, not from diagnostics — the key to cross-environment
+reproducibility.** A macro that is not a valid integer constant expression (a function-style alias
+like `#define SetEntriesInAcl SetEntriesInAclW`, a wide-string `#define`, an empty include guard)
+makes its `__rdl_eval_` enum fail; under `CXTranslationUnit_KeepGoing` clang error-recovers the
+enumerator to `0`, which — undetected — would leak as a bogus `const X = 0`. The scraper detects this
+**structurally**: the paired `__rdl_ok_NAME = ((NAME) & 0) + 1` enum evaluates to `1` for *any*
+valid integer constant on *every* architecture (`x & 0` is `0` for every integer value, so the
+enumerator is a fixed `1`), and error-recovers to `0` (the first enumerator of its own, independent
+enum) whenever `NAME` is not an integer constant. The `& 0` is deliberate — bitwise-and requires
+*integer* operands, so a macro that expands to a **pointer** (`MAKEINTRESOURCE(n)` → `(LPWSTR)…`, the
+`&global` protocol-control blocks `SCARD_PCI_*`) or a floating/string value makes the gate ill-typed
+and is rejected. A naive `(NAME) - (NAME) + 1` gate accepted those, because pointer *subtraction*
+(`ptr - ptr == 0`) is itself a valid integer expression. GUID initializer lists (`#define STATIC_X
+0x17f89cb3, 0xc38d, …`) are caught by the **shape gate**: `__rdl_nc_NAME = __RDL_NARG(NAME)` counts
+the top-level, comma-separated elements `NAME` expands to (`1` for a scalar, `> 1` for a list). Because
+`NAME` is passed as a *macro argument* it is fully expanded first, so the count catches both raw
+comma lists **and** helper-macro GUIDs (`DEFINE_WAVEFORMATEX_GUID(x)` → `(USHORT)(x), 0x0000, …`) that
+a raw-token scan would miss; wrapping such a list in `(NAME)` would otherwise let the C comma operator
+fold it to its last element and leak as a bogus integer. A candidate is kept only when its `__rdl_ok_`
+enumerator reads `1` **and** its `__rdl_nc_` enumerator reads `1`, taking the value from `__rdl_eval_`.
+Because all three signals are read from recovered enum **values** — never from
+clang diagnostics — the keep/drop decision is a deterministic function of the AST for the pinned
+libclang version. The earlier design instead matched clang error-diagnostic *line numbers* to
+per-macro enum lines under `-ferror-limit=0`; diagnostic emission is environment-dependent (clang may
+cap or reorder it), so a handful of valid arithmetic `#define`s in constant-dense headers (the IIS
+metabase `MD_*` ids in `iiscnfg.h`, the `U_GC_*_MASK` general-category masks in `icu.h`) were dropped on
+one architecture but not another, and the arch-merge then stamped them with **spurious
+`#[arch(...)]`** tags — a corpus that reproduced locally but not in CI, breaking the `gen` check. The
+AST-value gate removes the diagnostic dependency entirely. It drops exactly the same non-integer
+macros as before (the ~4,578 function-alias + wide-string `#define`s clang never evaluates as
+integers — a fidelity improvement, not a loss: win32metadata emits the function aliases as
+*functions*, and the wide-string `#define`s remain a separate, lower-priority *string-const* recovery
+task), now without any error-limit dependency.
+
+**Poison-macro swallowing — the balanced-delimiter pre-filter and the bisection safety net.** Packing
+hundreds of probe enums into one synthetic TU exposes a second determinism hazard. A candidate whose
+replacement list expands to an **unbalanced** `{` or `(` (a raw `#define …_MAP_END }, };`, or a
+scalar-looking `#define POISON OPENBRACE` that only expands to `{`) opens a delimiter inside its
+`enum { __rdl_eval_NAME = (NAME); }` that consumes the following enum declarations up to a matching
+delimiter — silently dropping *every* candidate emitted after it in that TU. Which constants fall
+victim depends on how the union was chunked, so this reintroduces the exact CI-vs-local divergence the
+AST-value gate was designed to remove (it dropped the 274 `commctrl.h` `(WM_USER+N)` button/animate
+message ids). Two independent, deterministic mechanisms guard against it. First, a cheap **balanced-
+delimiter pre-filter** at candidate collection (`tokens_balanced`) rejects any object-like macro whose
+*raw* replacement list has unbalanced `()[]{}` — such a body is never a valid integer constant
+expression anyway — counting delimiter characters while skipping string/character literals and
+comments so a delimiter glued to a line-continuation (`"\\\r\n}"`) is still counted and a valid
+multi-line scalar is never mis-rejected. Second, because the raw scan cannot see a macro that only
+becomes unbalanced *after* expansion, `collect_eval_results` reports which candidates were **fully
+present** in the recovered AST (all three probe enums parsed); any that were swallowed are re-evaluated
+in progressively halved sub-batches (`Const::evaluate_names`) until the poison is isolated to a
+singleton batch (where it evaluates to nothing and is dropped) while its victims are recovered. Both
+signals are pure functions of the AST, so the final constant set is **independent of the chunk count**
+(`available_parallelism`) and of the environment — the property CI requires.
 
 **Scrape cost & scalability — now bounded by worker count, not partition count.** With union-batching
 the closure is re-parsed only `num_workers` times per scrape regardless of how many partitions carry
@@ -2462,15 +2503,16 @@ metadata diverge from a literal reading of the headers, it belongs in this table
 | 2 | **`_HRESULT_TYPEDEF_(x)` etc. → typed `HRESULT`** | A hardcoded 3-macro map of the canonical SDK error-typedef cast macros routes through `parse_named_cast`. | 3 SDK macros (`_HRESULT_TYPEDEF_`, `_NDIS_ERROR_TYPEDEF_`, …) | `clang/const.rs` | The macro *is* the author's type annotation; `E_FAIL` is an `HRESULT`, not a bare `i32`. |
 | 3 | **`LSTATUS` → `WIN32_ERROR` (`type WIN32_ERROR = u32`)** | `error_code_typedef` remaps the one canonical error-code typedef at both its definition and every reference. | 1 typedef (`LSTATUS`) | `clang/cx.rs`, `clang/typedef.rs` | `LSTATUS` is definitionally an unsigned `ERROR_*` domain despite its signed `LONG` spelling. Plain `u32` typedef, **not** win32metadata's synthetic enum. |
 | 4 | **Pointer const-ness follows SAL direction (parameters)** | `_In_`/`_In_opt_`/`_Reserved_` (read-only) pointer param → `*const`; `_Out_`/`_Inout_` (writable) → `*mut`. Overrides the C typedef's own mutability. A string wrapper flips its *named* const variant instead (`PWSTR`↔`PCWSTR`, `PSTR`↔`PCSTR`). | — | `clang/cx.rs` (`apply_sal_constness`), applied from `clang/fn.rs`, `clang/interface.rs` | SAL is the author's read/write contract; `_In_ LPWSTR` is a *read-only* string despite `LPWSTR` being `*mut`. Matches the reference. Parameters only — struct fields keep their C const-ness. |
-| 5 | **`LP*`/`P*` pointer aliases collapse to raw pointers (parameters only)** | At a parameter site, a typedef whose one-level underlying type is a pointer is inlined to the raw pointer it spells, keeping the *named* pointee (`LPDWORD`→`*mut DWORD`, `PHKEY`→`*mut HKEY`, `LPSECURITY_ATTRIBUTES`→`*const SECURITY_ATTRIBUTES`). The four string wrappers are normalised to `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` and kept named (SAL picks the const variant, #4). | Kept named: string wrappers; **`BSTR`** (a length-prefixed, `SysAllocString`-owned COM string — not a plain `OLECHAR*`, so it is never collapsed to `*const OLECHAR`); handles — a `void*` handle (`HANDLE`) or a `DECLARE_HANDLE` tag (`HWND`=`struct HWND__*`); function-pointer aliases (`FARPROC`); and non-pointer aliases (`DWORD`, records, enums). | `clang/cx.rs` (`collapse_pointer_alias_param`; name-keyed cases in `alias_policy`) | These aliases are pure portability spelling (`LPDWORD`=`DWORD*`); the pointer *is* the ABI, and SAL const (#4) cannot be expressed while it is hidden inside an opaque `*mut` alias. Collapsing **only at parameter sites** keeps the change surgical — fields, returns and constants keep their named aliases, so no `type LP* = …` definition is ever left dangling — and reproduces the reference's registry signatures. The pointee keeps its Win32 name (`*mut DWORD`, not the reference's canonical `*mut u32`): ABI-identical, and consistent with the rest of the corpus, which does not collapse scalar aliases. |
+| 5 | **`LP*`/`P*` pointer aliases collapse to raw pointers (parameters only)** | At a parameter site, a typedef whose one-level underlying type is a pointer is inlined to the raw pointer it spells, keeping the *named* pointee (`LPDWORD`→`*mut DWORD`, `PHKEY`→`*mut HKEY`, `LPSECURITY_ATTRIBUTES`→`*const SECURITY_ATTRIBUTES`). The four string wrappers are normalised to `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` and kept named (SAL picks the const variant, #4). | Kept named: string wrappers; **`BSTR`** (a length-prefixed, `SysAllocString`-owned COM string — not a plain `OLECHAR*`, so it is never collapsed to `*const OLECHAR`); handles — a `void*` handle (`HANDLE`) or a `DECLARE_HANDLE` tag (`HWND`=`struct HWND__*`); function-pointer aliases (`FARPROC`); and non-pointer aliases (`DWORD`, records, enums). | `clang/cx.rs` (`collapse_pointer_alias_param`; name-keyed cases in `alias_policy`) | These aliases are pure portability spelling (`LPDWORD`=`DWORD*`); the pointer *is* the ABI, and SAL const (#4) cannot be expressed while it is hidden inside an opaque `*mut` alias. Collapsing **only at parameter sites** keeps the change surgical — fields, returns and constants keep their named aliases, so no `type LP* = …` definition is ever left dangling — and reproduces the reference's registry signatures. The pointee keeps its Win32 name (`*mut DWORD`, not the reference's canonical `*mut u32`): ABI-identical, and consistent with the rest of the corpus. |
+| 6 | **Fixed-width portability scalar aliases → primitive** (`DWORD`→`u32`, `WORD`→`u16`, `LONG`→`i32`, `WCHAR`→`u16`, the `INTn`/`UINTn` and C99 `intN_t`/`uintN_t`) | A curated name list ([`fundamental_scalar`]) collapses only the pure width spellings to their primitive at every use site (no `type DWORD = …` is emitted); the list is *shared* with the const-cast collapse so a typedef and any constant typed by it never disagree. Preserve-by-default. | The collapse-list **is** the curation — every other scalar stays named: domain types `HFILE`/`ATOM`/`COLORREF`/`LANGID`/`LCID`/`BOOL`/`BOOLEAN`/`NTSTATUS`/`HRESULT`, and the pointer-sized aliases (`ULONG_PTR`/`SIZE_T` → `usize`, via `pointer_sized_abi`) which stay named. | `clang/cx.rs` (`fundamental_scalar`), `clang/typedef.rs`, `clang/const.rs` | `DWORD`=`unsigned long` is pure C portability spelling carrying no domain meaning, and `HFILE`(`int`)/`DWORD`(`unsigned long`) are *identical* at the type level — only the **name** separates a domain concept from width noise, so the curation must be name-keyed, not structural. Collapsing the width spellings matches the reference (which has no `DWORD`); the preserved domain names stay faithful to the header. |
 
 Guard-rails: entries #4–#5 are the only ones that touch *every* pointer parameter in the corpus, so they
 are validated by re-scraping and by compiling the bootstrap consumer (`windows-registry`) against the
 in-house winmd — a `*mut`/`*const` mismatch there is the signal that a rule has strayed. The preserve-sets
-are the entire curated surface; everything else is derived from the header text. Scalar portability
-aliases (`DWORD`, `WORD`, …) are deliberately **not** collapsed to their primitive — they stay named
-throughout, diverging from the reference (which has no `DWORD` type) but remaining ABI-identical and
-faithful to the header spelling.
+are the entire curated surface; everything else is derived from the header text. Scalar handling is
+deviation #6: only the curated pure-width spellings (`DWORD`, `WORD`, …) collapse to their primitive
+(matching the reference, which has no `DWORD` type), while every domain scalar (`HFILE`, `ATOM`,
+`COLORREF`, …) stays named and faithful to the header.
 
 #### One name-keyed policy table, structural rules kept separate
 
