@@ -27,16 +27,16 @@ mod Windows {
         #[guid(0x027947e1_d731_11ce_a357_000000000001)]
         interface IEnumWbemClassObject: IUnknown {
             fn Reset(&self) -> HRESULT;
-            fn Next(&self, lTimeout: i32, uCount: ULONG, apObjects: *mut IWbemClassObject, puReturned: *mut ULONG) -> HRESULT;
-            fn NextAsync(&self, uCount: ULONG, pSink: IWbemObjectSink) -> HRESULT;
+            fn Next(&self, lTimeout: i32, uCount: u32, apObjects: *mut IWbemClassObject, puReturned: *mut u32) -> HRESULT;
+            fn NextAsync(&self, uCount: u32, pSink: IWbemObjectSink) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumWbemClassObject) -> HRESULT;
-            fn Skip(&self, lTimeout: i32, nCount: ULONG) -> HRESULT;
+            fn Skip(&self, lTimeout: i32, nCount: u32) -> HRESULT;
         }
         #[guid(0x6daf974e_2e37_11d2_aec9_00c04fb68820)]
         interface IMofCompiler: IUnknown {
-            fn CompileFile(&self, FileName: PCWSTR, ServerAndNamespace: PCWSTR, User: PCWSTR, Authority: PCWSTR, Password: PCWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
-            fn CompileBuffer(&self, BuffSize: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pBuffer: *const BYTE, ServerAndNamespace: PCWSTR, User: PCWSTR, Authority: PCWSTR, Password: PCWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
-            fn CreateBMOF(&self, TextFileName: PCWSTR, BMOFFileName: PCWSTR, ServerAndNamespace: PCWSTR, lOptionFlags: LONG, lClassFlags: LONG, lInstanceFlags: LONG, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
+            fn CompileFile(&self, FileName: PCWSTR, ServerAndNamespace: PCWSTR, User: PCWSTR, Authority: PCWSTR, Password: PCWSTR, lOptionFlags: i32, lClassFlags: i32, lInstanceFlags: i32, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
+            fn CompileBuffer(&self, BuffSize: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pBuffer: *const u8, ServerAndNamespace: PCWSTR, User: PCWSTR, Authority: PCWSTR, Password: PCWSTR, lOptionFlags: i32, lClassFlags: i32, lInstanceFlags: i32, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
+            fn CreateBMOF(&self, TextFileName: PCWSTR, BMOFFileName: PCWSTR, ServerAndNamespace: PCWSTR, lOptionFlags: i32, lClassFlags: i32, lInstanceFlags: i32, #[in] #[out] pInfo: *mut WBEM_COMPILE_STATUS_INFO) -> HRESULT;
         }
         #[guid(0x1cfaba8c_1523_11d1_ad79_00c04fd8fdff)]
         interface IUnsecuredApartment: IUnknown {
@@ -108,9 +108,9 @@ mod Windows {
         }
         #[guid(0x2705c288_79ae_11d2_b348_00105a1f8177)]
         interface IWbemHiPerfEnum: IUnknown {
-            fn AddObjects(&self, lFlags: i32, uNumObjects: ULONG, apIds: *const i32, apObj: *const IWbemObjectAccess) -> HRESULT;
-            fn RemoveObjects(&self, lFlags: i32, uNumObjects: ULONG, apIds: *const i32) -> HRESULT;
-            fn GetObjects(&self, lFlags: i32, uNumObjects: ULONG, apObj: *mut IWbemObjectAccess, puReturned: *mut ULONG) -> HRESULT;
+            fn AddObjects(&self, lFlags: i32, uNumObjects: u32, apIds: *const i32, apObj: *const IWbemObjectAccess) -> HRESULT;
+            fn RemoveObjects(&self, lFlags: i32, uNumObjects: u32, apIds: *const i32) -> HRESULT;
+            fn GetObjects(&self, lFlags: i32, uNumObjects: u32, apObj: *mut IWbemObjectAccess, puReturned: *mut u32) -> HRESULT;
             fn RemoveAll(&self, lFlags: i32) -> HRESULT;
         }
         #[guid(0xdc12a687_737f_11cf_884d_00aa004b2e24)]
@@ -137,16 +137,16 @@ mod Windows {
         }
         #[guid(0xe7d35cfa_348b_485e_b524_252725d697ca)]
         interface IWbemObjectSinkEx: IWbemObjectSink {
-            fn WriteMessage(&self, uChannel: ULONG, strMessage: BSTR) -> HRESULT;
+            fn WriteMessage(&self, uChannel: u32, strMessage: BSTR) -> HRESULT;
             fn WriteError(&self, pObjError: IWbemClassObject, puReturned: *mut u8) -> HRESULT;
             fn PromptUser(&self, strMessage: BSTR, uPromptType: u8, puReturned: *mut u8) -> HRESULT;
-            fn WriteProgress(&self, strActivity: BSTR, strCurrentOperation: BSTR, strStatusDescription: BSTR, uPercentComplete: ULONG, uSecondsRemaining: ULONG) -> HRESULT;
-            fn WriteStreamParameter(&self, strName: BSTR, vtValue: *const VARIANT, ulType: ULONG, ulFlags: ULONG) -> HRESULT;
+            fn WriteProgress(&self, strActivity: BSTR, strCurrentOperation: BSTR, strStatusDescription: BSTR, uPercentComplete: u32, uSecondsRemaining: u32) -> HRESULT;
+            fn WriteStreamParameter(&self, strName: BSTR, vtValue: *const VARIANT, ulType: u32, ulFlags: u32) -> HRESULT;
         }
         #[guid(0xbfbf883a_cad7_11d3_a11b_00105a1f515a)]
         interface IWbemObjectTextSrc: IUnknown {
-            fn GetText(&self, lFlags: i32, pObj: IWbemClassObject, uObjTextFormat: ULONG, pCtx: IWbemContext, strText: *mut BSTR) -> HRESULT;
-            fn CreateFromText(&self, lFlags: i32, strText: BSTR, uObjTextFormat: ULONG, pCtx: IWbemContext, pNewObj: *mut IWbemClassObject) -> HRESULT;
+            fn GetText(&self, lFlags: i32, pObj: IWbemClassObject, uObjTextFormat: u32, pCtx: IWbemContext, strText: *mut BSTR) -> HRESULT;
+            fn CreateFromText(&self, lFlags: i32, strText: BSTR, uObjTextFormat: u32, pCtx: IWbemContext, pNewObj: *mut IWbemClassObject) -> HRESULT;
         }
         #[guid(0xdc12a680_737f_11cf_884d_00aa004b2e24)]
         interface IWbemQualifierSet: IUnknown {
@@ -190,7 +190,7 @@ mod Windows {
         }
         #[guid(0xb7b31df9_d515_11d3_a11c_00105a1f515a)]
         interface IWbemShutdown: IUnknown {
-            fn Shutdown(&self, uReason: LONG, uMaxMilliseconds: ULONG, pCtx: IWbemContext) -> HRESULT;
+            fn Shutdown(&self, uReason: i32, uMaxMilliseconds: u32, pCtx: IWbemContext) -> HRESULT;
         }
         #[guid(0xeb87e1bc_3233_11d2_aec9_00c04fb68820)]
         interface IWbemStatusCodeText: IUnknown {

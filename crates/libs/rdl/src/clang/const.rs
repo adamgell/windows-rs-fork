@@ -751,29 +751,6 @@ fn inner_scalar_value(inner: &str, raw: u64, negate: bool) -> metadata::Value {
     metadata::Value::I64(v)
 }
 
-/// Maps a fundamental Win32 integer scalar *typedef name* to its primitive
-/// [`metadata::Type`] under LLP64.
-///
-/// Used for typed integer casts in object-like macros (`(DWORD)0x42`), where only
-/// the spelled type name is available — there is no clang `Type`, so the structural
-/// `collapse_scalar_typedef` cannot be used. These are the same fundamentals that
-/// collapse to primitives elsewhere; pointer-sized typedefs are omitted because
-/// there is no `usize`/`isize` constant `Value` variant (and such casts do not
-/// appear in SDK `#define`s).
-fn fundamental_scalar(name: &str) -> Option<metadata::Type> {
-    Some(match name {
-        "BYTE" | "UCHAR" | "UINT8" => metadata::Type::U8,
-        "WORD" | "USHORT" | "WCHAR" | "UINT16" => metadata::Type::U16,
-        "DWORD" | "UINT" | "ULONG" | "DWORD32" | "UINT32" | "ULONG32" => metadata::Type::U32,
-        "QWORD" | "ULONGLONG" | "DWORD64" | "UINT64" | "ULONG64" => metadata::Type::U64,
-        "CHAR" | "INT8" => metadata::Type::I8,
-        "SHORT" | "INT16" => metadata::Type::I16,
-        "INT" | "LONG" | "INT32" | "LONG32" => metadata::Type::I32,
-        "LONGLONG" | "INT64" | "LONG64" => metadata::Type::I64,
-        _ => return None,
-    })
-}
-
 /// Builds a primitive integer [`metadata::Value`] of the given fixed-width scalar
 /// `ty` from a raw magnitude, applying `negate` as wrapping two's-complement (so an
 /// explicit cast such as `(UINT)-1` yields `0xFFFF_FFFF`, which is well-defined).

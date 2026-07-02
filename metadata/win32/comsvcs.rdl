@@ -3,7 +3,7 @@ mod Windows {
     mod Win32 {
         struct APPDATA {
             m_idApp: u32,
-            m_szAppGuid: [WCHAR; 40],
+            m_szAppGuid: [u16; 40],
             m_dwAppProcessId: u32,
             m_AppStatistics: APPSTATISTICS,
         }
@@ -23,22 +23,22 @@ mod Windows {
             IsPendingRecycle: BOOL,
             HasAutomaticLifetimeRecycling: BOOL,
             TimeForAutomaticRecycling: FILETIME,
-            MemoryLimitInKB: ULONG,
-            MemoryUsageInKBLastCheck: ULONG,
-            ActivationLimit: ULONG,
-            NumActivationsLastReported: ULONG,
-            CallLimit: ULONG,
-            NumCallsLastReported: ULONG,
+            MemoryLimitInKB: u32,
+            MemoryUsageInKBLastCheck: u32,
+            ActivationLimit: u32,
+            NumActivationsLastReported: u32,
+            CallLimit: u32,
+            NumCallsLastReported: u32,
         }
         struct ApplicationProcessStatistics {
-            NumCallsOutstanding: ULONG,
-            NumTrackedComponents: ULONG,
-            NumComponentInstances: ULONG,
-            AvgCallsPerSecond: ULONG,
-            Reserved1: ULONG,
-            Reserved2: ULONG,
-            Reserved3: ULONG,
-            Reserved4: ULONG,
+            NumCallsOutstanding: u32,
+            NumTrackedComponents: u32,
+            NumComponentInstances: u32,
+            AvgCallsPerSecond: u32,
+            Reserved1: u32,
+            Reserved2: u32,
+            Reserved3: u32,
+            Reserved4: u32,
         }
         struct ApplicationProcessSummary {
             PartitionIdPrimaryApplication: GUID,
@@ -57,8 +57,8 @@ mod Windows {
             ApplicationId: GUID,
             Type: COMPLUS_APPTYPE,
             ApplicationName: LPWSTR,
-            NumTrackedComponents: ULONG,
-            NumComponentInstances: ULONG,
+            NumTrackedComponents: u32,
+            NumComponentInstances: u32,
         }
         const ByotServerEx: GUID = 0xecabb0aa_7f19_11d2_978e_0000f8757e2a;
         struct CLSIDDATA {
@@ -75,8 +75,8 @@ mod Windows {
             m_clsid: CLSID,
             m_appid: GUID,
             m_partid: GUID,
-            m_pwszAppName: *mut WCHAR,
-            m_pwszCtxName: *mut WCHAR,
+            m_pwszAppName: *mut u16,
+            m_pwszCtxName: *mut u16,
             m_eAppType: COMPLUS_APPTYPE,
             m_cReferences: u32,
             m_cBound: u32,
@@ -97,9 +97,9 @@ mod Windows {
         struct COMSVCSEVENTINFO {
             cbSize: u32,
             dwPid: u32,
-            lTime: LONGLONG,
-            lMicroTime: LONG,
-            perfCount: LONGLONG,
+            lTime: i64,
+            lMicroTime: i32,
+            perfCount: i64,
             guidApp: GUID,
             sMachineName: LPOLESTR,
         }
@@ -201,22 +201,22 @@ mod Windows {
         struct ComponentHangMonitorInfo {
             IsMonitored: BOOL,
             TerminateOnHang: BOOL,
-            AvgCallThresholdInMs: ULONG,
+            AvgCallThresholdInMs: u32,
         }
         struct ComponentStatistics {
-            NumInstances: ULONG,
-            NumBoundReferences: ULONG,
-            NumPooledObjects: ULONG,
-            NumObjectsInCall: ULONG,
-            AvgResponseTimeInMs: ULONG,
-            NumCallsCompletedRecent: ULONG,
-            NumCallsFailedRecent: ULONG,
-            NumCallsCompletedTotal: ULONG,
-            NumCallsFailedTotal: ULONG,
-            Reserved1: ULONG,
-            Reserved2: ULONG,
-            Reserved3: ULONG,
-            Reserved4: ULONG,
+            NumInstances: u32,
+            NumBoundReferences: u32,
+            NumPooledObjects: u32,
+            NumObjectsInCall: u32,
+            AvgResponseTimeInMs: u32,
+            NumCallsCompletedRecent: u32,
+            NumCallsFailedRecent: u32,
+            NumCallsCompletedTotal: u32,
+            NumCallsFailedTotal: u32,
+            Reserved1: u32,
+            Reserved2: u32,
+            Reserved3: u32,
+            Reserved4: u32,
         }
         struct ComponentSummary {
             ApplicationInstanceId: GUID,
@@ -328,8 +328,8 @@ mod Windows {
         interface ICOMLBArguments: IUnknown {
             fn GetCLSID(&self, pCLSID: *mut CLSID) -> HRESULT;
             fn SetCLSID(&self, pCLSID: *const CLSID) -> HRESULT;
-            fn GetMachineName(&self, cchSvr: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] szServerName: [WCHAR; 0]) -> HRESULT;
-            fn SetMachineName(&self, cchSvr: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] szServerName: [WCHAR; 0]) -> HRESULT;
+            fn GetMachineName(&self, cchSvr: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] szServerName: [u16; 0]) -> HRESULT;
+            fn SetMachineName(&self, cchSvr: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] szServerName: [u16; 0]) -> HRESULT;
         }
         #[guid(0x0ff5a96f_11fc_47d1_baa6_25dd347e7242)]
         interface ICheckSxsConfig: IUnknown {
@@ -364,7 +364,7 @@ mod Windows {
             fn OnCRMRecoveryStart(&self, pInfo: *const COMSVCSEVENTINFO, guidApp: GUID) -> HRESULT;
             fn OnCRMRecoveryDone(&self, pInfo: *const COMSVCSEVENTINFO, guidApp: GUID) -> HRESULT;
             fn OnCRMCheckpoint(&self, pInfo: *const COMSVCSEVENTINFO, guidApp: GUID) -> HRESULT;
-            fn OnCRMBegin(&self, pInfo: *const COMSVCSEVENTINFO, guidClerkCLSID: GUID, guidActivity: GUID, guidTx: GUID, szProgIdCompensator: [WCHAR; 64], szDescription: [WCHAR; 64]) -> HRESULT;
+            fn OnCRMBegin(&self, pInfo: *const COMSVCSEVENTINFO, guidClerkCLSID: GUID, guidActivity: GUID, guidTx: GUID, szProgIdCompensator: [u16; 64], szDescription: [u16; 64]) -> HRESULT;
             fn OnCRMPrepare(&self, pInfo: *const COMSVCSEVENTINFO, guidClerkCLSID: GUID) -> HRESULT;
             fn OnCRMCommit(&self, pInfo: *const COMSVCSEVENTINFO, guidClerkCLSID: GUID) -> HRESULT;
             fn OnCRMAbort(&self, pInfo: *const COMSVCSEVENTINFO, guidClerkCLSID: GUID) -> HRESULT;
@@ -379,21 +379,21 @@ mod Windows {
         }
         #[guid(0x683130b3_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComExceptionEvents: IUnknown {
-            fn OnExceptionUser(&self, pInfo: *const COMSVCSEVENTINFO, code: ULONG, address: ULONG64, pszStackTrace: PCWSTR) -> HRESULT;
+            fn OnExceptionUser(&self, pInfo: *const COMSVCSEVENTINFO, code: u32, address: u64, pszStackTrace: PCWSTR) -> HRESULT;
         }
         #[guid(0x683130b1_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComIdentityEvents: IUnknown {
-            fn OnIISRequestInfo(&self, pInfo: *const COMSVCSEVENTINFO, ObjId: ULONG64, pszClientIP: PCWSTR, pszServerIP: PCWSTR, pszURL: PCWSTR) -> HRESULT;
+            fn OnIISRequestInfo(&self, pInfo: *const COMSVCSEVENTINFO, ObjId: u64, pszClientIP: PCWSTR, pszServerIP: PCWSTR, pszURL: PCWSTR) -> HRESULT;
         }
         #[guid(0x20e3bf07_b506_4ad5_a50c_d2ca5b9c158e)]
         interface IComInstance2Events: IUnknown {
-            fn OnObjectCreate2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, clsid: *const IID, tsid: *const GUID, CtxtID: ULONG64, ObjectID: ULONG64, guidPartition: *const GUID) -> HRESULT;
-            fn OnObjectDestroy2(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64) -> HRESULT;
+            fn OnObjectCreate2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, clsid: *const IID, tsid: *const GUID, CtxtID: u64, ObjectID: u64, guidPartition: *const GUID) -> HRESULT;
+            fn OnObjectDestroy2(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64) -> HRESULT;
         }
         #[guid(0x683130a7_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComInstanceEvents: IUnknown {
-            fn OnObjectCreate(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, clsid: *const IID, tsid: *const GUID, CtxtID: ULONG64, ObjectID: ULONG64) -> HRESULT;
-            fn OnObjectDestroy(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64) -> HRESULT;
+            fn OnObjectCreate(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, clsid: *const IID, tsid: *const GUID, CtxtID: u64, ObjectID: u64) -> HRESULT;
+            fn OnObjectDestroy(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64) -> HRESULT;
         }
         #[guid(0x605cf82c_578e_4298_975d_82babcd9e053)]
         interface IComLTxEvents: IUnknown {
@@ -405,15 +405,15 @@ mod Windows {
         }
         #[guid(0xfb388aaa_567d_4024_af8e_6e93ee748573)]
         interface IComMethod2Events: IUnknown {
-            fn OnMethodCall2(&self, pInfo: *const COMSVCSEVENTINFO, oid: ULONG64, guidCid: *const IID, guidRid: *const IID, dwThread: u32, iMeth: ULONG) -> HRESULT;
-            fn OnMethodReturn2(&self, pInfo: *const COMSVCSEVENTINFO, oid: ULONG64, guidCid: *const IID, guidRid: *const IID, dwThread: u32, iMeth: ULONG, hresult: HRESULT) -> HRESULT;
-            fn OnMethodException2(&self, pInfo: *const COMSVCSEVENTINFO, oid: ULONG64, guidCid: *const IID, guidRid: *const IID, dwThread: u32, iMeth: ULONG) -> HRESULT;
+            fn OnMethodCall2(&self, pInfo: *const COMSVCSEVENTINFO, oid: u64, guidCid: *const IID, guidRid: *const IID, dwThread: u32, iMeth: u32) -> HRESULT;
+            fn OnMethodReturn2(&self, pInfo: *const COMSVCSEVENTINFO, oid: u64, guidCid: *const IID, guidRid: *const IID, dwThread: u32, iMeth: u32, hresult: HRESULT) -> HRESULT;
+            fn OnMethodException2(&self, pInfo: *const COMSVCSEVENTINFO, oid: u64, guidCid: *const IID, guidRid: *const IID, dwThread: u32, iMeth: u32) -> HRESULT;
         }
         #[guid(0x683130a9_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComMethodEvents: IUnknown {
-            fn OnMethodCall(&self, pInfo: *const COMSVCSEVENTINFO, oid: ULONG64, guidCid: *const IID, guidRid: *const IID, iMeth: ULONG) -> HRESULT;
-            fn OnMethodReturn(&self, pInfo: *const COMSVCSEVENTINFO, oid: ULONG64, guidCid: *const IID, guidRid: *const IID, iMeth: ULONG, hresult: HRESULT) -> HRESULT;
-            fn OnMethodException(&self, pInfo: *const COMSVCSEVENTINFO, oid: ULONG64, guidCid: *const IID, guidRid: *const IID, iMeth: ULONG) -> HRESULT;
+            fn OnMethodCall(&self, pInfo: *const COMSVCSEVENTINFO, oid: u64, guidCid: *const IID, guidRid: *const IID, iMeth: u32) -> HRESULT;
+            fn OnMethodReturn(&self, pInfo: *const COMSVCSEVENTINFO, oid: u64, guidCid: *const IID, guidRid: *const IID, iMeth: u32, hresult: HRESULT) -> HRESULT;
+            fn OnMethodException(&self, pInfo: *const COMSVCSEVENTINFO, oid: u64, guidCid: *const IID, guidRid: *const IID, iMeth: u32) -> HRESULT;
         }
         #[guid(0xf9a76d2e_76a5_43eb_a0c4_49bec8e48480)]
         interface IComMtaThreadPoolKnobs: IUnknown {
@@ -424,65 +424,65 @@ mod Windows {
         }
         #[guid(0x4b5a7827_8df2_45c0_8f6f_57ea1f856a9f)]
         interface IComObjectConstruction2Events: IUnknown {
-            fn OnObjectConstruct2(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, sConstructString: PCWSTR, oid: ULONG64, guidPartition: *const GUID) -> HRESULT;
+            fn OnObjectConstruct2(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, sConstructString: PCWSTR, oid: u64, guidPartition: *const GUID) -> HRESULT;
         }
         #[guid(0x683130af_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComObjectConstructionEvents: IUnknown {
-            fn OnObjectConstruct(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, sConstructString: PCWSTR, oid: ULONG64) -> HRESULT;
+            fn OnObjectConstruct(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, sConstructString: PCWSTR, oid: u64) -> HRESULT;
         }
         #[guid(0x683130aa_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComObjectEvents: IUnknown {
-            fn OnObjectActivate(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64, ObjectID: ULONG64) -> HRESULT;
-            fn OnObjectDeactivate(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64, ObjectID: ULONG64) -> HRESULT;
-            fn OnDisableCommit(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64) -> HRESULT;
-            fn OnEnableCommit(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64) -> HRESULT;
-            fn OnSetComplete(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64) -> HRESULT;
-            fn OnSetAbort(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: ULONG64) -> HRESULT;
+            fn OnObjectActivate(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64, ObjectID: u64) -> HRESULT;
+            fn OnObjectDeactivate(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64, ObjectID: u64) -> HRESULT;
+            fn OnDisableCommit(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64) -> HRESULT;
+            fn OnEnableCommit(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64) -> HRESULT;
+            fn OnSetComplete(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64) -> HRESULT;
+            fn OnSetAbort(&self, pInfo: *const COMSVCSEVENTINFO, CtxtID: u64) -> HRESULT;
         }
         #[guid(0x65bf6534_85ea_4f64_8cf4_3d974b2ab1cf)]
         interface IComObjectPool2Events: IUnknown {
-            fn OnObjPoolPutObject2(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, nReason: i32, dwAvailable: u32, oid: ULONG64) -> HRESULT;
-            fn OnObjPoolGetObject2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, dwAvailable: u32, oid: ULONG64, guidPartition: *const GUID) -> HRESULT;
-            fn OnObjPoolRecycleToTx2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: ULONG64) -> HRESULT;
-            fn OnObjPoolGetFromTx2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: ULONG64, guidPartition: *const GUID) -> HRESULT;
+            fn OnObjPoolPutObject2(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, nReason: i32, dwAvailable: u32, oid: u64) -> HRESULT;
+            fn OnObjPoolGetObject2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, dwAvailable: u32, oid: u64, guidPartition: *const GUID) -> HRESULT;
+            fn OnObjPoolRecycleToTx2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: u64) -> HRESULT;
+            fn OnObjPoolGetFromTx2(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: u64, guidPartition: *const GUID) -> HRESULT;
         }
         #[guid(0x683130ad_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComObjectPoolEvents: IUnknown {
-            fn OnObjPoolPutObject(&self, pInfo: *mut COMSVCSEVENTINFO, guidObject: *const GUID, nReason: i32, dwAvailable: u32, oid: ULONG64) -> HRESULT;
-            fn OnObjPoolGetObject(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, dwAvailable: u32, oid: ULONG64) -> HRESULT;
-            fn OnObjPoolRecycleToTx(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: ULONG64) -> HRESULT;
-            fn OnObjPoolGetFromTx(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: ULONG64) -> HRESULT;
+            fn OnObjPoolPutObject(&self, pInfo: *mut COMSVCSEVENTINFO, guidObject: *const GUID, nReason: i32, dwAvailable: u32, oid: u64) -> HRESULT;
+            fn OnObjPoolGetObject(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, dwAvailable: u32, oid: u64) -> HRESULT;
+            fn OnObjPoolRecycleToTx(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: u64) -> HRESULT;
+            fn OnObjPoolGetFromTx(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, guidObject: *const GUID, guidTx: *const GUID, objid: u64) -> HRESULT;
         }
         #[guid(0x683130ae_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComObjectPoolEvents2: IUnknown {
-            fn OnObjPoolCreateObject(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, dwObjsCreated: u32, oid: ULONG64) -> HRESULT;
-            fn OnObjPoolDestroyObject(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, dwObjsCreated: u32, oid: ULONG64) -> HRESULT;
+            fn OnObjPoolCreateObject(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, dwObjsCreated: u32, oid: u64) -> HRESULT;
+            fn OnObjPoolDestroyObject(&self, pInfo: *const COMSVCSEVENTINFO, guidObject: *const GUID, dwObjsCreated: u32, oid: u64) -> HRESULT;
             fn OnObjPoolCreateDecision(&self, pInfo: *mut COMSVCSEVENTINFO, dwThreadsWaiting: u32, dwAvail: u32, dwCreated: u32, dwMin: u32, dwMax: u32) -> HRESULT;
             fn OnObjPoolTimeout(&self, pInfo: *mut COMSVCSEVENTINFO, guidObject: *const GUID, guidActivity: *const GUID, dwTimeout: u32) -> HRESULT;
             fn OnObjPoolCreatePool(&self, pInfo: *mut COMSVCSEVENTINFO, guidObject: *const GUID, dwMin: u32, dwMax: u32, dwTimeout: u32) -> HRESULT;
         }
         #[guid(0x683130b2_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComQCEvents: IUnknown {
-            fn OnQCRecord(&self, pInfo: *const COMSVCSEVENTINFO, objid: ULONG64, szQueue: [WCHAR; 60], guidMsgId: *const GUID, guidWorkFlowId: *const GUID, msmqhr: HRESULT) -> HRESULT;
-            fn OnQCQueueOpen(&self, pInfo: *const COMSVCSEVENTINFO, szQueue: [WCHAR; 60], QueueID: ULONG64, hr: HRESULT) -> HRESULT;
-            fn OnQCReceive(&self, pInfo: *const COMSVCSEVENTINFO, QueueID: ULONG64, guidMsgId: *const GUID, guidWorkFlowId: *const GUID, hr: HRESULT) -> HRESULT;
-            fn OnQCReceiveFail(&self, pInfo: *const COMSVCSEVENTINFO, QueueID: ULONG64, msmqhr: HRESULT) -> HRESULT;
-            fn OnQCMoveToReTryQueue(&self, pInfo: *const COMSVCSEVENTINFO, guidMsgId: *const GUID, guidWorkFlowId: *const GUID, RetryIndex: ULONG) -> HRESULT;
+            fn OnQCRecord(&self, pInfo: *const COMSVCSEVENTINFO, objid: u64, szQueue: [u16; 60], guidMsgId: *const GUID, guidWorkFlowId: *const GUID, msmqhr: HRESULT) -> HRESULT;
+            fn OnQCQueueOpen(&self, pInfo: *const COMSVCSEVENTINFO, szQueue: [u16; 60], QueueID: u64, hr: HRESULT) -> HRESULT;
+            fn OnQCReceive(&self, pInfo: *const COMSVCSEVENTINFO, QueueID: u64, guidMsgId: *const GUID, guidWorkFlowId: *const GUID, hr: HRESULT) -> HRESULT;
+            fn OnQCReceiveFail(&self, pInfo: *const COMSVCSEVENTINFO, QueueID: u64, msmqhr: HRESULT) -> HRESULT;
+            fn OnQCMoveToReTryQueue(&self, pInfo: *const COMSVCSEVENTINFO, guidMsgId: *const GUID, guidWorkFlowId: *const GUID, RetryIndex: u32) -> HRESULT;
             fn OnQCMoveToDeadQueue(&self, pInfo: *const COMSVCSEVENTINFO, guidMsgId: *const GUID, guidWorkFlowId: *const GUID) -> HRESULT;
-            fn OnQCPlayback(&self, pInfo: *const COMSVCSEVENTINFO, objid: ULONG64, guidMsgId: *const GUID, guidWorkFlowId: *const GUID, hr: HRESULT) -> HRESULT;
+            fn OnQCPlayback(&self, pInfo: *const COMSVCSEVENTINFO, objid: u64, guidMsgId: *const GUID, guidWorkFlowId: *const GUID, hr: HRESULT) -> HRESULT;
         }
         #[guid(0x683130ab_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComResourceEvents: IUnknown {
-            fn OnResourceCreate(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: ULONG64, pszType: PCWSTR, resId: ULONG64, enlisted: BOOL) -> HRESULT;
-            fn OnResourceAllocate(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: ULONG64, pszType: PCWSTR, resId: ULONG64, enlisted: BOOL, NumRated: u32, Rating: u32) -> HRESULT;
-            fn OnResourceRecycle(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: ULONG64, pszType: PCWSTR, resId: ULONG64) -> HRESULT;
-            fn OnResourceDestroy(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: ULONG64, hr: HRESULT, pszType: PCWSTR, resId: ULONG64) -> HRESULT;
-            fn OnResourceTrack(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: ULONG64, pszType: PCWSTR, resId: ULONG64, enlisted: BOOL) -> HRESULT;
+            fn OnResourceCreate(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: u64, pszType: PCWSTR, resId: u64, enlisted: BOOL) -> HRESULT;
+            fn OnResourceAllocate(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: u64, pszType: PCWSTR, resId: u64, enlisted: BOOL, NumRated: u32, Rating: u32) -> HRESULT;
+            fn OnResourceRecycle(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: u64, pszType: PCWSTR, resId: u64) -> HRESULT;
+            fn OnResourceDestroy(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: u64, hr: HRESULT, pszType: PCWSTR, resId: u64) -> HRESULT;
+            fn OnResourceTrack(&self, pInfo: *const COMSVCSEVENTINFO, ObjectID: u64, pszType: PCWSTR, resId: u64, enlisted: BOOL) -> HRESULT;
         }
         #[guid(0x683130ac_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComSecurityEvents: IUnknown {
-            fn OnAuthenticate(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, ObjectID: ULONG64, guidIID: *const GUID, iMeth: ULONG, cbByteOrig: ULONG, pSidOriginalUser: *const BYTE, cbByteCur: ULONG, pSidCurrentUser: *const BYTE, bCurrentUserInpersonatingInProc: BOOL) -> HRESULT;
-            fn OnAuthenticateFail(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, ObjectID: ULONG64, guidIID: *const GUID, iMeth: ULONG, cbByteOrig: ULONG, pSidOriginalUser: *const BYTE, cbByteCur: ULONG, pSidCurrentUser: *const BYTE, bCurrentUserInpersonatingInProc: BOOL) -> HRESULT;
+            fn OnAuthenticate(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, ObjectID: u64, guidIID: *const GUID, iMeth: u32, cbByteOrig: u32, pSidOriginalUser: *const u8, cbByteCur: u32, pSidCurrentUser: *const u8, bCurrentUserInpersonatingInProc: BOOL) -> HRESULT;
+            fn OnAuthenticateFail(&self, pInfo: *mut COMSVCSEVENTINFO, guidActivity: *const GUID, ObjectID: u64, guidIID: *const GUID, iMeth: u32, cbByteOrig: u32, pSidOriginalUser: *const u8, cbByteCur: u32, pSidCurrentUser: *const u8, bCurrentUserInpersonatingInProc: BOOL) -> HRESULT;
         }
         #[guid(0x324b64fa_33b6_11d2_98b7_00c04f8ee1c4)]
         interface IComStaThreadPoolKnobs: IUnknown {
@@ -513,23 +513,23 @@ mod Windows {
         }
         #[guid(0x683130a5_2e50_11d2_98a5_00c04f8ee1c4)]
         interface IComThreadEvents: IUnknown {
-            fn OnThreadStart(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, dwThread: u32, dwTheadCnt: u32) -> HRESULT;
-            fn OnThreadTerminate(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, dwThread: u32, dwTheadCnt: u32) -> HRESULT;
-            fn OnThreadBindToApartment(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, AptID: ULONG64, dwActCnt: u32, dwLowCnt: u32) -> HRESULT;
-            fn OnThreadUnBind(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, AptID: ULONG64, dwActCnt: u32) -> HRESULT;
-            fn OnThreadWorkEnque(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, MsgWorkID: ULONG64, QueueLen: u32) -> HRESULT;
-            fn OnThreadWorkPrivate(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, MsgWorkID: ULONG64) -> HRESULT;
-            fn OnThreadWorkPublic(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, MsgWorkID: ULONG64, QueueLen: u32) -> HRESULT;
-            fn OnThreadWorkRedirect(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, MsgWorkID: ULONG64, QueueLen: u32, ThreadNum: ULONG64) -> HRESULT;
-            fn OnThreadWorkReject(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: ULONG64, MsgWorkID: ULONG64, QueueLen: u32) -> HRESULT;
-            fn OnThreadAssignApartment(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, AptID: ULONG64) -> HRESULT;
-            fn OnThreadUnassignApartment(&self, pInfo: *const COMSVCSEVENTINFO, AptID: ULONG64) -> HRESULT;
+            fn OnThreadStart(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, dwThread: u32, dwTheadCnt: u32) -> HRESULT;
+            fn OnThreadTerminate(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, dwThread: u32, dwTheadCnt: u32) -> HRESULT;
+            fn OnThreadBindToApartment(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, AptID: u64, dwActCnt: u32, dwLowCnt: u32) -> HRESULT;
+            fn OnThreadUnBind(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, AptID: u64, dwActCnt: u32) -> HRESULT;
+            fn OnThreadWorkEnque(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, MsgWorkID: u64, QueueLen: u32) -> HRESULT;
+            fn OnThreadWorkPrivate(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, MsgWorkID: u64) -> HRESULT;
+            fn OnThreadWorkPublic(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, MsgWorkID: u64, QueueLen: u32) -> HRESULT;
+            fn OnThreadWorkRedirect(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, MsgWorkID: u64, QueueLen: u32, ThreadNum: u64) -> HRESULT;
+            fn OnThreadWorkReject(&self, pInfo: *const COMSVCSEVENTINFO, ThreadID: u64, MsgWorkID: u64, QueueLen: u32) -> HRESULT;
+            fn OnThreadAssignApartment(&self, pInfo: *const COMSVCSEVENTINFO, guidActivity: *const GUID, AptID: u64) -> HRESULT;
+            fn OnThreadUnassignApartment(&self, pInfo: *const COMSVCSEVENTINFO, AptID: u64) -> HRESULT;
         }
         #[guid(0xc266c677_c9ad_49ab_9fd9_d9661078588a)]
         interface IComTrackingInfoCollection: IUnknown {
             fn Type(&self, pType: *mut TRACKING_COLL_TYPE) -> HRESULT;
-            fn Count(&self, pCount: *mut ULONG) -> HRESULT;
-            fn Item(&self, ulIndex: ULONG, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn Count(&self, pCount: *mut u32) -> HRESULT;
+            fn Item(&self, ulIndex: u32, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
         #[guid(0x4e6cdcc9_fb25_4fd5_9cc5_c9f4b6559cec)]
         interface IComTrackingInfoEvents: IUnknown {
@@ -541,8 +541,8 @@ mod Windows {
         }
         #[guid(0x789b42be_6f6b_443a_898e_67abf390aa14)]
         interface IComTrackingInfoProperties: IUnknown {
-            fn PropCount(&self, pCount: *mut ULONG) -> HRESULT;
-            fn GetPropName(&self, ulIndex: ULONG, ppszPropName: *mut LPOLESTR) -> HRESULT;
+            fn PropCount(&self, pCount: *mut u32) -> HRESULT;
+            fn GetPropName(&self, ulIndex: u32, ppszPropName: *mut LPOLESTR) -> HRESULT;
         }
         #[guid(0xa136f62a_2f94_4288_86e0_d8a1fa4c0299)]
         interface IComTransaction2Events: IUnknown {
@@ -631,12 +631,12 @@ mod Windows {
         interface ICrmLogControl: IUnknown {
             #[special]
             fn get_TransactionUOW(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
-            fn RegisterCompensator(&self, lpcwstrProgIdCompensator: PCWSTR, lpcwstrDescription: PCWSTR, lCrmRegFlags: LONG) -> HRESULT;
+            fn RegisterCompensator(&self, lpcwstrProgIdCompensator: PCWSTR, lpcwstrDescription: PCWSTR, lCrmRegFlags: i32) -> HRESULT;
             fn WriteLogRecordVariants(&self, pLogRecord: *const VARIANT) -> HRESULT;
             fn ForceLog(&self) -> HRESULT;
             fn ForgetLogRecord(&self) -> HRESULT;
             fn ForceTransactionToAbort(&self) -> HRESULT;
-            fn WriteLogRecord(&self, rgBlob: [BLOB; 0], cBlob: ULONG) -> HRESULT;
+            fn WriteLogRecord(&self, rgBlob: [BLOB; 0], cBlob: u32) -> HRESULT;
         }
         #[guid(0x70c8e443_c7ed_11d1_82fb_00a0c91eede9)]
         interface ICrmMonitor: IUnknown {
@@ -689,16 +689,16 @@ mod Windows {
         }
         #[guid(0x9a9f12b8_80af_47ab_a579_35ea57725370)]
         interface IEventServerTrace: IDispatch {
-            fn StartTraceGuid(&self, bstrguidEvent: BSTR, bstrguidFilter: BSTR, lPidFilter: LONG) -> HRESULT;
-            fn StopTraceGuid(&self, bstrguidEvent: BSTR, bstrguidFilter: BSTR, lPidFilter: LONG) -> HRESULT;
-            fn EnumTraceGuid(&self, plCntGuids: *mut LONG, pbstrGuidList: *mut BSTR) -> HRESULT;
+            fn StartTraceGuid(&self, bstrguidEvent: BSTR, bstrguidFilter: BSTR, lPidFilter: i32) -> HRESULT;
+            fn StopTraceGuid(&self, bstrguidEvent: BSTR, bstrguidFilter: BSTR, lPidFilter: i32) -> HRESULT;
+            fn EnumTraceGuid(&self, plCntGuids: *mut i32, pbstrGuidList: *mut BSTR) -> HRESULT;
         }
         #[guid(0x507c3ac8_3e12_4cb0_9366_653d3e050638)]
         interface IGetAppTrackerData: IUnknown {
-            fn GetApplicationProcesses(&self, PartitionId: *const GUID, ApplicationId: *const GUID, Flags: u32, NumApplicationProcesses: *mut ULONG, ApplicationProcesses: *mut *mut ApplicationProcessSummary) -> HRESULT;
+            fn GetApplicationProcesses(&self, PartitionId: *const GUID, ApplicationId: *const GUID, Flags: u32, NumApplicationProcesses: *mut u32, ApplicationProcesses: *mut *mut ApplicationProcessSummary) -> HRESULT;
             fn GetApplicationProcessDetails(&self, ApplicationInstanceId: *const GUID, ProcessId: u32, Flags: u32, #[opt] Summary: *mut ApplicationProcessSummary, #[opt] Statistics: *mut ApplicationProcessStatistics, #[opt] RecycleInfo: *mut ApplicationProcessRecycleInfo, #[opt] AnyComponentsHangMonitored: *mut BOOL) -> HRESULT;
-            fn GetApplicationsInProcess(&self, ApplicationInstanceId: *const GUID, ProcessId: u32, PartitionId: *const GUID, Flags: u32, NumApplicationsInProcess: *mut ULONG, Applications: *mut *mut ApplicationSummary) -> HRESULT;
-            fn GetComponentsInProcess(&self, ApplicationInstanceId: *const GUID, ProcessId: u32, PartitionId: *const GUID, ApplicationId: *const GUID, Flags: u32, NumComponentsInProcess: *mut ULONG, Components: *mut *mut ComponentSummary) -> HRESULT;
+            fn GetApplicationsInProcess(&self, ApplicationInstanceId: *const GUID, ProcessId: u32, PartitionId: *const GUID, Flags: u32, NumApplicationsInProcess: *mut u32, Applications: *mut *mut ApplicationSummary) -> HRESULT;
+            fn GetComponentsInProcess(&self, ApplicationInstanceId: *const GUID, ProcessId: u32, PartitionId: *const GUID, ApplicationId: *const GUID, Flags: u32, NumComponentsInProcess: *mut u32, Components: *mut *mut ComponentSummary) -> HRESULT;
             fn GetComponentDetails(&self, ApplicationInstanceId: *const GUID, ProcessId: u32, Clsid: *const IID, Flags: u32, #[opt] Summary: *mut ComponentSummary, #[opt] Statistics: *mut ComponentStatistics, #[opt] HangMonitorInfo: *mut ComponentHangMonitorInfo) -> HRESULT;
             fn GetTrackerDataAsCollectionObject(&self, TopLevelCollection: *mut IUnknown) -> HRESULT;
             fn GetSuggestedPollingInterval(&self, PollingIntervalInSeconds: *mut u32) -> HRESULT;
@@ -1022,7 +1022,7 @@ mod Windows {
         interface IServiceTransactionConfigBase: IUnknown {
             fn ConfigureTransaction(&self, transactionConfig: CSC_TransactionConfig) -> HRESULT;
             fn IsolationLevel(&self, option: COMAdminTxIsolationLevelOptions) -> HRESULT;
-            fn TransactionTimeout(&self, ulTimeoutSec: ULONG) -> HRESULT;
+            fn TransactionTimeout(&self, ulTimeoutSec: u32) -> HRESULT;
             fn BringYourOwnTransaction(&self, szTipURL: PCWSTR) -> HRESULT;
             fn NewTransactionDescription(&self, szTxDesc: PCWSTR) -> HRESULT;
         }
@@ -1044,7 +1044,7 @@ mod Windows {
         }
         #[guid(0x2a005c0d_a5de_11cf_9e66_00aa00a3f464)]
         interface ISharedPropertyGroupManager: IDispatch {
-            fn CreatePropertyGroup(&self, Name: BSTR, #[in] #[out] dwIsoMode: *mut LONG, #[in] #[out] dwRelMode: *mut LONG, fExists: *mut VARIANT_BOOL, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
+            fn CreatePropertyGroup(&self, Name: BSTR, #[in] #[out] dwIsoMode: *mut i32, #[in] #[out] dwRelMode: *mut i32, fExists: *mut VARIANT_BOOL, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
             #[special]
             fn get_Group(&self, Name: BSTR, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
             #[special]
@@ -1053,7 +1053,7 @@ mod Windows {
         #[guid(0xd6d48a3c_d5c5_49e7_8c74_99e4889ed52f)]
         interface ISystemAppEventData: IUnknown {
             fn Startup(&self) -> HRESULT;
-            fn OnDataChanged(&self, dwPID: u32, dwMask: u32, dwNumberSinks: u32, bstrDwMethodMask: BSTR, dwReason: u32, u64TraceHandle: ULONG64) -> HRESULT;
+            fn OnDataChanged(&self, dwPID: u32, dwMask: u32, dwNumberSinks: u32, bstrDwMethodMask: BSTR, dwReason: u32, u64TraceHandle: u64) -> HRESULT;
         }
         #[guid(0x51372af7_cae7_11cf_be81_00aa00a2fa25)]
         interface IThreadPoolKnobs: IUnknown {
@@ -1168,7 +1168,7 @@ mod Windows {
         const PoolMgr: GUID = 0xecabafb5_7f19_11d2_978e_0000f8757e2a;
         struct RECYCLE_INFO {
             guidCombaseProcessIdentifier: GUID,
-            ProcessStartTime: LONGLONG,
+            ProcessStartTime: i64,
             dwRecycleLifetimeLimit: u32,
             dwRecycleMemoryLimit: u32,
             dwRecycleExpirationTimeout: u32,

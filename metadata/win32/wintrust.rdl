@@ -128,7 +128,7 @@ mod Windows {
         struct CRYPT_PROVIDER_REGDEFUSAGE {
             cbStruct: u32,
             pgActionID: *mut GUID,
-            pwszDllName: *mut WCHAR,
+            pwszDllName: *mut u16,
             pwszLoadCallbackDataFunctionName: *mut i8,
             pwszFreeCallbackDataFunctionName: *mut i8,
         }
@@ -161,13 +161,13 @@ mod Windows {
         struct CRYPT_PROVUI_DATA {
             cbStruct: u32,
             dwFinalError: u32,
-            pYesButtonText: *mut WCHAR,
-            pNoButtonText: *mut WCHAR,
-            pMoreInfoButtonText: *mut WCHAR,
-            pAdvancedLinkText: *mut WCHAR,
-            pCopyActionText: *mut WCHAR,
-            pCopyActionTextNoTS: *mut WCHAR,
-            pCopyActionTextNotSigned: *mut WCHAR,
+            pYesButtonText: *mut u16,
+            pNoButtonText: *mut u16,
+            pMoreInfoButtonText: *mut u16,
+            pAdvancedLinkText: *mut u16,
+            pCopyActionText: *mut u16,
+            pCopyActionTextNoTS: *mut u16,
+            pCopyActionTextNotSigned: *mut u16,
         }
         struct CRYPT_PROVUI_FUNCS {
             cbStruct: u32,
@@ -190,14 +190,14 @@ mod Windows {
         }
         struct CRYPT_TRUST_REG_ENTRY {
             cbStruct: u32,
-            pwszDLLName: *mut WCHAR,
-            pwszFunctionName: *mut WCHAR,
+            pwszDLLName: *mut u16,
+            pwszFunctionName: *mut u16,
         }
         const DWACTION_ALLOCANDFILL: u32 = 1;
         const DWACTION_FREE: u32 = 2;
         type HCATADMIN = HANDLE;
         struct INTENT_TO_SEAL_ATTRIBUTE {
-            version: ULONG,
+            version: u32,
             seal: BOOLEAN,
         }
         const INTENT_TO_SEAL_ATTRIBUTE_STRUCT: LPCSTR = 2010;
@@ -277,15 +277,15 @@ mod Windows {
         type PWINTRUST_SGNR_INFO = *mut WINTRUST_SGNR_INFO;
         type PWINTRUST_SIGNATURE_SETTINGS = *mut WINTRUST_SIGNATURE_SETTINGS;
         struct SEALING_SIGNATURE_ATTRIBUTE {
-            version: ULONG,
-            signerIndex: ULONG,
+            version: u32,
+            signerIndex: u32,
             signatureAlgorithm: CRYPT_ALGORITHM_IDENTIFIER,
             encryptedDigest: CRYPT_DIGEST_BLOB,
         }
         const SEALING_SIGNATURE_ATTRIBUTE_STRUCT: LPCSTR = 2011;
         struct SEALING_TIMESTAMP_ATTRIBUTE {
-            version: ULONG,
-            signerIndex: ULONG,
+            version: u32,
+            signerIndex: u32,
             sealTimeStampToken: CRYPT_DATA_BLOB,
         }
         const SEALING_TIMESTAMP_ATTRIBUTE_STRUCT: LPCSTR = 2012;
@@ -406,7 +406,7 @@ mod Windows {
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const SPC_TIME_STAMP_REQUEST_OBJID: String = "1.3.6.1.4.1.311.3.2.1";
         const SPC_URL_LINK_CHOICE: u32 = 1;
-        type SPC_UUID = [BYTE; 16];
+        type SPC_UUID = [u8; 16];
         const SPC_UUID_LENGTH: u32 = 16;
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const SPC_WINDOWS_HELLO_COMPATIBILITY_OBJID: String = "1.3.6.1.4.1.311.10.41.1";
@@ -442,9 +442,9 @@ mod Windows {
             gSubject: GUID,
             pcwszDisplayName: LPCWSTR,
             cbMemObject: u32,
-            pbMemObject: *mut BYTE,
+            pbMemObject: *mut u8,
             cbMemSignedMsg: u32,
-            pbMemSignedMsg: *mut BYTE,
+            pbMemSignedMsg: *mut u8,
         }
         struct WINTRUST_CATALOG_INFO {
             cbStruct: u32,
@@ -453,7 +453,7 @@ mod Windows {
             pcwszMemberTag: LPCWSTR,
             pcwszMemberFilePath: LPCWSTR,
             hMemberFile: HANDLE,
-            pbCalculatedFileHash: *mut BYTE,
+            pbCalculatedFileHash: *mut u8,
             cbCalculatedFileHash: u32,
             pcCatalogContext: PCCTL_CONTEXT,
             hCatAdmin: HCATADMIN,
@@ -486,16 +486,16 @@ mod Windows {
             },
             dwStateAction: u32,
             hWVTStateData: HANDLE,
-            pwszURLReference: *mut WCHAR,
+            pwszURLReference: *mut u16,
             dwProvFlags: u32,
             dwUIContext: u32,
             pSignatureSettings: *mut WINTRUST_SIGNATURE_SETTINGS,
         }
         struct WINTRUST_DETACHED_SIG_BLOBS {
             cbContentObject: LARGE_INTEGER,
-            pbContentObject: *mut BYTE,
+            pbContentObject: *mut u8,
             cbSignatureObject: u32,
-            pbSignatureObject: *mut BYTE,
+            pbSignatureObject: *mut u8,
         }
         const WINTRUST_DETACHED_SIG_CHOICE_BLOB: u32 = 2;
         const WINTRUST_DETACHED_SIG_CHOICE_HANDLE: u32 = 1;
@@ -540,9 +540,9 @@ mod Windows {
         }
         struct WIN_CERTIFICATE {
             dwLength: u32,
-            wRevision: WORD,
-            wCertificateType: WORD,
-            bCertificate: [BYTE; 1],
+            wRevision: u16,
+            wCertificateType: u16,
+            bCertificate: [u8; 1],
         }
         const WIN_CERT_REVISION_1_0: u32 = 256;
         const WIN_CERT_REVISION_2_0: u32 = 512;
@@ -657,7 +657,7 @@ mod Windows {
         const WT_TRUSTDBDIALOG_WRITE_IEAK_STORE_FLAG: u32 = 512;
         const WT_TRUSTDBDIALOG_WRITE_LEGACY_REG_FLAG: u32 = 256;
         #[library("WINTRUST.dll")]
-        extern fn WinVerifyTrust(hwnd: HWND, pgActionID: *mut GUID, pWVTData: *mut void) -> LONG;
+        extern fn WinVerifyTrust(hwnd: HWND, pgActionID: *mut GUID, pWVTData: *mut void) -> i32;
         #[library("WINTRUST.dll")]
         extern fn WinVerifyTrustEx(hwnd: HWND, pgActionID: *mut GUID, pWinTrustData: *mut WINTRUST_DATA) -> i32;
         #[library("WINTRUST.dll")]

@@ -48,7 +48,7 @@ mod Windows {
             APPX_COMPRESSION_OPTION_SUPERFAST = 4,
         }
         struct APPX_ENCRYPTED_EXEMPTIONS {
-            count: UINT32,
+            count: u32,
             plainTextFiles: *mut LPCWSTR,
         }
         #[repr(i32)]
@@ -59,13 +59,13 @@ mod Windows {
             APPX_ENCRYPTED_PACKAGE_OPTION_PAGE_HASHING = 2,
         }
         struct APPX_ENCRYPTED_PACKAGE_SETTINGS {
-            keyLength: UINT32,
+            keyLength: u32,
             encryptionAlgorithm: LPCWSTR,
             useDiffusion: BOOL,
             blockMapHashAlgorithm: IUri,
         }
         struct APPX_ENCRYPTED_PACKAGE_SETTINGS2 {
-            keyLength: UINT32,
+            keyLength: u32,
             encryptionAlgorithm: LPCWSTR,
             blockMapHashAlgorithm: IUri,
             options: u32,
@@ -79,10 +79,10 @@ mod Windows {
             APPX_FOOTPRINT_FILE_TYPE_CONTENTGROUPMAP = 4,
         }
         struct APPX_KEY_INFO {
-            keyLength: UINT32,
-            keyIdLength: UINT32,
-            key: *mut BYTE,
-            keyId: *mut BYTE,
+            keyLength: u32,
+            keyIdLength: u32,
+            key: *mut u8,
+            keyId: *mut u8,
         }
         #[repr(i32)]
         enum APPX_PACKAGE_ARCHITECTURE {
@@ -149,8 +149,8 @@ mod Windows {
         }
         #[guid(0x75cf3930_3244_4fe0_a8c8_e0bcb270b889)]
         interface IAppxBlockMapBlock: IUnknown {
-            fn GetHash(&self, bufferSize: *mut UINT32, #[retval] buffer: *mut *mut BYTE) -> HRESULT;
-            fn GetCompressedSize(&self, #[retval] size: *mut UINT32) -> HRESULT;
+            fn GetHash(&self, bufferSize: *mut u32, #[retval] buffer: *mut *mut u8) -> HRESULT;
+            fn GetCompressedSize(&self, #[retval] size: *mut u32) -> HRESULT;
         }
         #[guid(0x6b429b5b_36ef_479e_b9eb_0c1482b49e16)]
         interface IAppxBlockMapBlocksEnumerator: IUnknown {
@@ -161,14 +161,14 @@ mod Windows {
         #[guid(0x277672ac_4f63_42c1_8abc_beae3600eb59)]
         interface IAppxBlockMapFile: IUnknown {
             fn GetBlocks(&self, #[retval] blocks: *mut IAppxBlockMapBlocksEnumerator) -> HRESULT;
-            fn GetLocalFileHeaderSize(&self, #[retval] lfhSize: *mut UINT32) -> HRESULT;
+            fn GetLocalFileHeaderSize(&self, #[retval] lfhSize: *mut u32) -> HRESULT;
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
-            fn GetUncompressedSize(&self, #[retval] size: *mut UINT64) -> HRESULT;
+            fn GetUncompressedSize(&self, #[retval] size: *mut u64) -> HRESULT;
             fn ValidateFileHash(&self, fileStream: IStream, #[retval] isValid: *mut BOOL) -> HRESULT;
         }
         #[guid(0x54785f78_40e9_11ee_be56_0242ac120002)]
         interface IAppxBlockMapFile2: IAppxBlockMapFile {
-            fn GetBlockSize(&self, #[retval] blockSize: *mut UINT64) -> HRESULT;
+            fn GetBlockSize(&self, #[retval] blockSize: *mut u64) -> HRESULT;
         }
         #[guid(0x02b856a2_4262_4070_bacb_1a8cbbc42305)]
         interface IAppxBlockMapFilesEnumerator: IUnknown {
@@ -185,7 +185,7 @@ mod Windows {
         }
         #[guid(0xbba65864_965f_4a5f_855f_f074bdbf3a7b)]
         interface IAppxBundleFactory: IUnknown {
-            fn CreateBundleWriter(&self, outputStream: IStream, bundleVersion: UINT64, #[retval] bundleWriter: *mut IAppxBundleWriter) -> HRESULT;
+            fn CreateBundleWriter(&self, outputStream: IStream, bundleVersion: u64, #[retval] bundleWriter: *mut IAppxBundleWriter) -> HRESULT;
             fn CreateBundleReader(&self, inputStream: IStream, #[retval] bundleReader: *mut IAppxBundleReader) -> HRESULT;
             fn CreateBundleManifestReader(&self, inputStream: IStream, #[retval] manifestReader: *mut IAppxBundleManifestReader) -> HRESULT;
         }
@@ -214,8 +214,8 @@ mod Windows {
             fn GetPackageType(&self, #[retval] packageType: *mut APPX_BUNDLE_PAYLOAD_PACKAGE_TYPE) -> HRESULT;
             fn GetPackageId(&self, #[retval] packageId: *mut IAppxManifestPackageId) -> HRESULT;
             fn GetFileName(&self, #[retval] fileName: *mut LPWSTR) -> HRESULT;
-            fn GetOffset(&self, #[retval] offset: *mut UINT64) -> HRESULT;
-            fn GetSize(&self, #[retval] size: *mut UINT64) -> HRESULT;
+            fn GetOffset(&self, #[retval] offset: *mut u64) -> HRESULT;
+            fn GetSize(&self, #[retval] size: *mut u64) -> HRESULT;
             fn GetResources(&self, #[retval] resources: *mut IAppxManifestQualifiedResourcesEnumerator) -> HRESULT;
         }
         #[guid(0x44c2acbc_b2cf_4ccb_bbdb_9c6da8c3bc9e)]
@@ -333,7 +333,7 @@ mod Windows {
         }
         #[guid(0x3e475447_3a25_40b5_8ad2_f953ae50c92d)]
         interface IAppxEncryptedPackageWriter2: IUnknown {
-            fn AddPayloadFilesEncrypted(&self, fileCount: UINT32, payloadFiles: *const APPX_PACKAGE_WRITER_PAYLOAD_STREAM, memoryLimit: UINT64) -> HRESULT;
+            fn AddPayloadFilesEncrypted(&self, fileCount: u32, payloadFiles: *const APPX_PACKAGE_WRITER_PAYLOAD_STREAM, memoryLimit: u64) -> HRESULT;
         }
         #[guid(0x80e8e04d_8c88_44ae_a011_7cadf6fb2e72)]
         interface IAppxEncryptionFactory: IUnknown {
@@ -343,7 +343,7 @@ mod Windows {
             fn CreateEncryptedPackageReader(&self, inputStream: IStream, keyInfo: *const APPX_KEY_INFO, #[retval] packageReader: *mut IAppxPackageReader) -> HRESULT;
             fn EncryptBundle(&self, inputStream: IStream, outputStream: IStream, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS) -> HRESULT;
             fn DecryptBundle(&self, inputStream: IStream, outputStream: IStream, keyInfo: *const APPX_KEY_INFO) -> HRESULT;
-            fn CreateEncryptedBundleWriter(&self, outputStream: IStream, bundleVersion: UINT64, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, #[retval] bundleWriter: *mut IAppxEncryptedBundleWriter) -> HRESULT;
+            fn CreateEncryptedBundleWriter(&self, outputStream: IStream, bundleVersion: u64, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, #[retval] bundleWriter: *mut IAppxEncryptedBundleWriter) -> HRESULT;
             fn CreateEncryptedBundleReader(&self, inputStream: IStream, keyInfo: *const APPX_KEY_INFO, #[retval] bundleReader: *mut IAppxBundleReader) -> HRESULT;
         }
         #[guid(0xc1b11eee_c4ba_4ab2_a55d_d015fe8ff64f)]
@@ -355,11 +355,11 @@ mod Windows {
             fn EncryptPackage(&self, inputStream: IStream, outputStream: IStream, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS) -> HRESULT;
             fn CreateEncryptedPackageWriter(&self, outputStream: IStream, manifestStream: IStream, contentGroupMapStream: IStream, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, #[retval] packageWriter: *mut IAppxEncryptedPackageWriter) -> HRESULT;
             fn EncryptBundle(&self, inputStream: IStream, outputStream: IStream, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS) -> HRESULT;
-            fn CreateEncryptedBundleWriter(&self, outputStream: IStream, bundleVersion: UINT64, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, #[retval] bundleWriter: *mut IAppxEncryptedBundleWriter) -> HRESULT;
+            fn CreateEncryptedBundleWriter(&self, outputStream: IStream, bundleVersion: u64, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, #[retval] bundleWriter: *mut IAppxEncryptedBundleWriter) -> HRESULT;
         }
         #[guid(0xa879611f_12fd_41fe_85d5_06ae779bbaf5)]
         interface IAppxEncryptionFactory4: IUnknown {
-            fn EncryptPackage(&self, inputStream: IStream, outputStream: IStream, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, memoryLimit: UINT64) -> HRESULT;
+            fn EncryptPackage(&self, inputStream: IStream, outputStream: IStream, settings: *const APPX_ENCRYPTED_PACKAGE_SETTINGS2, keyInfo: *const APPX_KEY_INFO, exemptedFiles: *const APPX_ENCRYPTED_EXEMPTIONS, memoryLimit: u64) -> HRESULT;
         }
         #[guid(0x68d6e77a_f446_480f_b0f0_d91a24c60746)]
         interface IAppxEncryptionFactory5: IUnknown {
@@ -395,12 +395,12 @@ mod Windows {
             fn GetCompressionOption(&self, #[retval] compressionOption: *mut APPX_COMPRESSION_OPTION) -> HRESULT;
             fn GetContentType(&self, #[retval] contentType: *mut LPWSTR) -> HRESULT;
             fn GetName(&self, #[retval] fileName: *mut LPWSTR) -> HRESULT;
-            fn GetSize(&self, #[retval] size: *mut UINT64) -> HRESULT;
+            fn GetSize(&self, #[retval] size: *mut u64) -> HRESULT;
             fn GetStream(&self, #[retval] stream: *mut IStream) -> HRESULT;
         }
         #[guid(0x0c830b3c_40e9_11ee_be56_0242ac120002)]
         interface IAppxFile2: IAppxFile {
-            fn GetBlockSize(&self, #[retval] blockSize: *mut UINT64) -> HRESULT;
+            fn GetBlockSize(&self, #[retval] blockSize: *mut u64) -> HRESULT;
         }
         #[guid(0xf007eeaf_9831_411c_9847_917cdc62d1fe)]
         interface IAppxFilesEnumerator: IUnknown {
@@ -434,7 +434,7 @@ mod Windows {
         #[guid(0xc031bee4_bbcc_48ea_a237_c34045c80a07)]
         interface IAppxManifestDriverConstraint: IUnknown {
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
-            fn GetMinVersion(&self, #[retval] minVersion: *mut UINT64) -> HRESULT;
+            fn GetMinVersion(&self, #[retval] minVersion: *mut u64) -> HRESULT;
             fn GetMinDate(&self, #[retval] minDate: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0xd402b2d1_f600_49e0_95e6_975d8da13d89)]
@@ -463,7 +463,7 @@ mod Windows {
         interface IAppxManifestHostRuntimeDependency: IUnknown {
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
             fn GetPublisher(&self, #[retval] publisher: *mut LPWSTR) -> HRESULT;
-            fn GetMinVersion(&self, #[retval] minVersion: *mut UINT64) -> HRESULT;
+            fn GetMinVersion(&self, #[retval] minVersion: *mut u64) -> HRESULT;
         }
         #[guid(0xc26f23a8_ee10_4ad6_b898_2b4d7aebfe6a)]
         interface IAppxManifestHostRuntimeDependency2: IUnknown {
@@ -490,7 +490,7 @@ mod Windows {
         #[guid(0x154995ee_54a6_4f14_ac97_d8cf0519644b)]
         interface IAppxManifestOSPackageDependency: IUnknown {
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
-            fn GetVersion(&self, #[retval] version: *mut UINT64) -> HRESULT;
+            fn GetVersion(&self, #[retval] version: *mut u64) -> HRESULT;
         }
         #[guid(0x2634847d_5b5d_4fe5_a243_002ff95edc7e)]
         interface IAppxManifestOptionalPackageInfo: IUnknown {
@@ -507,11 +507,11 @@ mod Windows {
         interface IAppxManifestPackageDependency: IUnknown {
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
             fn GetPublisher(&self, #[retval] publisher: *mut LPWSTR) -> HRESULT;
-            fn GetMinVersion(&self, #[retval] minVersion: *mut UINT64) -> HRESULT;
+            fn GetMinVersion(&self, #[retval] minVersion: *mut u64) -> HRESULT;
         }
         #[guid(0xdda0b713_f3ff_49d3_898a_2786780c5d98)]
         interface IAppxManifestPackageDependency2: IAppxManifestPackageDependency {
-            fn GetMaxMajorVersionTested(&self, #[retval] maxMajorVersionTested: *mut UINT16) -> HRESULT;
+            fn GetMaxMajorVersionTested(&self, #[retval] maxMajorVersionTested: *mut u16) -> HRESULT;
         }
         #[guid(0x1ac56374_6198_4d6b_92e4_749d5ab8a895)]
         interface IAppxManifestPackageDependency3: IUnknown {
@@ -522,7 +522,7 @@ mod Windows {
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
             fn GetArchitecture(&self, #[retval] architecture: *mut APPX_PACKAGE_ARCHITECTURE) -> HRESULT;
             fn GetPublisher(&self, #[retval] publisher: *mut LPWSTR) -> HRESULT;
-            fn GetVersion(&self, #[retval] packageVersion: *mut UINT64) -> HRESULT;
+            fn GetVersion(&self, #[retval] packageVersion: *mut u64) -> HRESULT;
             fn GetResourceId(&self, #[retval] resourceId: *mut LPWSTR) -> HRESULT;
             fn ComparePublisher(&self, other: PCWSTR, #[retval] isSame: *mut BOOL) -> HRESULT;
             fn GetPackageFullName(&self, #[retval] packageFullName: *mut LPWSTR) -> HRESULT;
@@ -540,7 +540,7 @@ mod Windows {
         #[guid(0x3b53a497_3c5c_48d1_9ea3_bb7eac8cd7d4)]
         interface IAppxManifestQualifiedResource: IUnknown {
             fn GetLanguage(&self, #[retval] language: *mut LPWSTR) -> HRESULT;
-            fn GetScale(&self, #[retval] scale: *mut UINT32) -> HRESULT;
+            fn GetScale(&self, #[retval] scale: *mut u32) -> HRESULT;
             fn GetDXFeatureLevel(&self, #[retval] dxFeatureLevel: *mut DX_FEATURE_LEVEL) -> HRESULT;
         }
         #[guid(0x8ef6adfe_3762_4a8f_9373_2fc5d444c8d2)]
@@ -557,7 +557,7 @@ mod Windows {
             fn GetCapabilities(&self, #[retval] capabilities: *mut APPX_CAPABILITIES) -> HRESULT;
             fn GetResources(&self, #[retval] resources: *mut IAppxManifestResourcesEnumerator) -> HRESULT;
             fn GetDeviceCapabilities(&self, #[retval] deviceCapabilities: *mut IAppxManifestDeviceCapabilitiesEnumerator) -> HRESULT;
-            fn GetPrerequisite(&self, name: PCWSTR, #[retval] value: *mut UINT64) -> HRESULT;
+            fn GetPrerequisite(&self, name: PCWSTR, #[retval] value: *mut u64) -> HRESULT;
             fn GetApplications(&self, #[retval] applications: *mut IAppxManifestApplicationsEnumerator) -> HRESULT;
             fn GetStream(&self, #[retval] manifestStream: *mut IStream) -> HRESULT;
         }
@@ -603,8 +603,8 @@ mod Windows {
         #[guid(0x9091b09b_c8d5_4f31_8687_a338259faefb)]
         interface IAppxManifestTargetDeviceFamily: IUnknown {
             fn GetName(&self, #[retval] name: *mut LPWSTR) -> HRESULT;
-            fn GetMinVersion(&self, #[retval] minVersion: *mut UINT64) -> HRESULT;
-            fn GetMaxVersionTested(&self, #[retval] maxVersionTested: *mut UINT64) -> HRESULT;
+            fn GetMinVersion(&self, #[retval] minVersion: *mut u64) -> HRESULT;
+            fn GetMaxVersionTested(&self, #[retval] maxVersionTested: *mut u64) -> HRESULT;
         }
         #[guid(0xe2adb6dc_5e71_4416_86b6_86e5f5291a6b)]
         interface IAppxPackageEditor: IUnknown {
@@ -634,11 +634,11 @@ mod Windows {
         }
         #[guid(0xa83aacd3_41c0_4501_b8a3_74164f50b2fd)]
         interface IAppxPackageWriter3: IUnknown {
-            fn AddPayloadFiles(&self, fileCount: UINT32, payloadFiles: *const APPX_PACKAGE_WRITER_PAYLOAD_STREAM, memoryLimit: UINT64) -> HRESULT;
+            fn AddPayloadFiles(&self, fileCount: u32, payloadFiles: *const APPX_PACKAGE_WRITER_PAYLOAD_STREAM, memoryLimit: u64) -> HRESULT;
         }
         #[guid(0x17239d47_6adb_45d2_80f6_f9cbc3bf059d)]
         interface IAppxPackagingDiagnosticEventSink: IUnknown {
-            fn ReportContextChange(&self, changeType: APPX_PACKAGING_CONTEXT_CHANGE_TYPE, contextId: LONG, contextName: PCSTR, contextMessage: PCWSTR, detailsMessage: PCWSTR) -> HRESULT;
+            fn ReportContextChange(&self, changeType: APPX_PACKAGING_CONTEXT_CHANGE_TYPE, contextId: i32, contextName: PCSTR, contextMessage: PCWSTR, detailsMessage: PCWSTR) -> HRESULT;
             fn ReportError(&self, errorMessage: PCWSTR) -> HRESULT;
         }
         #[guid(0x369648fa_a7eb_4909_a15d_6954a078f18a)]

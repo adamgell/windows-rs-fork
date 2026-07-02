@@ -18,7 +18,7 @@ mod Windows {
         #[library("dcomp.dll")]
         extern fn DCompositionGetFrameId(frameIdType: COMPOSITION_FRAME_ID_TYPE, frameId: *mut COMPOSITION_FRAME_ID) -> HRESULT;
         #[library("dcomp.dll")]
-        extern fn DCompositionGetStatistics(frameId: COMPOSITION_FRAME_ID, frameStats: *mut COMPOSITION_FRAME_STATS, targetIdCount: UINT, #[opt] targetIds: *mut COMPOSITION_TARGET_ID, #[opt] actualTargetIdCount: *mut UINT) -> HRESULT;
+        extern fn DCompositionGetStatistics(frameId: COMPOSITION_FRAME_ID, frameStats: *mut COMPOSITION_FRAME_STATS, targetIdCount: u32, #[opt] targetIds: *mut COMPOSITION_TARGET_ID, #[opt] actualTargetIdCount: *mut u32) -> HRESULT;
         #[library("dcomp.dll")]
         extern fn DCompositionGetTargetStatistics(frameId: COMPOSITION_FRAME_ID, targetId: *const COMPOSITION_TARGET_ID, targetStats: *mut COMPOSITION_TARGET_STATS) -> HRESULT;
         struct DCompositionInkTrailPoint {
@@ -27,7 +27,7 @@ mod Windows {
             radius: f32,
         }
         #[library("dcomp.dll")]
-        extern fn DCompositionWaitForCompositorClock(count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] handles: *const HANDLE, timeoutInMs: u32) -> u32;
+        extern fn DCompositionWaitForCompositorClock(count: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] handles: *const HANDLE, timeoutInMs: u32) -> u32;
         #[guid(0x0b74b9e8_cdd6_492f_bbbc_5ed32157026d)]
         interface IDCompositionAffineTransform2DEffect: IDCompositionFilterEffect {
             fn SetInterpolationMode(&self, interpolationMode: D2D1_2DAFFINETRANSFORM_INTERPOLATION_MODE) -> HRESULT;
@@ -84,9 +84,9 @@ mod Windows {
         }
         #[guid(0xc2448e9b_547d_4057_8cf5_8144ede1c2da)]
         interface IDCompositionDelegatedInkTrail: IUnknown {
-            fn AddTrailPoints(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] inkPoints: *const DCompositionInkTrailPoint, inkPointsCount: UINT, generationId: *mut UINT) -> HRESULT;
-            fn AddTrailPointsWithPrediction(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] inkPoints: *const DCompositionInkTrailPoint, inkPointsCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] predictedInkPoints: *const DCompositionInkTrailPoint, predictedInkPointsCount: UINT, generationId: *mut UINT) -> HRESULT;
-            fn RemoveTrailPoints(&self, generationId: UINT) -> HRESULT;
+            fn AddTrailPoints(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] inkPoints: *const DCompositionInkTrailPoint, inkPointsCount: u32, generationId: *mut u32) -> HRESULT;
+            fn AddTrailPointsWithPrediction(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] inkPoints: *const DCompositionInkTrailPoint, inkPointsCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] predictedInkPoints: *const DCompositionInkTrailPoint, predictedInkPointsCount: u32, generationId: *mut u32) -> HRESULT;
+            fn RemoveTrailPoints(&self, generationId: u32) -> HRESULT;
             fn StartNewTrail(&self, color: *const D2D1_COLOR_F) -> HRESULT;
         }
         #[guid(0x5f4633fe_1e08_4cb8_8c75_ce24333f5602)]
@@ -102,8 +102,8 @@ mod Windows {
             fn GetFrameStatistics(&self, statistics: *mut DCOMPOSITION_FRAME_STATISTICS) -> HRESULT;
             fn CreateTargetForHwnd(&self, hwnd: HWND, topmost: BOOL, target: *mut IDCompositionTarget) -> HRESULT;
             fn CreateVisual(&self, visual: *mut IDCompositionVisual) -> HRESULT;
-            fn CreateSurface(&self, width: UINT, height: UINT, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, surface: *mut IDCompositionSurface) -> HRESULT;
-            fn CreateVirtualSurface(&self, initialWidth: UINT, initialHeight: UINT, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, virtualSurface: *mut IDCompositionVirtualSurface) -> HRESULT;
+            fn CreateSurface(&self, width: u32, height: u32, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, surface: *mut IDCompositionSurface) -> HRESULT;
+            fn CreateVirtualSurface(&self, initialWidth: u32, initialHeight: u32, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, virtualSurface: *mut IDCompositionVirtualSurface) -> HRESULT;
             fn CreateSurfaceFromHandle(&self, handle: HANDLE, surface: *mut IUnknown) -> HRESULT;
             fn CreateSurfaceFromHwnd(&self, hwnd: HWND, surface: *mut IUnknown) -> HRESULT;
             fn CreateTranslateTransform(&self, translateTransform: *mut IDCompositionTranslateTransform) -> HRESULT;
@@ -111,12 +111,12 @@ mod Windows {
             fn CreateRotateTransform(&self, rotateTransform: *mut IDCompositionRotateTransform) -> HRESULT;
             fn CreateSkewTransform(&self, skewTransform: *mut IDCompositionSkewTransform) -> HRESULT;
             fn CreateMatrixTransform(&self, matrixTransform: *mut IDCompositionMatrixTransform) -> HRESULT;
-            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms: *const IDCompositionTransform, elements: UINT, transformGroup: *mut IDCompositionTransform) -> HRESULT;
+            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms: *const IDCompositionTransform, elements: u32, transformGroup: *mut IDCompositionTransform) -> HRESULT;
             fn CreateTranslateTransform3D(&self, translateTransform3D: *mut IDCompositionTranslateTransform3D) -> HRESULT;
             fn CreateScaleTransform3D(&self, scaleTransform3D: *mut IDCompositionScaleTransform3D) -> HRESULT;
             fn CreateRotateTransform3D(&self, rotateTransform3D: *mut IDCompositionRotateTransform3D) -> HRESULT;
             fn CreateMatrixTransform3D(&self, matrixTransform3D: *mut IDCompositionMatrixTransform3D) -> HRESULT;
-            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms3D: *const IDCompositionTransform3D, elements: UINT, transform3DGroup: *mut IDCompositionTransform3D) -> HRESULT;
+            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms3D: *const IDCompositionTransform3D, elements: u32, transform3DGroup: *mut IDCompositionTransform3D) -> HRESULT;
             fn CreateEffectGroup(&self, effectGroup: *mut IDCompositionEffectGroup) -> HRESULT;
             fn CreateRectangleClip(&self, clip: *mut IDCompositionRectangleClip) -> HRESULT;
             fn CreateAnimation(&self, animation: *mut IDCompositionAnimation) -> HRESULT;
@@ -129,19 +129,19 @@ mod Windows {
             fn GetFrameStatistics(&self, statistics: *mut DCOMPOSITION_FRAME_STATISTICS) -> HRESULT;
             fn CreateVisual(&self, visual: *mut IDCompositionVisual2) -> HRESULT;
             fn CreateSurfaceFactory(&self, renderingDevice: IUnknown, surfaceFactory: *mut IDCompositionSurfaceFactory) -> HRESULT;
-            fn CreateSurface(&self, width: UINT, height: UINT, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, surface: *mut IDCompositionSurface) -> HRESULT;
-            fn CreateVirtualSurface(&self, initialWidth: UINT, initialHeight: UINT, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, virtualSurface: *mut IDCompositionVirtualSurface) -> HRESULT;
+            fn CreateSurface(&self, width: u32, height: u32, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, surface: *mut IDCompositionSurface) -> HRESULT;
+            fn CreateVirtualSurface(&self, initialWidth: u32, initialHeight: u32, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, virtualSurface: *mut IDCompositionVirtualSurface) -> HRESULT;
             fn CreateTranslateTransform(&self, translateTransform: *mut IDCompositionTranslateTransform) -> HRESULT;
             fn CreateScaleTransform(&self, scaleTransform: *mut IDCompositionScaleTransform) -> HRESULT;
             fn CreateRotateTransform(&self, rotateTransform: *mut IDCompositionRotateTransform) -> HRESULT;
             fn CreateSkewTransform(&self, skewTransform: *mut IDCompositionSkewTransform) -> HRESULT;
             fn CreateMatrixTransform(&self, matrixTransform: *mut IDCompositionMatrixTransform) -> HRESULT;
-            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms: *const IDCompositionTransform, elements: UINT, transformGroup: *mut IDCompositionTransform) -> HRESULT;
+            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms: *const IDCompositionTransform, elements: u32, transformGroup: *mut IDCompositionTransform) -> HRESULT;
             fn CreateTranslateTransform3D(&self, translateTransform3D: *mut IDCompositionTranslateTransform3D) -> HRESULT;
             fn CreateScaleTransform3D(&self, scaleTransform3D: *mut IDCompositionScaleTransform3D) -> HRESULT;
             fn CreateRotateTransform3D(&self, rotateTransform3D: *mut IDCompositionRotateTransform3D) -> HRESULT;
             fn CreateMatrixTransform3D(&self, matrixTransform3D: *mut IDCompositionMatrixTransform3D) -> HRESULT;
-            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms3D: *const IDCompositionTransform3D, elements: UINT, transform3DGroup: *mut IDCompositionTransform3D) -> HRESULT;
+            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms3D: *const IDCompositionTransform3D, elements: u32, transform3DGroup: *mut IDCompositionTransform3D) -> HRESULT;
             fn CreateEffectGroup(&self, effectGroup: *mut IDCompositionEffectGroup) -> HRESULT;
             fn CreateRectangleClip(&self, clip: *mut IDCompositionRectangleClip) -> HRESULT;
             fn CreateAnimation(&self, animation: *mut IDCompositionAnimation) -> HRESULT;
@@ -191,7 +191,7 @@ mod Windows {
         }
         #[guid(0x30c421d5_8cb2_4e9f_b133_37be270d4ac2)]
         interface IDCompositionFilterEffect: IDCompositionEffect {
-            fn SetInput(&self, index: UINT, #[opt] input: IUnknown, flags: UINT) -> HRESULT;
+            fn SetInput(&self, index: u32, #[opt] input: IUnknown, flags: u32) -> HRESULT;
         }
         #[guid(0x45d4d0b7_1bd4_454e_8894_2bfa68443033)]
         interface IDCompositionGaussianBlurEffect: IDCompositionFilterEffect {
@@ -364,28 +364,28 @@ mod Windows {
         }
         #[guid(0xe334bc12_3937_4e02_85eb_fcf4eb30d2c8)]
         interface IDCompositionSurfaceFactory: IUnknown {
-            fn CreateSurface(&self, width: UINT, height: UINT, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, surface: *mut IDCompositionSurface) -> HRESULT;
-            fn CreateVirtualSurface(&self, initialWidth: UINT, initialHeight: UINT, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, virtualSurface: *mut IDCompositionVirtualSurface) -> HRESULT;
+            fn CreateSurface(&self, width: u32, height: u32, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, surface: *mut IDCompositionSurface) -> HRESULT;
+            fn CreateVirtualSurface(&self, initialWidth: u32, initialHeight: u32, pixelFormat: DXGI_FORMAT, alphaMode: DXGI_ALPHA_MODE, virtualSurface: *mut IDCompositionVirtualSurface) -> HRESULT;
         }
         #[guid(0x9b7e82e2_69c5_4eb4_a5f5_a7033f5132cd)]
         interface IDCompositionTableTransferEffect: IDCompositionFilterEffect {
-            fn SetRedTable(&self, tableValues: *const f32, count: UINT) -> HRESULT;
-            fn SetGreenTable(&self, tableValues: *const f32, count: UINT) -> HRESULT;
-            fn SetBlueTable(&self, tableValues: *const f32, count: UINT) -> HRESULT;
-            fn SetAlphaTable(&self, tableValues: *const f32, count: UINT) -> HRESULT;
+            fn SetRedTable(&self, tableValues: *const f32, count: u32) -> HRESULT;
+            fn SetGreenTable(&self, tableValues: *const f32, count: u32) -> HRESULT;
+            fn SetBlueTable(&self, tableValues: *const f32, count: u32) -> HRESULT;
+            fn SetAlphaTable(&self, tableValues: *const f32, count: u32) -> HRESULT;
             fn SetRedDisable(&self, redDisable: BOOL) -> HRESULT;
             fn SetGreenDisable(&self, greenDisable: BOOL) -> HRESULT;
             fn SetBlueDisable(&self, blueDisable: BOOL) -> HRESULT;
             fn SetAlphaDisable(&self, alphaDisable: BOOL) -> HRESULT;
             fn SetClampOutput(&self, clampOutput: BOOL) -> HRESULT;
-            fn SetRedTableValue(&self, index: UINT, value: f32) -> HRESULT;
-            fn SetRedTableValue(&self, index: UINT, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetGreenTableValue(&self, index: UINT, value: f32) -> HRESULT;
-            fn SetGreenTableValue(&self, index: UINT, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetBlueTableValue(&self, index: UINT, value: f32) -> HRESULT;
-            fn SetBlueTableValue(&self, index: UINT, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetAlphaTableValue(&self, index: UINT, value: f32) -> HRESULT;
-            fn SetAlphaTableValue(&self, index: UINT, animation: IDCompositionAnimation) -> HRESULT;
+            fn SetRedTableValue(&self, index: u32, value: f32) -> HRESULT;
+            fn SetRedTableValue(&self, index: u32, animation: IDCompositionAnimation) -> HRESULT;
+            fn SetGreenTableValue(&self, index: u32, value: f32) -> HRESULT;
+            fn SetGreenTableValue(&self, index: u32, animation: IDCompositionAnimation) -> HRESULT;
+            fn SetBlueTableValue(&self, index: u32, value: f32) -> HRESULT;
+            fn SetBlueTableValue(&self, index: u32, animation: IDCompositionAnimation) -> HRESULT;
+            fn SetAlphaTableValue(&self, index: u32, value: f32) -> HRESULT;
+            fn SetAlphaTableValue(&self, index: u32, animation: IDCompositionAnimation) -> HRESULT;
         }
         #[guid(0xeacdd04c_117e_4e17_88f4_d1b12b0e3d89)]
         interface IDCompositionTarget: IUnknown {
@@ -396,7 +396,7 @@ mod Windows {
             fn SetSourceRect(&self, sourceRect: *const D2D_RECT_U) -> HRESULT;
             fn SetColorSpace(&self, colorSpace: DXGI_COLOR_SPACE_TYPE) -> HRESULT;
             fn SetAlphaMode(&self, alphaMode: DXGI_ALPHA_MODE) -> HRESULT;
-            fn GetAvailableFence(&self, fenceValue: *mut UINT64, iid: *const IID, availableFence: *mut *mut void) -> HRESULT;
+            fn GetAvailableFence(&self, fenceValue: *mut u64, iid: *const IID, availableFence: *mut *mut void) -> HRESULT;
         }
         #[guid(0xfd55faa7_37e0_4c20_95d2_9be45bc33f55)]
         interface IDCompositionTransform: IDCompositionTransform3D {}
@@ -423,15 +423,15 @@ mod Windows {
             fn SetOffset(&self, offset: *const D2D1_VECTOR_2F) -> HRESULT;
             fn SetBaseFrequency(&self, frequency: *const D2D1_VECTOR_2F) -> HRESULT;
             fn SetSize(&self, size: *const D2D1_VECTOR_2F) -> HRESULT;
-            fn SetNumOctaves(&self, numOctaves: UINT) -> HRESULT;
-            fn SetSeed(&self, seed: UINT) -> HRESULT;
+            fn SetNumOctaves(&self, numOctaves: u32) -> HRESULT;
+            fn SetSeed(&self, seed: u32) -> HRESULT;
             fn SetNoise(&self, noise: D2D1_TURBULENCE_NOISE) -> HRESULT;
             fn SetStitchable(&self, stitchable: BOOL) -> HRESULT;
         }
         #[guid(0xae471c51_5f53_4a24_8d3e_d0c39c30b3f0)]
         interface IDCompositionVirtualSurface: IDCompositionSurface {
-            fn Resize(&self, width: UINT, height: UINT) -> HRESULT;
-            fn Trim(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] rectangles: *const RECT, count: UINT) -> HRESULT;
+            fn Resize(&self, width: u32, height: u32) -> HRESULT;
+            fn Trim(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] rectangles: *const RECT, count: u32) -> HRESULT;
         }
         #[guid(0x4d93059d_097b_4651_9a60_f0f25116e2f3)]
         interface IDCompositionVisual: IUnknown {

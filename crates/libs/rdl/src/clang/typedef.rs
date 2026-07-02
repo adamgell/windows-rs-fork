@@ -21,10 +21,12 @@ impl Typedef {
             }));
         }
 
-        // An opinionated global scalar collapse (`DWORD` -> u32): every reference resolves
-        // to the primitive (`to_type`), so the redundant `type DWORD = u32` item is not
-        // emitted — matching the reference metadata, which has no `DWORD` type.
-        if scalar_alias(&name).is_some() {
+        // A pure fixed-width portability alias (`DWORD` -> u32, `WORD` -> u16, ...) is
+        // collapsed to its primitive at every reference (`to_type`), so the redundant
+        // `type DWORD = u32` item is not emitted — matching the reference metadata, which
+        // has no such alias types. Every other scalar typedef (`HFILE`, `ATOM`, `COLORREF`,
+        // ...) is preserved by name; the collapse-list is curated, see [`fundamental_scalar`].
+        if parser.header_root.is_some() && fundamental_scalar(&name).is_some() {
             return Ok(None);
         }
 

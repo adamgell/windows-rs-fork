@@ -804,7 +804,7 @@ mod Windows {
             TemplatePropValidityPeriod = 30,
             TemplatePropRenewalPeriod = 31,
         }
-        extern fn FNIMPORTPFXTOPROVIDER(hWndParent: HWND, pbPFX: *const BYTE, cbPFX: u32, ImportFlags: ImportPFXFlags, pwszPassword: PCWSTR, pwszProviderName: PCWSTR, pwszReaderName: PCWSTR, pwszContainerNamePrefix: PCWSTR, pwszPin: PCWSTR, pwszFriendlyName: PCWSTR, pcCertOut: *mut u32, prgpCertOut: *mut *mut PCCERT_CONTEXT) -> HRESULT;
+        extern fn FNIMPORTPFXTOPROVIDER(hWndParent: HWND, pbPFX: *const u8, cbPFX: u32, ImportFlags: ImportPFXFlags, pwszPassword: PCWSTR, pwszProviderName: PCWSTR, pwszReaderName: PCWSTR, pwszContainerNamePrefix: PCWSTR, pwszPin: PCWSTR, pwszFriendlyName: PCWSTR, pcCertOut: *mut u32, prgpCertOut: *mut *mut PCCERT_CONTEXT) -> HRESULT;
         extern fn FNIMPORTPFXTOPROVIDERFREEDATA(cCert: u32, rgpCert: *mut PCCERT_CONTEXT);
         #[guid(0x728ab313_217d_11da_b2a4_000e7bbb2b09)]
         interface IAlternativeName: IDispatch {
@@ -823,13 +823,13 @@ mod Windows {
         #[guid(0x728ab314_217d_11da_b2a4_000e7bbb2b09)]
         interface IAlternativeNames: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IAlternativeName) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IAlternativeName) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IAlternativeName) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
         #[guid(0x728ab302_217d_11da_b2a4_000e7bbb2b09)]
@@ -846,13 +846,13 @@ mod Windows {
         #[guid(0x728ab32f_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertProperties: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICertProperty) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICertProperty) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICertProperty) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn InitializeFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
         }
@@ -904,9 +904,9 @@ mod Windows {
         }
         #[guid(0x728ab339_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyEnrollment: ICertProperty {
-            fn Initialize(&self, RequestId: LONG, strCADnsName: BSTR, strCAName: BSTR, strFriendlyName: BSTR) -> HRESULT;
+            fn Initialize(&self, RequestId: i32, strCADnsName: BSTR, strCAName: BSTR, strFriendlyName: BSTR) -> HRESULT;
             #[special]
-            fn get_RequestId(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_RequestId(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_CADnsName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -975,13 +975,13 @@ mod Windows {
         #[guid(0x728ab31f_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertificatePolicies: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICertificatePolicy) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICertificatePolicy) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICertificatePolicy) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
         #[guid(0x728ab31e_217d_11da_b2a4_000e7bbb2b09)]
@@ -995,13 +995,13 @@ mod Windows {
         #[guid(0x13b79005_2181_11da_b2a4_000e7bbb2b09)]
         interface ICertificationAuthorities: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICertificationAuthority) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICertificationAuthority) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICertificationAuthority) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn ComputeSiteCosts(&self) -> HRESULT;
             #[special]
@@ -1024,33 +1024,33 @@ mod Windows {
         #[guid(0x728ab32d_217d_11da_b2a4_000e7bbb2b09)]
         interface ICryptAttributes: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICryptAttribute) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICryptAttribute) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICryptAttribute) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut LONG) -> HRESULT;
+            fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut i32) -> HRESULT;
             fn AddRange(&self, pValue: ICryptAttributes) -> HRESULT;
         }
         #[guid(0x728ab305_217d_11da_b2a4_000e7bbb2b09)]
         interface ICspAlgorithm: IDispatch {
-            fn GetAlgorithmOid(&self, Length: LONG, AlgFlags: AlgorithmFlags, #[retval] ppValue: *mut IObjectId) -> HRESULT;
+            fn GetAlgorithmOid(&self, Length: i32, AlgFlags: AlgorithmFlags, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
-            fn get_DefaultLength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_DefaultLength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn get_IncrementLength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_IncrementLength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_LongName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
             fn get_Valid(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_MaxLength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_MaxLength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn get_MinLength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_MinLength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_Name(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1061,18 +1061,18 @@ mod Windows {
         #[guid(0x728ab306_217d_11da_b2a4_000e7bbb2b09)]
         interface ICspAlgorithms: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICspAlgorithm) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICspAlgorithm) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICspAlgorithm) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
             fn get_ItemByName(&self, strName: BSTR, #[retval] ppValue: *mut ICspAlgorithm) -> HRESULT;
             #[special]
-            fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut LONG) -> HRESULT;
+            fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut i32) -> HRESULT;
         }
         #[guid(0x728ab307_217d_11da_b2a4_000e7bbb2b09)]
         interface ICspInformation: IDispatch {
@@ -1091,13 +1091,13 @@ mod Windows {
             #[special]
             fn get_Valid(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_MaxKeyContainerNameLength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_MaxKeyContainerNameLength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_Name(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
             fn get_Type(&self, #[retval] pValue: *mut X509ProviderType) -> HRESULT;
             #[special]
-            fn get_Version(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_Version(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_KeySpec(&self, #[retval] pValue: *mut X509KeySpec) -> HRESULT;
             #[special]
@@ -1110,13 +1110,13 @@ mod Windows {
         #[guid(0x728ab308_217d_11da_b2a4_000e7bbb2b09)]
         interface ICspInformations: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICspInformation) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICspInformation) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICspInformation) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn AddAvailableCsps(&self) -> HRESULT;
             #[special]
@@ -1130,9 +1130,9 @@ mod Windows {
         interface ICspStatus: IDispatch {
             fn Initialize(&self, pCsp: ICspInformation, pAlgorithm: ICspAlgorithm) -> HRESULT;
             #[special]
-            fn get_Ordinal(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_Ordinal(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_Ordinal(&self, Value: LONG) -> HRESULT;
+            fn put_Ordinal(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_CspAlgorithm(&self, #[retval] ppValue: *mut ICspAlgorithm) -> HRESULT;
             #[special]
@@ -1145,18 +1145,18 @@ mod Windows {
         #[guid(0x728ab30a_217d_11da_b2a4_000e7bbb2b09)]
         interface ICspStatuses: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ICspStatus) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ICspStatus) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ICspStatus) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
             fn get_ItemByName(&self, strCspName: BSTR, strAlgorithmName: BSTR, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             #[special]
-            fn get_ItemByOrdinal(&self, Ordinal: LONG, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
+            fn get_ItemByOrdinal(&self, Ordinal: i32, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             #[special]
             fn get_ItemByOperations(&self, strCspName: BSTR, strAlgorithmName: BSTR, Operations: AlgorithmOperationFlags, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             #[special]
@@ -1180,13 +1180,13 @@ mod Windows {
         #[guid(0x728ab301_217d_11da_b2a4_000e7bbb2b09)]
         interface IObjectIds: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IObjectId) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IObjectId) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IObjectId) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn AddRange(&self, pValue: IObjectIds) -> HRESULT;
         }
@@ -1205,13 +1205,13 @@ mod Windows {
         #[guid(0x728ab31d_217d_11da_b2a4_000e7bbb2b09)]
         interface IPolicyQualifiers: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IPolicyQualifier) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IPolicyQualifier) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IPolicyQualifier) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
         #[guid(0x728ab33d_217d_11da_b2a4_000e7bbb2b09)]
@@ -1226,9 +1226,9 @@ mod Windows {
             #[special]
             fn put_Silent(&self, Value: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_ParentWindow(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_ParentWindow(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_ParentWindow(&self, Value: LONG) -> HRESULT;
+            fn put_ParentWindow(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_UIContextMessage(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1241,37 +1241,37 @@ mod Windows {
         #[guid(0x728ab33e_217d_11da_b2a4_000e7bbb2b09)]
         interface ISignerCertificates: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ISignerCertificate) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ISignerCertificate) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ISignerCertificate) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
-            fn Find(&self, pSignerCert: ISignerCertificate, #[retval] piSignerCert: *mut LONG) -> HRESULT;
+            fn Find(&self, pSignerCert: ISignerCertificate, #[retval] piSignerCert: *mut i32) -> HRESULT;
         }
         #[guid(0x728ab31a_217d_11da_b2a4_000e7bbb2b09)]
         interface ISmimeCapabilities: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut ISmimeCapability) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut ISmimeCapability) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: ISmimeCapability) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn AddFromCsp(&self, pValue: ICspInformation) -> HRESULT;
             fn AddAvailableSmimeCapabilities(&self, MachineContext: VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0x728ab319_217d_11da_b2a4_000e7bbb2b09)]
         interface ISmimeCapability: IDispatch {
-            fn Initialize(&self, pObjectId: IObjectId, BitCount: LONG) -> HRESULT;
+            fn Initialize(&self, pObjectId: IObjectId, BitCount: i32) -> HRESULT;
             #[special]
             fn get_ObjectId(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
-            fn get_BitCount(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_BitCount(&self, #[retval] pValue: *mut i32) -> HRESULT;
         }
         #[guid(0x728ab303_217d_11da_b2a4_000e7bbb2b09)]
         interface IX500DistinguishedName: IDispatch {
@@ -1292,14 +1292,14 @@ mod Windows {
         }
         #[guid(0x728ab327_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeArchiveKey: IX509Attribute {
-            fn InitializeEncode(&self, pKey: IX509PrivateKey, Encoding: EncodingType, strCAXCert: BSTR, pAlgorithm: IObjectId, EncryptionStrength: LONG) -> HRESULT;
+            fn InitializeEncode(&self, pKey: IX509PrivateKey, Encoding: EncodingType, strCAXCert: BSTR, pAlgorithm: IObjectId, EncryptionStrength: i32) -> HRESULT;
             fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
             #[special]
             fn get_EncryptedKeyBlob(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
             fn get_EncryptionAlgorithm(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
-            fn get_EncryptionStrength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_EncryptionStrength(&self, #[retval] pValue: *mut i32) -> HRESULT;
         }
         #[guid(0x728ab328_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeArchiveKeyHash: IX509Attribute {
@@ -1356,13 +1356,13 @@ mod Windows {
         #[guid(0x728ab323_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509Attributes: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IX509Attribute) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IX509Attribute) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IX509Attribute) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
         #[guid(0x728ab341_217d_11da_b2a4_000e7bbb2b09)]
@@ -1380,9 +1380,9 @@ mod Windows {
             #[special]
             fn put_Silent(&self, Value: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_ParentWindow(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_ParentWindow(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_ParentWindow(&self, Value: LONG) -> HRESULT;
+            fn put_ParentWindow(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_UIContextMessage(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1465,9 +1465,9 @@ mod Windows {
             #[special]
             fn get_SuppressOids(&self, #[retval] ppValue: *mut IObjectIds) -> HRESULT;
             #[special]
-            fn get_TransactionId(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_TransactionId(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_TransactionId(&self, Value: LONG) -> HRESULT;
+            fn put_TransactionId(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_SenderNonce(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1487,9 +1487,9 @@ mod Windows {
             #[special]
             fn put_EncryptionAlgorithm(&self, pValue: IObjectId) -> HRESULT;
             #[special]
-            fn get_EncryptionStrength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_EncryptionStrength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_EncryptionStrength(&self, Value: LONG) -> HRESULT;
+            fn put_EncryptionStrength(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_EncryptedKeyHash(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1582,9 +1582,9 @@ mod Windows {
             #[special]
             fn put_EncryptionAlgorithm(&self, pValue: IObjectId) -> HRESULT;
             #[special]
-            fn get_EncryptionStrength(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_EncryptionStrength(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_EncryptionStrength(&self, Value: LONG) -> HRESULT;
+            fn put_EncryptionStrength(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_ChallengePassword(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1662,9 +1662,9 @@ mod Windows {
             #[special]
             fn put_CRLNumber(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
             #[special]
-            fn get_CAVersion(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_CAVersion(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_CAVersion(&self, pValue: LONG) -> HRESULT;
+            fn put_CAVersion(&self, pValue: i32) -> HRESULT;
             #[special]
             fn get_BaseCRL(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -1689,16 +1689,16 @@ mod Windows {
         #[guid(0x728ab35f_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateRevocationListEntries: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IX509CertificateRevocationListEntry) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IX509CertificateRevocationListEntry) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IX509CertificateRevocationListEntry) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_IndexBySerialNumber(&self, Encoding: EncodingType, SerialNumber: BSTR, #[retval] pIndex: *mut LONG) -> HRESULT;
+            fn get_IndexBySerialNumber(&self, Encoding: EncodingType, SerialNumber: BSTR, #[retval] pIndex: *mut i32) -> HRESULT;
             fn AddRange(&self, pValue: IX509CertificateRevocationListEntries) -> HRESULT;
         }
         #[guid(0x728ab35e_217d_11da_b2a4_000e7bbb2b09)]
@@ -1736,13 +1736,13 @@ mod Windows {
         #[guid(0x13b79003_2181_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateTemplates: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IX509CertificateTemplate) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IX509CertificateTemplate) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IX509CertificateTemplate) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
             fn get_ItemByName(&self, bstrName: BSTR, #[retval] ppValue: *mut IX509CertificateTemplate) -> HRESULT;
@@ -1756,13 +1756,13 @@ mod Windows {
             #[special]
             fn put_ProviderName(&self, Value: BSTR) -> HRESULT;
             #[special]
-            fn get_Length(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_Length(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_Opened(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             fn AddCertificate(&self, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
             fn RemoveCertificate(&self, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
-            fn GetCertificateByIndex(&self, ManufacturerOnly: VARIANT_BOOL, dwIndex: LONG, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
-            fn GetCertificateCount(&self, ManufacturerOnly: VARIANT_BOOL, #[retval] pCount: *mut LONG) -> HRESULT;
+            fn GetCertificateByIndex(&self, ManufacturerOnly: VARIANT_BOOL, dwIndex: i32, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
+            fn GetCertificateCount(&self, ManufacturerOnly: VARIANT_BOOL, #[retval] pCount: *mut i32) -> HRESULT;
             fn ExportPublicKey(&self, #[retval] ppPublicKey: *mut IX509PublicKey) -> HRESULT;
             fn Open(&self) -> HRESULT;
             fn Close(&self) -> HRESULT;
@@ -1783,9 +1783,9 @@ mod Windows {
             #[special]
             fn put_Silent(&self, Value: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_ParentWindow(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_ParentWindow(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_ParentWindow(&self, Value: LONG) -> HRESULT;
+            fn put_ParentWindow(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_NameValuePairs(&self, #[retval] ppValue: *mut IX509NameValuePairs) -> HRESULT;
             #[special]
@@ -1805,7 +1805,7 @@ mod Windows {
             #[special]
             fn put_CertificateDescription(&self, strValue: BSTR) -> HRESULT;
             #[special]
-            fn get_RequestId(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_RequestId(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_CAConfigString(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
@@ -1847,7 +1847,7 @@ mod Windows {
             fn GetCachePath(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetCacheDir(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetAuthFlags(&self, #[retval] pValue: *mut X509EnrollmentAuthFlags) -> HRESULT;
-            fn SetCredential(&self, hWndParent: LONG, flag: X509EnrollmentAuthFlags, strCredential: BSTR, strPassword: BSTR) -> HRESULT;
+            fn SetCredential(&self, hWndParent: i32, flag: X509EnrollmentAuthFlags, strCredential: BSTR, strPassword: BSTR) -> HRESULT;
             fn QueryChanges(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             fn InitializeImport(&self, val: VARIANT) -> HRESULT;
             fn Export(&self, exportFlags: X509EnrollmentPolicyExportFlags, #[retval] pVal: *mut VARIANT) -> HRESULT;
@@ -1914,12 +1914,12 @@ mod Windows {
         }
         #[guid(0x728ab316_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionBasicConstraints: IX509Extension {
-            fn InitializeEncode(&self, IsCA: VARIANT_BOOL, PathLenConstraint: LONG) -> HRESULT;
+            fn InitializeEncode(&self, IsCA: VARIANT_BOOL, PathLenConstraint: i32) -> HRESULT;
             fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
             #[special]
             fn get_IsCA(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_PathLenConstraint(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_PathLenConstraint(&self, #[retval] pValue: *mut i32) -> HRESULT;
         }
         #[guid(0x728ab320_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionCertificatePolicies: IX509Extension {
@@ -1965,14 +1965,14 @@ mod Windows {
         }
         #[guid(0x728ab312_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionTemplate: IX509Extension {
-            fn InitializeEncode(&self, pTemplateOid: IObjectId, MajorVersion: LONG, MinorVersion: LONG) -> HRESULT;
+            fn InitializeEncode(&self, pTemplateOid: IObjectId, MajorVersion: i32, MinorVersion: i32) -> HRESULT;
             fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
             #[special]
             fn get_TemplateOid(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
-            fn get_MajorVersion(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_MajorVersion(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn get_MinorVersion(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_MinorVersion(&self, #[retval] pValue: *mut i32) -> HRESULT;
         }
         #[guid(0x728ab311_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionTemplateName: IX509Extension {
@@ -1984,16 +1984,16 @@ mod Windows {
         #[guid(0x728ab30e_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509Extensions: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IX509Extension) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IX509Extension) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IX509Extension) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut LONG) -> HRESULT;
+            fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut i32) -> HRESULT;
             fn AddRange(&self, pValue: IX509Extensions) -> HRESULT;
         }
         #[guid(0x728ab352_217d_11da_b2a4_000e7bbb2b09)]
@@ -2011,25 +2011,25 @@ mod Windows {
         #[guid(0x728ab340_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509NameValuePairs: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IX509NameValuePair) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IX509NameValuePair) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IX509NameValuePair) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
         #[guid(0x884e204b_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509PolicyServerListManager: IDispatch {
             #[special]
-            fn get_ItemByIndex(&self, Index: LONG, #[retval] pVal: *mut IX509PolicyServerUrl) -> HRESULT;
+            fn get_ItemByIndex(&self, Index: i32, #[retval] pVal: *mut IX509PolicyServerUrl) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] pVal: *mut LPUNKNOWN) -> HRESULT;
             fn Add(&self, pVal: IX509PolicyServerUrl) -> HRESULT;
-            fn Remove(&self, Index: LONG) -> HRESULT;
+            fn Remove(&self, Index: i32) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn Initialize(&self, context: X509CertificateEnrollmentContext, Flags: PolicyServerUrlFlags) -> HRESULT;
         }
@@ -2112,9 +2112,9 @@ mod Windows {
             #[special]
             fn put_KeySpec(&self, Value: X509KeySpec) -> HRESULT;
             #[special]
-            fn get_Length(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_Length(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_Length(&self, Value: LONG) -> HRESULT;
+            fn put_Length(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_ExportPolicy(&self, #[retval] pValue: *mut X509PrivateKeyExportFlags) -> HRESULT;
             #[special]
@@ -2154,9 +2154,9 @@ mod Windows {
             #[special]
             fn put_Silent(&self, Value: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn get_ParentWindow(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_ParentWindow(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
-            fn put_ParentWindow(&self, Value: LONG) -> HRESULT;
+            fn put_ParentWindow(&self, Value: i32) -> HRESULT;
             #[special]
             fn get_UIContextMessage(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -2202,7 +2202,7 @@ mod Windows {
             #[special]
             fn get_Algorithm(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
-            fn get_Length(&self, #[retval] pValue: *mut LONG) -> HRESULT;
+            fn get_Length(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
             fn get_EncodedKey(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]

@@ -56,15 +56,15 @@ mod Windows {
         const FilterRegistration: GUID = 0x9e175b8d_f52a_11d8_b9a5_505054503030;
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef52)]
         interface IEnumSearchRoots: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut ISearchRoot, #[in] #[out] pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut ISearchRoot, #[in] #[out] pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, #[retval] ppenum: *mut IEnumSearchRoots) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef54)]
         interface IEnumSearchScopeRules: IUnknown {
-            fn Next(&self, celt: ULONG, pprgelt: *mut ISearchScopeRule, #[in] #[out] pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, pprgelt: *mut ISearchScopeRule, #[in] #[out] pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, #[retval] ppenum: *mut IEnumSearchScopeRules) -> HRESULT;
         }
@@ -114,8 +114,8 @@ mod Windows {
             fn put_DataTimeout(&self, dwDataTimeout: u32) -> HRESULT;
             #[special]
             fn get_DataTimeout(&self, #[retval] pdwDataTimeout: *mut u32) -> HRESULT;
-            fn NumberOfItems(&self, #[retval] plCount: *mut LONG) -> HRESULT;
-            fn NumberOfItemsToIndex(&self, plIncrementalCount: *mut LONG, plNotificationQueue: *mut LONG, plHighPriorityQueue: *mut LONG) -> HRESULT;
+            fn NumberOfItems(&self, #[retval] plCount: *mut i32) -> HRESULT;
+            fn NumberOfItemsToIndex(&self, plIncrementalCount: *mut i32, plNotificationQueue: *mut i32, plHighPriorityQueue: *mut i32) -> HRESULT;
             fn URLBeingIndexed(&self, #[retval] pszUrl: *mut LPWSTR) -> HRESULT;
             fn GetURLIndexingState(&self, pszURL: PCWSTR, #[retval] pdwState: *mut u32) -> HRESULT;
             fn GetPersistentItemsChangedSink(&self, #[retval] ppISearchPersistentItemsChangedSink: *mut ISearchPersistentItemsChangedSink) -> HRESULT;
@@ -155,7 +155,7 @@ mod Windows {
             fn IncludedInCrawlScopeEx(&self, pszURL: PCWSTR, pfIsIncluded: *mut BOOL, pReason: *mut CLUSION_REASON) -> HRESULT;
             fn RevertToDefaultScopes(&self) -> HRESULT;
             fn SaveAll(&self) -> HRESULT;
-            fn GetParentScopeVersionId(&self, pszURL: PCWSTR, #[retval] plScopeId: *mut LONG) -> HRESULT;
+            fn GetParentScopeVersionId(&self, pszURL: PCWSTR, #[retval] plScopeId: *mut i32) -> HRESULT;
             fn RemoveDefaultScopeRule(&self, pszURL: PCWSTR) -> HRESULT;
         }
         #[guid(0x6292f7ad_4e19_4717_a534_8fc22bcd5ccd)]
@@ -174,7 +174,7 @@ mod Windows {
             fn GetDiacriticSensitivity(&self, #[retval] pfDiacriticSensitive: *mut BOOL) -> HRESULT;
             fn LoadWordBreaker(&self, lcid: LCID, riid: *const IID, ppWordBreaker: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
             fn LoadStemmer(&self, lcid: LCID, riid: *const IID, ppStemmer: *mut *mut void, pLcidUsed: *mut LCID) -> HRESULT;
-            fn IsPrefixNormalized(&self, pwcsQueryToken: PCWSTR, cwcQueryToken: ULONG, pwcsDocumentToken: PCWSTR, cwcDocumentToken: ULONG, pulPrefixLength: *mut ULONG) -> HRESULT;
+            fn IsPrefixNormalized(&self, pwcsQueryToken: PCWSTR, cwcQueryToken: u32, pwcsDocumentToken: PCWSTR, cwcDocumentToken: u32, pulPrefixLength: *mut u32) -> HRESULT;
         }
         #[guid(0xab310581_ac80_11d1_8df3_00c04fb6ef69)]
         interface ISearchManager: IUnknown {
@@ -271,9 +271,9 @@ mod Windows {
             fn GenerateSQLFromUserQuery(&self, pszQuery: PCWSTR, #[retval] ppszSQL: *mut LPWSTR) -> HRESULT;
             fn WriteProperties(&self, itemID: ITEMID, dwNumberOfColumns: u32, pColumns: *const PROPERTYKEY, pValues: *const SEARCH_COLUMN_PROPERTIES, pftGatherModifiedTime: *const FILETIME) -> HRESULT;
             #[special]
-            fn put_QueryMaxResults(&self, cMaxResults: LONG) -> HRESULT;
+            fn put_QueryMaxResults(&self, cMaxResults: i32) -> HRESULT;
             #[special]
-            fn get_QueryMaxResults(&self, #[retval] pcMaxResults: *mut LONG) -> HRESULT;
+            fn get_QueryMaxResults(&self, #[retval] pcMaxResults: *mut i32) -> HRESULT;
         }
         #[guid(0x04c18ccf_1f57_4cbd_88cc_3900f5195ce3)]
         interface ISearchRoot: IUnknown {
@@ -337,7 +337,7 @@ mod Windows {
         interface ISearchViewChangedSink: IUnknown {
             fn OnChange(&self, pdwDocID: *const ITEMID, pChange: *const SEARCH_ITEM_CHANGE, pfInView: *const BOOL) -> HRESULT;
         }
-        type ITEMID = LONG;
+        type ITEMID = i32;
         struct ITEM_INFO {
             dwSize: u32,
             pcwszFromEMail: LPCWSTR,
@@ -348,24 +348,24 @@ mod Windows {
         #[guid(0x0b63e318_9ccc_11d0_bcdb_00805fccce04)]
         interface IUrlAccessor: IUnknown {
             fn AddRequestParameter(&self, pSpec: *const PROPSPEC, pVar: *const PROPVARIANT) -> HRESULT;
-            fn GetDocFormat(&self, #[out] wszDocFormat: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetDocFormat(&self, #[out] wszDocFormat: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn GetCLSID(&self, pClsid: *mut CLSID) -> HRESULT;
-            fn GetHost(&self, #[out] wszHost: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetHost(&self, #[out] wszHost: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn IsDirectory(&self) -> HRESULT;
-            fn GetSize(&self, pllSize: *mut ULONGLONG) -> HRESULT;
+            fn GetSize(&self, pllSize: *mut u64) -> HRESULT;
             fn GetLastModified(&self, pftLastModified: *mut FILETIME) -> HRESULT;
-            fn GetFileName(&self, #[out] wszFileName: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
-            fn GetSecurityDescriptor(&self, pSD: *mut BYTE, dwSize: u32, pdwLength: *mut u32) -> HRESULT;
-            fn GetRedirectedURL(&self, #[out] wszRedirectedURL: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetFileName(&self, #[out] wszFileName: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetSecurityDescriptor(&self, pSD: *mut u8, dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetRedirectedURL(&self, #[out] wszRedirectedURL: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn GetSecurityProvider(&self, pSPClsid: *mut CLSID) -> HRESULT;
             fn BindToStream(&self, ppStream: *mut IStream) -> HRESULT;
             fn BindToFilter(&self, ppFilter: *mut IFilter) -> HRESULT;
         }
         #[guid(0xc7310734_ac80_11d1_8df3_00c04fb6ef4f)]
         interface IUrlAccessor2: IUrlAccessor {
-            fn GetDisplayUrl(&self, #[out] wszDocUrl: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetDisplayUrl(&self, #[out] wszDocUrl: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
             fn IsDocument(&self) -> HRESULT;
-            fn GetCodePage(&self, #[out] wszCodePage: [WCHAR; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
+            fn GetCodePage(&self, #[out] wszCodePage: [u16; 0], dwSize: u32, pdwLength: *mut u32) -> HRESULT;
         }
         #[guid(0x6fbc7005_0455_4874_b8ff_7439450241a3)]
         interface IUrlAccessor3: IUrlAccessor2 {

@@ -142,29 +142,29 @@ mod Windows {
             fn CreateMetadataWriterFromReader(&self, pIReader: IWICMetadataReader, pguidVendor: *const GUID, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
             fn CreateQueryReaderFromBlockReader(&self, pIBlockReader: IWICMetadataBlockReader, ppIQueryReader: *mut IWICMetadataQueryReader) -> HRESULT;
             fn CreateQueryWriterFromBlockWriter(&self, pIBlockWriter: IWICMetadataBlockWriter, ppIQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
-            fn CreateEncoderPropertyBag(&self, ppropOptions: *const PROPBAG2, cCount: UINT, ppIPropertyBag: *mut IPropertyBag2) -> HRESULT;
+            fn CreateEncoderPropertyBag(&self, ppropOptions: *const PROPBAG2, cCount: u32, ppIPropertyBag: *mut IPropertyBag2) -> HRESULT;
         }
         #[guid(0xfeaa2a8d_b3f3_43e4_b25c_d1de990a1ae1)]
         interface IWICMetadataBlockReader: IUnknown {
             fn GetContainerFormat(&self, pguidContainerFormat: *mut GUID) -> HRESULT;
-            fn GetCount(&self, pcCount: *mut UINT) -> HRESULT;
-            fn GetReaderByIndex(&self, nIndex: UINT, ppIMetadataReader: *mut IWICMetadataReader) -> HRESULT;
+            fn GetCount(&self, pcCount: *mut u32) -> HRESULT;
+            fn GetReaderByIndex(&self, nIndex: u32, ppIMetadataReader: *mut IWICMetadataReader) -> HRESULT;
             fn GetEnumerator(&self, ppIEnumMetadata: *mut IEnumUnknown) -> HRESULT;
         }
         #[guid(0x08fb9676_b444_41e8_8dbe_6a53a542bff1)]
         interface IWICMetadataBlockWriter: IWICMetadataBlockReader {
             fn InitializeFromBlockReader(&self, pIMDBlockReader: IWICMetadataBlockReader) -> HRESULT;
-            fn GetWriterByIndex(&self, nIndex: UINT, ppIMetadataWriter: *mut IWICMetadataWriter) -> HRESULT;
+            fn GetWriterByIndex(&self, nIndex: u32, ppIMetadataWriter: *mut IWICMetadataWriter) -> HRESULT;
             fn AddWriter(&self, pIMetadataWriter: IWICMetadataWriter) -> HRESULT;
-            fn SetWriterByIndex(&self, nIndex: UINT, pIMetadataWriter: IWICMetadataWriter) -> HRESULT;
-            fn RemoveWriterByIndex(&self, nIndex: UINT) -> HRESULT;
+            fn SetWriterByIndex(&self, nIndex: u32, pIMetadataWriter: IWICMetadataWriter) -> HRESULT;
+            fn RemoveWriterByIndex(&self, nIndex: u32) -> HRESULT;
         }
         #[guid(0xaba958bf_c672_44d1_8d61_ce6df2e682c2)]
         interface IWICMetadataHandlerInfo: IWICComponentInfo {
             fn GetMetadataFormat(&self, pguidMetadataFormat: *mut GUID) -> HRESULT;
-            fn GetContainerFormats(&self, cContainerFormats: UINT, #[in] #[out] pguidContainerFormats: *mut GUID, pcchActual: *mut UINT) -> HRESULT;
-            fn GetDeviceManufacturer(&self, cchDeviceManufacturer: UINT, #[in] #[out] wzDeviceManufacturer: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
-            fn GetDeviceModels(&self, cchDeviceModels: UINT, #[in] #[out] wzDeviceModels: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
+            fn GetContainerFormats(&self, cContainerFormats: u32, #[in] #[out] pguidContainerFormats: *mut GUID, pcchActual: *mut u32) -> HRESULT;
+            fn GetDeviceManufacturer(&self, cchDeviceManufacturer: u32, #[in] #[out] wzDeviceManufacturer: *mut u16, pcchActual: *mut u32) -> HRESULT;
+            fn GetDeviceModels(&self, cchDeviceModels: u32, #[in] #[out] wzDeviceModels: *mut u16, pcchActual: *mut u32) -> HRESULT;
             fn DoesRequireFullStream(&self, pfRequiresFullStream: *mut BOOL) -> HRESULT;
             fn DoesSupportPadding(&self, pfSupportsPadding: *mut BOOL) -> HRESULT;
             fn DoesRequireFixedSize(&self, pfFixedSize: *mut BOOL) -> HRESULT;
@@ -173,27 +173,27 @@ mod Windows {
         interface IWICMetadataReader: IUnknown {
             fn GetMetadataFormat(&self, pguidMetadataFormat: *mut GUID) -> HRESULT;
             fn GetMetadataHandlerInfo(&self, ppIHandler: *mut IWICMetadataHandlerInfo) -> HRESULT;
-            fn GetCount(&self, pcCount: *mut UINT) -> HRESULT;
-            fn GetValueByIndex(&self, nIndex: UINT, #[in] #[out] pvarSchema: *mut PROPVARIANT, #[in] #[out] pvarId: *mut PROPVARIANT, #[in] #[out] pvarValue: *mut PROPVARIANT) -> HRESULT;
+            fn GetCount(&self, pcCount: *mut u32) -> HRESULT;
+            fn GetValueByIndex(&self, nIndex: u32, #[in] #[out] pvarSchema: *mut PROPVARIANT, #[in] #[out] pvarId: *mut PROPVARIANT, #[in] #[out] pvarValue: *mut PROPVARIANT) -> HRESULT;
             fn GetValue(&self, pvarSchema: *const PROPVARIANT, pvarId: *const PROPVARIANT, #[in] #[out] pvarValue: *mut PROPVARIANT) -> HRESULT;
             fn GetEnumerator(&self, ppIEnumMetadata: *mut IWICEnumMetadataItem) -> HRESULT;
         }
         #[guid(0xeebf1f5b_07c1_4447_a3ab_22acaf78a804)]
         interface IWICMetadataReaderInfo: IWICMetadataHandlerInfo {
-            fn GetPatterns(&self, guidContainerFormat: *const GUID, cbSize: UINT, pPattern: *mut WICMetadataPattern, #[opt] pcCount: *mut UINT, #[opt] pcbActual: *mut UINT) -> HRESULT;
+            fn GetPatterns(&self, guidContainerFormat: *const GUID, cbSize: u32, pPattern: *mut WICMetadataPattern, #[opt] pcCount: *mut u32, #[opt] pcbActual: *mut u32) -> HRESULT;
             fn MatchesPattern(&self, guidContainerFormat: *const GUID, pIStream: IStream, pfMatches: *mut BOOL) -> HRESULT;
             fn CreateInstance(&self, ppIReader: *mut IWICMetadataReader) -> HRESULT;
         }
         #[guid(0xf7836e16_3be0_470b_86bb_160d0aecd7de)]
         interface IWICMetadataWriter: IWICMetadataReader {
             fn SetValue(&self, pvarSchema: *const PROPVARIANT, pvarId: *const PROPVARIANT, pvarValue: *const PROPVARIANT) -> HRESULT;
-            fn SetValueByIndex(&self, nIndex: UINT, pvarSchema: *const PROPVARIANT, pvarId: *const PROPVARIANT, pvarValue: *const PROPVARIANT) -> HRESULT;
+            fn SetValueByIndex(&self, nIndex: u32, pvarSchema: *const PROPVARIANT, pvarId: *const PROPVARIANT, pvarValue: *const PROPVARIANT) -> HRESULT;
             fn RemoveValue(&self, pvarSchema: *const PROPVARIANT, pvarId: *const PROPVARIANT) -> HRESULT;
-            fn RemoveValueByIndex(&self, nIndex: UINT) -> HRESULT;
+            fn RemoveValueByIndex(&self, nIndex: u32) -> HRESULT;
         }
         #[guid(0xb22e3fba_3925_4323_b5c1_9ebfc430f236)]
         interface IWICMetadataWriterInfo: IWICMetadataHandlerInfo {
-            fn GetHeader(&self, guidContainerFormat: *const GUID, cbSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pHeader: *mut WICMetadataHeader, #[opt] pcbActual: *mut UINT) -> HRESULT;
+            fn GetHeader(&self, guidContainerFormat: *const GUID, cbSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pHeader: *mut WICMetadataHeader, #[opt] pcbActual: *mut u32) -> HRESULT;
             fn CreateInstance(&self, ppIWriter: *mut IWICMetadataWriter) -> HRESULT;
         }
         #[guid(0x00675040_6908_45f8_86a3_49c7dfd6d9ad)]
@@ -221,15 +221,15 @@ mod Windows {
         }
         struct WICMetadataHeader {
             Position: ULARGE_INTEGER,
-            Length: ULONG,
-            Header: *mut BYTE,
+            Length: u32,
+            Header: *mut u8,
             DataOffset: ULARGE_INTEGER,
         }
         struct WICMetadataPattern {
             Position: ULARGE_INTEGER,
-            Length: ULONG,
-            Pattern: *mut BYTE,
-            Mask: *mut BYTE,
+            Length: u32,
+            Pattern: *mut u8,
+            Mask: *mut u8,
             DataOffset: ULARGE_INTEGER,
         }
         #[repr(i32)]

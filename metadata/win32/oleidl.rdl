@@ -116,8 +116,8 @@ mod Windows {
         }
         #[guid(0x00000104_0000_0000_c000_000000000046)]
         interface IEnumOLEVERB: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut OLEVERB, #[opt] pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut OLEVERB, #[opt] pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppenum: *mut IEnumOLEVERB) -> HRESULT;
         }
@@ -177,7 +177,7 @@ mod Windows {
             fn RemoveMenus(&self, hmenuShared: HMENU) -> HRESULT;
             fn SetStatusText(&self, pszStatusText: PCWSTR) -> HRESULT;
             fn EnableModeless(&self, fEnable: BOOL) -> HRESULT;
-            fn TranslateAccelerator(&self, lpmsg: *const MSG, wID: WORD) -> HRESULT;
+            fn TranslateAccelerator(&self, lpmsg: *const MSG, wID: u16) -> HRESULT;
         }
         #[guid(0x00000113_0000_0000_c000_000000000046)]
         interface IOleInPlaceObject: IOleWindow {
@@ -236,7 +236,7 @@ mod Windows {
             fn GetMoniker(&self, dwAssign: u32, dwWhichMoniker: u32, ppmk: *mut IMoniker) -> HRESULT;
             fn InitFromData(&self, pDataObject: IDataObject, fCreation: BOOL, dwReserved: u32) -> HRESULT;
             fn GetClipboardData(&self, dwReserved: u32, ppDataObject: *mut IDataObject) -> HRESULT;
-            fn DoVerb(&self, iVerb: LONG, lpmsg: *const MSG, pActiveSite: IOleClientSite, lindex: LONG, hwndParent: HWND, lprcPosRect: *const RECT) -> HRESULT;
+            fn DoVerb(&self, iVerb: i32, lpmsg: *const MSG, pActiveSite: IOleClientSite, lindex: i32, hwndParent: HWND, lprcPosRect: *const RECT) -> HRESULT;
             fn EnumVerbs(&self, ppEnumOleVerb: *mut IEnumOLEVERB) -> HRESULT;
             fn Update(&self) -> HRESULT;
             fn IsUpToDate(&self) -> HRESULT;
@@ -257,20 +257,20 @@ mod Windows {
         }
         #[guid(0x0000011a_0000_0000_c000_000000000046)]
         interface IParseDisplayName: IUnknown {
-            fn ParseDisplayName(&self, pbc: IBindCtx, pszDisplayName: PCWSTR, pchEaten: *mut ULONG, ppmkOut: *mut IMoniker) -> HRESULT;
+            fn ParseDisplayName(&self, pbc: IBindCtx, pszDisplayName: PCWSTR, pchEaten: *mut u32, ppmkOut: *mut IMoniker) -> HRESULT;
         }
         #[guid(0x0000010d_0000_0000_c000_000000000046)]
         interface IViewObject: IUnknown {
-            fn Draw(&self, dwDrawAspect: u32, lindex: LONG, pvAspect: *const void, #[opt] ptd: *const DVTARGETDEVICE, #[opt] hdcTargetDev: HDC, hdcDraw: HDC, #[opt] lprcBounds: *const RECTL, #[opt] lprcWBounds: *const RECTL, #[opt] pfnContinue: *const u8, dwContinue: ULONG_PTR) -> HRESULT;
-            fn GetColorSet(&self, dwDrawAspect: u32, lindex: LONG, pvAspect: *const void, #[opt] ptd: *const DVTARGETDEVICE, #[opt] hicTargetDev: HDC, ppColorSet: *mut *mut LOGPALETTE) -> HRESULT;
-            fn Freeze(&self, dwDrawAspect: u32, lindex: LONG, pvAspect: *const void, pdwFreeze: *mut u32) -> HRESULT;
+            fn Draw(&self, dwDrawAspect: u32, lindex: i32, pvAspect: *const void, #[opt] ptd: *const DVTARGETDEVICE, #[opt] hdcTargetDev: HDC, hdcDraw: HDC, #[opt] lprcBounds: *const RECTL, #[opt] lprcWBounds: *const RECTL, #[opt] pfnContinue: *const u8, dwContinue: ULONG_PTR) -> HRESULT;
+            fn GetColorSet(&self, dwDrawAspect: u32, lindex: i32, pvAspect: *const void, #[opt] ptd: *const DVTARGETDEVICE, #[opt] hicTargetDev: HDC, ppColorSet: *mut *mut LOGPALETTE) -> HRESULT;
+            fn Freeze(&self, dwDrawAspect: u32, lindex: i32, pvAspect: *const void, pdwFreeze: *mut u32) -> HRESULT;
             fn Unfreeze(&self, dwFreeze: u32) -> HRESULT;
             fn SetAdvise(&self, aspects: u32, advf: u32, pAdvSink: IAdviseSink) -> HRESULT;
             fn GetAdvise(&self, #[opt] pAspects: *mut u32, #[opt] pAdvf: *mut u32, ppAdvSink: *mut IAdviseSink) -> HRESULT;
         }
         #[guid(0x00000127_0000_0000_c000_000000000046)]
         interface IViewObject2: IViewObject {
-            fn GetExtent(&self, dwDrawAspect: u32, lindex: LONG, ptd: *const DVTARGETDEVICE, lpsizel: *mut SIZE) -> HRESULT;
+            fn GetExtent(&self, dwDrawAspect: u32, lindex: i32, ptd: *const DVTARGETDEVICE, lpsizel: *mut SIZE) -> HRESULT;
         }
         type LINKSRCDESCRIPTOR = OBJECTDESCRIPTOR;
         type LPBORDERWIDTHS = LPRECT;
@@ -305,7 +305,7 @@ mod Windows {
         type LPVIEWOBJECT2 = IViewObject2;
         const MK_ALT: u32 = 32;
         struct OBJECTDESCRIPTOR {
-            cbSize: ULONG,
+            cbSize: u32,
             clsid: CLSID,
             dwDrawAspect: u32,
             sizel: SIZEL,
@@ -336,18 +336,18 @@ mod Windows {
             OLEGETMONIKER_TEMPFORUSER = 4,
         }
         struct OLEINPLACEFRAMEINFO {
-            cb: UINT,
+            cb: u32,
             fMDIApp: BOOL,
             hwndFrame: HWND,
             haccel: HACCEL,
-            cAccelEntries: UINT,
+            cAccelEntries: u32,
         }
         #[repr(i32)]
         enum OLELINKBIND {
             OLELINKBIND_EVENIFCLASSDIFF = 1,
         }
         struct OLEMENUGROUPWIDTHS {
-            width: [LONG; 6],
+            width: [i32; 6],
         }
         #[repr(i32)]
         enum OLEMISC {
@@ -387,7 +387,7 @@ mod Windows {
             OLEUPDATE_ONCALL = 3,
         }
         struct OLEVERB {
-            lVerb: LONG,
+            lVerb: i32,
             lpszVerbName: LPOLESTR,
             fuFlags: u32,
             grfAttribs: u32,

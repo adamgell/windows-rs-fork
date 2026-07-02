@@ -88,19 +88,19 @@ mod Windows {
         #[arch(X86)]
         struct RASDEVSPECIFICINFO {
             dwSize: u32,
-            pbDevSpecificInfo: *mut BYTE,
+            pbDevSpecificInfo: *mut u8,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
         struct RASDEVSPECIFICINFO {
             dwSize: u32,
-            pbDevSpecificInfo: *mut BYTE,
+            pbDevSpecificInfo: *mut u8,
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const RASDIALEVENT: String = "RasDialEvent";
-        extern fn RASDIALFUNC(param_0: UINT, param_1: tagRASCONNSTATE, param_2: u32);
-        extern fn RASDIALFUNC1(param_0: HRASCONN, param_1: UINT, param_2: tagRASCONNSTATE, param_3: u32, param_4: u32);
-        extern fn RASDIALFUNC2(param_0: ULONG_PTR, param_1: u32, param_2: HRASCONN, param_3: UINT, param_4: tagRASCONNSTATE, param_5: u32, param_6: u32) -> u32;
+        extern fn RASDIALFUNC(param_0: u32, param_1: tagRASCONNSTATE, param_2: u32);
+        extern fn RASDIALFUNC1(param_0: HRASCONN, param_1: u32, param_2: tagRASCONNSTATE, param_3: u32, param_4: u32);
+        extern fn RASDIALFUNC2(param_0: ULONG_PTR, param_1: u32, param_2: HRASCONN, param_3: u32, param_4: tagRASCONNSTATE, param_5: u32, param_6: u32) -> u32;
         const RASEAPF_Logon: u32 = 4;
         const RASEAPF_NonInteractive: u32 = 2;
         const RASEAPF_Preview: u32 = 8;
@@ -222,10 +222,10 @@ mod Windows {
         const RASIKEv2_FLAGS_MOBIKESUPPORTED: u32 = 1;
         const RASIKEv2_FLAGS_SERVERBEHIND_NAT: u32 = 4;
         struct RASIPADDR {
-            a: BYTE,
-            b: BYTE,
-            c: BYTE,
-            d: BYTE,
+            a: u8,
+            b: u8,
+            c: u8,
+            d: u8,
         }
         const RASIPO_VJ: u32 = 1;
         type RASIPV4ADDR = IN_ADDR;
@@ -259,8 +259,8 @@ mod Windows {
             dwIPv4Options: u32,
             dwIPv4ServerOptions: u32,
             dwIPv6NegotiationError: u32,
-            bInterfaceIdentifier: [BYTE; 8],
-            bServerInterfaceIdentifier: [BYTE; 8],
+            bInterfaceIdentifier: [u8; 8],
+            bServerInterfaceIdentifier: [u8; 8],
             fBundled: BOOL,
             fMultilink: BOOL,
             dwAuthenticationProtocol: u32,
@@ -426,13 +426,13 @@ mod Windows {
         #[library("RASAPI32.dll")]
         extern fn RasGetCredentialsW(#[opt] param0: PCWSTR, param1: PCWSTR, #[in] #[out] param2: *mut tagRASCREDENTIALSW) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasGetCustomAuthDataA(#[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, #[opt] pbCustomAuthData: *mut BYTE, #[in] #[out] pdwSizeofCustomAuthData: *mut u32) -> u32;
+        extern fn RasGetCustomAuthDataA(#[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, #[opt] pbCustomAuthData: *mut u8, #[in] #[out] pdwSizeofCustomAuthData: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasGetCustomAuthDataW(#[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, #[opt] pbCustomAuthData: *mut BYTE, #[in] #[out] pdwSizeofCustomAuthData: *mut u32) -> u32;
+        extern fn RasGetCustomAuthDataW(#[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, #[opt] pbCustomAuthData: *mut u8, #[in] #[out] pdwSizeofCustomAuthData: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasGetEapUserDataA(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, #[opt] pbEapData: *mut BYTE, #[in] #[out] pdwSizeofEapData: *mut u32) -> u32;
+        extern fn RasGetEapUserDataA(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, #[opt] pbEapData: *mut u8, #[in] #[out] pdwSizeofEapData: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasGetEapUserDataW(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, #[opt] pbEapData: *mut BYTE, #[in] #[out] pdwSizeofEapData: *mut u32) -> u32;
+        extern fn RasGetEapUserDataW(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, #[opt] pbEapData: *mut u8, #[in] #[out] pdwSizeofEapData: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
         extern fn RasGetEapUserIdentityA(#[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, dwFlags: u32, hwnd: HWND, ppRasEapUserIdentity: *mut *mut tagRASEAPUSERIDENTITYA) -> u32;
         #[library("RASAPI32.dll")]
@@ -446,9 +446,9 @@ mod Windows {
         #[library("RASAPI32.dll")]
         extern fn RasGetEntryPropertiesW(#[opt] param0: PCWSTR, param1: PCWSTR, #[in] #[out] #[opt] param2: *mut tagRASENTRYW, #[in] #[out] param3: *mut u32, #[opt] param4: *mut u8, #[in] #[out] #[opt] param5: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasGetErrorStringA(ResourceId: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpszString: PSTR, InBufSize: u32) -> u32;
+        extern fn RasGetErrorStringA(ResourceId: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpszString: PSTR, InBufSize: u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasGetErrorStringW(ResourceId: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpszString: PWSTR, InBufSize: u32) -> u32;
+        extern fn RasGetErrorStringW(ResourceId: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpszString: PWSTR, InBufSize: u32) -> u32;
         #[library("RASAPI32.dll")]
         extern fn RasGetLinkStatistics(hRasConn: HRASCONN, dwSubEntry: u32, #[in] #[out] lpStatistics: *mut RAS_STATS) -> u32;
         #[library("RASAPI32.dll")]
@@ -494,13 +494,13 @@ mod Windows {
         #[library("RASAPI32.dll")]
         extern fn RasSetCredentialsW(#[opt] param0: PCWSTR, param1: PCWSTR, param2: *const tagRASCREDENTIALSW, param3: BOOL) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasSetCustomAuthDataA(#[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbCustomAuthData: *const BYTE, dwSizeofCustomAuthData: u32) -> u32;
+        extern fn RasSetCustomAuthDataA(#[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbCustomAuthData: *const u8, dwSizeofCustomAuthData: u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasSetCustomAuthDataW(#[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbCustomAuthData: *const BYTE, dwSizeofCustomAuthData: u32) -> u32;
+        extern fn RasSetCustomAuthDataW(#[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbCustomAuthData: *const u8, dwSizeofCustomAuthData: u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasSetEapUserDataA(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, pbEapData: *const BYTE, dwSizeofEapData: u32) -> u32;
+        extern fn RasSetEapUserDataA(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCSTR, pszEntry: PCSTR, pbEapData: *const u8, dwSizeofEapData: u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasSetEapUserDataW(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, pbEapData: *const BYTE, dwSizeofEapData: u32) -> u32;
+        extern fn RasSetEapUserDataW(#[opt] hToken: HANDLE, #[opt] pszPhonebook: PCWSTR, pszEntry: PCWSTR, pbEapData: *const u8, dwSizeofEapData: u32) -> u32;
         #[library("RASAPI32.dll")]
         extern fn RasSetEntryDialParamsA(#[opt] param0: PCSTR, param1: *const tagRASDIALPARAMSA, param2: BOOL) -> u32;
         #[library("RASAPI32.dll")]
@@ -539,8 +539,8 @@ mod Windows {
             dwSize: u32,
             hwndOwner: HWND,
             dwFlags: u32,
-            xDlg: LONG,
-            yDlg: LONG,
+            xDlg: i32,
+            yDlg: i32,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
@@ -548,48 +548,48 @@ mod Windows {
             dwSize: u32,
             hwndOwner: HWND,
             dwFlags: u32,
-            xDlg: LONG,
-            yDlg: LONG,
+            xDlg: i32,
+            yDlg: i32,
         }
         struct tagRASAMBA {
             dwSize: u32,
             dwError: u32,
-            szNetBiosError: [CHAR; 17],
-            bLana: BYTE,
+            szNetBiosError: [i8; 17],
+            bLana: u8,
         }
         struct tagRASAMBW {
             dwSize: u32,
             dwError: u32,
-            szNetBiosError: [WCHAR; 17],
-            bLana: BYTE,
+            szNetBiosError: [u16; 17],
+            bLana: u8,
         }
         struct tagRASAUTODIALENTRYA {
             dwSize: u32,
             dwFlags: u32,
             dwDialingLocation: u32,
-            szEntry: [CHAR; 257],
+            szEntry: [i8; 257],
         }
         struct tagRASAUTODIALENTRYW {
             dwSize: u32,
             dwFlags: u32,
             dwDialingLocation: u32,
-            szEntry: [WCHAR; 257],
+            szEntry: [u16; 257],
         }
         struct tagRASCOMMSETTINGS {
             dwSize: u32,
-            bParity: BYTE,
-            bStop: BYTE,
-            bByteSize: BYTE,
-            bAlign: BYTE,
+            bParity: u8,
+            bStop: u8,
+            bByteSize: u8,
+            bAlign: u8,
         }
         #[arch(X86)]
         struct tagRASCONNA {
             dwSize: u32,
             hrasconn: HRASCONN,
-            szEntryName: [CHAR; 257],
-            szDeviceType: [CHAR; 17],
-            szDeviceName: [CHAR; 129],
-            szPhonebook: [CHAR; 260],
+            szEntryName: [i8; 257],
+            szDeviceType: [i8; 17],
+            szDeviceName: [i8; 129],
+            szPhonebook: [i8; 260],
             dwSubEntry: u32,
             guidEntry: GUID,
             dwFlags: u32,
@@ -601,10 +601,10 @@ mod Windows {
         struct tagRASCONNA {
             dwSize: u32,
             hrasconn: HRASCONN,
-            szEntryName: [CHAR; 257],
-            szDeviceType: [CHAR; 17],
-            szDeviceName: [CHAR; 129],
-            szPhonebook: [CHAR; 260],
+            szEntryName: [i8; 257],
+            szDeviceType: [i8; 17],
+            szDeviceName: [i8; 129],
+            szPhonebook: [i8; 260],
             dwSubEntry: u32,
             guidEntry: GUID,
             dwFlags: u32,
@@ -650,9 +650,9 @@ mod Windows {
             dwSize: u32,
             rasconnstate: tagRASCONNSTATE,
             dwError: u32,
-            szDeviceType: [CHAR; 17],
-            szDeviceName: [CHAR; 129],
-            szPhoneNumber: [CHAR; 129],
+            szDeviceType: [i8; 17],
+            szDeviceName: [i8; 129],
+            szPhoneNumber: [i8; 129],
             localEndPoint: tagRASTUNNELENDPOINT,
             remoteEndPoint: tagRASTUNNELENDPOINT,
             rasconnsubstate: tagRASCONNSUBSTATE,
@@ -661,9 +661,9 @@ mod Windows {
             dwSize: u32,
             rasconnstate: tagRASCONNSTATE,
             dwError: u32,
-            szDeviceType: [WCHAR; 17],
-            szDeviceName: [WCHAR; 129],
-            szPhoneNumber: [WCHAR; 129],
+            szDeviceType: [u16; 17],
+            szDeviceName: [u16; 129],
+            szPhoneNumber: [u16; 129],
             localEndPoint: tagRASTUNNELENDPOINT,
             remoteEndPoint: tagRASTUNNELENDPOINT,
             rasconnsubstate: tagRASCONNSUBSTATE,
@@ -679,10 +679,10 @@ mod Windows {
         struct tagRASCONNW {
             dwSize: u32,
             hrasconn: HRASCONN,
-            szEntryName: [WCHAR; 257],
-            szDeviceType: [WCHAR; 17],
-            szDeviceName: [WCHAR; 129],
-            szPhonebook: [WCHAR; 260],
+            szEntryName: [u16; 257],
+            szDeviceType: [u16; 17],
+            szDeviceName: [u16; 129],
+            szPhonebook: [u16; 260],
             dwSubEntry: u32,
             guidEntry: GUID,
             dwFlags: u32,
@@ -694,10 +694,10 @@ mod Windows {
         struct tagRASCONNW {
             dwSize: u32,
             hrasconn: HRASCONN,
-            szEntryName: [WCHAR; 257],
-            szDeviceType: [WCHAR; 17],
-            szDeviceName: [WCHAR; 129],
-            szPhonebook: [WCHAR; 260],
+            szEntryName: [u16; 257],
+            szDeviceType: [u16; 17],
+            szDeviceName: [u16; 129],
+            szPhonebook: [u16; 260],
             dwSubEntry: u32,
             guidEntry: GUID,
             dwFlags: u32,
@@ -707,16 +707,16 @@ mod Windows {
         struct tagRASCREDENTIALSA {
             dwSize: u32,
             dwMask: u32,
-            szUserName: [CHAR; 257],
-            szPassword: [CHAR; 257],
-            szDomain: [CHAR; 16],
+            szUserName: [i8; 257],
+            szPassword: [i8; 257],
+            szDomain: [i8; 16],
         }
         struct tagRASCREDENTIALSW {
             dwSize: u32,
             dwMask: u32,
-            szUserName: [WCHAR; 257],
-            szPassword: [WCHAR; 257],
-            szDomain: [WCHAR; 16],
+            szUserName: [u16; 257],
+            szPassword: [u16; 257],
+            szDomain: [u16; 16],
         }
         #[arch(X86)]
         struct tagRASCUSTOMSCRIPTEXTENSIONS {
@@ -731,13 +731,13 @@ mod Windows {
         }
         struct tagRASDEVINFOA {
             dwSize: u32,
-            szDeviceType: [CHAR; 17],
-            szDeviceName: [CHAR; 129],
+            szDeviceType: [i8; 17],
+            szDeviceName: [i8; 129],
         }
         struct tagRASDEVINFOW {
             dwSize: u32,
-            szDeviceType: [WCHAR; 17],
-            szDeviceName: [WCHAR; 129],
+            szDeviceType: [u16; 17],
+            szDeviceName: [u16; 129],
         }
         #[arch(X86)]
         struct tagRASDIALEXTENSIONS {
@@ -765,12 +765,12 @@ mod Windows {
         #[arch(X86)]
         struct tagRASDIALPARAMSA {
             dwSize: u32,
-            szEntryName: [CHAR; 257],
-            szPhoneNumber: [CHAR; 129],
-            szCallbackNumber: [CHAR; 129],
-            szUserName: [CHAR; 257],
-            szPassword: [CHAR; 257],
-            szDomain: [CHAR; 16],
+            szEntryName: [i8; 257],
+            szPhoneNumber: [i8; 129],
+            szCallbackNumber: [i8; 129],
+            szUserName: [i8; 257],
+            szPassword: [i8; 257],
+            szDomain: [i8; 16],
             dwSubEntry: u32,
             dwCallbackId: ULONG_PTR,
             dwIfIndex: u32,
@@ -780,12 +780,12 @@ mod Windows {
         #[arch(X64 | Arm64)]
         struct tagRASDIALPARAMSA {
             dwSize: u32,
-            szEntryName: [CHAR; 257],
-            szPhoneNumber: [CHAR; 129],
-            szCallbackNumber: [CHAR; 129],
-            szUserName: [CHAR; 257],
-            szPassword: [CHAR; 257],
-            szDomain: [CHAR; 16],
+            szEntryName: [i8; 257],
+            szPhoneNumber: [i8; 129],
+            szCallbackNumber: [i8; 129],
+            szUserName: [i8; 257],
+            szPassword: [i8; 257],
+            szDomain: [i8; 16],
             dwSubEntry: u32,
             dwCallbackId: ULONG_PTR,
             dwIfIndex: u32,
@@ -794,12 +794,12 @@ mod Windows {
         #[arch(X86)]
         struct tagRASDIALPARAMSW {
             dwSize: u32,
-            szEntryName: [WCHAR; 257],
-            szPhoneNumber: [WCHAR; 129],
-            szCallbackNumber: [WCHAR; 129],
-            szUserName: [WCHAR; 257],
-            szPassword: [WCHAR; 257],
-            szDomain: [WCHAR; 16],
+            szEntryName: [u16; 257],
+            szPhoneNumber: [u16; 129],
+            szCallbackNumber: [u16; 129],
+            szUserName: [u16; 257],
+            szPassword: [u16; 257],
+            szDomain: [u16; 16],
             dwSubEntry: u32,
             dwCallbackId: ULONG_PTR,
             dwIfIndex: u32,
@@ -809,12 +809,12 @@ mod Windows {
         #[arch(X64 | Arm64)]
         struct tagRASDIALPARAMSW {
             dwSize: u32,
-            szEntryName: [WCHAR; 257],
-            szPhoneNumber: [WCHAR; 129],
-            szCallbackNumber: [WCHAR; 129],
-            szUserName: [WCHAR; 257],
-            szPassword: [WCHAR; 257],
-            szDomain: [WCHAR; 16],
+            szEntryName: [u16; 257],
+            szPhoneNumber: [u16; 129],
+            szCallbackNumber: [u16; 129],
+            szUserName: [u16; 257],
+            szPassword: [u16; 257],
+            szDomain: [u16; 16],
             dwSubEntry: u32,
             dwCallbackId: ULONG_PTR,
             dwIfIndex: u32,
@@ -823,31 +823,31 @@ mod Windows {
         #[arch(X86)]
         struct tagRASEAPINFO {
             dwSizeofEapInfo: u32,
-            pbEapInfo: *mut BYTE,
+            pbEapInfo: *mut u8,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
         struct tagRASEAPINFO {
             dwSizeofEapInfo: u32,
-            pbEapInfo: *mut BYTE,
+            pbEapInfo: *mut u8,
         }
         struct tagRASEAPUSERIDENTITYA {
-            szUserName: [CHAR; 257],
+            szUserName: [i8; 257],
             dwSizeofEapInfo: u32,
-            pbEapInfo: [BYTE; 1],
+            pbEapInfo: [u8; 1],
         }
         struct tagRASEAPUSERIDENTITYW {
-            szUserName: [WCHAR; 257],
+            szUserName: [u16; 257],
             dwSizeofEapInfo: u32,
-            pbEapInfo: [BYTE; 1],
+            pbEapInfo: [u8; 1],
         }
         struct tagRASENTRYA {
             dwSize: u32,
             dwfOptions: u32,
             dwCountryID: u32,
             dwCountryCode: u32,
-            szAreaCode: [CHAR; 11],
-            szLocalPhoneNumber: [CHAR; 129],
+            szAreaCode: [i8; 11],
+            szLocalPhoneNumber: [i8; 129],
             dwAlternateOffset: u32,
             ipaddr: RASIPADDR,
             ipaddrDns: RASIPADDR,
@@ -857,15 +857,15 @@ mod Windows {
             dwFrameSize: u32,
             dwfNetProtocols: u32,
             dwFramingProtocol: u32,
-            szScript: [CHAR; 260],
-            szAutodialDll: [CHAR; 260],
-            szAutodialFunc: [CHAR; 260],
-            szDeviceType: [CHAR; 17],
-            szDeviceName: [CHAR; 129],
-            szX25PadType: [CHAR; 33],
-            szX25Address: [CHAR; 201],
-            szX25Facilities: [CHAR; 201],
-            szX25UserData: [CHAR; 201],
+            szScript: [i8; 260],
+            szAutodialDll: [i8; 260],
+            szAutodialFunc: [i8; 260],
+            szDeviceType: [i8; 17],
+            szDeviceName: [i8; 129],
+            szX25PadType: [i8; 33],
+            szX25Address: [i8; 201],
+            szX25Facilities: [i8; 201],
+            szX25UserData: [i8; 201],
             dwChannels: u32,
             dwReserved1: u32,
             dwReserved2: u32,
@@ -880,14 +880,14 @@ mod Windows {
             dwEncryptionType: u32,
             dwCustomAuthKey: u32,
             guidId: GUID,
-            szCustomDialDll: [CHAR; 260],
+            szCustomDialDll: [i8; 260],
             dwVpnStrategy: u32,
             dwfOptions2: u32,
             dwfOptions3: u32,
-            szDnsSuffix: [CHAR; 256],
+            szDnsSuffix: [i8; 256],
             dwTcpWindowSize: u32,
-            szPrerequisitePbk: [CHAR; 260],
-            szPrerequisiteEntry: [CHAR; 257],
+            szPrerequisitePbk: [i8; 260],
+            szPrerequisiteEntry: [i8; 257],
             dwRedialCount: u32,
             dwRedialPause: u32,
             ipv6addrDns: RASIPV6ADDR,
@@ -897,8 +897,8 @@ mod Windows {
             ipv6addr: RASIPV6ADDR,
             dwIPv6PrefixLength: u32,
             dwNetworkOutageTime: u32,
-            szIDi: [CHAR; 257],
-            szIDr: [CHAR; 257],
+            szIDi: [i8; 257],
+            szIDr: [i8; 257],
             fIsImsConfig: BOOL,
             IdiType: IKEV2_ID_PAYLOAD_TYPE,
             IdrType: IKEV2_ID_PAYLOAD_TYPE,
@@ -906,23 +906,23 @@ mod Windows {
         }
         struct tagRASENTRYNAMEA {
             dwSize: u32,
-            szEntryName: [CHAR; 257],
+            szEntryName: [i8; 257],
             dwFlags: u32,
-            szPhonebookPath: [CHAR; 261],
+            szPhonebookPath: [i8; 261],
         }
         struct tagRASENTRYNAMEW {
             dwSize: u32,
-            szEntryName: [WCHAR; 257],
+            szEntryName: [u16; 257],
             dwFlags: u32,
-            szPhonebookPath: [WCHAR; 261],
+            szPhonebookPath: [u16; 261],
         }
         struct tagRASENTRYW {
             dwSize: u32,
             dwfOptions: u32,
             dwCountryID: u32,
             dwCountryCode: u32,
-            szAreaCode: [WCHAR; 11],
-            szLocalPhoneNumber: [WCHAR; 129],
+            szAreaCode: [u16; 11],
+            szLocalPhoneNumber: [u16; 129],
             dwAlternateOffset: u32,
             ipaddr: RASIPADDR,
             ipaddrDns: RASIPADDR,
@@ -932,15 +932,15 @@ mod Windows {
             dwFrameSize: u32,
             dwfNetProtocols: u32,
             dwFramingProtocol: u32,
-            szScript: [WCHAR; 260],
-            szAutodialDll: [WCHAR; 260],
-            szAutodialFunc: [WCHAR; 260],
-            szDeviceType: [WCHAR; 17],
-            szDeviceName: [WCHAR; 129],
-            szX25PadType: [WCHAR; 33],
-            szX25Address: [WCHAR; 201],
-            szX25Facilities: [WCHAR; 201],
-            szX25UserData: [WCHAR; 201],
+            szScript: [u16; 260],
+            szAutodialDll: [u16; 260],
+            szAutodialFunc: [u16; 260],
+            szDeviceType: [u16; 17],
+            szDeviceName: [u16; 129],
+            szX25PadType: [u16; 33],
+            szX25Address: [u16; 201],
+            szX25Facilities: [u16; 201],
+            szX25UserData: [u16; 201],
             dwChannels: u32,
             dwReserved1: u32,
             dwReserved2: u32,
@@ -955,14 +955,14 @@ mod Windows {
             dwEncryptionType: u32,
             dwCustomAuthKey: u32,
             guidId: GUID,
-            szCustomDialDll: [WCHAR; 260],
+            szCustomDialDll: [u16; 260],
             dwVpnStrategy: u32,
             dwfOptions2: u32,
             dwfOptions3: u32,
-            szDnsSuffix: [WCHAR; 256],
+            szDnsSuffix: [u16; 256],
             dwTcpWindowSize: u32,
-            szPrerequisitePbk: [WCHAR; 260],
-            szPrerequisiteEntry: [WCHAR; 257],
+            szPrerequisitePbk: [u16; 260],
+            szPrerequisiteEntry: [u16; 257],
             dwRedialCount: u32,
             dwRedialPause: u32,
             ipv6addrDns: RASIPV6ADDR,
@@ -972,8 +972,8 @@ mod Windows {
             ipv6addr: RASIPV6ADDR,
             dwIPv6PrefixLength: u32,
             dwNetworkOutageTime: u32,
-            szIDi: [WCHAR; 257],
-            szIDr: [WCHAR; 257],
+            szIDi: [u16; 257],
+            szIDr: [u16; 257],
             fIsImsConfig: BOOL,
             IdiType: IKEV2_ID_PAYLOAD_TYPE,
             IdrType: IKEV2_ID_PAYLOAD_TYPE,
@@ -982,7 +982,7 @@ mod Windows {
         struct tagRASIPXW {
             dwSize: u32,
             dwError: u32,
-            szIpxAddress: [WCHAR; 22],
+            szIpxAddress: [u16; 22],
         }
         struct tagRASPPPCCP {
             dwSize: u32,
@@ -995,31 +995,31 @@ mod Windows {
         struct tagRASPPPIPA {
             dwSize: u32,
             dwError: u32,
-            szIpAddress: [CHAR; 16],
-            szServerIpAddress: [CHAR; 16],
+            szIpAddress: [i8; 16],
+            szServerIpAddress: [i8; 16],
             dwOptions: u32,
             dwServerOptions: u32,
         }
         struct tagRASPPPIPV6 {
             dwSize: u32,
             dwError: u32,
-            bLocalInterfaceIdentifier: [BYTE; 8],
-            bPeerInterfaceIdentifier: [BYTE; 8],
-            bLocalCompressionProtocol: [BYTE; 2],
-            bPeerCompressionProtocol: [BYTE; 2],
+            bLocalInterfaceIdentifier: [u8; 8],
+            bPeerInterfaceIdentifier: [u8; 8],
+            bLocalCompressionProtocol: [u8; 2],
+            bPeerCompressionProtocol: [u8; 2],
         }
         struct tagRASPPPIPW {
             dwSize: u32,
             dwError: u32,
-            szIpAddress: [WCHAR; 16],
-            szServerIpAddress: [WCHAR; 16],
+            szIpAddress: [u16; 16],
+            szServerIpAddress: [u16; 16],
             dwOptions: u32,
             dwServerOptions: u32,
         }
         struct tagRASPPPIPXA {
             dwSize: u32,
             dwError: u32,
-            szIpxAddress: [CHAR; 22],
+            szIpxAddress: [i8; 22],
         }
         struct tagRASPPPLCPA {
             dwSize: u32,
@@ -1034,7 +1034,7 @@ mod Windows {
             fMultilink: BOOL,
             dwTerminateReason: u32,
             dwServerTerminateReason: u32,
-            szReplyMessage: [CHAR; 1024],
+            szReplyMessage: [i8; 1024],
             dwOptions: u32,
             dwServerOptions: u32,
         }
@@ -1051,7 +1051,7 @@ mod Windows {
             fMultilink: BOOL,
             dwTerminateReason: u32,
             dwServerTerminateReason: u32,
-            szReplyMessage: [WCHAR; 1024],
+            szReplyMessage: [u16; 1024],
             dwOptions: u32,
             dwServerOptions: u32,
         }
@@ -1059,17 +1059,17 @@ mod Windows {
             dwSize: u32,
             dwError: u32,
             dwNetBiosError: u32,
-            szNetBiosError: [CHAR; 17],
-            szWorkstationName: [CHAR; 17],
-            bLana: BYTE,
+            szNetBiosError: [i8; 17],
+            szWorkstationName: [i8; 17],
+            bLana: u8,
         }
         struct tagRASPPPNBFW {
             dwSize: u32,
             dwError: u32,
             dwNetBiosError: u32,
-            szNetBiosError: [WCHAR; 17],
-            szWorkstationName: [WCHAR; 17],
-            bLana: BYTE,
+            szNetBiosError: [u16; 17],
+            szWorkstationName: [u16; 17],
+            bLana: u8,
         }
         #[repr(i32)]
         enum tagRASPROJECTION {
@@ -1084,17 +1084,17 @@ mod Windows {
         struct tagRASSUBENTRYA {
             dwSize: u32,
             dwfFlags: u32,
-            szDeviceType: [CHAR; 17],
-            szDeviceName: [CHAR; 129],
-            szLocalPhoneNumber: [CHAR; 129],
+            szDeviceType: [i8; 17],
+            szDeviceName: [i8; 129],
+            szLocalPhoneNumber: [i8; 129],
             dwAlternateOffset: u32,
         }
         struct tagRASSUBENTRYW {
             dwSize: u32,
             dwfFlags: u32,
-            szDeviceType: [WCHAR; 17],
-            szDeviceName: [WCHAR; 129],
-            szLocalPhoneNumber: [WCHAR; 129],
+            szDeviceType: [u16; 17],
+            szDeviceName: [u16; 129],
+            szLocalPhoneNumber: [u16; 129],
             dwAlternateOffset: u32,
         }
         struct tagRASTUNNELENDPOINT {

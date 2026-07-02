@@ -11,12 +11,12 @@ mod Windows {
         #[guid(0xb722bcca_4e68_101b_a2bc_00aa00404770)]
         interface IContinueCallback: IUnknown {
             fn FContinue(&self) -> HRESULT;
-            fn FContinuePrinting(&self, nCntPrinted: LONG, nCurPage: LONG, pwszPrintStatus: *const u16) -> HRESULT;
+            fn FContinuePrinting(&self, nCntPrinted: i32, nCurPage: i32, pwszPrintStatus: *const u16) -> HRESULT;
         }
         #[guid(0xb722bcc8_4e68_101b_a2bc_00aa00404770)]
         interface IEnumOleDocumentViews: IUnknown {
-            fn Next(&self, cViews: ULONG, rgpView: *mut IOleDocumentView, pcFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, cViews: ULONG) -> HRESULT;
+            fn Next(&self, cViews: u32, rgpView: *mut IOleDocumentView, pcFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, cViews: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumOleDocumentViews) -> HRESULT;
         }
@@ -30,7 +30,7 @@ mod Windows {
         const INSTALL_SCOPE_USER: u32 = 2;
         #[guid(0xb722bccb_4e68_101b_a2bc_00aa00404770)]
         interface IOleCommandTarget: IUnknown {
-            fn QueryStatus(&self, pguidCmdGroup: *const GUID, cCmds: ULONG, #[in] #[out] prgCmds: [OLECMD; 0], #[in] #[out] pCmdText: *mut OLECMDTEXT) -> HRESULT;
+            fn QueryStatus(&self, pguidCmdGroup: *const GUID, cCmds: u32, #[in] #[out] prgCmds: [OLECMD; 0], #[in] #[out] pCmdText: *mut OLECMDTEXT) -> HRESULT;
             fn Exec(&self, pguidCmdGroup: *const GUID, nCmdID: u32, nCmdexecopt: u32, pvaIn: *const VARIANT, #[in] #[out] pvaOut: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xb722bcc5_4e68_101b_a2bc_00aa00404770)]
@@ -61,9 +61,9 @@ mod Windows {
         }
         #[guid(0xb722bcc9_4e68_101b_a2bc_00aa00404770)]
         interface IPrint: IUnknown {
-            fn SetInitialPageNum(&self, nFirstPage: LONG) -> HRESULT;
-            fn GetPageInfo(&self, pnFirstPage: *mut LONG, pcPages: *mut LONG) -> HRESULT;
-            fn Print(&self, grfFlags: u32, #[in] #[out] pptd: *mut *mut DVTARGETDEVICE, #[in] #[out] ppPageSet: *mut *mut PAGESET, #[in] #[out] pstgmOptions: *mut STGMEDIUM, pcallback: IContinueCallback, nFirstPage: LONG, pcPagesPrinted: *mut LONG, pnLastPage: *mut LONG) -> HRESULT;
+            fn SetInitialPageNum(&self, nFirstPage: i32) -> HRESULT;
+            fn GetPageInfo(&self, pnFirstPage: *mut i32, pcPages: *mut i32) -> HRESULT;
+            fn Print(&self, grfFlags: u32, #[in] #[out] pptd: *mut *mut DVTARGETDEVICE, #[in] #[out] ppPageSet: *mut *mut PAGESET, #[in] #[out] pstgmOptions: *mut STGMEDIUM, pcallback: IContinueCallback, nFirstPage: i32, pcPagesPrinted: *mut i32, pnLastPage: *mut i32) -> HRESULT;
         }
         #[guid(0xd81f90a3_8156_44f7_ad28_5abb87003274)]
         interface IProtectFocus: IUnknown {
@@ -73,11 +73,11 @@ mod Windows {
         interface IProtectedModeMenuServices: IUnknown {
             fn CreateMenu(&self, phMenu: *mut HMENU) -> HRESULT;
             fn LoadMenu(&self, pszModuleName: PCWSTR, pszMenuName: PCWSTR, phMenu: *mut HMENU) -> HRESULT;
-            fn LoadMenuID(&self, pszModuleName: PCWSTR, wResourceID: WORD, phMenu: *mut HMENU) -> HRESULT;
+            fn LoadMenuID(&self, pszModuleName: PCWSTR, wResourceID: u16, phMenu: *mut HMENU) -> HRESULT;
         }
         #[guid(0x41b68150_904c_4e17_a0ba_a438182e359d)]
         interface IZoomEvents: IUnknown {
-            fn OnZoomPercentChanged(&self, ulZoomPercent: ULONG) -> HRESULT;
+            fn OnZoomPercentChanged(&self, ulZoomPercent: u32) -> HRESULT;
         }
         type LPCONTINUECALLBACK = IContinueCallback;
         type LPENUMOLEDOCUMENTVIEWS = IEnumOleDocumentViews;
@@ -131,7 +131,7 @@ mod Windows {
         const MSOCMDTEXTF_NONE: u32 = 0;
         const MSOCMDTEXTF_STATUS: u32 = 2;
         struct OLECMD {
-            cmdID: ULONG,
+            cmdID: u32,
             cmdf: u32,
         }
         const OLECMDARGINDEX_ACTIVEXINSTALL_CLSID: u32 = 2;
@@ -345,8 +345,8 @@ mod Windows {
         }
         struct OLECMDTEXT {
             cmdtextf: u32,
-            cwActual: ULONG,
-            cwBuf: ULONG,
+            cwActual: u32,
+            cwBuf: u32,
             rgwz: [u16; 1],
         }
         #[repr(i32)]
@@ -364,14 +364,14 @@ mod Windows {
             PAGEACTION_UI_SILENT = 3,
         }
         struct PAGERANGE {
-            nFromPage: LONG,
-            nToPage: LONG,
+            nFromPage: i32,
+            nToPage: i32,
         }
         struct PAGESET {
-            cbStruct: ULONG,
+            cbStruct: u32,
             fOddPages: BOOL,
             fEvenPages: BOOL,
-            cPageRange: ULONG,
+            cPageRange: u32,
             rgPages: [PAGERANGE; 1],
         }
         const PAGESET_TOLASTPAGE: u32 = 65535;

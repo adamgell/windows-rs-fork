@@ -28,72 +28,72 @@ mod Windows {
         const EVENT_ENABLE_PROPERTY_STACK_TRACE: u32 = 4;
         const EVENT_ENABLE_PROPERTY_TS_ID: u32 = 2;
         struct EVENT_EXTENDED_ITEM_EVENT_KEY {
-            Key: ULONG64,
+            Key: u64,
         }
         struct EVENT_EXTENDED_ITEM_INSTANCE {
-            InstanceId: ULONG,
-            ParentInstanceId: ULONG,
+            InstanceId: u32,
+            ParentInstanceId: u32,
             ParentGuid: GUID,
         }
         struct EVENT_EXTENDED_ITEM_PEBS_INDEX {
-            PebsIndex: ULONG64,
+            PebsIndex: u64,
         }
         struct EVENT_EXTENDED_ITEM_PMC_COUNTERS {
-            Counter: [ULONG64; 1],
+            Counter: [u64; 1],
         }
         struct EVENT_EXTENDED_ITEM_PROCESS_START_KEY {
-            ProcessStartKey: ULONG64,
+            ProcessStartKey: u64,
         }
         struct EVENT_EXTENDED_ITEM_RELATED_ACTIVITYID {
             RelatedActivityId: GUID,
         }
         struct EVENT_EXTENDED_ITEM_STACK_KEY32 {
-            MatchId: ULONG64,
-            StackKey: ULONG,
-            Padding: ULONG,
+            MatchId: u64,
+            StackKey: u32,
+            Padding: u32,
         }
         struct EVENT_EXTENDED_ITEM_STACK_KEY64 {
-            MatchId: ULONG64,
-            StackKey: ULONG64,
+            MatchId: u64,
+            StackKey: u64,
         }
         struct EVENT_EXTENDED_ITEM_STACK_TRACE32 {
-            MatchId: ULONG64,
-            Address: [ULONG; 1],
+            MatchId: u64,
+            Address: [u32; 1],
         }
         struct EVENT_EXTENDED_ITEM_STACK_TRACE64 {
-            MatchId: ULONG64,
-            Address: [ULONG64; 1],
+            MatchId: u64,
+            Address: [u64; 1],
         }
         struct EVENT_EXTENDED_ITEM_TS_ID {
-            SessionId: ULONG,
+            SessionId: u32,
         }
         struct EVENT_HEADER {
-            Size: USHORT,
-            HeaderType: USHORT,
-            Flags: USHORT,
-            EventProperty: USHORT,
-            ThreadId: ULONG,
-            ProcessId: ULONG,
+            Size: u16,
+            HeaderType: u16,
+            Flags: u16,
+            EventProperty: u16,
+            ThreadId: u32,
+            ProcessId: u32,
             TimeStamp: LARGE_INTEGER,
             ProviderId: GUID,
             EventDescriptor: EVENT_DESCRIPTOR,
             Anonymous: union {
                 Anonymous: struct {
-                    KernelTime: ULONG,
-                    UserTime: ULONG,
+                    KernelTime: u32,
+                    UserTime: u32,
                 },
-                ProcessorTime: ULONG64,
+                ProcessorTime: u64,
             },
             ActivityId: GUID,
         }
         struct EVENT_HEADER_EXTENDED_DATA_ITEM {
-            Reserved1: USHORT,
-            ExtType: USHORT,
+            Reserved1: u16,
+            ExtType: u16,
             Anonymous: struct {
-                _bitfield: USHORT,
+                _bitfield: u16,
             },
-            DataSize: USHORT,
-            DataPtr: ULONGLONG,
+            DataSize: u16,
+            DataPtr: u64,
         }
         const EVENT_HEADER_EXT_TYPE_CONTAINER_ID: u32 = 16;
         const EVENT_HEADER_EXT_TYPE_CONTROL_GUID: u32 = 14;
@@ -132,18 +132,18 @@ mod Windows {
         struct EVENT_RECORD {
             EventHeader: EVENT_HEADER,
             BufferContext: ETW_BUFFER_CONTEXT,
-            ExtendedDataCount: USHORT,
-            UserDataLength: USHORT,
+            ExtendedDataCount: u16,
+            UserDataLength: u16,
             ExtendedData: PEVENT_HEADER_EXTENDED_DATA_ITEM,
             UserData: PVOID,
             UserContext: PVOID,
         }
         #[library("ADVAPI32.dll")]
-        extern fn EventAccessControl(Guid: *const GUID, Operation: ULONG, Sid: PSID, Rights: ULONG, AllowOrDeny: BOOLEAN) -> ULONG;
+        extern fn EventAccessControl(Guid: *const GUID, Operation: u32, Sid: PSID, Rights: u32, AllowOrDeny: BOOLEAN) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn EventAccessQuery(Guid: *const GUID, #[out] #[opt] Buffer: PSECURITY_DESCRIPTOR, #[in] #[out] BufferSize: *mut ULONG) -> ULONG;
+        extern fn EventAccessQuery(Guid: *const GUID, #[out] #[opt] Buffer: PSECURITY_DESCRIPTOR, #[in] #[out] BufferSize: *mut u32) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn EventAccessRemove(Guid: *const GUID) -> ULONG;
+        extern fn EventAccessRemove(Guid: *const GUID) -> u32;
         type PCEVENT_RECORD = *const EVENT_RECORD;
         type PEVENT_EXTENDED_ITEM_EVENT_KEY = *mut EVENT_EXTENDED_ITEM_EVENT_KEY;
         type PEVENT_EXTENDED_ITEM_INSTANCE = *mut EVENT_EXTENDED_ITEM_INSTANCE;

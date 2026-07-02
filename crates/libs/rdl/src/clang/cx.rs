@@ -960,12 +960,16 @@ impl Type {
                     // record's public name or a distinct alias, the reference is by
                     // the typedef's name, which resolves within the flat namespace.
                     // (`LSTATUS` is the sole remap — the Win32 error-code domain.)
-                    let name = error_code_typedef(&name).unwrap_or(&name);
-                    if let Some(scalar) = scalar_alias(name) {
-                        // An opinionated scalar collapse (`DWORD` -> u32) applied globally.
+                    if let Some(remapped) = error_code_typedef(&name) {
+                        metadata::Type::value_named(parser.namespace, remapped)
+                    } else if let Some(scalar) = fundamental_scalar(&name) {
+                        // A pure fixed-width portability alias (`DWORD` -> u32) carries no
+                        // semantics beyond its bits; collapse it out of the canon. Every
+                        // other scalar typedef (`HFILE`, `ATOM`, `COLORREF`, `LRESULT`, …)
+                        // is preserved by name; see [`fundamental_scalar`].
                         scalar
                     } else {
-                        metadata::Type::value_named(parser.namespace, name)
+                        metadata::Type::value_named(parser.namespace, &name)
                     }
                 } else if let Some(ns) = parser.ref_map.get(&name) {
                     // Type is known in the reference metadata — use the qualified name.
@@ -1095,8 +1099,14 @@ fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
     }
 
     let canonical = ty.canonical_type();
+    is_fundamental_scalar_kind(canonical.kind()).then(|| scalar_kind_to_type(canonical.kind()))
+}
+
+/// The fundamental C builtin scalar kinds (`unsigned long`, `int`, `wchar_t`, `float`, …)
+/// that map to a Rust primitive via [`scalar_kind_to_type`].
+fn is_fundamental_scalar_kind(kind: CXTypeKind) -> bool {
     matches!(
-        canonical.kind(),
+        kind,
         CXType_Bool
             | CXType_Char_U
             | CXType_UChar
@@ -1116,7 +1126,44 @@ fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
             | CXType_Char16
             | CXType_Char32
     )
-    .then(|| scalar_kind_to_type(canonical.kind()))
+}
+
+/// The pure fixed-width integer/char *portability* typedefs — the C and Win32 spellings
+/// that name "an integer of N bits" and nothing more (`DWORD`, `WORD`, `LONG`, `UINT`,
+/// the fixed-width `INTn`/`UINTn`, the C99 `intN_t`/`uintN_t`, `WCHAR`, `CHAR`, …). Each
+/// maps to the Rust primitive of its width; `windows-bindgen` treats `DWORD` and `u32`
+/// identically, so the alias is pure noise and collapses at every use site (emitting no
+/// `type` item).
+///
+/// This is a **curated collapse-list**, and scalar typedefs are *preserved by default* —
+/// only the names listed here collapse. The determination cannot be structural: `HFILE`
+/// (`typedef int`), `ATOM` (`typedef WORD`), and `COLORREF` (`typedef DWORD`) are
+/// byte-for-byte identical to `DWORD`/`WORD` at the type level, so only the *name*
+/// distinguishes a meaningful domain type — kept as `type HFILE = i32`, `type ATOM = u16`,
+/// `type COLORREF = u32` — from pure portability noise. Pointer-sized aliases
+/// ([`pointer_sized_abi`]) and the error-code domain ([`error_code_typedef`]) are handled
+/// separately; every remaining scalar typedef (`HRESULT`, `BOOL`, `BOOLEAN`, `NTSTATUS`,
+/// the domain handles/ids, …) is preserved by name.
+///
+/// The same list backs the const-cast collapse in [`parse_named_cast`], so a typedef and
+/// any constant typed by it never disagree (e.g. `const HFILE_ERROR: HFILE`,
+/// `const INVALID_ATOM: ATOM` — both resolve because `HFILE`/`ATOM` stay named).
+pub(crate) fn fundamental_scalar(name: &str) -> Option<metadata::Type> {
+    Some(match name {
+        "BYTE" | "UCHAR" | "UINT8" | "uint8_t" => metadata::Type::U8,
+        "WORD" | "USHORT" | "WCHAR" | "UINT16" | "uint16_t" => metadata::Type::U16,
+        "DWORD" | "UINT" | "ULONG" | "DWORD32" | "UINT32" | "ULONG32" | "uint32_t" => {
+            metadata::Type::U32
+        }
+        "QWORD" | "ULONGLONG" | "DWORD64" | "UINT64" | "ULONG64" | "uint64_t" => {
+            metadata::Type::U64
+        }
+        "CHAR" | "INT8" | "int8_t" => metadata::Type::I8,
+        "SHORT" | "INT16" | "int16_t" => metadata::Type::I16,
+        "INT" | "LONG" | "INT32" | "LONG32" | "int32_t" => metadata::Type::I32,
+        "LONGLONG" | "INT64" | "LONG64" | "int64_t" => metadata::Type::I64,
+        _ => return None,
+    })
 }
 
 /// Recognises a pointer-sized integer typedef by its ABI-defined name and returns

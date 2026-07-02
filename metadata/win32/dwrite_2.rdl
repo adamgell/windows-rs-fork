@@ -8,7 +8,7 @@ mod Windows {
             baselineOriginX: FLOAT,
             baselineOriginY: FLOAT,
             runColor: DWRITE_COLOR_F,
-            paletteIndex: UINT16,
+            paletteIndex: u16,
         }
         #[repr(i32)]
         enum DWRITE_GRID_FIT_MODE {
@@ -35,7 +35,7 @@ mod Windows {
         interface IDWriteFactory2: IDWriteFactory1 {
             fn GetSystemFontFallback(&self, fontFallback: *mut IDWriteFontFallback) -> HRESULT;
             fn CreateFontFallbackBuilder(&self, fontFallbackBuilder: *mut IDWriteFontFallbackBuilder) -> HRESULT;
-            fn TranslateColorGlyphRun(&self, baselineOriginX: FLOAT, baselineOriginY: FLOAT, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] glyphRunDescription: *const DWRITE_GLYPH_RUN_DESCRIPTION, measuringMode: DWRITE_MEASURING_MODE, #[opt] worldToDeviceTransform: *const DWRITE_MATRIX, colorPaletteIndex: UINT32, colorLayers: *mut IDWriteColorGlyphRunEnumerator) -> HRESULT;
+            fn TranslateColorGlyphRun(&self, baselineOriginX: FLOAT, baselineOriginY: FLOAT, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] glyphRunDescription: *const DWRITE_GLYPH_RUN_DESCRIPTION, measuringMode: DWRITE_MEASURING_MODE, #[opt] worldToDeviceTransform: *const DWRITE_MATRIX, colorPaletteIndex: u32, colorLayers: *mut IDWriteColorGlyphRunEnumerator) -> HRESULT;
             fn CreateCustomRenderingParams(&self, gamma: FLOAT, enhancedContrast: FLOAT, grayscaleEnhancedContrast: FLOAT, clearTypeLevel: FLOAT, pixelGeometry: DWRITE_PIXEL_GEOMETRY, renderingMode: DWRITE_RENDERING_MODE, gridFitMode: DWRITE_GRID_FIT_MODE, renderingParams: *mut IDWriteRenderingParams2) -> HRESULT;
             fn CreateGlyphRunAnalysis(&self, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] transform: *const DWRITE_MATRIX, renderingMode: DWRITE_RENDERING_MODE, measuringMode: DWRITE_MEASURING_MODE, gridFitMode: DWRITE_GRID_FIT_MODE, antialiasMode: DWRITE_TEXT_ANTIALIAS_MODE, baselineOriginX: FLOAT, baselineOriginY: FLOAT, glyphRunAnalysis: *mut IDWriteGlyphRunAnalysis) -> HRESULT;
         }
@@ -46,18 +46,18 @@ mod Windows {
         #[guid(0xd8b768ff_64bc_4e66_982b_ec8e87f693f7)]
         interface IDWriteFontFace2: IDWriteFontFace1 {
             fn IsColorFont(&self) -> BOOL;
-            fn GetColorPaletteCount(&self) -> UINT32;
-            fn GetPaletteEntryCount(&self) -> UINT32;
-            fn GetPaletteEntries(&self, colorPaletteIndex: UINT32, firstEntryIndex: UINT32, entryCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] paletteEntries: *mut DWRITE_COLOR_F) -> HRESULT;
+            fn GetColorPaletteCount(&self) -> u32;
+            fn GetPaletteEntryCount(&self) -> u32;
+            fn GetPaletteEntries(&self, colorPaletteIndex: u32, firstEntryIndex: u32, entryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] paletteEntries: *mut DWRITE_COLOR_F) -> HRESULT;
             fn GetRecommendedRenderingMode(&self, fontEmSize: FLOAT, dpiX: FLOAT, dpiY: FLOAT, #[opt] transform: *const DWRITE_MATRIX, isSideways: BOOL, outlineThreshold: DWRITE_OUTLINE_THRESHOLD, measuringMode: DWRITE_MEASURING_MODE, #[opt] renderingParams: IDWriteRenderingParams, renderingMode: *mut DWRITE_RENDERING_MODE, gridFitMode: *mut DWRITE_GRID_FIT_MODE) -> HRESULT;
         }
         #[guid(0xefa008f9_f7a1_48bf_b05c_f224713cc0ff)]
         interface IDWriteFontFallback: IUnknown {
-            fn MapCharacters(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: UINT32, textLength: UINT32, #[opt] baseFontCollection: IDWriteFontCollection, #[opt] baseFamilyName: *const u16, baseWeight: DWRITE_FONT_WEIGHT, baseStyle: DWRITE_FONT_STYLE, baseStretch: DWRITE_FONT_STRETCH, mappedLength: *mut UINT32, mappedFont: *mut IDWriteFont, scale: *mut FLOAT) -> HRESULT;
+            fn MapCharacters(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: u32, textLength: u32, #[opt] baseFontCollection: IDWriteFontCollection, #[opt] baseFamilyName: *const u16, baseWeight: DWRITE_FONT_WEIGHT, baseStyle: DWRITE_FONT_STYLE, baseStretch: DWRITE_FONT_STRETCH, mappedLength: *mut u32, mappedFont: *mut IDWriteFont, scale: *mut FLOAT) -> HRESULT;
         }
         #[guid(0xfd882d06_8aba_4fb8_b849_8be8b73e14de)]
         interface IDWriteFontFallbackBuilder: IUnknown {
-            fn AddMapping(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ranges: *const DWRITE_UNICODE_RANGE, rangesCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] targetFamilyNames: *const *const WCHAR, targetFamilyNamesCount: UINT32, #[opt] fontCollection: IDWriteFontCollection, #[opt] localeName: *const WCHAR, #[opt] baseFamilyName: *const WCHAR, scale: FLOAT) -> HRESULT;
+            fn AddMapping(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ranges: *const DWRITE_UNICODE_RANGE, rangesCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] targetFamilyNames: *const *const u16, targetFamilyNamesCount: u32, #[opt] fontCollection: IDWriteFontCollection, #[opt] localeName: *const u16, #[opt] baseFamilyName: *const u16, scale: FLOAT) -> HRESULT;
             fn AddMappings(&self, fontFallback: IDWriteFontFallback) -> HRESULT;
             fn CreateFontFallback(&self, fontFallback: *mut IDWriteFontFallback) -> HRESULT;
         }
@@ -68,8 +68,8 @@ mod Windows {
         #[guid(0x553a9ff3_5693_4df7_b52b_74806f7f2eb9)]
         interface IDWriteTextAnalyzer2: IDWriteTextAnalyzer1 {
             fn GetGlyphOrientationTransform(&self, glyphOrientationAngle: DWRITE_GLYPH_ORIENTATION_ANGLE, isSideways: BOOL, originX: FLOAT, originY: FLOAT, transform: *mut DWRITE_MATRIX) -> HRESULT;
-            fn GetTypographicFeatures(&self, fontFace: IDWriteFontFace, scriptAnalysis: DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, maxTagCount: UINT32, actualTagCount: *mut UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] tags: *mut DWRITE_FONT_FEATURE_TAG) -> HRESULT;
-            fn CheckTypographicFeature(&self, fontFace: IDWriteFontFace, scriptAnalysis: DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const WCHAR, featureTag: DWRITE_FONT_FEATURE_TAG, glyphCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] glyphIndices: *const UINT16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] featureApplies: *mut UINT8) -> HRESULT;
+            fn GetTypographicFeatures(&self, fontFace: IDWriteFontFace, scriptAnalysis: DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const u16, maxTagCount: u32, actualTagCount: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] tags: *mut DWRITE_FONT_FEATURE_TAG) -> HRESULT;
+            fn CheckTypographicFeature(&self, fontFace: IDWriteFontFace, scriptAnalysis: DWRITE_SCRIPT_ANALYSIS, #[opt] localeName: *const u16, featureTag: DWRITE_FONT_FEATURE_TAG, glyphCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] glyphIndices: *const u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] featureApplies: *mut u8) -> HRESULT;
         }
         #[guid(0x5f174b49_0d8b_4cfb_8bca_f1cce9d06c67)]
         interface IDWriteTextFormat1: IDWriteTextFormat {

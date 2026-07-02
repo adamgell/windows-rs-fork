@@ -4,10 +4,10 @@ mod Windows {
         const ABOVE_NORMAL_PRIORITY_CLASS: u32 = 32768;
         type ACTCTX = ACTCTXA;
         struct ACTCTXA {
-            cbSize: ULONG,
+            cbSize: u32,
             dwFlags: u32,
             lpSource: LPCSTR,
-            wProcessorArchitecture: USHORT,
+            wProcessorArchitecture: u16,
             wLangId: LANGID,
             lpAssemblyDirectory: LPCSTR,
             lpResourceName: LPCSTR,
@@ -15,10 +15,10 @@ mod Windows {
             hModule: HMODULE,
         }
         struct ACTCTXW {
-            cbSize: ULONG,
+            cbSize: u32,
             dwFlags: u32,
             lpSource: LPCWSTR,
-            wProcessorArchitecture: USHORT,
+            wProcessorArchitecture: u16,
             wLangId: LANGID,
             lpAssemblyDirectory: LPCWSTR,
             lpResourceName: LPCWSTR,
@@ -34,37 +34,37 @@ mod Windows {
         const ACTCTX_FLAG_SET_PROCESS_DEFAULT: u32 = 16;
         const ACTCTX_FLAG_SOURCE_IS_ASSEMBLYREF: u32 = 64;
         struct ACTCTX_SECTION_KEYED_DATA {
-            cbSize: ULONG,
-            ulDataFormatVersion: ULONG,
+            cbSize: u32,
+            ulDataFormatVersion: u32,
             lpData: PVOID,
-            ulLength: ULONG,
+            ulLength: u32,
             lpSectionGlobalData: PVOID,
-            ulSectionGlobalDataLength: ULONG,
+            ulSectionGlobalDataLength: u32,
             lpSectionBase: PVOID,
-            ulSectionTotalLength: ULONG,
+            ulSectionTotalLength: u32,
             hActCtx: HANDLE,
-            ulAssemblyRosterIndex: ULONG,
-            ulFlags: ULONG,
+            ulAssemblyRosterIndex: u32,
+            ulFlags: u32,
             AssemblyMetadata: ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA,
         }
         struct ACTCTX_SECTION_KEYED_DATA_2600 {
-            cbSize: ULONG,
-            ulDataFormatVersion: ULONG,
+            cbSize: u32,
+            ulDataFormatVersion: u32,
             lpData: PVOID,
-            ulLength: ULONG,
+            ulLength: u32,
             lpSectionGlobalData: PVOID,
-            ulSectionGlobalDataLength: ULONG,
+            ulSectionGlobalDataLength: u32,
             lpSectionBase: PVOID,
-            ulSectionTotalLength: ULONG,
+            ulSectionTotalLength: u32,
             hActCtx: HANDLE,
-            ulAssemblyRosterIndex: ULONG,
+            ulAssemblyRosterIndex: u32,
         }
         struct ACTCTX_SECTION_KEYED_DATA_ASSEMBLY_METADATA {
             lpInformation: PVOID,
             lpSectionBase: PVOID,
-            ulSectionLength: ULONG,
+            ulSectionLength: u32,
             lpSectionGlobalDataBase: PVOID,
-            ulSectionGlobalDataLength: ULONG,
+            ulSectionGlobalDataLength: u32,
         }
         struct ACTIVATION_CONTEXT_BASIC_INFORMATION {
             hActCtx: HANDLE,
@@ -92,7 +92,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn AddAtomW(#[opt] lpString: PCWSTR) -> ATOM;
         #[library("ADVAPI32.dll")]
-        extern fn AddConditionalAce(#[in] #[out] pAcl: *mut ACL, dwAceRevision: u32, AceFlags: u32, AceType: UCHAR, AccessMask: u32, pSid: PSID, ConditionStr: *const WCHAR, ReturnLength: *mut u32) -> BOOL;
+        extern fn AddConditionalAce(#[in] #[out] pAcl: *mut ACL, dwAceRevision: u32, AceFlags: u32, AceType: u8, AccessMask: u32, pSid: PSID, ConditionStr: *const u16, ReturnLength: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn AddIntegrityLabelToBoundaryDescriptor(#[in] #[out] BoundaryDescriptor: *mut HANDLE, IntegrityLabel: PSID) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -153,17 +153,17 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn BackupEventLogW(hEventLog: HANDLE, lpBackupFileName: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn BackupRead(hFile: HANDLE, lpBuffer: *mut BYTE, nNumberOfBytesToRead: u32, lpNumberOfBytesRead: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
+        extern fn BackupRead(hFile: HANDLE, lpBuffer: *mut u8, nNumberOfBytesToRead: u32, lpNumberOfBytesRead: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn BackupSeek(hFile: HANDLE, dwLowBytesToSeek: u32, dwHighBytesToSeek: u32, lpdwLowByteSeeked: *mut u32, lpdwHighByteSeeked: *mut u32, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn BackupWrite(hFile: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const BYTE, nNumberOfBytesToWrite: u32, lpNumberOfBytesWritten: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
+        extern fn BackupWrite(hFile: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const u8, nNumberOfBytesToWrite: u32, lpNumberOfBytesWritten: *mut u32, bAbort: BOOL, bProcessSecurity: BOOL, #[in] #[out] lpContext: *mut LPVOID) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn BeginUpdateResourceA(pFileName: PCSTR, bDeleteExistingResources: BOOL) -> HANDLE;
         #[library("KERNEL32.dll")]
         extern fn BeginUpdateResourceW(pFileName: PCWSTR, bDeleteExistingResources: BOOL) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn BindIoCompletionCallback(FileHandle: HANDLE, Function: LPOVERLAPPED_COMPLETION_ROUTINE, Flags: ULONG) -> BOOL;
+        extern fn BindIoCompletionCallback(FileHandle: HANDLE, Function: LPOVERLAPPED_COMPLETION_ROUTINE, Flags: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn BuildCommDCBA(lpDef: PCSTR, lpDCB: *mut DCB) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -205,17 +205,17 @@ mod Windows {
         const CLRRTS: u32 = 4;
         struct COMMCONFIG {
             dwSize: u32,
-            wVersion: WORD,
-            wReserved: WORD,
+            wVersion: u16,
+            wReserved: u16,
             dcb: DCB,
             dwProviderSubType: u32,
             dwProviderOffset: u32,
             dwProviderSize: u32,
-            wcProviderData: [WCHAR; 1],
+            wcProviderData: [u16; 1],
         }
         struct COMMPROP {
-            wPacketLength: WORD,
-            wPacketVersion: WORD,
+            wPacketLength: u16,
+            wPacketVersion: u16,
             dwServiceMask: u32,
             dwReserved1: u32,
             dwMaxTxQueue: u32,
@@ -225,13 +225,13 @@ mod Windows {
             dwProvCapabilities: u32,
             dwSettableParams: u32,
             dwSettableBaud: u32,
-            wSettableData: WORD,
-            wSettableStopParity: WORD,
+            wSettableData: u16,
+            wSettableStopParity: u16,
             dwCurrentTxQueue: u32,
             dwCurrentRxQueue: u32,
             dwProvSpec1: u32,
             dwProvSpec2: u32,
-            wcProvChar: [WCHAR; 1],
+            wcProvChar: [u16; 1],
         }
         const COMMPROP_INITIALIZED: u32 = 3879531822;
         struct COMMTIMEOUTS {
@@ -275,8 +275,8 @@ mod Windows {
             pProgressRoutine: PCOPYFILE2_PROGRESS_ROUTINE,
             pvCallbackContext: PVOID,
             dwCopyFlagsV2: u32,
-            ioDesiredSize: ULONG,
-            ioDesiredRate: ULONG,
+            ioDesiredSize: u32,
+            ioDesiredRate: u32,
             pProgressRoutineOld: LPPROGRESS_ROUTINE,
             SourceOplockKeys: PCOPYFILE2_CREATE_OPLOCK_KEYS,
             reserved: [PVOID; 6],
@@ -461,7 +461,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn CreateActCtxW(pActCtx: *const ACTCTXW) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateBoundaryDescriptorA(Name: PCSTR, Flags: ULONG) -> HANDLE;
+        extern fn CreateBoundaryDescriptorA(Name: PCSTR, Flags: u32) -> HANDLE;
         #[library("KERNEL32.dll")]
         extern fn CreateDirectoryExA(lpTemplateDirectory: PCSTR, lpNewDirectory: PCSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -479,9 +479,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn CreateFileMappingNumaA(hFile: HANDLE, #[opt] lpFileMappingAttributes: *const SECURITY_ATTRIBUTES, flProtect: u32, dwMaximumSizeHigh: u32, dwMaximumSizeLow: u32, #[opt] lpName: PCSTR, nndPreferred: u32) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateFileTransactedA(lpFileName: PCSTR, dwDesiredAccess: u32, dwShareMode: u32, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, dwCreationDisposition: u32, dwFlagsAndAttributes: u32, #[opt] hTemplateFile: HANDLE, hTransaction: HANDLE, #[opt] pusMiniVersion: *const USHORT, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtendedParameter: *const void) -> HANDLE;
+        extern fn CreateFileTransactedA(lpFileName: PCSTR, dwDesiredAccess: u32, dwShareMode: u32, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, dwCreationDisposition: u32, dwFlagsAndAttributes: u32, #[opt] hTemplateFile: HANDLE, hTransaction: HANDLE, #[opt] pusMiniVersion: *const u16, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtendedParameter: *const void) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateFileTransactedW(lpFileName: PCWSTR, dwDesiredAccess: u32, dwShareMode: u32, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, dwCreationDisposition: u32, dwFlagsAndAttributes: u32, #[opt] hTemplateFile: HANDLE, hTransaction: HANDLE, #[opt] pusMiniVersion: *const USHORT, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtendedParameter: *const void) -> HANDLE;
+        extern fn CreateFileTransactedW(lpFileName: PCWSTR, dwDesiredAccess: u32, dwShareMode: u32, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, dwCreationDisposition: u32, dwFlagsAndAttributes: u32, #[opt] hTemplateFile: HANDLE, hTransaction: HANDLE, #[opt] pusMiniVersion: *const u16, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtendedParameter: *const void) -> HANDLE;
         #[library("KERNEL32.dll")]
         extern fn CreateHardLinkA(lpFileName: PCSTR, lpExistingFileName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpSecurityAttributes: *const SECURITY_ATTRIBUTES) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -493,7 +493,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn CreateJobObjectA(#[opt] lpJobAttributes: *const SECURITY_ATTRIBUTES, #[opt] lpName: PCSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateJobSet(NumJob: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] UserJobSet: *const JOB_SET_ARRAY, Flags: ULONG) -> BOOL;
+        extern fn CreateJobSet(NumJob: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] UserJobSet: *const JOB_SET_ARRAY, Flags: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn CreateMailslotA(lpName: PCSTR, nMaxMessageSize: u32, lReadTimeout: u32, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES) -> HANDLE;
         #[library("KERNEL32.dll")]
@@ -507,9 +507,9 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CreateProcessWithTokenW(hToken: HANDLE, dwLogonFlags: u32, #[opt] lpApplicationName: PCWSTR, #[in] #[out] #[opt] lpCommandLine: PWSTR, dwCreationFlags: u32, #[opt] lpEnvironment: *const void, #[opt] lpCurrentDirectory: PCWSTR, lpStartupInfo: *const STARTUPINFOW, lpProcessInformation: *mut PROCESS_INFORMATION) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn CreateSemaphoreA(#[opt] lpSemaphoreAttributes: *const SECURITY_ATTRIBUTES, lInitialCount: LONG, lMaximumCount: LONG, #[opt] lpName: PCSTR) -> HANDLE;
+        extern fn CreateSemaphoreA(#[opt] lpSemaphoreAttributes: *const SECURITY_ATTRIBUTES, lInitialCount: i32, lMaximumCount: i32, #[opt] lpName: PCSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateSemaphoreExA(#[opt] lpSemaphoreAttributes: *const SECURITY_ATTRIBUTES, lInitialCount: LONG, lMaximumCount: LONG, #[opt] lpName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: u32, dwDesiredAccess: u32) -> HANDLE;
+        extern fn CreateSemaphoreExA(#[opt] lpSemaphoreAttributes: *const SECURITY_ATTRIBUTES, lInitialCount: i32, lMaximumCount: i32, #[opt] lpName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: u32, dwDesiredAccess: u32) -> HANDLE;
         #[library("KERNEL32.dll")]
         extern fn CreateSymbolicLinkA(lpSymlinkFileName: PCSTR, lpTargetFileName: PCSTR, dwFlags: u32) -> BOOLEAN;
         #[library("KERNEL32.dll")]
@@ -538,18 +538,18 @@ mod Windows {
             DCBlength: u32,
             BaudRate: u32,
             _bitfield: u32,
-            wReserved: WORD,
-            XonLim: WORD,
-            XoffLim: WORD,
-            ByteSize: BYTE,
-            Parity: BYTE,
-            StopBits: BYTE,
+            wReserved: u16,
+            XonLim: u16,
+            XoffLim: u16,
+            ByteSize: u8,
+            Parity: u8,
+            StopBits: u8,
             XonChar: i8,
             XoffChar: i8,
             ErrorChar: i8,
             EofChar: i8,
             EvtChar: i8,
-            wReserved1: WORD,
+            wReserved1: u16,
         }
         const DDD_EXACT_MATCH_ON_REMOVE: u32 = 4;
         const DDD_LUID_BROADCAST_DRIVE: u32 = 16;
@@ -620,7 +620,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn DnsHostnameToComputerNameW(Hostname: PCWSTR, ComputerName: PWSTR, #[in] #[out] nSize: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn DosDateTimeToFileTime(wFatDate: WORD, wFatTime: WORD, lpFileTime: *mut FILETIME) -> BOOL;
+        extern fn DosDateTimeToFileTime(wFatDate: u16, wFatTime: u16, lpFileTime: *mut FILETIME) -> BOOL;
         const EFSRPC_SECURE_ONLY: u32 = 8;
         const EFS_DROP_ALTERNATE_STREAMS: u32 = 16;
         const EFS_USE_RECOVERY_KEYS: u32 = 1;
@@ -644,9 +644,9 @@ mod Windows {
         const EV_TXEMPTY: u32 = 4;
         const EXTENDED_STARTUPINFO_PRESENT: u32 = 524288;
         #[library("KERNEL32.dll")]
-        extern fn EnableProcessOptionalXStateFeatures(Features: DWORD64) -> BOOL;
+        extern fn EnableProcessOptionalXStateFeatures(Features: u64) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn EnableThreadProfiling(ThreadHandle: HANDLE, Flags: u32, HardwareCounters: DWORD64, PerformanceDataHandle: *mut HANDLE) -> u32;
+        extern fn EnableThreadProfiling(ThreadHandle: HANDLE, Flags: u32, HardwareCounters: u64, PerformanceDataHandle: *mut HANDLE) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn EncryptFileA(lpFileName: PCSTR) -> BOOL;
         #[library("ADVAPI32.dll")]
@@ -675,7 +675,7 @@ mod Windows {
         const FAIL_FAST_NO_HARD_ERROR_DLG: u32 = 2;
         const FIBER_FLAG_FLOAT_SWITCH: u32 = 1;
         struct FILE_ALIGNMENT_INFO {
-            AlignmentRequirement: ULONG,
+            AlignmentRequirement: u32,
         }
         struct FILE_ALLOCATION_INFO {
             AllocationSize: LARGE_INTEGER,
@@ -693,15 +693,15 @@ mod Windows {
         }
         const FILE_BEGIN: u32 = 0;
         struct FILE_CASE_SENSITIVE_INFO {
-            Flags: ULONG,
+            Flags: u32,
         }
         struct FILE_COMPRESSION_INFO {
             CompressedFileSize: LARGE_INTEGER,
-            CompressionFormat: WORD,
-            CompressionUnitShift: UCHAR,
-            ChunkShift: UCHAR,
-            ClusterShift: UCHAR,
-            Reserved: [UCHAR; 3],
+            CompressionFormat: u16,
+            CompressionUnitShift: u8,
+            ChunkShift: u8,
+            ClusterShift: u8,
+            Reserved: [u8; 3],
         }
         const FILE_CURRENT: u32 = 1;
         const FILE_DIR_DISALLOWED: u32 = 9;
@@ -745,18 +745,18 @@ mod Windows {
             FILE_FLUSH_NO_SYNC = 3,
         }
         struct FILE_FULL_DIR_INFO {
-            NextEntryOffset: ULONG,
-            FileIndex: ULONG,
+            NextEntryOffset: u32,
+            FileIndex: u32,
             CreationTime: LARGE_INTEGER,
             LastAccessTime: LARGE_INTEGER,
             LastWriteTime: LARGE_INTEGER,
             ChangeTime: LARGE_INTEGER,
             EndOfFile: LARGE_INTEGER,
             AllocationSize: LARGE_INTEGER,
-            FileAttributes: ULONG,
-            FileNameLength: ULONG,
-            EaSize: ULONG,
-            FileName: [WCHAR; 1],
+            FileAttributes: u32,
+            FileNameLength: u32,
+            EaSize: u32,
+            FileName: [u16; 1],
         }
         struct FILE_ID_BOTH_DIR_INFO {
             NextEntryOffset: u32,
@@ -771,9 +771,9 @@ mod Windows {
             FileNameLength: u32,
             EaSize: u32,
             ShortNameLength: CCHAR,
-            ShortName: [WCHAR; 12],
+            ShortName: [u16; 12],
             FileId: LARGE_INTEGER,
-            FileName: [WCHAR; 1],
+            FileName: [u16; 1],
         }
         struct FILE_ID_DESCRIPTOR {
             dwSize: u32,
@@ -785,23 +785,23 @@ mod Windows {
             },
         }
         struct FILE_ID_EXTD_DIR_INFO {
-            NextEntryOffset: ULONG,
-            FileIndex: ULONG,
+            NextEntryOffset: u32,
+            FileIndex: u32,
             CreationTime: LARGE_INTEGER,
             LastAccessTime: LARGE_INTEGER,
             LastWriteTime: LARGE_INTEGER,
             ChangeTime: LARGE_INTEGER,
             EndOfFile: LARGE_INTEGER,
             AllocationSize: LARGE_INTEGER,
-            FileAttributes: ULONG,
-            FileNameLength: ULONG,
-            EaSize: ULONG,
-            ReparsePointTag: ULONG,
+            FileAttributes: u32,
+            FileNameLength: u32,
+            EaSize: u32,
+            ReparsePointTag: u32,
             FileId: FILE_ID_128,
-            FileName: [WCHAR; 1],
+            FileName: [u16; 1],
         }
         struct FILE_ID_INFO {
-            VolumeSerialNumber: ULONGLONG,
+            VolumeSerialNumber: u64,
             FileId: FILE_ID_128,
         }
         #[repr(i32)]
@@ -817,34 +817,34 @@ mod Windows {
         const FILE_IS_ENCRYPTED: u32 = 1;
         struct FILE_NAME_INFO {
             FileNameLength: u32,
-            FileName: [WCHAR; 1],
+            FileName: [u16; 1],
         }
         const FILE_NAME_NORMALIZED: u32 = 0;
         const FILE_NAME_OPENED: u32 = 8;
         const FILE_READ_ONLY: u32 = 8;
         struct FILE_REMOTE_PROTOCOL_INFO {
-            StructureVersion: USHORT,
-            StructureSize: USHORT,
-            Protocol: ULONG,
-            ProtocolMajorVersion: USHORT,
-            ProtocolMinorVersion: USHORT,
-            ProtocolRevision: USHORT,
-            Reserved: USHORT,
-            Flags: ULONG,
+            StructureVersion: u16,
+            StructureSize: u16,
+            Protocol: u32,
+            ProtocolMajorVersion: u16,
+            ProtocolMinorVersion: u16,
+            ProtocolRevision: u16,
+            Reserved: u16,
+            Flags: u32,
             GenericReserved: struct {
-                Reserved: [ULONG; 8],
+                Reserved: [u32; 8],
             },
             ProtocolSpecific: union {
                 Smb2: struct {
                     Server: struct {
-                        Capabilities: ULONG,
+                        Capabilities: u32,
                     },
                     Share: struct {
-                        Capabilities: ULONG,
-                        ShareFlags: ULONG,
+                        Capabilities: u32,
+                        ShareFlags: u32,
                     },
                 },
-                Reserved: [ULONG; 16],
+                Reserved: [u32; 16],
             },
         }
         const FILE_RENAME_FLAG_POSIX_SEMANTICS: u32 = 2;
@@ -857,7 +857,7 @@ mod Windows {
             },
             RootDirectory: HANDLE,
             FileNameLength: u32,
-            FileName: [WCHAR; 1],
+            FileName: [u16; 1],
         }
         const FILE_ROOT_DIR: u32 = 3;
         const FILE_SKIP_COMPLETION_PORT_ON_SUCCESS: u32 = 1;
@@ -870,20 +870,20 @@ mod Windows {
             Directory: BOOLEAN,
         }
         struct FILE_STORAGE_INFO {
-            LogicalBytesPerSector: ULONG,
-            PhysicalBytesPerSectorForAtomicity: ULONG,
-            PhysicalBytesPerSectorForPerformance: ULONG,
-            FileSystemEffectivePhysicalBytesPerSectorForAtomicity: ULONG,
-            Flags: ULONG,
-            ByteOffsetForSectorAlignment: ULONG,
-            ByteOffsetForPartitionAlignment: ULONG,
+            LogicalBytesPerSector: u32,
+            PhysicalBytesPerSectorForAtomicity: u32,
+            PhysicalBytesPerSectorForPerformance: u32,
+            FileSystemEffectivePhysicalBytesPerSectorForAtomicity: u32,
+            Flags: u32,
+            ByteOffsetForSectorAlignment: u32,
+            ByteOffsetForPartitionAlignment: u32,
         }
         struct FILE_STREAM_INFO {
             NextEntryOffset: u32,
             StreamNameLength: u32,
             StreamSize: LARGE_INTEGER,
             StreamAllocationSize: LARGE_INTEGER,
-            StreamName: [WCHAR; 1],
+            StreamName: [u16; 1],
         }
         const FILE_SYSTEM_ATTR: u32 = 2;
         const FILE_SYSTEM_DIR: u32 = 4;
@@ -925,13 +925,13 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn FileEncryptionStatusW(lpFileName: PCWSTR, lpStatus: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn FileTimeToDosDateTime(lpFileTime: *const FILETIME, lpFatDate: *mut WORD, lpFatTime: *mut WORD) -> BOOL;
+        extern fn FileTimeToDosDateTime(lpFileTime: *const FILETIME, lpFatDate: *mut u16, lpFatTime: *mut u16) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn FindActCtxSectionGuid(dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtensionGuid: *const GUID, ulSectionId: ULONG, #[opt] lpGuidToFind: *const GUID, ReturnedData: *mut ACTCTX_SECTION_KEYED_DATA) -> BOOL;
+        extern fn FindActCtxSectionGuid(dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtensionGuid: *const GUID, ulSectionId: u32, #[opt] lpGuidToFind: *const GUID, ReturnedData: *mut ACTCTX_SECTION_KEYED_DATA) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn FindActCtxSectionStringA(dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtensionGuid: *const GUID, ulSectionId: ULONG, lpStringToFind: PCSTR, ReturnedData: *mut ACTCTX_SECTION_KEYED_DATA) -> BOOL;
+        extern fn FindActCtxSectionStringA(dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtensionGuid: *const GUID, ulSectionId: u32, lpStringToFind: PCSTR, ReturnedData: *mut ACTCTX_SECTION_KEYED_DATA) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn FindActCtxSectionStringW(dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtensionGuid: *const GUID, ulSectionId: ULONG, lpStringToFind: PCWSTR, ReturnedData: *mut ACTCTX_SECTION_KEYED_DATA) -> BOOL;
+        extern fn FindActCtxSectionStringW(dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExtensionGuid: *const GUID, ulSectionId: u32, lpStringToFind: PCWSTR, ReturnedData: *mut ACTCTX_SECTION_KEYED_DATA) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn FindAtomA(#[opt] lpString: PCSTR) -> ATOM;
         #[library("KERNEL32.dll")]
@@ -959,7 +959,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn FindResourceA(#[opt] hModule: HMODULE, lpName: PCSTR, lpType: PCSTR) -> HRSRC;
         #[library("KERNEL32.dll")]
-        extern fn FindResourceExA(#[opt] hModule: HMODULE, lpType: PCSTR, lpName: PCSTR, wLanguage: WORD) -> HRSRC;
+        extern fn FindResourceExA(#[opt] hModule: HMODULE, lpType: PCSTR, lpName: PCSTR, wLanguage: u16) -> HRSRC;
         #[library("KERNEL32.dll")]
         extern fn FindVolumeMountPointClose(hFindVolumeMountPoint: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -995,17 +995,17 @@ mod Windows {
         const GMEM_ZEROINIT: u32 = 64;
         const GPTR: u32 = 64;
         #[library("KERNEL32.dll")]
-        extern fn GetActiveProcessorCount(GroupNumber: WORD) -> u32;
+        extern fn GetActiveProcessorCount(GroupNumber: u16) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetActiveProcessorGroupCount() -> WORD;
+        extern fn GetActiveProcessorGroupCount() -> u16;
         #[library("KERNEL32.dll")]
         extern fn GetApplicationRecoveryCallback(hProcess: HANDLE, pRecoveryCallback: *mut APPLICATION_RECOVERY_CALLBACK, ppvParameter: *mut PVOID, #[opt] pdwPingInterval: *mut u32, #[opt] pdwFlags: *mut u32) -> HRESULT;
         #[library("KERNEL32.dll")]
         extern fn GetApplicationRestartSettings(hProcess: HANDLE, #[out] #[opt] pwzCommandline: PWSTR, #[in] #[out] pcchSize: *mut u32, #[opt] pdwFlags: *mut u32) -> HRESULT;
         #[library("KERNEL32.dll")]
-        extern fn GetAtomNameA(nAtom: ATOM, lpBuffer: PSTR, nSize: i32) -> UINT;
+        extern fn GetAtomNameA(nAtom: ATOM, lpBuffer: PSTR, nSize: i32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetAtomNameW(nAtom: ATOM, lpBuffer: PWSTR, nSize: i32) -> UINT;
+        extern fn GetAtomNameW(nAtom: ATOM, lpBuffer: PWSTR, nSize: i32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetBinaryTypeA(lpApplicationName: PCSTR, lpBinaryType: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1017,7 +1017,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetCommModemStatus(hFile: HANDLE, lpModemStat: *mut u32) -> BOOL;
         #[library("")]
-        extern fn GetCommPorts(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lpPortNumbers: *mut ULONG, uPortNumbersCount: ULONG, puPortNumbersFound: *mut ULONG) -> ULONG;
+        extern fn GetCommPorts(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lpPortNumbers: *mut u32, uPortNumbersCount: u32, puPortNumbersFound: *mut u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetCommProperties(hFile: HANDLE, #[in] #[out] lpCommProp: *mut COMMPROP) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1051,7 +1051,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetDllDirectoryW(nBufferLength: u32, lpBuffer: PWSTR) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetEnabledXStateFeatures() -> DWORD64;
+        extern fn GetEnabledXStateFeatures() -> u64;
         #[library("ADVAPI32.dll")]
         extern fn GetEventLogInformation(hEventLog: HANDLE, dwInfoLevel: u32, lpBuffer: *mut void, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1063,7 +1063,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetFileInformationByHandleEx(hFile: HANDLE, FileInformationClass: FILE_INFO_BY_HANDLE_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpFileInformation: *mut void, dwBufferSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetFileInformationByName(FileName: PCWSTR, FileInformationClass: FILE_INFO_BY_NAME_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] FileInfoBuffer: *mut void, FileInfoBufferSize: ULONG) -> BOOL;
+        extern fn GetFileInformationByName(FileName: PCWSTR, FileInformationClass: FILE_INFO_BY_NAME_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] FileInfoBuffer: *mut void, FileInfoBufferSize: u32) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn GetFileSecurityA(lpFileName: PCSTR, RequestedInformation: SECURITY_INFORMATION, pSecurityDescriptor: PSECURITY_DESCRIPTOR, nLength: u32, lpnLengthNeeded: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1089,45 +1089,45 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetMailslotInfo(hMailslot: HANDLE, #[opt] lpMaxMessageSize: *mut u32, #[opt] lpNextSize: *mut u32, #[opt] lpMessageCount: *mut u32, #[opt] lpReadTimeout: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetMaximumProcessorCount(GroupNumber: WORD) -> u32;
+        extern fn GetMaximumProcessorCount(GroupNumber: u16) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetMaximumProcessorGroupCount() -> WORD;
+        extern fn GetMaximumProcessorGroupCount() -> u16;
         #[library("KERNEL32.dll")]
-        extern fn GetNamedPipeClientComputerNameA(Pipe: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] ClientComputerName: PSTR, ClientComputerNameLength: ULONG) -> BOOL;
+        extern fn GetNamedPipeClientComputerNameA(Pipe: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] ClientComputerName: PSTR, ClientComputerNameLength: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNamedPipeClientProcessId(Pipe: HANDLE, ClientProcessId: *mut ULONG) -> BOOL;
+        extern fn GetNamedPipeClientProcessId(Pipe: HANDLE, ClientProcessId: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNamedPipeClientSessionId(Pipe: HANDLE, ClientSessionId: *mut ULONG) -> BOOL;
+        extern fn GetNamedPipeClientSessionId(Pipe: HANDLE, ClientSessionId: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetNamedPipeHandleStateA(hNamedPipe: HANDLE, #[opt] lpState: *mut u32, #[opt] lpCurInstances: *mut u32, #[opt] lpMaxCollectionCount: *mut u32, #[opt] lpCollectDataTimeout: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[out] #[opt] lpUserName: PSTR, nMaxUserNameSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNamedPipeServerProcessId(Pipe: HANDLE, ServerProcessId: *mut ULONG) -> BOOL;
+        extern fn GetNamedPipeServerProcessId(Pipe: HANDLE, ServerProcessId: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNamedPipeServerSessionId(Pipe: HANDLE, ServerSessionId: *mut ULONG) -> BOOL;
+        extern fn GetNamedPipeServerSessionId(Pipe: HANDLE, ServerSessionId: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetNextUmsListItem(#[in] #[out] UmsContext: PUMS_CONTEXT) -> PUMS_CONTEXT;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaAvailableMemoryNode(Node: UCHAR, AvailableBytes: *mut ULONGLONG) -> BOOL;
+        extern fn GetNumaAvailableMemoryNode(Node: u8, AvailableBytes: *mut u64) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaAvailableMemoryNodeEx(Node: USHORT, AvailableBytes: *mut ULONGLONG) -> BOOL;
+        extern fn GetNumaAvailableMemoryNodeEx(Node: u16, AvailableBytes: *mut u64) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaNodeNumberFromHandle(hFile: HANDLE, NodeNumber: *mut USHORT) -> BOOL;
+        extern fn GetNumaNodeNumberFromHandle(hFile: HANDLE, NodeNumber: *mut u16) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaNodeProcessorMask(Node: UCHAR, ProcessorMask: *mut ULONGLONG) -> BOOL;
+        extern fn GetNumaNodeProcessorMask(Node: u8, ProcessorMask: *mut u64) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaProcessorNode(Processor: UCHAR, NodeNumber: *mut UCHAR) -> BOOL;
+        extern fn GetNumaProcessorNode(Processor: u8, NodeNumber: *mut u8) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaProcessorNodeEx(Processor: *const PROCESSOR_NUMBER, NodeNumber: *mut USHORT) -> BOOL;
+        extern fn GetNumaProcessorNodeEx(Processor: *const PROCESSOR_NUMBER, NodeNumber: *mut u16) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetNumaProximityNode(ProximityId: ULONG, NodeNumber: *mut UCHAR) -> BOOL;
+        extern fn GetNumaProximityNode(ProximityId: u32, NodeNumber: *mut u8) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn GetNumberOfEventLogRecords(hEventLog: HANDLE, NumberOfRecords: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn GetOldestEventLogRecord(hEventLog: HANDLE, OldestRecord: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetPrivateProfileIntA(lpAppName: PCSTR, lpKeyName: PCSTR, nDefault: INT, #[opt] lpFileName: PCSTR) -> UINT;
+        extern fn GetPrivateProfileIntA(lpAppName: PCSTR, lpKeyName: PCSTR, nDefault: i32, #[opt] lpFileName: PCSTR) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetPrivateProfileIntW(lpAppName: PCWSTR, lpKeyName: PCWSTR, nDefault: INT, #[opt] lpFileName: PCWSTR) -> UINT;
+        extern fn GetPrivateProfileIntW(lpAppName: PCWSTR, lpKeyName: PCWSTR, nDefault: i32, #[opt] lpFileName: PCWSTR) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetPrivateProfileSectionA(lpAppName: PCSTR, lpReturnedString: PSTR, nSize: u32, #[opt] lpFileName: PCSTR) -> u32;
         #[library("KERNEL32.dll")]
@@ -1141,9 +1141,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetPrivateProfileStringW(#[opt] lpAppName: PCWSTR, #[opt] lpKeyName: PCWSTR, #[opt] lpDefault: PCWSTR, lpReturnedString: PWSTR, nSize: u32, #[opt] lpFileName: PCWSTR) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetPrivateProfileStructA(lpszSection: PCSTR, lpszKey: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *mut void, uSizeStruct: UINT, #[opt] szFile: PCSTR) -> BOOL;
+        extern fn GetPrivateProfileStructA(lpszSection: PCSTR, lpszKey: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *mut void, uSizeStruct: u32, #[opt] szFile: PCSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetPrivateProfileStructW(lpszSection: PCWSTR, lpszKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *mut void, uSizeStruct: UINT, #[opt] szFile: PCWSTR) -> BOOL;
+        extern fn GetPrivateProfileStructW(lpszSection: PCWSTR, lpszKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *mut void, uSizeStruct: u32, #[opt] szFile: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetProcessAffinityMask(hProcess: HANDLE, lpProcessAffinityMask: *mut ULONG_PTR, lpSystemAffinityMask: *mut ULONG_PTR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1151,9 +1151,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetProcessIoCounters(hProcess: HANDLE, lpIoCounters: *mut IO_COUNTERS) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetProfileIntA(lpAppName: PCSTR, lpKeyName: PCSTR, nDefault: INT) -> UINT;
+        extern fn GetProfileIntA(lpAppName: PCSTR, lpKeyName: PCSTR, nDefault: i32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetProfileIntW(lpAppName: PCWSTR, lpKeyName: PCWSTR, nDefault: INT) -> UINT;
+        extern fn GetProfileIntW(lpAppName: PCWSTR, lpKeyName: PCWSTR, nDefault: i32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetProfileSectionA(lpAppName: PCSTR, lpReturnedString: PSTR, nSize: u32) -> u32;
         #[library("KERNEL32.dll")]
@@ -1179,7 +1179,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetTapeStatus(hDevice: HANDLE) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetThreadEnabledXStateFeatures() -> DWORD64;
+        extern fn GetThreadEnabledXStateFeatures() -> u64;
         #[library("KERNEL32.dll")]
         extern fn GetThreadSelectorEntry(hThread: HANDLE, dwSelector: u32, #[out] lpSelectorEntry: LPLDT_ENTRY) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1195,7 +1195,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetVolumePathNameA(lpszFileName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpszVolumePathName: PSTR, cchBufferLength: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetVolumePathNamesForVolumeNameA(lpszVolumeName: PCSTR, lpszVolumePathNames: *mut CHAR, cchBufferLength: u32, lpcchReturnLength: *mut u32) -> BOOL;
+        extern fn GetVolumePathNamesForVolumeNameA(lpszVolumeName: PCSTR, lpszVolumePathNames: *mut i8, cchBufferLength: u32, lpcchReturnLength: *mut u32) -> BOOL;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
         extern fn GetXStateFeaturesMask(Context: *const ARM64_NT_CONTEXT, FeatureMask: *mut u64) -> BOOL;
@@ -1211,7 +1211,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalAddAtomW(#[opt] lpString: PCWSTR) -> ATOM;
         #[library("KERNEL32.dll")]
-        extern fn GlobalAlloc(uFlags: UINT, dwBytes: SIZE_T) -> HGLOBAL;
+        extern fn GlobalAlloc(uFlags: u32, dwBytes: SIZE_T) -> HGLOBAL;
         #[library("KERNEL32.dll")]
         extern fn GlobalCompact(dwMinFree: u32) -> SIZE_T;
         #[library("KERNEL32.dll")]
@@ -1223,13 +1223,13 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalFix(hMem: HGLOBAL);
         #[library("KERNEL32.dll")]
-        extern fn GlobalFlags(hMem: HGLOBAL) -> UINT;
+        extern fn GlobalFlags(hMem: HGLOBAL) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GlobalFree(hMem: HGLOBAL) -> HGLOBAL;
         #[library("KERNEL32.dll")]
-        extern fn GlobalGetAtomNameA(nAtom: ATOM, lpBuffer: PSTR, nSize: i32) -> UINT;
+        extern fn GlobalGetAtomNameA(nAtom: ATOM, lpBuffer: PSTR, nSize: i32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GlobalGetAtomNameW(nAtom: ATOM, lpBuffer: PWSTR, nSize: i32) -> UINT;
+        extern fn GlobalGetAtomNameW(nAtom: ATOM, lpBuffer: PWSTR, nSize: i32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GlobalHandle(pMem: *const void) -> HGLOBAL;
         #[library("KERNEL32.dll")]
@@ -1237,7 +1237,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalMemoryStatus(lpBuffer: *mut MEMORYSTATUS);
         #[library("KERNEL32.dll")]
-        extern fn GlobalReAlloc(hMem: HGLOBAL, dwBytes: SIZE_T, uFlags: UINT) -> HGLOBAL;
+        extern fn GlobalReAlloc(hMem: HGLOBAL, dwBytes: SIZE_T, uFlags: u32) -> HGLOBAL;
         #[library("KERNEL32.dll")]
         extern fn GlobalSize(hMem: HGLOBAL) -> SIZE_T;
         #[library("KERNEL32.dll")]
@@ -1256,13 +1256,13 @@ mod Windows {
         type HW_PROFILE_INFO = HW_PROFILE_INFOA;
         struct HW_PROFILE_INFOA {
             dwDockInfo: u32,
-            szHwProfileGuid: [CHAR; 39],
-            szHwProfileName: [CHAR; 80],
+            szHwProfileGuid: [i8; 39],
+            szHwProfileName: [i8; 80],
         }
         struct HW_PROFILE_INFOW {
             dwDockInfo: u32,
-            szHwProfileGuid: [WCHAR; 39],
-            szHwProfileName: [WCHAR; 80],
+            szHwProfileGuid: [u16; 39],
+            szHwProfileName: [u16; 80],
         }
         const IDLE_PRIORITY_CLASS: u32 = 64;
         const IE_BADID: i32 = -1;
@@ -1283,7 +1283,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn InitializeContext(#[opt] Buffer: *mut void, ContextFlags: u32, Context: *mut PCONTEXT, #[in] #[out] ContextLength: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn InitializeContext2(#[opt] Buffer: *mut void, ContextFlags: u32, Context: *mut PCONTEXT, #[in] #[out] ContextLength: *mut u32, XStateCompactionMask: ULONG64) -> BOOL;
+        extern fn InitializeContext2(#[opt] Buffer: *mut void, ContextFlags: u32, Context: *mut PCONTEXT, #[in] #[out] ContextLength: *mut u32, XStateCompactionMask: u64) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn IsBadCodePtr(#[opt] lpfn: FARPROC) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1311,9 +1311,9 @@ mod Windows {
             dwProcessorArchitecture: u32,
             dwThreadID: u32,
             dwReserved0: u32,
-            lpExceptionAddress: ULONG64,
-            lpExceptionRecord: ULONG64,
-            lpContextRecord: ULONG64,
+            lpExceptionAddress: u64,
+            lpExceptionRecord: u64,
+            lpContextRecord: u64,
         }
         type JIT_DEBUG_INFO32 = JIT_DEBUG_INFO;
         type JIT_DEBUG_INFO64 = JIT_DEBUG_INFO;
@@ -1367,11 +1367,11 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn LoadPackagedLibrary(lpwLibFileName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: u32) -> HMODULE;
         #[library("KERNEL32.dll")]
-        extern fn LocalAlloc(uFlags: UINT, uBytes: SIZE_T) -> HLOCAL;
+        extern fn LocalAlloc(uFlags: u32, uBytes: SIZE_T) -> HLOCAL;
         #[library("KERNEL32.dll")]
-        extern fn LocalCompact(uMinFree: UINT) -> SIZE_T;
+        extern fn LocalCompact(uMinFree: u32) -> SIZE_T;
         #[library("KERNEL32.dll")]
-        extern fn LocalFlags(hMem: HLOCAL) -> UINT;
+        extern fn LocalFlags(hMem: HLOCAL) -> u32;
         #[library("KERNEL32.dll")]
         extern fn LocalFree(hMem: HLOCAL) -> HLOCAL;
         #[library("KERNEL32.dll")]
@@ -1379,9 +1379,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn LocalLock(hMem: HLOCAL) -> LPVOID;
         #[library("KERNEL32.dll")]
-        extern fn LocalReAlloc(hMem: HLOCAL, uBytes: SIZE_T, uFlags: UINT) -> HLOCAL;
+        extern fn LocalReAlloc(hMem: HLOCAL, uBytes: SIZE_T, uFlags: u32) -> HLOCAL;
         #[library("KERNEL32.dll")]
-        extern fn LocalShrink(hMem: HLOCAL, cbNewSize: UINT) -> SIZE_T;
+        extern fn LocalShrink(hMem: HLOCAL, cbNewSize: u32) -> SIZE_T;
         #[library("KERNEL32.dll")]
         extern fn LocalSize(hMem: HLOCAL) -> SIZE_T;
         #[library("KERNEL32.dll")]
@@ -1489,12 +1489,12 @@ mod Windows {
         extern fn NotifyChangeEventLog(hEventLog: HANDLE, hEvent: HANDLE) -> BOOL;
         const ODDPARITY: u32 = 1;
         struct OFSTRUCT {
-            cBytes: BYTE,
-            fFixedDisk: BYTE,
-            nErrCode: WORD,
-            Reserved1: WORD,
-            Reserved2: WORD,
-            szPathName: [CHAR; 128],
+            cBytes: u8,
+            fFixedDisk: u8,
+            nErrCode: u16,
+            Reserved1: u16,
+            Reserved2: u16,
+            szPathName: [i8; 128],
         }
         const OFS_MAXPATHNAME: u32 = 128;
         const OF_CANCEL: u32 = 2048;
@@ -1518,15 +1518,15 @@ mod Windows {
         const OPERATION_API_VERSION: u32 = 1;
         const OPERATION_END_DISCARD: u32 = 1;
         struct OPERATION_END_PARAMETERS {
-            Version: ULONG,
+            Version: u32,
             OperationId: OPERATION_ID,
-            Flags: ULONG,
+            Flags: u32,
         }
-        type OPERATION_ID = ULONG;
+        type OPERATION_ID = u32;
         struct OPERATION_START_PARAMETERS {
-            Version: ULONG,
+            Version: u32,
             OperationId: OPERATION_ID,
-            Flags: ULONG,
+            Flags: u32,
         }
         const OPERATION_START_TRACE_CURRENT_THREAD: u32 = 1;
         const OVERWRITE_HIDDEN: u32 = 4;
@@ -1543,17 +1543,17 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn OpenBackupEventLogW(#[opt] lpUNCServerName: PCWSTR, lpFileName: PCWSTR) -> HANDLE;
         #[library("")]
-        extern fn OpenCommPort(uPortNumber: ULONG, dwDesiredAccess: u32, dwFlagsAndAttributes: u32) -> HANDLE;
+        extern fn OpenCommPort(uPortNumber: u32, dwDesiredAccess: u32, dwFlagsAndAttributes: u32) -> HANDLE;
         #[library("ADVAPI32.dll")]
-        extern fn OpenEncryptedFileRawA(lpFileName: PCSTR, ulFlags: ULONG, pvContext: *mut PVOID) -> u32;
+        extern fn OpenEncryptedFileRawA(lpFileName: PCSTR, ulFlags: u32, pvContext: *mut PVOID) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn OpenEncryptedFileRawW(lpFileName: PCWSTR, ulFlags: ULONG, pvContext: *mut PVOID) -> u32;
+        extern fn OpenEncryptedFileRawW(lpFileName: PCWSTR, ulFlags: u32, pvContext: *mut PVOID) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn OpenEventLogA(#[opt] lpUNCServerName: PCSTR, lpSourceName: PCSTR) -> HANDLE;
         #[library("ADVAPI32.dll")]
         extern fn OpenEventLogW(#[opt] lpUNCServerName: PCWSTR, lpSourceName: PCWSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn OpenFile(lpFileName: PCSTR, #[in] #[out] lpReOpenBuff: *mut OFSTRUCT, uStyle: UINT) -> HFILE;
+        extern fn OpenFile(lpFileName: PCSTR, #[in] #[out] lpReOpenBuff: *mut OFSTRUCT, uStyle: u32) -> HFILE;
         #[library("KERNEL32.dll")]
         extern fn OpenFileById(hVolumeHint: HANDLE, lpFileId: *const FILE_ID_DESCRIPTOR, dwDesiredAccess: u32, dwShareMode: u32, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, dwFlagsAndAttributes: u32) -> HANDLE;
         #[library("KERNEL32.dll")]
@@ -1603,7 +1603,7 @@ mod Windows {
         const PCF_XONXOFF: u32 = 16;
         type PCOPYFILE2_CREATE_OPLOCK_KEYS = *mut COPYFILE2_CREATE_OPLOCK_KEYS;
         extern fn PCOPYFILE2_PROGRESS_ROUTINE(pMessage: *const COPYFILE2_MESSAGE, pvCallbackContext: PVOID) -> COPYFILE2_MESSAGE_ACTION;
-        extern fn PFE_EXPORT_FUNC(pbData: PBYTE, pvCallbackContext: PVOID, ulLength: ULONG) -> u32;
+        extern fn PFE_EXPORT_FUNC(pbData: PBYTE, pvCallbackContext: PVOID, ulLength: u32) -> u32;
         extern fn PFE_IMPORT_FUNC(pbData: PBYTE, pvCallbackContext: PVOID, ulLength: PULONG) -> u32;
         extern fn PFIBER_CALLOUT_ROUTINE(lpParameter: LPVOID) -> LPVOID;
         extern fn PFIBER_START_ROUTINE(lpFiberParameter: LPVOID);
@@ -1628,8 +1628,8 @@ mod Windows {
         type PFILE_STANDARD_INFO = *mut FILE_STANDARD_INFO;
         type PFILE_STORAGE_INFO = *mut FILE_STORAGE_INFO;
         type PFILE_STREAM_INFO = *mut FILE_STREAM_INFO;
-        extern fn PGET_SYSTEM_WOW64_DIRECTORY_A(lpBuffer: LPSTR, uSize: UINT) -> UINT;
-        extern fn PGET_SYSTEM_WOW64_DIRECTORY_W(lpBuffer: LPWSTR, uSize: UINT) -> UINT;
+        extern fn PGET_SYSTEM_WOW64_DIRECTORY_A(lpBuffer: LPSTR, uSize: u32) -> u32;
+        extern fn PGET_SYSTEM_WOW64_DIRECTORY_W(lpBuffer: LPWSTR, uSize: u32) -> u32;
         const PIPE_ACCEPT_REMOTE_CLIENTS: u32 = 0;
         const PIPE_ACCESS_DUPLEX: u32 = 3;
         const PIPE_ACCESS_INBOUND: u32 = 1;
@@ -1650,7 +1650,7 @@ mod Windows {
         type POWER_REQUEST_CONTEXT = REASON_CONTEXT;
         type PPOWER_REQUEST_CONTEXT = *mut REASON_CONTEXT;
         type PPROCESS_CREATION_SVE_VECTOR_LENGTH = *mut PROCESS_CREATION_SVE_VECTOR_LENGTH;
-        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: PVOID, ulInfoClass: ULONG, pvBuffer: PVOID, cbBuffer: SIZE_T, pcbWrittenOrRequired: *mut SIZE_T) -> BOOL;
+        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: PVOID, ulInfoClass: u32, pvBuffer: PVOID, cbBuffer: SIZE_T, pcbWrittenOrRequired: *mut SIZE_T) -> BOOL;
         #[repr(i32)]
         enum PRIORITY_HINT {
             IoPriorityHintVeryLow = 0,
@@ -1830,9 +1830,9 @@ mod Windows {
         const PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_MASK: u32 = 805306368;
         const PROCESS_CREATION_MITIGATION_POLICY_WIN32K_SYSTEM_CALL_DISABLE_RESERVED: u32 = 805306368;
         union PROCESS_CREATION_SVE_VECTOR_LENGTH {
-            Data: ULONG,
+            Data: u32,
             Anonymous: struct {
-                _bitfield: ULONG,
+                _bitfield: u32,
             },
         }
         const PROCESS_DEP_DISABLE_ATL_THUNK_EMULATION: u32 = 2;
@@ -1952,7 +1952,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn QueryActCtxSettingsW(#[opt] dwFlags: u32, #[opt] hActCtx: HANDLE, #[opt] settingsNameSpace: PCWSTR, settingName: PCWSTR, pvBuffer: PWSTR, dwBuffer: SIZE_T, #[opt] pdwWrittenOrRequired: *mut SIZE_T) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn QueryActCtxW(dwFlags: u32, hActCtx: HANDLE, #[opt] pvSubInstance: *const void, ulInfoClass: ULONG, pvBuffer: *mut void, cbBuffer: SIZE_T, #[opt] pcbWrittenOrRequired: *mut SIZE_T) -> BOOL;
+        extern fn QueryActCtxW(dwFlags: u32, hActCtx: HANDLE, #[opt] pvSubInstance: *const void, ulInfoClass: u32, pvBuffer: *mut void, cbBuffer: SIZE_T, #[opt] pcbWrittenOrRequired: *mut SIZE_T) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn QueryDosDeviceA(#[opt] lpDeviceName: PCSTR, lpTargetPath: PSTR, ucchMax: u32) -> u32;
         #[library("KERNEL32.dll")]
@@ -1962,7 +1962,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn QueryThreadProfiling(ThreadHandle: HANDLE, Enabled: *mut BOOLEAN) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn QueryUmsThreadInformation(UmsThread: PUMS_CONTEXT, UmsThreadInfoClass: UMS_THREAD_INFO_CLASS, UmsThreadInformation: *mut void, UmsThreadInformationLength: ULONG, #[opt] ReturnLength: *mut ULONG) -> BOOL;
+        extern fn QueryUmsThreadInformation(UmsThread: PUMS_CONTEXT, UmsThreadInfoClass: UMS_THREAD_INFO_CLASS, UmsThreadInformation: *mut void, UmsThreadInformationLength: u32, #[opt] ReturnLength: *mut u32) -> BOOL;
         const REALTIME_PRIORITY_CLASS: u32 = 256;
         const RECOVERY_DEFAULT_PING_INTERVAL: u32 = 5000;
         const RECOVERY_MAX_PING_INTERVAL: u32 = 300000;
@@ -2020,7 +2020,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn RegisterEventSourceW(#[opt] lpUNCServerName: PCWSTR, lpSourceName: PCWSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn RegisterWaitForSingleObject(phNewWaitObject: *mut HANDLE, hObject: HANDLE, Callback: WAITORTIMERCALLBACK, #[opt] Context: *const void, dwMilliseconds: ULONG, dwFlags: ULONG) -> BOOL;
+        extern fn RegisterWaitForSingleObject(phNewWaitObject: *mut HANDLE, hObject: HANDLE, Callback: WAITORTIMERCALLBACK, #[opt] Context: *const void, dwMilliseconds: u32, dwFlags: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn ReleaseActCtx(#[in] #[out] hActCtx: HANDLE);
         #[library("KERNEL32.dll")]
@@ -2034,11 +2034,11 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn ReplaceFileW(lpReplacedFileName: PCWSTR, lpReplacementFileName: PCWSTR, #[opt] lpBackupFileName: PCWSTR, dwReplaceFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpExclude: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ReplacePartitionUnit(TargetPartition: PCWSTR, SparePartition: PCWSTR, Flags: ULONG) -> BOOL;
+        extern fn ReplacePartitionUnit(TargetPartition: PCWSTR, SparePartition: PCWSTR, Flags: u32) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn ReportEventA(hEventLog: HANDLE, wType: WORD, wCategory: WORD, dwEventID: u32, #[opt] lpUserSid: PSID, wNumStrings: WORD, dwDataSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] lpStrings: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] lpRawData: *const void) -> BOOL;
+        extern fn ReportEventA(hEventLog: HANDLE, wType: u16, wCategory: u16, dwEventID: u32, #[opt] lpUserSid: PSID, wNumStrings: u16, dwDataSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] lpStrings: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] lpRawData: *const void) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn ReportEventW(hEventLog: HANDLE, wType: WORD, wCategory: WORD, dwEventID: u32, #[opt] lpUserSid: PSID, wNumStrings: WORD, dwDataSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] lpStrings: *const LPCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] lpRawData: *const void) -> BOOL;
+        extern fn ReportEventW(hEventLog: HANDLE, wType: u16, wCategory: u16, dwEventID: u32, #[opt] lpUserSid: PSID, wNumStrings: u16, dwDataSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] lpStrings: *const LPCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] lpRawData: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn RequestDeviceWakeup(hDevice: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2126,10 +2126,10 @@ mod Windows {
         const SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE: u32 = 2;
         const SYMBOLIC_LINK_FLAG_DIRECTORY: u32 = 1;
         struct SYSTEM_POWER_STATUS {
-            ACLineStatus: BYTE,
-            BatteryFlag: BYTE,
-            BatteryLifePercent: BYTE,
-            SystemStatusFlag: BYTE,
+            ACLineStatus: u8,
+            BatteryFlag: u8,
+            BatteryLifePercent: u8,
+            SystemStatusFlag: u8,
             BatteryLifeTime: u32,
             BatteryFullLifeTime: u32,
         }
@@ -2183,7 +2183,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetDllDirectoryW(#[opt] lpPathName: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetEnvironmentStringsA(NewEnvironment: *const CHAR) -> BOOL;
+        extern fn SetEnvironmentStringsA(NewEnvironment: *const i8) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetFileAttributesTransactedA(lpFileName: PCSTR, dwFileAttributes: u32, hTransaction: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2191,7 +2191,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetFileBandwidthReservation(hFile: HANDLE, nPeriodMilliseconds: u32, nBytesPerPeriod: u32, bDiscardable: BOOL, lpTransferSize: *mut u32, lpNumOutstandingRequests: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetFileCompletionNotificationModes(FileHandle: HANDLE, Flags: UCHAR) -> BOOL;
+        extern fn SetFileCompletionNotificationModes(FileHandle: HANDLE, Flags: u8) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn SetFileSecurityA(lpFileName: PCSTR, SecurityInformation: SECURITY_INFORMATION, pSecurityDescriptor: PSECURITY_DESCRIPTOR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2207,11 +2207,11 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetFirmwareEnvironmentVariableW(lpName: PCWSTR, lpGuid: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pValue: *const void, nSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetHandleCount(uNumber: UINT) -> UINT;
+        extern fn SetHandleCount(uNumber: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn SetMailslotInfo(hMailslot: HANDLE, lReadTimeout: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetMessageWaitingIndicator(hMsgIndicator: HANDLE, ulMsgCount: ULONG) -> BOOL;
+        extern fn SetMessageWaitingIndicator(hMsgIndicator: HANDLE, ulMsgCount: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetProcessAffinityMask(hProcess: HANDLE, dwProcessAffinityMask: DWORD_PTR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2231,7 +2231,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetTimerQueueTimer(#[opt] TimerQueue: HANDLE, Callback: WAITORTIMERCALLBACK, #[opt] Parameter: *const void, DueTime: u32, Period: u32, PreferIo: BOOL) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn SetUmsThreadInformation(UmsThread: PUMS_CONTEXT, UmsThreadInfoClass: UMS_THREAD_INFO_CLASS, UmsThreadInformation: *const void, UmsThreadInformationLength: ULONG) -> BOOL;
+        extern fn SetUmsThreadInformation(UmsThread: PUMS_CONTEXT, UmsThreadInfoClass: UMS_THREAD_INFO_CLASS, UmsThreadInformation: *const void, UmsThreadInformationLength: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetVolumeLabelA(#[opt] lpRootPathName: PCSTR, #[opt] lpVolumeName: PCSTR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2242,10 +2242,10 @@ mod Windows {
         extern fn SetVolumeMountPointW(lpszVolumeMountPoint: PCWSTR, lpszVolumeName: PCWSTR) -> BOOL;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn SetXStateFeaturesMask(#[in] #[out] Context: *mut ARM64_NT_CONTEXT, FeatureMask: DWORD64) -> BOOL;
+        extern fn SetXStateFeaturesMask(#[in] #[out] Context: *mut ARM64_NT_CONTEXT, FeatureMask: u64) -> BOOL;
         #[arch(X86 | X64)]
         #[library("KERNEL32.dll")]
-        extern fn SetXStateFeaturesMask(#[in] #[out] Context: *mut CONTEXT, FeatureMask: DWORD64) -> BOOL;
+        extern fn SetXStateFeaturesMask(#[in] #[out] Context: *mut CONTEXT, FeatureMask: u64) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetupComm(hFile: HANDLE, dwInQueue: u32, dwOutQueue: u32) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2269,18 +2269,18 @@ mod Windows {
         extern fn TransmitCommChar(hFile: HANDLE, cChar: i8) -> BOOL;
         type UMS_SCHEDULER_REASON = RTL_UMS_SCHEDULER_REASON;
         struct UMS_SCHEDULER_STARTUP_INFO {
-            UmsVersion: ULONG,
+            UmsVersion: u32,
             CompletionList: PUMS_COMPLETION_LIST,
             SchedulerProc: PUMS_SCHEDULER_ENTRY_POINT,
             SchedulerParam: PVOID,
         }
         struct UMS_SYSTEM_THREAD_INFORMATION {
-            UmsVersion: ULONG,
+            UmsVersion: u32,
             Anonymous: union {
                 Anonymous: struct {
-                    _bitfield: ULONG,
+                    _bitfield: u32,
                 },
-                ThreadUmsFlags: ULONG,
+                ThreadUmsFlags: u32,
             },
         }
         type UMS_THREAD_INFO_CLASS = RTL_UMS_THREAD_INFO_CLASS;
@@ -2294,9 +2294,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn UnregisterWait(WaitHandle: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn UpdateResourceA(hUpdate: HANDLE, lpType: PCSTR, lpName: PCSTR, wLanguage: WORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const void, cb: u32) -> BOOL;
+        extern fn UpdateResourceA(hUpdate: HANDLE, lpType: PCSTR, lpName: PCSTR, wLanguage: u16, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const void, cb: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn UpdateResourceW(hUpdate: HANDLE, lpType: PCWSTR, lpName: PCWSTR, wLanguage: WORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const void, cb: u32) -> BOOL;
+        extern fn UpdateResourceW(hUpdate: HANDLE, lpType: PCWSTR, lpName: PCWSTR, wLanguage: u16, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const void, cb: u32) -> BOOL;
         const VOLUME_NAME_DOS: u32 = 0;
         const VOLUME_NAME_GUID: u32 = 1;
         const VOLUME_NAME_NONE: u32 = 4;
@@ -2315,7 +2315,7 @@ mod Windows {
             dwStreamAttributes: u32,
             Size: LARGE_INTEGER,
             dwStreamNameSize: u32,
-            cStreamName: [WCHAR; 1],
+            cStreamName: [u16; 1],
         }
         #[library("KERNEL32.dll")]
         extern fn WTSGetActiveConsoleSessionId() -> u32;
@@ -2328,7 +2328,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn WaitNamedPipeA(lpNamedPipeName: PCSTR, nTimeOut: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn WinExec(lpCmdLine: PCSTR, uCmdShow: UINT) -> UINT;
+        extern fn WinExec(lpCmdLine: PCSTR, uCmdShow: u32) -> u32;
         #[library("")]
         extern "C" fn WinMain(hInstance: HINSTANCE, #[opt] hPrevInstance: HINSTANCE, lpCmdLine: PCSTR, nShowCmd: i32) -> i32;
         #[library("KERNEL32.dll")]
@@ -2344,9 +2344,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn WritePrivateProfileStringW(#[opt] lpAppName: PCWSTR, #[opt] lpKeyName: PCWSTR, #[opt] lpString: PCWSTR, #[opt] lpFileName: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn WritePrivateProfileStructA(lpszSection: PCSTR, lpszKey: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *const void, uSizeStruct: UINT, #[opt] szFile: PCSTR) -> BOOL;
+        extern fn WritePrivateProfileStructA(lpszSection: PCSTR, lpszKey: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *const void, uSizeStruct: u32, #[opt] szFile: PCSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn WritePrivateProfileStructW(lpszSection: PCWSTR, lpszKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *const void, uSizeStruct: UINT, #[opt] szFile: PCWSTR) -> BOOL;
+        extern fn WritePrivateProfileStructW(lpszSection: PCWSTR, lpszKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *const void, uSizeStruct: u32, #[opt] szFile: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn WriteProfileSectionA(lpAppName: PCSTR, lpString: PCSTR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2362,19 +2362,19 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn _hread(hFile: HFILE, lpBuffer: *mut void, lBytes: i32) -> i32;
         #[library("KERNEL32.dll")]
-        extern fn _hwrite(hFile: HFILE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const CHAR, lBytes: i32) -> i32;
+        extern fn _hwrite(hFile: HFILE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const i8, lBytes: i32) -> i32;
         #[library("KERNEL32.dll")]
         extern fn _lclose(hFile: HFILE) -> HFILE;
         #[library("KERNEL32.dll")]
         extern fn _lcreat(lpPathName: PCSTR, iAttribute: i32) -> HFILE;
         #[library("KERNEL32.dll")]
-        extern fn _llseek(hFile: HFILE, lOffset: LONG, iOrigin: i32) -> LONG;
+        extern fn _llseek(hFile: HFILE, lOffset: i32, iOrigin: i32) -> i32;
         #[library("KERNEL32.dll")]
         extern fn _lopen(lpPathName: PCSTR, iReadWrite: i32) -> HFILE;
         #[library("KERNEL32.dll")]
-        extern fn _lread(hFile: HFILE, lpBuffer: *mut void, uBytes: UINT) -> UINT;
+        extern fn _lread(hFile: HFILE, lpBuffer: *mut void, uBytes: u32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn _lwrite(hFile: HFILE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const CHAR, uBytes: UINT) -> UINT;
+        extern fn _lwrite(hFile: HFILE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const i8, uBytes: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn lstrcatA(lpString1: PSTR, lpString2: PCSTR) -> LPSTR;
         #[library("KERNEL32.dll")]

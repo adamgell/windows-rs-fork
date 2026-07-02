@@ -22,9 +22,9 @@ mod Windows {
         const CBF_SKIP_UNREGISTRATIONS: u32 = 1048576;
         const CBR_BLOCK: HDDEDATA = -1;
         struct CONVCONTEXT {
-            cb: UINT,
-            wFlags: UINT,
-            wCountryID: UINT,
+            cb: u32,
+            wFlags: u32,
+            wCountryID: u32,
             iCodePage: i32,
             dwLangID: u32,
             dwSecurity: u32,
@@ -38,11 +38,11 @@ mod Windows {
             hszServiceReq: HSZ,
             hszTopic: HSZ,
             hszItem: HSZ,
-            wFmt: UINT,
-            wType: UINT,
-            wStatus: UINT,
-            wConvst: UINT,
-            wLastError: UINT,
+            wFmt: u32,
+            wType: u32,
+            wStatus: u32,
+            wConvst: u32,
+            wLastError: u32,
             hConvList: HCONVLIST,
             ConvCtxt: CONVCONTEXT,
             hwnd: HWND,
@@ -99,9 +99,9 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn DdeAccessData(hData: HDDEDATA, #[opt] pcbDataSize: *mut u32) -> LPBYTE;
         #[library("USER32.dll")]
-        extern fn DdeAddData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pSrc: *const BYTE, cb: u32, cbOff: u32) -> HDDEDATA;
+        extern fn DdeAddData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pSrc: *const u8, cb: u32, cbOff: u32) -> HDDEDATA;
         #[library("USER32.dll")]
-        extern fn DdeClientTransaction(#[opt] pData: *const BYTE, cbData: u32, hConv: HCONV, #[opt] hszItem: HSZ, wFmt: UINT, wType: UINT, dwTimeout: u32, #[opt] pdwResult: *mut u32) -> HDDEDATA;
+        extern fn DdeClientTransaction(#[opt] pData: *const u8, cbData: u32, hConv: HCONV, #[opt] hszItem: HSZ, wFmt: u32, wType: u32, dwTimeout: u32, #[opt] pdwResult: *mut u32) -> HDDEDATA;
         #[library("USER32.dll")]
         extern fn DdeCmpStringHandles(hsz1: HSZ, hsz2: HSZ) -> i32;
         #[library("USER32.dll")]
@@ -109,7 +109,7 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn DdeConnectList(idInst: u32, hszService: HSZ, hszTopic: HSZ, hConvList: HCONVLIST, #[opt] pCC: *const CONVCONTEXT) -> HCONVLIST;
         #[library("USER32.dll")]
-        extern fn DdeCreateDataHandle(idInst: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pSrc: *const BYTE, cb: u32, cbOff: u32, #[opt] hszItem: HSZ, wFmt: UINT, afCmd: UINT) -> HDDEDATA;
+        extern fn DdeCreateDataHandle(idInst: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pSrc: *const u8, cb: u32, cbOff: u32, #[opt] hszItem: HSZ, wFmt: u32, afCmd: u32) -> HDDEDATA;
         #[library("USER32.dll")]
         extern fn DdeCreateStringHandleA(idInst: u32, psz: PCSTR, iCodePage: i32) -> HSZ;
         #[library("USER32.dll")]
@@ -119,29 +119,29 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn DdeDisconnectList(hConvList: HCONVLIST) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeEnableCallback(idInst: u32, hConv: HCONV, wCmd: UINT) -> BOOL;
+        extern fn DdeEnableCallback(idInst: u32, hConv: HCONV, wCmd: u32) -> BOOL;
         #[library("USER32.dll")]
         extern fn DdeFreeDataHandle(hData: HDDEDATA) -> BOOL;
         #[library("USER32.dll")]
         extern fn DdeFreeStringHandle(idInst: u32, hsz: HSZ) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeGetData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pDst: *mut BYTE, cbMax: u32, cbOff: u32) -> u32;
+        extern fn DdeGetData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pDst: *mut u8, cbMax: u32, cbOff: u32) -> u32;
         #[library("USER32.dll")]
-        extern fn DdeGetLastError(idInst: u32) -> UINT;
+        extern fn DdeGetLastError(idInst: u32) -> u32;
         #[library("USER32.dll")]
         extern fn DdeImpersonateClient(hConv: HCONV) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeInitializeA(#[in] #[out] pidInst: *mut u32, pfnCallback: PFNCALLBACK, afCmd: u32, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: u32) -> UINT;
+        extern fn DdeInitializeA(#[in] #[out] pidInst: *mut u32, pfnCallback: PFNCALLBACK, afCmd: u32, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: u32) -> u32;
         #[library("USER32.dll")]
-        extern fn DdeInitializeW(#[in] #[out] pidInst: *mut u32, pfnCallback: PFNCALLBACK, afCmd: u32, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: u32) -> UINT;
+        extern fn DdeInitializeW(#[in] #[out] pidInst: *mut u32, pfnCallback: PFNCALLBACK, afCmd: u32, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: u32) -> u32;
         #[library("USER32.dll")]
         extern fn DdeKeepStringHandle(idInst: u32, hsz: HSZ) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeNameService(idInst: u32, #[opt] hsz1: HSZ, #[opt] hsz2: HSZ, afCmd: UINT) -> HDDEDATA;
+        extern fn DdeNameService(idInst: u32, #[opt] hsz1: HSZ, #[opt] hsz2: HSZ, afCmd: u32) -> HDDEDATA;
         #[library("USER32.dll")]
         extern fn DdePostAdvise(idInst: u32, hszTopic: HSZ, hszItem: HSZ) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeQueryConvInfo(hConv: HCONV, idTransaction: u32, #[in] #[out] pConvInfo: *mut CONVINFO) -> UINT;
+        extern fn DdeQueryConvInfo(hConv: HCONV, idTransaction: u32, #[in] #[out] pConvInfo: *mut CONVINFO) -> u32;
         #[library("USER32.dll")]
         extern fn DdeQueryNextServer(hConvList: HCONVLIST, hConvPrev: HCONV) -> HCONV;
         #[library("USER32.dll")]
@@ -160,7 +160,7 @@ mod Windows {
         const EC_ENABLEALL: u32 = 0;
         const EC_ENABLEONE: u32 = 128;
         const EC_QUERYWAITING: u32 = 2;
-        extern fn FNCALLBACK(wType: UINT, wFmt: UINT, hConv: HCONV, hsz1: HSZ, hsz2: HSZ, hData: HDDEDATA, dwData1: ULONG_PTR, dwData2: ULONG_PTR) -> HDDEDATA;
+        extern fn FNCALLBACK(wType: u32, wFmt: u32, hConv: HCONV, hsz1: HSZ, hsz2: HSZ, hData: HDDEDATA, dwData1: ULONG_PTR, dwData2: ULONG_PTR) -> HDDEDATA;
         type HCONV = *mut void;
         type HCONVLIST = *mut void;
         const HDATA_APPOWNED: u32 = 1;
@@ -184,12 +184,12 @@ mod Windows {
         const MH_DELETE: u32 = 3;
         const MH_KEEP: u32 = 2;
         struct MONCBSTRUCT {
-            cb: UINT,
+            cb: u32,
             dwTime: u32,
             hTask: HANDLE,
             dwRet: u32,
-            wType: UINT,
-            wFmt: UINT,
+            wType: u32,
+            wFmt: u32,
             hConv: HCONV,
             hsz1: HSZ,
             hsz2: HSZ,
@@ -201,7 +201,7 @@ mod Windows {
             Data: [u32; 8],
         }
         struct MONCONVSTRUCT {
-            cb: UINT,
+            cb: u32,
             fConnect: BOOL,
             dwTime: u32,
             hTask: HANDLE,
@@ -211,30 +211,30 @@ mod Windows {
             hConvServer: HCONV,
         }
         struct MONERRSTRUCT {
-            cb: UINT,
-            wLastError: UINT,
+            cb: u32,
+            wLastError: u32,
             dwTime: u32,
             hTask: HANDLE,
         }
         type MONHSZSTRUCT = MONHSZSTRUCTA;
         struct MONHSZSTRUCTA {
-            cb: UINT,
+            cb: u32,
             fsAction: BOOL,
             dwTime: u32,
             hsz: HSZ,
             hTask: HANDLE,
-            str: [CHAR; 1],
+            str: [i8; 1],
         }
         struct MONHSZSTRUCTW {
-            cb: UINT,
+            cb: u32,
             fsAction: BOOL,
             dwTime: u32,
             hsz: HSZ,
             hTask: HANDLE,
-            str: [WCHAR; 1],
+            str: [u16; 1],
         }
         struct MONLINKSTRUCT {
-            cb: UINT,
+            cb: u32,
             dwTime: u32,
             hTask: HANDLE,
             fEstablished: BOOL,
@@ -242,17 +242,17 @@ mod Windows {
             hszSvc: HSZ,
             hszTopic: HSZ,
             hszItem: HSZ,
-            wFmt: UINT,
+            wFmt: u32,
             fServer: BOOL,
             hConvServer: HCONV,
             hConvClient: HCONV,
         }
         struct MONMSGSTRUCT {
-            cb: UINT,
+            cb: u32,
             hwndTo: HWND,
             dwTime: u32,
             hTask: HANDLE,
-            wMsg: UINT,
+            wMsg: u32,
             wParam: WPARAM,
             lParam: LPARAM,
             dmhd: DDEML_MSG_HOOK_DATA,
@@ -261,7 +261,7 @@ mod Windows {
         type PCONVCONTEXT = *mut CONVCONTEXT;
         type PCONVINFO = *mut CONVINFO;
         type PDDEML_MSG_HOOK_DATA = *mut DDEML_MSG_HOOK_DATA;
-        extern fn PFNCALLBACK(wType: UINT, wFmt: UINT, hConv: HCONV, hsz1: HSZ, hsz2: HSZ, hData: HDDEDATA, dwData1: ULONG_PTR, dwData2: ULONG_PTR) -> HDDEDATA;
+        extern fn PFNCALLBACK(wType: u32, wFmt: u32, hConv: HCONV, hsz1: HSZ, hsz2: HSZ, hData: HDDEDATA, dwData1: ULONG_PTR, dwData2: ULONG_PTR) -> HDDEDATA;
         type PHSZPAIR = *mut HSZPAIR;
         type PMONCBSTRUCT = *mut MONCBSTRUCT;
         type PMONCONVSTRUCT = *mut MONCONVSTRUCT;

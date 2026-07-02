@@ -27,8 +27,8 @@ mod Windows {
             LocalName: LPWSTR,
         }
         struct BG_FILE_PROGRESS {
-            BytesTotal: UINT64,
-            BytesTransferred: UINT64,
+            BytesTotal: u64,
+            BytesTransferred: u64,
             Completed: BOOL,
         }
         const BG_JOB_ENUM_ALL_USERS: u32 = 1;
@@ -40,10 +40,10 @@ mod Windows {
             BG_JOB_PRIORITY_LOW = 3,
         }
         struct BG_JOB_PROGRESS {
-            BytesTotal: UINT64,
-            BytesTransferred: UINT64,
-            FilesTotal: ULONG,
-            FilesTransferred: ULONG,
+            BytesTotal: u64,
+            BytesTransferred: u64,
+            FilesTotal: u32,
+            FilesTransferred: u32,
         }
         #[repr(i32)]
         enum BG_JOB_PROXY_USAGE {
@@ -105,7 +105,7 @@ mod Windows {
         }
         #[guid(0x37668d37_507e_4160_9316_26306d150b12)]
         interface IBackgroundCopyJob: IUnknown {
-            fn AddFileSet(&self, cFileCount: ULONG, pFileSet: *const BG_FILE_INFO) -> HRESULT;
+            fn AddFileSet(&self, cFileCount: u32, pFileSet: *const BG_FILE_INFO) -> HRESULT;
             fn AddFile(&self, RemoteUrl: PCWSTR, LocalName: PCWSTR) -> HRESULT;
             fn EnumFiles(&self, pEnum: *mut IEnumBackgroundCopyFiles) -> HRESULT;
             fn Suspend(&self) -> HRESULT;
@@ -125,16 +125,16 @@ mod Windows {
             fn GetDescription(&self, pVal: *mut LPWSTR) -> HRESULT;
             fn SetPriority(&self, Val: BG_JOB_PRIORITY) -> HRESULT;
             fn GetPriority(&self, pVal: *mut BG_JOB_PRIORITY) -> HRESULT;
-            fn SetNotifyFlags(&self, Val: ULONG) -> HRESULT;
-            fn GetNotifyFlags(&self, pVal: *mut ULONG) -> HRESULT;
+            fn SetNotifyFlags(&self, Val: u32) -> HRESULT;
+            fn GetNotifyFlags(&self, pVal: *mut u32) -> HRESULT;
             fn SetNotifyInterface(&self, Val: IUnknown) -> HRESULT;
             fn GetNotifyInterface(&self, pVal: *mut IUnknown) -> HRESULT;
-            fn SetMinimumRetryDelay(&self, Seconds: ULONG) -> HRESULT;
-            fn GetMinimumRetryDelay(&self, Seconds: *mut ULONG) -> HRESULT;
-            fn SetNoProgressTimeout(&self, Seconds: ULONG) -> HRESULT;
-            fn GetNoProgressTimeout(&self, Seconds: *mut ULONG) -> HRESULT;
-            fn GetErrorCount(&self, Errors: *mut ULONG) -> HRESULT;
-            fn SetProxySettings(&self, ProxyUsage: BG_JOB_PROXY_USAGE, ProxyList: *const WCHAR, ProxyBypassList: *const WCHAR) -> HRESULT;
+            fn SetMinimumRetryDelay(&self, Seconds: u32) -> HRESULT;
+            fn GetMinimumRetryDelay(&self, Seconds: *mut u32) -> HRESULT;
+            fn SetNoProgressTimeout(&self, Seconds: u32) -> HRESULT;
+            fn GetNoProgressTimeout(&self, Seconds: *mut u32) -> HRESULT;
+            fn GetErrorCount(&self, Errors: *mut u32) -> HRESULT;
+            fn SetProxySettings(&self, ProxyUsage: BG_JOB_PROXY_USAGE, ProxyList: *const u16, ProxyBypassList: *const u16) -> HRESULT;
             fn GetProxySettings(&self, pProxyUsage: *mut BG_JOB_PROXY_USAGE, pProxyList: *mut LPWSTR, pProxyBypassList: *mut LPWSTR) -> HRESULT;
             fn TakeOwnership(&self) -> HRESULT;
         }
@@ -147,19 +147,19 @@ mod Windows {
         }
         #[guid(0xca51e165_c365_424c_8d41_24aaa4ff3c40)]
         interface IEnumBackgroundCopyFiles: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut IBackgroundCopyFile, #[in] #[out] pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut IBackgroundCopyFile, #[in] #[out] pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppenum: *mut IEnumBackgroundCopyFiles) -> HRESULT;
-            fn GetCount(&self, puCount: *mut ULONG) -> HRESULT;
+            fn GetCount(&self, puCount: *mut u32) -> HRESULT;
         }
         #[guid(0x1af4f612_3b71_466f_8f58_7b6f73ac57ad)]
         interface IEnumBackgroundCopyJobs: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut IBackgroundCopyJob, #[in] #[out] pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut IBackgroundCopyJob, #[in] #[out] pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppenum: *mut IEnumBackgroundCopyJobs) -> HRESULT;
-            fn GetCount(&self, puCount: *mut ULONG) -> HRESULT;
+            fn GetCount(&self, puCount: *mut u32) -> HRESULT;
         }
     }
 }

@@ -59,7 +59,7 @@ mod Windows {
         const CERN_PROXY_INTERNET_ACCESS: u32 = 3;
         const COOKIE_CACHE_ENTRY: u32 = 1048576;
         #[library("WININET.dll")]
-        extern fn CommitUrlCacheEntryA(lpszUrlName: PCSTR, #[opt] lpszLocalFileName: PCSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] lpHeaderInfo: *const BYTE, cchHeaderInfo: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpszFileExtension: PCSTR, #[opt] lpszOriginalUrl: PCSTR) -> BOOL;
+        extern fn CommitUrlCacheEntryA(lpszUrlName: PCSTR, #[opt] lpszLocalFileName: PCSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] lpHeaderInfo: *const u8, cchHeaderInfo: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpszFileExtension: PCSTR, #[opt] lpszOriginalUrl: PCSTR) -> BOOL;
         #[library("WININET.dll")]
         extern fn CommitUrlCacheEntryW(lpszUrlName: PCWSTR, #[opt] lpszLocalFileName: PCWSTR, ExpireTime: FILETIME, LastModifiedTime: FILETIME, CacheEntryType: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] lpszHeaderInfo: PCWSTR, cchHeaderInfo: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpszFileExtension: PCWSTR, #[opt] lpszOriginalUrl: PCWSTR) -> BOOL;
         struct CookieDecision {
@@ -67,7 +67,7 @@ mod Windows {
             fAllowSession: BOOL,
         }
         #[library("WININET.dll")]
-        extern fn CreateMD5SSOHash(pszChallengeInfo: PCWSTR, pwszRealm: PCWSTR, pwszTarget: PCWSTR, pbHexHash: *mut BYTE) -> BOOL;
+        extern fn CreateMD5SSOHash(pszChallengeInfo: PCWSTR, pwszRealm: PCWSTR, pwszTarget: PCWSTR, pbHexHash: *mut u8) -> BOOL;
         #[library("WININET.dll")]
         extern fn CreateUrlCacheEntryA(lpszUrlName: PCSTR, dwExpectedFileSize: u32, #[opt] lpszFileExtension: PCSTR, #[in] #[out] lpszFileName: PSTR, dwReserved: u32) -> BOOL;
         #[library("WININET.dll")]
@@ -333,28 +333,28 @@ mod Windows {
         const GOPHER_CATEGORY_ID_VIEWS: i32 = -1412641788;
         type GOPHER_FIND_DATA = GOPHER_FIND_DATAA;
         struct GOPHER_FIND_DATAA {
-            DisplayString: [CHAR; 129],
+            DisplayString: [i8; 129],
             GopherType: u32,
             SizeLow: u32,
             SizeHigh: u32,
             LastModificationTime: FILETIME,
-            Locator: [CHAR; 654],
+            Locator: [i8; 654],
         }
         struct GOPHER_FIND_DATAW {
-            DisplayString: [WCHAR; 129],
+            DisplayString: [u16; 129],
             GopherType: u32,
             SizeLow: u32,
             SizeHigh: u32,
             LastModificationTime: FILETIME,
-            Locator: [WCHAR; 654],
+            Locator: [u16; 654],
         }
         struct GOPHER_GEOGRAPHICAL_LOCATION_ATTRIBUTE_TYPE {
-            DegreesNorth: INT,
-            MinutesNorth: INT,
-            SecondsNorth: INT,
-            DegreesEast: INT,
-            MinutesEast: INT,
-            SecondsEast: INT,
+            DegreesNorth: i32,
+            MinutesNorth: i32,
+            SecondsNorth: i32,
+            DegreesEast: i32,
+            MinutesEast: i32,
+            SecondsEast: i32,
         }
         struct GOPHER_LOCATION_ATTRIBUTE_TYPE {
             Location: LPCTSTR,
@@ -369,17 +369,17 @@ mod Windows {
             Provider: LPCTSTR,
         }
         struct GOPHER_SCORE_ATTRIBUTE_TYPE {
-            Score: INT,
+            Score: i32,
         }
         struct GOPHER_SCORE_RANGE_ATTRIBUTE_TYPE {
-            LowerBound: INT,
-            UpperBound: INT,
+            LowerBound: i32,
+            UpperBound: i32,
         }
         struct GOPHER_SITE_ATTRIBUTE_TYPE {
             Site: LPCTSTR,
         }
         struct GOPHER_TIMEZONE_ATTRIBUTE_TYPE {
-            Zone: INT,
+            Zone: i32,
         }
         struct GOPHER_TTL_ATTRIBUTE_TYPE {
             Ttl: u32,
@@ -423,7 +423,7 @@ mod Windows {
             Language: LPCTSTR,
             Size: u32,
         }
-        type GROUPID = LONGLONG;
+        type GROUPID = i64;
         const GROUPNAME_MAX_LENGTH: u32 = 120;
         const GROUP_OWNER_STORAGE_SIZE: u32 = 4;
         #[library("WININET.dll")]
@@ -447,9 +447,9 @@ mod Windows {
         #[library("WININET.dll")]
         extern fn GopherFindFirstFileW(hConnect: HINTERNET, #[opt] lpszLocator: PCWSTR, #[opt] lpszSearchString: PCWSTR, #[opt] lpFindData: *mut GOPHER_FIND_DATAW, dwFlags: u32, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
         #[library("WININET.dll")]
-        extern fn GopherGetAttributeA(hConnect: HINTERNET, lpszLocator: PCSTR, #[opt] lpszAttributeName: PCSTR, lpBuffer: *mut BYTE, dwBufferLength: u32, lpdwCharactersReturned: *mut u32, #[opt] lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, #[opt] dwContext: DWORD_PTR) -> BOOL;
+        extern fn GopherGetAttributeA(hConnect: HINTERNET, lpszLocator: PCSTR, #[opt] lpszAttributeName: PCSTR, lpBuffer: *mut u8, dwBufferLength: u32, lpdwCharactersReturned: *mut u32, #[opt] lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
-        extern fn GopherGetAttributeW(hConnect: HINTERNET, lpszLocator: PCWSTR, #[opt] lpszAttributeName: PCWSTR, lpBuffer: *mut BYTE, dwBufferLength: u32, lpdwCharactersReturned: *mut u32, #[opt] lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, #[opt] dwContext: DWORD_PTR) -> BOOL;
+        extern fn GopherGetAttributeW(hConnect: HINTERNET, lpszLocator: PCWSTR, #[opt] lpszAttributeName: PCWSTR, lpBuffer: *mut u8, dwBufferLength: u32, lpdwCharactersReturned: *mut u32, #[opt] lpfnEnumerator: GOPHER_ATTRIBUTE_ENUMERATOR, #[opt] dwContext: DWORD_PTR) -> BOOL;
         #[library("WININET.dll")]
         extern fn GopherGetLocatorTypeA(lpszLocator: PCSTR, lpdwGopherType: *mut u32) -> BOOL;
         #[library("WININET.dll")]
@@ -719,7 +719,7 @@ mod Windows {
             dwDiskUsage: u32,
             dwDiskQuota: u32,
             dwOwnerStorage: [u32; 4],
-            szGroupName: [CHAR; 120],
+            szGroupName: [i8; 120],
         }
         struct INTERNET_CACHE_GROUP_INFOW {
             dwGroupSize: u32,
@@ -728,7 +728,7 @@ mod Windows {
             dwDiskUsage: u32,
             dwDiskQuota: u32,
             dwOwnerStorage: [u32; 4],
-            szGroupName: [WCHAR; 120],
+            szGroupName: [u16; 120],
         }
         const INTERNET_CACHE_GROUP_REMOVE: u32 = 1;
         struct INTERNET_CACHE_TIMESTAMPS {
@@ -1255,7 +1255,7 @@ mod Windows {
         #[library("WININET.dll")]
         extern fn InternetSetDialStateW(#[opt] lpszConnectoid: PCWSTR, dwState: u32, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32) -> BOOL;
         #[library("WININET.dll")]
-        extern fn InternetSetFilePointer(hFile: HINTERNET, lDistanceToMove: LONG, #[in] #[out] #[opt] lpDistanceToMoveHigh: *mut LONG, dwMoveMethod: u32, #[Windows::Win32::Foundation::Metadata::Reserved] dwContext: DWORD_PTR) -> u32;
+        extern fn InternetSetFilePointer(hFile: HINTERNET, lDistanceToMove: i32, #[in] #[out] #[opt] lpDistanceToMoveHigh: *mut i32, dwMoveMethod: u32, #[Windows::Win32::Foundation::Metadata::Reserved] dwContext: DWORD_PTR) -> u32;
         #[library("WININET.dll")]
         extern fn InternetSetOptionA(#[opt] hInternet: HINTERNET, dwOption: u32, #[opt] lpBuffer: *const void, dwBufferLength: u32) -> BOOL;
         #[library("WININET.dll")]
@@ -1411,11 +1411,11 @@ mod Windows {
         const SPARSE_CACHE_ENTRY: u32 = 65536;
         const STICKY_CACHE_ENTRY: u32 = 4;
         #[library("WININET.dll")]
-        extern fn SetUrlCacheEntryGroup(lpszUrlName: PCSTR, dwFlags: u32, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: *const BYTE, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
+        extern fn SetUrlCacheEntryGroup(lpszUrlName: PCSTR, dwFlags: u32, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: *const u8, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("WININET.dll")]
-        extern fn SetUrlCacheEntryGroupA(lpszUrlName: PCSTR, dwFlags: u32, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: *const BYTE, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
+        extern fn SetUrlCacheEntryGroupA(lpszUrlName: PCSTR, dwFlags: u32, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: *const u8, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("WININET.dll")]
-        extern fn SetUrlCacheEntryGroupW(lpszUrlName: PCWSTR, dwFlags: u32, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: *const BYTE, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
+        extern fn SetUrlCacheEntryGroupW(lpszUrlName: PCWSTR, dwFlags: u32, GroupId: GROUPID, #[Windows::Win32::Foundation::Metadata::Reserved] pbGroupAttributes: *const u8, #[Windows::Win32::Foundation::Metadata::Reserved] cbGroupAttributes: u32, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("WININET.dll")]
         extern fn SetUrlCacheEntryInfoA(lpszUrlName: PCSTR, lpCacheEntryInfo: *const INTERNET_CACHE_ENTRY_INFOA, dwFieldControl: u32) -> BOOL;
         #[library("WININET.dll")]

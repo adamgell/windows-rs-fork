@@ -33,7 +33,7 @@ mod Windows {
         }
         #[library("SHELL32.dll")]
         extern fn AssocGetDetailsOfPropKey(psf: IShellFolder, pidl: *const ITEMIDLIST, pkey: *const PROPERTYKEY, pv: *mut VARIANT, #[opt] pfFoundPropKey: *mut BOOL) -> HRESULT;
-        extern fn BFFCALLBACK(hwnd: HWND, uMsg: UINT, lParam: LPARAM, lpData: LPARAM) -> i32;
+        extern fn BFFCALLBACK(hwnd: HWND, uMsg: u32, lParam: LPARAM, lpData: LPARAM) -> i32;
         const BFFM_ENABLEOK: u32 = 1125;
         const BFFM_INITIALIZED: u32 = 1;
         const BFFM_IUNKNOWN: u32 = 5;
@@ -71,7 +71,7 @@ mod Windows {
             pidlRoot: LPCITEMIDLIST,
             pszDisplayName: LPSTR,
             lpszTitle: LPCSTR,
-            ulFlags: UINT,
+            ulFlags: u32,
             lpfn: BFFCALLBACK,
             lParam: LPARAM,
             iImage: i32,
@@ -81,28 +81,28 @@ mod Windows {
             pidlRoot: LPCITEMIDLIST,
             pszDisplayName: LPWSTR,
             lpszTitle: LPCWSTR,
-            ulFlags: UINT,
+            ulFlags: u32,
             lpfn: BFFCALLBACK,
             lParam: LPARAM,
             iImage: i32,
         }
         #[packed(1)]
         struct CABINETSTATE {
-            cLength: WORD,
-            nVersion: WORD,
+            cLength: u16,
+            nVersion: u16,
             _bitfield: BOOL,
-            fMenuEnumFilter: UINT,
+            fMenuEnumFilter: u32,
         }
         const CABINETSTATE_VERSION: u32 = 2;
         #[library("SHELL32.dll")]
-        extern fn CDefFolderMenu_Create2(#[opt] pidlFolder: *const ITEMIDLIST, #[opt] hwnd: HWND, cidl: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] apidl: *const LPCITEMIDLIST, #[opt] psf: IShellFolder, #[opt] pfn: LPFNDFMCALLBACK, nKeys: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] ahkeys: *const HKEY, ppcm: *mut IContextMenu) -> HRESULT;
+        extern fn CDefFolderMenu_Create2(#[opt] pidlFolder: *const ITEMIDLIST, #[opt] hwnd: HWND, cidl: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] apidl: *const LPCITEMIDLIST, #[opt] psf: IShellFolder, #[opt] pfn: LPFNDFMCALLBACK, nKeys: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] ahkeys: *const HKEY, ppcm: *mut IContextMenu) -> HRESULT;
         #[packed(1)]
         struct CIDA {
-            cidl: UINT,
-            aoffset: [UINT; 1],
+            cidl: u32,
+            aoffset: [u32; 1],
         }
         #[library("SHELL32.dll")]
-        extern fn CIDLData_CreateFromIDArray(pidlFolder: *const ITEMIDLIST, cidl: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, ppdtobj: *mut IDataObject) -> HRESULT;
+        extern fn CIDLData_CreateFromIDArray(pidlFolder: *const ITEMIDLIST, cidl: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, ppdtobj: *mut IDataObject) -> HRESULT;
         const CMDID_INTSHORTCUTCREATE: u32 = 1;
         #[packed(1)]
         struct COMPONENT {
@@ -113,9 +113,9 @@ mod Windows {
             fDirty: BOOL,
             fNoScroll: BOOL,
             cpPos: COMPPOS,
-            wszFriendlyName: [WCHAR; 260],
-            wszSource: [WCHAR; 2084],
-            wszSubscribedURL: [WCHAR; 2084],
+            wszFriendlyName: [u16; 260],
+            wszSource: [u16; 2084],
+            wszSubscribedURL: [u16; 2084],
             dwCurItemState: u32,
             csiOriginal: COMPSTATEINFO,
             csiRestored: COMPSTATEINFO,
@@ -175,11 +175,11 @@ mod Windows {
         const COMP_TYPE_PICTURE: u32 = 1;
         const COMP_TYPE_WEBSITE: u32 = 2;
         struct CSFV {
-            cbSize: UINT,
+            cbSize: u32,
             pshf: IShellFolder,
             psvOuter: IShellView,
             pidl: LPCITEMIDLIST,
-            lEvents: LONG,
+            lEvents: i32,
             pfnCallback: LPFNVIEWCALLBACK,
             fvm: FOLDERVIEWMODE,
         }
@@ -270,10 +270,10 @@ mod Windows {
             pcmcb: IContextMenuCB,
             pidlFolder: LPCITEMIDLIST,
             psf: IShellFolder,
-            cidl: UINT,
+            cidl: u32,
             apidl: *mut LPCITEMIDLIST,
             punkAssociationInfo: IUnknown,
-            cKeys: UINT,
+            cKeys: u32,
             aKeys: *const HKEY,
         }
         struct DETAILSINFO {
@@ -287,8 +287,8 @@ mod Windows {
             cbSize: u32,
             fMask: u32,
             lParam: LPARAM,
-            idCmdFirst: UINT,
-            idDefMax: UINT,
+            idCmdFirst: u32,
+            idDefMax: u32,
             pici: LPCMINVOKECOMMANDINFO,
             punkSite: IUnknown,
         }
@@ -324,8 +324,8 @@ mod Windows {
         #[packed(1)]
         struct DROPDESCRIPTION {
             r#type: DROPIMAGETYPE,
-            szMessage: [WCHAR; 260],
-            szInsert: [WCHAR; 260],
+            szMessage: [u16; 260],
+            szInsert: [u16; 260],
         }
         #[packed(1)]
         struct DROPFILES {
@@ -354,14 +354,14 @@ mod Windows {
         #[packed(1)]
         struct EXP_DARWIN_LINK {
             dbh: DATABLOCK_HEADER,
-            szDarwinID: [CHAR; 260],
-            szwDarwinID: [WCHAR; 260],
+            szDarwinID: [i8; 260],
+            szwDarwinID: [u16; 260],
         }
         #[packed(1)]
         struct EXP_PROPERTYSTORAGE {
             cbSize: u32,
             dwSignature: u32,
-            abPropertyStorage: [BYTE; 1],
+            abPropertyStorage: [u8; 1],
         }
         const EXP_PROPERTYSTORAGE_SIG: u32 = 2684354569;
         #[packed(1)]
@@ -377,8 +377,8 @@ mod Windows {
         struct EXP_SZ_LINK {
             cbSize: u32,
             dwSignature: u32,
-            szTarget: [CHAR; 260],
-            swzTarget: [WCHAR; 260],
+            szTarget: [i8; 260],
+            swzTarget: [u16; 260],
         }
         const EXP_SZ_LINK_SIG: u32 = 2684354561;
         const FCIDM_BROWSERFIRST: u32 = 40960;
@@ -433,7 +433,7 @@ mod Windows {
             ftLastWriteTime: FILETIME,
             nFileSizeHigh: u32,
             nFileSizeLow: u32,
-            cFileName: [CHAR; 260],
+            cFileName: [i8; 260],
         }
         #[packed(1)]
         struct FILEDESCRIPTORW {
@@ -447,21 +447,21 @@ mod Windows {
             ftLastWriteTime: FILETIME,
             nFileSizeHigh: u32,
             nFileSizeLow: u32,
-            cFileName: [WCHAR; 260],
+            cFileName: [u16; 260],
         }
         #[packed(1)]
         struct FILEGROUPDESCRIPTORA {
-            cItems: UINT,
+            cItems: u32,
             fgd: [FILEDESCRIPTORA; 1],
         }
         #[packed(1)]
         struct FILEGROUPDESCRIPTORW {
-            cItems: UINT,
+            cItems: u32,
             fgd: [FILEDESCRIPTORW; 1],
         }
         #[packed(1)]
         struct FILE_ATTRIBUTES_ARRAY {
-            cItems: UINT,
+            cItems: u32,
             dwSumFileAttributes: u32,
             dwProductFileAttributes: u32,
             rgdwFileAttributes: [u32; 1],
@@ -484,7 +484,7 @@ mod Windows {
         type GPFIDL_FLAGS = i32;
         const GPFIDL_UNCPRINTER: i32 = 2;
         #[library("SHELL32.dll")]
-        extern fn GetFileNameFromBrowse(#[opt] hwnd: HWND, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] pszFilePath: PWSTR, cchFilePath: UINT, #[opt] pszWorkingDir: PCWSTR, pszDefExt: PCWSTR, #[opt] pszFilters: PCWSTR, #[opt] pszTitle: PCWSTR) -> BOOL;
+        extern fn GetFileNameFromBrowse(#[opt] hwnd: HWND, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] pszFilePath: PWSTR, cchFilePath: u32, #[opt] pszWorkingDir: PCWSTR, pszDefExt: PCWSTR, #[opt] pszFilters: PCWSTR, #[opt] pszTitle: PCWSTR) -> BOOL;
         type HPSXA = *mut void;
         #[guid(0x77a130b0_94fd_11d0_a544_00c04fd7d062)]
         interface IACList: IUnknown {
@@ -498,14 +498,14 @@ mod Windows {
         #[guid(0xf490eb00_1240_11d1_9888_006097deacf9)]
         interface IActiveDesktop: IUnknown {
             fn QueryInterface(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
-            fn AddRef(&self) -> ULONG;
-            fn Release(&self) -> ULONG;
+            fn AddRef(&self) -> u32;
+            fn Release(&self) -> u32;
             fn ApplyChanges(&self, dwFlags: u32) -> HRESULT;
-            fn GetWallpaper(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pwszWallpaper: PWSTR, cchWallpaper: UINT, dwFlags: u32) -> HRESULT;
+            fn GetWallpaper(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pwszWallpaper: PWSTR, cchWallpaper: u32, dwFlags: u32) -> HRESULT;
             fn SetWallpaper(&self, pwszWallpaper: PCWSTR, dwReserved: u32) -> HRESULT;
             fn GetWallpaperOptions(&self, #[in] #[out] pwpo: *mut WALLPAPEROPT, dwReserved: u32) -> HRESULT;
             fn SetWallpaperOptions(&self, pwpo: *const WALLPAPEROPT, dwReserved: u32) -> HRESULT;
-            fn GetPattern(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pwszPattern: PWSTR, cchPattern: UINT, dwReserved: u32) -> HRESULT;
+            fn GetPattern(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pwszPattern: PWSTR, cchPattern: u32, dwReserved: u32) -> HRESULT;
             fn SetPattern(&self, pwszPattern: PCWSTR, dwReserved: u32) -> HRESULT;
             fn GetDesktopItemOptions(&self, #[in] #[out] pco: *mut COMPONENTSOPT, dwReserved: u32) -> HRESULT;
             fn SetDesktopItemOptions(&self, pco: *const COMPONENTSOPT, dwReserved: u32) -> HRESULT;
@@ -539,9 +539,9 @@ mod Windows {
             fDirty: BOOL,
             fNoScroll: BOOL,
             cpPos: COMPPOS,
-            wszFriendlyName: [WCHAR; 260],
-            wszSource: [WCHAR; 2084],
-            wszSubscribedURL: [WCHAR; 2084],
+            wszFriendlyName: [u16; 260],
+            wszSource: [u16; 2084],
+            wszSubscribedURL: [u16; 2084],
         }
         #[repr(i32)]
         enum IESHORTCUTFLAGS {
@@ -552,13 +552,13 @@ mod Windows {
         }
         #[guid(0x000214eb_0000_0000_c000_000000000046)]
         interface IExtractIconA: IUnknown {
-            fn GetIconLocation(&self, uFlags: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszIconFile: PSTR, cchMax: UINT, piIndex: *mut i32, pwFlags: *mut UINT) -> HRESULT;
-            fn Extract(&self, pszFile: PCSTR, nIconIndex: UINT, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: UINT) -> HRESULT;
+            fn GetIconLocation(&self, uFlags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszIconFile: PSTR, cchMax: u32, piIndex: *mut i32, pwFlags: *mut u32) -> HRESULT;
+            fn Extract(&self, pszFile: PCSTR, nIconIndex: u32, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: u32) -> HRESULT;
         }
         #[guid(0x000214fa_0000_0000_c000_000000000046)]
         interface IExtractIconW: IUnknown {
-            fn GetIconLocation(&self, uFlags: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszIconFile: PWSTR, cchMax: UINT, piIndex: *mut i32, pwFlags: *mut UINT) -> HRESULT;
-            fn Extract(&self, pszFile: PCWSTR, nIconIndex: UINT, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: UINT) -> HRESULT;
+            fn GetIconLocation(&self, uFlags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszIconFile: PWSTR, cchMax: u32, piIndex: *mut i32, pwFlags: *mut u32) -> HRESULT;
+            fn Extract(&self, pszFile: PCWSTR, nIconIndex: u32, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: u32) -> HRESULT;
         }
         #[library("SHELL32.dll")]
         extern fn ILAppendID(#[opt] pidl: *const ITEMIDLIST, pmkid: *const SHITEMID, fAppend: BOOL) -> LPITEMIDLIST;
@@ -581,7 +581,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn ILGetNext(#[opt] pidl: *const ITEMIDLIST) -> LPITEMIDLIST;
         #[library("SHELL32.dll")]
-        extern fn ILGetSize(#[opt] pidl: *const ITEMIDLIST) -> UINT;
+        extern fn ILGetSize(#[opt] pidl: *const ITEMIDLIST) -> u32;
         #[library("SHELL32.dll")]
         extern fn ILIsEqual(pidl1: *const ITEMIDLIST, pidl2: *const ITEMIDLIST) -> BOOL;
         #[library("SHELL32.dll")]
@@ -610,10 +610,10 @@ mod Windows {
             fn StartProgressDialog(&self, #[opt] hwndParent: HWND, #[opt] punkEnableModless: IUnknown, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvResevered: *const void) -> HRESULT;
             fn StopProgressDialog(&self) -> HRESULT;
             fn SetTitle(&self, pwzTitle: PCWSTR) -> HRESULT;
-            fn SetAnimation(&self, #[opt] hInstAnimation: HINSTANCE, idAnimation: UINT) -> HRESULT;
+            fn SetAnimation(&self, #[opt] hInstAnimation: HINSTANCE, idAnimation: u32) -> HRESULT;
             fn HasUserCancelled(&self) -> BOOL;
             fn SetProgress(&self, dwCompleted: u32, dwTotal: u32) -> HRESULT;
-            fn SetProgress64(&self, ullCompleted: ULONGLONG, ullTotal: ULONGLONG) -> HRESULT;
+            fn SetProgress64(&self, ullCompleted: u64, ullTotal: u64) -> HRESULT;
             fn SetLine(&self, dwLineNum: u32, pwzString: PCWSTR, fCompactPath: BOOL, #[Windows::Win32::Foundation::Metadata::Reserved] pvResevered: *const void) -> HRESULT;
             fn SetCancelMsg(&self, pwzCancelMsg: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pvResevered: *const void) -> HRESULT;
             fn Timer(&self, dwTimerAction: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvResevered: *const void) -> HRESULT;
@@ -640,12 +640,12 @@ mod Windows {
         }
         #[guid(0xd82be2b1_5764_11d0_a96e_00c04fd705a2)]
         interface IShellChangeNotify: IUnknown {
-            fn OnChange(&self, lEvent: LONG, #[opt] pidl1: *const ITEMIDLIST, #[opt] pidl2: *const ITEMIDLIST) -> HRESULT;
+            fn OnChange(&self, lEvent: i32, #[opt] pidl1: *const ITEMIDLIST, #[opt] pidl2: *const ITEMIDLIST) -> HRESULT;
         }
         #[guid(0x000214ec_0000_0000_c000_000000000046)]
         interface IShellDetails: IUnknown {
-            fn GetDetailsOf(&self, #[opt] pidl: *const ITEMIDLIST, iColumn: UINT, pDetails: *mut SHELLDETAILS) -> HRESULT;
-            fn ColumnClick(&self, iColumn: UINT) -> HRESULT;
+            fn GetDetailsOf(&self, #[opt] pidl: *const ITEMIDLIST, iColumn: u32, pDetails: *mut SHELLDETAILS) -> HRESULT;
+            fn ColumnClick(&self, iColumn: u32) -> HRESULT;
         }
         #[guid(0x000214f5_0000_0000_c000_000000000046)]
         interface IShellExecuteHookA: IUnknown {
@@ -662,16 +662,16 @@ mod Windows {
             fn ArrangeGrid(&self) -> HRESULT;
             fn AutoArrange(&self) -> HRESULT;
             fn GetAutoArrange(&self) -> HRESULT;
-            fn AddObject(&self, pidl: *const ITEMIDLIST, puItem: *mut UINT) -> HRESULT;
-            fn GetObject(&self, ppidl: *mut LPITEMIDLIST, uItem: UINT) -> HRESULT;
-            fn RemoveObject(&self, #[opt] pidl: *const ITEMIDLIST, puItem: *mut UINT) -> HRESULT;
-            fn GetObjectCount(&self, puCount: *mut UINT) -> HRESULT;
-            fn SetObjectCount(&self, uCount: UINT, dwFlags: UINT) -> HRESULT;
-            fn UpdateObject(&self, pidlOld: *const ITEMIDLIST, pidlNew: *const ITEMIDLIST, puItem: *mut UINT) -> HRESULT;
-            fn RefreshObject(&self, pidl: *const ITEMIDLIST, puItem: *mut UINT) -> HRESULT;
+            fn AddObject(&self, pidl: *const ITEMIDLIST, puItem: *mut u32) -> HRESULT;
+            fn GetObject(&self, ppidl: *mut LPITEMIDLIST, uItem: u32) -> HRESULT;
+            fn RemoveObject(&self, #[opt] pidl: *const ITEMIDLIST, puItem: *mut u32) -> HRESULT;
+            fn GetObjectCount(&self, puCount: *mut u32) -> HRESULT;
+            fn SetObjectCount(&self, uCount: u32, dwFlags: u32) -> HRESULT;
+            fn UpdateObject(&self, pidlOld: *const ITEMIDLIST, pidlNew: *const ITEMIDLIST, puItem: *mut u32) -> HRESULT;
+            fn RefreshObject(&self, pidl: *const ITEMIDLIST, puItem: *mut u32) -> HRESULT;
             fn SetRedraw(&self, bRedraw: BOOL) -> HRESULT;
-            fn GetSelectedCount(&self, puSelected: *mut UINT) -> HRESULT;
-            fn GetSelectedObjects(&self, pppidl: *mut *mut LPCITEMIDLIST, puItems: *mut UINT) -> HRESULT;
+            fn GetSelectedCount(&self, puSelected: *mut u32) -> HRESULT;
+            fn GetSelectedObjects(&self, pppidl: *mut *mut LPCITEMIDLIST, puItems: *mut u32) -> HRESULT;
             fn IsDropOnSource(&self, #[opt] pDropTarget: IDropTarget) -> HRESULT;
             fn GetDragPoint(&self, ppt: *mut POINT) -> HRESULT;
             fn GetDropPoint(&self, ppt: *mut POINT) -> HRESULT;
@@ -682,13 +682,13 @@ mod Windows {
             fn SetPoints(&self, pDataObject: IDataObject) -> HRESULT;
             fn GetItemSpacing(&self, pSpacing: *mut ITEMSPACING) -> HRESULT;
             fn SetCallback(&self, #[opt] pNewCB: IShellFolderViewCB, ppOldCB: *mut IShellFolderViewCB) -> HRESULT;
-            fn Select(&self, dwFlags: UINT) -> HRESULT;
-            fn QuerySupport(&self, #[in] #[out] pdwSupport: *mut UINT) -> HRESULT;
+            fn Select(&self, dwFlags: u32) -> HRESULT;
+            fn QuerySupport(&self, #[in] #[out] pdwSupport: *mut u32) -> HRESULT;
             fn SetAutomationObject(&self, #[opt] pdisp: IDispatch) -> HRESULT;
         }
         #[guid(0x2047e320_f2a9_11ce_ae65_08002b2e1262)]
         interface IShellFolderViewCB: IUnknown {
-            fn MessageSFVCB(&self, uMsg: UINT, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
+            fn MessageSFVCB(&self, uMsg: u32, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
         }
         #[guid(0x7d688a70_c613_11d0_999b_00c04fd655e1)]
         interface IShellIconOverlay: IUnknown {
@@ -769,8 +769,8 @@ mod Windows {
         type LPFILEDESCRIPTORW = *mut FILEDESCRIPTORW;
         type LPFILEGROUPDESCRIPTORA = *mut FILEGROUPDESCRIPTORA;
         type LPFILEGROUPDESCRIPTORW = *mut FILEGROUPDESCRIPTORW;
-        extern fn LPFNDFMCALLBACK(psf: IShellFolder, hwnd: HWND, pdtobj: IDataObject, uMsg: UINT, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
-        extern fn LPFNVIEWCALLBACK(psvOuter: IShellView, psf: IShellFolder, hwndMain: HWND, uMsg: UINT, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
+        extern fn LPFNDFMCALLBACK(psf: IShellFolder, hwnd: HWND, pdtobj: IDataObject, uMsg: u32, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
+        extern fn LPFNVIEWCALLBACK(psvOuter: IShellView, psf: IShellFolder, hwndMain: HWND, uMsg: u32, wParam: WPARAM, lParam: LPARAM) -> HRESULT;
         type LPIDA = *mut CIDA;
         type LPIE4COMPONENT = *mut IE4COMPONENT;
         type LPNRESARRAY = *mut NRESARRAY;
@@ -792,30 +792,30 @@ mod Windows {
         const MM_DONTREMOVESEPS: u32 = 4;
         const MM_SUBMENUSHAVEIDS: u32 = 2;
         struct NRESARRAY {
-            cItems: UINT,
+            cItems: u32,
             nr: [NETRESOURCE; 1],
         }
         #[packed(1)]
         struct NT_CONSOLE_PROPS {
             dbh: DATABLOCK_HEADER,
-            wFillAttribute: WORD,
-            wPopupFillAttribute: WORD,
+            wFillAttribute: u16,
+            wPopupFillAttribute: u16,
             dwScreenBufferSize: COORD,
             dwWindowSize: COORD,
             dwWindowOrigin: COORD,
             nFont: u32,
             nInputBufferSize: u32,
             dwFontSize: COORD,
-            uFontFamily: UINT,
-            uFontWeight: UINT,
-            FaceName: [WCHAR; 32],
-            uCursorSize: UINT,
+            uFontFamily: u32,
+            uFontWeight: u32,
+            FaceName: [u16; 32],
+            uCursorSize: u32,
             bFullScreen: BOOL,
             bQuickEdit: BOOL,
             bInsertMode: BOOL,
             bAutoPosition: BOOL,
-            uHistoryBufferSize: UINT,
-            uNumberOfHistoryBuffers: UINT,
+            uHistoryBufferSize: u32,
+            uNumberOfHistoryBuffers: u32,
             bHistoryNoDup: BOOL,
             ColorTable: [COLORREF; 16],
         }
@@ -823,7 +823,7 @@ mod Windows {
         #[packed(1)]
         struct NT_FE_CONSOLE_PROPS {
             dbh: DATABLOCK_HEADER,
-            uCodePage: UINT,
+            uCodePage: u32,
         }
         const NT_FE_CONSOLE_PROPS_SIG: u32 = 2684354564;
         const NUM_POINTS: u32 = 3;
@@ -919,18 +919,18 @@ mod Windows {
         const PROGDLG_NOTIME: u32 = 4;
         #[packed(1)]
         struct PROPPRG {
-            flPrg: WORD,
-            flPrgInit: WORD,
-            achTitle: [CHAR; 30],
-            achCmdLine: [CHAR; 128],
-            achWorkDir: [CHAR; 64],
-            wHotKey: WORD,
-            achIconFile: [CHAR; 80],
-            wIconIndex: WORD,
+            flPrg: u16,
+            flPrgInit: u16,
+            achTitle: [i8; 30],
+            achCmdLine: [i8; 128],
+            achWorkDir: [i8; 64],
+            wHotKey: u16,
+            achIconFile: [i8; 80],
+            wIconIndex: u16,
             dwEnhModeFlags: u32,
             dwRealModeFlags: u32,
-            achOtherFile: [CHAR; 80],
-            achPIFFile: [CHAR; 260],
+            achOtherFile: [i8; 80],
+            achPIFFile: [i8; 260],
         }
         #[library("SHELL32.dll")]
         extern fn PathCleanupSpec(#[opt] pszDir: PCWSTR, #[in] #[out] pszSpec: PWSTR) -> i32;
@@ -939,35 +939,35 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn PathIsExe(pszPath: PCWSTR) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn PathMakeUniqueName(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszUniqueName: PWSTR, cchMax: UINT, pszTemplate: PCWSTR, #[opt] pszLongPlate: PCWSTR, #[opt] pszDir: PCWSTR) -> BOOL;
+        extern fn PathMakeUniqueName(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszUniqueName: PWSTR, cchMax: u32, pszTemplate: PCWSTR, #[opt] pszLongPlate: PCWSTR, #[opt] pszDir: PCWSTR) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn PathResolve(#[in] #[out] pszPath: PWSTR, #[opt] dirs: *const PCWSTR, fFlags: UINT) -> i32;
+        extern fn PathResolve(#[in] #[out] pszPath: PWSTR, #[opt] dirs: *const PCWSTR, fFlags: u32) -> i32;
         #[library("SHELL32.dll")]
         extern fn PathYetAnotherMakeUniqueName(#[out] pszUniqueName: PWSTR, pszPath: PCWSTR, #[opt] pszShort: PCWSTR, #[opt] pszFileSpec: PCWSTR) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn PickIconDlg(#[opt] hwnd: HWND, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] pszIconPath: PWSTR, cchIconPath: UINT, #[in] #[out] #[opt] piIconIndex: *mut i32) -> i32;
+        extern fn PickIconDlg(#[opt] hwnd: HWND, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] pszIconPath: PWSTR, cchIconPath: u32, #[in] #[out] #[opt] piIconIndex: *mut i32) -> i32;
         #[library("SHELL32.dll")]
-        extern fn PifMgr_CloseProperties(#[opt] hProps: HANDLE, flOpt: UINT) -> HANDLE;
+        extern fn PifMgr_CloseProperties(#[opt] hProps: HANDLE, flOpt: u32) -> HANDLE;
         #[library("SHELL32.dll")]
-        extern fn PifMgr_GetProperties(#[opt] hProps: HANDLE, #[opt] pszGroup: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpProps: *mut void, cbProps: i32, flOpt: UINT) -> i32;
+        extern fn PifMgr_GetProperties(#[opt] hProps: HANDLE, #[opt] pszGroup: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpProps: *mut void, cbProps: i32, flOpt: u32) -> i32;
         #[library("SHELL32.dll")]
-        extern fn PifMgr_OpenProperties(pszApp: PCWSTR, #[opt] pszPIF: PCWSTR, hInf: UINT, flOpt: UINT) -> HANDLE;
+        extern fn PifMgr_OpenProperties(pszApp: PCWSTR, #[opt] pszPIF: PCWSTR, hInf: u32, flOpt: u32) -> HANDLE;
         #[library("SHELL32.dll")]
-        extern fn PifMgr_SetProperties(#[opt] hProps: HANDLE, #[opt] pszGroup: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpProps: *const void, cbProps: i32, flOpt: UINT) -> i32;
+        extern fn PifMgr_SetProperties(#[opt] hProps: HANDLE, #[opt] pszGroup: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpProps: *const void, cbProps: i32, flOpt: u32) -> i32;
         struct QCMINFO {
             hmenu: HMENU,
-            indexMenu: UINT,
-            idCmdFirst: UINT,
-            idCmdLast: UINT,
+            indexMenu: u32,
+            idCmdFirst: u32,
+            idCmdLast: u32,
             pIdMap: *const QCMINFO_IDMAP,
         }
         struct QCMINFO_IDMAP {
-            nMaxIds: UINT,
+            nMaxIds: u32,
             pIdList: [QCMINFO_IDMAP_PLACEMENT; 1],
         }
         struct QCMINFO_IDMAP_PLACEMENT {
-            id: UINT,
-            fFlags: UINT,
+            id: u32,
+            fFlags: u32,
         }
         const QCMINFO_PLACE_AFTER: u32 = 1;
         const QCMINFO_PLACE_BEFORE: u32 = 0;
@@ -1179,8 +1179,8 @@ mod Windows {
         const SFVM_GETTOOLTIPTEXT: u32 = 4;
         const SFVM_GETZONE: u32 = 58;
         struct SFVM_HELPTOPIC_DATA {
-            wszHelpFile: [WCHAR; 260],
-            wszHelpTopic: [WCHAR; 260],
+            wszHelpFile: [u16; 260],
+            wszHelpTopic: [u16; 260],
         }
         const SFVM_INITMENUPOPUP: u32 = 7;
         const SFVM_INVOKECOMMAND: u32 = 2;
@@ -1203,7 +1203,7 @@ mod Windows {
         const SFVS_SELECT_INVERT: u32 = 2;
         const SFVS_SELECT_NONE: u32 = 0;
         struct SFV_CREATE {
-            cbSize: UINT,
+            cbSize: u32,
             pshf: IShellFolder,
             psvOuter: IShellView,
             psfvcb: IShellFolderViewCB,
@@ -1236,9 +1236,9 @@ mod Windows {
         }
         const SHARD_PATH: u32 = 2;
         #[library("SHELL32.dll")]
-        extern fn SHAddFromPropSheetExtArray(hpsxa: HPSXA, lpfnAddPage: LPFNADDPROPSHEETPAGE, lParam: LPARAM) -> UINT;
+        extern fn SHAddFromPropSheetExtArray(hpsxa: HPSXA, lpfnAddPage: LPFNADDPROPSHEETPAGE, lParam: LPARAM) -> u32;
         #[library("SHELL32.dll")]
-        extern fn SHAddToRecentDocs(uFlags: UINT, #[opt] pv: *const void);
+        extern fn SHAddToRecentDocs(uFlags: u32, #[opt] pv: *const void);
         #[library("SHELL32.dll")]
         extern fn SHAlloc(cb: SIZE_T) -> *mut void;
         #[library("SHELL32.dll")]
@@ -1301,42 +1301,42 @@ mod Windows {
         const SHCNRF_ShellLevel: u32 = 2;
         #[packed(1)]
         struct SHChangeDWORDAsIDList {
-            cb: USHORT,
+            cb: u16,
             dwItem1: u32,
             dwItem2: u32,
-            cbZero: USHORT,
+            cbZero: u16,
         }
         #[library("SHELL32.dll")]
-        extern fn SHChangeNotification_Lock(hChange: HANDLE, dwProcId: u32, pppidl: *mut *mut LPITEMIDLIST, #[opt] plEvent: *mut LONG) -> HANDLE;
+        extern fn SHChangeNotification_Lock(hChange: HANDLE, dwProcId: u32, pppidl: *mut *mut LPITEMIDLIST, #[opt] plEvent: *mut i32) -> HANDLE;
         #[library("SHELL32.dll")]
         extern fn SHChangeNotification_Unlock(hLock: HANDLE) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn SHChangeNotify(wEventId: LONG, uFlags: UINT, #[opt] dwItem1: *const void, #[opt] dwItem2: *const void);
+        extern fn SHChangeNotify(wEventId: i32, uFlags: u32, #[opt] dwItem1: *const void, #[opt] dwItem2: *const void);
         #[library("SHELL32.dll")]
-        extern fn SHChangeNotifyDeregister(ulID: ULONG) -> BOOL;
+        extern fn SHChangeNotifyDeregister(ulID: u32) -> BOOL;
         #[packed(1)]
         struct SHChangeNotifyEntry {
             pidl: LPCITEMIDLIST,
             fRecursive: BOOL,
         }
         #[library("SHELL32.dll")]
-        extern fn SHChangeNotifyRegister(hwnd: HWND, fSources: i32, fEvents: LONG, wMsg: UINT, cEntries: i32, pshcne: *const SHChangeNotifyEntry) -> ULONG;
+        extern fn SHChangeNotifyRegister(hwnd: HWND, fSources: i32, fEvents: i32, wMsg: u32, cEntries: i32, pshcne: *const SHChangeNotifyEntry) -> u32;
         #[packed(1)]
         struct SHChangeUpdateImageIDList {
-            cb: USHORT,
+            cb: u16,
             iIconIndex: i32,
             iCurIndex: i32,
-            uFlags: UINT,
+            uFlags: u32,
             dwProcessID: u32,
-            szName: [WCHAR; 260],
-            cbZero: USHORT,
+            szName: [u16; 260],
+            cbZero: u16,
         }
         #[library("SHELL32.dll")]
         extern fn SHCloneSpecialIDList(#[Windows::Win32::Foundation::Metadata::Reserved] hwnd: HWND, csidl: i32, fCreate: BOOL) -> LPITEMIDLIST;
         #[library("SHELL32.dll")]
         extern fn SHCoCreateInstance(#[opt] pszCLSID: PCWSTR, #[opt] pclsid: *const CLSID, #[opt] pUnkOuter: IUnknown, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHCreateDataObject(#[opt] pidlFolder: *const ITEMIDLIST, cidl: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, #[opt] pdtInner: IDataObject, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHCreateDataObject(#[opt] pidlFolder: *const ITEMIDLIST, cidl: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, #[opt] pdtInner: IDataObject, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHCreateDefaultContextMenu(pdcm: *const DEFCONTEXTMENU, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHELL32.dll")]
@@ -1356,7 +1356,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHCreateShellItem(#[opt] pidlParent: *const ITEMIDLIST, #[opt] psfParent: IShellFolder, pidl: *const ITEMIDLIST, ppsi: *mut IShellItem) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHCreateStdEnumFmtEtc(cfmt: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] afmt: [FORMATETC; 0], ppenumFormatEtc: *mut IEnumFORMATETC) -> HRESULT;
+        extern fn SHCreateStdEnumFmtEtc(cfmt: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] afmt: [FORMATETC; 0], ppenumFormatEtc: *mut IEnumFORMATETC) -> HRESULT;
         struct SHDESCRIPTIONID {
             dwDescriptionId: u32,
             clsid: CLSID,
@@ -1384,9 +1384,9 @@ mod Windows {
         const SHDID_REMOTE_DESKTOP_DRIVE: u32 = 22;
         const SHDID_ROOT_REGITEM: u32 = 1;
         #[library("SHELL32.dll")]
-        extern fn SHDefExtractIconA(pszIconFile: PCSTR, iIndex: i32, uFlags: UINT, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: UINT) -> HRESULT;
+        extern fn SHDefExtractIconA(pszIconFile: PCSTR, iIndex: i32, uFlags: u32, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: u32) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHDefExtractIconW(pszIconFile: PCWSTR, iIndex: i32, uFlags: UINT, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: UINT) -> HRESULT;
+        extern fn SHDefExtractIconW(pszIconFile: PCWSTR, iIndex: i32, uFlags: u32, #[opt] phiconLarge: *mut HICON, #[opt] phiconSmall: *mut HICON, nIconSize: u32) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHDestroyPropSheetExtArray(hpsxa: HPSXA);
         #[library("SHELL32.dll")]
@@ -1399,11 +1399,11 @@ mod Windows {
         struct SHELLSTATEA {
             _bitfield1: BOOL,
             dwWin95Unused: u32,
-            uWin95Unused: UINT,
-            lParamSort: LONG,
+            uWin95Unused: u32,
+            lParamSort: i32,
             iSortDirection: i32,
-            version: UINT,
-            uNotUsed: UINT,
+            version: u32,
+            uNotUsed: u32,
             _bitfield2: BOOL,
         }
         const SHELLSTATEVERSION_IE4: u32 = 9;
@@ -1412,11 +1412,11 @@ mod Windows {
         struct SHELLSTATEW {
             _bitfield1: BOOL,
             dwWin95Unused: u32,
-            uWin95Unused: UINT,
-            lParamSort: LONG,
+            uWin95Unused: u32,
+            lParamSort: i32,
             iSortDirection: i32,
-            version: UINT,
-            uNotUsed: UINT,
+            version: u32,
+            uNotUsed: u32,
             _bitfield2: BOOL,
         }
         const SHELLSTATE_SIZE_IE4: u32 = 24;
@@ -1482,11 +1482,11 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHFindFiles(#[opt] pidlFolder: *const ITEMIDLIST, #[opt] pidlSaveFile: *const ITEMIDLIST) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn SHFind_InitMenuPopup(hmenu: HMENU, #[opt] hwndOwner: HWND, idCmdFirst: UINT, idCmdLast: UINT) -> IContextMenu;
+        extern fn SHFind_InitMenuPopup(hmenu: HMENU, #[opt] hwndOwner: HWND, idCmdFirst: u32, idCmdLast: u32) -> IContextMenu;
         #[library("SHELL32.dll")]
         extern fn SHFlushSFCache();
         #[library("SHELL32.dll")]
-        extern fn SHFormatDrive(hwnd: HWND, drive: UINT, fmtID: UINT, options: UINT) -> u32;
+        extern fn SHFormatDrive(hwnd: HWND, drive: u32, fmtID: u32, options: u32) -> u32;
         #[library("SHELL32.dll")]
         extern fn SHFree(#[opt] pv: *const void);
         const SHGDFIL_DESCRIPTIONID: u32 = 3;
@@ -1498,7 +1498,7 @@ mod Windows {
             SHGFP_TYPE_DEFAULT = 1,
         }
         #[library("SHELL32.dll")]
-        extern fn SHGetAttributesFromDataObject(#[opt] pdo: IDataObject, dwAttributeMask: u32, #[opt] pdwAttributes: *mut u32, #[opt] pcItems: *mut UINT) -> HRESULT;
+        extern fn SHGetAttributesFromDataObject(#[opt] pdo: IDataObject, dwAttributeMask: u32, #[opt] pdwAttributes: *mut u32, #[opt] pcItems: *mut u32) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHGetDataFromIDListA(psf: IShellFolder, pidl: *const ITEMIDLIST, nFormat: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pv: *mut void, cb: i32) -> HRESULT;
         #[library("SHELL32.dll")]
@@ -1565,7 +1565,7 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHObjectProperties(#[opt] hwnd: HWND, shopObjectType: u32, pszObjectName: PCWSTR, #[opt] pszPropertyPage: PCWSTR) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn SHOpenFolderAndSelectItems(pidlFolder: *const ITEMIDLIST, cidl: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, dwFlags: u32) -> HRESULT;
+        extern fn SHOpenFolderAndSelectItems(pidlFolder: *const ITEMIDLIST, cidl: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] apidl: *const LPCITEMIDLIST, dwFlags: u32) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHOpenWithDialog(#[opt] hwndParent: HWND, poainfo: *const OPENASINFO) -> HRESULT;
         const SHPPFW_ASKDIRCREATE: u32 = 2;
@@ -1582,13 +1582,13 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHPathPrepareForWriteW(#[opt] hwnd: HWND, #[opt] punkEnableModless: IUnknown, pszPath: PCWSTR, dwFlags: u32) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHPropStgCreate(psstg: IPropertySetStorage, fmtid: *const IID, #[opt] pclsid: *const CLSID, grfFlags: u32, grfMode: u32, dwDisposition: u32, ppstg: *mut IPropertyStorage, #[opt] puCodePage: *mut UINT) -> HRESULT;
+        extern fn SHPropStgCreate(psstg: IPropertySetStorage, fmtid: *const IID, #[opt] pclsid: *const CLSID, grfFlags: u32, grfMode: u32, dwDisposition: u32, ppstg: *mut IPropertyStorage, #[opt] puCodePage: *mut u32) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHPropStgReadMultiple(pps: IPropertyStorage, uCodePage: UINT, cpspec: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpspec: [PROPSPEC; 0], rgvar: [PROPVARIANT; 0]) -> HRESULT;
+        extern fn SHPropStgReadMultiple(pps: IPropertyStorage, uCodePage: u32, cpspec: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpspec: [PROPSPEC; 0], rgvar: [PROPVARIANT; 0]) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHPropStgWriteMultiple(pps: IPropertyStorage, #[in] #[out] #[opt] puCodePage: *mut UINT, cpspec: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpspec: [PROPSPEC; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] rgvar: [PROPVARIANT; 0], propidNameFirst: PROPID) -> HRESULT;
+        extern fn SHPropStgWriteMultiple(pps: IPropertyStorage, #[in] #[out] #[opt] puCodePage: *mut u32, cpspec: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rgpspec: [PROPSPEC; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] rgvar: [PROPVARIANT; 0], propidNameFirst: PROPID) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHReplaceFromPropSheetExtArray(hpsxa: HPSXA, uPageID: UINT, lpfnReplaceWith: LPFNADDPROPSHEETPAGE, lParam: LPARAM) -> UINT;
+        extern fn SHReplaceFromPropSheetExtArray(hpsxa: HPSXA, uPageID: u32, lpfnReplaceWith: LPFNADDPROPSHEETPAGE, lParam: LPARAM) -> u32;
         #[library("SHELL32.dll")]
         extern fn SHRestricted(rest: RESTRICTIONS) -> u32;
         #[library("SHELL32.dll")]
@@ -1600,17 +1600,17 @@ mod Windows {
         #[library("SHELL32.dll")]
         extern fn SHSetKnownFolderPath(rfid: *const KNOWNFOLDERID, dwFlags: u32, #[opt] hToken: HANDLE, pszPath: PCWSTR) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHShellFolderView_Message(hwndMain: HWND, uMsg: UINT, lParam: LPARAM) -> LRESULT;
+        extern fn SHShellFolderView_Message(hwndMain: HWND, uMsg: u32, lParam: LPARAM) -> LRESULT;
         #[library("")]
         extern fn SHStartNetConnectionDialogA(#[opt] hwnd: HWND, #[opt] pszRemoteName: PCSTR, dwType: u32) -> HRESULT;
         #[library("SHELL32.dll")]
         extern fn SHStartNetConnectionDialogW(#[opt] hwnd: HWND, #[opt] pszRemoteName: PCWSTR, dwType: u32) -> HRESULT;
         #[library("SHELL32.dll")]
-        extern fn SHUpdateImageA(pszHashItem: PCSTR, iIndex: i32, uFlags: UINT, iImageIndex: i32);
+        extern fn SHUpdateImageA(pszHashItem: PCSTR, iIndex: i32, uFlags: u32, iImageIndex: i32);
         #[library("SHELL32.dll")]
-        extern fn SHUpdateImageW(pszHashItem: PCWSTR, iIndex: i32, uFlags: UINT, iImageIndex: i32);
+        extern fn SHUpdateImageW(pszHashItem: PCWSTR, iIndex: i32, uFlags: u32, iImageIndex: i32);
         #[library("SHELL32.dll")]
-        extern fn SHValidateUNC(#[opt] hwndOwner: HWND, #[in] #[out] pszFile: PWSTR, fConnect: UINT) -> BOOL;
+        extern fn SHValidateUNC(#[opt] hwndOwner: HWND, #[in] #[out] pszFile: PWSTR, fConnect: u32) -> BOOL;
         const SIOM_ICONINDEX: u32 = 2;
         const SIOM_OVERLAYINDEX: u32 = 1;
         const SIOM_RESERVED_DEFAULT: u32 = 3;
@@ -1649,15 +1649,15 @@ mod Windows {
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
         const STR_PARSE_WITH_PROPERTIES: String = "ParseWithProperties";
         #[library("SHELL32.dll")]
-        extern fn Shell_GetCachedImageIndex(pwszIconPath: PCWSTR, iIconIndex: i32, uIconFlags: UINT) -> i32;
+        extern fn Shell_GetCachedImageIndex(pwszIconPath: PCWSTR, iIconIndex: i32, uIconFlags: u32) -> i32;
         #[library("SHELL32.dll")]
-        extern fn Shell_GetCachedImageIndexA(pszIconPath: PCSTR, iIconIndex: i32, uIconFlags: UINT) -> i32;
+        extern fn Shell_GetCachedImageIndexA(pszIconPath: PCSTR, iIconIndex: i32, uIconFlags: u32) -> i32;
         #[library("SHELL32.dll")]
-        extern fn Shell_GetCachedImageIndexW(pszIconPath: PCWSTR, iIconIndex: i32, uIconFlags: UINT) -> i32;
+        extern fn Shell_GetCachedImageIndexW(pszIconPath: PCWSTR, iIconIndex: i32, uIconFlags: u32) -> i32;
         #[library("SHELL32.dll")]
         extern fn Shell_GetImageLists(#[opt] phiml: *mut HIMAGELIST, #[opt] phimlSmall: *mut HIMAGELIST) -> BOOL;
         #[library("SHELL32.dll")]
-        extern fn Shell_MergeMenus(hmDst: HMENU, hmSrc: HMENU, uInsert: UINT, uIDAdjust: UINT, uIDAdjustMax: UINT, uFlags: ULONG) -> UINT;
+        extern fn Shell_MergeMenus(hmDst: HMENU, hmSrc: HMENU, uInsert: u32, uIDAdjust: u32, uIDAdjustMax: u32, uFlags: u32) -> u32;
         #[library("SHELL32.dll")]
         extern fn SignalFileOpen(pidl: *const ITEMIDLIST) -> BOOL;
         #[library("SHELL32.dll")]

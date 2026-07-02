@@ -6,27 +6,27 @@ mod Windows {
         #[library("dxgi.dll")]
         extern fn CreateDXGIFactory1(riid: *const IID, ppFactory: *mut *mut void) -> HRESULT;
         struct DXGI_ADAPTER_DESC {
-            Description: [WCHAR; 128],
-            VendorId: UINT,
-            DeviceId: UINT,
-            SubSysId: UINT,
-            Revision: UINT,
+            Description: [u16; 128],
+            VendorId: u32,
+            DeviceId: u32,
+            SubSysId: u32,
+            Revision: u32,
             DedicatedVideoMemory: SIZE_T,
             DedicatedSystemMemory: SIZE_T,
             SharedSystemMemory: SIZE_T,
             AdapterLuid: LUID,
         }
         struct DXGI_ADAPTER_DESC1 {
-            Description: [WCHAR; 128],
-            VendorId: UINT,
-            DeviceId: UINT,
-            SubSysId: UINT,
-            Revision: UINT,
+            Description: [u16; 128],
+            VendorId: u32,
+            DeviceId: u32,
+            SubSysId: u32,
+            Revision: u32,
             DedicatedVideoMemory: SIZE_T,
             DedicatedSystemMemory: SIZE_T,
             SharedSystemMemory: SIZE_T,
             AdapterLuid: LUID,
-            Flags: UINT,
+            Flags: u32,
         }
         #[repr(i32)]
         enum DXGI_ADAPTER_FLAG {
@@ -42,15 +42,15 @@ mod Windows {
         const DXGI_ENUM_MODES_INTERLACED: u32 = 1;
         const DXGI_ENUM_MODES_SCALING: u32 = 2;
         struct DXGI_FRAME_STATISTICS {
-            PresentCount: UINT,
-            PresentRefreshCount: UINT,
-            SyncRefreshCount: UINT,
+            PresentCount: u32,
+            PresentRefreshCount: u32,
+            SyncRefreshCount: u32,
             SyncQPCTime: LARGE_INTEGER,
             SyncGPUTime: LARGE_INTEGER,
         }
         struct DXGI_MAPPED_RECT {
-            Pitch: INT,
-            pBits: *mut BYTE,
+            Pitch: i32,
+            pBits: *mut u8,
         }
         const DXGI_MAP_DISCARD: u32 = 4;
         const DXGI_MAP_READ: u32 = 1;
@@ -61,7 +61,7 @@ mod Windows {
         const DXGI_MWA_NO_WINDOW_CHANGES: u32 = 1;
         const DXGI_MWA_VALID: u32 = 7;
         struct DXGI_OUTPUT_DESC {
-            DeviceName: [WCHAR; 32],
+            DeviceName: [u16; 32],
             DesktopCoordinates: RECT,
             AttachedToDesktop: BOOL,
             Rotation: DXGI_MODE_ROTATION,
@@ -91,8 +91,8 @@ mod Windows {
             Handle: HANDLE,
         }
         struct DXGI_SURFACE_DESC {
-            Width: UINT,
-            Height: UINT,
+            Width: u32,
+            Height: u32,
             Format: DXGI_FORMAT,
             SampleDesc: DXGI_SAMPLE_DESC,
         }
@@ -100,11 +100,11 @@ mod Windows {
             BufferDesc: DXGI_MODE_DESC,
             SampleDesc: DXGI_SAMPLE_DESC,
             BufferUsage: DXGI_USAGE,
-            BufferCount: UINT,
+            BufferCount: u32,
             OutputWindow: HWND,
             Windowed: BOOL,
             SwapEffect: DXGI_SWAP_EFFECT,
-            Flags: UINT,
+            Flags: u32,
         }
         #[repr(i32)]
         enum DXGI_SWAP_CHAIN_FLAG {
@@ -129,7 +129,7 @@ mod Windows {
             DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL = 3,
             DXGI_SWAP_EFFECT_FLIP_DISCARD = 4,
         }
-        type DXGI_USAGE = UINT;
+        type DXGI_USAGE = u32;
         const DXGI_USAGE_BACK_BUFFER: u32 = 64;
         const DXGI_USAGE_DISCARD_ON_PRESENT: u32 = 512;
         const DXGI_USAGE_READ_ONLY: u32 = 256;
@@ -139,7 +139,7 @@ mod Windows {
         const DXGI_USAGE_UNORDERED_ACCESS: u32 = 1024;
         #[guid(0x2411e7e1_12ac_4ccf_bd14_9798e8534dc0)]
         interface IDXGIAdapter: IDXGIObject {
-            fn EnumOutputs(&self, Output: UINT, #[in] #[out] ppOutput: *mut IDXGIOutput) -> HRESULT;
+            fn EnumOutputs(&self, Output: u32, #[in] #[out] ppOutput: *mut IDXGIOutput) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut DXGI_ADAPTER_DESC) -> HRESULT;
             fn CheckInterfaceSupport(&self, InterfaceName: *const GUID, pUMDVersion: *mut LARGE_INTEGER) -> HRESULT;
         }
@@ -150,15 +150,15 @@ mod Windows {
         #[guid(0x54ec77fa_1377_44e6_8c32_88fd5f44c84c)]
         interface IDXGIDevice: IDXGIObject {
             fn GetAdapter(&self, pAdapter: *mut IDXGIAdapter) -> HRESULT;
-            fn CreateSurface(&self, pDesc: *const DXGI_SURFACE_DESC, NumSurfaces: UINT, Usage: DXGI_USAGE, #[opt] pSharedResource: *const DXGI_SHARED_RESOURCE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppSurface: *mut IDXGISurface) -> HRESULT;
-            fn QueryResourceResidency(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *const IUnknown, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pResidencyStatus: *mut DXGI_RESIDENCY, NumResources: UINT) -> HRESULT;
-            fn SetGPUThreadPriority(&self, Priority: INT) -> HRESULT;
-            fn GetGPUThreadPriority(&self, pPriority: *mut INT) -> HRESULT;
+            fn CreateSurface(&self, pDesc: *const DXGI_SURFACE_DESC, NumSurfaces: u32, Usage: DXGI_USAGE, #[opt] pSharedResource: *const DXGI_SHARED_RESOURCE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppSurface: *mut IDXGISurface) -> HRESULT;
+            fn QueryResourceResidency(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *const IUnknown, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pResidencyStatus: *mut DXGI_RESIDENCY, NumResources: u32) -> HRESULT;
+            fn SetGPUThreadPriority(&self, Priority: i32) -> HRESULT;
+            fn GetGPUThreadPriority(&self, pPriority: *mut i32) -> HRESULT;
         }
         #[guid(0x77db970f_6276_48ba_ba28_070143b4392c)]
         interface IDXGIDevice1: IDXGIDevice {
-            fn SetMaximumFrameLatency(&self, MaxLatency: UINT) -> HRESULT;
-            fn GetMaximumFrameLatency(&self, pMaxLatency: *mut UINT) -> HRESULT;
+            fn SetMaximumFrameLatency(&self, MaxLatency: u32) -> HRESULT;
+            fn GetMaximumFrameLatency(&self, pMaxLatency: *mut u32) -> HRESULT;
         }
         #[guid(0x3d3e0379_f9de_4d58_bb6c_18d62992f1a6)]
         interface IDXGIDeviceSubObject: IDXGIObject {
@@ -166,33 +166,33 @@ mod Windows {
         }
         #[guid(0x7b7166ec_21c7_44ae_b21a_c9ae321ae369)]
         interface IDXGIFactory: IDXGIObject {
-            fn EnumAdapters(&self, Adapter: UINT, ppAdapter: *mut IDXGIAdapter) -> HRESULT;
-            fn MakeWindowAssociation(&self, WindowHandle: HWND, Flags: UINT) -> HRESULT;
+            fn EnumAdapters(&self, Adapter: u32, ppAdapter: *mut IDXGIAdapter) -> HRESULT;
+            fn MakeWindowAssociation(&self, WindowHandle: HWND, Flags: u32) -> HRESULT;
             fn GetWindowAssociation(&self, pWindowHandle: *mut HWND) -> HRESULT;
             fn CreateSwapChain(&self, pDevice: IUnknown, pDesc: *const DXGI_SWAP_CHAIN_DESC, ppSwapChain: *mut IDXGISwapChain) -> HRESULT;
             fn CreateSoftwareAdapter(&self, Module: HMODULE, ppAdapter: *mut IDXGIAdapter) -> HRESULT;
         }
         #[guid(0x770aae78_f26f_4dba_a829_253c83d1b387)]
         interface IDXGIFactory1: IDXGIFactory {
-            fn EnumAdapters1(&self, Adapter: UINT, ppAdapter: *mut IDXGIAdapter1) -> HRESULT;
+            fn EnumAdapters1(&self, Adapter: u32, ppAdapter: *mut IDXGIAdapter1) -> HRESULT;
             fn IsCurrent(&self) -> BOOL;
         }
         #[guid(0x9d8e1289_d7b3_465f_8126_250e349af85d)]
         interface IDXGIKeyedMutex: IDXGIDeviceSubObject {
-            fn AcquireSync(&self, Key: UINT64, dwMilliseconds: u32) -> HRESULT;
-            fn ReleaseSync(&self, Key: UINT64) -> HRESULT;
+            fn AcquireSync(&self, Key: u64, dwMilliseconds: u32) -> HRESULT;
+            fn ReleaseSync(&self, Key: u64) -> HRESULT;
         }
         #[guid(0xaec22fb8_76f3_4639_9be0_28eb43a67a2e)]
         interface IDXGIObject: IUnknown {
-            fn SetPrivateData(&self, Name: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void) -> HRESULT;
+            fn SetPrivateData(&self, Name: *const GUID, DataSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void) -> HRESULT;
             fn SetPrivateDataInterface(&self, Name: *const GUID, #[opt] pUnknown: IUnknown) -> HRESULT;
-            fn GetPrivateData(&self, Name: *const GUID, #[in] #[out] pDataSize: *mut UINT, pData: *mut void) -> HRESULT;
+            fn GetPrivateData(&self, Name: *const GUID, #[in] #[out] pDataSize: *mut u32, pData: *mut void) -> HRESULT;
             fn GetParent(&self, riid: *const IID, #[retval] ppParent: *mut *mut void) -> HRESULT;
         }
         #[guid(0xae02eedb_c735_4690_8d52_5a8dc20213aa)]
         interface IDXGIOutput: IDXGIObject {
             fn GetDesc(&self, pDesc: *mut DXGI_OUTPUT_DESC) -> HRESULT;
-            fn GetDisplayModeList(&self, EnumFormat: DXGI_FORMAT, Flags: UINT, #[in] #[out] pNumModes: *mut UINT, pDesc: *mut DXGI_MODE_DESC) -> HRESULT;
+            fn GetDisplayModeList(&self, EnumFormat: DXGI_FORMAT, Flags: u32, #[in] #[out] pNumModes: *mut u32, pDesc: *mut DXGI_MODE_DESC) -> HRESULT;
             fn FindClosestMatchingMode(&self, pModeToMatch: *const DXGI_MODE_DESC, pClosestMatch: *mut DXGI_MODE_DESC, #[opt] pConcernedDevice: IUnknown) -> HRESULT;
             fn WaitForVBlank(&self) -> HRESULT;
             fn TakeOwnership(&self, pDevice: IUnknown, Exclusive: BOOL) -> HRESULT;
@@ -208,13 +208,13 @@ mod Windows {
         interface IDXGIResource: IDXGIDeviceSubObject {
             fn GetSharedHandle(&self, pSharedHandle: *mut HANDLE) -> HRESULT;
             fn GetUsage(&self, pUsage: *mut DXGI_USAGE) -> HRESULT;
-            fn SetEvictionPriority(&self, EvictionPriority: UINT) -> HRESULT;
-            fn GetEvictionPriority(&self, pEvictionPriority: *mut UINT) -> HRESULT;
+            fn SetEvictionPriority(&self, EvictionPriority: u32) -> HRESULT;
+            fn GetEvictionPriority(&self, pEvictionPriority: *mut u32) -> HRESULT;
         }
         #[guid(0xcafcb56c_6ac3_4889_bf47_9e23bbd260ec)]
         interface IDXGISurface: IDXGIDeviceSubObject {
             fn GetDesc(&self, pDesc: *mut DXGI_SURFACE_DESC) -> HRESULT;
-            fn Map(&self, pLockedRect: *mut DXGI_MAPPED_RECT, MapFlags: UINT) -> HRESULT;
+            fn Map(&self, pLockedRect: *mut DXGI_MAPPED_RECT, MapFlags: u32) -> HRESULT;
             fn Unmap(&self) -> HRESULT;
         }
         #[guid(0x4ae63092_6327_4c1b_80ae_bfe12ea32b86)]
@@ -224,16 +224,16 @@ mod Windows {
         }
         #[guid(0x310d36a0_d2e7_4c0a_aa04_6a9d23b8886a)]
         interface IDXGISwapChain: IDXGIDeviceSubObject {
-            fn Present(&self, SyncInterval: UINT, Flags: UINT) -> HRESULT;
-            fn GetBuffer(&self, Buffer: UINT, riid: *const IID, #[in] #[out] ppSurface: *mut *mut void) -> HRESULT;
+            fn Present(&self, SyncInterval: u32, Flags: u32) -> HRESULT;
+            fn GetBuffer(&self, Buffer: u32, riid: *const IID, #[in] #[out] ppSurface: *mut *mut void) -> HRESULT;
             fn SetFullscreenState(&self, Fullscreen: BOOL, #[opt] pTarget: IDXGIOutput) -> HRESULT;
             fn GetFullscreenState(&self, #[opt] pFullscreen: *mut BOOL, ppTarget: *mut IDXGIOutput) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut DXGI_SWAP_CHAIN_DESC) -> HRESULT;
-            fn ResizeBuffers(&self, BufferCount: UINT, Width: UINT, Height: UINT, NewFormat: DXGI_FORMAT, SwapChainFlags: UINT) -> HRESULT;
+            fn ResizeBuffers(&self, BufferCount: u32, Width: u32, Height: u32, NewFormat: DXGI_FORMAT, SwapChainFlags: u32) -> HRESULT;
             fn ResizeTarget(&self, pNewTargetParameters: *const DXGI_MODE_DESC) -> HRESULT;
             fn GetContainingOutput(&self, ppOutput: *mut IDXGIOutput) -> HRESULT;
             fn GetFrameStatistics(&self, pStats: *mut DXGI_FRAME_STATISTICS) -> HRESULT;
-            fn GetLastPresentCount(&self, pLastPresentCount: *mut UINT) -> HRESULT;
+            fn GetLastPresentCount(&self, pLastPresentCount: *mut u32) -> HRESULT;
         }
         const IID_IDXGIAdapter: GUID = 0x2411e7e1_12ac_4ccf_bd14_9798e8534dc0;
         const IID_IDXGIAdapter1: GUID = 0x29038f61_3839_4626_91fd_086879011a05;

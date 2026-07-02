@@ -81,11 +81,11 @@ mod Windows {
         }
         struct KEY_VALUE_ENTRY {
             ValueName: PUNICODE_STRING,
-            DataLength: ULONG,
-            DataOffset: ULONG,
-            Type: ULONG,
+            DataLength: u32,
+            DataOffset: u32,
+            Type: u32,
         }
-        type KPRIORITY = LONG;
+        type KPRIORITY = i32;
         struct LDR_DATA_TABLE_ENTRY {
             Reserved1: [PVOID; 2],
             InMemoryOrderLinks: LIST_ENTRY,
@@ -93,45 +93,45 @@ mod Windows {
             DllBase: PVOID,
             Reserved3: [PVOID; 2],
             FullDllName: UNICODE_STRING,
-            Reserved4: [BYTE; 8],
+            Reserved4: [u8; 8],
             Reserved5: [PVOID; 3],
             Anonymous: union {
-                CheckSum: ULONG,
+                CheckSum: u32,
                 Reserved6: PVOID,
             },
-            TimeDateStamp: ULONG,
+            TimeDateStamp: u32,
         }
         const LOGONID_CURRENT: u32 = 4294967295;
         #[library("ntdll.dll")]
         extern fn NtClose(Handle: HANDLE) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtCreateFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, AllocationSize: *mut LARGE_INTEGER, FileAttributes: ULONG, ShareAccess: ULONG, CreateDisposition: ULONG, CreateOptions: ULONG, EaBuffer: *mut void, EaLength: ULONG) -> NTSTATUS;
+        extern fn NtCreateFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, AllocationSize: *mut LARGE_INTEGER, FileAttributes: u32, ShareAccess: u32, CreateDisposition: u32, CreateOptions: u32, EaBuffer: *mut void, EaLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtDeviceIoControlFile(FileHandle: HANDLE, Event: HANDLE, ApcRoutine: PIO_APC_ROUTINE, ApcContext: *mut void, IoStatusBlock: *mut IO_STATUS_BLOCK, IoControlCode: ULONG, InputBuffer: *mut void, InputBufferLength: ULONG, OutputBuffer: *mut void, OutputBufferLength: ULONG) -> NTSTATUS;
+        extern fn NtDeviceIoControlFile(FileHandle: HANDLE, Event: HANDLE, ApcRoutine: PIO_APC_ROUTINE, ApcContext: *mut void, IoStatusBlock: *mut IO_STATUS_BLOCK, IoControlCode: u32, InputBuffer: *mut void, InputBufferLength: u32, OutputBuffer: *mut void, OutputBufferLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtNotifyChangeMultipleKeys(MasterKeyHandle: HANDLE, #[opt] Count: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] SubordinateObjects: [OBJECT_ATTRIBUTES; 0], #[opt] Event: HANDLE, #[opt] ApcRoutine: PIO_APC_ROUTINE, #[opt] ApcContext: *const void, IoStatusBlock: *mut IO_STATUS_BLOCK, CompletionFilter: ULONG, WatchTree: BOOLEAN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 10)] #[opt] Buffer: *mut void, BufferSize: ULONG, Asynchronous: BOOLEAN) -> NTSTATUS;
+        extern fn NtNotifyChangeMultipleKeys(MasterKeyHandle: HANDLE, #[opt] Count: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] SubordinateObjects: [OBJECT_ATTRIBUTES; 0], #[opt] Event: HANDLE, #[opt] ApcRoutine: PIO_APC_ROUTINE, #[opt] ApcContext: *const void, IoStatusBlock: *mut IO_STATUS_BLOCK, CompletionFilter: u32, WatchTree: BOOLEAN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 10)] #[opt] Buffer: *mut void, BufferSize: u32, Asynchronous: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtOpenFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, ShareAccess: ULONG, OpenOptions: ULONG) -> NTSTATUS;
+        extern fn NtOpenFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, ShareAccess: u32, OpenOptions: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryInformationProcess(ProcessHandle: HANDLE, ProcessInformationClass: PROCESSINFOCLASS, ProcessInformation: *mut void, ProcessInformationLength: ULONG, ReturnLength: *mut ULONG) -> NTSTATUS;
+        extern fn NtQueryInformationProcess(ProcessHandle: HANDLE, ProcessInformationClass: PROCESSINFOCLASS, ProcessInformation: *mut void, ProcessInformationLength: u32, ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, ThreadInformation: *mut void, ThreadInformationLength: ULONG, ReturnLength: *mut ULONG) -> NTSTATUS;
+        extern fn NtQueryInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, ThreadInformation: *mut void, ThreadInformationLength: u32, ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryMultipleValueKey(KeyHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] ValueEntries: *mut KEY_VALUE_ENTRY, EntryCount: ULONG, ValueBuffer: *mut void, #[in] #[out] BufferLength: *mut ULONG, #[opt] RequiredBufferLength: *mut ULONG) -> NTSTATUS;
+        extern fn NtQueryMultipleValueKey(KeyHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] ValueEntries: *mut KEY_VALUE_ENTRY, EntryCount: u32, ValueBuffer: *mut void, #[in] #[out] BufferLength: *mut u32, #[opt] RequiredBufferLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryObject(#[opt] Handle: HANDLE, ObjectInformationClass: OBJECT_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] ObjectInformation: *mut void, ObjectInformationLength: ULONG, #[opt] ReturnLength: *mut ULONG) -> NTSTATUS;
+        extern fn NtQueryObject(#[opt] Handle: HANDLE, ObjectInformationClass: OBJECT_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] ObjectInformation: *mut void, ObjectInformationLength: u32, #[opt] ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQuerySystemInformation(SystemInformationClass: SYSTEM_INFORMATION_CLASS, SystemInformation: *mut void, SystemInformationLength: ULONG, ReturnLength: *mut ULONG) -> NTSTATUS;
+        extern fn NtQuerySystemInformation(SystemInformationClass: SYSTEM_INFORMATION_CLASS, SystemInformation: *mut void, SystemInformationLength: u32, ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn NtQuerySystemTime(SystemTime: *mut LARGE_INTEGER) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryTimerResolution(MaximumTime: *mut ULONG, MinimumTime: *mut ULONG, CurrentTime: *mut ULONG) -> NTSTATUS;
+        extern fn NtQueryTimerResolution(MaximumTime: *mut u32, MinimumTime: *mut u32, CurrentTime: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn NtRenameKey(KeyHandle: HANDLE, NewName: *const UNICODE_STRING) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtSetInformationKey(KeyHandle: HANDLE, KeySetInformationClass: KEY_SET_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] KeySetInformation: *const void, KeySetInformationLength: ULONG) -> NTSTATUS;
+        extern fn NtSetInformationKey(KeyHandle: HANDLE, KeySetInformationClass: KEY_SET_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] KeySetInformation: *const void, KeySetInformationLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtSetInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: *const void, ThreadInformationLength: ULONG) -> NTSTATUS;
+        extern fn NtSetInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: *const void, ThreadInformationLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn NtWaitForSingleObject(Handle: HANDLE, Alertable: BOOLEAN, Timeout: *mut LARGE_INTEGER) -> NTSTATUS;
         #[repr(i32)]
@@ -157,32 +157,32 @@ mod Windows {
         type PCSZ = *const i8;
         type PCUNICODE_STRING = *const UNICODE_STRING;
         struct PEB {
-            Reserved1: [BYTE; 2],
-            BeingDebugged: BYTE,
-            Reserved2: [BYTE; 1],
+            Reserved1: [u8; 2],
+            BeingDebugged: u8,
+            Reserved2: [u8; 1],
             Reserved3: [PVOID; 2],
             Ldr: PPEB_LDR_DATA,
             ProcessParameters: PRTL_USER_PROCESS_PARAMETERS,
             Reserved4: [PVOID; 3],
             AtlThunkSListPtr: PVOID,
             Reserved5: PVOID,
-            Reserved6: ULONG,
+            Reserved6: u32,
             Reserved7: PVOID,
-            Reserved8: ULONG,
-            AtlThunkSListPtr32: ULONG,
+            Reserved8: u32,
+            AtlThunkSListPtr32: u32,
             Reserved9: [PVOID; 45],
-            Reserved10: [BYTE; 96],
+            Reserved10: [u8; 96],
             PostProcessInitRoutine: PPS_POST_PROCESS_INIT_ROUTINE,
-            Reserved11: [BYTE; 128],
+            Reserved11: [u8; 128],
             Reserved12: [PVOID; 1],
-            SessionId: ULONG,
+            SessionId: u32,
         }
         struct PEB_LDR_DATA {
-            Reserved1: [BYTE; 8],
+            Reserved1: [u8; 8],
             Reserved2: [PVOID; 3],
             InMemoryOrderModuleList: LIST_ENTRY,
         }
-        extern fn PIO_APC_ROUTINE(ApcContext: PVOID, IoStatusBlock: PIO_STATUS_BLOCK, Reserved: ULONG);
+        extern fn PIO_APC_ROUTINE(ApcContext: PVOID, IoStatusBlock: PIO_STATUS_BLOCK, Reserved: u32);
         type PIO_STATUS_BLOCK = *mut IO_STATUS_BLOCK;
         type PKEY_VALUE_ENTRY = *mut KEY_VALUE_ENTRY;
         type PLDR_DATA_TABLE_ENTRY = *mut LDR_DATA_TABLE_ENTRY;
@@ -226,20 +226,20 @@ mod Windows {
         type PTEB = *mut TEB;
         type PTHREAD_NAME_INFORMATION = *mut THREAD_NAME_INFORMATION;
         struct PUBLIC_OBJECT_BASIC_INFORMATION {
-            Attributes: ULONG,
+            Attributes: u32,
             GrantedAccess: ACCESS_MASK,
-            HandleCount: ULONG,
-            PointerCount: ULONG,
-            Reserved: [ULONG; 10],
+            HandleCount: u32,
+            PointerCount: u32,
+            Reserved: [u32; 10],
         }
         struct PUBLIC_OBJECT_TYPE_INFORMATION {
             TypeName: UNICODE_STRING,
-            Reserved: [ULONG; 22],
+            Reserved: [u32; 22],
         }
         type PWINSTATIONINFORMATIONW = *mut WINSTATIONINFORMATIONW;
-        extern fn PWINSTATIONQUERYINFORMATIONW(param_0: HANDLE, param_1: ULONG, param_2: WINSTATIONINFOCLASS, param_3: PVOID, param_4: ULONG, param_5: PULONG) -> BOOLEAN;
+        extern fn PWINSTATIONQUERYINFORMATIONW(param_0: HANDLE, param_1: u32, param_2: WINSTATIONINFOCLASS, param_3: PVOID, param_4: u32, param_5: PULONG) -> BOOLEAN;
         struct RTL_USER_PROCESS_PARAMETERS {
-            Reserved1: [BYTE; 16],
+            Reserved1: [u8; 16],
             Reserved2: [PVOID; 10],
             ImagePathName: UNICODE_STRING,
             CommandLine: UNICODE_STRING,
@@ -247,7 +247,7 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn RtlAnsiStringToUnicodeString(DestinationString: *mut UNICODE_STRING, SourceString: PCANSI_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlCharToInteger(String: *const i8, Base: ULONG, Value: *mut ULONG) -> NTSTATUS;
+        extern fn RtlCharToInteger(String: *const i8, Base: u32, Value: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn RtlConvertSidToUnicodeString(UnicodeString: *mut UNICODE_STRING, Sid: PSID, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
@@ -271,40 +271,40 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn RtlLocalTimeToSystemTime(LocalTime: *mut LARGE_INTEGER, SystemTime: *mut LARGE_INTEGER) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlNtStatusToDosError(Status: NTSTATUS) -> ULONG;
+        extern fn RtlNtStatusToDosError(Status: NTSTATUS) -> u32;
         #[library("ntdll.dll")]
-        extern fn RtlTimeToSecondsSince1970(Time: *mut LARGE_INTEGER, ElapsedSeconds: *mut ULONG) -> BOOLEAN;
+        extern fn RtlTimeToSecondsSince1970(Time: *mut LARGE_INTEGER, ElapsedSeconds: *mut u32) -> BOOLEAN;
         #[library("ntdll.dll")]
         extern fn RtlUnicodeStringToAnsiString(DestinationString: PANSI_STRING, SourceString: *const UNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn RtlUnicodeStringToOemString(DestinationString: POEM_STRING, SourceString: *const UNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlUnicodeToMultiByteSize(BytesInMultiByteString: *mut ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] UnicodeString: *const WCHAR, BytesInUnicodeString: ULONG) -> NTSTATUS;
+        extern fn RtlUnicodeToMultiByteSize(BytesInMultiByteString: *mut u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] UnicodeString: *const u16, BytesInUnicodeString: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlUniform(Seed: *mut ULONG) -> ULONG;
+        extern fn RtlUniform(Seed: *mut u32) -> u32;
         struct SYSTEM_BASICPROCESS_INFORMATION {
-            NextEntryOffset: ULONG,
+            NextEntryOffset: u32,
             UniqueProcessId: HANDLE,
             InheritedFromUniqueProcessId: HANDLE,
-            SequenceNumber: ULONG64,
+            SequenceNumber: u64,
             ImageName: UNICODE_STRING,
         }
         struct SYSTEM_BASIC_INFORMATION {
-            Reserved1: [BYTE; 24],
+            Reserved1: [u8; 24],
             Reserved2: [PVOID; 4],
             NumberOfProcessors: CCHAR,
         }
         struct SYSTEM_CODEINTEGRITY_INFORMATION {
-            Length: ULONG,
-            CodeIntegrityOptions: ULONG,
+            Length: u32,
+            CodeIntegrityOptions: u32,
         }
         struct SYSTEM_EXCEPTION_INFORMATION {
-            Reserved1: [BYTE; 16],
+            Reserved1: [u8; 16],
         }
         struct SYSTEM_HANDLECOUNT_INFORMATION {
-            ProcessCount: ULONG,
-            ThreadCount: ULONG,
-            HandleCount: ULONG,
+            ProcessCount: u32,
+            ThreadCount: u32,
+            HandleCount: u32,
         }
         #[repr(i32)]
         enum SYSTEM_INFORMATION_CLASS {
@@ -323,39 +323,39 @@ mod Windows {
             SystemHandleCountInformation = 253,
         }
         struct SYSTEM_INTERRUPT_INFORMATION {
-            Reserved1: [BYTE; 24],
+            Reserved1: [u8; 24],
         }
         struct SYSTEM_LOOKASIDE_INFORMATION {
-            Reserved1: [BYTE; 32],
+            Reserved1: [u8; 32],
         }
         struct SYSTEM_PERFORMANCE_INFORMATION {
-            Reserved1: [BYTE; 312],
+            Reserved1: [u8; 312],
         }
         struct SYSTEM_POLICY_INFORMATION {
             Reserved1: [PVOID; 2],
-            Reserved2: [ULONG; 3],
+            Reserved2: [u32; 3],
         }
         struct SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION {
             IdleTime: LARGE_INTEGER,
             KernelTime: LARGE_INTEGER,
             UserTime: LARGE_INTEGER,
             Reserved1: [LARGE_INTEGER; 2],
-            Reserved2: ULONG,
+            Reserved2: u32,
         }
         struct SYSTEM_PROCESS_INFORMATION {
-            NextEntryOffset: ULONG,
-            NumberOfThreads: ULONG,
-            Reserved1: [BYTE; 48],
+            NextEntryOffset: u32,
+            NumberOfThreads: u32,
+            Reserved1: [u8; 48],
             ImageName: UNICODE_STRING,
             BasePriority: KPRIORITY,
             UniqueProcessId: HANDLE,
             Reserved2: PVOID,
-            HandleCount: ULONG,
-            SessionId: ULONG,
+            HandleCount: u32,
+            SessionId: u32,
             Reserved3: PVOID,
             PeakVirtualSize: SIZE_T,
             VirtualSize: SIZE_T,
-            Reserved4: ULONG,
+            Reserved4: u32,
             PeakWorkingSetSize: SIZE_T,
             WorkingSetSize: SIZE_T,
             Reserved5: PVOID,
@@ -368,31 +368,31 @@ mod Windows {
             Reserved7: [LARGE_INTEGER; 6],
         }
         struct SYSTEM_REGISTRY_QUOTA_INFORMATION {
-            RegistryQuotaAllowed: ULONG,
-            RegistryQuotaUsed: ULONG,
+            RegistryQuotaAllowed: u32,
+            RegistryQuotaUsed: u32,
             Reserved1: PVOID,
         }
         struct SYSTEM_THREAD_INFORMATION {
             Reserved1: [LARGE_INTEGER; 3],
-            Reserved2: ULONG,
+            Reserved2: u32,
             StartAddress: PVOID,
             ClientId: CLIENT_ID,
             Priority: KPRIORITY,
-            BasePriority: LONG,
-            Reserved3: ULONG,
-            ThreadState: ULONG,
-            WaitReason: ULONG,
+            BasePriority: i32,
+            Reserved3: u32,
+            ThreadState: u32,
+            WaitReason: u32,
         }
         struct SYSTEM_TIMEOFDAY_INFORMATION {
-            Reserved1: [BYTE; 48],
+            Reserved1: [u8; 48],
         }
         struct TEB {
             Reserved1: [PVOID; 12],
             ProcessEnvironmentBlock: PPEB,
             Reserved2: [PVOID; 399],
-            Reserved3: [BYTE; 1952],
+            Reserved3: [u8; 1952],
             TlsSlots: [PVOID; 64],
-            Reserved4: [BYTE; 8],
+            Reserved4: [u8; 8],
             Reserved5: [PVOID; 26],
             ReservedForOle: PVOID,
             Reserved6: [PVOID; 4],
@@ -411,9 +411,9 @@ mod Windows {
             WinStationInformation = 8,
         }
         struct WINSTATIONINFORMATIONW {
-            Reserved2: [BYTE; 70],
-            LogonId: ULONG,
-            Reserved3: [BYTE; 1140],
+            Reserved2: [u8; 70],
+            LogonId: u32,
+            Reserved3: [u8; 1140],
         }
     }
 }

@@ -16,7 +16,7 @@ mod Windows {
         #[library("")]
         extern fn D3D12CreateVersionedRootSignatureDeserializerFromSubobjectInLibrary(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: *const void, SrcDataSizeInBytes: SIZE_T, #[opt] RootSignatureSubobjectName: PCWSTR, pRootSignatureDeserializerInterface: *const IID, ppRootSignatureDeserializer: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
-        extern fn D3D12EnableExperimentalFeatures(NumFeatures: UINT, pIIDs: *const IID, pConfigurationStructs: *mut void, pConfigurationStructSizes: *mut UINT) -> HRESULT;
+        extern fn D3D12EnableExperimentalFeatures(NumFeatures: u32, pIIDs: *const IID, pConfigurationStructs: *mut void, pConfigurationStructSizes: *mut u32) -> HRESULT;
         #[library("d3d12.dll")]
         extern fn D3D12GetDebugInterface(riid: *const IID, ppvDebug: *mut *mut void) -> HRESULT;
         #[library("d3d12.dll")]
@@ -45,8 +45,8 @@ mod Windows {
             pCommandQueueDebugNameW: *const u16,
             pCommandList: ID3D12GraphicsCommandList,
             pCommandQueue: ID3D12CommandQueue,
-            BreadcrumbCount: UINT32,
-            pLastBreadcrumbValue: *const UINT32,
+            BreadcrumbCount: u32,
+            pLastBreadcrumbValue: *const u32,
             pCommandHistory: *const D3D12_AUTO_BREADCRUMB_OP,
             pNext: *const D3D12_AUTO_BREADCRUMB_NODE,
         }
@@ -57,11 +57,11 @@ mod Windows {
             pCommandQueueDebugNameW: *const u16,
             pCommandList: ID3D12GraphicsCommandList,
             pCommandQueue: ID3D12CommandQueue,
-            BreadcrumbCount: UINT,
-            pLastBreadcrumbValue: *const UINT,
+            BreadcrumbCount: u32,
+            pLastBreadcrumbValue: *const u32,
             pCommandHistory: *const D3D12_AUTO_BREADCRUMB_OP,
             pNext: *const D3D12_AUTO_BREADCRUMB_NODE1,
-            BreadcrumbContextsCount: UINT,
+            BreadcrumbContextsCount: u32,
             pBreadcrumbContexts: *mut D3D12_DRED_BREADCRUMB_CONTEXT,
         }
         #[repr(i32)]
@@ -162,7 +162,7 @@ mod Windows {
         }
         struct D3D12_BARRIER_GROUP {
             Type: D3D12_BARRIER_TYPE,
-            NumBarriers: UINT32,
+            NumBarriers: u32,
             Anonymous: union {
                 pGlobalBarriers: *const D3D12_GLOBAL_BARRIER,
                 pTextureBarriers: *const D3D12_TEXTURE_BARRIER,
@@ -206,12 +206,12 @@ mod Windows {
             D3D12_BARRIER_LAYOUT_VIDEO_QUEUE_COMMON = 30,
         }
         struct D3D12_BARRIER_SUBRESOURCE_RANGE {
-            IndexOrFirstMipLevel: UINT,
-            NumMipLevels: UINT,
-            FirstArraySlice: UINT,
-            NumArraySlices: UINT,
-            FirstPlane: UINT,
-            NumPlanes: UINT,
+            IndexOrFirstMipLevel: u32,
+            NumMipLevels: u32,
+            FirstArraySlice: u32,
+            NumArraySlices: u32,
+            FirstPlane: u32,
+            NumPlanes: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -283,21 +283,21 @@ mod Windows {
             D3D12_BLEND_OP_MAX = 5,
         }
         struct D3D12_BOX {
-            left: UINT,
-            top: UINT,
-            front: UINT,
-            right: UINT,
-            bottom: UINT,
-            back: UINT,
+            left: u32,
+            top: u32,
+            front: u32,
+            right: u32,
+            bottom: u32,
+            back: u32,
         }
         struct D3D12_BROADCASTING_LAUNCH_OVERRIDES {
-            pLocalRootArgumentsTableIndex: *const UINT,
+            pLocalRootArgumentsTableIndex: *const u32,
             pProgramEntry: *const BOOL,
             pNewName: *const D3D12_NODE_ID,
             pShareInputOf: *const D3D12_NODE_ID,
-            pDispatchGrid: *const UINT,
-            pMaxDispatchGrid: *const UINT,
-            NumOutputOverrides: UINT,
+            pDispatchGrid: *const u32,
+            pMaxDispatchGrid: *const u32,
+            NumOutputOverrides: u32,
             pOutputOverrides: *const D3D12_NODE_OUTPUT_OVERRIDES,
         }
         struct D3D12_BUFFER_BARRIER {
@@ -306,17 +306,17 @@ mod Windows {
             AccessBefore: D3D12_BARRIER_ACCESS,
             AccessAfter: D3D12_BARRIER_ACCESS,
             pResource: ID3D12Resource,
-            Offset: UINT64,
-            Size: UINT64,
+            Offset: u64,
+            Size: u64,
         }
         struct D3D12_BUFFER_RTV {
-            FirstElement: UINT64,
-            NumElements: UINT,
+            FirstElement: u64,
+            NumElements: u32,
         }
         struct D3D12_BUFFER_SRV {
-            FirstElement: UINT64,
-            NumElements: UINT,
-            StructureByteStride: UINT,
+            FirstElement: u64,
+            NumElements: u32,
+            StructureByteStride: u32,
             Flags: D3D12_BUFFER_SRV_FLAGS,
         }
         #[repr(i32)]
@@ -326,10 +326,10 @@ mod Windows {
             D3D12_BUFFER_SRV_FLAG_RAW = 1,
         }
         struct D3D12_BUFFER_UAV {
-            FirstElement: UINT64,
-            NumElements: UINT,
-            StructureByteStride: UINT,
-            CounterOffsetInBytes: UINT64,
+            FirstElement: u64,
+            NumElements: u32,
+            StructureByteStride: u32,
+            CounterOffsetInBytes: u64,
             Flags: D3D12_BUFFER_UAV_FLAGS,
         }
         #[repr(i32)]
@@ -347,7 +347,7 @@ mod Windows {
         struct D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS {
             Type: D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE,
             Flags: D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAGS,
-            NumDescs: UINT,
+            NumDescs: u32,
             DescsLayout: D3D12_ELEMENTS_LAYOUT,
             Anonymous: union {
                 InstanceDescs: D3D12_GPU_VIRTUAL_ADDRESS,
@@ -358,7 +358,7 @@ mod Windows {
         }
         struct D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_TOOLS_VISUALIZATION_HEADER {
             Type: D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE,
-            NumDescs: UINT,
+            NumDescs: u32,
         }
         struct D3D12_CACHED_PIPELINE_STATE {
             pCachedBlob: *const void,
@@ -380,11 +380,11 @@ mod Windows {
         const D3D12_CLIP_OR_CULL_DISTANCE_COUNT: u32 = 8;
         const D3D12_CLIP_OR_CULL_DISTANCE_ELEMENT_COUNT: u32 = 2;
         struct D3D12_COALESCING_LAUNCH_OVERRIDES {
-            pLocalRootArgumentsTableIndex: *const UINT,
+            pLocalRootArgumentsTableIndex: *const u32,
             pProgramEntry: *const BOOL,
             pNewName: *const D3D12_NODE_ID,
             pShareInputOf: *const D3D12_NODE_ID,
-            NumOutputOverrides: UINT,
+            NumOutputOverrides: u32,
             pOutputOverrides: *const D3D12_NODE_OUTPUT_OVERRIDES,
         }
         #[repr(i32)]
@@ -430,9 +430,9 @@ mod Windows {
         }
         struct D3D12_COMMAND_QUEUE_DESC {
             Type: D3D12_COMMAND_LIST_TYPE,
-            Priority: INT,
+            Priority: i32,
             Flags: D3D12_COMMAND_QUEUE_FLAGS,
-            NodeMask: UINT,
+            NodeMask: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -452,10 +452,10 @@ mod Windows {
             D3D12_COMMAND_RECORDER_FLAG_NONE = 0,
         }
         struct D3D12_COMMAND_SIGNATURE_DESC {
-            ByteStride: UINT,
-            NumArgumentDescs: UINT,
+            ByteStride: u32,
+            NumArgumentDescs: u32,
             pArgumentDescs: *const D3D12_INDIRECT_ARGUMENT_DESC,
-            NodeMask: UINT,
+            NodeMask: u32,
         }
         const D3D12_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT: u32 = 14;
         const D3D12_COMMONSHADER_CONSTANT_BUFFER_COMPONENTS: u32 = 4;
@@ -493,11 +493,11 @@ mod Windows {
         const D3D12_COMMONSHADER_TEXEL_OFFSET_MAX_NEGATIVE: i32 = -8;
         const D3D12_COMMONSHADER_TEXEL_OFFSET_MAX_POSITIVE: u32 = 7;
         struct D3D12_COMMON_COMPUTE_NODE_OVERRIDES {
-            pLocalRootArgumentsTableIndex: *const UINT,
+            pLocalRootArgumentsTableIndex: *const u32,
             pProgramEntry: *const BOOL,
             pNewName: *const D3D12_NODE_ID,
             pShareInputOf: *const D3D12_NODE_ID,
-            NumOutputOverrides: UINT,
+            NumOutputOverrides: u32,
             pOutputOverrides: *const D3D12_NODE_OUTPUT_OVERRIDES,
         }
         #[repr(i32)]
@@ -515,7 +515,7 @@ mod Windows {
         struct D3D12_COMPUTE_PIPELINE_STATE_DESC {
             pRootSignature: ID3D12RootSignature,
             CS: D3D12_SHADER_BYTECODE,
-            NodeMask: UINT,
+            NodeMask: u32,
             CachedPSO: D3D12_CACHED_PIPELINE_STATE,
             Flags: D3D12_PIPELINE_STATE_FLAGS,
         }
@@ -534,7 +534,7 @@ mod Windows {
         const D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT: u32 = 256;
         struct D3D12_CONSTANT_BUFFER_VIEW_DESC {
             BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS,
-            SizeInBytes: UINT,
+            SizeInBytes: u32,
         }
         struct D3D12_CPU_DESCRIPTOR_HANDLE {
             ptr: SIZE_T,
@@ -649,16 +649,16 @@ mod Windows {
             StencilDepthFailOp: D3D12_STENCIL_OP,
             StencilPassOp: D3D12_STENCIL_OP,
             StencilFunc: D3D12_COMPARISON_FUNC,
-            StencilReadMask: UINT8,
-            StencilWriteMask: UINT8,
+            StencilReadMask: u8,
+            StencilWriteMask: u8,
         }
         struct D3D12_DEPTH_STENCIL_DESC {
             DepthEnable: BOOL,
             DepthWriteMask: D3D12_DEPTH_WRITE_MASK,
             DepthFunc: D3D12_COMPARISON_FUNC,
             StencilEnable: BOOL,
-            StencilReadMask: UINT8,
-            StencilWriteMask: UINT8,
+            StencilReadMask: u8,
+            StencilWriteMask: u8,
             FrontFace: D3D12_DEPTH_STENCILOP_DESC,
             BackFace: D3D12_DEPTH_STENCILOP_DESC,
         }
@@ -667,8 +667,8 @@ mod Windows {
             DepthWriteMask: D3D12_DEPTH_WRITE_MASK,
             DepthFunc: D3D12_COMPARISON_FUNC,
             StencilEnable: BOOL,
-            StencilReadMask: UINT8,
-            StencilWriteMask: UINT8,
+            StencilReadMask: u8,
+            StencilWriteMask: u8,
             FrontFace: D3D12_DEPTH_STENCILOP_DESC,
             BackFace: D3D12_DEPTH_STENCILOP_DESC,
             DepthBoundsTestEnable: BOOL,
@@ -687,7 +687,7 @@ mod Windows {
         }
         struct D3D12_DEPTH_STENCIL_VALUE {
             Depth: FLOAT,
-            Stencil: UINT8,
+            Stencil: u8,
         }
         struct D3D12_DEPTH_STENCIL_VIEW_DESC {
             Format: DXGI_FORMAT,
@@ -709,9 +709,9 @@ mod Windows {
         }
         struct D3D12_DESCRIPTOR_HEAP_DESC {
             Type: D3D12_DESCRIPTOR_HEAP_TYPE,
-            NumDescriptors: UINT,
+            NumDescriptors: u32,
             Flags: D3D12_DESCRIPTOR_HEAP_FLAGS,
-            NodeMask: UINT,
+            NodeMask: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -729,18 +729,18 @@ mod Windows {
         }
         struct D3D12_DESCRIPTOR_RANGE {
             RangeType: D3D12_DESCRIPTOR_RANGE_TYPE,
-            NumDescriptors: UINT,
-            BaseShaderRegister: UINT,
-            RegisterSpace: UINT,
-            OffsetInDescriptorsFromTableStart: UINT,
+            NumDescriptors: u32,
+            BaseShaderRegister: u32,
+            RegisterSpace: u32,
+            OffsetInDescriptorsFromTableStart: u32,
         }
         struct D3D12_DESCRIPTOR_RANGE1 {
             RangeType: D3D12_DESCRIPTOR_RANGE_TYPE,
-            NumDescriptors: UINT,
-            BaseShaderRegister: UINT,
-            RegisterSpace: UINT,
+            NumDescriptors: u32,
+            BaseShaderRegister: u32,
+            RegisterSpace: u32,
             Flags: D3D12_DESCRIPTOR_RANGE_FLAGS,
-            OffsetInDescriptorsFromTableStart: UINT,
+            OffsetInDescriptorsFromTableStart: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -762,9 +762,9 @@ mod Windows {
         }
         struct D3D12_DEVICE_CONFIGURATION_DESC {
             Flags: D3D12_DEVICE_FLAGS,
-            GpuBasedValidationFlags: UINT,
-            SDKVersion: UINT,
-            NumEnabledExperimentalFeatures: UINT,
+            GpuBasedValidationFlags: u32,
+            SDKVersion: u32,
+            NumEnabledExperimentalFeatures: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -811,15 +811,15 @@ mod Windows {
             DeviceState: D3D12_DRED_DEVICE_STATE,
         }
         struct D3D12_DISCARD_REGION {
-            NumRects: UINT,
+            NumRects: u32,
             pRects: *const D3D12_RECT,
-            FirstSubresource: UINT,
-            NumSubresources: UINT,
+            FirstSubresource: u32,
+            NumSubresources: u32,
         }
         struct D3D12_DISPATCH_ARGUMENTS {
-            ThreadGroupCountX: UINT,
-            ThreadGroupCountY: UINT,
-            ThreadGroupCountZ: UINT,
+            ThreadGroupCountX: u32,
+            ThreadGroupCountY: u32,
+            ThreadGroupCountZ: u32,
         }
         struct D3D12_DISPATCH_GRAPH_DESC {
             Mode: D3D12_DISPATCH_MODE,
@@ -831,9 +831,9 @@ mod Windows {
             },
         }
         struct D3D12_DISPATCH_MESH_ARGUMENTS {
-            ThreadGroupCountX: UINT,
-            ThreadGroupCountY: UINT,
-            ThreadGroupCountZ: UINT,
+            ThreadGroupCountX: u32,
+            ThreadGroupCountY: u32,
+            ThreadGroupCountZ: u32,
         }
         #[repr(i32)]
         enum D3D12_DISPATCH_MODE {
@@ -847,22 +847,22 @@ mod Windows {
             MissShaderTable: D3D12_GPU_VIRTUAL_ADDRESS_RANGE_AND_STRIDE,
             HitGroupTable: D3D12_GPU_VIRTUAL_ADDRESS_RANGE_AND_STRIDE,
             CallableShaderTable: D3D12_GPU_VIRTUAL_ADDRESS_RANGE_AND_STRIDE,
-            Width: UINT,
-            Height: UINT,
-            Depth: UINT,
+            Width: u32,
+            Height: u32,
+            Depth: u32,
         }
         struct D3D12_DRAW_ARGUMENTS {
-            VertexCountPerInstance: UINT,
-            InstanceCount: UINT,
-            StartVertexLocation: UINT,
-            StartInstanceLocation: UINT,
+            VertexCountPerInstance: u32,
+            InstanceCount: u32,
+            StartVertexLocation: u32,
+            StartInstanceLocation: u32,
         }
         struct D3D12_DRAW_INDEXED_ARGUMENTS {
-            IndexCountPerInstance: UINT,
-            InstanceCount: UINT,
-            StartIndexLocation: UINT,
-            BaseVertexLocation: INT,
-            StartInstanceLocation: UINT,
+            IndexCountPerInstance: u32,
+            InstanceCount: u32,
+            StartIndexLocation: u32,
+            BaseVertexLocation: i32,
+            StartInstanceLocation: u32,
         }
         struct D3D12_DRED_ALLOCATION_NODE {
             ObjectNameA: *const i8,
@@ -916,7 +916,7 @@ mod Windows {
             pHeadAutoBreadcrumbNode: *const D3D12_AUTO_BREADCRUMB_NODE1,
         }
         struct D3D12_DRED_BREADCRUMB_CONTEXT {
-            BreadcrumbIndex: UINT,
+            BreadcrumbIndex: u32,
             pContextString: *const u16,
         }
         #[repr(i32)]
@@ -1020,12 +1020,12 @@ mod Windows {
         const D3D12_DS_OUTPUT_REGISTER_COUNT: u32 = 32;
         struct D3D12_DXIL_LIBRARY_DESC {
             DXILLibrary: D3D12_SHADER_BYTECODE,
-            NumExports: UINT,
+            NumExports: u32,
             pExports: *const D3D12_EXPORT_DESC,
         }
         struct D3D12_DXIL_SUBOBJECT_TO_EXPORTS_ASSOCIATION {
             SubobjectToAssociate: LPCWSTR,
-            NumExports: UINT,
+            NumExports: u32,
             pExports: *mut LPCWSTR,
         }
         #[repr(i32)]
@@ -1040,7 +1040,7 @@ mod Windows {
         }
         struct D3D12_EXISTING_COLLECTION_DESC {
             pExistingCollection: ID3D12StateObject,
-            NumExports: UINT,
+            NumExports: u32,
             pExports: *const D3D12_EXPORT_DESC,
         }
         struct D3D12_EXPORT_DESC {
@@ -1107,13 +1107,13 @@ mod Windows {
             Supported: BOOL,
         }
         struct D3D12_FEATURE_DATA_ARCHITECTURE {
-            NodeIndex: UINT,
+            NodeIndex: u32,
             TileBasedRenderer: BOOL,
             UMA: BOOL,
             CacheCoherentUMA: BOOL,
         }
         struct D3D12_FEATURE_DATA_ARCHITECTURE1 {
-            NodeIndex: UINT,
+            NodeIndex: u32,
             TileBasedRenderer: BOOL,
             UMA: BOOL,
             CacheCoherentUMA: BOOL,
@@ -1124,7 +1124,7 @@ mod Windows {
         }
         struct D3D12_FEATURE_DATA_COMMAND_QUEUE_PRIORITY {
             CommandListType: D3D12_COMMAND_LIST_TYPE,
-            Priority: UINT,
+            Priority: u32,
             PriorityForTypeIsSupported: BOOL,
         }
         struct D3D12_FEATURE_DATA_CROSS_NODE {
@@ -1141,7 +1141,7 @@ mod Windows {
             TypedUAVLoadAdditionalFormats: BOOL,
             ROVsSupported: BOOL,
             ConservativeRasterizationTier: D3D12_CONSERVATIVE_RASTERIZATION_TIER,
-            MaxGPUVirtualAddressBitsPerResource: UINT,
+            MaxGPUVirtualAddressBitsPerResource: u32,
             StandardSwizzle64KBSupported: BOOL,
             CrossNodeSharingTier: D3D12_CROSS_NODE_SHARING_TIER,
             CrossAdapterRowMajorTextureSupported: BOOL,
@@ -1150,9 +1150,9 @@ mod Windows {
         }
         struct D3D12_FEATURE_DATA_D3D12_OPTIONS1 {
             WaveOps: BOOL,
-            WaveLaneCountMin: UINT,
-            WaveLaneCountMax: UINT,
-            TotalLaneCount: UINT,
+            WaveLaneCountMin: u32,
+            WaveLaneCountMax: u32,
+            TotalLaneCount: u32,
             ExpandedComputeResourceStates: BOOL,
             Int64ShaderOps: BOOL,
         }
@@ -1198,14 +1198,14 @@ mod Windows {
         }
         struct D3D12_FEATURE_DATA_D3D12_OPTIONS19 {
             MismatchingOutputDimensionsSupported: BOOL,
-            SupportedSampleCountsWithNoOutputs: UINT,
+            SupportedSampleCountsWithNoOutputs: u32,
             PointSamplingAddressesNeverRoundUp: BOOL,
             RasterizerDesc2Supported: BOOL,
             NarrowQuadrilateralLinesSupported: BOOL,
             AnisoFilterWithPointMipSupported: BOOL,
-            MaxSamplerDescriptorHeapSize: UINT,
-            MaxSamplerDescriptorHeapSizeWithStaticSamplers: UINT,
-            MaxViewDescriptorHeapSize: UINT,
+            MaxSamplerDescriptorHeapSize: u32,
+            MaxSamplerDescriptorHeapSizeWithStaticSamplers: u32,
+            MaxViewDescriptorHeapSize: u32,
             ComputeOnlyCustomHeapSupported: BOOL,
         }
         struct D3D12_FEATURE_DATA_D3D12_OPTIONS2 {
@@ -1243,7 +1243,7 @@ mod Windows {
             AdditionalShadingRatesSupported: BOOL,
             PerPrimitiveShadingRateSupportedWithViewportIndexing: BOOL,
             VariableShadingRateTier: D3D12_VARIABLE_SHADING_RATE_TIER,
-            ShadingRateImageTileSize: UINT,
+            ShadingRateImageTileSize: u32,
             BackgroundProcessingSupported: BOOL,
         }
         struct D3D12_FEATURE_DATA_D3D12_OPTIONS7 {
@@ -1269,13 +1269,13 @@ mod Windows {
             Supported: BOOL,
         }
         struct D3D12_FEATURE_DATA_FEATURE_LEVELS {
-            NumFeatureLevels: UINT,
+            NumFeatureLevels: u32,
             pFeatureLevelsRequested: *const D3D_FEATURE_LEVEL,
             MaxSupportedFeatureLevel: D3D_FEATURE_LEVEL,
         }
         struct D3D12_FEATURE_DATA_FORMAT_INFO {
             Format: DXGI_FORMAT,
-            PlaneCount: UINT8,
+            PlaneCount: u8,
         }
         struct D3D12_FEATURE_DATA_FORMAT_SUPPORT {
             Format: DXGI_FORMAT,
@@ -1283,17 +1283,17 @@ mod Windows {
             Support2: D3D12_FORMAT_SUPPORT2,
         }
         struct D3D12_FEATURE_DATA_GPU_VIRTUAL_ADDRESS_SUPPORT {
-            MaxGPUVirtualAddressBitsPerResource: UINT,
-            MaxGPUVirtualAddressBitsPerProcess: UINT,
+            MaxGPUVirtualAddressBitsPerResource: u32,
+            MaxGPUVirtualAddressBitsPerProcess: u32,
         }
         struct D3D12_FEATURE_DATA_HARDWARE_COPY {
             Supported: BOOL,
         }
         struct D3D12_FEATURE_DATA_MULTISAMPLE_QUALITY_LEVELS {
             Format: DXGI_FORMAT,
-            SampleCount: UINT,
+            SampleCount: u32,
             Flags: D3D12_MULTISAMPLE_QUALITY_LEVEL_FLAGS,
-            NumQualityLevels: UINT,
+            NumQualityLevels: u32,
         }
         struct D3D12_FEATURE_DATA_PLACED_RESOURCE_SUPPORT_INFO {
             Format: DXGI_FORMAT,
@@ -1305,21 +1305,21 @@ mod Windows {
             Supported: BOOL,
         }
         struct D3D12_FEATURE_DATA_PROTECTED_RESOURCE_SESSION_SUPPORT {
-            NodeIndex: UINT,
+            NodeIndex: u32,
             Support: D3D12_PROTECTED_RESOURCE_SESSION_SUPPORT_FLAGS,
         }
         struct D3D12_FEATURE_DATA_PROTECTED_RESOURCE_SESSION_TYPES {
-            NodeIndex: UINT,
-            Count: UINT,
+            NodeIndex: u32,
+            Count: u32,
             pTypes: *mut GUID,
         }
         struct D3D12_FEATURE_DATA_PROTECTED_RESOURCE_SESSION_TYPE_COUNT {
-            NodeIndex: UINT,
-            Count: UINT,
+            NodeIndex: u32,
+            Count: u32,
         }
         struct D3D12_FEATURE_DATA_QUERY_META_COMMAND {
             CommandId: GUID,
-            NodeMask: UINT,
+            NodeMask: u32,
             pQueryInputData: *const void,
             QueryInputDataSizeInBytes: SIZE_T,
             pQueryOutputData: *mut void,
@@ -1329,13 +1329,13 @@ mod Windows {
             HighestVersion: D3D_ROOT_SIGNATURE_VERSION,
         }
         struct D3D12_FEATURE_DATA_SERIALIZATION {
-            NodeIndex: UINT,
+            NodeIndex: u32,
             HeapSerializationTier: D3D12_HEAP_SERIALIZATION_TIER,
         }
         struct D3D12_FEATURE_DATA_SHADERCACHE_ABI_SUPPORT {
-            szAdapterFamily: [WCHAR; 128],
-            MinimumABISupportVersion: UINT64,
-            MaximumABISupportVersion: UINT64,
+            szAdapterFamily: [u16; 128],
+            MinimumABISupportVersion: u64,
+            MaximumABISupportVersion: u64,
             CompilerVersion: D3D12_VERSION_NUMBER,
             ApplicationProfileVersion: D3D12_VERSION_NUMBER,
         }
@@ -1470,9 +1470,9 @@ mod Windows {
         }
         struct D3D12_GENERIC_PROGRAM_DESC {
             ProgramName: LPCWSTR,
-            NumExports: UINT,
+            NumExports: u32,
             pExports: *mut LPCWSTR,
-            NumSubobjects: UINT,
+            NumSubobjects: u32,
             ppSubobjects: *const *const D3D12_STATE_SUBOBJECT,
         }
         struct D3D12_GLOBAL_BARRIER {
@@ -1485,21 +1485,21 @@ mod Windows {
             pGlobalRootSignature: ID3D12RootSignature,
         }
         struct D3D12_GPU_DESCRIPTOR_HANDLE {
-            ptr: UINT64,
+            ptr: u64,
         }
-        type D3D12_GPU_VIRTUAL_ADDRESS = UINT64;
+        type D3D12_GPU_VIRTUAL_ADDRESS = u64;
         struct D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE {
             StartAddress: D3D12_GPU_VIRTUAL_ADDRESS,
-            StrideInBytes: UINT64,
+            StrideInBytes: u64,
         }
         struct D3D12_GPU_VIRTUAL_ADDRESS_RANGE {
             StartAddress: D3D12_GPU_VIRTUAL_ADDRESS,
-            SizeInBytes: UINT64,
+            SizeInBytes: u64,
         }
         struct D3D12_GPU_VIRTUAL_ADDRESS_RANGE_AND_STRIDE {
             StartAddress: D3D12_GPU_VIRTUAL_ADDRESS,
-            SizeInBytes: UINT64,
-            StrideInBytes: UINT64,
+            SizeInBytes: u64,
+            StrideInBytes: u64,
         }
         struct D3D12_GRAPHICS_PIPELINE_STATE_DESC {
             pRootSignature: ID3D12RootSignature,
@@ -1510,17 +1510,17 @@ mod Windows {
             GS: D3D12_SHADER_BYTECODE,
             StreamOutput: D3D12_STREAM_OUTPUT_DESC,
             BlendState: D3D12_BLEND_DESC,
-            SampleMask: UINT,
+            SampleMask: u32,
             RasterizerState: D3D12_RASTERIZER_DESC,
             DepthStencilState: D3D12_DEPTH_STENCIL_DESC,
             InputLayout: D3D12_INPUT_LAYOUT_DESC,
             IBStripCutValue: D3D12_INDEX_BUFFER_STRIP_CUT_VALUE,
             PrimitiveTopologyType: D3D12_PRIMITIVE_TOPOLOGY_TYPE,
-            NumRenderTargets: UINT,
+            NumRenderTargets: u32,
             RTVFormats: [DXGI_FORMAT; 8],
             DSVFormat: DXGI_FORMAT,
             SampleDesc: DXGI_SAMPLE_DESC,
-            NodeMask: UINT,
+            NodeMask: u32,
             CachedPSO: D3D12_CACHED_PIPELINE_STATE,
             Flags: D3D12_PIPELINE_STATE_FLAGS,
         }
@@ -1569,9 +1569,9 @@ mod Windows {
         const D3D12_GS_OUTPUT_REGISTER_COMPONENT_BIT_COUNT: u32 = 32;
         const D3D12_GS_OUTPUT_REGISTER_COUNT: u32 = 32;
         struct D3D12_HEAP_DESC {
-            SizeInBytes: UINT64,
+            SizeInBytes: u64,
             Properties: D3D12_HEAP_PROPERTIES,
-            Alignment: UINT64,
+            Alignment: u64,
             Flags: D3D12_HEAP_FLAGS,
         }
         #[repr(i32)]
@@ -1599,8 +1599,8 @@ mod Windows {
             Type: D3D12_HEAP_TYPE,
             CPUPageProperty: D3D12_CPU_PAGE_PROPERTY,
             MemoryPoolPreference: D3D12_MEMORY_POOL,
-            CreationNodeMask: UINT,
-            VisibleNodeMask: UINT,
+            CreationNodeMask: u32,
+            VisibleNodeMask: u32,
         }
         #[repr(i32)]
         enum D3D12_HEAP_SERIALIZATION_TIER {
@@ -1690,32 +1690,32 @@ mod Windows {
         }
         struct D3D12_INDEX_BUFFER_VIEW {
             BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS,
-            SizeInBytes: UINT,
+            SizeInBytes: u32,
             Format: DXGI_FORMAT,
         }
         struct D3D12_INDIRECT_ARGUMENT_DESC {
             Type: D3D12_INDIRECT_ARGUMENT_TYPE,
             Anonymous: union {
                 VertexBuffer: struct {
-                    Slot: UINT,
+                    Slot: u32,
                 },
                 Constant: struct {
-                    RootParameterIndex: UINT,
-                    DestOffsetIn32BitValues: UINT,
-                    Num32BitValuesToSet: UINT,
+                    RootParameterIndex: u32,
+                    DestOffsetIn32BitValues: u32,
+                    Num32BitValuesToSet: u32,
                 },
                 ConstantBufferView: struct {
-                    RootParameterIndex: UINT,
+                    RootParameterIndex: u32,
                 },
                 ShaderResourceView: struct {
-                    RootParameterIndex: UINT,
+                    RootParameterIndex: u32,
                 },
                 UnorderedAccessView: struct {
-                    RootParameterIndex: UINT,
+                    RootParameterIndex: u32,
                 },
                 IncrementingConstant: struct {
-                    RootParameterIndex: UINT,
-                    DestOffsetIn32BitValues: UINT,
+                    RootParameterIndex: u32,
+                    DestOffsetIn32BitValues: u32,
                 },
             },
         }
@@ -1741,16 +1741,16 @@ mod Windows {
         }
         struct D3D12_INPUT_ELEMENT_DESC {
             SemanticName: LPCSTR,
-            SemanticIndex: UINT,
+            SemanticIndex: u32,
             Format: DXGI_FORMAT,
-            InputSlot: UINT,
-            AlignedByteOffset: UINT,
+            InputSlot: u32,
+            AlignedByteOffset: u32,
             InputSlotClass: D3D12_INPUT_CLASSIFICATION,
-            InstanceDataStepRate: UINT,
+            InstanceDataStepRate: u32,
         }
         struct D3D12_INPUT_LAYOUT_DESC {
             pInputElementDescs: *const D3D12_INPUT_ELEMENT_DESC,
-            NumElements: UINT,
+            NumElements: u32,
         }
         const D3D12_INTEGER_DIVIDE_BY_ZERO_QUOTIENT: u32 = 4294967295;
         const D3D12_INTEGER_DIVIDE_BY_ZERO_REMAINDER: u32 = 4294967295;
@@ -1835,7 +1835,7 @@ mod Windows {
             Type: D3D12_META_COMMAND_PARAMETER_TYPE,
             Flags: D3D12_META_COMMAND_PARAMETER_FLAGS,
             RequiredResourceState: D3D12_RESOURCE_STATES,
-            StructureOffset: UINT,
+            StructureOffset: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -1864,9 +1864,9 @@ mod Windows {
         const D3D12_MIP_LOD_FRACTIONAL_BIT_COUNT: u32 = 8;
         const D3D12_MIP_LOD_RANGE_BIT_COUNT: u32 = 8;
         struct D3D12_MIP_REGION {
-            Width: UINT,
-            Height: UINT,
-            Depth: UINT,
+            Width: u32,
+            Height: u32,
+            Depth: u32,
         }
         #[repr(i32)]
         #[flags]
@@ -1882,12 +1882,12 @@ mod Windows {
             D3D12_MULTISAMPLE_QUALITY_LEVELS_FLAG_TILED_RESOURCE = 1,
         }
         struct D3D12_MULTI_NODE_CPU_INPUT {
-            NumNodeInputs: UINT,
+            NumNodeInputs: u32,
             pNodeInputs: *const D3D12_NODE_CPU_INPUT,
-            NodeInputStrideInBytes: UINT64,
+            NodeInputStrideInBytes: u64,
         }
         struct D3D12_MULTI_NODE_GPU_INPUT {
-            NumNodeInputs: UINT,
+            NumNodeInputs: u32,
             NodeInputs: D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE,
         }
         struct D3D12_NODE {
@@ -1897,29 +1897,29 @@ mod Windows {
             },
         }
         struct D3D12_NODE_CPU_INPUT {
-            EntrypointIndex: UINT,
-            NumRecords: UINT,
+            EntrypointIndex: u32,
+            NumRecords: u32,
             pRecords: *const void,
-            RecordStrideInBytes: UINT64,
+            RecordStrideInBytes: u64,
         }
         struct D3D12_NODE_GPU_INPUT {
-            EntrypointIndex: UINT,
-            NumRecords: UINT,
+            EntrypointIndex: u32,
+            NumRecords: u32,
             Records: D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE,
         }
         struct D3D12_NODE_ID {
             Name: LPCWSTR,
-            ArrayIndex: UINT,
+            ArrayIndex: u32,
         }
         struct D3D12_NODE_MASK {
-            NodeMask: UINT,
+            NodeMask: u32,
         }
         struct D3D12_NODE_OUTPUT_OVERRIDES {
-            OutputIndex: UINT,
+            OutputIndex: u32,
             pNewName: *const D3D12_NODE_ID,
             pAllowSparseNodes: *const BOOL,
-            pMaxRecords: *const UINT,
-            pMaxRecordsSharedWithOutputIndex: *const UINT,
+            pMaxRecords: *const u32,
+            pMaxRecordsSharedWithOutputIndex: *const u32,
         }
         #[repr(i32)]
         enum D3D12_NODE_OVERRIDES_TYPE {
@@ -1937,10 +1937,10 @@ mod Windows {
         const D3D12_OS_RESERVED_REGISTER_SPACE_VALUES_END: u32 = 4294967295;
         const D3D12_OS_RESERVED_REGISTER_SPACE_VALUES_START: u32 = 4294967288;
         struct D3D12_PACKED_MIP_INFO {
-            NumStandardMips: UINT8,
-            NumPackedMips: UINT8,
-            NumTilesForPackedMips: UINT,
-            StartTileIndexInOverallResource: UINT,
+            NumStandardMips: u8,
+            NumPackedMips: u8,
+            NumTilesForPackedMips: u32,
+            StartTileIndexInOverallResource: u32,
         }
         const D3D12_PACKED_TILE: u32 = 4294967295;
         #[repr(i32)]
@@ -1989,7 +1989,7 @@ mod Windows {
         }
         const D3D12_PIXEL_ADDRESS_RANGE_BIT_COUNT: u32 = 15;
         struct D3D12_PLACED_SUBRESOURCE_FOOTPRINT {
-            Offset: UINT64,
+            Offset: u64,
             Footprint: D3D12_SUBRESOURCE_FOOTPRINT,
         }
         #[repr(i32)]
@@ -2019,7 +2019,7 @@ mod Windows {
             D3D12_PROGRAMMABLE_SAMPLE_POSITIONS_TIER_2 = 2,
         }
         struct D3D12_PROGRAM_IDENTIFIER {
-            OpaqueData: [UINT64; 4],
+            OpaqueData: [u64; 4],
         }
         #[repr(i32)]
         enum D3D12_PROGRAM_TYPE {
@@ -2029,11 +2029,11 @@ mod Windows {
         }
         const D3D12_PROTECTED_RESOURCES_SESSION_HARDWARE_PROTECTED: GUID = 0x62b0084e_c70e_4daa_a109_30ff8d5a0482;
         struct D3D12_PROTECTED_RESOURCE_SESSION_DESC {
-            NodeMask: UINT,
+            NodeMask: u32,
             Flags: D3D12_PROTECTED_RESOURCE_SESSION_FLAGS,
         }
         struct D3D12_PROTECTED_RESOURCE_SESSION_DESC1 {
-            NodeMask: UINT,
+            NodeMask: u32,
             Flags: D3D12_PROTECTED_RESOURCE_SESSION_FLAGS,
             ProtectionType: GUID,
         }
@@ -2075,42 +2075,42 @@ mod Windows {
         const D3D12_PS_OUTPUT_REGISTER_COMPONENT_BIT_COUNT: u32 = 32;
         const D3D12_PS_OUTPUT_REGISTER_COUNT: u32 = 8;
         struct D3D12_QUERY_DATA_PIPELINE_STATISTICS {
-            IAVertices: UINT64,
-            IAPrimitives: UINT64,
-            VSInvocations: UINT64,
-            GSInvocations: UINT64,
-            GSPrimitives: UINT64,
-            CInvocations: UINT64,
-            CPrimitives: UINT64,
-            PSInvocations: UINT64,
-            HSInvocations: UINT64,
-            DSInvocations: UINT64,
-            CSInvocations: UINT64,
+            IAVertices: u64,
+            IAPrimitives: u64,
+            VSInvocations: u64,
+            GSInvocations: u64,
+            GSPrimitives: u64,
+            CInvocations: u64,
+            CPrimitives: u64,
+            PSInvocations: u64,
+            HSInvocations: u64,
+            DSInvocations: u64,
+            CSInvocations: u64,
         }
         struct D3D12_QUERY_DATA_PIPELINE_STATISTICS1 {
-            IAVertices: UINT64,
-            IAPrimitives: UINT64,
-            VSInvocations: UINT64,
-            GSInvocations: UINT64,
-            GSPrimitives: UINT64,
-            CInvocations: UINT64,
-            CPrimitives: UINT64,
-            PSInvocations: UINT64,
-            HSInvocations: UINT64,
-            DSInvocations: UINT64,
-            CSInvocations: UINT64,
-            ASInvocations: UINT64,
-            MSInvocations: UINT64,
-            MSPrimitives: UINT64,
+            IAVertices: u64,
+            IAPrimitives: u64,
+            VSInvocations: u64,
+            GSInvocations: u64,
+            GSPrimitives: u64,
+            CInvocations: u64,
+            CPrimitives: u64,
+            PSInvocations: u64,
+            HSInvocations: u64,
+            DSInvocations: u64,
+            CSInvocations: u64,
+            ASInvocations: u64,
+            MSInvocations: u64,
+            MSPrimitives: u64,
         }
         struct D3D12_QUERY_DATA_SO_STATISTICS {
-            NumPrimitivesWritten: UINT64,
-            PrimitivesStorageNeeded: UINT64,
+            NumPrimitivesWritten: u64,
+            PrimitivesStorageNeeded: u64,
         }
         struct D3D12_QUERY_HEAP_DESC {
             Type: D3D12_QUERY_HEAP_TYPE,
-            Count: UINT,
-            NodeMask: UINT,
+            Count: u32,
+            NodeMask: u32,
         }
         #[repr(i32)]
         enum D3D12_QUERY_HEAP_TYPE {
@@ -2140,20 +2140,20 @@ mod Windows {
             End: SIZE_T,
         }
         struct D3D12_RANGE_UINT64 {
-            Begin: UINT64,
-            End: UINT64,
+            Begin: u64,
+            End: u64,
         }
         struct D3D12_RASTERIZER_DESC {
             FillMode: D3D12_FILL_MODE,
             CullMode: D3D12_CULL_MODE,
             FrontCounterClockwise: BOOL,
-            DepthBias: INT,
+            DepthBias: i32,
             DepthBiasClamp: FLOAT,
             SlopeScaledDepthBias: FLOAT,
             DepthClipEnable: BOOL,
             MultisampleEnable: BOOL,
             AntialiasedLineEnable: BOOL,
-            ForcedSampleCount: UINT,
+            ForcedSampleCount: u32,
             ConservativeRaster: D3D12_CONSERVATIVE_RASTERIZATION_MODE,
         }
         struct D3D12_RASTERIZER_DESC1 {
@@ -2166,7 +2166,7 @@ mod Windows {
             DepthClipEnable: BOOL,
             MultisampleEnable: BOOL,
             AntialiasedLineEnable: BOOL,
-            ForcedSampleCount: UINT,
+            ForcedSampleCount: u32,
             ConservativeRaster: D3D12_CONSERVATIVE_RASTERIZATION_MODE,
         }
         struct D3D12_RASTERIZER_DESC2 {
@@ -2178,7 +2178,7 @@ mod Windows {
             SlopeScaledDepthBias: FLOAT,
             DepthClipEnable: BOOL,
             LineRasterizationMode: D3D12_LINE_RASTERIZATION_MODE,
-            ForcedSampleCount: UINT,
+            ForcedSampleCount: u32,
             ConservativeRaster: D3D12_CONSERVATIVE_RASTERIZATION_MODE,
         }
         const D3D12_RAW_UAV_SRV_BYTE_ALIGNMENT: u32 = 16;
@@ -2214,24 +2214,24 @@ mod Windows {
             D3D12_RAYTRACING_ACCELERATION_STRUCTURE_COPY_MODE_DESERIALIZE = 4,
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_COMPACTED_SIZE_DESC {
-            CompactedSizeInBytes: UINT64,
+            CompactedSizeInBytes: u64,
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_CURRENT_SIZE_DESC {
-            CurrentSizeInBytes: UINT64,
+            CurrentSizeInBytes: u64,
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC {
             DestBuffer: D3D12_GPU_VIRTUAL_ADDRESS,
             InfoType: D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_TYPE,
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_SERIALIZATION_DESC {
-            SerializedSizeInBytes: UINT64,
+            SerializedSizeInBytes: u64,
             Anonymous: union {
-                NumBottomLevelAccelerationStructurePointers: UINT64,
-                NumBottomLevelAccelerationStructureHeaderAndPointerListPairs: UINT64,
+                NumBottomLevelAccelerationStructurePointers: u64,
+                NumBottomLevelAccelerationStructureHeaderAndPointerListPairs: u64,
             },
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_TOOLS_VISUALIZATION_DESC {
-            DecodedSizeInBytes: UINT64,
+            DecodedSizeInBytes: u64,
         }
         #[repr(i32)]
         enum D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_TYPE {
@@ -2241,9 +2241,9 @@ mod Windows {
             D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_CURRENT_SIZE = 3,
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO {
-            ResultDataMaxSizeInBytes: UINT64,
-            ScratchDataSizeInBytes: UINT64,
-            UpdateScratchDataSizeInBytes: UINT64,
+            ResultDataMaxSizeInBytes: u64,
+            ScratchDataSizeInBytes: u64,
+            UpdateScratchDataSizeInBytes: u64,
         }
         struct D3D12_RAYTRACING_ACCELERATION_STRUCTURE_SRV {
             Location: D3D12_GPU_VIRTUAL_ADDRESS,
@@ -2255,7 +2255,7 @@ mod Windows {
             D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_OPACITY_MICROMAP_ARRAY = 2,
         }
         struct D3D12_RAYTRACING_GEOMETRY_AABBS_DESC {
-            AABBCount: UINT64,
+            AABBCount: u64,
             AABBs: D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE,
         }
         struct D3D12_RAYTRACING_GEOMETRY_DESC {
@@ -2277,7 +2277,7 @@ mod Windows {
         struct D3D12_RAYTRACING_GEOMETRY_OMM_LINKAGE_DESC {
             OpacityMicromapIndexBuffer: D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE,
             OpacityMicromapIndexFormat: DXGI_FORMAT,
-            OpacityMicromapBaseLocation: UINT,
+            OpacityMicromapBaseLocation: u32,
             OpacityMicromapArray: D3D12_GPU_VIRTUAL_ADDRESS,
         }
         struct D3D12_RAYTRACING_GEOMETRY_OMM_TRIANGLES_DESC {
@@ -2288,8 +2288,8 @@ mod Windows {
             Transform3x4: D3D12_GPU_VIRTUAL_ADDRESS,
             IndexFormat: DXGI_FORMAT,
             VertexFormat: DXGI_FORMAT,
-            IndexCount: UINT,
-            VertexCount: UINT,
+            IndexCount: u32,
+            VertexCount: u32,
             IndexBuffer: D3D12_GPU_VIRTUAL_ADDRESS,
             VertexBuffer: D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE,
         }
@@ -2301,8 +2301,8 @@ mod Windows {
         }
         struct D3D12_RAYTRACING_INSTANCE_DESC {
             Transform: [[FLOAT; 4]; 3],
-            _bitfield1: UINT,
-            _bitfield2: UINT,
+            _bitfield1: u32,
+            _bitfield2: u32,
             AccelerationStructure: D3D12_GPU_VIRTUAL_ADDRESS,
         }
         const D3D12_RAYTRACING_INSTANCE_DESCS_BYTE_ALIGNMENT: u32 = 16;
@@ -2325,20 +2325,20 @@ mod Windows {
         const D3D12_RAYTRACING_MAX_RAY_GENERATION_SHADER_THREADS: u32 = 1073741824;
         const D3D12_RAYTRACING_MAX_SHADER_RECORD_STRIDE: u32 = 4096;
         struct D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_DESC {
-            NumOmmHistogramEntries: UINT,
+            NumOmmHistogramEntries: u32,
             pOmmHistogram: *const D3D12_RAYTRACING_OPACITY_MICROMAP_HISTOGRAM_ENTRY,
             InputBuffer: D3D12_GPU_VIRTUAL_ADDRESS,
             PerOmmDescs: D3D12_GPU_VIRTUAL_ADDRESS_AND_STRIDE,
         }
         struct D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_POSTBUILD_INFO_CURRENT_SIZE_DESC {
-            CurrentSizeInBytes: UINT64,
+            CurrentSizeInBytes: u64,
         }
         struct D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_POSTBUILD_INFO_DESC {
             DestBuffer: D3D12_GPU_VIRTUAL_ADDRESS,
             InfoType: D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_POSTBUILD_INFO_TYPE,
         }
         struct D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_POSTBUILD_INFO_TOOLS_VISUALIZATION_DESC {
-            DecodedSizeInBytes: UINT64,
+            DecodedSizeInBytes: u64,
         }
         #[repr(i32)]
         enum D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_POSTBUILD_INFO_TYPE {
@@ -2346,8 +2346,8 @@ mod Windows {
             D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_POSTBUILD_INFO_TOOLS_VISUALIZATION = 1,
         }
         struct D3D12_RAYTRACING_OPACITY_MICROMAP_DESC {
-            ByteOffset: UINT,
-            _bitfield: UINT,
+            ByteOffset: u32,
+            _bitfield: u32,
         }
         #[repr(i32)]
         enum D3D12_RAYTRACING_OPACITY_MICROMAP_FORMAT {
@@ -2355,8 +2355,8 @@ mod Windows {
             D3D12_RAYTRACING_OPACITY_MICROMAP_FORMAT_OC1_4_STATE = 2,
         }
         struct D3D12_RAYTRACING_OPACITY_MICROMAP_HISTOGRAM_ENTRY {
-            Count: UINT,
-            SubdivisionLevel: UINT,
+            Count: u32,
+            SubdivisionLevel: u32,
             Format: D3D12_RAYTRACING_OPACITY_MICROMAP_FORMAT,
         }
         #[repr(i32)]
@@ -2374,10 +2374,10 @@ mod Windows {
             D3D12_RAYTRACING_OPACITY_MICROMAP_STATE_UNKNOWN_OPAQUE = 3,
         }
         struct D3D12_RAYTRACING_PIPELINE_CONFIG {
-            MaxTraceRecursionDepth: UINT,
+            MaxTraceRecursionDepth: u32,
         }
         struct D3D12_RAYTRACING_PIPELINE_CONFIG1 {
-            MaxTraceRecursionDepth: UINT,
+            MaxTraceRecursionDepth: u32,
             Flags: D3D12_RAYTRACING_PIPELINE_FLAGS,
         }
         #[repr(i32)]
@@ -2390,15 +2390,15 @@ mod Windows {
         }
         struct D3D12_RAYTRACING_SERIALIZED_BLOCK {
             Type: D3D12_RAYTRACING_SERIALIZED_BLOCK_TYPE,
-            NumBlockPointersAfterHeader: UINT64,
+            NumBlockPointersAfterHeader: u64,
         }
         #[repr(i32)]
         enum D3D12_RAYTRACING_SERIALIZED_BLOCK_TYPE {
             D3D12_RAYTRACING_SERIALIZED_BLOCK_TYPE_OPACITY_MICROMAPS = 0,
         }
         struct D3D12_RAYTRACING_SHADER_CONFIG {
-            MaxPayloadSizeInBytes: UINT,
-            MaxAttributeSizeInBytes: UINT,
+            MaxPayloadSizeInBytes: u32,
+            MaxAttributeSizeInBytes: u32,
         }
         const D3D12_RAYTRACING_SHADER_RECORD_BYTE_ALIGNMENT: u32 = 32;
         const D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT: u32 = 64;
@@ -2443,8 +2443,8 @@ mod Windows {
             ClearValue: D3D12_CLEAR_VALUE,
         }
         struct D3D12_RENDER_PASS_BEGINNING_ACCESS_PRESERVE_LOCAL_PARAMETERS {
-            AdditionalWidth: UINT,
-            AdditionalHeight: UINT,
+            AdditionalWidth: u32,
+            AdditionalHeight: u32,
         }
         #[repr(i32)]
         enum D3D12_RENDER_PASS_BEGINNING_ACCESS_TYPE {
@@ -2471,23 +2471,23 @@ mod Windows {
             },
         }
         struct D3D12_RENDER_PASS_ENDING_ACCESS_PRESERVE_LOCAL_PARAMETERS {
-            AdditionalWidth: UINT,
-            AdditionalHeight: UINT,
+            AdditionalWidth: u32,
+            AdditionalHeight: u32,
         }
         struct D3D12_RENDER_PASS_ENDING_ACCESS_RESOLVE_PARAMETERS {
             pSrcResource: ID3D12Resource,
             pDstResource: ID3D12Resource,
-            SubresourceCount: UINT,
+            SubresourceCount: u32,
             pSubresourceParameters: *const D3D12_RENDER_PASS_ENDING_ACCESS_RESOLVE_SUBRESOURCE_PARAMETERS,
             Format: DXGI_FORMAT,
             ResolveMode: D3D12_RESOLVE_MODE,
             PreserveResolveSource: BOOL,
         }
         struct D3D12_RENDER_PASS_ENDING_ACCESS_RESOLVE_SUBRESOURCE_PARAMETERS {
-            SrcSubresource: UINT,
-            DstSubresource: UINT,
-            DstX: UINT,
-            DstY: UINT,
+            SrcSubresource: u32,
+            DstSubresource: u32,
+            DstX: u32,
+            DstY: u32,
             SrcRect: D3D12_RECT,
         }
         #[repr(i32)]
@@ -2531,7 +2531,7 @@ mod Windows {
             DestBlendAlpha: D3D12_BLEND,
             BlendOpAlpha: D3D12_BLEND_OP,
             LogicOp: D3D12_LOGIC_OP,
-            RenderTargetWriteMask: UINT8,
+            RenderTargetWriteMask: u8,
         }
         struct D3D12_RENDER_TARGET_VIEW_DESC {
             Format: DXGI_FORMAT,
@@ -2601,13 +2601,13 @@ mod Windows {
             pResourceAfter: ID3D12Resource,
         }
         struct D3D12_RESOURCE_ALLOCATION_INFO {
-            SizeInBytes: UINT64,
-            Alignment: UINT64,
+            SizeInBytes: u64,
+            Alignment: u64,
         }
         struct D3D12_RESOURCE_ALLOCATION_INFO1 {
-            Offset: UINT64,
-            Alignment: UINT64,
-            SizeInBytes: UINT64,
+            Offset: u64,
+            Alignment: u64,
+            SizeInBytes: u64,
         }
         struct D3D12_RESOURCE_BARRIER {
             Type: D3D12_RESOURCE_BARRIER_TYPE,
@@ -2640,11 +2640,11 @@ mod Windows {
         }
         struct D3D12_RESOURCE_DESC {
             Dimension: D3D12_RESOURCE_DIMENSION,
-            Alignment: UINT64,
-            Width: UINT64,
-            Height: UINT,
-            DepthOrArraySize: UINT16,
-            MipLevels: UINT16,
+            Alignment: u64,
+            Width: u64,
+            Height: u32,
+            DepthOrArraySize: u16,
+            MipLevels: u16,
             Format: DXGI_FORMAT,
             SampleDesc: DXGI_SAMPLE_DESC,
             Layout: D3D12_TEXTURE_LAYOUT,
@@ -2652,11 +2652,11 @@ mod Windows {
         }
         struct D3D12_RESOURCE_DESC1 {
             Dimension: D3D12_RESOURCE_DIMENSION,
-            Alignment: UINT64,
-            Width: UINT64,
-            Height: UINT,
-            DepthOrArraySize: UINT16,
-            MipLevels: UINT16,
+            Alignment: u64,
+            Width: u64,
+            Height: u32,
+            DepthOrArraySize: u16,
+            MipLevels: u16,
             Format: DXGI_FORMAT,
             SampleDesc: DXGI_SAMPLE_DESC,
             Layout: D3D12_TEXTURE_LAYOUT,
@@ -2728,7 +2728,7 @@ mod Windows {
         }
         struct D3D12_RESOURCE_TRANSITION_BARRIER {
             pResource: ID3D12Resource,
-            Subresource: UINT,
+            Subresource: u32,
             StateBefore: D3D12_RESOURCE_STATES,
             StateAfter: D3D12_RESOURCE_STATES,
         }
@@ -2736,17 +2736,17 @@ mod Windows {
             pResource: ID3D12Resource,
         }
         struct D3D12_ROOT_CONSTANTS {
-            ShaderRegister: UINT,
-            RegisterSpace: UINT,
-            Num32BitValues: UINT,
+            ShaderRegister: u32,
+            RegisterSpace: u32,
+            Num32BitValues: u32,
         }
         struct D3D12_ROOT_DESCRIPTOR {
-            ShaderRegister: UINT,
-            RegisterSpace: UINT,
+            ShaderRegister: u32,
+            RegisterSpace: u32,
         }
         struct D3D12_ROOT_DESCRIPTOR1 {
-            ShaderRegister: UINT,
-            RegisterSpace: UINT,
+            ShaderRegister: u32,
+            RegisterSpace: u32,
             Flags: D3D12_ROOT_DESCRIPTOR_FLAGS,
         }
         #[repr(i32)]
@@ -2758,11 +2758,11 @@ mod Windows {
             D3D12_ROOT_DESCRIPTOR_FLAG_DATA_STATIC = 8,
         }
         struct D3D12_ROOT_DESCRIPTOR_TABLE {
-            NumDescriptorRanges: UINT,
+            NumDescriptorRanges: u32,
             pDescriptorRanges: *const D3D12_DESCRIPTOR_RANGE,
         }
         struct D3D12_ROOT_DESCRIPTOR_TABLE1 {
-            NumDescriptorRanges: UINT,
+            NumDescriptorRanges: u32,
             pDescriptorRanges: *const D3D12_DESCRIPTOR_RANGE1,
         }
         struct D3D12_ROOT_PARAMETER {
@@ -2792,23 +2792,23 @@ mod Windows {
             D3D12_ROOT_PARAMETER_TYPE_UAV = 4,
         }
         struct D3D12_ROOT_SIGNATURE_DESC {
-            NumParameters: UINT,
+            NumParameters: u32,
             pParameters: *const D3D12_ROOT_PARAMETER,
-            NumStaticSamplers: UINT,
+            NumStaticSamplers: u32,
             pStaticSamplers: *const D3D12_STATIC_SAMPLER_DESC,
             Flags: D3D12_ROOT_SIGNATURE_FLAGS,
         }
         struct D3D12_ROOT_SIGNATURE_DESC1 {
-            NumParameters: UINT,
+            NumParameters: u32,
             pParameters: *const D3D12_ROOT_PARAMETER1,
-            NumStaticSamplers: UINT,
+            NumStaticSamplers: u32,
             pStaticSamplers: *const D3D12_STATIC_SAMPLER_DESC,
             Flags: D3D12_ROOT_SIGNATURE_FLAGS,
         }
         struct D3D12_ROOT_SIGNATURE_DESC2 {
-            NumParameters: UINT,
+            NumParameters: u32,
             pParameters: *const D3D12_ROOT_PARAMETER1,
-            NumStaticSamplers: UINT,
+            NumStaticSamplers: u32,
             pStaticSamplers: *const D3D12_STATIC_SAMPLER_DESC1,
             Flags: D3D12_ROOT_SIGNATURE_FLAGS,
         }
@@ -2844,7 +2844,7 @@ mod Windows {
         }
         struct D3D12_RT_FORMAT_ARRAY {
             RTFormats: [DXGI_FORMAT; 8],
-            NumRenderTargets: UINT,
+            NumRenderTargets: u32,
         }
         struct D3D12_SAMPLER_DESC {
             Filter: D3D12_FILTER,
@@ -2852,7 +2852,7 @@ mod Windows {
             AddressV: D3D12_TEXTURE_ADDRESS_MODE,
             AddressW: D3D12_TEXTURE_ADDRESS_MODE,
             MipLODBias: FLOAT,
-            MaxAnisotropy: UINT,
+            MaxAnisotropy: u32,
             ComparisonFunc: D3D12_COMPARISON_FUNC,
             BorderColor: [FLOAT; 4],
             MinLOD: FLOAT,
@@ -2864,11 +2864,11 @@ mod Windows {
             AddressV: D3D12_TEXTURE_ADDRESS_MODE,
             AddressW: D3D12_TEXTURE_ADDRESS_MODE,
             MipLODBias: FLOAT,
-            MaxAnisotropy: UINT,
+            MaxAnisotropy: u32,
             ComparisonFunc: D3D12_COMPARISON_FUNC,
             Anonymous: union {
                 FloatBorderColor: [FLOAT; 4],
-                UintBorderColor: [UINT; 4],
+                UintBorderColor: [u32; 4],
             },
             MinLOD: FLOAT,
             MaxLOD: FLOAT,
@@ -2888,16 +2888,16 @@ mod Windows {
             D3D12_SAMPLER_FLAG_NON_NORMALIZED_COORDINATES = 2,
         }
         struct D3D12_SAMPLE_MASK {
-            SampleMask: UINT,
+            SampleMask: u32,
         }
         struct D3D12_SAMPLE_POSITION {
-            X: INT8,
-            Y: INT8,
+            X: i8,
+            Y: i8,
         }
         const D3D12_SDK_VERSION: u32 = 616;
         struct D3D12_SERIALIZED_DATA_DRIVER_MATCHING_IDENTIFIER {
             DriverOpaqueGUID: GUID,
-            DriverOpaqueVersioningData: [BYTE; 16],
+            DriverOpaqueVersioningData: [u8; 16],
         }
         #[repr(i32)]
         enum D3D12_SERIALIZED_DATA_TYPE {
@@ -2906,17 +2906,17 @@ mod Windows {
         }
         struct D3D12_SERIALIZED_RAYTRACING_ACCELERATION_STRUCTURE_HEADER {
             DriverMatchingIdentifier: D3D12_SERIALIZED_DATA_DRIVER_MATCHING_IDENTIFIER,
-            SerializedSizeInBytesIncludingHeader: UINT64,
-            DeserializedSizeInBytes: UINT64,
-            NumBottomLevelAccelerationStructurePointersAfterHeader: UINT64,
+            SerializedSizeInBytesIncludingHeader: u64,
+            DeserializedSizeInBytes: u64,
+            NumBottomLevelAccelerationStructurePointersAfterHeader: u64,
         }
         struct D3D12_SERIALIZED_RAYTRACING_ACCELERATION_STRUCTURE_HEADER1 {
             DriverMatchingIdentifier: D3D12_SERIALIZED_DATA_DRIVER_MATCHING_IDENTIFIER,
-            SerializedSizeInBytesIncludingHeader: UINT64,
-            DeserializedSizeInBytes: UINT64,
+            SerializedSizeInBytesIncludingHeader: u64,
+            DeserializedSizeInBytes: u64,
             Anonymous: union {
-                NumBottomLevelAccelerationStructurePointersAfterHeader: UINT,
-                NumBlocks: UINT,
+                NumBottomLevelAccelerationStructurePointersAfterHeader: u32,
+                NumBlocks: u32,
             },
             HeaderPostambleType: D3D12_SERIALIZED_RAYTRACING_ACCELERATION_STRUCTURE_HEADER_POSTAMBLE_TYPE,
         }
@@ -2987,10 +2987,10 @@ mod Windows {
             Identifier: GUID,
             Mode: D3D12_SHADER_CACHE_MODE,
             Flags: D3D12_SHADER_CACHE_FLAGS,
-            MaximumInMemoryCacheSizeBytes: UINT,
-            MaximumInMemoryCacheEntries: UINT,
-            MaximumValueFileSizeBytes: UINT,
-            Version: UINT64,
+            MaximumInMemoryCacheSizeBytes: u32,
+            MaximumInMemoryCacheEntries: u32,
+            MaximumValueFileSizeBytes: u32,
+            Version: u64,
         }
         #[repr(i32)]
         #[flags]
@@ -3043,7 +3043,7 @@ mod Windows {
         struct D3D12_SHADER_RESOURCE_VIEW_DESC {
             Format: DXGI_FORMAT,
             ViewDimension: D3D12_SRV_DIMENSION,
-            Shader4ComponentMapping: UINT,
+            Shader4ComponentMapping: u32,
             Anonymous: union {
                 Buffer: D3D12_BUFFER_SRV,
                 Texture1D: D3D12_TEX1D_SRV,
@@ -3105,12 +3105,12 @@ mod Windows {
         const D3D12_SO_BUFFER_SLOT_COUNT: u32 = 4;
         const D3D12_SO_DDI_REGISTER_INDEX_DENOTING_GAP: u32 = 4294967295;
         struct D3D12_SO_DECLARATION_ENTRY {
-            Stream: UINT,
+            Stream: u32,
             SemanticName: LPCSTR,
-            SemanticIndex: UINT,
-            StartComponent: BYTE,
-            ComponentCount: BYTE,
-            OutputSlot: BYTE,
+            SemanticIndex: u32,
+            StartComponent: u8,
+            ComponentCount: u8,
+            OutputSlot: u8,
         }
         const D3D12_SO_NO_RASTERIZED_STREAM: u32 = 4294967295;
         const D3D12_SO_OUTPUT_COMPONENT_COUNT: u32 = 128;
@@ -3151,7 +3151,7 @@ mod Windows {
         }
         struct D3D12_STATE_OBJECT_DESC {
             Type: D3D12_STATE_OBJECT_TYPE,
-            NumSubobjects: UINT,
+            NumSubobjects: u32,
             pSubobjects: *const D3D12_STATE_SUBOBJECT,
         }
         #[repr(i32)]
@@ -3219,13 +3219,13 @@ mod Windows {
             AddressV: D3D12_TEXTURE_ADDRESS_MODE,
             AddressW: D3D12_TEXTURE_ADDRESS_MODE,
             MipLODBias: FLOAT,
-            MaxAnisotropy: UINT,
+            MaxAnisotropy: u32,
             ComparisonFunc: D3D12_COMPARISON_FUNC,
             BorderColor: D3D12_STATIC_BORDER_COLOR,
             MinLOD: FLOAT,
             MaxLOD: FLOAT,
-            ShaderRegister: UINT,
-            RegisterSpace: UINT,
+            ShaderRegister: u32,
+            RegisterSpace: u32,
             ShaderVisibility: D3D12_SHADER_VISIBILITY,
         }
         struct D3D12_STATIC_SAMPLER_DESC1 {
@@ -3234,13 +3234,13 @@ mod Windows {
             AddressV: D3D12_TEXTURE_ADDRESS_MODE,
             AddressW: D3D12_TEXTURE_ADDRESS_MODE,
             MipLODBias: FLOAT,
-            MaxAnisotropy: UINT,
+            MaxAnisotropy: u32,
             ComparisonFunc: D3D12_COMPARISON_FUNC,
             BorderColor: D3D12_STATIC_BORDER_COLOR,
             MinLOD: FLOAT,
             MaxLOD: FLOAT,
-            ShaderRegister: UINT,
-            RegisterSpace: UINT,
+            ShaderRegister: u32,
+            RegisterSpace: u32,
             ShaderVisibility: D3D12_SHADER_VISIBILITY,
             Flags: D3D12_SAMPLER_FLAGS,
         }
@@ -3257,19 +3257,19 @@ mod Windows {
         }
         struct D3D12_STREAM_OUTPUT_BUFFER_VIEW {
             BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS,
-            SizeInBytes: UINT64,
+            SizeInBytes: u64,
             BufferFilledSizeLocation: D3D12_GPU_VIRTUAL_ADDRESS,
         }
         struct D3D12_STREAM_OUTPUT_DESC {
             pSODeclaration: *const D3D12_SO_DECLARATION_ENTRY,
-            NumEntries: UINT,
-            pBufferStrides: *const UINT,
-            NumStrides: UINT,
-            RasterizedStream: UINT,
+            NumEntries: u32,
+            pBufferStrides: *const u32,
+            NumStrides: u32,
+            RasterizedStream: u32,
         }
         struct D3D12_SUBOBJECT_TO_EXPORTS_ASSOCIATION {
             pSubobjectToAssociate: *const D3D12_STATE_SUBOBJECT,
-            NumExports: UINT,
+            NumExports: u32,
             pExports: *mut LPCWSTR,
         }
         const D3D12_SUBPIXEL_FRACTIONAL_BIT_COUNT: u32 = 8;
@@ -3280,25 +3280,25 @@ mod Windows {
         }
         struct D3D12_SUBRESOURCE_FOOTPRINT {
             Format: DXGI_FORMAT,
-            Width: UINT,
-            Height: UINT,
-            Depth: UINT,
-            RowPitch: UINT,
+            Width: u32,
+            Height: u32,
+            Depth: u32,
+            RowPitch: u32,
         }
         struct D3D12_SUBRESOURCE_INFO {
-            Offset: UINT64,
-            RowPitch: UINT,
-            DepthPitch: UINT,
+            Offset: u64,
+            RowPitch: u32,
+            DepthPitch: u32,
         }
         struct D3D12_SUBRESOURCE_RANGE_UINT64 {
-            Subresource: UINT,
+            Subresource: u32,
             Range: D3D12_RANGE_UINT64,
         }
         struct D3D12_SUBRESOURCE_TILING {
-            WidthInTiles: UINT,
-            HeightInTiles: UINT16,
-            DepthInTiles: UINT16,
-            StartTileIndexInOverallResource: UINT,
+            WidthInTiles: u32,
+            HeightInTiles: u16,
+            DepthInTiles: u16,
+            StartTileIndexInOverallResource: u32,
         }
         const D3D12_SUBTEXEL_FRACTIONAL_BIT_COUNT: u32 = 8;
         const D3D12_SYSTEM_RESERVED_REGISTER_SPACE_VALUES_END: u32 = 4294967295;
@@ -3311,136 +3311,136 @@ mod Windows {
         const D3D12_TESSELLATOR_MIN_ISOLINE_DENSITY_TESSELLATION_FACTOR: u32 = 1;
         const D3D12_TESSELLATOR_MIN_ODD_TESSELLATION_FACTOR: u32 = 1;
         struct D3D12_TEX1D_ARRAY_DSV {
-            MipSlice: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            MipSlice: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX1D_ARRAY_RTV {
-            MipSlice: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            MipSlice: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX1D_ARRAY_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
             ResourceMinLODClamp: FLOAT,
         }
         struct D3D12_TEX1D_ARRAY_UAV {
-            MipSlice: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            MipSlice: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX1D_DSV {
-            MipSlice: UINT,
+            MipSlice: u32,
         }
         struct D3D12_TEX1D_RTV {
-            MipSlice: UINT,
+            MipSlice: u32,
         }
         struct D3D12_TEX1D_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
             ResourceMinLODClamp: FLOAT,
         }
         struct D3D12_TEX1D_UAV {
-            MipSlice: UINT,
+            MipSlice: u32,
         }
         struct D3D12_TEX2DMS_ARRAY_DSV {
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX2DMS_ARRAY_RTV {
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX2DMS_ARRAY_SRV {
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX2DMS_ARRAY_UAV {
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX2DMS_DSV {
-            UnusedField_NothingToDefine: UINT,
+            UnusedField_NothingToDefine: u32,
         }
         struct D3D12_TEX2DMS_RTV {
-            UnusedField_NothingToDefine: UINT,
+            UnusedField_NothingToDefine: u32,
         }
         struct D3D12_TEX2DMS_SRV {
-            UnusedField_NothingToDefine: UINT,
+            UnusedField_NothingToDefine: u32,
         }
         struct D3D12_TEX2DMS_UAV {
-            UnusedField_NothingToDefine: UINT,
+            UnusedField_NothingToDefine: u32,
         }
         struct D3D12_TEX2D_ARRAY_DSV {
-            MipSlice: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
+            MipSlice: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
         }
         struct D3D12_TEX2D_ARRAY_RTV {
-            MipSlice: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
-            PlaneSlice: UINT,
+            MipSlice: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
+            PlaneSlice: u32,
         }
         struct D3D12_TEX2D_ARRAY_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
-            PlaneSlice: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
+            PlaneSlice: u32,
             ResourceMinLODClamp: FLOAT,
         }
         struct D3D12_TEX2D_ARRAY_UAV {
-            MipSlice: UINT,
-            FirstArraySlice: UINT,
-            ArraySize: UINT,
-            PlaneSlice: UINT,
+            MipSlice: u32,
+            FirstArraySlice: u32,
+            ArraySize: u32,
+            PlaneSlice: u32,
         }
         struct D3D12_TEX2D_DSV {
-            MipSlice: UINT,
+            MipSlice: u32,
         }
         struct D3D12_TEX2D_RTV {
-            MipSlice: UINT,
-            PlaneSlice: UINT,
+            MipSlice: u32,
+            PlaneSlice: u32,
         }
         struct D3D12_TEX2D_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
-            PlaneSlice: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
+            PlaneSlice: u32,
             ResourceMinLODClamp: FLOAT,
         }
         struct D3D12_TEX2D_UAV {
-            MipSlice: UINT,
-            PlaneSlice: UINT,
+            MipSlice: u32,
+            PlaneSlice: u32,
         }
         struct D3D12_TEX3D_RTV {
-            MipSlice: UINT,
-            FirstWSlice: UINT,
-            WSize: UINT,
+            MipSlice: u32,
+            FirstWSlice: u32,
+            WSize: u32,
         }
         struct D3D12_TEX3D_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
             ResourceMinLODClamp: FLOAT,
         }
         struct D3D12_TEX3D_UAV {
-            MipSlice: UINT,
-            FirstWSlice: UINT,
-            WSize: UINT,
+            MipSlice: u32,
+            FirstWSlice: u32,
+            WSize: u32,
         }
         struct D3D12_TEXCUBE_ARRAY_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
-            First2DArrayFace: UINT,
-            NumCubes: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
+            First2DArrayFace: u32,
+            NumCubes: u32,
             ResourceMinLODClamp: FLOAT,
         }
         struct D3D12_TEXCUBE_SRV {
-            MostDetailedMip: UINT,
-            MipLevels: UINT,
+            MostDetailedMip: u32,
+            MipLevels: u32,
             ResourceMinLODClamp: FLOAT,
         }
         const D3D12_TEXEL_ADDRESS_RANGE_BIT_COUNT: u32 = 16;
@@ -3474,7 +3474,7 @@ mod Windows {
             Type: D3D12_TEXTURE_COPY_TYPE,
             Anonymous: union {
                 PlacedFootprint: D3D12_PLACED_SUBRESOURCE_FOOTPRINT,
-                SubresourceIndex: UINT,
+                SubresourceIndex: u32,
             },
         }
         #[repr(i32)]
@@ -3492,11 +3492,11 @@ mod Windows {
             D3D12_TEXTURE_LAYOUT_64KB_STANDARD_SWIZZLE = 3,
         }
         struct D3D12_THREAD_LAUNCH_OVERRIDES {
-            pLocalRootArgumentsTableIndex: *const UINT,
+            pLocalRootArgumentsTableIndex: *const u32,
             pProgramEntry: *const BOOL,
             pNewName: *const D3D12_NODE_ID,
             pShareInputOf: *const D3D12_NODE_ID,
-            NumOutputOverrides: UINT,
+            NumOutputOverrides: u32,
             pOutputOverrides: *const D3D12_NODE_OUTPUT_OVERRIDES,
         }
         const D3D12_TIGHT_ALIGNMENT_MIN_COMMITTED_RESOURCE_ALIGNMENT: u32 = 4096;
@@ -3510,10 +3510,10 @@ mod Windows {
             D3D12_TILED_RESOURCES_TIER_4 = 4,
         }
         struct D3D12_TILED_RESOURCE_COORDINATE {
-            X: UINT,
-            Y: UINT,
-            Z: UINT,
-            Subresource: UINT,
+            X: u32,
+            Y: u32,
+            Z: u32,
+            Subresource: u32,
         }
         const D3D12_TILED_RESOURCE_TILE_SIZE_IN_BYTES: u32 = 65536;
         #[repr(i32)]
@@ -3538,16 +3538,16 @@ mod Windows {
             D3D12_TILE_RANGE_FLAG_REUSE_SINGLE_TILE = 4,
         }
         struct D3D12_TILE_REGION_SIZE {
-            NumTiles: UINT,
+            NumTiles: u32,
             UseBox: BOOL,
-            Width: UINT,
-            Height: UINT16,
-            Depth: UINT16,
+            Width: u32,
+            Height: u16,
+            Depth: u16,
         }
         struct D3D12_TILE_SHAPE {
-            WidthInTexels: UINT,
-            HeightInTexels: UINT,
-            DepthInTexels: UINT,
+            WidthInTexels: u32,
+            HeightInTexels: u32,
+            DepthInTexels: u32,
         }
         const D3D12_TRACKED_WORKLOAD_MAX_INSTANCES: u32 = 32;
         #[repr(i32)]
@@ -3609,13 +3609,13 @@ mod Windows {
             },
         }
         union D3D12_VERSION_NUMBER {
-            Version: UINT64,
-            VersionParts: [UINT16; 4],
+            Version: u64,
+            VersionParts: [u16; 4],
         }
         struct D3D12_VERTEX_BUFFER_VIEW {
             BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS,
-            SizeInBytes: UINT,
-            StrideInBytes: UINT,
+            SizeInBytes: u32,
+            StrideInBytes: u32,
         }
         const D3D12_VIDEO_DECODE_MAX_ARGUMENTS: u32 = 10;
         const D3D12_VIDEO_DECODE_MAX_HISTOGRAM_COMPONENTS: u32 = 4;
@@ -3642,11 +3642,11 @@ mod Windows {
         const D3D12_VIEWPORT_BOUNDS_MAX: u32 = 32767;
         const D3D12_VIEWPORT_BOUNDS_MIN: i32 = -32768;
         struct D3D12_VIEW_INSTANCE_LOCATION {
-            ViewportArrayIndex: UINT,
-            RenderTargetArrayIndex: UINT,
+            ViewportArrayIndex: u32,
+            RenderTargetArrayIndex: u32,
         }
         struct D3D12_VIEW_INSTANCING_DESC {
-            ViewInstanceCount: UINT,
+            ViewInstanceCount: u32,
             pViewInstanceLocations: *const D3D12_VIEW_INSTANCE_LOCATION,
             Flags: D3D12_VIEW_INSTANCING_FLAGS,
         }
@@ -3689,9 +3689,9 @@ mod Windows {
         struct D3D12_WORK_GRAPH_DESC {
             ProgramName: LPCWSTR,
             Flags: D3D12_WORK_GRAPH_FLAGS,
-            NumEntrypoints: UINT,
+            NumEntrypoints: u32,
             pEntrypoints: *const D3D12_NODE_ID,
-            NumExplicitlyDefinedNodes: UINT,
+            NumExplicitlyDefinedNodes: u32,
             pExplicitlyDefinedNodes: *const D3D12_NODE,
         }
         #[repr(i32)]
@@ -3701,9 +3701,9 @@ mod Windows {
             D3D12_WORK_GRAPH_FLAG_INCLUDE_ALL_AVAILABLE_NODES = 1,
         }
         struct D3D12_WORK_GRAPH_MEMORY_REQUIREMENTS {
-            MinSizeInBytes: UINT64,
-            MaxSizeInBytes: UINT64,
-            SizeGranularityInBytes: UINT,
+            MinSizeInBytes: u64,
+            MaxSizeInBytes: u64,
+            SizeGranularityInBytes: u32,
         }
         #[repr(i32)]
         enum D3D12_WRITEBUFFERIMMEDIATE_MODE {
@@ -3713,7 +3713,7 @@ mod Windows {
         }
         struct D3D12_WRITEBUFFERIMMEDIATE_PARAMETER {
             Dest: D3D12_GPU_VIRTUAL_ADDRESS,
-            Value: UINT32,
+            Value: u32,
         }
         #[repr(i32)]
         enum D3D_ROOT_SIGNATURE_VERSION {
@@ -3748,23 +3748,23 @@ mod Windows {
         }
         #[guid(0x0ec870a6_5d7e_4c22_8cfc_5baae07616ed)]
         interface ID3D12CommandQueue: ID3D12Pageable {
-            fn UpdateTileMappings(&self, pResource: ID3D12Resource, NumResourceRegions: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceRegionStartCoordinates: *const D3D12_TILED_RESOURCE_COORDINATE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceRegionSizes: *const D3D12_TILE_REGION_SIZE, #[opt] pHeap: ID3D12Heap, NumRanges: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pRangeFlags: *const D3D12_TILE_RANGE_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pHeapRangeStartOffsets: *const UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pRangeTileCounts: *const UINT, Flags: D3D12_TILE_MAPPING_FLAGS);
+            fn UpdateTileMappings(&self, pResource: ID3D12Resource, NumResourceRegions: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceRegionStartCoordinates: *const D3D12_TILED_RESOURCE_COORDINATE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceRegionSizes: *const D3D12_TILE_REGION_SIZE, #[opt] pHeap: ID3D12Heap, NumRanges: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pRangeFlags: *const D3D12_TILE_RANGE_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pHeapRangeStartOffsets: *const u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[opt] pRangeTileCounts: *const u32, Flags: D3D12_TILE_MAPPING_FLAGS);
             fn CopyTileMappings(&self, pDstResource: ID3D12Resource, pDstRegionStartCoordinate: *const D3D12_TILED_RESOURCE_COORDINATE, pSrcResource: ID3D12Resource, pSrcRegionStartCoordinate: *const D3D12_TILED_RESOURCE_COORDINATE, pRegionSize: *const D3D12_TILE_REGION_SIZE, Flags: D3D12_TILE_MAPPING_FLAGS);
-            fn ExecuteCommandLists(&self, NumCommandLists: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppCommandLists: *const ID3D12CommandList);
-            fn SetMarker(&self, Metadata: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: UINT);
-            fn BeginEvent(&self, Metadata: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: UINT);
+            fn ExecuteCommandLists(&self, NumCommandLists: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppCommandLists: *const ID3D12CommandList);
+            fn SetMarker(&self, Metadata: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: u32);
+            fn BeginEvent(&self, Metadata: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: u32);
             fn EndEvent(&self);
-            fn Signal(&self, pFence: ID3D12Fence, Value: UINT64) -> HRESULT;
-            fn Wait(&self, pFence: ID3D12Fence, Value: UINT64) -> HRESULT;
-            fn GetTimestampFrequency(&self, pFrequency: *mut UINT64) -> HRESULT;
-            fn GetClockCalibration(&self, pGpuTimestamp: *mut UINT64, pCpuTimestamp: *mut UINT64) -> HRESULT;
+            fn Signal(&self, pFence: ID3D12Fence, Value: u64) -> HRESULT;
+            fn Wait(&self, pFence: ID3D12Fence, Value: u64) -> HRESULT;
+            fn GetTimestampFrequency(&self, pFrequency: *mut u64) -> HRESULT;
+            fn GetClockCalibration(&self, pGpuTimestamp: *mut u64, pCpuTimestamp: *mut u64) -> HRESULT;
             fn GetDesc(&self) -> D3D12_COMMAND_QUEUE_DESC;
         }
         #[guid(0xc36a797c_ec80_4f0a_8985_a7b2475082d1)]
         interface ID3D12CommandSignature: ID3D12Pageable {}
         #[guid(0xf343d1a0_afe3_439f_b13d_cd87a43b70ca)]
         interface ID3D12DSRDeviceFactory: IUnknown {
-            fn CreateDSRDevice(&self, pD3D12Device: ID3D12Device, NodeMask: UINT, riid: *const IID, ppvDSRDevice: *mut *mut void) -> HRESULT;
+            fn CreateDSRDevice(&self, pD3D12Device: ID3D12Device, NodeMask: u32, riid: *const IID, ppvDSRDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x8efb471d_616c_4f49_90f7_127bb763fa51)]
         interface ID3D12DescriptorHeap: ID3D12Pageable {
@@ -3774,55 +3774,55 @@ mod Windows {
         }
         #[guid(0x189819f1_1db6_4b57_be54_1821339b85f7)]
         interface ID3D12Device: ID3D12Object {
-            fn GetNodeCount(&self) -> UINT;
+            fn GetNodeCount(&self) -> u32;
             fn CreateCommandQueue(&self, pDesc: *const D3D12_COMMAND_QUEUE_DESC, riid: *const IID, ppCommandQueue: *mut *mut void) -> HRESULT;
             fn CreateCommandAllocator(&self, r#type: D3D12_COMMAND_LIST_TYPE, riid: *const IID, ppCommandAllocator: *mut *mut void) -> HRESULT;
             fn CreateGraphicsPipelineState(&self, pDesc: *const D3D12_GRAPHICS_PIPELINE_STATE_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
             fn CreateComputePipelineState(&self, pDesc: *const D3D12_COMPUTE_PIPELINE_STATE_DESC, riid: *const IID, ppPipelineState: *mut *mut void) -> HRESULT;
-            fn CreateCommandList(&self, nodeMask: UINT, r#type: D3D12_COMMAND_LIST_TYPE, pCommandAllocator: ID3D12CommandAllocator, #[opt] pInitialState: ID3D12PipelineState, riid: *const IID, ppCommandList: *mut *mut void) -> HRESULT;
-            fn CheckFeatureSupport(&self, Feature: D3D12_FEATURE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pFeatureSupportData: *mut void, FeatureSupportDataSize: UINT) -> HRESULT;
+            fn CreateCommandList(&self, nodeMask: u32, r#type: D3D12_COMMAND_LIST_TYPE, pCommandAllocator: ID3D12CommandAllocator, #[opt] pInitialState: ID3D12PipelineState, riid: *const IID, ppCommandList: *mut *mut void) -> HRESULT;
+            fn CheckFeatureSupport(&self, Feature: D3D12_FEATURE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pFeatureSupportData: *mut void, FeatureSupportDataSize: u32) -> HRESULT;
             fn CreateDescriptorHeap(&self, pDescriptorHeapDesc: *const D3D12_DESCRIPTOR_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn GetDescriptorHandleIncrementSize(&self, DescriptorHeapType: D3D12_DESCRIPTOR_HEAP_TYPE) -> UINT;
-            fn CreateRootSignature(&self, nodeMask: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBlobWithRootSignature: *const void, blobLengthInBytes: SIZE_T, riid: *const IID, ppvRootSignature: *mut *mut void) -> HRESULT;
+            fn GetDescriptorHandleIncrementSize(&self, DescriptorHeapType: D3D12_DESCRIPTOR_HEAP_TYPE) -> u32;
+            fn CreateRootSignature(&self, nodeMask: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBlobWithRootSignature: *const void, blobLengthInBytes: SIZE_T, riid: *const IID, ppvRootSignature: *mut *mut void) -> HRESULT;
             fn CreateConstantBufferView(&self, #[opt] pDesc: *const D3D12_CONSTANT_BUFFER_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateShaderResourceView(&self, #[opt] pResource: ID3D12Resource, #[opt] pDesc: *const D3D12_SHADER_RESOURCE_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateUnorderedAccessView(&self, #[opt] pResource: ID3D12Resource, #[opt] pCounterResource: ID3D12Resource, #[opt] pDesc: *const D3D12_UNORDERED_ACCESS_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateRenderTargetView(&self, #[opt] pResource: ID3D12Resource, #[opt] pDesc: *const D3D12_RENDER_TARGET_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateDepthStencilView(&self, #[opt] pResource: ID3D12Resource, #[opt] pDesc: *const D3D12_DEPTH_STENCIL_VIEW_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
             fn CreateSampler(&self, pDesc: *const D3D12_SAMPLER_DESC, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
-            fn CopyDescriptors(&self, NumDestDescriptorRanges: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pDestDescriptorRangeStarts: *const D3D12_CPU_DESCRIPTOR_HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pDestDescriptorRangeSizes: *const UINT, NumSrcDescriptorRanges: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] pSrcDescriptorRangeStarts: *const D3D12_CPU_DESCRIPTOR_HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] pSrcDescriptorRangeSizes: *const UINT, DescriptorHeapsType: D3D12_DESCRIPTOR_HEAP_TYPE);
-            fn CopyDescriptorsSimple(&self, NumDescriptors: UINT, DestDescriptorRangeStart: D3D12_CPU_DESCRIPTOR_HANDLE, SrcDescriptorRangeStart: D3D12_CPU_DESCRIPTOR_HANDLE, DescriptorHeapsType: D3D12_DESCRIPTOR_HEAP_TYPE);
-            fn GetResourceAllocationInfo(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC) -> D3D12_RESOURCE_ALLOCATION_INFO;
-            fn GetCustomHeapProperties(&self, nodeMask: UINT, heapType: D3D12_HEAP_TYPE) -> D3D12_HEAP_PROPERTIES;
+            fn CopyDescriptors(&self, NumDestDescriptorRanges: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pDestDescriptorRangeStarts: *const D3D12_CPU_DESCRIPTOR_HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pDestDescriptorRangeSizes: *const u32, NumSrcDescriptorRanges: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] pSrcDescriptorRangeStarts: *const D3D12_CPU_DESCRIPTOR_HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] pSrcDescriptorRangeSizes: *const u32, DescriptorHeapsType: D3D12_DESCRIPTOR_HEAP_TYPE);
+            fn CopyDescriptorsSimple(&self, NumDescriptors: u32, DestDescriptorRangeStart: D3D12_CPU_DESCRIPTOR_HANDLE, SrcDescriptorRangeStart: D3D12_CPU_DESCRIPTOR_HANDLE, DescriptorHeapsType: D3D12_DESCRIPTOR_HEAP_TYPE);
+            fn GetResourceAllocationInfo(&self, visibleMask: u32, numResourceDescs: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC) -> D3D12_RESOURCE_ALLOCATION_INFO;
+            fn GetCustomHeapProperties(&self, nodeMask: u32, heapType: D3D12_HEAP_TYPE) -> D3D12_HEAP_PROPERTIES;
             fn CreateCommittedResource(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateHeap(&self, pDesc: *const D3D12_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn CreatePlacedResource(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreatePlacedResource(&self, pHeap: ID3D12Heap, HeapOffset: u64, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateReservedResource(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateSharedHandle(&self, pObject: ID3D12DeviceChild, #[opt] pAttributes: *const SECURITY_ATTRIBUTES, Access: u32, #[opt] Name: PCWSTR, pHandle: *mut HANDLE) -> HRESULT;
             fn OpenSharedHandle(&self, NTHandle: HANDLE, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
             fn OpenSharedHandleByName(&self, Name: PCWSTR, Access: u32, pNTHandle: *mut HANDLE) -> HRESULT;
-            fn MakeResident(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable) -> HRESULT;
-            fn Evict(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable) -> HRESULT;
-            fn CreateFence(&self, InitialValue: UINT64, Flags: D3D12_FENCE_FLAGS, riid: *const IID, ppFence: *mut *mut void) -> HRESULT;
+            fn MakeResident(&self, NumObjects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable) -> HRESULT;
+            fn Evict(&self, NumObjects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable) -> HRESULT;
+            fn CreateFence(&self, InitialValue: u64, Flags: D3D12_FENCE_FLAGS, riid: *const IID, ppFence: *mut *mut void) -> HRESULT;
             fn GetDeviceRemovedReason(&self) -> HRESULT;
-            fn GetCopyableFootprints(&self, pResourceDesc: *const D3D12_RESOURCE_DESC, FirstSubresource: UINT, NumSubresources: UINT, BaseOffset: UINT64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut UINT64, #[opt] pTotalBytes: *mut UINT64);
+            fn GetCopyableFootprints(&self, pResourceDesc: *const D3D12_RESOURCE_DESC, FirstSubresource: u32, NumSubresources: u32, BaseOffset: u64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut u64, #[opt] pTotalBytes: *mut u64);
             fn CreateQueryHeap(&self, pDesc: *const D3D12_QUERY_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn SetStablePowerState(&self, Enable: BOOL) -> HRESULT;
             fn CreateCommandSignature(&self, pDesc: *const D3D12_COMMAND_SIGNATURE_DESC, #[opt] pRootSignature: ID3D12RootSignature, riid: *const IID, ppvCommandSignature: *mut *mut void) -> HRESULT;
-            fn GetResourceTiling(&self, pTiledResource: ID3D12Resource, #[opt] pNumTilesForEntireResource: *mut UINT, #[opt] pPackedMipDesc: *mut D3D12_PACKED_MIP_INFO, #[opt] pStandardTileShapeForNonPackedMips: *mut D3D12_TILE_SHAPE, #[in] #[out] #[opt] pNumSubresourceTilings: *mut UINT, FirstSubresourceTilingToGet: UINT, pSubresourceTilingsForNonPackedMips: *mut D3D12_SUBRESOURCE_TILING);
+            fn GetResourceTiling(&self, pTiledResource: ID3D12Resource, #[opt] pNumTilesForEntireResource: *mut u32, #[opt] pPackedMipDesc: *mut D3D12_PACKED_MIP_INFO, #[opt] pStandardTileShapeForNonPackedMips: *mut D3D12_TILE_SHAPE, #[in] #[out] #[opt] pNumSubresourceTilings: *mut u32, FirstSubresourceTilingToGet: u32, pSubresourceTilingsForNonPackedMips: *mut D3D12_SUBRESOURCE_TILING);
             fn GetAdapterLuid(&self) -> LUID;
         }
         #[guid(0x77acce80_638e_4e65_8895_c1f23386863e)]
         interface ID3D12Device1: ID3D12Device {
             fn CreatePipelineLibrary(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pLibraryBlob: *const void, BlobLength: SIZE_T, riid: *const IID, ppPipelineLibrary: *mut *mut void) -> HRESULT;
-            fn SetEventOnMultipleFenceCompletion(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppFences: *const ID3D12Fence, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pFenceValues: *const UINT64, NumFences: UINT, Flags: D3D12_MULTIPLE_FENCE_WAIT_FLAGS, hEvent: HANDLE) -> HRESULT;
-            fn SetResidencyPriority(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPriorities: *const D3D12_RESIDENCY_PRIORITY) -> HRESULT;
+            fn SetEventOnMultipleFenceCompletion(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppFences: *const ID3D12Fence, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pFenceValues: *const u64, NumFences: u32, Flags: D3D12_MULTIPLE_FENCE_WAIT_FLAGS, hEvent: HANDLE) -> HRESULT;
+            fn SetResidencyPriority(&self, NumObjects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPriorities: *const D3D12_RESIDENCY_PRIORITY) -> HRESULT;
         }
         #[guid(0x517f8718_aa66_49f9_b02b_a7ab89c06031)]
         interface ID3D12Device10: ID3D12Device9 {
-            fn CreateCommittedResource3(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreatePlacedResource2(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreateReservedResource2(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: UINT32, pCastableFormats: *const DXGI_FORMAT, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateCommittedResource3(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: u32, pCastableFormats: *const DXGI_FORMAT, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreatePlacedResource2(&self, pHeap: ID3D12Heap, HeapOffset: u64, pDesc: *const D3D12_RESOURCE_DESC1, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, NumCastableFormats: u32, pCastableFormats: *const DXGI_FORMAT, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreateReservedResource2(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialLayout: D3D12_BARRIER_LAYOUT, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, NumCastableFormats: u32, pCastableFormats: *const DXGI_FORMAT, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
         }
         #[guid(0x5405c344_d457_444e_b4dd_2366e45aee39)]
         interface ID3D12Device11: ID3D12Device10 {
@@ -3830,7 +3830,7 @@ mod Windows {
         }
         #[guid(0x5af5c532_4c91_4cd0_b541_15a405395fc5)]
         interface ID3D12Device12: ID3D12Device11 {
-            fn GetResourceAllocationInfo3(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC1, pNumCastableFormats: *const UINT32, ppCastableFormats: *const *const DXGI_FORMAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
+            fn GetResourceAllocationInfo3(&self, visibleMask: u32, numResourceDescs: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC1, pNumCastableFormats: *const u32, ppCastableFormats: *const *const DXGI_FORMAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
         }
         #[guid(0x14eecffc_4df8_40f7_a118_5c816f45695e)]
         interface ID3D12Device13: ID3D12Device12 {
@@ -3838,7 +3838,7 @@ mod Windows {
         }
         #[guid(0x5f6e592d_d895_44c2_8e4a_88ad4926d323)]
         interface ID3D12Device14: ID3D12Device13 {
-            fn CreateRootSignatureFromSubobjectInLibrary(&self, nodeMask: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pLibraryBlob: *const void, blobLengthInBytes: SIZE_T, #[opt] subobjectName: PCWSTR, riid: *const IID, ppvRootSignature: *mut *mut void) -> HRESULT;
+            fn CreateRootSignatureFromSubobjectInLibrary(&self, nodeMask: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pLibraryBlob: *const void, blobLengthInBytes: SIZE_T, #[opt] subobjectName: PCWSTR, riid: *const IID, ppvRootSignature: *mut *mut void) -> HRESULT;
         }
         #[guid(0x30baa41e_b15b_475c_a0bb_1af5c5b64328)]
         interface ID3D12Device2: ID3D12Device1 {
@@ -3848,24 +3848,24 @@ mod Windows {
         interface ID3D12Device3: ID3D12Device2 {
             fn OpenExistingHeapFromAddress(&self, pAddress: *const void, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn OpenExistingHeapFromFileMapping(&self, hFileMapping: HANDLE, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn EnqueueMakeResident(&self, Flags: D3D12_RESIDENCY_FLAGS, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppObjects: *const ID3D12Pageable, pFenceToSignal: ID3D12Fence, FenceValueToSignal: UINT64) -> HRESULT;
+            fn EnqueueMakeResident(&self, Flags: D3D12_RESIDENCY_FLAGS, NumObjects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppObjects: *const ID3D12Pageable, pFenceToSignal: ID3D12Fence, FenceValueToSignal: u64) -> HRESULT;
         }
         #[guid(0xe865df17_a9ee_46f9_a463_3098315aa2e5)]
         interface ID3D12Device4: ID3D12Device3 {
-            fn CreateCommandList1(&self, nodeMask: UINT, r#type: D3D12_COMMAND_LIST_TYPE, flags: D3D12_COMMAND_LIST_FLAGS, riid: *const IID, ppCommandList: *mut *mut void) -> HRESULT;
+            fn CreateCommandList1(&self, nodeMask: u32, r#type: D3D12_COMMAND_LIST_TYPE, flags: D3D12_COMMAND_LIST_FLAGS, riid: *const IID, ppCommandList: *mut *mut void) -> HRESULT;
             fn CreateProtectedResourceSession(&self, pDesc: *const D3D12_PROTECTED_RESOURCE_SESSION_DESC, riid: *const IID, ppSession: *mut *mut void) -> HRESULT;
             fn CreateCommittedResource1(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateHeap1(&self, pDesc: *const D3D12_HEAP_DESC, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn CreateReservedResource1(&self, pDesc: *const D3D12_RESOURCE_DESC, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn GetResourceAllocationInfo1(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
+            fn GetResourceAllocationInfo1(&self, visibleMask: u32, numResourceDescs: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
         }
         #[guid(0x8b4f173b_2fea_4b80_8f58_4307191ab95d)]
         interface ID3D12Device5: ID3D12Device4 {
             fn CreateLifetimeTracker(&self, pOwner: ID3D12LifetimeOwner, riid: *const IID, ppvTracker: *mut *mut void) -> HRESULT;
             fn RemoveDevice(&self);
-            fn EnumerateMetaCommands(&self, #[in] #[out] pNumMetaCommands: *mut UINT, #[opt] pDescs: *mut D3D12_META_COMMAND_DESC) -> HRESULT;
-            fn EnumerateMetaCommandParameters(&self, CommandId: *const GUID, Stage: D3D12_META_COMMAND_PARAMETER_STAGE, #[opt] pTotalStructureSizeInBytes: *mut UINT, #[in] #[out] pParameterCount: *mut UINT, #[opt] pParameterDescs: *mut D3D12_META_COMMAND_PARAMETER_DESC) -> HRESULT;
-            fn CreateMetaCommand(&self, CommandId: *const GUID, NodeMask: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pCreationParametersData: *const void, CreationParametersDataSizeInBytes: SIZE_T, riid: *const IID, ppMetaCommand: *mut *mut void) -> HRESULT;
+            fn EnumerateMetaCommands(&self, #[in] #[out] pNumMetaCommands: *mut u32, #[opt] pDescs: *mut D3D12_META_COMMAND_DESC) -> HRESULT;
+            fn EnumerateMetaCommandParameters(&self, CommandId: *const GUID, Stage: D3D12_META_COMMAND_PARAMETER_STAGE, #[opt] pTotalStructureSizeInBytes: *mut u32, #[in] #[out] pParameterCount: *mut u32, #[opt] pParameterDescs: *mut D3D12_META_COMMAND_PARAMETER_DESC) -> HRESULT;
+            fn CreateMetaCommand(&self, CommandId: *const GUID, NodeMask: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pCreationParametersData: *const void, CreationParametersDataSizeInBytes: SIZE_T, riid: *const IID, ppMetaCommand: *mut *mut void) -> HRESULT;
             fn CreateStateObject(&self, pDesc: *const D3D12_STATE_OBJECT_DESC, riid: *const IID, ppStateObject: *mut *mut void) -> HRESULT;
             fn GetRaytracingAccelerationStructurePrebuildInfo(&self, pDesc: *const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS, pInfo: *mut D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO);
             fn CheckDriverMatchingIdentifier(&self, SerializedDataType: D3D12_SERIALIZED_DATA_TYPE, pIdentifierToCheck: *const D3D12_SERIALIZED_DATA_DRIVER_MATCHING_IDENTIFIER) -> D3D12_DRIVER_MATCHING_IDENTIFIER_STATUS;
@@ -3881,11 +3881,11 @@ mod Windows {
         }
         #[guid(0x9218e6bb_f944_4f7e_a75c_b1b2c7b701f3)]
         interface ID3D12Device8: ID3D12Device7 {
-            fn GetResourceAllocationInfo2(&self, visibleMask: UINT, numResourceDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC1, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
+            fn GetResourceAllocationInfo2(&self, visibleMask: u32, numResourceDescs: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pResourceDescs: *const D3D12_RESOURCE_DESC1, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pResourceAllocationInfo1: *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> D3D12_RESOURCE_ALLOCATION_INFO;
             fn CreateCommittedResource2(&self, pHeapProperties: *const D3D12_HEAP_PROPERTIES, HeapFlags: D3D12_HEAP_FLAGS, pDesc: *const D3D12_RESOURCE_DESC1, InitialResourceState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, #[opt] pProtectedSession: ID3D12ProtectedResourceSession, riidResource: *const IID, ppvResource: *mut *mut void) -> HRESULT;
-            fn CreatePlacedResource1(&self, pHeap: ID3D12Heap, HeapOffset: UINT64, pDesc: *const D3D12_RESOURCE_DESC1, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
+            fn CreatePlacedResource1(&self, pHeap: ID3D12Heap, HeapOffset: u64, pDesc: *const D3D12_RESOURCE_DESC1, InitialState: D3D12_RESOURCE_STATES, #[opt] pOptimizedClearValue: *const D3D12_CLEAR_VALUE, riid: *const IID, ppvResource: *mut *mut void) -> HRESULT;
             fn CreateSamplerFeedbackUnorderedAccessView(&self, #[opt] pTargetedResource: ID3D12Resource, #[opt] pFeedbackResource: ID3D12Resource, DestDescriptor: D3D12_CPU_DESCRIPTOR_HANDLE);
-            fn GetCopyableFootprints1(&self, pResourceDesc: *const D3D12_RESOURCE_DESC1, FirstSubresource: UINT, NumSubresources: UINT, BaseOffset: UINT64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut UINT64, #[opt] pTotalBytes: *mut UINT64);
+            fn GetCopyableFootprints1(&self, pResourceDesc: *const D3D12_RESOURCE_DESC1, FirstSubresource: u32, NumSubresources: u32, BaseOffset: u64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut u64, #[opt] pTotalBytes: *mut u64);
         }
         #[guid(0x4c80e962_f032_4f60_bc9e_ebc2cfa1d83c)]
         interface ID3D12Device9: ID3D12Device8 {
@@ -3900,7 +3900,7 @@ mod Windows {
         #[guid(0x78dbf87b_f766_422b_a61c_c8c446bdb9ad)]
         interface ID3D12DeviceConfiguration: IUnknown {
             fn GetDesc(&self) -> D3D12_DEVICE_CONFIGURATION_DESC;
-            fn GetEnabledExperimentalFeatures(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pGuids: *mut GUID, NumGuids: UINT) -> HRESULT;
+            fn GetEnabledExperimentalFeatures(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pGuids: *mut GUID, NumGuids: u32) -> HRESULT;
             fn SerializeVersionedRootSignature(&self, pDesc: *const D3D12_VERSIONED_ROOT_SIGNATURE_DESC, ppResult: *mut ID3DBlob, ppError: *mut ID3DBlob) -> HRESULT;
             fn CreateVersionedRootSignatureDeserializer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pBlob: *const void, Size: SIZE_T, riid: *const IID, ppvDeserializer: *mut *mut void) -> HRESULT;
         }
@@ -3915,7 +3915,7 @@ mod Windows {
             fn SetFlags(&self, flags: D3D12_DEVICE_FACTORY_FLAGS) -> HRESULT;
             fn GetFlags(&self) -> D3D12_DEVICE_FACTORY_FLAGS;
             fn GetConfigurationInterface(&self, clsid: *const IID, iid: *const IID, ppv: *mut *mut void) -> HRESULT;
-            fn EnableExperimentalFeatures(&self, NumFeatures: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pIIDs: *const IID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pConfigurationStructs: *const void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pConfigurationStructSizes: *const UINT) -> HRESULT;
+            fn EnableExperimentalFeatures(&self, NumFeatures: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pIIDs: *const IID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pConfigurationStructs: *const void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pConfigurationStructSizes: *const u32) -> HRESULT;
             fn CreateDevice(&self, #[opt] adapter: IUnknown, FeatureLevel: D3D_FEATURE_LEVEL, riid: *const IID, ppvDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x98931d33_5ae8_4791_aa3c_1a73a2934e71)]
@@ -3958,9 +3958,9 @@ mod Windows {
         }
         #[guid(0x0a753dcf_c4d8_4b91_adf6_be5a60d95a76)]
         interface ID3D12Fence: ID3D12Pageable {
-            fn GetCompletedValue(&self) -> UINT64;
-            fn SetEventOnCompletion(&self, Value: UINT64, hEvent: HANDLE) -> HRESULT;
-            fn Signal(&self, Value: UINT64) -> HRESULT;
+            fn GetCompletedValue(&self) -> u64;
+            fn SetEventOnCompletion(&self, Value: u64, hEvent: HANDLE) -> HRESULT;
+            fn Signal(&self, Value: u64) -> HRESULT;
         }
         #[guid(0x433685fe_e22b_4ca0_a8db_b5b4f4dd0e4a)]
         interface ID3D12Fence1: ID3D12Fence {
@@ -3968,10 +3968,10 @@ mod Windows {
         }
         #[guid(0x597985ab_9b75_4dbb_be23_0761195bebee)]
         interface ID3D12GBVDiagnostics: IUnknown {
-            fn GetGBVEntireSubresourceStatesData(&self, pResource: ID3D12Resource, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut i32, DataSize: UINT) -> HRESULT;
-            fn GetGBVSubresourceState(&self, pResource: ID3D12Resource, Subresource: UINT, pData: *mut i32) -> HRESULT;
+            fn GetGBVEntireSubresourceStatesData(&self, pResource: ID3D12Resource, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut i32, DataSize: u32) -> HRESULT;
+            fn GetGBVSubresourceState(&self, pResource: ID3D12Resource, Subresource: u32, pData: *mut i32) -> HRESULT;
             fn GetGBVResourceUniformState(&self, pResource: ID3D12Resource, pData: *mut i32) -> HRESULT;
-            fn GetGBVResourceInfo(&self, pResource: ID3D12Resource, #[opt] pResourceDesc: *const D3D12_RESOURCE_DESC, #[opt] pResourceHash: *const UINT32, #[opt] pSubresourceStatesByteOffset: *const UINT32) -> HRESULT;
+            fn GetGBVResourceInfo(&self, pResource: ID3D12Resource, #[opt] pResourceDesc: *const D3D12_RESOURCE_DESC, #[opt] pResourceHash: *const u32, #[opt] pSubresourceStatesByteOffset: *const u32) -> HRESULT;
             fn GBVReserved0(&self);
             fn GBVReserved1(&self);
         }
@@ -3980,63 +3980,63 @@ mod Windows {
             fn Close(&self) -> HRESULT;
             fn Reset(&self, pAllocator: ID3D12CommandAllocator, #[opt] pInitialState: ID3D12PipelineState) -> HRESULT;
             fn ClearState(&self, #[opt] pPipelineState: ID3D12PipelineState);
-            fn DrawInstanced(&self, VertexCountPerInstance: UINT, InstanceCount: UINT, StartVertexLocation: UINT, StartInstanceLocation: UINT);
-            fn DrawIndexedInstanced(&self, IndexCountPerInstance: UINT, InstanceCount: UINT, StartIndexLocation: UINT, BaseVertexLocation: INT, StartInstanceLocation: UINT);
-            fn Dispatch(&self, ThreadGroupCountX: UINT, ThreadGroupCountY: UINT, ThreadGroupCountZ: UINT);
-            fn CopyBufferRegion(&self, pDstBuffer: ID3D12Resource, DstOffset: UINT64, pSrcBuffer: ID3D12Resource, SrcOffset: UINT64, NumBytes: UINT64);
-            fn CopyTextureRegion(&self, pDst: *const D3D12_TEXTURE_COPY_LOCATION, DstX: UINT, DstY: UINT, DstZ: UINT, pSrc: *const D3D12_TEXTURE_COPY_LOCATION, #[opt] pSrcBox: *const D3D12_BOX);
+            fn DrawInstanced(&self, VertexCountPerInstance: u32, InstanceCount: u32, StartVertexLocation: u32, StartInstanceLocation: u32);
+            fn DrawIndexedInstanced(&self, IndexCountPerInstance: u32, InstanceCount: u32, StartIndexLocation: u32, BaseVertexLocation: i32, StartInstanceLocation: u32);
+            fn Dispatch(&self, ThreadGroupCountX: u32, ThreadGroupCountY: u32, ThreadGroupCountZ: u32);
+            fn CopyBufferRegion(&self, pDstBuffer: ID3D12Resource, DstOffset: u64, pSrcBuffer: ID3D12Resource, SrcOffset: u64, NumBytes: u64);
+            fn CopyTextureRegion(&self, pDst: *const D3D12_TEXTURE_COPY_LOCATION, DstX: u32, DstY: u32, DstZ: u32, pSrc: *const D3D12_TEXTURE_COPY_LOCATION, #[opt] pSrcBox: *const D3D12_BOX);
             fn CopyResource(&self, pDstResource: ID3D12Resource, pSrcResource: ID3D12Resource);
-            fn CopyTiles(&self, pTiledResource: ID3D12Resource, pTileRegionStartCoordinate: *const D3D12_TILED_RESOURCE_COORDINATE, pTileRegionSize: *const D3D12_TILE_REGION_SIZE, pBuffer: ID3D12Resource, BufferStartOffsetInBytes: UINT64, Flags: D3D12_TILE_COPY_FLAGS);
-            fn ResolveSubresource(&self, pDstResource: ID3D12Resource, DstSubresource: UINT, pSrcResource: ID3D12Resource, SrcSubresource: UINT, Format: DXGI_FORMAT);
+            fn CopyTiles(&self, pTiledResource: ID3D12Resource, pTileRegionStartCoordinate: *const D3D12_TILED_RESOURCE_COORDINATE, pTileRegionSize: *const D3D12_TILE_REGION_SIZE, pBuffer: ID3D12Resource, BufferStartOffsetInBytes: u64, Flags: D3D12_TILE_COPY_FLAGS);
+            fn ResolveSubresource(&self, pDstResource: ID3D12Resource, DstSubresource: u32, pSrcResource: ID3D12Resource, SrcSubresource: u32, Format: DXGI_FORMAT);
             fn IASetPrimitiveTopology(&self, PrimitiveTopology: D3D12_PRIMITIVE_TOPOLOGY);
-            fn RSSetViewports(&self, NumViewports: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pViewports: *const D3D12_VIEWPORT);
-            fn RSSetScissorRects(&self, NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pRects: *const D3D12_RECT);
+            fn RSSetViewports(&self, NumViewports: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pViewports: *const D3D12_VIEWPORT);
+            fn RSSetScissorRects(&self, NumRects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pRects: *const D3D12_RECT);
             fn OMSetBlendFactor(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 4)] #[opt] BlendFactor: [FLOAT; 4]);
-            fn OMSetStencilRef(&self, StencilRef: UINT);
+            fn OMSetStencilRef(&self, StencilRef: u32);
             fn SetPipelineState(&self, pPipelineState: ID3D12PipelineState);
-            fn ResourceBarrier(&self, NumBarriers: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pBarriers: *const D3D12_RESOURCE_BARRIER);
+            fn ResourceBarrier(&self, NumBarriers: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pBarriers: *const D3D12_RESOURCE_BARRIER);
             fn ExecuteBundle(&self, pCommandList: ID3D12GraphicsCommandList);
-            fn SetDescriptorHeaps(&self, NumDescriptorHeaps: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppDescriptorHeaps: *const ID3D12DescriptorHeap);
+            fn SetDescriptorHeaps(&self, NumDescriptorHeaps: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppDescriptorHeaps: *const ID3D12DescriptorHeap);
             fn SetComputeRootSignature(&self, #[opt] pRootSignature: ID3D12RootSignature);
             fn SetGraphicsRootSignature(&self, #[opt] pRootSignature: ID3D12RootSignature);
-            fn SetComputeRootDescriptorTable(&self, RootParameterIndex: UINT, BaseDescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
-            fn SetGraphicsRootDescriptorTable(&self, RootParameterIndex: UINT, BaseDescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
-            fn SetComputeRoot32BitConstant(&self, RootParameterIndex: UINT, SrcData: UINT, DestOffsetIn32BitValues: UINT);
-            fn SetGraphicsRoot32BitConstant(&self, RootParameterIndex: UINT, SrcData: UINT, DestOffsetIn32BitValues: UINT);
-            fn SetComputeRoot32BitConstants(&self, RootParameterIndex: UINT, Num32BitValuesToSet: UINT, pSrcData: *const void, DestOffsetIn32BitValues: UINT);
-            fn SetGraphicsRoot32BitConstants(&self, RootParameterIndex: UINT, Num32BitValuesToSet: UINT, pSrcData: *const void, DestOffsetIn32BitValues: UINT);
-            fn SetComputeRootConstantBufferView(&self, RootParameterIndex: UINT, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
-            fn SetGraphicsRootConstantBufferView(&self, RootParameterIndex: UINT, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
-            fn SetComputeRootShaderResourceView(&self, RootParameterIndex: UINT, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
-            fn SetGraphicsRootShaderResourceView(&self, RootParameterIndex: UINT, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
-            fn SetComputeRootUnorderedAccessView(&self, RootParameterIndex: UINT, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
-            fn SetGraphicsRootUnorderedAccessView(&self, RootParameterIndex: UINT, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
+            fn SetComputeRootDescriptorTable(&self, RootParameterIndex: u32, BaseDescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
+            fn SetGraphicsRootDescriptorTable(&self, RootParameterIndex: u32, BaseDescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
+            fn SetComputeRoot32BitConstant(&self, RootParameterIndex: u32, SrcData: u32, DestOffsetIn32BitValues: u32);
+            fn SetGraphicsRoot32BitConstant(&self, RootParameterIndex: u32, SrcData: u32, DestOffsetIn32BitValues: u32);
+            fn SetComputeRoot32BitConstants(&self, RootParameterIndex: u32, Num32BitValuesToSet: u32, pSrcData: *const void, DestOffsetIn32BitValues: u32);
+            fn SetGraphicsRoot32BitConstants(&self, RootParameterIndex: u32, Num32BitValuesToSet: u32, pSrcData: *const void, DestOffsetIn32BitValues: u32);
+            fn SetComputeRootConstantBufferView(&self, RootParameterIndex: u32, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
+            fn SetGraphicsRootConstantBufferView(&self, RootParameterIndex: u32, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
+            fn SetComputeRootShaderResourceView(&self, RootParameterIndex: u32, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
+            fn SetGraphicsRootShaderResourceView(&self, RootParameterIndex: u32, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
+            fn SetComputeRootUnorderedAccessView(&self, RootParameterIndex: u32, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
+            fn SetGraphicsRootUnorderedAccessView(&self, RootParameterIndex: u32, BufferLocation: D3D12_GPU_VIRTUAL_ADDRESS);
             fn IASetIndexBuffer(&self, #[opt] pView: *const D3D12_INDEX_BUFFER_VIEW);
-            fn IASetVertexBuffers(&self, StartSlot: UINT, NumViews: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pViews: *const D3D12_VERTEX_BUFFER_VIEW);
-            fn SOSetTargets(&self, StartSlot: UINT, NumViews: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pViews: *const D3D12_STREAM_OUTPUT_BUFFER_VIEW);
-            fn OMSetRenderTargets(&self, NumRenderTargetDescriptors: UINT, #[opt] pRenderTargetDescriptors: *const D3D12_CPU_DESCRIPTOR_HANDLE, RTsSingleHandleToDescriptorRange: BOOL, #[opt] pDepthStencilDescriptor: *const D3D12_CPU_DESCRIPTOR_HANDLE);
-            fn ClearDepthStencilView(&self, DepthStencilView: D3D12_CPU_DESCRIPTOR_HANDLE, ClearFlags: D3D12_CLEAR_FLAGS, Depth: FLOAT, Stencil: UINT8, NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
-            fn ClearRenderTargetView(&self, RenderTargetView: D3D12_CPU_DESCRIPTOR_HANDLE, ColorRGBA: [FLOAT; 4], NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pRects: *const D3D12_RECT);
-            fn ClearUnorderedAccessViewUint(&self, ViewGPUHandleInCurrentHeap: D3D12_GPU_DESCRIPTOR_HANDLE, ViewCPUHandle: D3D12_CPU_DESCRIPTOR_HANDLE, pResource: ID3D12Resource, Values: [UINT; 4], NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
-            fn ClearUnorderedAccessViewFloat(&self, ViewGPUHandleInCurrentHeap: D3D12_GPU_DESCRIPTOR_HANDLE, ViewCPUHandle: D3D12_CPU_DESCRIPTOR_HANDLE, pResource: ID3D12Resource, Values: [FLOAT; 4], NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
+            fn IASetVertexBuffers(&self, StartSlot: u32, NumViews: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pViews: *const D3D12_VERTEX_BUFFER_VIEW);
+            fn SOSetTargets(&self, StartSlot: u32, NumViews: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pViews: *const D3D12_STREAM_OUTPUT_BUFFER_VIEW);
+            fn OMSetRenderTargets(&self, NumRenderTargetDescriptors: u32, #[opt] pRenderTargetDescriptors: *const D3D12_CPU_DESCRIPTOR_HANDLE, RTsSingleHandleToDescriptorRange: BOOL, #[opt] pDepthStencilDescriptor: *const D3D12_CPU_DESCRIPTOR_HANDLE);
+            fn ClearDepthStencilView(&self, DepthStencilView: D3D12_CPU_DESCRIPTOR_HANDLE, ClearFlags: D3D12_CLEAR_FLAGS, Depth: FLOAT, Stencil: u8, NumRects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
+            fn ClearRenderTargetView(&self, RenderTargetView: D3D12_CPU_DESCRIPTOR_HANDLE, ColorRGBA: [FLOAT; 4], NumRects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pRects: *const D3D12_RECT);
+            fn ClearUnorderedAccessViewUint(&self, ViewGPUHandleInCurrentHeap: D3D12_GPU_DESCRIPTOR_HANDLE, ViewCPUHandle: D3D12_CPU_DESCRIPTOR_HANDLE, pResource: ID3D12Resource, Values: [u32; 4], NumRects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
+            fn ClearUnorderedAccessViewFloat(&self, ViewGPUHandleInCurrentHeap: D3D12_GPU_DESCRIPTOR_HANDLE, ViewCPUHandle: D3D12_CPU_DESCRIPTOR_HANDLE, pResource: ID3D12Resource, Values: [FLOAT; 4], NumRects: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
             fn DiscardResource(&self, pResource: ID3D12Resource, #[opt] pRegion: *const D3D12_DISCARD_REGION);
-            fn BeginQuery(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: UINT);
-            fn EndQuery(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: UINT);
-            fn ResolveQueryData(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, StartIndex: UINT, NumQueries: UINT, pDestinationBuffer: ID3D12Resource, AlignedDestinationBufferOffset: UINT64);
-            fn SetPredication(&self, #[opt] pBuffer: ID3D12Resource, AlignedBufferOffset: UINT64, Operation: D3D12_PREDICATION_OP);
-            fn SetMarker(&self, Metadata: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: UINT);
-            fn BeginEvent(&self, Metadata: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: UINT);
+            fn BeginQuery(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: u32);
+            fn EndQuery(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: u32);
+            fn ResolveQueryData(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, StartIndex: u32, NumQueries: u32, pDestinationBuffer: ID3D12Resource, AlignedDestinationBufferOffset: u64);
+            fn SetPredication(&self, #[opt] pBuffer: ID3D12Resource, AlignedBufferOffset: u64, Operation: D3D12_PREDICATION_OP);
+            fn SetMarker(&self, Metadata: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: u32);
+            fn BeginEvent(&self, Metadata: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: u32);
             fn EndEvent(&self);
-            fn ExecuteIndirect(&self, pCommandSignature: ID3D12CommandSignature, MaxCommandCount: UINT, pArgumentBuffer: ID3D12Resource, ArgumentBufferOffset: UINT64, #[opt] pCountBuffer: ID3D12Resource, CountBufferOffset: UINT64);
+            fn ExecuteIndirect(&self, pCommandSignature: ID3D12CommandSignature, MaxCommandCount: u32, pArgumentBuffer: ID3D12Resource, ArgumentBufferOffset: u64, #[opt] pCountBuffer: ID3D12Resource, CountBufferOffset: u64);
         }
         #[guid(0x553103fb_1fe7_4557_bb38_946d7d0e7ca7)]
         interface ID3D12GraphicsCommandList1: ID3D12GraphicsCommandList {
-            fn AtomicCopyBufferUINT(&self, pDstBuffer: ID3D12Resource, DstOffset: UINT64, pSrcBuffer: ID3D12Resource, SrcOffset: UINT64, Dependencies: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] ppDependentResources: *const ID3D12Resource, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pDependentSubresourceRanges: *const D3D12_SUBRESOURCE_RANGE_UINT64);
-            fn AtomicCopyBufferUINT64(&self, pDstBuffer: ID3D12Resource, DstOffset: UINT64, pSrcBuffer: ID3D12Resource, SrcOffset: UINT64, Dependencies: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] ppDependentResources: *const ID3D12Resource, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pDependentSubresourceRanges: *const D3D12_SUBRESOURCE_RANGE_UINT64);
+            fn AtomicCopyBufferUINT(&self, pDstBuffer: ID3D12Resource, DstOffset: u64, pSrcBuffer: ID3D12Resource, SrcOffset: u64, Dependencies: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] ppDependentResources: *const ID3D12Resource, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pDependentSubresourceRanges: *const D3D12_SUBRESOURCE_RANGE_UINT64);
+            fn AtomicCopyBufferUINT64(&self, pDstBuffer: ID3D12Resource, DstOffset: u64, pSrcBuffer: ID3D12Resource, SrcOffset: u64, Dependencies: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] ppDependentResources: *const ID3D12Resource, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pDependentSubresourceRanges: *const D3D12_SUBRESOURCE_RANGE_UINT64);
             fn OMSetDepthBounds(&self, Min: FLOAT, Max: FLOAT);
-            fn SetSamplePositions(&self, NumSamplesPerPixel: UINT, NumPixels: UINT, pSamplePositions: *const D3D12_SAMPLE_POSITION);
-            fn ResolveSubresourceRegion(&self, pDstResource: ID3D12Resource, DstSubresource: UINT, DstX: UINT, DstY: UINT, pSrcResource: ID3D12Resource, SrcSubresource: UINT, #[opt] pSrcRect: *const D3D12_RECT, Format: DXGI_FORMAT, ResolveMode: D3D12_RESOLVE_MODE);
-            fn SetViewInstanceMask(&self, Mask: UINT);
+            fn SetSamplePositions(&self, NumSamplesPerPixel: u32, NumPixels: u32, pSamplePositions: *const D3D12_SAMPLE_POSITION);
+            fn ResolveSubresourceRegion(&self, pDstResource: ID3D12Resource, DstSubresource: u32, DstX: u32, DstY: u32, pSrcResource: ID3D12Resource, SrcSubresource: u32, #[opt] pSrcRect: *const D3D12_RECT, Format: DXGI_FORMAT, ResolveMode: D3D12_RESOLVE_MODE);
+            fn SetViewInstanceMask(&self, Mask: u32);
         }
         #[guid(0x7013c015_d161_4b63_a08c_238552dd8acc)]
         interface ID3D12GraphicsCommandList10: ID3D12GraphicsCommandList9 {
@@ -4045,7 +4045,7 @@ mod Windows {
         }
         #[guid(0x38c3e585_ff17_412c_9150_4fc6f9d72a28)]
         interface ID3D12GraphicsCommandList2: ID3D12GraphicsCommandList1 {
-            fn WriteBufferImmediate(&self, Count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pParams: *const D3D12_WRITEBUFFERIMMEDIATE_PARAMETER, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pModes: *const D3D12_WRITEBUFFERIMMEDIATE_MODE);
+            fn WriteBufferImmediate(&self, Count: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pParams: *const D3D12_WRITEBUFFERIMMEDIATE_PARAMETER, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pModes: *const D3D12_WRITEBUFFERIMMEDIATE_MODE);
         }
         #[guid(0x6fda83a7_b84c_4e38_9ac8_c7bd22016b3d)]
         interface ID3D12GraphicsCommandList3: ID3D12GraphicsCommandList2 {
@@ -4053,12 +4053,12 @@ mod Windows {
         }
         #[guid(0x8754318e_d3a9_4541_98cf_645b50dc4874)]
         interface ID3D12GraphicsCommandList4: ID3D12GraphicsCommandList3 {
-            fn BeginRenderPass(&self, NumRenderTargets: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pRenderTargets: *const D3D12_RENDER_PASS_RENDER_TARGET_DESC, #[opt] pDepthStencil: *const D3D12_RENDER_PASS_DEPTH_STENCIL_DESC, Flags: D3D12_RENDER_PASS_FLAGS);
+            fn BeginRenderPass(&self, NumRenderTargets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] pRenderTargets: *const D3D12_RENDER_PASS_RENDER_TARGET_DESC, #[opt] pDepthStencil: *const D3D12_RENDER_PASS_DEPTH_STENCIL_DESC, Flags: D3D12_RENDER_PASS_FLAGS);
             fn EndRenderPass(&self);
             fn InitializeMetaCommand(&self, pMetaCommand: ID3D12MetaCommand, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pInitializationParametersData: *const void, InitializationParametersDataSizeInBytes: SIZE_T);
             fn ExecuteMetaCommand(&self, pMetaCommand: ID3D12MetaCommand, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pExecutionParametersData: *const void, ExecutionParametersDataSizeInBytes: SIZE_T);
-            fn BuildRaytracingAccelerationStructure(&self, pDesc: *const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC, NumPostbuildInfoDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pPostbuildInfoDescs: *const D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC);
-            fn EmitRaytracingAccelerationStructurePostbuildInfo(&self, pDesc: *const D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC, NumSourceAccelerationStructures: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSourceAccelerationStructureData: *const D3D12_GPU_VIRTUAL_ADDRESS);
+            fn BuildRaytracingAccelerationStructure(&self, pDesc: *const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC, NumPostbuildInfoDescs: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pPostbuildInfoDescs: *const D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC);
+            fn EmitRaytracingAccelerationStructurePostbuildInfo(&self, pDesc: *const D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC, NumSourceAccelerationStructures: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSourceAccelerationStructureData: *const D3D12_GPU_VIRTUAL_ADDRESS);
             fn CopyRaytracingAccelerationStructure(&self, DestAccelerationStructureData: D3D12_GPU_VIRTUAL_ADDRESS, SourceAccelerationStructureData: D3D12_GPU_VIRTUAL_ADDRESS, Mode: D3D12_RAYTRACING_ACCELERATION_STRUCTURE_COPY_MODE);
             fn SetPipelineState1(&self, pStateObject: ID3D12StateObject);
             fn DispatchRays(&self, pDesc: *const D3D12_DISPATCH_RAYS_DESC);
@@ -4070,15 +4070,15 @@ mod Windows {
         }
         #[guid(0xc3827890_e548_4cfa_96cf_5689a9370f80)]
         interface ID3D12GraphicsCommandList6: ID3D12GraphicsCommandList5 {
-            fn DispatchMesh(&self, ThreadGroupCountX: UINT, ThreadGroupCountY: UINT, ThreadGroupCountZ: UINT);
+            fn DispatchMesh(&self, ThreadGroupCountX: u32, ThreadGroupCountY: u32, ThreadGroupCountZ: u32);
         }
         #[guid(0xdd171223_8b61_4769_90e3_160ccde4e2c1)]
         interface ID3D12GraphicsCommandList7: ID3D12GraphicsCommandList6 {
-            fn Barrier(&self, NumBarrierGroups: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pBarrierGroups: *const D3D12_BARRIER_GROUP);
+            fn Barrier(&self, NumBarrierGroups: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pBarrierGroups: *const D3D12_BARRIER_GROUP);
         }
         #[guid(0xee936ef9_599d_4d28_938e_23c4ad05ce51)]
         interface ID3D12GraphicsCommandList8: ID3D12GraphicsCommandList7 {
-            fn OMSetFrontAndBackStencilRef(&self, FrontStencilRef: UINT, BackStencilRef: UINT);
+            fn OMSetFrontAndBackStencilRef(&self, FrontStencilRef: u32, BackStencilRef: u32);
         }
         #[guid(0x34ed2808_ffe6_4c2b_b11a_cabd2b0c59e1)]
         interface ID3D12GraphicsCommandList9: ID3D12GraphicsCommandList8 {
@@ -4103,12 +4103,12 @@ mod Windows {
         }
         #[guid(0xdbb84c27_36ce_4fc9_b801_f048c46ac570)]
         interface ID3D12MetaCommand: ID3D12Pageable {
-            fn GetRequiredParameterResourceSize(&self, Stage: D3D12_META_COMMAND_PARAMETER_STAGE, ParameterIndex: UINT) -> UINT64;
+            fn GetRequiredParameterResourceSize(&self, Stage: D3D12_META_COMMAND_PARAMETER_STAGE, ParameterIndex: u32) -> u64;
         }
         #[guid(0xc4fec28f_7966_4e95_9f94_f431cb56c3b8)]
         interface ID3D12Object: IUnknown {
-            fn GetPrivateData(&self, guid: *const GUID, #[in] #[out] pDataSize: *mut UINT, #[opt] pData: *mut void) -> HRESULT;
-            fn SetPrivateData(&self, guid: *const GUID, DataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
+            fn GetPrivateData(&self, guid: *const GUID, #[in] #[out] pDataSize: *mut u32, #[opt] pData: *mut void) -> HRESULT;
+            fn SetPrivateData(&self, guid: *const GUID, DataSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pData: *const void) -> HRESULT;
             fn SetPrivateDataInterface(&self, guid: *const GUID, #[opt] pData: IUnknown) -> HRESULT;
             fn SetName(&self, Name: PCWSTR) -> HRESULT;
         }
@@ -4151,12 +4151,12 @@ mod Windows {
         interface ID3D12QueryHeap: ID3D12Pageable {}
         #[guid(0x696442be_a72e_4059_bc79_5b5c98040fad)]
         interface ID3D12Resource: ID3D12Pageable {
-            fn Map(&self, Subresource: UINT, #[opt] pReadRange: *const D3D12_RANGE, ppData: *mut *mut void) -> HRESULT;
-            fn Unmap(&self, Subresource: UINT, #[opt] pWrittenRange: *const D3D12_RANGE);
+            fn Map(&self, Subresource: u32, #[opt] pReadRange: *const D3D12_RANGE, ppData: *mut *mut void) -> HRESULT;
+            fn Unmap(&self, Subresource: u32, #[opt] pWrittenRange: *const D3D12_RANGE);
             fn GetDesc(&self) -> D3D12_RESOURCE_DESC;
             fn GetGPUVirtualAddress(&self) -> D3D12_GPU_VIRTUAL_ADDRESS;
-            fn WriteToSubresource(&self, DstSubresource: UINT, #[opt] pDstBox: *const D3D12_BOX, pSrcData: *const void, SrcRowPitch: UINT, SrcDepthPitch: UINT) -> HRESULT;
-            fn ReadFromSubresource(&self, pDstData: *mut void, DstRowPitch: UINT, DstDepthPitch: UINT, SrcSubresource: UINT, #[opt] pSrcBox: *const D3D12_BOX) -> HRESULT;
+            fn WriteToSubresource(&self, DstSubresource: u32, #[opt] pDstBox: *const D3D12_BOX, pSrcData: *const void, SrcRowPitch: u32, SrcDepthPitch: u32) -> HRESULT;
+            fn ReadFromSubresource(&self, pDstData: *mut void, DstRowPitch: u32, DstDepthPitch: u32, SrcSubresource: u32, #[opt] pSrcBox: *const D3D12_BOX) -> HRESULT;
             fn GetHeapProperties(&self, #[opt] pHeapProperties: *mut D3D12_HEAP_PROPERTIES, #[opt] pHeapFlags: *mut D3D12_HEAP_FLAGS) -> HRESULT;
         }
         #[guid(0x9d5e227a_4430_4161_88b3_3eca6bb16e19)]
@@ -4175,17 +4175,17 @@ mod Windows {
         }
         #[guid(0xe9eb5314_33aa_42b2_a718_d77f58b1f1c7)]
         interface ID3D12SDKConfiguration: IUnknown {
-            fn SetSDKVersion(&self, SDKVersion: UINT, SDKPath: PCSTR) -> HRESULT;
+            fn SetSDKVersion(&self, SDKVersion: u32, SDKPath: PCSTR) -> HRESULT;
         }
         #[guid(0x8aaf9303_ad25_48b9_9a57_d9c37e009d9f)]
         interface ID3D12SDKConfiguration1: ID3D12SDKConfiguration {
-            fn CreateDeviceFactory(&self, SDKVersion: UINT, SDKPath: PCSTR, riid: *const IID, ppvFactory: *mut *mut void) -> HRESULT;
+            fn CreateDeviceFactory(&self, SDKVersion: u32, SDKPath: PCSTR, riid: *const IID, ppvFactory: *mut *mut void) -> HRESULT;
             fn FreeUnusedSDKs(&self);
         }
         #[guid(0x28e2495d_0f64_4ae4_a6ec_129255dc49a8)]
         interface ID3D12ShaderCacheSession: ID3D12DeviceChild {
-            fn FindValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pKey: *const void, KeySize: UINT, pValue: *mut void, #[in] #[out] pValueSize: *mut UINT) -> HRESULT;
-            fn StoreValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pKey: *const void, KeySize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pValue: *const void, ValueSize: UINT) -> HRESULT;
+            fn FindValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pKey: *const void, KeySize: u32, pValue: *mut void, #[in] #[out] pValueSize: *mut u32) -> HRESULT;
+            fn StoreValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pKey: *const void, KeySize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pValue: *const void, ValueSize: u32) -> HRESULT;
             fn SetDeleteOnDestroy(&self);
             fn GetDesc(&self) -> D3D12_SHADER_CACHE_SESSION_DESC;
         }
@@ -4194,9 +4194,9 @@ mod Windows {
         #[guid(0xde5fa827_9bf9_4f26_89ff_d7f56fde3860)]
         interface ID3D12StateObjectProperties: IUnknown {
             fn GetShaderIdentifier(&self, pExportName: PCWSTR) -> *mut void;
-            fn GetShaderStackSize(&self, pExportName: PCWSTR) -> UINT64;
-            fn GetPipelineStackSize(&self) -> UINT64;
-            fn SetPipelineStackSize(&self, PipelineStackSizeInBytes: UINT64);
+            fn GetShaderStackSize(&self, pExportName: PCWSTR) -> u64;
+            fn GetPipelineStackSize(&self) -> u64;
+            fn SetPipelineStackSize(&self, PipelineStackSizeInBytes: u64);
         }
         #[guid(0x460caac7_1d24_446a_a184_ca67db494138)]
         interface ID3D12StateObjectProperties1: ID3D12StateObjectProperties {
@@ -4216,7 +4216,7 @@ mod Windows {
         }
         #[guid(0xe4fbc019_dd3c_43e1_8f32_7f649575f0a0)]
         interface ID3D12Tools1: ID3D12Tools {
-            fn ReserveGPUVARangesAtCreate(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pRanges: *const D3D12_GPU_VIRTUAL_ADDRESS_RANGE, uiNumRanges: UINT) -> HRESULT;
+            fn ReserveGPUVARangesAtCreate(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pRanges: *const D3D12_GPU_VIRTUAL_ADDRESS_RANGE, uiNumRanges: u32) -> HRESULT;
             fn ClearReservedGPUVARangesList(&self);
         }
         #[guid(0x01d393c5_c9b0_42a1_958c_c26b02d4d097)]
@@ -4231,23 +4231,23 @@ mod Windows {
         #[guid(0xbc66d368_7373_4943_8757_fc87dc79e476)]
         interface ID3D12VirtualizationGuestDevice: IUnknown {
             fn ShareWithHost(&self, pObject: ID3D12DeviceChild, pHandle: *mut HANDLE) -> HRESULT;
-            fn CreateFenceFd(&self, pFence: ID3D12Fence, FenceValue: UINT64, pFenceFd: *mut i32) -> HRESULT;
+            fn CreateFenceFd(&self, pFence: ID3D12Fence, FenceValue: u64, pFenceFd: *mut i32) -> HRESULT;
         }
         #[guid(0x065acf71_f863_4b89_82f4_02e4d5886757)]
         interface ID3D12WorkGraphProperties: IUnknown {
-            fn GetNumWorkGraphs(&self) -> UINT;
-            fn GetProgramName(&self, WorkGraphIndex: UINT) -> LPCWSTR;
-            fn GetWorkGraphIndex(&self, pProgramName: PCWSTR) -> UINT;
-            fn GetNumNodes(&self, WorkGraphIndex: UINT) -> UINT;
-            fn GetNodeID(&self, WorkGraphIndex: UINT, NodeIndex: UINT) -> D3D12_NODE_ID;
-            fn GetNodeIndex(&self, WorkGraphIndex: UINT, NodeID: D3D12_NODE_ID) -> UINT;
-            fn GetNodeLocalRootArgumentsTableIndex(&self, WorkGraphIndex: UINT, NodeIndex: UINT) -> UINT;
-            fn GetNumEntrypoints(&self, WorkGraphIndex: UINT) -> UINT;
-            fn GetEntrypointID(&self, WorkGraphIndex: UINT, EntrypointIndex: UINT) -> D3D12_NODE_ID;
-            fn GetEntrypointIndex(&self, WorkGraphIndex: UINT, NodeID: D3D12_NODE_ID) -> UINT;
-            fn GetEntrypointRecordSizeInBytes(&self, WorkGraphIndex: UINT, EntrypointIndex: UINT) -> UINT;
-            fn GetWorkGraphMemoryRequirements(&self, WorkGraphIndex: UINT, pWorkGraphMemoryRequirements: *mut D3D12_WORK_GRAPH_MEMORY_REQUIREMENTS);
-            fn GetEntrypointRecordAlignmentInBytes(&self, WorkGraphIndex: UINT, EntrypointIndex: UINT) -> UINT;
+            fn GetNumWorkGraphs(&self) -> u32;
+            fn GetProgramName(&self, WorkGraphIndex: u32) -> LPCWSTR;
+            fn GetWorkGraphIndex(&self, pProgramName: PCWSTR) -> u32;
+            fn GetNumNodes(&self, WorkGraphIndex: u32) -> u32;
+            fn GetNodeID(&self, WorkGraphIndex: u32, NodeIndex: u32) -> D3D12_NODE_ID;
+            fn GetNodeIndex(&self, WorkGraphIndex: u32, NodeID: D3D12_NODE_ID) -> u32;
+            fn GetNodeLocalRootArgumentsTableIndex(&self, WorkGraphIndex: u32, NodeIndex: u32) -> u32;
+            fn GetNumEntrypoints(&self, WorkGraphIndex: u32) -> u32;
+            fn GetEntrypointID(&self, WorkGraphIndex: u32, EntrypointIndex: u32) -> D3D12_NODE_ID;
+            fn GetEntrypointIndex(&self, WorkGraphIndex: u32, NodeID: D3D12_NODE_ID) -> u32;
+            fn GetEntrypointRecordSizeInBytes(&self, WorkGraphIndex: u32, EntrypointIndex: u32) -> u32;
+            fn GetWorkGraphMemoryRequirements(&self, WorkGraphIndex: u32, pWorkGraphMemoryRequirements: *mut D3D12_WORK_GRAPH_MEMORY_REQUIREMENTS);
+            fn GetEntrypointRecordAlignmentInBytes(&self, WorkGraphIndex: u32, EntrypointIndex: u32) -> u32;
         }
         const IID_ID3D12CommandAllocator: GUID = 0x6102dee4_af59_4b09_b999_b44d73f09b24;
         const IID_ID3D12CommandList: GUID = 0x7116d91c_e7e4_47ce_b8c6_ec8168f437e5;

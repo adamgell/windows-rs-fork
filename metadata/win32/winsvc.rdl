@@ -55,15 +55,15 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn EnumServicesStatusA(hSCManager: SC_HANDLE, dwServiceType: u32, dwServiceState: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpServices: *mut ENUM_SERVICE_STATUSA, cbBufSize: u32, pcbBytesNeeded: *mut u32, lpServicesReturned: *mut u32, #[in] #[out] #[opt] lpResumeHandle: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn EnumServicesStatusExA(hSCManager: SC_HANDLE, InfoLevel: SC_ENUM_TYPE, dwServiceType: u32, dwServiceState: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpServices: *mut BYTE, cbBufSize: u32, pcbBytesNeeded: *mut u32, lpServicesReturned: *mut u32, #[in] #[out] #[opt] lpResumeHandle: *mut u32, #[opt] pszGroupName: PCSTR) -> BOOL;
+        extern fn EnumServicesStatusExA(hSCManager: SC_HANDLE, InfoLevel: SC_ENUM_TYPE, dwServiceType: u32, dwServiceState: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpServices: *mut u8, cbBufSize: u32, pcbBytesNeeded: *mut u32, lpServicesReturned: *mut u32, #[in] #[out] #[opt] lpResumeHandle: *mut u32, #[opt] pszGroupName: PCSTR) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn EnumServicesStatusExW(hSCManager: SC_HANDLE, InfoLevel: SC_ENUM_TYPE, dwServiceType: u32, dwServiceState: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpServices: *mut BYTE, cbBufSize: u32, pcbBytesNeeded: *mut u32, lpServicesReturned: *mut u32, #[in] #[out] #[opt] lpResumeHandle: *mut u32, #[opt] pszGroupName: PCWSTR) -> BOOL;
+        extern fn EnumServicesStatusExW(hSCManager: SC_HANDLE, InfoLevel: SC_ENUM_TYPE, dwServiceType: u32, dwServiceState: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpServices: *mut u8, cbBufSize: u32, pcbBytesNeeded: *mut u32, lpServicesReturned: *mut u32, #[in] #[out] #[opt] lpResumeHandle: *mut u32, #[opt] pszGroupName: PCWSTR) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn EnumServicesStatusW(hSCManager: SC_HANDLE, dwServiceType: u32, dwServiceState: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpServices: *mut ENUM_SERVICE_STATUSW, cbBufSize: u32, pcbBytesNeeded: *mut u32, lpServicesReturned: *mut u32, #[in] #[out] #[opt] lpResumeHandle: *mut u32) -> BOOL;
         const FIREWALL_PORT_CLOSE_GUID: GUID = 0xa144ed38_8e12_4de4_9d96_e64740b1a524;
         const FIREWALL_PORT_OPEN_GUID: GUID = 0xb7569e07_8421_4ee0_ad10_86915afdad09;
         #[library("")]
-        extern fn GetServiceDirectory(hServiceStatus: SERVICE_STATUS_HANDLE, eDirectoryType: SERVICE_DIRECTORY_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] lpPathBuffer: *mut WCHAR, cchPathBufferLength: u32, lpcchRequiredBufferLength: *mut u32) -> u32;
+        extern fn GetServiceDirectory(hServiceStatus: SERVICE_STATUS_HANDLE, eDirectoryType: SERVICE_DIRECTORY_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] lpPathBuffer: *mut u16, cchPathBufferLength: u32, lpcchRequiredBufferLength: *mut u32) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn GetServiceDisplayNameA(hSCManager: SC_HANDLE, lpServiceName: PCSTR, #[out] #[opt] lpDisplayName: PSTR, #[in] #[out] lpcchBuffer: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
@@ -75,7 +75,7 @@ mod Windows {
         #[library("")]
         extern fn GetServiceRegistryStateKey(ServiceStatusHandle: SERVICE_STATUS_HANDLE, StateType: SERVICE_REGISTRY_STATE_TYPE, AccessMask: u32, ServiceStateKey: *mut HKEY) -> u32;
         #[library("")]
-        extern fn GetSharedServiceDirectory(ServiceHandle: SC_HANDLE, DirectoryType: SERVICE_SHARED_DIRECTORY_TYPE, PathBuffer: *mut WCHAR, PathBufferLength: u32, RequiredBufferLength: *mut u32) -> u32;
+        extern fn GetSharedServiceDirectory(ServiceHandle: SC_HANDLE, DirectoryType: SERVICE_SHARED_DIRECTORY_TYPE, PathBuffer: *mut u16, PathBufferLength: u32, RequiredBufferLength: *mut u32) -> u32;
         #[library("")]
         extern fn GetSharedServiceRegistryStateKey(ServiceHandle: SC_HANDLE, StateType: SERVICE_SHARED_REGISTRY_STATE_TYPE, AccessMask: u32, ServiceStateKey: *mut HKEY) -> u32;
         extern fn HANDLER_FUNCTION(dwControl: u32);
@@ -193,9 +193,9 @@ mod Windows {
             dwLockDuration: u32,
         }
         #[library("ADVAPI32.dll")]
-        extern fn QueryServiceConfig2A(hService: SC_HANDLE, dwInfoLevel: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpBuffer: *mut BYTE, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
+        extern fn QueryServiceConfig2A(hService: SC_HANDLE, dwInfoLevel: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpBuffer: *mut u8, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn QueryServiceConfig2W(hService: SC_HANDLE, dwInfoLevel: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpBuffer: *mut BYTE, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
+        extern fn QueryServiceConfig2W(hService: SC_HANDLE, dwInfoLevel: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpBuffer: *mut u8, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn QueryServiceConfigA(hService: SC_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] lpServiceConfig: *mut QUERY_SERVICE_CONFIGA, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
@@ -211,7 +211,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn QueryServiceStatus(hService: SC_HANDLE, lpServiceStatus: *mut SERVICE_STATUS) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn QueryServiceStatusEx(hService: SC_HANDLE, InfoLevel: SC_STATUS_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpBuffer: *mut BYTE, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
+        extern fn QueryServiceStatusEx(hService: SC_HANDLE, InfoLevel: SC_STATUS_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpBuffer: *mut u8, cbBufSize: u32, pcbBytesNeeded: *mut u32) -> BOOL;
         const RPC_INTERFACE_EVENT_GUID: GUID = 0xbc90d167_9470_4139_a9ba_be0bbbf5b74d;
         #[library("ADVAPI32.dll")]
         extern fn RegisterServiceCtrlHandlerA(lpServiceName: PCSTR, lpHandlerProc: LPHANDLER_FUNCTION) -> SERVICE_STATUS_HANDLE;
@@ -334,7 +334,7 @@ mod Windows {
                 CustomStateId: SERVICE_TRIGGER_CUSTOM_STATE_ID,
                 s: struct {
                     DataOffset: u32,
-                    Data: [BYTE; 1],
+                    Data: [u8; 1],
                 },
             },
         }
@@ -431,7 +431,7 @@ mod Windows {
         const SERVICE_PAUSE_CONTINUE: u32 = 64;
         const SERVICE_PAUSE_PENDING: u32 = 6;
         struct SERVICE_PREFERRED_NODE_INFO {
-            usPreferredNode: USHORT,
+            usPreferredNode: u16,
             fDelete: BOOLEAN,
         }
         struct SERVICE_PRESHUTDOWN_INFO {

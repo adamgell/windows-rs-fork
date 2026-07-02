@@ -65,8 +65,8 @@ mod Windows {
             dwType: u32,
             CVersion: u32,
             CStatus: u32,
-            lScale: LONG,
-            lDefaultScale: LONG,
+            lScale: i32,
+            lDefaultScale: i32,
             dwUserData: DWORD_PTR,
             dwQueryUserData: DWORD_PTR,
             szFullPath: LPSTR,
@@ -90,8 +90,8 @@ mod Windows {
             dwType: u32,
             CVersion: u32,
             CStatus: u32,
-            lScale: LONG,
-            lDefaultScale: LONG,
+            lScale: i32,
+            lDefaultScale: i32,
             dwUserData: DWORD_PTR,
             dwQueryUserData: DWORD_PTR,
             szFullPath: LPWSTR,
@@ -147,9 +147,9 @@ mod Windows {
         struct PDH_FMT_COUNTERVALUE {
             CStatus: u32,
             Anonymous: union {
-                longValue: LONG,
+                longValue: i32,
                 doubleValue: f64,
-                largeValue: LONGLONG,
+                largeValue: i64,
                 AnsiStringValue: LPCSTR,
                 WideStringValue: LPCWSTR,
             },
@@ -278,8 +278,8 @@ mod Windows {
         struct PDH_RAW_COUNTER {
             CStatus: u32,
             TimeStamp: FILETIME,
-            FirstValue: LONGLONG,
-            SecondValue: LONGLONG,
+            FirstValue: i64,
+            SecondValue: i64,
             MultiCount: u32,
         }
         struct PDH_RAW_COUNTER_ITEM_A {
@@ -294,7 +294,7 @@ mod Windows {
             dwStructureSize: u32,
             dwRecordType: u32,
             dwItems: u32,
-            RawBytes: [UCHAR; 1],
+            RawBytes: [u8; 1],
         }
         const PDH_REFRESHCOUNTERS: u32 = 4;
         struct PDH_STATISTICS {
@@ -304,10 +304,10 @@ mod Windows {
             max: PDH_FMT_COUNTERVALUE,
             mean: PDH_FMT_COUNTERVALUE,
         }
-        type PDH_STATUS = LONG;
+        type PDH_STATUS = i32;
         struct PDH_TIME_INFO {
-            StartTime: LONGLONG,
-            EndTime: LONGLONG,
+            StartTime: i64,
+            EndTime: i64,
             SampleCount: u32,
         }
         const PDH_VERSION: u32 = 1283;
@@ -365,7 +365,7 @@ mod Windows {
         #[library("pdh.dll")]
         extern fn PdhCollectQueryDataEx(hQuery: PDH_HQUERY, dwIntervalTime: u32, hNewDataEvent: HANDLE) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhCollectQueryDataWithTime(#[in] #[out] hQuery: PDH_HQUERY, pllTimeStamp: *mut LONGLONG) -> PDH_STATUS;
+        extern fn PdhCollectQueryDataWithTime(#[in] #[out] hQuery: PDH_HQUERY, pllTimeStamp: *mut i64) -> PDH_STATUS;
         #[library("pdh.dll")]
         extern fn PdhComputeCounterStatistics(hCounter: PDH_HCOUNTER, dwFormat: u32, dwFirstEntry: u32, dwNumEntries: u32, lpRawValueArray: *const PDH_RAW_COUNTER, data: *mut PDH_STATISTICS) -> PDH_STATUS;
         #[library("pdh.dll")]
@@ -377,53 +377,53 @@ mod Windows {
         #[library("pdh.dll")]
         extern fn PdhCreateSQLTablesW(szDataSource: PCWSTR) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumLogSetNamesA(szDataSource: PCSTR, #[opt] mszDataSetNameList: *mut CHAR, #[in] #[out] pcchBufferLength: *mut u32) -> PDH_STATUS;
+        extern fn PdhEnumLogSetNamesA(szDataSource: PCSTR, #[opt] mszDataSetNameList: *mut i8, #[in] #[out] pcchBufferLength: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumLogSetNamesW(szDataSource: PCWSTR, #[opt] mszDataSetNameList: *mut WCHAR, #[in] #[out] pcchBufferLength: *mut u32) -> PDH_STATUS;
+        extern fn PdhEnumLogSetNamesW(szDataSource: PCWSTR, #[opt] mszDataSetNameList: *mut u16, #[in] #[out] pcchBufferLength: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumMachinesA(#[opt] szDataSource: PCSTR, #[opt] mszMachineList: *mut CHAR, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
+        extern fn PdhEnumMachinesA(#[opt] szDataSource: PCSTR, #[opt] mszMachineList: *mut i8, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumMachinesHA(#[opt] hDataSource: PDH_HLOG, #[opt] mszMachineList: *mut CHAR, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
+        extern fn PdhEnumMachinesHA(#[opt] hDataSource: PDH_HLOG, #[opt] mszMachineList: *mut i8, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumMachinesHW(#[opt] hDataSource: PDH_HLOG, #[opt] mszMachineList: *mut WCHAR, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
+        extern fn PdhEnumMachinesHW(#[opt] hDataSource: PDH_HLOG, #[opt] mszMachineList: *mut u16, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumMachinesW(#[opt] szDataSource: PCWSTR, #[opt] mszMachineList: *mut WCHAR, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
+        extern fn PdhEnumMachinesW(#[opt] szDataSource: PCWSTR, #[opt] mszMachineList: *mut u16, #[in] #[out] pcchBufferSize: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectItemsA(#[opt] szDataSource: PCSTR, #[opt] szMachineName: PCSTR, szObjectName: PCSTR, #[opt] mszCounterList: *mut CHAR, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut CHAR, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhEnumObjectItemsA(#[opt] szDataSource: PCSTR, #[opt] szMachineName: PCSTR, szObjectName: PCSTR, #[opt] mszCounterList: *mut i8, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut i8, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectItemsHA(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCSTR, szObjectName: PCSTR, #[opt] mszCounterList: *mut CHAR, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut CHAR, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhEnumObjectItemsHA(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCSTR, szObjectName: PCSTR, #[opt] mszCounterList: *mut i8, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut i8, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectItemsHW(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCWSTR, szObjectName: PCWSTR, #[opt] mszCounterList: *mut WCHAR, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut WCHAR, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhEnumObjectItemsHW(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCWSTR, szObjectName: PCWSTR, #[opt] mszCounterList: *mut u16, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut u16, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectItemsW(#[opt] szDataSource: PCWSTR, #[opt] szMachineName: PCWSTR, szObjectName: PCWSTR, #[opt] mszCounterList: *mut WCHAR, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut WCHAR, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhEnumObjectItemsW(#[opt] szDataSource: PCWSTR, #[opt] szMachineName: PCWSTR, szObjectName: PCWSTR, #[opt] mszCounterList: *mut u16, #[in] #[out] pcchCounterListLength: *mut u32, #[opt] mszInstanceList: *mut u16, #[in] #[out] pcchInstanceListLength: *mut u32, dwDetailLevel: u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectsA(#[opt] szDataSource: PCSTR, #[opt] szMachineName: PCSTR, #[opt] mszObjectList: *mut CHAR, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
+        extern fn PdhEnumObjectsA(#[opt] szDataSource: PCSTR, #[opt] szMachineName: PCSTR, #[opt] mszObjectList: *mut i8, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectsHA(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCSTR, #[opt] mszObjectList: *mut CHAR, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
+        extern fn PdhEnumObjectsHA(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCSTR, #[opt] mszObjectList: *mut i8, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectsHW(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCWSTR, #[opt] mszObjectList: *mut WCHAR, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
+        extern fn PdhEnumObjectsHW(#[opt] hDataSource: PDH_HLOG, #[opt] szMachineName: PCWSTR, #[opt] mszObjectList: *mut u16, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhEnumObjectsW(#[opt] szDataSource: PCWSTR, #[opt] szMachineName: PCWSTR, #[opt] mszObjectList: *mut WCHAR, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
+        extern fn PdhEnumObjectsW(#[opt] szDataSource: PCWSTR, #[opt] szMachineName: PCWSTR, #[opt] mszObjectList: *mut u16, #[in] #[out] pcchBufferSize: *mut u32, dwDetailLevel: u32, bRefresh: BOOL) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhExpandCounterPathA(szWildCardPath: PCSTR, #[opt] mszExpandedPathList: *mut CHAR, #[in] #[out] pcchPathListLength: *mut u32) -> PDH_STATUS;
+        extern fn PdhExpandCounterPathA(szWildCardPath: PCSTR, #[opt] mszExpandedPathList: *mut i8, #[in] #[out] pcchPathListLength: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhExpandCounterPathW(szWildCardPath: PCWSTR, #[opt] mszExpandedPathList: *mut WCHAR, #[in] #[out] pcchPathListLength: *mut u32) -> PDH_STATUS;
+        extern fn PdhExpandCounterPathW(szWildCardPath: PCWSTR, #[opt] mszExpandedPathList: *mut u16, #[in] #[out] pcchPathListLength: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhExpandWildCardPathA(#[opt] szDataSource: PCSTR, szWildCardPath: PCSTR, #[opt] mszExpandedPathList: *mut CHAR, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhExpandWildCardPathA(#[opt] szDataSource: PCSTR, szWildCardPath: PCSTR, #[opt] mszExpandedPathList: *mut i8, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhExpandWildCardPathHA(#[opt] hDataSource: PDH_HLOG, szWildCardPath: PCSTR, #[opt] mszExpandedPathList: *mut CHAR, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhExpandWildCardPathHA(#[opt] hDataSource: PDH_HLOG, szWildCardPath: PCSTR, #[opt] mszExpandedPathList: *mut i8, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhExpandWildCardPathHW(#[opt] hDataSource: PDH_HLOG, szWildCardPath: PCWSTR, #[opt] mszExpandedPathList: *mut WCHAR, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhExpandWildCardPathHW(#[opt] hDataSource: PDH_HLOG, szWildCardPath: PCWSTR, #[opt] mszExpandedPathList: *mut u16, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhExpandWildCardPathW(#[opt] szDataSource: PCWSTR, szWildCardPath: PCWSTR, #[opt] mszExpandedPathList: *mut WCHAR, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
+        extern fn PdhExpandWildCardPathW(#[opt] szDataSource: PCWSTR, szWildCardPath: PCWSTR, #[opt] mszExpandedPathList: *mut u16, #[in] #[out] pcchPathListLength: *mut u32, dwFlags: u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhFormatFromRawValue(dwCounterType: u32, dwFormat: u32, #[opt] pTimeBase: *const LONGLONG, pRawValue1: *const PDH_RAW_COUNTER, pRawValue2: *const PDH_RAW_COUNTER, pFmtValue: *mut PDH_FMT_COUNTERVALUE) -> PDH_STATUS;
+        extern fn PdhFormatFromRawValue(dwCounterType: u32, dwFormat: u32, #[opt] pTimeBase: *const i64, pRawValue1: *const PDH_RAW_COUNTER, pRawValue2: *const PDH_RAW_COUNTER, pFmtValue: *mut PDH_FMT_COUNTERVALUE) -> PDH_STATUS;
         #[library("pdh.dll")]
         extern fn PdhGetCounterInfoA(hCounter: PDH_HCOUNTER, bRetrieveExplainText: BOOLEAN, #[in] #[out] pdwBufferSize: *mut u32, #[opt] lpBuffer: *mut PDH_COUNTER_INFO_A) -> PDH_STATUS;
         #[library("pdh.dll")]
         extern fn PdhGetCounterInfoW(hCounter: PDH_HCOUNTER, bRetrieveExplainText: BOOLEAN, #[in] #[out] pdwBufferSize: *mut u32, #[opt] lpBuffer: *mut PDH_COUNTER_INFO_W) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhGetCounterTimeBase(hCounter: PDH_HCOUNTER, pTimeBase: *mut LONGLONG) -> PDH_STATUS;
+        extern fn PdhGetCounterTimeBase(hCounter: PDH_HCOUNTER, pTimeBase: *mut i64) -> PDH_STATUS;
         #[library("pdh.dll")]
         extern fn PdhGetDataSourceTimeRangeA(#[opt] szDataSource: PCSTR, pdwNumEntries: *mut u32, pInfo: *mut PDH_TIME_INFO, #[in] #[out] pdwBufferSize: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
@@ -455,7 +455,7 @@ mod Windows {
         #[library("pdh.dll")]
         extern fn PdhGetFormattedCounterValue(hCounter: PDH_HCOUNTER, dwFormat: u32, #[opt] lpdwType: *mut u32, pValue: *mut PDH_FMT_COUNTERVALUE) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhGetLogFileSize(hLog: PDH_HLOG, llSize: *mut LONGLONG) -> PDH_STATUS;
+        extern fn PdhGetLogFileSize(hLog: PDH_HLOG, llSize: *mut i64) -> PDH_STATUS;
         #[library("pdh.dll")]
         extern fn PdhGetLogSetGUID(hLog: PDH_HLOG, #[opt] pGuid: *mut GUID, #[opt] pRunId: *mut i32) -> PDH_STATUS;
         #[library("pdh.dll")]
@@ -505,7 +505,7 @@ mod Windows {
         #[library("pdh.dll")]
         extern fn PdhSelectDataSourceW(hWndOwner: HWND, dwFlags: u32, #[in] #[out] szDataSource: PWSTR, #[in] #[out] pcchBufferLength: *mut u32) -> PDH_STATUS;
         #[library("pdh.dll")]
-        extern fn PdhSetCounterScaleFactor(#[in] #[out] hCounter: PDH_HCOUNTER, lFactor: LONG) -> PDH_STATUS;
+        extern fn PdhSetCounterScaleFactor(#[in] #[out] hCounter: PDH_HCOUNTER, lFactor: i32) -> PDH_STATUS;
         #[library("pdh.dll")]
         extern fn PdhSetDefaultRealTimeDataSource(dwDataSourceId: u32) -> PDH_STATUS;
         #[library("pdh.dll")]

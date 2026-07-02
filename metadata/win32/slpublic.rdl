@@ -7,9 +7,9 @@ mod Windows {
         const ID_CAP_SLAPI: String = "slapiQueryLicenseValue";
         type PSL_SYSTEM_POLICY_INFORMATION = *mut SL_SYSTEM_POLICY_INFORMATION;
         #[library("")]
-        extern fn SLAcquireGenuineTicket(ppTicketBlob: *mut *mut void, pcbTicketBlob: *mut UINT, pwszTemplateId: PCWSTR, pwszServerUrl: PCWSTR, #[opt] pwszClientToken: PCWSTR) -> HRESULT;
+        extern fn SLAcquireGenuineTicket(ppTicketBlob: *mut *mut void, pcbTicketBlob: *mut u32, pwszTemplateId: PCWSTR, pwszServerUrl: PCWSTR, #[opt] pwszClientToken: PCWSTR) -> HRESULT;
         #[library("")]
-        extern fn SLActivateProduct(hSLC: HSLC, pProductSkuId: *const SLID, #[opt] cbAppSpecificData: UINT, #[opt] pvAppSpecificData: *const void, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, #[opt] pwszProxyServer: PCWSTR, #[opt] wProxyPort: WORD) -> HRESULT;
+        extern fn SLActivateProduct(hSLC: HSLC, pProductSkuId: *const SLID, #[opt] cbAppSpecificData: u32, #[opt] pvAppSpecificData: *const void, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, #[opt] pwszProxyServer: PCWSTR, #[opt] wProxyPort: u16) -> HRESULT;
         #[library("SLC.dll")]
         extern fn SLClose(hSLC: HSLC) -> HRESULT;
         #[library("SLC.dll")]
@@ -30,7 +30,7 @@ mod Windows {
         #[library("SLC.dll")]
         extern fn SLDepositOfflineConfirmationIdEx(hSLC: HSLC, #[opt] pProductSkuId: *const SLID, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, pwszInstallationId: PCWSTR, pwszConfirmationId: PCWSTR) -> HRESULT;
         #[library("")]
-        extern fn SLDepositStoreToken(hSLC: HSLC, cbValue: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbValue: *const BYTE) -> HRESULT;
+        extern fn SLDepositStoreToken(hSLC: HSLC, cbValue: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbValue: *const u8) -> HRESULT;
         #[library("SLC.dll")]
         extern fn SLFireEvent(hSLC: HSLC, pwszEventId: PCWSTR, pApplicationId: *const SLID) -> HRESULT;
         #[library("")]
@@ -42,47 +42,47 @@ mod Windows {
         #[library("SLC.dll")]
         extern fn SLGenerateOfflineInstallationIdEx(hSLC: HSLC, #[opt] pProductSkuId: *const SLID, #[opt] pActivationInfo: *const SL_ACTIVATION_INFO_HEADER, ppwszInstallationId: *mut PWSTR) -> HRESULT;
         #[library("")]
-        extern fn SLGetActiveLicenseInfo(hSLC: HSLC, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const SLID, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetActiveLicenseInfo(hSLC: HSLC, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const SLID, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetApplicationInformation(hSLC: HSLC, pApplicationId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetApplicationInformation(hSLC: HSLC, pApplicationId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("")]
-        extern fn SLGetApplicationPolicy(hPolicyContext: HSLP, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetApplicationPolicy(hPolicyContext: HSLP, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("")]
-        extern fn SLGetAuthenticationResult(hSLC: HSLC, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetAuthenticationResult(hSLC: HSLC, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetGenuineInformation(pQueryId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut *mut BYTE) -> HRESULT;
+        extern fn SLGetGenuineInformation(pQueryId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut *mut u8) -> HRESULT;
         #[library("")]
-        extern fn SLGetGenuineInformationEx(pAppId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut *mut BYTE) -> HRESULT;
+        extern fn SLGetGenuineInformationEx(pAppId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut *mut u8) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetInstalledProductKeyIds(hSLC: HSLC, pProductSkuId: *const SLID, pnProductKeyIds: *mut UINT, ppProductKeyIds: *mut *mut SLID) -> HRESULT;
+        extern fn SLGetInstalledProductKeyIds(hSLC: HSLC, pProductSkuId: *const SLID, pnProductKeyIds: *mut u32, ppProductKeyIds: *mut *mut SLID) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetLicense(hSLC: HSLC, pLicenseFileId: *const SLID, pcbLicenseFile: *mut UINT, ppbLicenseFile: *mut PBYTE) -> HRESULT;
+        extern fn SLGetLicense(hSLC: HSLC, pLicenseFileId: *const SLID, pcbLicenseFile: *mut u32, ppbLicenseFile: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetLicenseFileId(hSLC: HSLC, cbLicenseBlob: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbLicenseBlob: *const BYTE, pLicenseFileId: *mut SLID) -> HRESULT;
+        extern fn SLGetLicenseFileId(hSLC: HSLC, cbLicenseBlob: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbLicenseBlob: *const u8, pLicenseFileId: *mut SLID) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetLicenseInformation(hSLC: HSLC, pSLLicenseId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetLicenseInformation(hSLC: HSLC, pSLLicenseId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetLicensingStatusInformation(hSLC: HSLC, #[opt] pAppID: *const SLID, #[opt] pProductSkuId: *const SLID, #[opt] pwszRightName: PCWSTR, pnStatusCount: *mut UINT, ppLicensingStatus: *mut *mut SL_LICENSING_STATUS) -> HRESULT;
+        extern fn SLGetLicensingStatusInformation(hSLC: HSLC, #[opt] pAppID: *const SLID, #[opt] pProductSkuId: *const SLID, #[opt] pwszRightName: PCWSTR, pnStatusCount: *mut u32, ppLicensingStatus: *mut *mut SL_LICENSING_STATUS) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetPKeyId(hSLC: HSLC, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbPKeySpecificData: *const BYTE, pPKeyId: *mut SLID) -> HRESULT;
+        extern fn SLGetPKeyId(hSLC: HSLC, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbPKeySpecificData: *const u8, pPKeyId: *mut SLID) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetPKeyInformation(hSLC: HSLC, pPKeyId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetPKeyInformation(hSLC: HSLC, pPKeyId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetPolicyInformation(hSLC: HSLC, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetPolicyInformation(hSLC: HSLC, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
         extern fn SLGetPolicyInformationDWORD(hSLC: HSLC, pwszValueName: PCWSTR, pdwValue: *mut u32) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetProductSkuInformation(hSLC: HSLC, pProductSkuId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetProductSkuInformation(hSLC: HSLC, pProductSkuId: *const SLID, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("")]
         extern fn SLGetReferralInformation(hSLC: HSLC, eReferralType: SLREFERRALTYPE, pSkuOrAppId: *const SLID, pwszValueName: PCWSTR, ppwszValue: *mut PWSTR) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetSLIDList(hSLC: HSLC, eQueryIdType: SLIDTYPE, #[opt] pQueryId: *const SLID, eReturnIdType: SLIDTYPE, pnReturnIds: *mut UINT, ppReturnIds: *mut *mut SLID) -> HRESULT;
+        extern fn SLGetSLIDList(hSLC: HSLC, eQueryIdType: SLIDTYPE, #[opt] pQueryId: *const SLID, eReturnIdType: SLIDTYPE, pnReturnIds: *mut u32, ppReturnIds: *mut *mut SLID) -> HRESULT;
         #[library("")]
-        extern fn SLGetServerStatus(pwszServerURL: PCWSTR, pwszAcquisitionType: PCWSTR, #[opt] pwszProxyServer: PCWSTR, #[opt] wProxyPort: WORD, phrStatus: *mut HRESULT) -> HRESULT;
+        extern fn SLGetServerStatus(pwszServerURL: PCWSTR, pwszAcquisitionType: PCWSTR, #[opt] pwszProxyServer: PCWSTR, #[opt] wProxyPort: u16, phrStatus: *mut HRESULT) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetServiceInformation(hSLC: HSLC, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetServiceInformation(hSLC: HSLC, pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLGetWindowsInformation(pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut UINT, ppbValue: *mut PBYTE) -> HRESULT;
+        extern fn SLGetWindowsInformation(pwszValueName: PCWSTR, #[opt] peDataType: *mut SLDATATYPE, pcbValue: *mut u32, ppbValue: *mut PBYTE) -> HRESULT;
         #[library("SLC.dll")]
         extern fn SLGetWindowsInformationDWORD(pwszValueName: PCWSTR, pdwValue: *mut u32) -> HRESULT;
         type SLID = GUID;
@@ -99,11 +99,11 @@ mod Windows {
             SL_ID_LAST = 8,
         }
         #[library("SLC.dll")]
-        extern fn SLInstallLicense(hSLC: HSLC, cbLicenseBlob: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbLicenseBlob: *const BYTE, pLicenseFileId: *mut SLID) -> HRESULT;
+        extern fn SLInstallLicense(hSLC: HSLC, cbLicenseBlob: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbLicenseBlob: *const u8, pLicenseFileId: *mut SLID) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLInstallProofOfPurchase(hSLC: HSLC, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbPKeySpecificData: *const u8, pPkeyId: *mut SLID) -> HRESULT;
+        extern fn SLInstallProofOfPurchase(hSLC: HSLC, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbPKeySpecificData: *const u8, pPkeyId: *mut SLID) -> HRESULT;
         #[library("")]
-        extern fn SLInstallProofOfPurchaseEx(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbPKeySpecificData: *const u8, pPkeyId: *mut SLID) -> HRESULT;
+        extern fn SLInstallProofOfPurchaseEx(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, pwszPKeyAlgorithm: PCWSTR, pwszPKeyString: PCWSTR, cbPKeySpecificData: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbPKeySpecificData: *const u8, pPkeyId: *mut SLID) -> HRESULT;
         #[library("SLWGA.dll")]
         extern fn SLIsGenuineLocal(pAppId: *const SLID, pGenuineState: *mut SL_GENUINE_STATE, #[in] #[out] #[opt] pUIOptions: *mut SL_NONGENUINE_UI_OPTIONS) -> HRESULT;
         #[library("")]
@@ -123,9 +123,9 @@ mod Windows {
         #[library("")]
         extern fn SLPersistApplicationPolicies(pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, dwFlags: u32) -> HRESULT;
         #[library("")]
-        extern fn SLPersistRTSPayloadOverride(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pbData: *const BYTE, cbData: u32) -> HRESULT;
+        extern fn SLPersistRTSPayloadOverride(hSLC: HSLC, pApplicationId: *const SLID, #[opt] pProductSkuId: *const SLID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pbData: *const u8, cbData: u32) -> HRESULT;
         #[library("")]
-        extern fn SLQueryLicenseValueFromApp(valueName: PCWSTR, #[opt] valueType: *mut ULONG, dataBuffer: *mut void, dataSize: ULONG, resultDataSize: *mut ULONG) -> HRESULT;
+        extern fn SLQueryLicenseValueFromApp(valueName: PCWSTR, #[opt] valueType: *mut u32, dataBuffer: *mut void, dataSize: u32, resultDataSize: *mut u32) -> HRESULT;
         #[repr(i32)]
         enum SLREFERRALTYPE {
             SL_REFERRALTYPE_SKUID = 0,
@@ -139,11 +139,11 @@ mod Windows {
         #[library("SLC.dll")]
         extern fn SLRegisterEvent(#[opt] hSLC: HSLC, pwszEventId: PCWSTR, pApplicationId: *const SLID, hEvent: HANDLE) -> HRESULT;
         #[library("")]
-        extern fn SLSetAuthenticationData(hSLC: HSLC, #[opt] cbValue: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbValue: *const BYTE) -> HRESULT;
+        extern fn SLSetAuthenticationData(hSLC: HSLC, #[opt] cbValue: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbValue: *const u8) -> HRESULT;
         #[library("SLC.dll")]
         extern fn SLSetCurrentProductKey(hSLC: HSLC, pProductSkuId: *const SLID, pProductKeyId: *const SLID) -> HRESULT;
         #[library("SLC.dll")]
-        extern fn SLSetGenuineInformation(pQueryId: *const SLID, pwszValueName: PCWSTR, eDataType: SLDATATYPE, #[opt] cbValue: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbValue: *const BYTE) -> HRESULT;
+        extern fn SLSetGenuineInformation(pQueryId: *const SLID, pwszValueName: PCWSTR, eDataType: SLDATATYPE, #[opt] cbValue: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pbValue: *const u8) -> HRESULT;
         #[library("SLC.dll")]
         extern fn SLUninstallLicense(hSLC: HSLC, pLicenseFileId: *const SLID) -> HRESULT;
         #[library("SLC.dll")]
@@ -258,7 +258,7 @@ mod Windows {
             dwGraceTime: u32,
             dwTotalGraceDays: u32,
             hrReason: HRESULT,
-            qwValidityExpiration: UINT64,
+            qwValidityExpiration: u64,
         }
         struct SL_NONGENUINE_UI_OPTIONS {
             cbSize: u32,
@@ -296,7 +296,7 @@ mod Windows {
         const SL_REARM_REBOOT_REQUIRED: u32 = 1;
         struct SL_SYSTEM_POLICY_INFORMATION {
             Reserved1: [PVOID; 2],
-            Reserved2: [ULONG; 3],
+            Reserved2: [u32; 3],
         }
         const SL_SYSTEM_STATE_REBOOT_POLICY_FOUND: u32 = 1;
         const SL_SYSTEM_STATE_TAMPERED: u32 = 2;

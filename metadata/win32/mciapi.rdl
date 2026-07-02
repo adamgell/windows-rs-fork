@@ -58,7 +58,7 @@ mod Windows {
         type LPMCI_WAVE_OPEN_PARMSA = *mut MCI_WAVE_OPEN_PARMSA;
         type LPMCI_WAVE_OPEN_PARMSW = *mut MCI_WAVE_OPEN_PARMSW;
         type LPMCI_WAVE_SET_PARMS = *mut MCI_WAVE_SET_PARMS;
-        type MCIDEVICEID = UINT;
+        type MCIDEVICEID = u32;
         type MCIERROR = u32;
         const MCIERR_BAD_CONSTANT: u32 = 290;
         const MCIERR_BAD_INTEGER: u32 = 270;
@@ -221,14 +221,14 @@ mod Windows {
         struct MCI_ANIM_WINDOW_PARMSA {
             dwCallback: DWORD_PTR,
             hWnd: HWND,
-            nCmdShow: UINT,
+            nCmdShow: u32,
             lpstrText: LPCSTR,
         }
         #[packed(1)]
         struct MCI_ANIM_WINDOW_PARMSW {
             dwCallback: DWORD_PTR,
             hWnd: HWND,
-            nCmdShow: UINT,
+            nCmdShow: u32,
             lpstrText: LPCWSTR,
         }
         const MCI_ANIM_WINDOW_STATE: u32 = 262144;
@@ -449,14 +449,14 @@ mod Windows {
         struct MCI_OVLY_WINDOW_PARMSA {
             dwCallback: DWORD_PTR,
             hWnd: HWND,
-            nCmdShow: UINT,
+            nCmdShow: u32,
             lpstrText: LPCSTR,
         }
         #[packed(1)]
         struct MCI_OVLY_WINDOW_PARMSW {
             dwCallback: DWORD_PTR,
             hWnd: HWND,
-            nCmdShow: UINT,
+            nCmdShow: u32,
             lpstrText: LPCWSTR,
         }
         const MCI_OVLY_WINDOW_STATE: u32 = 262144;
@@ -587,7 +587,7 @@ mod Windows {
             lpstrReturn: LPSTR,
             dwRetSize: u32,
             dwNumber: u32,
-            wDeviceType: UINT,
+            wDeviceType: u32,
         }
         #[packed(1)]
         struct MCI_SYSINFO_PARMSW {
@@ -595,7 +595,7 @@ mod Windows {
             lpstrReturn: LPWSTR,
             dwRetSize: u32,
             dwNumber: u32,
-            wDeviceType: UINT,
+            wDeviceType: u32,
         }
         const MCI_SYSINFO_QUANTITY: u32 = 256;
         const MCI_TO: u32 = 8;
@@ -698,18 +698,18 @@ mod Windows {
             dwCallback: DWORD_PTR,
             dwTimeFormat: u32,
             dwAudio: u32,
-            wInput: UINT,
-            wOutput: UINT,
-            wFormatTag: WORD,
-            wReserved2: WORD,
-            nChannels: WORD,
-            wReserved3: WORD,
+            wInput: u32,
+            wOutput: u32,
+            wFormatTag: u16,
+            wReserved2: u16,
+            nChannels: u16,
+            wReserved3: u16,
             nSamplesPerSec: u32,
             nAvgBytesPerSec: u32,
-            nBlockAlign: WORD,
-            wReserved4: WORD,
-            wBitsPerSample: WORD,
-            wReserved5: WORD,
+            nBlockAlign: u16,
+            wReserved4: u16,
+            wBitsPerSample: u16,
+            wReserved5: u16,
         }
         const MCI_WAVE_SET_SAMPLESPERSEC: u32 = 262144;
         const MCI_WAVE_STATUS_AVGBYTESPERSEC: u32 = 16388;
@@ -774,13 +774,13 @@ mod Windows {
         type PMCI_WAVE_OPEN_PARMSA = *mut MCI_WAVE_OPEN_PARMSA;
         type PMCI_WAVE_OPEN_PARMSW = *mut MCI_WAVE_OPEN_PARMSW;
         type PMCI_WAVE_SET_PARMS = *mut MCI_WAVE_SET_PARMS;
-        extern fn YIELDPROC(mciId: MCIDEVICEID, dwYieldData: u32) -> UINT;
+        extern fn YIELDPROC(mciId: MCIDEVICEID, dwYieldData: u32) -> u32;
         #[library("WINMM.dll")]
-        extern fn mciDriverNotify(hwndCallback: HANDLE, wDeviceID: MCIDEVICEID, uStatus: UINT) -> BOOL;
+        extern fn mciDriverNotify(hwndCallback: HANDLE, wDeviceID: MCIDEVICEID, uStatus: u32) -> BOOL;
         #[library("WINMM.dll")]
-        extern fn mciDriverYield(wDeviceID: MCIDEVICEID) -> UINT;
+        extern fn mciDriverYield(wDeviceID: MCIDEVICEID) -> u32;
         #[library("WINMM.dll")]
-        extern fn mciFreeCommandResource(wTable: UINT) -> BOOL;
+        extern fn mciFreeCommandResource(wTable: u32) -> BOOL;
         #[library("WINMM.dll")]
         extern fn mciGetCreatorTask(mciId: MCIDEVICEID) -> HTASK;
         #[library("WINMM.dll")]
@@ -794,21 +794,21 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn mciGetDriverData(wDeviceID: MCIDEVICEID) -> DWORD_PTR;
         #[library("WINMM.dll")]
-        extern fn mciGetErrorStringA(mcierr: MCIERROR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PSTR, cchText: UINT) -> BOOL;
+        extern fn mciGetErrorStringA(mcierr: MCIERROR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PSTR, cchText: u32) -> BOOL;
         #[library("WINMM.dll")]
-        extern fn mciGetErrorStringW(mcierr: MCIERROR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PWSTR, cchText: UINT) -> BOOL;
+        extern fn mciGetErrorStringW(mcierr: MCIERROR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PWSTR, cchText: u32) -> BOOL;
         #[library("WINMM.dll")]
         extern fn mciGetYieldProc(mciId: MCIDEVICEID, pdwYieldData: *const u32) -> YIELDPROC;
         #[library("WINMM.dll")]
-        extern fn mciLoadCommandResource(hInstance: HANDLE, lpResName: PCWSTR, wType: UINT) -> UINT;
+        extern fn mciLoadCommandResource(hInstance: HANDLE, lpResName: PCWSTR, wType: u32) -> u32;
         #[library("WINMM.dll")]
-        extern fn mciSendCommandA(mciId: MCIDEVICEID, uMsg: UINT, #[opt] dwParam1: DWORD_PTR, #[opt] dwParam2: DWORD_PTR) -> MCIERROR;
+        extern fn mciSendCommandA(mciId: MCIDEVICEID, uMsg: u32, #[opt] dwParam1: DWORD_PTR, #[opt] dwParam2: DWORD_PTR) -> MCIERROR;
         #[library("WINMM.dll")]
-        extern fn mciSendCommandW(mciId: MCIDEVICEID, uMsg: UINT, #[opt] dwParam1: DWORD_PTR, #[opt] dwParam2: DWORD_PTR) -> MCIERROR;
+        extern fn mciSendCommandW(mciId: MCIDEVICEID, uMsg: u32, #[opt] dwParam1: DWORD_PTR, #[opt] dwParam2: DWORD_PTR) -> MCIERROR;
         #[library("WINMM.dll")]
-        extern fn mciSendStringA(lpstrCommand: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpstrReturnString: PSTR, uReturnLength: UINT, #[opt] hwndCallback: HWND) -> MCIERROR;
+        extern fn mciSendStringA(lpstrCommand: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpstrReturnString: PSTR, uReturnLength: u32, #[opt] hwndCallback: HWND) -> MCIERROR;
         #[library("WINMM.dll")]
-        extern fn mciSendStringW(lpstrCommand: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpstrReturnString: PWSTR, uReturnLength: UINT, #[opt] hwndCallback: HWND) -> MCIERROR;
+        extern fn mciSendStringW(lpstrCommand: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] #[opt] lpstrReturnString: PWSTR, uReturnLength: u32, #[opt] hwndCallback: HWND) -> MCIERROR;
         #[library("WINMM.dll")]
         extern fn mciSetDriverData(wDeviceID: MCIDEVICEID, dwData: DWORD_PTR) -> BOOL;
         #[library("WINMM.dll")]

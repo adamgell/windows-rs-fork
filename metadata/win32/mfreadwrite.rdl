@@ -12,7 +12,7 @@ mod Windows {
             fn SetInputMediaType(&self, dwStreamIndex: u32, pInputMediaType: IMFMediaType, #[opt] pEncodingParameters: IMFAttributes) -> HRESULT;
             fn BeginWriting(&self) -> HRESULT;
             fn WriteSample(&self, dwStreamIndex: u32, pSample: IMFSample) -> HRESULT;
-            fn SendStreamTick(&self, dwStreamIndex: u32, llTimestamp: LONGLONG) -> HRESULT;
+            fn SendStreamTick(&self, dwStreamIndex: u32, llTimestamp: i64) -> HRESULT;
             fn PlaceMarker(&self, dwStreamIndex: u32, pvContext: *const void) -> HRESULT;
             fn NotifyEndOfSegment(&self, dwStreamIndex: u32) -> HRESULT;
             fn Flush(&self, dwStreamIndex: u32) -> HRESULT;
@@ -47,14 +47,14 @@ mod Windows {
             fn GetCurrentMediaType(&self, dwStreamIndex: u32, ppMediaType: *mut IMFMediaType) -> HRESULT;
             fn SetCurrentMediaType(&self, dwStreamIndex: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pdwReserved: *const u32, pMediaType: IMFMediaType) -> HRESULT;
             fn SetCurrentPosition(&self, guidTimeFormat: *const GUID, varPosition: *const PROPVARIANT) -> HRESULT;
-            fn ReadSample(&self, dwStreamIndex: u32, dwControlFlags: u32, #[opt] pdwActualStreamIndex: *mut u32, #[opt] pdwStreamFlags: *mut u32, #[opt] pllTimestamp: *mut LONGLONG, #[opt] ppSample: *mut IMFSample) -> HRESULT;
+            fn ReadSample(&self, dwStreamIndex: u32, dwControlFlags: u32, #[opt] pdwActualStreamIndex: *mut u32, #[opt] pdwStreamFlags: *mut u32, #[opt] pllTimestamp: *mut i64, #[opt] ppSample: *mut IMFSample) -> HRESULT;
             fn Flush(&self, dwStreamIndex: u32) -> HRESULT;
             fn GetServiceForStream(&self, dwStreamIndex: u32, guidService: *const GUID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
             fn GetPresentationAttribute(&self, dwStreamIndex: u32, guidAttribute: *const GUID, pvarAttribute: *mut PROPVARIANT) -> HRESULT;
         }
         #[guid(0xdeec8d99_fa1d_4d82_84c2_2c8969944867)]
         interface IMFSourceReaderCallback: IUnknown {
-            fn OnReadSample(&self, hrStatus: HRESULT, dwStreamIndex: u32, dwStreamFlags: u32, llTimestamp: LONGLONG, #[opt] pSample: IMFSample) -> HRESULT;
+            fn OnReadSample(&self, hrStatus: HRESULT, dwStreamIndex: u32, dwStreamFlags: u32, llTimestamp: i64, #[opt] pSample: IMFSample) -> HRESULT;
             fn OnFlush(&self, dwStreamIndex: u32) -> HRESULT;
             fn OnEvent(&self, dwStreamIndex: u32, pEvent: IMFMediaEvent) -> HRESULT;
         }
@@ -85,17 +85,17 @@ mod Windows {
         const MF_SINK_WRITER_MEDIASINK: i32 = -1;
         struct MF_SINK_WRITER_STATISTICS {
             cb: u32,
-            llLastTimestampReceived: LONGLONG,
-            llLastTimestampEncoded: LONGLONG,
-            llLastTimestampProcessed: LONGLONG,
-            llLastStreamTickReceived: LONGLONG,
-            llLastSinkSampleRequest: LONGLONG,
-            qwNumSamplesReceived: QWORD,
-            qwNumSamplesEncoded: QWORD,
-            qwNumSamplesProcessed: QWORD,
-            qwNumStreamTicksReceived: QWORD,
+            llLastTimestampReceived: i64,
+            llLastTimestampEncoded: i64,
+            llLastTimestampProcessed: i64,
+            llLastStreamTickReceived: i64,
+            llLastSinkSampleRequest: i64,
+            qwNumSamplesReceived: u64,
+            qwNumSamplesEncoded: u64,
+            qwNumSamplesProcessed: u64,
+            qwNumStreamTicksReceived: u64,
             dwByteCountQueued: u32,
-            qwByteCountProcessed: QWORD,
+            qwByteCountProcessed: u64,
             dwNumOutstandingSinkSampleRequests: u32,
             dwAverageSampleRateReceived: u32,
             dwAverageSampleRateEncoded: u32,

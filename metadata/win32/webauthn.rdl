@@ -12,7 +12,7 @@ mod Windows {
             cbPublicKey: u32,
             pbPublicKey: PBYTE,
             pwszAuthenticatorName: PCWSTR,
-            wEncodedTunnelServerDomain: WORD,
+            wEncodedTunnelServerDomain: u16,
         }
         const CTAPCBOR_HYBRID_STORAGE_LINKED_DATA_CURRENT_VERSION: u32 = 1;
         const CTAPCBOR_HYBRID_STORAGE_LINKED_DATA_VERSION_1: u32 = 1;
@@ -50,17 +50,17 @@ mod Windows {
         type EXPERIMENTAL_PWEBAUTHN_PLUGIN_UPDATE_AUTHENTICATOR_DETAILS = *mut EXPERIMENTAL_WEBAUTHN_PLUGIN_UPDATE_AUTHENTICATOR_DETAILS;
         struct EXPERIMENTAL_WEBAUTHN_CTAPCBOR_AUTHENTICATOR_OPTIONS {
             dwVersion: u32,
-            lUp: LONG,
-            lUv: LONG,
-            lRequireResidentKey: LONG,
+            lUp: i32,
+            lUv: i32,
+            lRequireResidentKey: i32,
         }
         const EXPERIMENTAL_WEBAUTHN_CTAPCBOR_AUTHENTICATOR_OPTIONS_CURRENT_VERSION: u32 = 1;
         const EXPERIMENTAL_WEBAUTHN_CTAPCBOR_AUTHENTICATOR_OPTIONS_VERSION_1: u32 = 1;
         struct EXPERIMENTAL_WEBAUTHN_CTAPCBOR_ECC_PUBLIC_KEY {
             dwVersion: u32,
-            lKty: LONG,
-            lAlg: LONG,
-            lCrv: LONG,
+            lKty: i32,
+            lAlg: i32,
+            lCrv: i32,
             cbX: u32,
             pbX: PBYTE,
             cbY: u32,
@@ -86,8 +86,8 @@ mod Windows {
             cbHmacSecretSaltValues: u32,
             pbHmacSecretSaltValues: PBYTE,
             dwPinProtocol: u32,
-            lCredBlobExt: LONG,
-            lLargeBlobKeyExt: LONG,
+            lCredBlobExt: i32,
+            lLargeBlobKeyExt: i32,
             dwCredLargeBlobOperation: u32,
             cbCredLargeBlobCompressed: u32,
             pbCredLargeBlobCompressed: PBYTE,
@@ -101,7 +101,7 @@ mod Windows {
             WebAuthNAssertion: WEBAUTHN_ASSERTION,
             pUserInformation: PCWEBAUTHN_USER_ENTITY_INFORMATION,
             dwNumberOfCredentials: u32,
-            lUserSelected: LONG,
+            lUserSelected: i32,
             cbLargeBlobKey: u32,
             pbLargeBlobKey: PBYTE,
             cbUnsignedExtensionOutputs: u32,
@@ -133,9 +133,9 @@ mod Windows {
             fEmptyPinAuth: BOOL,
             cbPinAuth: u32,
             pbPinAuth: PBYTE,
-            lHmacSecretExt: LONG,
+            lHmacSecretExt: i32,
             pHmacSecretMcExtension: EXPERIMENTAL_PWEBAUTHN_CTAPCBOR_HMAC_SALT_EXTENSION,
-            lPrfExt: LONG,
+            lPrfExt: i32,
             cbHmacSecretSaltValues: u32,
             pbHmacSecretSaltValues: PBYTE,
             dwCredProtect: u32,
@@ -143,9 +143,9 @@ mod Windows {
             dwEnterpriseAttestation: u32,
             cbCredBlobExt: u32,
             pbCredBlobExt: PBYTE,
-            lLargeBlobKeyExt: LONG,
+            lLargeBlobKeyExt: i32,
             dwLargeBlobSupport: u32,
-            lMinPinLengthExt: LONG,
+            lMinPinLengthExt: i32,
             cbJsonExt: u32,
             pbJsonExt: PBYTE,
         }
@@ -207,13 +207,13 @@ mod Windows {
             pbAuthenticatorInfo: PBYTE,
         }
         #[library("")]
-        extern fn EXPERIMENTAL_WebAuthNDecodeGetAssertionRequest(cbEncoded: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbEncoded: *const BYTE, ppGetAssertionRequest: *mut EXPERIMENTAL_PWEBAUTHN_CTAPCBOR_GET_ASSERTION_REQUEST) -> HRESULT;
+        extern fn EXPERIMENTAL_WebAuthNDecodeGetAssertionRequest(cbEncoded: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbEncoded: *const u8, ppGetAssertionRequest: *mut EXPERIMENTAL_PWEBAUTHN_CTAPCBOR_GET_ASSERTION_REQUEST) -> HRESULT;
         #[library("")]
-        extern fn EXPERIMENTAL_WebAuthNDecodeMakeCredentialRequest(cbEncoded: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbEncoded: *const BYTE, ppMakeCredentialRequest: *mut EXPERIMENTAL_PWEBAUTHN_CTAPCBOR_MAKE_CREDENTIAL_REQUEST) -> HRESULT;
+        extern fn EXPERIMENTAL_WebAuthNDecodeMakeCredentialRequest(cbEncoded: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbEncoded: *const u8, ppMakeCredentialRequest: *mut EXPERIMENTAL_PWEBAUTHN_CTAPCBOR_MAKE_CREDENTIAL_REQUEST) -> HRESULT;
         #[library("")]
-        extern fn EXPERIMENTAL_WebAuthNEncodeGetAssertionResponse(pGetAssertionResponse: *const EXPERIMENTAL_WEBAUTHN_CTAPCBOR_GET_ASSERTION_RESPONSE, pcbResp: *mut u32, ppbResp: *mut *mut BYTE) -> HRESULT;
+        extern fn EXPERIMENTAL_WebAuthNEncodeGetAssertionResponse(pGetAssertionResponse: *const EXPERIMENTAL_WEBAUTHN_CTAPCBOR_GET_ASSERTION_RESPONSE, pcbResp: *mut u32, ppbResp: *mut *mut u8) -> HRESULT;
         #[library("")]
-        extern fn EXPERIMENTAL_WebAuthNEncodeMakeCredentialResponse(pCredentialAttestation: *const WEBAUTHN_CREDENTIAL_ATTESTATION, pcbResp: *mut u32, ppbResp: *mut *mut BYTE) -> HRESULT;
+        extern fn EXPERIMENTAL_WebAuthNEncodeMakeCredentialResponse(pCredentialAttestation: *const WEBAUTHN_CREDENTIAL_ATTESTATION, pcbResp: *mut u32, ppbResp: *mut *mut u8) -> HRESULT;
         #[library("")]
         extern fn EXPERIMENTAL_WebAuthNFreeDecodedGetAssertionRequest(#[opt] pGetAssertionRequest: *const EXPERIMENTAL_WEBAUTHN_CTAPCBOR_GET_ASSERTION_REQUEST);
         #[library("")]
@@ -241,7 +241,7 @@ mod Windows {
         #[library("")]
         extern fn EXPERIMENTAL_WebAuthNPluginGetAuthenticatorState(pwszPluginClsId: PCWSTR, pluginAuthenticatorState: *mut EXPERIMENTAL_PLUGIN_AUTHENTICATOR_STATE) -> HRESULT;
         #[library("")]
-        extern fn EXPERIMENTAL_WebAuthNPluginGetOperationSigningPublicKey(pwszPluginClsId: PCWSTR, cbOpSignPubKey: *mut u32, pbOpSignPubKey: *mut *mut BYTE) -> HRESULT;
+        extern fn EXPERIMENTAL_WebAuthNPluginGetOperationSigningPublicKey(pwszPluginClsId: PCWSTR, cbOpSignPubKey: *mut u32, pbOpSignPubKey: *mut *mut u8) -> HRESULT;
         #[library("")]
         extern fn EXPERIMENTAL_WebAuthNPluginPerformUv(pPluginPerformUv: *const EXPERIMENTAL_WEBAUTHN_PLUGIN_PERFORM_UV, ppPluginPerformUvRespose: *mut EXPERIMENTAL_PWEBAUTHN_PLUGIN_PERFORM_UV_RESPONSE) -> HRESULT;
         #[library("")]
@@ -478,7 +478,7 @@ mod Windows {
         struct WEBAUTHN_COMMON_ATTESTATION {
             dwVersion: u32,
             pwszAlg: PCWSTR,
-            lAlg: LONG,
+            lAlg: i32,
             cbSignature: u32,
             pbSignature: PBYTE,
             cX5c: u32,
@@ -502,7 +502,7 @@ mod Windows {
         struct WEBAUTHN_COSE_CREDENTIAL_PARAMETER {
             dwVersion: u32,
             pwszCredentialType: LPCWSTR,
-            lAlg: LONG,
+            lAlg: i32,
         }
         struct WEBAUTHN_COSE_CREDENTIAL_PARAMETERS {
             cCredentialParameters: u32,
@@ -734,7 +734,7 @@ mod Windows {
         #[library("webauthn.dll")]
         extern fn WebAuthNCancelCurrentOperation(pCancellationId: *const GUID) -> HRESULT;
         #[library("webauthn.dll")]
-        extern fn WebAuthNDeletePlatformCredential(cbCredentialId: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbCredentialId: *const BYTE) -> HRESULT;
+        extern fn WebAuthNDeletePlatformCredential(cbCredentialId: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbCredentialId: *const u8) -> HRESULT;
         #[library("webauthn.dll")]
         extern fn WebAuthNFreeAssertion(pWebAuthNAssertion: *const WEBAUTHN_ASSERTION);
         #[library("webauthn.dll")]

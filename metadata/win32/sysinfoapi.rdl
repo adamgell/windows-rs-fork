@@ -23,7 +23,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn DnsHostnameToComputerNameExW(Hostname: PCWSTR, ComputerName: PWSTR, #[in] #[out] nSize: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn EnumSystemFirmwareTables(FirmwareTableProviderSignature: u32, pFirmwareTableEnumBuffer: *mut void, BufferSize: u32) -> UINT;
+        extern fn EnumSystemFirmwareTables(FirmwareTableProviderSignature: u32, pFirmwareTableEnumBuffer: *mut void, BufferSize: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetComputerNameExA(NameType: COMPUTER_NAME_FORMAT, lpBuffer: PSTR, #[in] #[out] nSize: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -45,19 +45,19 @@ mod Windows {
         #[library("")]
         extern fn GetOsSafeBootMode(Flags: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetPhysicallyInstalledSystemMemory(TotalMemoryInKilobytes: *mut ULONGLONG) -> BOOL;
+        extern fn GetPhysicallyInstalledSystemMemory(TotalMemoryInKilobytes: *mut u64) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessorSystemCycleTime(Group: USHORT, Buffer: *mut SYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION, #[in] #[out] ReturnedLength: *mut u32) -> BOOL;
+        extern fn GetProcessorSystemCycleTime(Group: u16, Buffer: *mut SYSTEM_PROCESSOR_CYCLE_TIME_INFORMATION, #[in] #[out] ReturnedLength: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetProductInfo(dwOSMajorVersion: u32, dwOSMinorVersion: u32, dwSpMajorVersion: u32, dwSpMinorVersion: u32, pdwReturnedProductType: *mut u32) -> BOOL;
         #[library("")]
-        extern fn GetRuntimeAttestationReport(#[opt] Nonce: *const UCHAR, PackageVersion: UINT16, ReportTypesBitmap: UINT64, ReportBuffer: *mut void, #[in] #[out] ReportBufferSize: *mut u32) -> BOOL;
+        extern fn GetRuntimeAttestationReport(#[opt] Nonce: *const u8, PackageVersion: u16, ReportTypesBitmap: u64, ReportBuffer: *mut void, #[in] #[out] ReportBufferSize: *mut u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetSystemDirectoryA(lpBuffer: PSTR, uSize: UINT) -> UINT;
+        extern fn GetSystemDirectoryA(lpBuffer: PSTR, uSize: u32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetSystemDirectoryW(lpBuffer: PWSTR, uSize: UINT) -> UINT;
+        extern fn GetSystemDirectoryW(lpBuffer: PWSTR, uSize: u32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetSystemFirmwareTable(FirmwareTableProviderSignature: u32, FirmwareTableID: u32, pFirmwareTableBuffer: *mut void, BufferSize: u32) -> UINT;
+        extern fn GetSystemFirmwareTable(FirmwareTableProviderSignature: u32, FirmwareTableID: u32, pFirmwareTableBuffer: *mut void, BufferSize: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetSystemInfo(lpSystemInfo: *mut SYSTEM_INFO);
         #[library("")]
@@ -73,13 +73,13 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetSystemTimePreciseAsFileTime(lpSystemTimeAsFileTime: *mut FILETIME);
         #[library("KERNEL32.dll")]
-        extern fn GetSystemWindowsDirectoryA(lpBuffer: PSTR, uSize: UINT) -> UINT;
+        extern fn GetSystemWindowsDirectoryA(lpBuffer: PSTR, uSize: u32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetSystemWindowsDirectoryW(lpBuffer: PWSTR, uSize: UINT) -> UINT;
+        extern fn GetSystemWindowsDirectoryW(lpBuffer: PWSTR, uSize: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetTickCount() -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetTickCount64() -> ULONGLONG;
+        extern fn GetTickCount64() -> u64;
         #[library("KERNEL32.dll")]
         extern fn GetVersion() -> u32;
         #[library("KERNEL32.dll")]
@@ -87,9 +87,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetVersionExW(#[in] #[out] lpVersionInformation: *mut OSVERSIONINFOW) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetWindowsDirectoryA(lpBuffer: PSTR, uSize: UINT) -> UINT;
+        extern fn GetWindowsDirectoryA(lpBuffer: PSTR, uSize: u32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetWindowsDirectoryW(lpBuffer: PWSTR, uSize: UINT) -> UINT;
+        extern fn GetWindowsDirectoryW(lpBuffer: PWSTR, uSize: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GlobalMemoryStatusEx(lpBuffer: *mut MEMORYSTATUSEX) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -114,8 +114,8 @@ mod Windows {
             Anonymous: union {
                 dwOemId: u32,
                 Anonymous: struct {
-                    wProcessorArchitecture: WORD,
-                    wReserved: WORD,
+                    wProcessorArchitecture: u16,
+                    wReserved: u16,
                 },
             },
             dwPageSize: u32,
@@ -125,8 +125,8 @@ mod Windows {
             dwNumberOfProcessors: u32,
             dwProcessorType: u32,
             dwAllocationGranularity: u32,
-            wProcessorLevel: WORD,
-            wProcessorRevision: WORD,
+            wProcessorLevel: u16,
+            wProcessorRevision: u16,
         }
         #[library("KERNEL32.dll")]
         extern fn SetComputerNameA(lpComputerName: PCSTR) -> BOOL;
@@ -145,7 +145,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetSystemTimeAdjustment(dwTimeAdjustment: u32, bTimeAdjustmentDisabled: BOOL) -> BOOL;
         #[library("")]
-        extern fn SetSystemTimeAdjustmentPrecise(dwTimeAdjustment: DWORD64, bTimeAdjustmentDisabled: BOOL) -> BOOL;
+        extern fn SetSystemTimeAdjustmentPrecise(dwTimeAdjustment: u64, bTimeAdjustmentDisabled: BOOL) -> BOOL;
         const USER_CET_ENVIRONMENT_SGX2_ENCLAVE: u32 = 2;
         const USER_CET_ENVIRONMENT_VBS_BASIC_ENCLAVE: u32 = 17;
         const USER_CET_ENVIRONMENT_VBS_ENCLAVE: u32 = 16;

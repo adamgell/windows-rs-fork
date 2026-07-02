@@ -11,7 +11,7 @@ mod Windows {
             dwVersion: u32,
             ConnID: HCONN,
             dwHttpStatusCode: u32,
-            lpszLogData: [CHAR; 80],
+            lpszLogData: [i8; 80],
             lpszMethod: LPSTR,
             lpszQueryString: LPSTR,
             lpszPathInfo: LPSTR,
@@ -33,8 +33,8 @@ mod Windows {
         const HSE_APP_FLAG_ISOLATED_OOP: u32 = 1;
         const HSE_APP_FLAG_POOLED_OOP: u32 = 2;
         struct HSE_CUSTOM_ERROR_INFO {
-            pszStatus: *mut CHAR,
-            uHttpSubError: USHORT,
+            pszStatus: *mut i8,
+            uHttpSubError: u16,
             fAsync: BOOL,
         }
         struct HSE_EXEC_UNICODE_URL_INFO {
@@ -69,8 +69,8 @@ mod Windows {
         const HSE_EXEC_URL_NO_HEADERS: u32 = 2;
         const HSE_EXEC_URL_SSI_CMD: u32 = 64;
         struct HSE_EXEC_URL_STATUS {
-            uHttpStatusCode: USHORT,
-            uHttpSubStatus: USHORT,
+            uHttpStatusCode: u16,
+            uHttpSubStatus: u16,
             dwWin32Error: u32,
         }
         struct HSE_EXEC_URL_USER_INFO {
@@ -165,12 +165,12 @@ mod Windows {
         }
         struct HSE_TRACE_INFO {
             fTraceRequest: BOOL,
-            TraceContextId: [BYTE; 16],
+            TraceContextId: [u8; 16],
             dwReserved1: u32,
             dwReserved2: u32,
         }
         struct HSE_UNICODE_URL_MAPEX_INFO {
-            lpszPath: [WCHAR; 260],
+            lpszPath: [u16; 260],
             dwFlags: u32,
             cchMatchingPath: u32,
             cchMatchingURL: u32,
@@ -187,7 +187,7 @@ mod Windows {
         const HSE_URL_FLAGS_SSL128: u32 = 256;
         const HSE_URL_FLAGS_WRITE: u32 = 2;
         struct HSE_URL_MAPEX_INFO {
-            lpszPath: [CHAR; 260],
+            lpszPath: [i8; 260],
             dwFlags: u32,
             cchMatchingPath: u32,
             cchMatchingURL: u32,
@@ -197,15 +197,15 @@ mod Windows {
         struct HSE_VECTOR_ELEMENT {
             ElementType: u32,
             pvContext: PVOID,
-            cbOffset: ULONGLONG,
-            cbSize: ULONGLONG,
+            cbOffset: u64,
+            cbSize: u64,
         }
         const HSE_VECTOR_ELEMENT_TYPE_FILE_HANDLE: u32 = 1;
         const HSE_VECTOR_ELEMENT_TYPE_MEMORY_BUFFER: u32 = 0;
         const HSE_VERSION: u32 = 524288;
         struct HSE_VERSION_INFO {
             dwExtensionVersion: u32,
-            lpszExtensionDesc: [CHAR; 256],
+            lpszExtensionDesc: [i8; 256],
         }
         const HSE_VERSION_MAJOR: u32 = 8;
         const HSE_VERSION_MINOR: u32 = 0;
@@ -228,7 +228,7 @@ mod Windows {
         type LPHSE_VECTOR_ELEMENT = *mut HSE_VECTOR_ELEMENT;
         type LPHSE_VERSION_INFO = *mut HSE_VERSION_INFO;
         extern fn PFN_GETEXTENSIONVERSION(pVer: *mut HSE_VERSION_INFO) -> BOOL;
-        extern fn PFN_HSE_CACHE_INVALIDATION_CALLBACK(pszUrl: *mut WCHAR) -> HRESULT;
+        extern fn PFN_HSE_CACHE_INVALIDATION_CALLBACK(pszUrl: *mut u16) -> HRESULT;
         extern fn PFN_HSE_GET_PROTOCOL_MANAGER_CUSTOM_INTERFACE_CALLBACK(pszProtocolManagerDll: LPCWSTR, pszProtocolManagerDllInitFunction: LPCWSTR, dwCustomInterfaceId: u32, ppCustomInterface: *mut PVOID) -> HRESULT;
         extern fn PFN_HSE_IO_COMPLETION(pECB: *mut EXTENSION_CONTROL_BLOCK, pContext: PVOID, cbIO: u32, dwError: u32);
         extern fn PFN_HTTPEXTENSIONPROC(pECB: *mut EXTENSION_CONTROL_BLOCK) -> u32;

@@ -36,7 +36,7 @@ mod Windows {
         const CREATE_ALWAYS: u32 = 2;
         const CREATE_NEW: u32 = 1;
         #[library("KERNEL32.dll")]
-        extern fn CompareFileTime(lpFileTime1: *const FILETIME, lpFileTime2: *const FILETIME) -> LONG;
+        extern fn CompareFileTime(lpFileTime1: *const FILETIME, lpFileTime2: *const FILETIME) -> i32;
         #[library("KERNEL32.dll")]
         extern fn CreateDirectory2A(lpPathName: PCSTR, dwDesiredAccess: u32, dwShareMode: u32, DirectoryFlags: DIRECTORY_FLAGS, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES) -> HANDLE;
         #[library("KERNEL32.dll")]
@@ -60,17 +60,17 @@ mod Windows {
             DIRECTORY_FLAGS_DISALLOW_PATH_REDIRECTS = 1,
         }
         struct DISK_SPACE_INFORMATION {
-            ActualTotalAllocationUnits: ULONGLONG,
-            ActualAvailableAllocationUnits: ULONGLONG,
-            ActualPoolUnavailableAllocationUnits: ULONGLONG,
-            CallerTotalAllocationUnits: ULONGLONG,
-            CallerAvailableAllocationUnits: ULONGLONG,
-            CallerPoolUnavailableAllocationUnits: ULONGLONG,
-            UsedAllocationUnits: ULONGLONG,
-            TotalReservedAllocationUnits: ULONGLONG,
-            VolumeStorageReserveAllocationUnits: ULONGLONG,
-            AvailableCommittedAllocationUnits: ULONGLONG,
-            PoolAvailableAllocationUnits: ULONGLONG,
+            ActualTotalAllocationUnits: u64,
+            ActualAvailableAllocationUnits: u64,
+            ActualPoolUnavailableAllocationUnits: u64,
+            CallerTotalAllocationUnits: u64,
+            CallerAvailableAllocationUnits: u64,
+            CallerPoolUnavailableAllocationUnits: u64,
+            UsedAllocationUnits: u64,
+            TotalReservedAllocationUnits: u64,
+            VolumeStorageReserveAllocationUnits: u64,
+            AvailableCommittedAllocationUnits: u64,
+            PoolAvailableAllocationUnits: u64,
             SectorsPerAllocationUnit: u32,
             BytesPerSector: u32,
         }
@@ -143,9 +143,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetDiskSpaceInformationW(#[opt] rootPath: PCWSTR, diskSpaceInfo: *mut DISK_SPACE_INFORMATION) -> HRESULT;
         #[library("KERNEL32.dll")]
-        extern fn GetDriveTypeA(#[opt] lpRootPathName: PCSTR) -> UINT;
+        extern fn GetDriveTypeA(#[opt] lpRootPathName: PCSTR) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetDriveTypeW(#[opt] lpRootPathName: PCWSTR) -> UINT;
+        extern fn GetDriveTypeW(#[opt] lpRootPathName: PCWSTR) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetFileAttributesA(lpFileName: PCSTR) -> u32;
         #[library("KERNEL32.dll")]
@@ -183,9 +183,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetShortPathNameW(lpszLongPath: PCWSTR, lpszShortPath: PWSTR, cchBuffer: u32) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetTempFileNameA(lpPathName: PCSTR, lpPrefixString: PCSTR, uUnique: UINT, #[out] lpTempFileName: PSTR) -> UINT;
+        extern fn GetTempFileNameA(lpPathName: PCSTR, lpPrefixString: PCSTR, uUnique: u32, #[out] lpTempFileName: PSTR) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetTempFileNameW(lpPathName: PCWSTR, lpPrefixString: PCWSTR, uUnique: UINT, #[out] lpTempFileName: PWSTR) -> UINT;
+        extern fn GetTempFileNameW(lpPathName: PCWSTR, lpPrefixString: PCWSTR, uUnique: u32, #[out] lpTempFileName: PWSTR) -> u32;
         #[library("KERNEL32.dll")]
         extern fn GetTempPath2A(BufferLength: u32, Buffer: PSTR) -> u32;
         #[library("KERNEL32.dll")]
@@ -205,7 +205,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetVolumePathNameW(lpszFileName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpszVolumePathName: PWSTR, cchBufferLength: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetVolumePathNamesForVolumeNameW(lpszVolumeName: PCWSTR, lpszVolumePathNames: *mut WCHAR, cchBufferLength: u32, lpcchReturnLength: *mut u32) -> BOOL;
+        extern fn GetVolumePathNamesForVolumeNameW(lpszVolumeName: PCWSTR, lpszVolumePathNames: *mut u16, cchBufferLength: u32, lpcchReturnLength: *mut u32) -> BOOL;
         const INVALID_FILE_ATTRIBUTES: u32 = 4294967295;
         const INVALID_FILE_SIZE: u32 = 4294967295;
         const INVALID_SET_FILE_POINTER: u32 = 4294967295;
@@ -259,15 +259,15 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetFileInformationByHandle(hFile: HANDLE, FileInformationClass: FILE_INFO_BY_HANDLE_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpFileInformation: *const void, dwBufferSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetFileIoOverlappedRange(FileHandle: HANDLE, OverlappedRangeStart: *const UCHAR, Length: ULONG) -> BOOL;
+        extern fn SetFileIoOverlappedRange(FileHandle: HANDLE, OverlappedRangeStart: *const u8, Length: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetFilePointer(hFile: HANDLE, lDistanceToMove: LONG, #[in] #[out] #[opt] lpDistanceToMoveHigh: *mut LONG, dwMoveMethod: u32) -> u32;
+        extern fn SetFilePointer(hFile: HANDLE, lDistanceToMove: i32, #[in] #[out] #[opt] lpDistanceToMoveHigh: *mut i32, dwMoveMethod: u32) -> u32;
         #[library("KERNEL32.dll")]
         extern fn SetFilePointerEx(hFile: HANDLE, liDistanceToMove: LARGE_INTEGER, #[opt] lpNewFilePointer: *mut LARGE_INTEGER, dwMoveMethod: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetFileTime(hFile: HANDLE, #[opt] lpCreationTime: *const FILETIME, #[opt] lpLastAccessTime: *const FILETIME, #[opt] lpLastWriteTime: *const FILETIME) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetFileValidData(hFile: HANDLE, ValidDataLength: LONGLONG) -> BOOL;
+        extern fn SetFileValidData(hFile: HANDLE, ValidDataLength: i64) -> BOOL;
         const TRUNCATE_EXISTING: u32 = 5;
         #[library("KERNEL32.dll")]
         extern fn UnlockFile(hFile: HANDLE, dwFileOffsetLow: u32, dwFileOffsetHigh: u32, nNumberOfBytesToUnlockLow: u32, nNumberOfBytesToUnlockHigh: u32) -> BOOL;
@@ -283,7 +283,7 @@ mod Windows {
         }
         struct WIN32_FIND_STREAM_DATA {
             StreamSize: LARGE_INTEGER,
-            cStreamName: [WCHAR; 296],
+            cStreamName: [u16; 296],
         }
         #[library("KERNEL32.dll")]
         extern fn WriteFile(hFile: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] lpBuffer: *const void, nNumberOfBytesToWrite: u32, #[opt] lpNumberOfBytesWritten: *mut u32, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED) -> BOOL;

@@ -10,40 +10,40 @@ mod Windows {
         }
         type LSA_LOOKUP_HANDLE = PVOID;
         struct LSA_OBJECT_ATTRIBUTES {
-            Length: ULONG,
+            Length: u32,
             RootDirectory: HANDLE,
             ObjectName: PLSA_UNICODE_STRING,
-            Attributes: ULONG,
+            Attributes: u32,
             SecurityDescriptor: PVOID,
             SecurityQualityOfService: PVOID,
         }
         struct LSA_REFERENCED_DOMAIN_LIST {
-            Entries: ULONG,
+            Entries: u32,
             Domains: PLSA_TRUST_INFORMATION,
         }
         struct LSA_STRING {
-            Length: USHORT,
-            MaximumLength: USHORT,
+            Length: u16,
+            MaximumLength: u16,
             Buffer: PCHAR,
         }
         struct LSA_TRANSLATED_NAME {
             Use: SID_NAME_USE,
             Name: LSA_UNICODE_STRING,
-            DomainIndex: LONG,
+            DomainIndex: i32,
         }
         struct LSA_TRANSLATED_SID2 {
             Use: SID_NAME_USE,
             Sid: PSID,
-            DomainIndex: LONG,
-            Flags: ULONG,
+            DomainIndex: i32,
+            Flags: u32,
         }
         struct LSA_TRUST_INFORMATION {
             Name: LSA_UNICODE_STRING,
             Sid: PSID,
         }
         struct LSA_UNICODE_STRING {
-            Length: USHORT,
-            MaximumLength: USHORT,
+            Length: u16,
+            MaximumLength: u16,
             Buffer: PWSTR,
         }
         #[library("")]
@@ -55,9 +55,9 @@ mod Windows {
         #[library("")]
         extern "C" fn LsaLookupOpenLocalPolicy(ObjectAttributes: *const LSA_OBJECT_ATTRIBUTES, AccessMask: ACCESS_MASK, #[in] #[out] PolicyHandle: *mut PVOID) -> NTSTATUS;
         #[library("")]
-        extern "C" fn LsaLookupTranslateNames(PolicyHandle: LSA_LOOKUP_HANDLE, Flags: ULONG, Count: ULONG, Names: *const LSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID2) -> NTSTATUS;
+        extern "C" fn LsaLookupTranslateNames(PolicyHandle: LSA_LOOKUP_HANDLE, Flags: u32, Count: u32, Names: *const LSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID2) -> NTSTATUS;
         #[library("")]
-        extern "C" fn LsaLookupTranslateSids(PolicyHandle: LSA_LOOKUP_HANDLE, Count: ULONG, Sids: *const PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
+        extern "C" fn LsaLookupTranslateSids(PolicyHandle: LSA_LOOKUP_HANDLE, Count: u32, Sids: *const PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
         type PLSA_LOOKUP_DOMAIN_INFO_CLASS = *mut LSA_LOOKUP_DOMAIN_INFO_CLASS;
         type PLSA_LOOKUP_HANDLE = *mut PVOID;
         type PLSA_OBJECT_ATTRIBUTES = *mut LSA_OBJECT_ATTRIBUTES;

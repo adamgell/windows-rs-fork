@@ -402,10 +402,10 @@ mod Windows {
         }
         struct DS_REPL_OPW {
             ftimeEnqueued: FILETIME,
-            ulSerialNumber: ULONG,
-            ulPriority: ULONG,
+            ulSerialNumber: u32,
+            ulPriority: u32,
             OpType: DS_REPL_OP_TYPE,
-            ulOptions: ULONG,
+            ulOptions: u32,
             pszNamingContext: LPWSTR,
             pszDsaDN: LPWSTR,
             pszDsaAddress: LPWSTR,
@@ -414,10 +414,10 @@ mod Windows {
         }
         struct DS_REPL_OPW_BLOB {
             ftimeEnqueued: FILETIME,
-            ulSerialNumber: ULONG,
-            ulPriority: ULONG,
+            ulSerialNumber: u32,
+            ulPriority: u32,
             OpType: DS_REPL_OP_TYPE,
-            ulOptions: ULONG,
+            ulOptions: u32,
             oszNamingContext: u32,
             oszDsaDN: u32,
             oszDsaAddress: u32,
@@ -451,7 +451,7 @@ mod Windows {
             pszAttributeName: LPWSTR,
             pszObjectDn: LPWSTR,
             cbData: u32,
-            pbData: *mut BYTE,
+            pbData: *mut u8,
             ftimeDeleted: FILETIME,
             ftimeCreated: FILETIME,
             dwVersion: u32,
@@ -464,7 +464,7 @@ mod Windows {
             pszAttributeName: LPWSTR,
             pszObjectDn: LPWSTR,
             cbData: u32,
-            pbData: *mut BYTE,
+            pbData: *mut u8,
             ftimeDeleted: FILETIME,
             ftimeCreated: FILETIME,
             dwVersion: u32,
@@ -509,7 +509,7 @@ mod Windows {
             pszAttributeName: LPWSTR,
             pszObjectDn: LPWSTR,
             cbData: u32,
-            pbData: *mut BYTE,
+            pbData: *mut u8,
             ftimeDeleted: FILETIME,
             ftimeCreated: FILETIME,
             dwVersion: u32,
@@ -689,7 +689,7 @@ mod Windows {
         #[library("NTDSAPI.dll")]
         extern fn DsBindWithSpnW(#[opt] DomainControllerName: PCWSTR, #[opt] DnsDomainName: PCWSTR, #[opt] AuthIdentity: RPC_AUTH_IDENTITY_HANDLE, #[opt] ServicePrincipalName: PCWSTR, phDS: *mut HANDLE) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsBindingSetTimeout(hDS: HANDLE, cTimeoutSecs: ULONG) -> u32;
+        extern fn DsBindingSetTimeout(hDS: HANDLE, cTimeoutSecs: u32) -> u32;
         #[library("NTDSAPI.dll")]
         extern fn DsClientMakeSpnForTargetServerA(ServiceClass: PCSTR, ServiceName: PCSTR, #[in] #[out] pcSpnLength: *mut u32, pszSpn: PSTR) -> u32;
         #[library("NTDSAPI.dll")]
@@ -721,9 +721,9 @@ mod Windows {
         #[library("NTDSAPI.dll")]
         extern fn DsGetDomainControllerInfoW(hDs: HANDLE, DomainName: PCWSTR, InfoLevel: u32, pcOut: *mut u32, ppInfo: *mut *mut void) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsGetSpnA(ServiceType: DS_SPN_NAME_TYPE, ServiceClass: PCSTR, #[opt] ServiceName: PCSTR, InstancePort: USHORT, cInstanceNames: USHORT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstanceNames: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstancePorts: *const USHORT, pcSpn: *mut u32, prpszSpn: *mut *mut LPSTR) -> u32;
+        extern fn DsGetSpnA(ServiceType: DS_SPN_NAME_TYPE, ServiceClass: PCSTR, #[opt] ServiceName: PCSTR, InstancePort: u16, cInstanceNames: u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstanceNames: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstancePorts: *const u16, pcSpn: *mut u32, prpszSpn: *mut *mut LPSTR) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsGetSpnW(ServiceType: DS_SPN_NAME_TYPE, ServiceClass: PCWSTR, #[opt] ServiceName: PCWSTR, InstancePort: USHORT, cInstanceNames: USHORT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstanceNames: *const LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstancePorts: *const USHORT, pcSpn: *mut u32, prpszSpn: *mut *mut LPWSTR) -> u32;
+        extern fn DsGetSpnW(ServiceType: DS_SPN_NAME_TYPE, ServiceClass: PCWSTR, #[opt] ServiceName: PCWSTR, InstancePort: u16, cInstanceNames: u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstanceNames: *const LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInstancePorts: *const u16, pcSpn: *mut u32, prpszSpn: *mut *mut LPWSTR) -> u32;
         #[library("NTDSAPI.dll")]
         extern fn DsInheritSecurityIdentityA(hDS: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: u32, SrcPrincipal: PCSTR, DstPrincipal: PCSTR) -> u32;
         #[library("NTDSAPI.dll")]
@@ -781,9 +781,9 @@ mod Windows {
         #[library("NTDSAPI.dll")]
         extern fn DsReplicaConsistencyCheck(hDS: HANDLE, TaskID: DS_KCC_TASKID, dwFlags: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaDelA(hDS: HANDLE, NameContext: PCSTR, DsaSrc: PCSTR, Options: ULONG) -> u32;
+        extern fn DsReplicaDelA(hDS: HANDLE, NameContext: PCSTR, DsaSrc: PCSTR, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaDelW(hDS: HANDLE, NameContext: PCWSTR, DsaSrc: PCWSTR, Options: ULONG) -> u32;
+        extern fn DsReplicaDelW(hDS: HANDLE, NameContext: PCWSTR, DsaSrc: PCWSTR, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
         extern fn DsReplicaFreeInfo(InfoType: DS_REPL_INFO_TYPE, pInfo: *const void);
         #[library("NTDSAPI.dll")]
@@ -795,21 +795,21 @@ mod Windows {
         #[library("NTDSAPI.dll")]
         extern fn DsReplicaModifyW(hDS: HANDLE, NameContext: PCWSTR, #[opt] pUuidSourceDsa: *const UUID, #[Windows::Win32::Foundation::Metadata::Reserved] TransportDn: PCWSTR, SourceDsaAddress: PCWSTR, #[opt] pSchedule: *const SCHEDULE, ReplicaFlags: u32, ModifyFields: u32, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaSyncA(hDS: HANDLE, NameContext: PCSTR, pUuidDsaSrc: *const UUID, Options: ULONG) -> u32;
+        extern fn DsReplicaSyncA(hDS: HANDLE, NameContext: PCSTR, pUuidDsaSrc: *const UUID, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaSyncAllA(hDS: HANDLE, pszNameContext: PCSTR, ulFlags: ULONG, pFnCallBack: *mut u8, #[opt] pCallbackData: *const void, pErrors: *mut *mut PDS_REPSYNCALL_ERRINFOA) -> u32;
+        extern fn DsReplicaSyncAllA(hDS: HANDLE, pszNameContext: PCSTR, ulFlags: u32, pFnCallBack: *mut u8, #[opt] pCallbackData: *const void, pErrors: *mut *mut PDS_REPSYNCALL_ERRINFOA) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaSyncAllW(hDS: HANDLE, pszNameContext: PCWSTR, ulFlags: ULONG, pFnCallBack: *mut u8, #[opt] pCallbackData: *const void, pErrors: *mut *mut PDS_REPSYNCALL_ERRINFOW) -> u32;
+        extern fn DsReplicaSyncAllW(hDS: HANDLE, pszNameContext: PCWSTR, ulFlags: u32, pFnCallBack: *mut u8, #[opt] pCallbackData: *const void, pErrors: *mut *mut PDS_REPSYNCALL_ERRINFOW) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaSyncW(hDS: HANDLE, NameContext: PCWSTR, pUuidDsaSrc: *const UUID, Options: ULONG) -> u32;
+        extern fn DsReplicaSyncW(hDS: HANDLE, NameContext: PCWSTR, pUuidDsaSrc: *const UUID, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaUpdateRefsA(hDS: HANDLE, NameContext: PCSTR, DsaDest: PCSTR, pUuidDsaDest: *const UUID, Options: ULONG) -> u32;
+        extern fn DsReplicaUpdateRefsA(hDS: HANDLE, NameContext: PCSTR, DsaDest: PCSTR, pUuidDsaDest: *const UUID, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaUpdateRefsW(hDS: HANDLE, NameContext: PCWSTR, DsaDest: PCWSTR, pUuidDsaDest: *const UUID, Options: ULONG) -> u32;
+        extern fn DsReplicaUpdateRefsW(hDS: HANDLE, NameContext: PCWSTR, DsaDest: PCWSTR, pUuidDsaDest: *const UUID, Options: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaVerifyObjectsA(hDS: HANDLE, NameContext: PCSTR, pUuidDsaSrc: *const UUID, ulOptions: ULONG) -> u32;
+        extern fn DsReplicaVerifyObjectsA(hDS: HANDLE, NameContext: PCSTR, pUuidDsaSrc: *const UUID, ulOptions: u32) -> u32;
         #[library("NTDSAPI.dll")]
-        extern fn DsReplicaVerifyObjectsW(hDS: HANDLE, NameContext: PCWSTR, pUuidDsaSrc: *const UUID, ulOptions: ULONG) -> u32;
+        extern fn DsReplicaVerifyObjectsW(hDS: HANDLE, NameContext: PCWSTR, pUuidDsaSrc: *const UUID, ulOptions: u32) -> u32;
         #[library("NTDSAPI.dll")]
         extern fn DsServerRegisterSpnA(Operation: DS_SPN_WRITE_OP, ServiceClass: PCSTR, #[opt] UserObjectDN: PCSTR) -> u32;
         #[library("NTDSAPI.dll")]

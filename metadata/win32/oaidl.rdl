@@ -3,7 +3,7 @@ mod Windows {
     mod Win32 {
         struct ARRAYDESC {
             tdescElem: TYPEDESC,
-            cDims: USHORT,
+            cDims: u16,
             rgbounds: [SAFEARRAYBOUND; 1],
         }
         union BINDPTR {
@@ -91,7 +91,7 @@ mod Windows {
             DESCKIND_IMPLICITAPPOBJ = 4,
             DESCKIND_MAX = 5,
         }
-        type DISPID = LONG;
+        type DISPID = i32;
         const DISPID_COLLECT: i32 = -8;
         const DISPID_CONSTRUCTOR: i32 = -6;
         const DISPID_DESTRUCTOR: i32 = -7;
@@ -103,8 +103,8 @@ mod Windows {
         struct DISPPARAMS {
             rgvarg: *mut VARIANTARG,
             rgdispidNamedArgs: *mut DISPID,
-            cArgs: UINT,
-            cNamedArgs: UINT,
+            cArgs: u32,
+            cNamedArgs: u32,
         }
         struct ELEMDESC {
             tdesc: TYPEDESC,
@@ -114,8 +114,8 @@ mod Windows {
             },
         }
         struct EXCEPINFO {
-            wCode: WORD,
-            wReserved: WORD,
+            wCode: u16,
+            wReserved: u16,
             bstrSource: BSTR,
             bstrDescription: BSTR,
             bstrHelpFile: BSTR,
@@ -143,12 +143,12 @@ mod Windows {
             funckind: FUNCKIND,
             invkind: INVOKEKIND,
             callconv: CALLCONV,
-            cParams: SHORT,
-            cParamsOpt: SHORT,
-            oVft: SHORT,
-            cScodes: SHORT,
+            cParams: i16,
+            cParamsOpt: i16,
+            oVft: i16,
+            cScodes: i16,
             elemdescFunc: ELEMDESC,
-            wFuncFlags: WORD,
+            wFuncFlags: u16,
         }
         #[repr(i32)]
         enum FUNCFLAGS {
@@ -186,44 +186,44 @@ mod Windows {
         #[guid(0x00020405_0000_0000_c000_000000000046)]
         interface ICreateTypeInfo: IUnknown {
             fn SetGuid(&self, guid: *const GUID) -> HRESULT;
-            fn SetTypeFlags(&self, uTypeFlags: UINT) -> HRESULT;
+            fn SetTypeFlags(&self, uTypeFlags: u32) -> HRESULT;
             fn SetDocString(&self, pStrDoc: PCWSTR) -> HRESULT;
             fn SetHelpContext(&self, dwHelpContext: u32) -> HRESULT;
-            fn SetVersion(&self, wMajorVerNum: WORD, wMinorVerNum: WORD) -> HRESULT;
+            fn SetVersion(&self, wMajorVerNum: u16, wMinorVerNum: u16) -> HRESULT;
             fn AddRefTypeInfo(&self, pTInfo: ITypeInfo, phRefType: *const HREFTYPE) -> HRESULT;
-            fn AddFuncDesc(&self, index: UINT, pFuncDesc: *const FUNCDESC) -> HRESULT;
-            fn AddImplType(&self, index: UINT, hRefType: HREFTYPE) -> HRESULT;
-            fn SetImplTypeFlags(&self, index: UINT, implTypeFlags: INT) -> HRESULT;
-            fn SetAlignment(&self, cbAlignment: WORD) -> HRESULT;
+            fn AddFuncDesc(&self, index: u32, pFuncDesc: *const FUNCDESC) -> HRESULT;
+            fn AddImplType(&self, index: u32, hRefType: HREFTYPE) -> HRESULT;
+            fn SetImplTypeFlags(&self, index: u32, implTypeFlags: i32) -> HRESULT;
+            fn SetAlignment(&self, cbAlignment: u16) -> HRESULT;
             fn SetSchema(&self, pStrSchema: PCWSTR) -> HRESULT;
-            fn AddVarDesc(&self, index: UINT, pVarDesc: *const VARDESC) -> HRESULT;
-            fn SetFuncAndParamNames(&self, index: UINT, rgszNames: *const LPOLESTR, cNames: UINT) -> HRESULT;
-            fn SetVarName(&self, index: UINT, szName: PCWSTR) -> HRESULT;
+            fn AddVarDesc(&self, index: u32, pVarDesc: *const VARDESC) -> HRESULT;
+            fn SetFuncAndParamNames(&self, index: u32, rgszNames: *const LPOLESTR, cNames: u32) -> HRESULT;
+            fn SetVarName(&self, index: u32, szName: PCWSTR) -> HRESULT;
             fn SetTypeDescAlias(&self, pTDescAlias: *const TYPEDESC) -> HRESULT;
-            fn DefineFuncAsDllEntry(&self, index: UINT, szDllName: PCWSTR, szProcName: PCWSTR) -> HRESULT;
-            fn SetFuncDocString(&self, index: UINT, szDocString: PCWSTR) -> HRESULT;
-            fn SetVarDocString(&self, index: UINT, szDocString: PCWSTR) -> HRESULT;
-            fn SetFuncHelpContext(&self, index: UINT, dwHelpContext: u32) -> HRESULT;
-            fn SetVarHelpContext(&self, index: UINT, dwHelpContext: u32) -> HRESULT;
-            fn SetMops(&self, index: UINT, bstrMops: BSTR) -> HRESULT;
+            fn DefineFuncAsDllEntry(&self, index: u32, szDllName: PCWSTR, szProcName: PCWSTR) -> HRESULT;
+            fn SetFuncDocString(&self, index: u32, szDocString: PCWSTR) -> HRESULT;
+            fn SetVarDocString(&self, index: u32, szDocString: PCWSTR) -> HRESULT;
+            fn SetFuncHelpContext(&self, index: u32, dwHelpContext: u32) -> HRESULT;
+            fn SetVarHelpContext(&self, index: u32, dwHelpContext: u32) -> HRESULT;
+            fn SetMops(&self, index: u32, bstrMops: BSTR) -> HRESULT;
             fn SetTypeIdldesc(&self, pIdlDesc: *const IDLDESC) -> HRESULT;
             fn LayOut(&self) -> HRESULT;
         }
         #[guid(0x0002040e_0000_0000_c000_000000000046)]
         interface ICreateTypeInfo2: ICreateTypeInfo {
-            fn DeleteFuncDesc(&self, index: UINT) -> HRESULT;
+            fn DeleteFuncDesc(&self, index: u32) -> HRESULT;
             fn DeleteFuncDescByMemId(&self, memid: MEMBERID, invKind: INVOKEKIND) -> HRESULT;
-            fn DeleteVarDesc(&self, index: UINT) -> HRESULT;
+            fn DeleteVarDesc(&self, index: u32) -> HRESULT;
             fn DeleteVarDescByMemId(&self, memid: MEMBERID) -> HRESULT;
-            fn DeleteImplType(&self, index: UINT) -> HRESULT;
+            fn DeleteImplType(&self, index: u32) -> HRESULT;
             fn SetCustData(&self, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
-            fn SetFuncCustData(&self, index: UINT, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
-            fn SetParamCustData(&self, indexFunc: UINT, indexParam: UINT, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
-            fn SetVarCustData(&self, index: UINT, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
-            fn SetImplTypeCustData(&self, index: UINT, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
-            fn SetHelpStringContext(&self, dwHelpStringContext: ULONG) -> HRESULT;
-            fn SetFuncHelpStringContext(&self, index: UINT, dwHelpStringContext: ULONG) -> HRESULT;
-            fn SetVarHelpStringContext(&self, index: UINT, dwHelpStringContext: ULONG) -> HRESULT;
+            fn SetFuncCustData(&self, index: u32, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
+            fn SetParamCustData(&self, indexFunc: u32, indexParam: u32, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
+            fn SetVarCustData(&self, index: u32, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
+            fn SetImplTypeCustData(&self, index: u32, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
+            fn SetHelpStringContext(&self, dwHelpStringContext: u32) -> HRESULT;
+            fn SetFuncHelpStringContext(&self, index: u32, dwHelpStringContext: u32) -> HRESULT;
+            fn SetVarHelpStringContext(&self, index: u32, dwHelpStringContext: u32) -> HRESULT;
             fn Invalidate(&self) -> HRESULT;
             fn SetName(&self, szName: PCWSTR) -> HRESULT;
         }
@@ -231,25 +231,25 @@ mod Windows {
         interface ICreateTypeLib: IUnknown {
             fn CreateTypeInfo(&self, szName: PCWSTR, tkind: TYPEKIND, ppCTInfo: *mut ICreateTypeInfo) -> HRESULT;
             fn SetName(&self, szName: PCWSTR) -> HRESULT;
-            fn SetVersion(&self, wMajorVerNum: WORD, wMinorVerNum: WORD) -> HRESULT;
+            fn SetVersion(&self, wMajorVerNum: u16, wMinorVerNum: u16) -> HRESULT;
             fn SetGuid(&self, guid: *const GUID) -> HRESULT;
             fn SetDocString(&self, szDoc: PCWSTR) -> HRESULT;
             fn SetHelpFileName(&self, szHelpFileName: PCWSTR) -> HRESULT;
             fn SetHelpContext(&self, dwHelpContext: u32) -> HRESULT;
             fn SetLcid(&self, lcid: LCID) -> HRESULT;
-            fn SetLibFlags(&self, uLibFlags: UINT) -> HRESULT;
+            fn SetLibFlags(&self, uLibFlags: u32) -> HRESULT;
             fn SaveAllChanges(&self) -> HRESULT;
         }
         #[guid(0x0002040f_0000_0000_c000_000000000046)]
         interface ICreateTypeLib2: ICreateTypeLib {
             fn DeleteTypeInfo(&self, szName: PCWSTR) -> HRESULT;
             fn SetCustData(&self, guid: *const GUID, pVarVal: *const VARIANT) -> HRESULT;
-            fn SetHelpStringContext(&self, dwHelpStringContext: ULONG) -> HRESULT;
+            fn SetHelpStringContext(&self, dwHelpStringContext: u32) -> HRESULT;
             fn SetHelpStringDll(&self, szFileName: PCWSTR) -> HRESULT;
         }
         struct IDLDESC {
             dwReserved: ULONG_PTR,
-            wIDLFlags: USHORT,
+            wIDLFlags: u16,
         }
         const IDLFLAG_FIN: u32 = 1;
         const IDLFLAG_FLCID: u32 = 4;
@@ -258,15 +258,15 @@ mod Windows {
         const IDLFLAG_NONE: u32 = 0;
         #[guid(0x00020400_0000_0000_c000_000000000046)]
         interface IDispatch: IUnknown {
-            fn GetTypeInfoCount(&self, pctinfo: *mut UINT) -> HRESULT;
-            fn GetTypeInfo(&self, iTInfo: UINT, lcid: LCID, ppTInfo: *mut ITypeInfo) -> HRESULT;
-            fn GetIDsOfNames(&self, riid: *const IID, rgszNames: *const LPOLESTR, cNames: UINT, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
-            fn Invoke(&self, dispIdMember: DISPID, riid: *const IID, lcid: LCID, wFlags: WORD, pDispParams: *const DISPPARAMS, #[opt] pVarResult: *mut VARIANT, #[opt] pExcepInfo: *mut EXCEPINFO, #[opt] puArgErr: *mut UINT) -> HRESULT;
+            fn GetTypeInfoCount(&self, pctinfo: *mut u32) -> HRESULT;
+            fn GetTypeInfo(&self, iTInfo: u32, lcid: LCID, ppTInfo: *mut ITypeInfo) -> HRESULT;
+            fn GetIDsOfNames(&self, riid: *const IID, rgszNames: *const LPOLESTR, cNames: u32, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
+            fn Invoke(&self, dispIdMember: DISPID, riid: *const IID, lcid: LCID, wFlags: u16, pDispParams: *const DISPPARAMS, #[opt] pVarResult: *mut VARIANT, #[opt] pExcepInfo: *mut EXCEPINFO, #[opt] puArgErr: *mut u32) -> HRESULT;
         }
         #[guid(0x00020404_0000_0000_c000_000000000046)]
         interface IEnumVARIANT: IUnknown {
-            fn Next(&self, celt: ULONG, rgVar: *mut VARIANT, pCeltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgVar: *mut VARIANT, pCeltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumVARIANT) -> HRESULT;
         }
@@ -305,13 +305,13 @@ mod Windows {
             fn RecordCopy(&self, pvExisting: *const void, pvNew: *mut void) -> HRESULT;
             fn GetGuid(&self, pguid: *mut GUID) -> HRESULT;
             fn GetName(&self, pbstrName: *mut BSTR) -> HRESULT;
-            fn GetSize(&self, pcbSize: *mut ULONG) -> HRESULT;
+            fn GetSize(&self, pcbSize: *mut u32) -> HRESULT;
             fn GetTypeInfo(&self, ppTypeInfo: *mut ITypeInfo) -> HRESULT;
             fn GetField(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT) -> HRESULT;
             fn GetFieldNoCopy(&self, pvData: *const void, szFieldName: PCWSTR, pvarField: *mut VARIANT, ppvDataCArray: *mut PVOID) -> HRESULT;
-            fn PutField(&self, wFlags: ULONG, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
-            fn PutFieldNoCopy(&self, wFlags: ULONG, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
-            fn GetFieldNames(&self, #[in] #[out] pcNames: *mut ULONG, rgBstrNames: *mut BSTR) -> HRESULT;
+            fn PutField(&self, wFlags: u32, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
+            fn PutFieldNoCopy(&self, wFlags: u32, #[in] #[out] pvData: *mut void, szFieldName: PCWSTR, pvarField: *const VARIANT) -> HRESULT;
+            fn GetFieldNames(&self, #[in] #[out] pcNames: *mut u32, rgBstrNames: *mut BSTR) -> HRESULT;
             fn IsMatchingType(&self, pRecordInfo: IRecordInfo) -> BOOL;
             fn RecordCreate(&self) -> PVOID;
             fn RecordCreateCopy(&self, pvSource: *const void, ppvDest: *mut PVOID) -> HRESULT;
@@ -323,13 +323,13 @@ mod Windows {
         }
         #[guid(0x00020410_0000_0000_c000_000000000046)]
         interface ITypeChangeEvents: IUnknown {
-            fn RequestTypeChange(&self, changeKind: CHANGEKIND, pTInfoBefore: ITypeInfo, pStrName: PCWSTR, pfCancel: *mut INT) -> HRESULT;
+            fn RequestTypeChange(&self, changeKind: CHANGEKIND, pTInfoBefore: ITypeInfo, pStrName: PCWSTR, pfCancel: *mut i32) -> HRESULT;
             fn AfterTypeChange(&self, changeKind: CHANGEKIND, pTInfoAfter: ITypeInfo, pStrName: PCWSTR) -> HRESULT;
         }
         #[guid(0x00020403_0000_0000_c000_000000000046)]
         interface ITypeComp: IUnknown {
-            fn Bind(&self, szName: PCWSTR, lHashVal: ULONG, wFlags: WORD, ppTInfo: *mut ITypeInfo, pDescKind: *mut DESCKIND, pBindPtr: *mut BINDPTR) -> HRESULT;
-            fn BindType(&self, szName: PCWSTR, lHashVal: ULONG, ppTInfo: *mut ITypeInfo, ppTComp: *mut ITypeComp) -> HRESULT;
+            fn Bind(&self, szName: PCWSTR, lHashVal: u32, wFlags: u16, ppTInfo: *mut ITypeInfo, pDescKind: *mut DESCKIND, pBindPtr: *mut BINDPTR) -> HRESULT;
+            fn BindType(&self, szName: PCWSTR, lHashVal: u32, ppTInfo: *mut ITypeInfo, ppTComp: *mut ITypeComp) -> HRESULT;
         }
         #[guid(0x0000002e_0000_0000_c000_000000000046)]
         interface ITypeFactory: IUnknown {
@@ -339,20 +339,20 @@ mod Windows {
         interface ITypeInfo: IUnknown {
             fn GetTypeAttr(&self, ppTypeAttr: *mut *mut TYPEATTR) -> HRESULT;
             fn GetTypeComp(&self, ppTComp: *mut ITypeComp) -> HRESULT;
-            fn GetFuncDesc(&self, index: UINT, ppFuncDesc: *mut *mut FUNCDESC) -> HRESULT;
-            fn GetVarDesc(&self, index: UINT, ppVarDesc: *mut *mut VARDESC) -> HRESULT;
-            fn GetNames(&self, memid: MEMBERID, rgBstrNames: *mut BSTR, cMaxNames: UINT, pcNames: *mut UINT) -> HRESULT;
-            fn GetRefTypeOfImplType(&self, index: UINT, pRefType: *mut HREFTYPE) -> HRESULT;
-            fn GetImplTypeFlags(&self, index: UINT, pImplTypeFlags: *mut INT) -> HRESULT;
-            fn GetIDsOfNames(&self, rgszNames: *const LPOLESTR, cNames: UINT, pMemId: *mut MEMBERID) -> HRESULT;
-            fn Invoke(&self, pvInstance: *const void, memid: MEMBERID, wFlags: WORD, #[in] #[out] pDispParams: *mut DISPPARAMS, pVarResult: *mut VARIANT, pExcepInfo: *mut EXCEPINFO, puArgErr: *mut UINT) -> HRESULT;
+            fn GetFuncDesc(&self, index: u32, ppFuncDesc: *mut *mut FUNCDESC) -> HRESULT;
+            fn GetVarDesc(&self, index: u32, ppVarDesc: *mut *mut VARDESC) -> HRESULT;
+            fn GetNames(&self, memid: MEMBERID, rgBstrNames: *mut BSTR, cMaxNames: u32, pcNames: *mut u32) -> HRESULT;
+            fn GetRefTypeOfImplType(&self, index: u32, pRefType: *mut HREFTYPE) -> HRESULT;
+            fn GetImplTypeFlags(&self, index: u32, pImplTypeFlags: *mut i32) -> HRESULT;
+            fn GetIDsOfNames(&self, rgszNames: *const LPOLESTR, cNames: u32, pMemId: *mut MEMBERID) -> HRESULT;
+            fn Invoke(&self, pvInstance: *const void, memid: MEMBERID, wFlags: u16, #[in] #[out] pDispParams: *mut DISPPARAMS, pVarResult: *mut VARIANT, pExcepInfo: *mut EXCEPINFO, puArgErr: *mut u32) -> HRESULT;
             fn GetDocumentation(&self, memid: MEMBERID, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
-            fn GetDllEntry(&self, memid: MEMBERID, invKind: INVOKEKIND, pBstrDllName: *mut BSTR, pBstrName: *mut BSTR, pwOrdinal: *mut WORD) -> HRESULT;
+            fn GetDllEntry(&self, memid: MEMBERID, invKind: INVOKEKIND, pBstrDllName: *mut BSTR, pBstrName: *mut BSTR, pwOrdinal: *mut u16) -> HRESULT;
             fn GetRefTypeInfo(&self, hRefType: HREFTYPE, ppTInfo: *mut ITypeInfo) -> HRESULT;
             fn AddressOfMember(&self, memid: MEMBERID, invKind: INVOKEKIND, ppv: *mut PVOID) -> HRESULT;
             fn CreateInstance(&self, pUnkOuter: IUnknown, riid: *const IID, ppvObj: *mut PVOID) -> HRESULT;
             fn GetMops(&self, memid: MEMBERID, pBstrMops: *mut BSTR) -> HRESULT;
-            fn GetContainingTypeLib(&self, ppTLib: *mut ITypeLib, pIndex: *mut UINT) -> HRESULT;
+            fn GetContainingTypeLib(&self, ppTLib: *mut ITypeLib, pIndex: *mut u32) -> HRESULT;
             fn ReleaseTypeAttr(&self, pTypeAttr: *const TYPEATTR);
             fn ReleaseFuncDesc(&self, pFuncDesc: *const FUNCDESC);
             fn ReleaseVarDesc(&self, pVarDesc: *const VARDESC);
@@ -360,39 +360,39 @@ mod Windows {
         #[guid(0x00020412_0000_0000_c000_000000000046)]
         interface ITypeInfo2: ITypeInfo {
             fn GetTypeKind(&self, pTypeKind: *mut TYPEKIND) -> HRESULT;
-            fn GetTypeFlags(&self, pTypeFlags: *mut ULONG) -> HRESULT;
-            fn GetFuncIndexOfMemId(&self, memid: MEMBERID, invKind: INVOKEKIND, pFuncIndex: *mut UINT) -> HRESULT;
-            fn GetVarIndexOfMemId(&self, memid: MEMBERID, pVarIndex: *mut UINT) -> HRESULT;
+            fn GetTypeFlags(&self, pTypeFlags: *mut u32) -> HRESULT;
+            fn GetFuncIndexOfMemId(&self, memid: MEMBERID, invKind: INVOKEKIND, pFuncIndex: *mut u32) -> HRESULT;
+            fn GetVarIndexOfMemId(&self, memid: MEMBERID, pVarIndex: *mut u32) -> HRESULT;
             fn GetCustData(&self, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
-            fn GetFuncCustData(&self, index: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
-            fn GetParamCustData(&self, indexFunc: UINT, indexParam: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
-            fn GetVarCustData(&self, index: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
-            fn GetImplTypeCustData(&self, index: UINT, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
+            fn GetFuncCustData(&self, index: u32, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
+            fn GetParamCustData(&self, indexFunc: u32, indexParam: u32, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
+            fn GetVarCustData(&self, index: u32, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
+            fn GetImplTypeCustData(&self, index: u32, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
             fn GetDocumentation2(&self, memid: MEMBERID, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut u32, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
             fn GetAllCustData(&self, pCustData: *mut CUSTDATA) -> HRESULT;
-            fn GetAllFuncCustData(&self, index: UINT, pCustData: *mut CUSTDATA) -> HRESULT;
-            fn GetAllParamCustData(&self, indexFunc: UINT, indexParam: UINT, pCustData: *mut CUSTDATA) -> HRESULT;
-            fn GetAllVarCustData(&self, index: UINT, pCustData: *mut CUSTDATA) -> HRESULT;
-            fn GetAllImplTypeCustData(&self, index: UINT, pCustData: *mut CUSTDATA) -> HRESULT;
+            fn GetAllFuncCustData(&self, index: u32, pCustData: *mut CUSTDATA) -> HRESULT;
+            fn GetAllParamCustData(&self, indexFunc: u32, indexParam: u32, pCustData: *mut CUSTDATA) -> HRESULT;
+            fn GetAllVarCustData(&self, index: u32, pCustData: *mut CUSTDATA) -> HRESULT;
+            fn GetAllImplTypeCustData(&self, index: u32, pCustData: *mut CUSTDATA) -> HRESULT;
         }
         #[guid(0x00020402_0000_0000_c000_000000000046)]
         interface ITypeLib: IUnknown {
-            fn GetTypeInfoCount(&self) -> UINT;
-            fn GetTypeInfo(&self, index: UINT, ppTInfo: *mut ITypeInfo) -> HRESULT;
-            fn GetTypeInfoType(&self, index: UINT, pTKind: *mut TYPEKIND) -> HRESULT;
+            fn GetTypeInfoCount(&self) -> u32;
+            fn GetTypeInfo(&self, index: u32, ppTInfo: *mut ITypeInfo) -> HRESULT;
+            fn GetTypeInfoType(&self, index: u32, pTKind: *mut TYPEKIND) -> HRESULT;
             fn GetTypeInfoOfGuid(&self, guid: *const GUID, ppTinfo: *mut ITypeInfo) -> HRESULT;
             fn GetLibAttr(&self, ppTLibAttr: *mut *mut TLIBATTR) -> HRESULT;
             fn GetTypeComp(&self, ppTComp: *mut ITypeComp) -> HRESULT;
-            fn GetDocumentation(&self, index: INT, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
-            fn IsName(&self, #[in] #[out] szNameBuf: PWSTR, lHashVal: ULONG, pfName: *mut BOOL) -> HRESULT;
-            fn FindName(&self, #[in] #[out] szNameBuf: PWSTR, lHashVal: ULONG, ppTInfo: *mut ITypeInfo, rgMemId: *mut MEMBERID, #[in] #[out] pcFound: *mut USHORT) -> HRESULT;
+            fn GetDocumentation(&self, index: i32, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
+            fn IsName(&self, #[in] #[out] szNameBuf: PWSTR, lHashVal: u32, pfName: *mut BOOL) -> HRESULT;
+            fn FindName(&self, #[in] #[out] szNameBuf: PWSTR, lHashVal: u32, ppTInfo: *mut ITypeInfo, rgMemId: *mut MEMBERID, #[in] #[out] pcFound: *mut u16) -> HRESULT;
             fn ReleaseTLibAttr(&self, pTLibAttr: *const TLIBATTR);
         }
         #[guid(0x00020411_0000_0000_c000_000000000046)]
         interface ITypeLib2: ITypeLib {
             fn GetCustData(&self, guid: *const GUID, pVarVal: *mut VARIANT) -> HRESULT;
-            fn GetLibStatistics(&self, pcUniqueNames: *mut ULONG, pcchUniqueNames: *mut ULONG) -> HRESULT;
-            fn GetDocumentation2(&self, index: INT, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut u32, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
+            fn GetLibStatistics(&self, pcUniqueNames: *mut u32, pcchUniqueNames: *mut u32) -> HRESULT;
+            fn GetDocumentation2(&self, index: i32, lcid: LCID, pbstrHelpString: *mut BSTR, pdwHelpStringContext: *mut u32, pbstrHelpStringDll: *mut BSTR) -> HRESULT;
             fn GetAllCustData(&self, pCustData: *mut CUSTDATA) -> HRESULT;
         }
         #[guid(0x76a3e735_02df_4a12_98eb_043ad3600af3)]
@@ -412,9 +412,9 @@ mod Windows {
         }
         #[guid(0x0000002d_0000_0000_c000_000000000046)]
         interface ITypeMarshal: IUnknown {
-            fn Size(&self, pvType: *const void, dwDestContext: u32, pvDestContext: *const void, pSize: *mut ULONG) -> HRESULT;
-            fn Marshal(&self, pvType: *const void, dwDestContext: u32, pvDestContext: *const void, cbBufferLength: ULONG, pBuffer: *mut BYTE, pcbWritten: *mut ULONG) -> HRESULT;
-            fn Unmarshal(&self, pvType: *mut void, dwFlags: u32, cbBufferLength: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBuffer: *const BYTE, pcbRead: *mut ULONG) -> HRESULT;
+            fn Size(&self, pvType: *const void, dwDestContext: u32, pvDestContext: *const void, pSize: *mut u32) -> HRESULT;
+            fn Marshal(&self, pvType: *const void, dwDestContext: u32, pvDestContext: *const void, cbBufferLength: u32, pBuffer: *mut u8, pcbWritten: *mut u32) -> HRESULT;
+            fn Unmarshal(&self, pvType: *mut void, dwFlags: u32, cbBufferLength: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pBuffer: *const u8, pcbRead: *mut u32) -> HRESULT;
             fn Free(&self, pvType: *const void) -> HRESULT;
         }
         #[repr(i32)]
@@ -461,10 +461,10 @@ mod Windows {
         type MEMBERID = DISPID;
         struct PARAMDESC {
             pparamdescex: LPPARAMDESCEX,
-            wParamFlags: USHORT,
+            wParamFlags: u16,
         }
         struct PARAMDESCEX {
-            cBytes: ULONG,
+            cBytes: u32,
             varDefaultValue: VARIANTARG,
         }
         const PARAMFLAG_FHASCUSTDATA: u32 = 64;
@@ -476,19 +476,19 @@ mod Windows {
         const PARAMFLAG_FRETVAL: u32 = 8;
         const PARAMFLAG_NONE: u32 = 0;
         struct SAFEARRAY {
-            cDims: USHORT,
-            fFeatures: USHORT,
-            cbElements: ULONG,
-            cLocks: ULONG,
+            cDims: u16,
+            fFeatures: u16,
+            cbElements: u32,
+            cLocks: u32,
             pvData: PVOID,
             rgsabound: [SAFEARRAYBOUND; 1],
         }
         struct SAFEARRAYBOUND {
-            cElements: ULONG,
-            lLbound: LONG,
+            cElements: u32,
+            lLbound: i32,
         }
         struct SAFEARRAYUNION {
-            sfType: ULONG,
+            sfType: u32,
             u: SAFEARRAYUNION_0,
         }
         union SAFEARRAYUNION_0 {
@@ -504,28 +504,28 @@ mod Windows {
             HyperStr: HYPER_SIZEDARR,
         }
         struct SAFEARR_BRECORD {
-            Size: ULONG,
+            Size: u32,
             aRecord: *mut wireBRECORD,
         }
         struct SAFEARR_BSTR {
-            Size: ULONG,
+            Size: u32,
             aBstr: *mut wireBSTR,
         }
         struct SAFEARR_DISPATCH {
-            Size: ULONG,
+            Size: u32,
             apDispatch: *mut IDispatch,
         }
         struct SAFEARR_HAVEIID {
-            Size: ULONG,
+            Size: u32,
             apUnknown: *mut IUnknown,
             iid: IID,
         }
         struct SAFEARR_UNKNOWN {
-            Size: ULONG,
+            Size: u32,
             apUnknown: *mut IUnknown,
         }
         struct SAFEARR_VARIANT {
-            Size: ULONG,
+            Size: u32,
             aVariant: *mut wireVARIANT,
         }
         #[repr(i32)]
@@ -553,9 +553,9 @@ mod Windows {
             guid: GUID,
             lcid: LCID,
             syskind: SYSKIND,
-            wMajorVerNum: WORD,
-            wMinorVerNum: WORD,
-            wLibFlags: WORD,
+            wMajorVerNum: u16,
+            wMinorVerNum: u16,
+            wLibFlags: u16,
         }
         struct TYPEATTR {
             guid: GUID,
@@ -564,16 +564,16 @@ mod Windows {
             memidConstructor: MEMBERID,
             memidDestructor: MEMBERID,
             lpstrSchema: LPOLESTR,
-            cbSizeInstance: ULONG,
+            cbSizeInstance: u32,
             typekind: TYPEKIND,
-            cFuncs: WORD,
-            cVars: WORD,
-            cImplTypes: WORD,
-            cbSizeVft: WORD,
-            cbAlignment: WORD,
-            wTypeFlags: WORD,
-            wMajorVerNum: WORD,
-            wMinorVerNum: WORD,
+            cFuncs: u16,
+            cVars: u16,
+            cImplTypes: u16,
+            cbSizeVft: u16,
+            cbAlignment: u16,
+            wTypeFlags: u16,
+            wMajorVerNum: u16,
+            wMinorVerNum: u16,
             tdescAlias: TYPEDESC,
             idldescType: IDLDESC,
         }
@@ -619,11 +619,11 @@ mod Windows {
             memid: MEMBERID,
             lpstrSchema: LPOLESTR,
             Anonymous: union {
-                oInst: ULONG,
+                oInst: u32,
                 lpvarValue: *mut VARIANT,
             },
             elemdescVar: ELEMDESC,
-            wVarFlags: WORD,
+            wVarFlags: u16,
             varkind: VARKIND,
         }
         #[repr(i32)]
@@ -646,14 +646,14 @@ mod Windows {
             Anonymous: union {
                 Anonymous: struct {
                     vt: VARTYPE,
-                    wReserved1: WORD,
-                    wReserved2: WORD,
-                    wReserved3: WORD,
+                    wReserved1: u16,
+                    wReserved2: u16,
+                    wReserved3: u16,
                     Anonymous: union {
-                        llVal: LONGLONG,
-                        lVal: LONG,
-                        bVal: BYTE,
-                        iVal: SHORT,
+                        llVal: i64,
+                        lVal: i32,
+                        bVal: u8,
+                        iVal: i16,
                         fltVal: FLOAT,
                         dblVal: DOUBLE,
                         boolVal: VARIANT_BOOL,
@@ -665,10 +665,10 @@ mod Windows {
                         punkVal: IUnknown,
                         pdispVal: IDispatch,
                         parray: *mut SAFEARRAY,
-                        pbVal: *mut BYTE,
-                        piVal: *mut SHORT,
-                        plVal: *mut LONG,
-                        pllVal: *mut LONGLONG,
+                        pbVal: *mut u8,
+                        piVal: *mut i16,
+                        plVal: *mut i32,
+                        pllVal: *mut i64,
                         pfltVal: *mut FLOAT,
                         pdblVal: *mut DOUBLE,
                         pboolVal: *mut VARIANT_BOOL,
@@ -682,19 +682,19 @@ mod Windows {
                         pparray: *mut *mut SAFEARRAY,
                         pvarVal: *mut VARIANT,
                         byref: PVOID,
-                        cVal: CHAR,
-                        uiVal: USHORT,
-                        ulVal: ULONG,
-                        ullVal: ULONGLONG,
-                        intVal: INT,
-                        uintVal: UINT,
+                        cVal: i8,
+                        uiVal: u16,
+                        ulVal: u32,
+                        ullVal: u64,
+                        intVal: i32,
+                        uintVal: u32,
                         pdecVal: *mut DECIMAL,
-                        pcVal: *mut CHAR,
-                        puiVal: *mut USHORT,
-                        pulVal: *mut ULONG,
-                        pullVal: *mut ULONGLONG,
-                        pintVal: *mut INT,
-                        puintVal: *mut UINT,
+                        pcVal: *mut i8,
+                        puiVal: *mut u16,
+                        pulVal: *mut u32,
+                        pullVal: *mut u64,
+                        pintVal: *mut i32,
+                        puintVal: *mut u32,
                         Anonymous: struct {
                             pvRecord: PVOID,
                             pRecInfo: IRecordInfo,
@@ -729,31 +729,31 @@ mod Windows {
             VAR_DISPATCH = 3,
         }
         struct _wireBRECORD {
-            fFlags: ULONG,
-            clSize: ULONG,
+            fFlags: u32,
+            clSize: u32,
             pRecInfo: IRecordInfo,
             pRecord: *mut byte,
         }
         struct _wireSAFEARRAY {
-            cDims: USHORT,
-            fFeatures: USHORT,
-            cbElements: ULONG,
-            cLocks: ULONG,
+            cDims: u16,
+            fFeatures: u16,
+            cbElements: u32,
+            cLocks: u32,
             uArrayStructs: SAFEARRAYUNION,
             rgsabound: [SAFEARRAYBOUND; 1],
         }
         struct _wireVARIANT {
             clSize: u32,
             rpcReserved: u32,
-            vt: USHORT,
-            wReserved1: USHORT,
-            wReserved2: USHORT,
-            wReserved3: USHORT,
+            vt: u16,
+            wReserved1: u16,
+            wReserved2: u16,
+            wReserved3: u16,
             Anonymous: union {
-                llVal: LONGLONG,
-                lVal: LONG,
-                bVal: BYTE,
-                iVal: SHORT,
+                llVal: i64,
+                lVal: i32,
+                bVal: u8,
+                iVal: i16,
                 fltVal: FLOAT,
                 dblVal: DOUBLE,
                 boolVal: VARIANT_BOOL,
@@ -765,10 +765,10 @@ mod Windows {
                 pdispVal: IDispatch,
                 parray: wirePSAFEARRAY,
                 brecVal: wireBRECORD,
-                pbVal: *mut BYTE,
-                piVal: *mut SHORT,
-                plVal: *mut LONG,
-                pllVal: *mut LONGLONG,
+                pbVal: *mut u8,
+                piVal: *mut i16,
+                plVal: *mut i32,
+                pllVal: *mut i64,
                 pfltVal: *mut FLOAT,
                 pdblVal: *mut DOUBLE,
                 pboolVal: *mut VARIANT_BOOL,
@@ -780,20 +780,20 @@ mod Windows {
                 ppdispVal: *mut IDispatch,
                 pparray: *mut wirePSAFEARRAY,
                 pvarVal: *mut wireVARIANT,
-                cVal: CHAR,
-                uiVal: USHORT,
-                ulVal: ULONG,
-                ullVal: ULONGLONG,
-                intVal: INT,
-                uintVal: UINT,
+                cVal: i8,
+                uiVal: u16,
+                ulVal: u32,
+                ullVal: u64,
+                intVal: i32,
+                uintVal: u32,
                 decVal: DECIMAL,
                 pdecVal: *mut DECIMAL,
-                pcVal: *mut CHAR,
-                puiVal: *mut USHORT,
-                pulVal: *mut ULONG,
-                pullVal: *mut ULONGLONG,
-                pintVal: *mut INT,
-                puintVal: *mut UINT,
+                pcVal: *mut i8,
+                puiVal: *mut u16,
+                pulVal: *mut u32,
+                pullVal: *mut u64,
+                pintVal: *mut i32,
+                puintVal: *mut u32,
             },
         }
         type wireBRECORD = *mut _wireBRECORD;

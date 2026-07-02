@@ -67,17 +67,17 @@ mod Windows {
         const DWM_CLOAKED_SHELL: u32 = 2;
         const DWM_EC_DISABLECOMPOSITION: u32 = 0;
         const DWM_EC_ENABLECOMPOSITION: u32 = 1;
-        type DWM_FRAME_COUNT = ULONGLONG;
+        type DWM_FRAME_COUNT = u64;
         const DWM_FRAME_DURATION_DEFAULT: i32 = -1;
         #[packed(1)]
         struct DWM_PRESENT_PARAMETERS {
-            cbSize: UINT32,
+            cbSize: u32,
             fQueue: BOOL,
             cRefreshStart: DWM_FRAME_COUNT,
-            cBuffer: UINT,
+            cBuffer: u32,
             fUseSourceRate: BOOL,
             rateSource: UNSIGNED_RATIO,
-            cRefreshesPerFrame: UINT,
+            cRefreshesPerFrame: u32,
             eSampling: DWM_SOURCE_FRAME_SAMPLING,
         }
         #[repr(i32)]
@@ -126,31 +126,31 @@ mod Windows {
             dwFlags: u32,
             rcDestination: RECT,
             rcSource: RECT,
-            opacity: BYTE,
+            opacity: u8,
             fVisible: BOOL,
             fSourceClientAreaOnly: BOOL,
         }
         #[packed(1)]
         struct DWM_TIMING_INFO {
-            cbSize: UINT32,
+            cbSize: u32,
             rateRefresh: UNSIGNED_RATIO,
             qpcRefreshPeriod: QPC_TIME,
             rateCompose: UNSIGNED_RATIO,
             qpcVBlank: QPC_TIME,
             cRefresh: DWM_FRAME_COUNT,
-            cDXRefresh: UINT,
+            cDXRefresh: u32,
             qpcCompose: QPC_TIME,
             cFrame: DWM_FRAME_COUNT,
-            cDXPresent: UINT,
+            cDXPresent: u32,
             cRefreshFrame: DWM_FRAME_COUNT,
             cFrameSubmitted: DWM_FRAME_COUNT,
-            cDXPresentSubmitted: UINT,
+            cDXPresentSubmitted: u32,
             cFrameConfirmed: DWM_FRAME_COUNT,
-            cDXPresentConfirmed: UINT,
+            cDXPresentConfirmed: u32,
             cRefreshConfirmed: DWM_FRAME_COUNT,
-            cDXRefreshConfirmed: UINT,
+            cDXRefreshConfirmed: u32,
             cFramesLate: DWM_FRAME_COUNT,
-            cFramesOutstanding: UINT,
+            cFramesOutstanding: u32,
             cFrameDisplayed: DWM_FRAME_COUNT,
             qpcFrameDisplayed: QPC_TIME,
             cRefreshFrameDisplayed: DWM_FRAME_COUNT,
@@ -169,8 +169,8 @@ mod Windows {
             cRefreshesDisplayed: DWM_FRAME_COUNT,
             cRefreshesPresented: DWM_FRAME_COUNT,
             cRefreshStarted: DWM_FRAME_COUNT,
-            cPixelsReceived: ULONGLONG,
-            cPixelsDrawn: ULONGLONG,
+            cPixelsReceived: u64,
+            cPixelsDrawn: u64,
             cBuffersEmpty: DWM_FRAME_COUNT,
         }
         const DWM_TNP_OPACITY: u32 = 4;
@@ -188,13 +188,13 @@ mod Windows {
         #[library("dwmapi.dll")]
         extern fn DwmAttachMilContent(hwnd: HWND) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmDefWindowProc(hWnd: HWND, msg: UINT, wParam: WPARAM, lParam: LPARAM, plResult: *mut LRESULT) -> BOOL;
+        extern fn DwmDefWindowProc(hWnd: HWND, msg: u32, wParam: WPARAM, lParam: LPARAM, plResult: *mut LRESULT) -> BOOL;
         #[library("dwmapi.dll")]
         extern fn DwmDetachMilContent(hwnd: HWND) -> HRESULT;
         #[library("dwmapi.dll")]
         extern fn DwmEnableBlurBehindWindow(hWnd: HWND, pBlurBehind: *const DWM_BLURBEHIND) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmEnableComposition(uCompositionAction: UINT) -> HRESULT;
+        extern fn DwmEnableComposition(uCompositionAction: u32) -> HRESULT;
         #[library("dwmapi.dll")]
         extern fn DwmEnableMMCSS(fEnableMMCSS: BOOL) -> HRESULT;
         #[library("dwmapi.dll")]
@@ -206,9 +206,9 @@ mod Windows {
         #[library("dwmapi.dll")]
         extern fn DwmGetCompositionTimingInfo(hwnd: HWND, pTimingInfo: *mut DWM_TIMING_INFO) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmGetGraphicsStreamClient(uIndex: UINT, pClientUuid: *mut UUID) -> HRESULT;
+        extern fn DwmGetGraphicsStreamClient(uIndex: u32, pClientUuid: *mut UUID) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmGetGraphicsStreamTransformHint(uIndex: UINT, pTransform: *mut MilMatrix3x2D) -> HRESULT;
+        extern fn DwmGetGraphicsStreamTransformHint(uIndex: u32, pTransform: *mut MilMatrix3x2D) -> HRESULT;
         #[library("dwmapi.dll")]
         extern fn DwmGetTransportAttributes(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] pfIsRemoting: *mut BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] pfIsConnected: *mut BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] pDwGeneration: *mut u32) -> HRESULT;
         #[library("dwmapi.dll")]
@@ -220,15 +220,15 @@ mod Windows {
         #[library("dwmapi.dll")]
         extern fn DwmIsCompositionEnabled(pfEnabled: *mut BOOL) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmModifyPreviousDxFrameDuration(hwnd: HWND, cRefreshes: INT, fRelative: BOOL) -> HRESULT;
+        extern fn DwmModifyPreviousDxFrameDuration(hwnd: HWND, cRefreshes: i32, fRelative: BOOL) -> HRESULT;
         #[library("dwmapi.dll")]
         extern fn DwmQueryThumbnailSourceSize(hThumbnail: HTHUMBNAIL, pSize: *mut SIZE) -> HRESULT;
         #[library("dwmapi.dll")]
         extern fn DwmRegisterThumbnail(hwndDestination: HWND, hwndSource: HWND, phThumbnailId: *mut HTHUMBNAIL) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmRenderGesture(gt: GESTURE_TYPE, cContacts: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pdwPointerID: *const u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pPoints: *const POINT) -> HRESULT;
+        extern fn DwmRenderGesture(gt: GESTURE_TYPE, cContacts: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pdwPointerID: *const u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pPoints: *const POINT) -> HRESULT;
         #[library("dwmapi.dll")]
-        extern fn DwmSetDxFrameDuration(hwnd: HWND, cRefreshes: INT) -> HRESULT;
+        extern fn DwmSetDxFrameDuration(hwnd: HWND, cRefreshes: i32) -> HRESULT;
         #[library("dwmapi.dll")]
         extern fn DwmSetIconicLivePreviewBitmap(hwnd: HWND, hbmp: HBITMAP, #[opt] pptClient: *const POINT, dwSITFlags: u32) -> HRESULT;
         #[library("dwmapi.dll")]
@@ -275,11 +275,11 @@ mod Windows {
         type PDWM_BLURBEHIND = *mut DWM_BLURBEHIND;
         type PDWM_THUMBNAIL_PROPERTIES = *mut DWM_THUMBNAIL_PROPERTIES;
         type PHTHUMBNAIL = *mut HTHUMBNAIL;
-        type QPC_TIME = ULONGLONG;
+        type QPC_TIME = u64;
         #[packed(1)]
         struct UNSIGNED_RATIO {
-            uiNumerator: UINT32,
-            uiDenominator: UINT32,
+            uiNumerator: u32,
+            uiDenominator: u32,
         }
     }
 }

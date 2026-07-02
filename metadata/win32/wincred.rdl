@@ -3,12 +3,12 @@ mod Windows {
     mod Win32 {
         const BACK_BUTTON_IDENTIFY_AUTH_PACKAGE: u32 = 3402629121;
         struct BINARY_BLOB_CREDENTIAL_INFO {
-            cbBlob: ULONG,
+            cbBlob: u32,
             pbBlob: LPBYTE,
         }
         struct CERT_CREDENTIAL_INFO {
-            cbSize: ULONG,
-            rgbHashOfCert: [UCHAR; 20],
+            cbSize: u32,
+            rgbHashOfCert: [u8; 20],
         }
         const CERT_HASH_LENGTH: u32 = 20;
         type CREDENTIAL = CREDENTIALA;
@@ -62,7 +62,7 @@ mod Windows {
             DnsDomainName: LPSTR,
             DnsTreeName: LPSTR,
             PackageName: LPSTR,
-            Flags: ULONG,
+            Flags: u32,
             CredTypeCount: u32,
             CredTypes: LPDWORD,
         }
@@ -74,7 +74,7 @@ mod Windows {
             DnsDomainName: LPWSTR,
             DnsTreeName: LPWSTR,
             PackageName: LPWSTR,
-            Flags: ULONG,
+            Flags: u32,
             CredTypeCount: u32,
             CredTypes: LPDWORD,
         }
@@ -290,13 +290,13 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CredMarshalCredentialW(CredType: CRED_MARSHAL_TYPE, Credential: *const void, MarshaledCredential: *mut LPWSTR) -> BOOL;
         #[library("")]
-        extern fn CredPackAuthenticationBufferA(dwFlags: u32, pszUserName: PCSTR, pszPassword: PCSTR, #[opt] pPackedCredentials: *mut BYTE, #[in] #[out] pcbPackedCredentials: *mut u32) -> BOOL;
+        extern fn CredPackAuthenticationBufferA(dwFlags: u32, pszUserName: PCSTR, pszPassword: PCSTR, #[opt] pPackedCredentials: *mut u8, #[in] #[out] pcbPackedCredentials: *mut u32) -> BOOL;
         #[library("")]
-        extern fn CredPackAuthenticationBufferW(dwFlags: u32, pszUserName: PCWSTR, pszPassword: PCWSTR, #[opt] pPackedCredentials: *mut BYTE, #[in] #[out] pcbPackedCredentials: *mut u32) -> BOOL;
+        extern fn CredPackAuthenticationBufferW(dwFlags: u32, pszUserName: PCWSTR, pszPassword: PCWSTR, #[opt] pPackedCredentials: *mut u8, #[in] #[out] pcbPackedCredentials: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn CredProtectA(fAsSelf: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszCredentials: PCSTR, cchCredentials: u32, #[out] pszProtectedCredentials: PSTR, #[in] #[out] pcchMaxChars: *mut u32, #[opt] ProtectionType: *mut CRED_PROTECTION_TYPE) -> BOOL;
         #[library("")]
-        extern fn CredProtectEx(Flags: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszCredentials: PCWSTR, cchCredentials: u32, pszProtectedCredentials: PWSTR, #[in] #[out] pcchMaxChars: *mut u32, #[opt] ProtectionType: *mut CRED_PROTECTION_TYPE) -> BOOL;
+        extern fn CredProtectEx(Flags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszCredentials: PCWSTR, cchCredentials: u32, pszProtectedCredentials: PWSTR, #[in] #[out] pcchMaxChars: *mut u32, #[opt] ProtectionType: *mut CRED_PROTECTION_TYPE) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn CredProtectW(fAsSelf: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszCredentials: PCWSTR, cchCredentials: u32, pszProtectedCredentials: PWSTR, #[in] #[out] pcchMaxChars: *mut u32, #[opt] ProtectionType: *mut CRED_PROTECTION_TYPE) -> BOOL;
         #[library("ADVAPI32.dll")]
@@ -312,25 +312,25 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CredRenameW(OldTargetName: PCWSTR, NewTargetName: PCWSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: u32) -> BOOL;
         #[library("")]
-        extern fn CredUICmdLinePromptForCredentialsA(#[opt] pszTargetName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] UserName: PSTR, ulUserBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] pszPassword: PSTR, ulPasswordBufferSize: ULONG, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
+        extern fn CredUICmdLinePromptForCredentialsA(#[opt] pszTargetName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] UserName: PSTR, ulUserBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] pszPassword: PSTR, ulPasswordBufferSize: u32, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
         #[library("")]
-        extern fn CredUICmdLinePromptForCredentialsW(#[opt] pszTargetName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] UserName: PWSTR, ulUserBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] pszPassword: PWSTR, ulPasswordBufferSize: ULONG, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
+        extern fn CredUICmdLinePromptForCredentialsW(#[opt] pszTargetName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] UserName: PWSTR, ulUserBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] pszPassword: PWSTR, ulPasswordBufferSize: u32, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
         #[library("")]
         extern fn CredUIConfirmCredentialsA(pszTargetName: PCSTR, bConfirm: BOOL) -> u32;
         #[library("")]
         extern fn CredUIConfirmCredentialsW(pszTargetName: PCWSTR, bConfirm: BOOL) -> u32;
         #[library("")]
-        extern fn CredUIParseUserNameA(userName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] user: *mut CHAR, userBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] domain: *mut CHAR, domainBufferSize: ULONG) -> u32;
+        extern fn CredUIParseUserNameA(userName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] user: *mut i8, userBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] domain: *mut i8, domainBufferSize: u32) -> u32;
         #[library("")]
-        extern fn CredUIParseUserNameW(UserName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] user: *mut WCHAR, userBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] domain: *mut WCHAR, domainBufferSize: ULONG) -> u32;
+        extern fn CredUIParseUserNameW(UserName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] user: *mut u16, userBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] domain: *mut u16, domainBufferSize: u32) -> u32;
         #[library("")]
-        extern fn CredUIPromptForCredentialsA(#[opt] pUiInfo: *const CREDUI_INFOA, #[opt] pszTargetName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] pszUserName: PSTR, ulUserNameBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[in] #[out] pszPassword: PSTR, ulPasswordBufferSize: ULONG, #[in] #[out] #[opt] save: *mut BOOL, dwFlags: u32) -> u32;
+        extern fn CredUIPromptForCredentialsA(#[opt] pUiInfo: *const CREDUI_INFOA, #[opt] pszTargetName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] pszUserName: PSTR, ulUserNameBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[in] #[out] pszPassword: PSTR, ulPasswordBufferSize: u32, #[in] #[out] #[opt] save: *mut BOOL, dwFlags: u32) -> u32;
         #[library("")]
-        extern fn CredUIPromptForCredentialsW(#[opt] pUiInfo: *const CREDUI_INFOW, #[opt] pszTargetName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] pszUserName: PWSTR, ulUserNameBufferSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[in] #[out] pszPassword: PWSTR, ulPasswordBufferSize: ULONG, #[in] #[out] #[opt] save: *mut BOOL, dwFlags: u32) -> u32;
+        extern fn CredUIPromptForCredentialsW(#[opt] pUiInfo: *const CREDUI_INFOW, #[opt] pszTargetName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pContext: PCtxtHandle, dwAuthError: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[in] #[out] pszUserName: PWSTR, ulUserNameBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[in] #[out] pszPassword: PWSTR, ulPasswordBufferSize: u32, #[in] #[out] #[opt] save: *mut BOOL, dwFlags: u32) -> u32;
         #[library("")]
-        extern fn CredUIPromptForWindowsCredentialsA(#[opt] pUiInfo: *const CREDUI_INFOA, dwAuthError: u32, #[in] #[out] pulAuthPackage: *mut ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvInAuthBuffer: *const void, ulInAuthBufferSize: ULONG, ppvOutAuthBuffer: *mut LPVOID, pulOutAuthBufferSize: *mut ULONG, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
+        extern fn CredUIPromptForWindowsCredentialsA(#[opt] pUiInfo: *const CREDUI_INFOA, dwAuthError: u32, #[in] #[out] pulAuthPackage: *mut u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvInAuthBuffer: *const void, ulInAuthBufferSize: u32, ppvOutAuthBuffer: *mut LPVOID, pulOutAuthBufferSize: *mut u32, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
         #[library("")]
-        extern fn CredUIPromptForWindowsCredentialsW(#[opt] pUiInfo: *const CREDUI_INFOW, dwAuthError: u32, #[in] #[out] pulAuthPackage: *mut ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvInAuthBuffer: *const void, ulInAuthBufferSize: ULONG, ppvOutAuthBuffer: *mut LPVOID, pulOutAuthBufferSize: *mut ULONG, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
+        extern fn CredUIPromptForWindowsCredentialsW(#[opt] pUiInfo: *const CREDUI_INFOW, dwAuthError: u32, #[in] #[out] pulAuthPackage: *mut u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvInAuthBuffer: *const void, ulInAuthBufferSize: u32, ppvOutAuthBuffer: *mut LPVOID, pulOutAuthBufferSize: *mut u32, #[in] #[out] #[opt] pfSave: *mut BOOL, dwFlags: u32) -> u32;
         #[library("")]
         extern fn CredUIReadSSOCredW(#[opt] pszRealm: PCWSTR, ppszUsername: *mut PWSTR) -> u32;
         #[library("")]
@@ -346,7 +346,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn CredUnprotectA(fAsSelf: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszProtectedCredentials: PCSTR, cchProtectedCredentials: u32, #[out] #[opt] pszCredentials: PSTR, #[in] #[out] pcchMaxChars: *mut u32) -> BOOL;
         #[library("")]
-        extern fn CredUnprotectEx(Flags: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszProtectedCredentials: PCWSTR, cchProtectedCredentials: u32, pszCredentials: PWSTR, #[in] #[out] pcchMaxChars: *mut u32) -> BOOL;
+        extern fn CredUnprotectEx(Flags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszProtectedCredentials: PCWSTR, cchProtectedCredentials: u32, pszCredentials: PWSTR, #[in] #[out] pcchMaxChars: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
         extern fn CredUnprotectW(fAsSelf: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pszProtectedCredentials: PCWSTR, cchProtectedCredentials: u32, pszCredentials: PWSTR, #[in] #[out] pcchMaxChars: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]

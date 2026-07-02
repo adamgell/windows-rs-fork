@@ -64,7 +64,7 @@ mod Windows {
         #[library("")]
         extern fn CMCheckColors(hcmTransform: HCMTRANSFORM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpaInputColors: *const COLOR, nColors: u32, ctInput: COLORTYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpaResult: *mut u8) -> BOOL;
         #[library("")]
-        extern fn CMCheckColorsInGamut(hcmTransform: HCMTRANSFORM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpaRGBTriple: *const RGBTRIPLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpaResult: *mut u8, nCount: UINT) -> BOOL;
+        extern fn CMCheckColorsInGamut(hcmTransform: HCMTRANSFORM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpaRGBTriple: *const RGBTRIPLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpaResult: *mut u8, nCount: u32) -> BOOL;
         #[library("")]
         extern fn CMCheckRGBs(hcmTransform: HCMTRANSFORM, lpSrcBits: *const void, bmInput: BMFORMAT, dwWidth: u32, dwHeight: u32, dwStride: u32, lpaResult: *mut u8, pfnCallback: PBMCALLBACKFN, ulCallbackData: LPARAM) -> BOOL;
         #[library("")]
@@ -136,10 +136,10 @@ mod Windows {
         #[library("")]
         extern fn CMTranslateRGBsExt(hcmTransform: HCMTRANSFORM, lpSrcBits: *const void, bmInput: BMFORMAT, dwWidth: u32, dwHeight: u32, dwInputStride: u32, lpDestBits: *mut void, bmOutput: BMFORMAT, dwOutputStride: u32, lpfnCallback: LPBMCALLBACKFN, ulCallbackData: LPARAM) -> BOOL;
         struct CMYKCOLOR {
-            cyan: WORD,
-            magenta: WORD,
-            yellow: WORD,
-            black: WORD,
+            cyan: u16,
+            magenta: u16,
+            yellow: u16,
+            black: u16,
         }
         union COLOR {
             gray: GRAYCOLOR,
@@ -259,19 +259,19 @@ mod Windows {
         #[library("mscms.dll")]
         extern fn CloseColorProfile(#[opt] hProfile: HPROFILE) -> BOOL;
         #[library("mscms.dll")]
-        extern fn ColorProfileAddDisplayAssociation(scope: WCS_PROFILE_MANAGEMENT_SCOPE, profileName: PCWSTR, targetAdapterID: LUID, sourceID: UINT32, setAsDefault: BOOL, associateAsAdvancedColor: BOOL) -> HRESULT;
+        extern fn ColorProfileAddDisplayAssociation(scope: WCS_PROFILE_MANAGEMENT_SCOPE, profileName: PCWSTR, targetAdapterID: LUID, sourceID: u32, setAsDefault: BOOL, associateAsAdvancedColor: BOOL) -> HRESULT;
         #[library("mscms.dll")]
-        extern fn ColorProfileGetDeviceCapabilities(scope: WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID: LUID, sourceID: UINT32, capsType: WCS_DEVICE_CAPABILITIES_TYPE, outputCapabilities: *mut void) -> HRESULT;
+        extern fn ColorProfileGetDeviceCapabilities(scope: WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID: LUID, sourceID: u32, capsType: WCS_DEVICE_CAPABILITIES_TYPE, outputCapabilities: *mut void) -> HRESULT;
         #[library("mscms.dll")]
-        extern fn ColorProfileGetDisplayDefault(scope: WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID: LUID, sourceID: UINT32, profileType: COLORPROFILETYPE, profileSubType: COLORPROFILESUBTYPE, profileName: *mut LPWSTR) -> HRESULT;
+        extern fn ColorProfileGetDisplayDefault(scope: WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID: LUID, sourceID: u32, profileType: COLORPROFILETYPE, profileSubType: COLORPROFILESUBTYPE, profileName: *mut LPWSTR) -> HRESULT;
         #[library("mscms.dll")]
-        extern fn ColorProfileGetDisplayList(scope: WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID: LUID, sourceID: UINT32, profileList: *mut *mut LPWSTR, profileCount: *mut u32) -> HRESULT;
+        extern fn ColorProfileGetDisplayList(scope: WCS_PROFILE_MANAGEMENT_SCOPE, targetAdapterID: LUID, sourceID: u32, profileList: *mut *mut LPWSTR, profileCount: *mut u32) -> HRESULT;
         #[library("mscms.dll")]
-        extern fn ColorProfileGetDisplayUserScope(targetAdapterID: LUID, sourceID: UINT32, scope: *mut WCS_PROFILE_MANAGEMENT_SCOPE) -> HRESULT;
+        extern fn ColorProfileGetDisplayUserScope(targetAdapterID: LUID, sourceID: u32, scope: *mut WCS_PROFILE_MANAGEMENT_SCOPE) -> HRESULT;
         #[library("mscms.dll")]
-        extern fn ColorProfileRemoveDisplayAssociation(scope: WCS_PROFILE_MANAGEMENT_SCOPE, profileName: PCWSTR, targetAdapterID: LUID, sourceID: UINT32, dissociateAdvancedColor: BOOL) -> HRESULT;
+        extern fn ColorProfileRemoveDisplayAssociation(scope: WCS_PROFILE_MANAGEMENT_SCOPE, profileName: PCWSTR, targetAdapterID: LUID, sourceID: u32, dissociateAdvancedColor: BOOL) -> HRESULT;
         #[library("mscms.dll")]
-        extern fn ColorProfileSetDisplayDefaultAssociation(scope: WCS_PROFILE_MANAGEMENT_SCOPE, profileName: PCWSTR, profileType: COLORPROFILETYPE, profileSubType: COLORPROFILESUBTYPE, targetAdapterID: LUID, sourceID: UINT32) -> HRESULT;
+        extern fn ColorProfileSetDisplayDefaultAssociation(scope: WCS_PROFILE_MANAGEMENT_SCOPE, profileName: PCWSTR, profileType: COLORPROFILETYPE, profileSubType: COLORPROFILESUBTYPE, targetAdapterID: LUID, sourceID: u32) -> HRESULT;
         #[library("mscms.dll")]
         extern fn ConvertColorNameToIndex(hProfile: HPROFILE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] paColorName: *const COLOR_NAME, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] paIndex: *mut u32, dwCount: u32) -> BOOL;
         #[library("mscms.dll")]
@@ -369,12 +369,12 @@ mod Windows {
         const FLAG_EMBEDDEDPROFILE: u32 = 1;
         const FLAG_ENABLE_CHROMATIC_ADAPTATION: u32 = 33554432;
         struct GENERIC3CHANNEL {
-            ch1: WORD,
-            ch2: WORD,
-            ch3: WORD,
+            ch1: u16,
+            ch2: u16,
+            ch3: u16,
         }
         struct GRAYCOLOR {
-            gray: WORD,
+            gray: u16,
         }
         #[library("mscms.dll")]
         extern fn GetCMMInfo(hColorTransform: HTRANSFORM, param1: u32) -> u32;
@@ -408,7 +408,7 @@ mod Windows {
         type HPROFILE = HANDLE;
         type HTRANSFORM = HANDLE;
         struct HiFiCOLOR {
-            channel: [BYTE; 8],
+            channel: [u8; 8],
         }
         const INDEX_DONT_CARE: u32 = 0;
         const INTENT_ABSOLUTE_COLORIMETRIC: u32 = 3;
@@ -441,9 +441,9 @@ mod Windows {
         type LPPROFILEHEADER = *mut PROFILEHEADER;
         type LPTAGTYPE = *mut TAGTYPE;
         struct LabCOLOR {
-            L: WORD,
-            a: WORD,
-            b: WORD,
+            L: u16,
+            a: u16,
+            b: u16,
         }
         const MAX_COLOR_CHANNELS: u32 = 8;
         struct NAMEDCOLOR {
@@ -461,7 +461,7 @@ mod Windows {
         extern fn OpenColorProfileA(pProfile: *const PROFILE, dwDesiredAccess: u32, dwShareMode: u32, dwCreationMode: u32) -> HPROFILE;
         #[library("mscms.dll")]
         extern fn OpenColorProfileW(pProfile: *const PROFILE, dwDesiredAccess: u32, dwShareMode: u32, dwCreationMode: u32) -> HPROFILE;
-        extern fn PBMCALLBACKFN(param_0: ULONG, param_1: ULONG, param_2: LPARAM) -> BOOL;
+        extern fn PBMCALLBACKFN(param_0: u32, param_1: u32, param_2: LPARAM) -> BOOL;
         type PBMFORMAT = *mut BMFORMAT;
         extern fn PCMSCALLBACKA(param_0: *mut COLORMATCHSETUPA, param_1: LPARAM) -> BOOL;
         extern fn PCMSCALLBACKW(param_0: *mut COLORMATCHSETUPW, param_1: LPARAM) -> BOOL;
@@ -502,7 +502,7 @@ mod Windows {
             phRenderingIntent: u32,
             phIlluminant: CIEXYZ,
             phCreator: u32,
-            phReserved: [BYTE; 44],
+            phReserved: [u8; 44],
         }
         const PROFILE_FILENAME: u32 = 1;
         const PROFILE_MEMBUFFER: u32 = 2;
@@ -512,9 +512,9 @@ mod Windows {
         type PTAGTYPE = *mut TAGTYPE;
         const RESERVED: u32 = 2147483648;
         struct RGBCOLOR {
-            red: WORD,
-            green: WORD,
-            blue: WORD,
+            red: u16,
+            green: u16,
+            blue: u16,
         }
         #[library("mscms.dll")]
         extern fn RegisterCMMA(#[opt] pMachineName: PCSTR, cmmID: u32, pCMMdll: PCSTR) -> BOOL;
@@ -579,14 +579,14 @@ mod Windows {
             MicrosoftHardwareColorV2 = 2,
         }
         struct WCS_DEVICE_MHC2_CAPABILITIES {
-            Size: UINT,
+            Size: u32,
             SupportsMhc2: BOOL,
-            RegammaLutEntryCount: UINT,
-            CscXyzMatrixRows: UINT,
-            CscXyzMatrixColumns: UINT,
+            RegammaLutEntryCount: u32,
+            CscXyzMatrixRows: u32,
+            CscXyzMatrixColumns: u32,
         }
         struct WCS_DEVICE_VCGT_CAPABILITIES {
-            Size: UINT,
+            Size: u32,
             SupportsVcgt: BOOL,
         }
         const WCS_EMBEDDED_TAG_SIGNATURE: u32 = 1297297456;
@@ -634,14 +634,14 @@ mod Windows {
         #[library("mscms.dll")]
         extern fn WcsTranslateColors(hColorTransform: HTRANSFORM, nColors: u32, nInputChannels: u32, cdtInput: COLORDATATYPE, cbInput: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pInputData: *const void, nOutputChannels: u32, cdtOutput: COLORDATATYPE, cbOutput: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 8)] pOutputData: *mut void) -> BOOL;
         struct XYZCOLOR {
-            X: WORD,
-            Y: WORD,
-            Z: WORD,
+            X: u16,
+            Y: u16,
+            Z: u16,
         }
         struct YxyCOLOR {
-            Y: WORD,
-            x: WORD,
-            y: WORD,
+            Y: u16,
+            x: u16,
+            y: u16,
         }
     }
 }

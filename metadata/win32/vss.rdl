@@ -5,12 +5,12 @@ mod Windows {
         interface IVssAsync: IUnknown {
             fn Cancel(&self) -> HRESULT;
             fn Wait(&self, dwMilliseconds: u32) -> HRESULT;
-            fn QueryStatus(&self, pHrResult: *mut HRESULT, #[in] #[out] pReserved: *mut INT) -> HRESULT;
+            fn QueryStatus(&self, pHrResult: *mut HRESULT, #[in] #[out] pReserved: *mut i32) -> HRESULT;
         }
         #[guid(0xae1c7110_2f60_11d3_8a39_00c04f72d8e3)]
         interface IVssEnumObject: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut VSS_OBJECT_PROP, pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut VSS_OBJECT_PROP, pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, #[in] #[out] ppenum: *mut IVssEnumObject) -> HRESULT;
         }
@@ -143,7 +143,7 @@ mod Windows {
             VSS_PROV_HARDWARE = 3,
             VSS_PROV_FILESHARE = 4,
         }
-        type VSS_PWSZ = *mut WCHAR;
+        type VSS_PWSZ = *mut u16;
         #[repr(i32)]
         enum VSS_RECOVERY_OPTIONS {
             VSS_RECOVERY_REVERT_IDENTITY_ALL = 256,
@@ -181,7 +181,7 @@ mod Windows {
         struct VSS_SNAPSHOT_PROP {
             m_SnapshotId: VSS_ID,
             m_SnapshotSetId: VSS_ID,
-            m_lSnapshotsCount: LONG,
+            m_lSnapshotsCount: i32,
             m_pwszSnapshotDeviceObject: VSS_PWSZ,
             m_pwszOriginalVolumeName: VSS_PWSZ,
             m_pwszOriginatingMachine: VSS_PWSZ,
@@ -189,7 +189,7 @@ mod Windows {
             m_pwszExposedName: VSS_PWSZ,
             m_pwszExposedPath: VSS_PWSZ,
             m_ProviderId: VSS_ID,
-            m_lSnapshotAttributes: LONG,
+            m_lSnapshotAttributes: i32,
             m_tsCreationTimestamp: VSS_TIMESTAMP,
             m_eStatus: VSS_SNAPSHOT_STATE,
         }
@@ -230,7 +230,7 @@ mod Windows {
             VSS_SS_POSTCOMMITTED = 15,
             VSS_SS_COUNT = 16,
         }
-        type VSS_TIMESTAMP = LONGLONG;
+        type VSS_TIMESTAMP = i64;
         #[repr(i32)]
         enum VSS_VOLUME_SNAPSHOT_ATTRIBUTES {
             VSS_VOLSNAP_ATTR_PERSISTENT = 1,

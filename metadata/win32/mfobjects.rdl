@@ -3,17 +3,17 @@ mod Windows {
     mod Win32 {
         #[guid(0x7dc9d5f9_9ed9_44ec_9bbf_0600bb589fbb)]
         interface IMF2DBuffer: IUnknown {
-            fn Lock2D(&self, ppbScanline0: *mut *mut BYTE, plPitch: *mut LONG) -> HRESULT;
+            fn Lock2D(&self, ppbScanline0: *mut *mut u8, plPitch: *mut i32) -> HRESULT;
             fn Unlock2D(&self) -> HRESULT;
-            fn GetScanline0AndPitch(&self, pbScanline0: *mut *mut BYTE, plPitch: *mut LONG) -> HRESULT;
+            fn GetScanline0AndPitch(&self, pbScanline0: *mut *mut u8, plPitch: *mut i32) -> HRESULT;
             fn IsContiguousFormat(&self, pfIsContiguous: *mut BOOL) -> HRESULT;
             fn GetContiguousLength(&self, pcbLength: *mut u32) -> HRESULT;
-            fn ContiguousCopyTo(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbDestBuffer: *mut BYTE, cbDestBuffer: u32) -> HRESULT;
-            fn ContiguousCopyFrom(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbSrcBuffer: *const BYTE, cbSrcBuffer: u32) -> HRESULT;
+            fn ContiguousCopyTo(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbDestBuffer: *mut u8, cbDestBuffer: u32) -> HRESULT;
+            fn ContiguousCopyFrom(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbSrcBuffer: *const u8, cbSrcBuffer: u32) -> HRESULT;
         }
         #[guid(0x33ae5ea6_4316_436f_8ddd_d73d22f829ec)]
         interface IMF2DBuffer2: IMF2DBuffer {
-            fn Lock2DSize(&self, lockFlags: MF2DBuffer_LockFlags, ppbScanline0: *mut *mut BYTE, plPitch: *mut LONG, ppbBufferStart: *mut *mut BYTE, pcbBufferLength: *mut u32) -> HRESULT;
+            fn Lock2DSize(&self, lockFlags: MF2DBuffer_LockFlags, ppbScanline0: *mut *mut u8, plPitch: *mut i32, ppbBufferStart: *mut *mut u8, pcbBufferLength: *mut u32) -> HRESULT;
             fn Copy2DTo(&self, pDestBuffer: IMF2DBuffer2) -> HRESULT;
         }
         #[guid(0x7fee9e9a_4a89_47a6_899c_b6a53a70fb67)]
@@ -46,31 +46,31 @@ mod Windows {
             fn GetItemType(&self, guidKey: *const GUID, pType: *mut MF_ATTRIBUTE_TYPE) -> HRESULT;
             fn CompareItem(&self, guidKey: *const GUID, Value: *const PROPVARIANT, pbResult: *mut BOOL) -> HRESULT;
             fn Compare(&self, pTheirs: IMFAttributes, MatchType: MF_ATTRIBUTES_MATCH_TYPE, pbResult: *mut BOOL) -> HRESULT;
-            fn GetUINT32(&self, guidKey: *const GUID, punValue: *mut UINT32) -> HRESULT;
-            fn GetUINT64(&self, guidKey: *const GUID, punValue: *mut UINT64) -> HRESULT;
+            fn GetUINT32(&self, guidKey: *const GUID, punValue: *mut u32) -> HRESULT;
+            fn GetUINT64(&self, guidKey: *const GUID, punValue: *mut u64) -> HRESULT;
             fn GetDouble(&self, guidKey: *const GUID, pfValue: *mut f64) -> HRESULT;
             fn GetGUID(&self, guidKey: *const GUID, pguidValue: *mut GUID) -> HRESULT;
-            fn GetStringLength(&self, guidKey: *const GUID, pcchLength: *mut UINT32) -> HRESULT;
-            fn GetString(&self, guidKey: *const GUID, #[out] pwszValue: PWSTR, cchBufSize: UINT32, #[in] #[out] pcchLength: *mut UINT32) -> HRESULT;
-            fn GetAllocatedString(&self, guidKey: *const GUID, ppwszValue: *mut LPWSTR, pcchLength: *mut UINT32) -> HRESULT;
-            fn GetBlobSize(&self, guidKey: *const GUID, pcbBlobSize: *mut UINT32) -> HRESULT;
-            fn GetBlob(&self, guidKey: *const GUID, pBuf: *mut UINT8, cbBufSize: UINT32, #[in] #[out] pcbBlobSize: *mut UINT32) -> HRESULT;
-            fn GetAllocatedBlob(&self, guidKey: *const GUID, ppBuf: *mut *mut UINT8, pcbSize: *mut UINT32) -> HRESULT;
+            fn GetStringLength(&self, guidKey: *const GUID, pcchLength: *mut u32) -> HRESULT;
+            fn GetString(&self, guidKey: *const GUID, #[out] pwszValue: PWSTR, cchBufSize: u32, #[in] #[out] pcchLength: *mut u32) -> HRESULT;
+            fn GetAllocatedString(&self, guidKey: *const GUID, ppwszValue: *mut LPWSTR, pcchLength: *mut u32) -> HRESULT;
+            fn GetBlobSize(&self, guidKey: *const GUID, pcbBlobSize: *mut u32) -> HRESULT;
+            fn GetBlob(&self, guidKey: *const GUID, pBuf: *mut u8, cbBufSize: u32, #[in] #[out] pcbBlobSize: *mut u32) -> HRESULT;
+            fn GetAllocatedBlob(&self, guidKey: *const GUID, ppBuf: *mut *mut u8, pcbSize: *mut u32) -> HRESULT;
             fn GetUnknown(&self, guidKey: *const GUID, riid: *const IID, ppv: *mut LPVOID) -> HRESULT;
             fn SetItem(&self, guidKey: *const GUID, Value: *const PROPVARIANT) -> HRESULT;
             fn DeleteItem(&self, guidKey: *const GUID) -> HRESULT;
             fn DeleteAllItems(&self) -> HRESULT;
-            fn SetUINT32(&self, guidKey: *const GUID, unValue: UINT32) -> HRESULT;
-            fn SetUINT64(&self, guidKey: *const GUID, unValue: UINT64) -> HRESULT;
+            fn SetUINT32(&self, guidKey: *const GUID, unValue: u32) -> HRESULT;
+            fn SetUINT64(&self, guidKey: *const GUID, unValue: u64) -> HRESULT;
             fn SetDouble(&self, guidKey: *const GUID, fValue: f64) -> HRESULT;
             fn SetGUID(&self, guidKey: *const GUID, guidValue: *const GUID) -> HRESULT;
             fn SetString(&self, guidKey: *const GUID, wszValue: PCWSTR) -> HRESULT;
-            fn SetBlob(&self, guidKey: *const GUID, pBuf: *const UINT8, cbBufSize: UINT32) -> HRESULT;
+            fn SetBlob(&self, guidKey: *const GUID, pBuf: *const u8, cbBufSize: u32) -> HRESULT;
             fn SetUnknown(&self, guidKey: *const GUID, pUnknown: IUnknown) -> HRESULT;
             fn LockStore(&self) -> HRESULT;
             fn UnlockStore(&self) -> HRESULT;
-            fn GetCount(&self, pcItems: *mut UINT32) -> HRESULT;
-            fn GetItemByIndex(&self, unIndex: UINT32, pguidKey: *mut GUID, #[in] #[out] pValue: *mut PROPVARIANT) -> HRESULT;
+            fn GetCount(&self, pcItems: *mut u32) -> HRESULT;
+            fn GetItemByIndex(&self, unIndex: u32, pguidKey: *mut GUID, #[in] #[out] pValue: *mut PROPVARIANT) -> HRESULT;
             fn CopyAllItems(&self, pDest: IMFAttributes) -> HRESULT;
         }
         #[guid(0x26a0adc3_ce26_4672_9304_69552edd3faf)]
@@ -80,18 +80,18 @@ mod Windows {
         #[guid(0xad4c1b00_4bf7_422f_9175_756693d9130d)]
         interface IMFByteStream: IUnknown {
             fn GetCapabilities(&self, pdwCapabilities: *mut u32) -> HRESULT;
-            fn GetLength(&self, pqwLength: *mut QWORD) -> HRESULT;
-            fn SetLength(&self, qwLength: QWORD) -> HRESULT;
-            fn GetCurrentPosition(&self, pqwPosition: *mut QWORD) -> HRESULT;
-            fn SetCurrentPosition(&self, qwPosition: QWORD) -> HRESULT;
+            fn GetLength(&self, pqwLength: *mut u64) -> HRESULT;
+            fn SetLength(&self, qwLength: u64) -> HRESULT;
+            fn GetCurrentPosition(&self, pqwPosition: *mut u64) -> HRESULT;
+            fn SetCurrentPosition(&self, qwPosition: u64) -> HRESULT;
             fn IsEndOfStream(&self, pfEndOfStream: *mut BOOL) -> HRESULT;
-            fn Read(&self, pb: *mut BYTE, cb: ULONG, pcbRead: *mut ULONG) -> HRESULT;
-            fn BeginRead(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pb: *mut BYTE, cb: ULONG, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
-            fn EndRead(&self, pResult: IMFAsyncResult, pcbRead: *mut ULONG) -> HRESULT;
-            fn Write(&self, pb: *const BYTE, cb: ULONG, pcbWritten: *mut ULONG) -> HRESULT;
-            fn BeginWrite(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pb: *const BYTE, cb: ULONG, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
-            fn EndWrite(&self, pResult: IMFAsyncResult, pcbWritten: *mut ULONG) -> HRESULT;
-            fn Seek(&self, SeekOrigin: MFBYTESTREAM_SEEK_ORIGIN, llSeekOffset: LONGLONG, dwSeekFlags: u32, pqwCurrentPosition: *mut QWORD) -> HRESULT;
+            fn Read(&self, pb: *mut u8, cb: u32, pcbRead: *mut u32) -> HRESULT;
+            fn BeginRead(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pb: *mut u8, cb: u32, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
+            fn EndRead(&self, pResult: IMFAsyncResult, pcbRead: *mut u32) -> HRESULT;
+            fn Write(&self, pb: *const u8, cb: u32, pcbWritten: *mut u32) -> HRESULT;
+            fn BeginWrite(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pb: *const u8, cb: u32, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
+            fn EndWrite(&self, pResult: IMFAsyncResult, pcbWritten: *mut u32) -> HRESULT;
+            fn Seek(&self, SeekOrigin: MFBYTESTREAM_SEEK_ORIGIN, llSeekOffset: i64, dwSeekFlags: u32, pqwCurrentPosition: *mut u64) -> HRESULT;
             fn Flush(&self) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
@@ -111,14 +111,14 @@ mod Windows {
         #[guid(0xe7174cfa_1c9e_48b1_8866_626226bfc258)]
         interface IMFDXGIBuffer: IUnknown {
             fn GetResource(&self, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
-            fn GetSubresourceIndex(&self, puSubresource: *mut UINT) -> HRESULT;
+            fn GetSubresourceIndex(&self, puSubresource: *mut u32) -> HRESULT;
             fn GetUnknown(&self, guid: *const IID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
             fn SetUnknown(&self, guid: *const IID, #[opt] pUnkData: IUnknown) -> HRESULT;
         }
         #[guid(0xb25d03fb_d148_45ef_bfed_f778b7566c07)]
         interface IMFDXGICrossAdapterBuffer: IUnknown {
             fn GetResourceForDevice(&self, pUnkDevice: IUnknown, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
-            fn GetSubresourceIndexForDevice(&self, pUnkDevice: IUnknown, puSubresource: *mut UINT) -> HRESULT;
+            fn GetSubresourceIndexForDevice(&self, pUnkDevice: IUnknown, puSubresource: *mut u32) -> HRESULT;
             fn GetUnknownForDevice(&self, pUnkDevice: IUnknown, guid: *const IID, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
             fn SetUnknownForDevice(&self, pUnkDevice: IUnknown, guid: *const IID, #[opt] pUnkData: IUnknown) -> HRESULT;
         }
@@ -128,13 +128,13 @@ mod Windows {
             fn GetVideoService(&self, hDevice: HANDLE, riid: *const IID, ppService: *mut *mut void) -> HRESULT;
             fn LockDevice(&self, hDevice: HANDLE, riid: *const IID, ppUnkDevice: *mut *mut void, fBlock: BOOL) -> HRESULT;
             fn OpenDeviceHandle(&self, phDevice: *mut HANDLE) -> HRESULT;
-            fn ResetDevice(&self, pUnkDevice: IUnknown, resetToken: UINT) -> HRESULT;
+            fn ResetDevice(&self, pUnkDevice: IUnknown, resetToken: u32) -> HRESULT;
             fn TestDevice(&self, hDevice: HANDLE) -> HRESULT;
             fn UnlockDevice(&self, hDevice: HANDLE, fSaveState: BOOL) -> HRESULT;
         }
         #[guid(0x045fa593_8799_42b8_bc8d_8968c6453507)]
         interface IMFMediaBuffer: IUnknown {
-            fn Lock(&self, ppbBuffer: *mut *mut BYTE, #[opt] pcbMaxLength: *mut u32, #[opt] pcbCurrentLength: *mut u32) -> HRESULT;
+            fn Lock(&self, ppbBuffer: *mut *mut u8, #[opt] pcbMaxLength: *mut u32, #[opt] pcbCurrentLength: *mut u32) -> HRESULT;
             fn Unlock(&self) -> HRESULT;
             fn GetCurrentLength(&self, pcbCurrentLength: *mut u32) -> HRESULT;
             fn SetCurrentLength(&self, cbCurrentLength: u32) -> HRESULT;
@@ -182,15 +182,15 @@ mod Windows {
             fn GetStreamCount(&self, pdwMuxStreamCount: *mut u32) -> HRESULT;
             fn GetMediaType(&self, dwMuxStreamIndex: u32, ppMediaType: *mut IMFMediaType) -> HRESULT;
             fn GetStreamConfigurationCount(&self, pdwCount: *mut u32) -> HRESULT;
-            fn AddStreamConfiguration(&self, ullStreamMask: ULONGLONG) -> HRESULT;
-            fn RemoveStreamConfiguration(&self, ullStreamMask: ULONGLONG) -> HRESULT;
-            fn GetStreamConfiguration(&self, ulIndex: u32, pullStreamMask: *mut ULONGLONG) -> HRESULT;
+            fn AddStreamConfiguration(&self, ullStreamMask: u64) -> HRESULT;
+            fn RemoveStreamConfiguration(&self, ullStreamMask: u64) -> HRESULT;
+            fn GetStreamConfiguration(&self, ulIndex: u32, pullStreamMask: *mut u64) -> HRESULT;
         }
         #[guid(0x74abbc19_b1cc_4e41_bb8b_9d9b86a8f6ca)]
         interface IMFMuxStreamSampleManager: IUnknown {
             fn GetStreamCount(&self, pdwMuxStreamCount: *mut u32) -> HRESULT;
             fn GetSample(&self, dwMuxStreamIndex: u32, ppSample: *mut IMFSample) -> HRESULT;
-            fn GetStreamConfiguration(&self) -> ULONGLONG;
+            fn GetStreamConfiguration(&self) -> u64;
         }
         #[guid(0x5c6c44bf_1db6_435b_9249_e8cd10fdec96)]
         interface IMFPluginControl: IUnknown {
@@ -213,10 +213,10 @@ mod Windows {
         interface IMFSample: IMFAttributes {
             fn GetSampleFlags(&self, pdwSampleFlags: *mut u32) -> HRESULT;
             fn SetSampleFlags(&self, dwSampleFlags: u32) -> HRESULT;
-            fn GetSampleTime(&self, phnsSampleTime: *mut LONGLONG) -> HRESULT;
-            fn SetSampleTime(&self, hnsSampleTime: LONGLONG) -> HRESULT;
-            fn GetSampleDuration(&self, phnsSampleDuration: *mut LONGLONG) -> HRESULT;
-            fn SetSampleDuration(&self, hnsSampleDuration: LONGLONG) -> HRESULT;
+            fn GetSampleTime(&self, phnsSampleTime: *mut i64) -> HRESULT;
+            fn SetSampleTime(&self, hnsSampleTime: i64) -> HRESULT;
+            fn GetSampleDuration(&self, phnsSampleDuration: *mut i64) -> HRESULT;
+            fn SetSampleDuration(&self, hnsSampleDuration: i64) -> HRESULT;
             fn GetBufferCount(&self, pdwBufferCount: *mut u32) -> HRESULT;
             fn GetBufferByIndex(&self, dwIndex: u32, ppBuffer: *mut IMFMediaBuffer) -> HRESULT;
             fn ConvertToContiguousBuffer(&self, ppBuffer: *mut IMFMediaBuffer) -> HRESULT;
@@ -239,7 +239,7 @@ mod Windows {
         #[guid(0xb99f381f_a8f9_47a2_a5af_ca3a225a3890)]
         interface IMFVideoMediaType: IMFMediaType {
             fn GetVideoFormat(&self) -> *const MFVIDEOFORMAT;
-            fn GetVideoRepresentation(&self, guidRepresentation: GUID, ppvRepresentation: *mut LPVOID, lStride: LONG) -> HRESULT;
+            fn GetVideoRepresentation(&self, guidRepresentation: GUID, ppvRepresentation: *mut LPVOID, lStride: i32) -> HRESULT;
         }
         const MEAudioSessionDeviceRemoved: i32 = 315;
         const MEAudioSessionDisconnected: i32 = 320;
@@ -370,10 +370,10 @@ mod Windows {
             MF2DBuffer_LockFlags_ForceDWORD = 2147483647,
         }
         struct MFARGB {
-            rgbBlue: BYTE,
-            rgbGreen: BYTE,
-            rgbRed: BYTE,
-            rgbAlpha: BYTE,
+            rgbBlue: u8,
+            rgbGreen: u8,
+            rgbRed: u8,
+            rgbAlpha: u8,
         }
         const MFASYNC_BLOCKING_CALLBACK: u32 = 4;
         const MFASYNC_CALLBACK_QUEUE_ALL: u32 = 4294967295;
@@ -390,10 +390,10 @@ mod Windows {
         const MFASYNC_REPLY_CALLBACK: u32 = 8;
         const MFASYNC_SIGNAL_CALLBACK: u32 = 2;
         struct MFAYUVSample {
-            bCrValue: BYTE,
-            bCbValue: BYTE,
-            bYValue: BYTE,
-            bSampleAlpha8: BYTE,
+            bCrValue: u8,
+            bCbValue: u8,
+            bYValue: u8,
+            bSampleAlpha8: u8,
         }
         const MFBYTESTREAM_DOES_NOT_USE_NETWORK: u32 = 2048;
         const MFBYTESTREAM_HAS_SLOW_SEEK: u32 = 256;
@@ -425,7 +425,7 @@ mod Windows {
             MFNominalRange_ForceDWORD = 2147483647,
         }
         struct MFOffset {
-            fract: WORD,
+            fract: u16,
             value: i16,
         }
         union MFPaletteEntry {
@@ -482,8 +482,8 @@ mod Windows {
             MFVideoChromaSubsampling_ForceDWORD = 2147483647,
         }
         struct MFVideoCompressedInfo {
-            AvgBitrate: LONGLONG,
-            AvgBitErrorRate: LONGLONG,
+            AvgBitrate: i64,
+            AvgBitErrorRate: i64,
             MaxKeyFrameSpacing: u32,
         }
         #[repr(i32)]
@@ -691,6 +691,5 @@ mod Windows {
             MF_STREAM_STATE_RUNNING = 2,
         }
         type MediaEventType = u32;
-        type QWORD = ULONGLONG;
     }
 }

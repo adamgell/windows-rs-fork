@@ -3,8 +3,8 @@ mod Windows {
     mod Win32 {
         #[guid(0x777d4a3b_f6ff_4a26_85dc_68d7cdeda1d4)]
         interface ISpatialAudioMetadataClient: IUnknown {
-            fn ActivateSpatialAudioMetadataItems(&self, maxItemCount: UINT16, frameCount: UINT16, metadataItemsBuffer: *mut ISpatialAudioMetadataItemsBuffer, metadataItems: *mut ISpatialAudioMetadataItems) -> HRESULT;
-            fn GetSpatialAudioMetadataItemsBufferLength(&self, maxItemCount: UINT16, bufferLength: *mut UINT32) -> HRESULT;
+            fn ActivateSpatialAudioMetadataItems(&self, maxItemCount: u16, frameCount: u16, metadataItemsBuffer: *mut ISpatialAudioMetadataItemsBuffer, metadataItems: *mut ISpatialAudioMetadataItems) -> HRESULT;
+            fn GetSpatialAudioMetadataItemsBufferLength(&self, maxItemCount: u16, bufferLength: *mut u32) -> HRESULT;
             fn ActivateSpatialAudioMetadataWriter(&self, overflowMode: SpatialAudioMetadataWriterOverflowMode, metadataWriter: *mut ISpatialAudioMetadataWriter) -> HRESULT;
             fn ActivateSpatialAudioMetadataCopier(&self, metadataCopier: *mut ISpatialAudioMetadataCopier) -> HRESULT;
             fn ActivateSpatialAudioMetadataReader(&self, metadataReader: *mut ISpatialAudioMetadataReader) -> HRESULT;
@@ -12,40 +12,40 @@ mod Windows {
         #[guid(0xd224b233_e251_4fd0_9ca2_d5ecf9a68404)]
         interface ISpatialAudioMetadataCopier: IUnknown {
             fn Open(&self, metadataItems: ISpatialAudioMetadataItems) -> HRESULT;
-            fn CopyMetadataForFrames(&self, copyFrameCount: UINT16, copyMode: SpatialAudioMetadataCopyMode, dstMetadataItems: ISpatialAudioMetadataItems, itemsCopied: *mut UINT16) -> HRESULT;
+            fn CopyMetadataForFrames(&self, copyFrameCount: u16, copyMode: SpatialAudioMetadataCopyMode, dstMetadataItems: ISpatialAudioMetadataItems, itemsCopied: *mut u16) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0xbcd7c78f_3098_4f22_b547_a2f25a381269)]
         interface ISpatialAudioMetadataItems: IUnknown {
-            fn GetFrameCount(&self, frameCount: *mut UINT16) -> HRESULT;
-            fn GetItemCount(&self, itemCount: *mut UINT16) -> HRESULT;
-            fn GetMaxItemCount(&self, maxItemCount: *mut UINT16) -> HRESULT;
-            fn GetMaxValueBufferLength(&self, maxValueBufferLength: *mut UINT32) -> HRESULT;
+            fn GetFrameCount(&self, frameCount: *mut u16) -> HRESULT;
+            fn GetItemCount(&self, itemCount: *mut u16) -> HRESULT;
+            fn GetMaxItemCount(&self, maxItemCount: *mut u16) -> HRESULT;
+            fn GetMaxValueBufferLength(&self, maxValueBufferLength: *mut u32) -> HRESULT;
             fn GetInfo(&self, info: *mut SpatialAudioMetadataItemsInfo) -> HRESULT;
         }
         #[guid(0x42640a16_e1bd_42d9_9ff6_031ab71a2dba)]
         interface ISpatialAudioMetadataItemsBuffer: IUnknown {
-            fn AttachToBuffer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] buffer: *mut BYTE, bufferLength: UINT32) -> HRESULT;
-            fn AttachToPopulatedBuffer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] buffer: *mut BYTE, bufferLength: UINT32) -> HRESULT;
+            fn AttachToBuffer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] buffer: *mut u8, bufferLength: u32) -> HRESULT;
+            fn AttachToPopulatedBuffer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] buffer: *mut u8, bufferLength: u32) -> HRESULT;
             fn DetachBuffer(&self) -> HRESULT;
         }
         #[guid(0xb78e86a2_31d9_4c32_94d2_7df40fc7ebec)]
         interface ISpatialAudioMetadataReader: IUnknown {
             fn Open(&self, metadataItems: ISpatialAudioMetadataItems) -> HRESULT;
-            fn ReadNextItem(&self, commandCount: *mut UINT8, frameOffset: *mut UINT16) -> HRESULT;
-            fn ReadNextItemCommand(&self, commandID: *mut BYTE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] valueBuffer: *mut void, maxValueBufferLength: UINT32, valueBufferLength: *mut UINT32) -> HRESULT;
+            fn ReadNextItem(&self, commandCount: *mut u8, frameOffset: *mut u16) -> HRESULT;
+            fn ReadNextItemCommand(&self, commandID: *mut u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] valueBuffer: *mut void, maxValueBufferLength: u32, valueBufferLength: *mut u32) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0x1b17ca01_2955_444d_a430_537dc589a844)]
         interface ISpatialAudioMetadataWriter: IUnknown {
             fn Open(&self, metadataItems: ISpatialAudioMetadataItems) -> HRESULT;
-            fn WriteNextItem(&self, frameOffset: UINT16) -> HRESULT;
-            fn WriteNextItemCommand(&self, commandID: BYTE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] valueBuffer: *const void, valueBufferLength: UINT32) -> HRESULT;
+            fn WriteNextItem(&self, frameOffset: u16) -> HRESULT;
+            fn WriteNextItemCommand(&self, commandID: u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] valueBuffer: *const void, valueBufferLength: u32) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0x0df2c94b_f5f9_472d_af6b_c46e0ac9cd05)]
         interface ISpatialAudioObjectForMetadataCommands: ISpatialAudioObjectBase {
-            fn WriteNextMetadataCommand(&self, commandID: BYTE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] valueBuffer: *const void, valueBufferLength: UINT32) -> HRESULT;
+            fn WriteNextMetadataCommand(&self, commandID: u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] valueBuffer: *const void, valueBufferLength: u32) -> HRESULT;
         }
         #[guid(0xddea49ff_3bc0_4377_8aad_9fbcfd808566)]
         interface ISpatialAudioObjectForMetadataItems: ISpatialAudioObjectBase {
@@ -93,10 +93,10 @@ mod Windows {
         }
         #[packed(1)]
         struct SpatialAudioMetadataItemsInfo {
-            FrameCount: UINT16,
-            ItemCount: UINT16,
-            MaxItemCount: UINT16,
-            MaxValueBufferLength: UINT32,
+            FrameCount: u16,
+            ItemCount: u16,
+            MaxItemCount: u16,
+            MaxValueBufferLength: u32,
         }
         #[repr(i32)]
         enum SpatialAudioMetadataWriterOverflowMode {
@@ -108,12 +108,12 @@ mod Windows {
         struct SpatialAudioObjectRenderStreamForMetadataActivationParams {
             ObjectFormat: *const WAVEFORMATEX,
             StaticObjectTypeMask: AudioObjectType,
-            MinDynamicObjectCount: UINT32,
-            MaxDynamicObjectCount: UINT32,
+            MinDynamicObjectCount: u32,
+            MaxDynamicObjectCount: u32,
             Category: AUDIO_STREAM_CATEGORY,
             EventHandle: HANDLE,
             MetadataFormatId: GUID,
-            MaxMetadataItemCount: UINT16,
+            MaxMetadataItemCount: u16,
             MetadataActivationParams: *const PROPVARIANT,
             NotifyObject: ISpatialAudioObjectRenderStreamNotify,
         }
@@ -121,12 +121,12 @@ mod Windows {
         struct SpatialAudioObjectRenderStreamForMetadataActivationParams2 {
             ObjectFormat: *const WAVEFORMATEX,
             StaticObjectTypeMask: AudioObjectType,
-            MinDynamicObjectCount: UINT32,
-            MaxDynamicObjectCount: UINT32,
+            MinDynamicObjectCount: u32,
+            MaxDynamicObjectCount: u32,
             Category: AUDIO_STREAM_CATEGORY,
             EventHandle: HANDLE,
             MetadataFormatId: GUID,
-            MaxMetadataItemCount: UINT32,
+            MaxMetadataItemCount: u32,
             MetadataActivationParams: *const PROPVARIANT,
             NotifyObject: ISpatialAudioObjectRenderStreamNotify,
             Options: SPATIAL_AUDIO_STREAM_OPTIONS,

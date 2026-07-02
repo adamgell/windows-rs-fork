@@ -11,14 +11,14 @@ mod Windows {
             AMBISONICS_NORMALIZATION_N3D = 1,
         }
         struct AMBISONICS_PARAMS {
-            u32Size: UINT32,
-            u32Version: UINT32,
+            u32Size: u32,
+            u32Version: u32,
             u32Type: AMBISONICS_TYPE,
             u32ChannelOrdering: AMBISONICS_CHANNEL_ORDERING,
             u32Normalization: AMBISONICS_NORMALIZATION,
-            u32Order: UINT32,
-            u32NumChannels: UINT32,
-            pu32ChannelMap: *mut UINT32,
+            u32Order: u32,
+            u32NumChannels: u32,
+            pu32ChannelMap: *mut u32,
         }
         const AMBISONICS_PARAM_VERSION_1: u32 = 1;
         #[repr(i32)]
@@ -97,7 +97,7 @@ mod Windows {
             tracingContextId: GUID,
         }
         struct AudioClientProperties {
-            cbSize: UINT32,
+            cbSize: u32,
             bIsOffload: BOOL,
             eCategory: AUDIO_STREAM_CATEGORY,
             Options: AUDCLNT_STREAMOPTIONS,
@@ -108,23 +108,23 @@ mod Windows {
         }
         #[guid(0x28724c91_df35_4856_9f76_d6a26413f3df)]
         interface IAudioAmbisonicsControl: IUnknown {
-            fn SetData(&self, pAmbisonicsParams: *const AMBISONICS_PARAMS, cbAmbisonicsParams: UINT32) -> HRESULT;
+            fn SetData(&self, pAmbisonicsParams: *const AMBISONICS_PARAMS, cbAmbisonicsParams: u32) -> HRESULT;
             fn SetHeadTracking(&self, bEnableHeadTracking: BOOL) -> HRESULT;
             fn GetHeadTracking(&self, pbEnableHeadTracking: *mut BOOL) -> HRESULT;
             fn SetRotation(&self, X: f32, Y: f32, Z: f32, W: f32) -> HRESULT;
         }
         #[guid(0xc8adbd64_e71e_48a0_a4de_185c395cd317)]
         interface IAudioCaptureClient: IUnknown {
-            fn GetBuffer(&self, ppData: *mut *mut BYTE, pNumFramesToRead: *mut UINT32, pdwFlags: *mut u32, #[opt] pu64DevicePosition: *mut UINT64, #[opt] pu64QPCPosition: *mut UINT64) -> HRESULT;
-            fn ReleaseBuffer(&self, NumFramesRead: UINT32) -> HRESULT;
-            fn GetNextPacketSize(&self, pNumFramesInNextPacket: *mut UINT32) -> HRESULT;
+            fn GetBuffer(&self, ppData: *mut *mut u8, pNumFramesToRead: *mut u32, pdwFlags: *mut u32, #[opt] pu64DevicePosition: *mut u64, #[opt] pu64QPCPosition: *mut u64) -> HRESULT;
+            fn ReleaseBuffer(&self, NumFramesRead: u32) -> HRESULT;
+            fn GetNextPacketSize(&self, pNumFramesInNextPacket: *mut u32) -> HRESULT;
         }
         #[guid(0x1cb9ad4c_dbfa_4c32_b178_c2f568a703b2)]
         interface IAudioClient: IUnknown {
             fn Initialize(&self, ShareMode: AUDCLNT_SHAREMODE, StreamFlags: u32, hnsBufferDuration: REFERENCE_TIME, hnsPeriodicity: REFERENCE_TIME, pFormat: *const WAVEFORMATEX, #[opt] AudioSessionGuid: *const GUID) -> HRESULT;
-            fn GetBufferSize(&self, pNumBufferFrames: *mut UINT32) -> HRESULT;
+            fn GetBufferSize(&self, pNumBufferFrames: *mut u32) -> HRESULT;
             fn GetStreamLatency(&self, phnsLatency: *mut REFERENCE_TIME) -> HRESULT;
-            fn GetCurrentPadding(&self, pNumPaddingFrames: *mut UINT32) -> HRESULT;
+            fn GetCurrentPadding(&self, pNumPaddingFrames: *mut u32) -> HRESULT;
             fn IsFormatSupported(&self, ShareMode: AUDCLNT_SHAREMODE, pFormat: *const WAVEFORMATEX, #[opt] ppClosestMatch: *mut *mut WAVEFORMATEX) -> HRESULT;
             fn GetMixFormat(&self, ppDeviceFormat: *mut *mut WAVEFORMATEX) -> HRESULT;
             fn GetDevicePeriod(&self, #[opt] phnsDefaultDevicePeriod: *mut REFERENCE_TIME, #[opt] phnsMinimumDevicePeriod: *mut REFERENCE_TIME) -> HRESULT;
@@ -142,9 +142,9 @@ mod Windows {
         }
         #[guid(0x7ed4ee07_8e67_4cd4_8c1a_2b7a5987ad42)]
         interface IAudioClient3: IAudioClient2 {
-            fn GetSharedModeEnginePeriod(&self, pFormat: *const WAVEFORMATEX, pDefaultPeriodInFrames: *mut UINT32, pFundamentalPeriodInFrames: *mut UINT32, pMinPeriodInFrames: *mut UINT32, pMaxPeriodInFrames: *mut UINT32) -> HRESULT;
-            fn GetCurrentSharedModeEnginePeriod(&self, ppFormat: *mut *mut WAVEFORMATEX, pCurrentPeriodInFrames: *mut UINT32) -> HRESULT;
-            fn InitializeSharedAudioStream(&self, StreamFlags: u32, PeriodInFrames: UINT32, pFormat: *const WAVEFORMATEX, #[opt] AudioSessionGuid: *const GUID) -> HRESULT;
+            fn GetSharedModeEnginePeriod(&self, pFormat: *const WAVEFORMATEX, pDefaultPeriodInFrames: *mut u32, pFundamentalPeriodInFrames: *mut u32, pMinPeriodInFrames: *mut u32, pMaxPeriodInFrames: *mut u32) -> HRESULT;
+            fn GetCurrentSharedModeEnginePeriod(&self, ppFormat: *mut *mut WAVEFORMATEX, pCurrentPeriodInFrames: *mut u32) -> HRESULT;
+            fn InitializeSharedAudioStream(&self, StreamFlags: u32, PeriodInFrames: u32, pFormat: *const WAVEFORMATEX, #[opt] AudioSessionGuid: *const GUID) -> HRESULT;
         }
         #[guid(0xc789d381_a28c_4168_b28f_d3a837924dc3)]
         interface IAudioClientDuckingControl: IUnknown {
@@ -152,13 +152,13 @@ mod Windows {
         }
         #[guid(0xcd63314f_3fba_4a1b_812c_ef96358728e7)]
         interface IAudioClock: IUnknown {
-            fn GetFrequency(&self, pu64Frequency: *mut UINT64) -> HRESULT;
-            fn GetPosition(&self, pu64Position: *mut UINT64, #[opt] pu64QPCPosition: *mut UINT64) -> HRESULT;
+            fn GetFrequency(&self, pu64Frequency: *mut u64) -> HRESULT;
+            fn GetPosition(&self, pu64Position: *mut u64, #[opt] pu64QPCPosition: *mut u64) -> HRESULT;
             fn GetCharacteristics(&self, pdwCharacteristics: *mut u32) -> HRESULT;
         }
         #[guid(0x6f49ff73_6727_49ac_a008_d98cf5e70048)]
         interface IAudioClock2: IUnknown {
-            fn GetDevicePosition(&self, DevicePosition: *mut UINT64, #[opt] QPCPosition: *mut UINT64) -> HRESULT;
+            fn GetDevicePosition(&self, DevicePosition: *mut u64, #[opt] QPCPosition: *mut u64) -> HRESULT;
         }
         #[guid(0xf6e4c0a0_46d9_4fb8_be21_57a3ef2b626c)]
         interface IAudioClockAdjustment: IUnknown {
@@ -172,21 +172,21 @@ mod Windows {
         interface IAudioEffectsManager: IUnknown {
             fn RegisterAudioEffectsChangedNotificationCallback(&self, client: IAudioEffectsChangedNotificationClient) -> HRESULT;
             fn UnregisterAudioEffectsChangedNotificationCallback(&self, client: IAudioEffectsChangedNotificationClient) -> HRESULT;
-            fn GetAudioEffects(&self, effects: *mut *mut AUDIO_EFFECT, numEffects: *mut UINT32) -> HRESULT;
+            fn GetAudioEffects(&self, effects: *mut *mut AUDIO_EFFECT, numEffects: *mut u32) -> HRESULT;
             fn SetAudioEffectState(&self, effectId: GUID, state: AUDIO_EFFECT_STATE) -> HRESULT;
         }
         #[guid(0xf294acfc_3146_4483_a7bf_addca7c260e2)]
         interface IAudioRenderClient: IUnknown {
-            fn GetBuffer(&self, NumFramesRequested: UINT32, ppData: *mut *mut BYTE) -> HRESULT;
-            fn ReleaseBuffer(&self, NumFramesWritten: UINT32, dwFlags: u32) -> HRESULT;
+            fn GetBuffer(&self, NumFramesRequested: u32, ppData: *mut *mut u8) -> HRESULT;
+            fn ReleaseBuffer(&self, NumFramesWritten: u32, dwFlags: u32) -> HRESULT;
         }
         #[guid(0x93014887_242d_4068_8a15_cf5e93b90fe3)]
         interface IAudioStreamVolume: IUnknown {
-            fn GetChannelCount(&self, pdwCount: *mut UINT32) -> HRESULT;
-            fn SetChannelVolume(&self, dwIndex: UINT32, fLevel: f32) -> HRESULT;
-            fn GetChannelVolume(&self, dwIndex: UINT32, pfLevel: *mut f32) -> HRESULT;
-            fn SetAllVolumes(&self, dwCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *const f32) -> HRESULT;
-            fn GetAllVolumes(&self, dwCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *mut f32) -> HRESULT;
+            fn GetChannelCount(&self, pdwCount: *mut u32) -> HRESULT;
+            fn SetChannelVolume(&self, dwIndex: u32, fLevel: f32) -> HRESULT;
+            fn GetChannelVolume(&self, dwIndex: u32, pfLevel: *mut f32) -> HRESULT;
+            fn SetAllVolumes(&self, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *const f32) -> HRESULT;
+            fn GetAllVolumes(&self, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *mut f32) -> HRESULT;
         }
         #[guid(0xa7a7ef10_1f49_45e0_ad35_612057cc8f74)]
         interface IAudioViewManagerService: IUnknown {
@@ -194,11 +194,11 @@ mod Windows {
         }
         #[guid(0x1c158861_b533_4b30_b1cf_e853e51c59b8)]
         interface IChannelAudioVolume: IUnknown {
-            fn GetChannelCount(&self, pdwCount: *mut UINT32) -> HRESULT;
-            fn SetChannelVolume(&self, dwIndex: UINT32, fLevel: f32, EventContext: *const GUID) -> HRESULT;
-            fn GetChannelVolume(&self, dwIndex: UINT32, pfLevel: *mut f32) -> HRESULT;
-            fn SetAllVolumes(&self, dwCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *const f32, EventContext: *const GUID) -> HRESULT;
-            fn GetAllVolumes(&self, dwCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *mut f32) -> HRESULT;
+            fn GetChannelCount(&self, pdwCount: *mut u32) -> HRESULT;
+            fn SetChannelVolume(&self, dwIndex: u32, fLevel: f32, EventContext: *const GUID) -> HRESULT;
+            fn GetChannelVolume(&self, dwIndex: u32, pfLevel: *mut f32) -> HRESULT;
+            fn SetAllVolumes(&self, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *const f32, EventContext: *const GUID) -> HRESULT;
+            fn GetAllVolumes(&self, dwCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pfVolumes: *mut f32) -> HRESULT;
         }
         #[guid(0x87ce5498_68d6_44e5_9215_6da47ef883d8)]
         interface ISimpleAudioVolume: IUnknown {

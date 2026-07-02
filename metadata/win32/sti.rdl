@@ -15,8 +15,8 @@ mod Windows {
         #[guid(0x6cfa5a80_2dc8_11d0_90ea_00aa0060f86c)]
         interface IStiDevice: IUnknown {
             fn QueryInterface(&self, riid: *const IID, ppvObj: *mut LPVOID) -> HRESULT;
-            fn AddRef(&self) -> ULONG;
-            fn Release(&self) -> ULONG;
+            fn AddRef(&self) -> u32;
+            fn Release(&self) -> u32;
             fn Initialize(&self, hinst: HINSTANCE, pwszDeviceName: PCWSTR, dwVersion: u32, dwMode: u32) -> HRESULT;
             fn GetCapabilities(&self, #[in] #[out] pDevCaps: *mut STI_DEV_CAPS) -> HRESULT;
             fn GetStatus(&self, #[in] #[out] pDevStatus: *mut STI_DEVICE_STATUS) -> HRESULT;
@@ -39,8 +39,8 @@ mod Windows {
         #[guid(0x641bd880_2dc8_11d0_90ea_00aa0060f86c)]
         interface IStillImageW: IUnknown {
             fn QueryInterface(&self, riid: *const IID, ppvObj: *mut LPVOID) -> HRESULT;
-            fn AddRef(&self) -> ULONG;
-            fn Release(&self) -> ULONG;
+            fn AddRef(&self) -> u32;
+            fn Release(&self) -> u32;
             fn Initialize(&self, hinst: HINSTANCE, dwVersion: u32) -> HRESULT;
             fn GetDeviceList(&self, dwType: u32, dwFlags: u32, pdwItemsReturned: *mut u32, ppBuffer: *mut LPVOID) -> HRESULT;
             fn GetDeviceInfo(&self, pwszDeviceName: PCWSTR, ppBuffer: *mut LPVOID) -> HRESULT;
@@ -78,7 +78,7 @@ mod Windows {
         struct STINOTIFY {
             dwSize: u32,
             guidNotificationCode: GUID,
-            abNotificationData: [BYTE; 64],
+            abNotificationData: [u8; 64],
         }
         struct STISUBSCRIBE {
             dwSize: u32,
@@ -86,7 +86,7 @@ mod Windows {
             dwFilter: u32,
             hWndNotify: HWND,
             hEvent: HANDLE,
-            uiNotificationMessage: UINT,
+            uiNotificationMessage: u32,
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const STI_ADD_DEVICE_BROADCAST_ACTION: String = "Arrival";
@@ -98,7 +98,7 @@ mod Windows {
         struct STI_DEVICE_INFORMATIONW {
             dwSize: u32,
             DeviceType: STI_DEVICE_TYPE,
-            szDeviceInternalName: [WCHAR; 128],
+            szDeviceInternalName: [u16; 128],
             DeviceCapabilitiesA: STI_DEV_CAPS,
             dwHardwareConfiguration: u32,
             pszVendorDescription: LPWSTR,
@@ -141,7 +141,7 @@ mod Windows {
             dwSize: u32,
             dwGenericError: u32,
             dwVendorError: u32,
-            szExtendedErrorText: [WCHAR; 255],
+            szExtendedErrorText: [u16; 255],
         }
         const STI_EVENTHANDLING_ENABLED: u32 = 1;
         const STI_EVENTHANDLING_PENDING: u32 = 4;
@@ -193,7 +193,7 @@ mod Windows {
         struct STI_WIA_DEVICE_INFORMATIONW {
             dwSize: u32,
             DeviceType: STI_DEVICE_TYPE,
-            szDeviceInternalName: [WCHAR; 128],
+            szDeviceInternalName: [u16; 128],
             DeviceCapabilitiesA: STI_DEV_CAPS,
             dwHardwareConfiguration: u32,
             pszVendorDescription: LPWSTR,

@@ -264,7 +264,7 @@ mod Windows {
         struct ADS_NETADDRESS {
             AddressType: u32,
             AddressLength: u32,
-            Address: *mut BYTE,
+            Address: *mut u8,
         }
         struct ADS_NT_SECURITY_DESCRIPTOR {
             dwLength: u32,
@@ -282,7 +282,7 @@ mod Windows {
         struct ADS_OCTET_LIST {
             Next: *mut ADS_OCTET_LIST,
             Length: u32,
-            Data: *mut BYTE,
+            Data: *mut u8,
         }
         struct ADS_OCTET_STRING {
             dwLength: u32,
@@ -920,7 +920,7 @@ mod Windows {
         interface IADsExtension: IUnknown {
             fn Operate(&self, dwCode: u32, varData1: VARIANT, varData2: VARIANT, varData3: VARIANT) -> HRESULT;
             fn PrivateGetIDsOfNames(&self, riid: *const IID, rgszNames: *const *const OLECHAR, cNames: u32, lcid: LCID, rgDispid: *mut DISPID) -> HRESULT;
-            fn PrivateInvoke(&self, dispidMember: DISPID, riid: *const IID, lcid: LCID, wFlags: WORD, pdispparams: *const DISPPARAMS, pvarResult: *mut VARIANT, pexcepinfo: *mut EXCEPINFO, puArgErr: *mut u32) -> HRESULT;
+            fn PrivateInvoke(&self, dispidMember: DISPID, riid: *const IID, lcid: LCID, wFlags: u16, pdispparams: *const DISPPARAMS, pvarResult: *mut VARIANT, pexcepinfo: *mut EXCEPINFO, puArgErr: *mut u32) -> HRESULT;
         }
         #[guid(0xa910dea9_4680_11d1_a3b4_00c04fb950dc)]
         interface IADsFaxNumber: IDispatch {
@@ -1344,7 +1344,7 @@ mod Windows {
             fn Skip(&self, cElements: i32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Item(&self, varIndex: VARIANT, #[retval] pVariant: *mut VARIANT) -> HRESULT;
-            fn GetPropertyItem(&self, bstrName: BSTR, lnADsType: LONG, #[retval] pVariant: *mut VARIANT) -> HRESULT;
+            fn GetPropertyItem(&self, bstrName: BSTR, lnADsType: i32, #[retval] pVariant: *mut VARIANT) -> HRESULT;
             fn PutPropertyItem(&self, varData: VARIANT) -> HRESULT;
             fn ResetPropertyItem(&self, varEntry: VARIANT) -> HRESULT;
             fn PurgePropertyList(&self) -> HRESULT;
@@ -1831,10 +1831,10 @@ mod Windows {
         #[guid(0x86ab4bbe_65f6_11d1_8c13_00c04fd8d503)]
         interface IPrivateDispatch: IUnknown {
             fn ADSIInitializeDispatchManager(&self, dwExtensionId: i32) -> HRESULT;
-            fn ADSIGetTypeInfoCount(&self, pctinfo: *mut UINT) -> HRESULT;
-            fn ADSIGetTypeInfo(&self, itinfo: UINT, lcid: LCID, pptinfo: *mut ITypeInfo) -> HRESULT;
-            fn ADSIGetIDsOfNames(&self, riid: *const IID, rgszNames: *const *const OLECHAR, cNames: UINT, lcid: LCID, rgdispid: *mut DISPID) -> HRESULT;
-            fn ADSIInvoke(&self, dispidMember: DISPID, riid: *const IID, lcid: LCID, wFlags: WORD, pdispparams: *const DISPPARAMS, pvarResult: *mut VARIANT, pexcepinfo: *mut EXCEPINFO, puArgErr: *mut UINT) -> HRESULT;
+            fn ADSIGetTypeInfoCount(&self, pctinfo: *mut u32) -> HRESULT;
+            fn ADSIGetTypeInfo(&self, itinfo: u32, lcid: LCID, pptinfo: *mut ITypeInfo) -> HRESULT;
+            fn ADSIGetIDsOfNames(&self, riid: *const IID, rgszNames: *const *const OLECHAR, cNames: u32, lcid: LCID, rgdispid: *mut DISPID) -> HRESULT;
+            fn ADSIInvoke(&self, dispidMember: DISPID, riid: *const IID, lcid: LCID, wFlags: u16, pdispparams: *const DISPPARAMS, pvarResult: *mut VARIANT, pexcepinfo: *mut EXCEPINFO, puArgErr: *mut u32) -> HRESULT;
         }
         #[guid(0x89126bab_6ead_11d1_8c18_00c04fd8d503)]
         interface IPrivateUnknown: IUnknown {

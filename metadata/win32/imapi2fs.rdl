@@ -6,11 +6,11 @@ mod Windows {
         const BootOptions: GUID = 0x2c941fce_975b_59be_a960_9a2a262853a5;
         #[guid(0x2c941fdf_975b_59be_a960_9a2a262853a5)]
         interface DFileSystemImageEvents: IDispatch {
-            fn Update(&self, object: IDispatch, currentFile: BSTR, copiedSectors: LONG, totalSectors: LONG) -> HRESULT;
+            fn Update(&self, object: IDispatch, currentFile: BSTR, copiedSectors: i32, totalSectors: i32) -> HRESULT;
         }
         #[guid(0xd25c30f9_4087_4366_9e24_e55be286424b)]
         interface DFileSystemImageImportEvents: IDispatch {
-            fn UpdateImport(&self, object: IDispatch, fileSystem: FsiFileSystems, currentItem: BSTR, importedDirectoryItems: LONG, totalDirectoryItems: LONG, importedFileItems: LONG, totalFileItems: LONG) -> HRESULT;
+            fn UpdateImport(&self, object: IDispatch, fileSystem: FsiFileSystems, currentItem: BSTR, importedDirectoryItems: i32, totalDirectoryItems: i32, importedFileItems: i32, totalFileItems: i32) -> HRESULT;
         }
         const DISPID_DFILESYSTEMIMAGEEVENTS_UPDATE: u32 = 256;
         const DISPID_DFILESYSTEMIMAGEIMPORTEVENTS_UPDATEIMPORT: u32 = 257;
@@ -60,20 +60,20 @@ mod Windows {
             #[special]
             fn put_Emulation(&self, newVal: EmulationType) -> HRESULT;
             #[special]
-            fn get_ImageSize(&self, #[retval] pVal: *mut ULONG) -> HRESULT;
+            fn get_ImageSize(&self, #[retval] pVal: *mut u32) -> HRESULT;
             fn AssignBootImage(&self, newVal: IStream) -> HRESULT;
         }
         #[guid(0x2c941fda_975b_59be_a960_9a2a262853a5)]
         interface IEnumFsiItems: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut IFsiItem, pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut IFsiItem, pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumFsiItems) -> HRESULT;
         }
         #[guid(0x2c941fd6_975b_59be_a960_9a2a262853a5)]
         interface IEnumProgressItems: IUnknown {
-            fn Next(&self, celt: ULONG, rgelt: *mut IProgressItem, pceltFetched: *mut ULONG) -> HRESULT;
-            fn Skip(&self, celt: ULONG) -> HRESULT;
+            fn Next(&self, celt: u32, rgelt: *mut IProgressItem, pceltFetched: *mut u32) -> HRESULT;
+            fn Skip(&self, celt: u32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumProgressItems) -> HRESULT;
         }
@@ -82,16 +82,16 @@ mod Windows {
             #[special]
             fn get_Root(&self, #[retval] pVal: *mut IFsiDirectoryItem) -> HRESULT;
             #[special]
-            fn get_SessionStartBlock(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_SessionStartBlock(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
-            fn put_SessionStartBlock(&self, newVal: LONG) -> HRESULT;
+            fn put_SessionStartBlock(&self, newVal: i32) -> HRESULT;
             #[special]
-            fn get_FreeMediaBlocks(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_FreeMediaBlocks(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
-            fn put_FreeMediaBlocks(&self, newVal: LONG) -> HRESULT;
+            fn put_FreeMediaBlocks(&self, newVal: i32) -> HRESULT;
             fn SetMaxMediaBlocksFromDevice(&self, discRecorder: IDiscRecorder2) -> HRESULT;
             #[special]
-            fn get_UsedBlocks(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_UsedBlocks(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_VolumeName(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
@@ -103,15 +103,15 @@ mod Windows {
             #[special]
             fn put_BootImageOptions(&self, newVal: IBootOptions) -> HRESULT;
             #[special]
-            fn get_FileCount(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_FileCount(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
-            fn get_DirectoryCount(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_DirectoryCount(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_WorkingDirectory(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
             fn put_WorkingDirectory(&self, newVal: BSTR) -> HRESULT;
             #[special]
-            fn get_ChangePoint(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_ChangePoint(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_StrictFileSystemCompliance(&self, #[retval] pVal: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -127,17 +127,17 @@ mod Windows {
             #[special]
             fn get_FileSystemsSupported(&self, #[retval] pVal: *mut FsiFileSystems) -> HRESULT;
             #[special]
-            fn put_UDFRevision(&self, newVal: LONG) -> HRESULT;
+            fn put_UDFRevision(&self, newVal: i32) -> HRESULT;
             #[special]
-            fn get_UDFRevision(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_UDFRevision(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_UDFRevisionsSupported(&self, #[retval] pVal: *mut *mut SAFEARRAY) -> HRESULT;
             fn ChooseImageDefaults(&self, discRecorder: IDiscRecorder2) -> HRESULT;
             fn ChooseImageDefaultsForMediaType(&self, value: IMAPI_MEDIA_PHYSICAL_TYPE) -> HRESULT;
             #[special]
-            fn put_ISO9660InterchangeLevel(&self, newVal: LONG) -> HRESULT;
+            fn put_ISO9660InterchangeLevel(&self, newVal: i32) -> HRESULT;
             #[special]
-            fn get_ISO9660InterchangeLevel(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_ISO9660InterchangeLevel(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_ISO9660InterchangeLevelsSupported(&self, #[retval] pVal: *mut *mut SAFEARRAY) -> HRESULT;
             fn CreateResultImage(&self, #[retval] resultStream: *mut IFileSystemImageResult) -> HRESULT;
@@ -147,7 +147,7 @@ mod Windows {
             fn GetDefaultFileSystemForImport(&self, fileSystems: FsiFileSystems, #[retval] importDefault: *mut FsiFileSystems) -> HRESULT;
             fn ImportFileSystem(&self, #[retval] importedFileSystem: *mut FsiFileSystems) -> HRESULT;
             fn ImportSpecificFileSystem(&self, fileSystemToUse: FsiFileSystems) -> HRESULT;
-            fn RollbackToChangePoint(&self, changePoint: LONG) -> HRESULT;
+            fn RollbackToChangePoint(&self, changePoint: i32) -> HRESULT;
             fn LockInChangePoint(&self) -> HRESULT;
             fn CreateDirectoryItem(&self, name: BSTR, #[retval] newItem: *mut IFsiDirectoryItem) -> HRESULT;
             fn CreateFileItem(&self, name: BSTR, #[retval] newItem: *mut IFsiFileItem) -> HRESULT;
@@ -188,9 +188,9 @@ mod Windows {
             #[special]
             fn get_ProgressItems(&self, #[retval] pVal: *mut IProgressItems) -> HRESULT;
             #[special]
-            fn get_TotalBlocks(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_TotalBlocks(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
-            fn get_BlockSize(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_BlockSize(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_DiscId(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
         }
@@ -206,7 +206,7 @@ mod Windows {
             #[special]
             fn get_Item(&self, path: BSTR, #[retval] item: *mut IFsiItem) -> HRESULT;
             #[special]
-            fn get_Count(&self, #[retval] Count: *mut LONG) -> HRESULT;
+            fn get_Count(&self, #[retval] Count: *mut i32) -> HRESULT;
             #[special]
             fn get_EnumFsiItems(&self, #[retval] NewEnum: *mut IEnumFsiItems) -> HRESULT;
             fn AddDirectory(&self, path: BSTR) -> HRESULT;
@@ -223,11 +223,11 @@ mod Windows {
         #[guid(0x2c941fdb_975b_59be_a960_9a2a262853a5)]
         interface IFsiFileItem: IFsiItem {
             #[special]
-            fn get_DataSize(&self, #[retval] pVal: *mut LONGLONG) -> HRESULT;
+            fn get_DataSize(&self, #[retval] pVal: *mut i64) -> HRESULT;
             #[special]
-            fn get_DataSize32BitLow(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_DataSize32BitLow(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
-            fn get_DataSize32BitHigh(&self, #[retval] pVal: *mut LONG) -> HRESULT;
+            fn get_DataSize32BitHigh(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
             fn get_Data(&self, #[retval] pVal: *mut IStream) -> HRESULT;
             #[special]
@@ -276,9 +276,9 @@ mod Windows {
             #[special]
             fn get__NewEnum(&self, #[retval] NewEnum: *mut IEnumVARIANT) -> HRESULT;
             #[special]
-            fn get_Item(&self, index: LONG, #[retval] item: *mut IFsiFileItem2) -> HRESULT;
+            fn get_Item(&self, index: i32, #[retval] item: *mut IFsiFileItem2) -> HRESULT;
             #[special]
-            fn get_Count(&self, #[retval] count: *mut LONG) -> HRESULT;
+            fn get_Count(&self, #[retval] count: *mut i32) -> HRESULT;
             #[special]
             fn get_EnumNamedStreams(&self, #[retval] NewEnum: *mut IEnumFsiItems) -> HRESULT;
         }
@@ -304,11 +304,11 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] desc: *mut BSTR) -> HRESULT;
             #[special]
-            fn get_FirstBlock(&self, #[retval] block: *mut ULONG) -> HRESULT;
+            fn get_FirstBlock(&self, #[retval] block: *mut u32) -> HRESULT;
             #[special]
-            fn get_LastBlock(&self, #[retval] block: *mut ULONG) -> HRESULT;
+            fn get_LastBlock(&self, #[retval] block: *mut u32) -> HRESULT;
             #[special]
-            fn get_BlockCount(&self, #[retval] blocks: *mut ULONG) -> HRESULT;
+            fn get_BlockCount(&self, #[retval] blocks: *mut u32) -> HRESULT;
         }
         #[guid(0x2c941fd7_975b_59be_a960_9a2a262853a5)]
         interface IProgressItems: IDispatch {
@@ -318,7 +318,7 @@ mod Windows {
             fn get_Item(&self, Index: i32, #[retval] item: *mut IProgressItem) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] Count: *mut i32) -> HRESULT;
-            fn ProgressItemFromBlock(&self, block: ULONG, #[retval] item: *mut IProgressItem) -> HRESULT;
+            fn ProgressItemFromBlock(&self, block: u32, #[retval] item: *mut IProgressItem) -> HRESULT;
             fn ProgressItemFromDescription(&self, description: BSTR, #[retval] item: *mut IProgressItem) -> HRESULT;
             #[special]
             fn get_EnumProgressItems(&self, #[retval] NewEnum: *mut IEnumProgressItems) -> HRESULT;

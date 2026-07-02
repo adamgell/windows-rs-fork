@@ -66,7 +66,7 @@ mod Windows {
         const MQCERT_REGISTER_ALWAYS: u32 = 1;
         const MQCERT_REGISTER_IF_NOT_EXIST: u32 = 2;
         struct MQCOLUMNSET {
-            cCol: ULONG,
+            cCol: u32,
             aCol: *mut PROPID,
         }
         #[library("mqrt.dll")]
@@ -204,13 +204,13 @@ mod Windows {
         const MQMSG_SEND_ROUTE_TO_REPORT_QUEUE: u32 = 1;
         const MQMSG_TRACE_NONE: u32 = 0;
         #[library("mqrt.dll")]
-        extern fn MQMarkMessageRejected(hQueue: HANDLE, ullLookupId: ULONGLONG) -> HRESULT;
+        extern fn MQMarkMessageRejected(hQueue: HANDLE, ullLookupId: u64) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQMgmtAction(#[opt] pComputerName: PCWSTR, pObjectName: PCWSTR, pAction: PCWSTR) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQMgmtGetInfo(#[opt] pComputerName: PCWSTR, pObjectName: PCWSTR, #[in] #[out] pMgmtProps: *mut MQMGMTPROPS) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQMoveMessage(hSourceQueue: QUEUEHANDLE, hDestinationQueue: QUEUEHANDLE, ullLookupId: ULONGLONG, #[opt] pTransaction: ITransaction) -> HRESULT;
+        extern fn MQMoveMessage(hSourceQueue: QUEUEHANDLE, hDestinationQueue: QUEUEHANDLE, ullLookupId: u64, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQOpenQueue(lpwcsFormatName: PCWSTR, dwAccess: u32, dwShareMode: u32, phQueue: *mut QUEUEHANDLE) -> HRESULT;
         struct MQPRIVATEPROPS {
@@ -220,7 +220,7 @@ mod Windows {
             aStatus: *mut HRESULT,
         }
         struct MQPROPERTYRESTRICTION {
-            rel: ULONG,
+            rel: u32,
             prop: PROPID,
             prval: MQPROPVARIANT,
         }
@@ -242,13 +242,13 @@ mod Windows {
             aStatus: *mut HRESULT,
         }
         struct MQRESTRICTION {
-            cRes: ULONG,
+            cRes: u32,
             paPropRes: *mut MQPROPERTYRESTRICTION,
         }
         #[library("mqrt.dll")]
         extern fn MQReceiveMessage(hSource: QUEUEHANDLE, dwTimeout: u32, dwAction: u32, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] hCursor: HANDLE, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQReceiveMessageByLookupId(hSource: QUEUEHANDLE, ullLookupId: ULONGLONG, dwLookupAction: u32, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] pTransaction: ITransaction) -> HRESULT;
+        extern fn MQReceiveMessageByLookupId(hSource: QUEUEHANDLE, ullLookupId: u64, dwLookupAction: u32, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQRegisterCertificate(dwFlags: u32, lpCertBuffer: *const void, dwCertBufferLength: u32) -> HRESULT;
         const MQSEC_CHANGE_QUEUE_PERMISSIONS: u32 = 262144;
@@ -269,10 +269,10 @@ mod Windows {
         const MQSEC_WRITE_MESSAGE: u32 = 4;
         struct MQSORTKEY {
             propColumn: PROPID,
-            dwOrder: ULONG,
+            dwOrder: u32,
         }
         struct MQSORTSET {
-            cCol: ULONG,
+            cCol: u32,
             aCol: *mut MQSORTKEY,
         }
         #[library("mqrt.dll")]
@@ -626,9 +626,9 @@ mod Windows {
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
         const QUEUE_ACTION_RESUME: String = "RESUME";
         struct SEQUENCE_INFO {
-            SeqID: LONGLONG,
-            SeqNo: ULONG,
-            PrevNo: ULONG,
+            SeqID: i64,
+            SeqNo: u32,
+            PrevNo: u32,
         }
         type tagMQPROPVARIANT = PROPVARIANT;
     }

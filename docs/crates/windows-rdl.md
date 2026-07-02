@@ -643,11 +643,20 @@ a shared-include fixture: `shared.inl`'s types land in `shared.rdl` exactly once
 reference them by bare name (`PSHARED`, `HFOO`, `-> LRESULT`), never re-emitting them and never
 emitting a `super::` path. The legacy `write()` path is untouched and still passes.
 
-**Faithful scalars (decided).** Flat mode does **not** collapse named scalar typedefs:
-`HRESULT`/`BOOL`/`LRESULT`/… are emitted as `type HRESULT = i32` in their defining header and
-referenced by bare name, so the hand-authored Foundation *seed* is retired for the *canonical*
-snapshot (the rich Foundation types become a downstream concern, like the namespace taxonomy). The
-legacy path keeps `collapse_scalar_typedef`. The fixture's `LRESULT` locks this in. The reader's
+**Faithful scalars (decided).** Flat mode **preserves scalar typedefs by default** and collapses
+only a *curated list* of pure fixed-width portability aliases. `HRESULT`/`BOOL`/`LRESULT`/`HFILE`/
+`ATOM`/`COLORREF`/… are emitted as `type HRESULT = i32`, `type HFILE = i32`, `type ATOM = u16` in
+their defining header and referenced by bare name, so the hand-authored Foundation *seed* is retired
+for the *canonical* snapshot (the rich Foundation types become a downstream concern, like the
+namespace taxonomy). Only the meaningless width spellings collapse to their primitive — `DWORD`→`u32`,
+`WORD`→`u16`, `LONG`→`i32`, `WCHAR`→`u16`, the fixed-width `INTn`/`UINTn`, the C99 `intN_t`/`uintN_t`,
+… — via [`fundamental_scalar`], a name list *shared* with the const-cast collapse so a typedef and any
+constant typed by it never disagree (`const HFILE_ERROR: HFILE`, `INVALID_ATOM: ATOM` both resolve).
+The determination is necessarily name-based, not structural: `HFILE` (`typedef int`) and `DWORD`
+(`typedef unsigned long`) are identical at the type level, so only the *name* separates a domain
+concept from portability noise. The legacy `--reference` path instead keeps `collapse_scalar_typedef`
+(structural, gated on the reference metadata). The fixture's `LRESULT` locks the preserve side in. The
+reader's
 core-type bare-name remaps (`GUID`→`System.Guid`, `HRESULT`→`Windows.Foundation.HResult`,
 `Type`→`System.Type`) are now applied **only as a fallback** when the name is not defined in the
 closure, so the faithful `Windows.Win32.GUID`/`HRESULT` win for win32 while the COM/WinRT editorial
@@ -1046,14 +1055,20 @@ Two gaps remained as **§5 design work**, not parser bugs:
   fully-resolved canonical type is a builtin scalar — and which the `--reference` does
   *not* preserve as a distinct type — now collapses to the underlying primitive at every
   use site (`DWORD` → `u32`, `BYTE` → `u8`, `UINT64` → `u64`, `WCHAR` → `u16`), exactly
-  as the canonical Win32 metadata does (which has no such types). The reference is the
-  discriminator: the *semantic* scalar typedefs it does carry (`HRESULT`, `BOOL`,
-  `LPARAM`/`LRESULT`/`WPARAM`, `COLORREF`, …) still resolve to their named type, while the
-  universal fundamentals collapse. Pointer-sized typedefs are `usize`/`isize` in the
+  as the canonical Win32 metadata does (which has no such types). **Two discriminators, one
+  per pipeline.** The faithful flat win32 scrape **preserves by default** and collapses only a
+  *curated name list* of pure width spellings ([`fundamental_scalar`]: `DWORD`/`WORD`/`BYTE`/
+  `LONG`/`UINT`/`ULONG`/the fixed-width `INTn`/`UINTn`/the C99 `intN_t`/`uintN_t`/`WCHAR`/…),
+  so domain scalars keep their name — `type HFILE = i32`, `type ATOM = u16`, `type COLORREF =
+  u32`, and the pointer-sized `LPARAM`/`LRESULT`/`WPARAM` (via `LONG_PTR`/`UINT_PTR`). The name
+  list is *shared* with the const-cast collapse, so a typedef and its typed constants agree.
+  The legacy `--reference` pipeline instead uses the reference metadata as the discriminator
+  (`collapse_scalar_typedef`, structural): the scalar typedefs the reference carries stay named,
+  the rest collapse. Pointer-sized typedefs are `usize`/`isize` in the
   Windows ABI but indistinguishable from `u64`/`i64` on a single 64-bit parse, so a
   small, ABI-defined name set (`ULONG_PTR`/`UINT_PTR`/`DWORD_PTR`/`SIZE_T` → `usize`;
-  `LONG_PTR`/`INT_PTR`/`SSIZE_T` → `isize`) maps them; everything else collapses purely
-  structurally via the canonical type. Implemented as `collapse_scalar_typedef` in the
+  `LONG_PTR`/`INT_PTR`/`SSIZE_T` → `isize`) maps them ([`pointer_sized_abi`]). Implemented as
+  `fundamental_scalar` / `collapse_scalar_typedef` in the
   `CXType_Typedef` branch of `Type::to_type` (`clang/cx.rs`). Verified on the HiDpi probe
   (`*mut u32`, `DWORD_PTR` → `usize`, no leaked aliases) and on the real WebView2 slice
   (removed the `BYTE`/`UINT`/`UINT32`/`UINT64`/`INT64`/`WCHAR` aliases; `windows-webview`

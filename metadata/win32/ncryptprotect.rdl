@@ -51,7 +51,7 @@ mod Windows {
         #[library("ncrypt.dll")]
         extern fn NCryptGetProtectionDescriptorInfo(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, dwInfoType: u32, ppvInfo: *mut *mut void) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptProtectSecret(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbData: *const BYTE, cbData: ULONG, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, #[opt] hWnd: HWND, ppbProtectedBlob: *mut *mut BYTE, pcbProtectedBlob: *mut ULONG) -> SECURITY_STATUS;
+        extern fn NCryptProtectSecret(hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbData: *const u8, cbData: u32, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, #[opt] hWnd: HWND, ppbProtectedBlob: *mut *mut u8, pcbProtectedBlob: *mut u32) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptQueryProtectionDescriptorName(pwszName: PCWSTR, pwszDescriptorString: PWSTR, #[in] #[out] pcDescriptorString: *mut SIZE_T, dwFlags: u32) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
@@ -65,10 +65,10 @@ mod Windows {
         #[library("ncrypt.dll")]
         extern fn NCryptStreamOpenToUnprotectEx(pStreamInfo: *const NCRYPT_PROTECT_STREAM_INFO_EX, dwFlags: u32, #[opt] hWnd: HWND, phStream: *mut NCRYPT_STREAM_HANDLE) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptStreamUpdate(hStream: NCRYPT_STREAM_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbData: *const BYTE, cbData: SIZE_T, fFinal: BOOL) -> SECURITY_STATUS;
+        extern fn NCryptStreamUpdate(hStream: NCRYPT_STREAM_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbData: *const u8, cbData: SIZE_T, fFinal: BOOL) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptUnprotectSecret(#[opt] phDescriptor: *mut NCRYPT_DESCRIPTOR_HANDLE, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbProtectedBlob: *const BYTE, cbProtectedBlob: ULONG, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, #[opt] hWnd: HWND, ppbData: *mut *mut BYTE, pcbData: *mut ULONG) -> SECURITY_STATUS;
-        extern fn PFNCryptStreamOutputCallback(pvCallbackCtxt: *mut void, pbData: *const BYTE, cbData: SIZE_T, fFinal: BOOL) -> SECURITY_STATUS;
-        extern fn PFNCryptStreamOutputCallbackEx(pvCallbackCtxt: *mut void, pbData: *const BYTE, cbData: SIZE_T, hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, fFinal: BOOL) -> SECURITY_STATUS;
+        extern fn NCryptUnprotectSecret(#[opt] phDescriptor: *mut NCRYPT_DESCRIPTOR_HANDLE, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbProtectedBlob: *const u8, cbProtectedBlob: u32, #[opt] pMemPara: *const NCRYPT_ALLOC_PARA, #[opt] hWnd: HWND, ppbData: *mut *mut u8, pcbData: *mut u32) -> SECURITY_STATUS;
+        extern fn PFNCryptStreamOutputCallback(pvCallbackCtxt: *mut void, pbData: *const u8, cbData: SIZE_T, fFinal: BOOL) -> SECURITY_STATUS;
+        extern fn PFNCryptStreamOutputCallbackEx(pvCallbackCtxt: *mut void, pbData: *const u8, cbData: SIZE_T, hDescriptor: NCRYPT_DESCRIPTOR_HANDLE, fFinal: BOOL) -> SECURITY_STATUS;
     }
 }

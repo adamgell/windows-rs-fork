@@ -3,8 +3,8 @@ mod Windows {
     mod Win32 {
         const ADDR_ANY: u32 = 0;
         struct AFPROTOCOLS {
-            iAddressFamily: INT,
-            iProtocol: INT,
+            iAddressFamily: i32,
+            iProtocol: i32,
         }
         const BASE_PROTOCOL: u32 = 1;
         const BIGENDIAN: u32 = 0;
@@ -222,7 +222,7 @@ mod Windows {
         type PWSASERVICECLASSINFOW = *mut WSASERVICECLASSINFOW;
         type PWSAVERSION = *mut WSAVERSION;
         #[library("WS2_32.dll")]
-        extern fn ProcessSocketNotifications(completionPort: HANDLE, registrationCount: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] #[opt] registrationInfos: *mut SOCK_NOTIFY_REGISTRATION, timeoutMs: UINT32, completionCount: ULONG, completionPortEntries: *mut OVERLAPPED_ENTRY, #[opt] receivedEntryCount: *mut UINT32) -> u32;
+        extern fn ProcessSocketNotifications(completionPort: HANDLE, registrationCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] #[opt] registrationInfos: *mut SOCK_NOTIFY_REGISTRATION, timeoutMs: u32, completionCount: u32, completionPortEntries: *mut OVERLAPPED_ENTRY, #[opt] receivedEntryCount: *mut u32) -> u32;
         struct QOS {
             SendingFlowspec: FLOWSPEC,
             ReceivingFlowspec: FLOWSPEC,
@@ -289,9 +289,9 @@ mod Windows {
         struct SOCK_NOTIFY_REGISTRATION {
             socket: SOCKET,
             completionKey: PVOID,
-            eventFilter: UINT16,
-            operation: UINT8,
-            triggerFlags: UINT8,
+            eventFilter: u16,
+            operation: u8,
+            triggerFlags: u8,
             registrationResult: u32,
         }
         const SOCK_NOTIFY_TRIGGER_ALL: u32 = 15;
@@ -311,9 +311,9 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern fn WSAAccept(s: SOCKET, addr: *mut SOCKADDR, #[in] #[out] #[opt] addrlen: *mut i32, #[opt] lpfnCondition: LPCONDITIONPROC, #[opt] dwCallbackData: DWORD_PTR) -> SOCKET;
         #[library("WS2_32.dll")]
-        extern fn WSAAddressToStringA(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] lpsaAddress: *const SOCKADDR, dwAddressLength: u32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOA, lpszAddressString: PSTR, #[in] #[out] lpdwAddressStringLength: *mut u32) -> INT;
+        extern fn WSAAddressToStringA(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] lpsaAddress: *const SOCKADDR, dwAddressLength: u32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOA, lpszAddressString: PSTR, #[in] #[out] lpdwAddressStringLength: *mut u32) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAAddressToStringW(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] lpsaAddress: *const SOCKADDR, dwAddressLength: u32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOW, lpszAddressString: PWSTR, #[in] #[out] lpdwAddressStringLength: *mut u32) -> INT;
+        extern fn WSAAddressToStringW(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] lpsaAddress: *const SOCKADDR, dwAddressLength: u32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOW, lpszAddressString: PWSTR, #[in] #[out] lpdwAddressStringLength: *mut u32) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAAsyncGetHostByAddr(hWnd: HWND, wMsg: u_int, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] addr: *const i8, len: i32, r#type: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] buf: *mut i8, buflen: i32) -> HANDLE;
         #[library("WS2_32.dll")]
@@ -333,7 +333,7 @@ mod Windows {
             Parameters: union {
                 WindowMessage: struct {
                     hWnd: HWND,
-                    uMsg: UINT,
+                    uMsg: u32,
                     context: WPARAM,
                 },
                 Event: struct {
@@ -378,8 +378,8 @@ mod Windows {
         extern fn WSACreateEvent() -> HANDLE;
         #[arch(X64 | Arm64)]
         struct WSADATA {
-            wVersion: WORD,
-            wHighVersion: WORD,
+            wVersion: u16,
+            wHighVersion: u16,
             iMaxSockets: u16,
             iMaxUdpDg: u16,
             lpVendorInfo: *mut i8,
@@ -388,8 +388,8 @@ mod Windows {
         }
         #[arch(X86)]
         struct WSADATA {
-            wVersion: WORD,
-            wHighVersion: WORD,
+            wVersion: u16,
+            wHighVersion: u16,
             szDescription: [i8; 257],
             szSystemStatus: [i8; 129],
             iMaxSockets: u16,
@@ -413,13 +413,13 @@ mod Windows {
             RNRSERVICE_DELETE = 2,
         }
         #[library("WS2_32.dll")]
-        extern fn WSAEnumNameSpaceProvidersA(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOA) -> INT;
+        extern fn WSAEnumNameSpaceProvidersA(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOA) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAEnumNameSpaceProvidersExA(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOEXA) -> INT;
+        extern fn WSAEnumNameSpaceProvidersExA(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOEXA) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAEnumNameSpaceProvidersExW(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOEXW) -> INT;
+        extern fn WSAEnumNameSpaceProvidersExW(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOEXW) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAEnumNameSpaceProvidersW(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOW) -> INT;
+        extern fn WSAEnumNameSpaceProvidersW(#[in] #[out] lpdwBufferLength: *mut u32, lpnspBuffer: *mut WSANAMESPACE_INFOW) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAEnumNetworkEvents(s: SOCKET, hEventObject: HANDLE, lpNetworkEvents: *mut WSANETWORKEVENTS) -> i32;
         #[library("WS2_32.dll")]
@@ -435,21 +435,21 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern fn WSAGetQOSByName(s: SOCKET, lpQOSName: *const WSABUF, lpQOS: *mut QOS) -> BOOL;
         #[library("WS2_32.dll")]
-        extern fn WSAGetServiceClassInfoA(lpProviderId: *const GUID, lpServiceClassId: *const GUID, #[in] #[out] lpdwBufSize: *mut u32, lpServiceClassInfo: *mut WSASERVICECLASSINFOA) -> INT;
+        extern fn WSAGetServiceClassInfoA(lpProviderId: *const GUID, lpServiceClassId: *const GUID, #[in] #[out] lpdwBufSize: *mut u32, lpServiceClassInfo: *mut WSASERVICECLASSINFOA) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAGetServiceClassInfoW(lpProviderId: *const GUID, lpServiceClassId: *const GUID, #[in] #[out] lpdwBufSize: *mut u32, lpServiceClassInfo: *mut WSASERVICECLASSINFOW) -> INT;
+        extern fn WSAGetServiceClassInfoW(lpProviderId: *const GUID, lpServiceClassId: *const GUID, #[in] #[out] lpdwBufSize: *mut u32, lpServiceClassInfo: *mut WSASERVICECLASSINFOW) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAGetServiceClassNameByClassIdA(lpServiceClassId: *const GUID, lpszServiceClassName: PSTR, #[in] #[out] lpdwBufferLength: *mut u32) -> INT;
+        extern fn WSAGetServiceClassNameByClassIdA(lpServiceClassId: *const GUID, lpszServiceClassName: PSTR, #[in] #[out] lpdwBufferLength: *mut u32) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAGetServiceClassNameByClassIdW(lpServiceClassId: *const GUID, lpszServiceClassName: PWSTR, #[in] #[out] lpdwBufferLength: *mut u32) -> INT;
+        extern fn WSAGetServiceClassNameByClassIdW(lpServiceClassId: *const GUID, lpszServiceClassName: PWSTR, #[in] #[out] lpdwBufferLength: *mut u32) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAHtonl(s: SOCKET, hostlong: u_long, lpnetlong: *mut u_long) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAHtons(s: SOCKET, hostshort: u_short, lpnetshort: *mut u_short) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAInstallServiceClassA(lpServiceClassInfo: *const WSASERVICECLASSINFOA) -> INT;
+        extern fn WSAInstallServiceClassA(lpServiceClassInfo: *const WSASERVICECLASSINFOA) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAInstallServiceClassW(lpServiceClassInfo: *const WSASERVICECLASSINFOW) -> INT;
+        extern fn WSAInstallServiceClassW(lpServiceClassInfo: *const WSASERVICECLASSINFOW) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAIoctl(s: SOCKET, dwIoControlCode: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpvInBuffer: *const void, cbInBuffer: u32, lpvOutBuffer: *mut void, cbOutBuffer: u32, lpcbBytesReturned: *mut u32, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> i32;
         #[library("WS2_32.dll")]
@@ -457,15 +457,15 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern fn WSAJoinLeaf(s: SOCKET, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] name: *const SOCKADDR, namelen: i32, #[opt] lpCallerData: *const WSABUF, #[opt] lpCalleeData: *mut WSABUF, #[opt] lpSQOS: *const QOS, #[opt] lpGQOS: *const QOS, dwFlags: u32) -> SOCKET;
         #[library("WS2_32.dll")]
-        extern fn WSALookupServiceBeginA(lpqsRestrictions: *const WSAQUERYSETA, dwControlFlags: u32, lphLookup: *mut HANDLE) -> INT;
+        extern fn WSALookupServiceBeginA(lpqsRestrictions: *const WSAQUERYSETA, dwControlFlags: u32, lphLookup: *mut HANDLE) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSALookupServiceBeginW(lpqsRestrictions: *const WSAQUERYSETW, dwControlFlags: u32, lphLookup: *mut HANDLE) -> INT;
+        extern fn WSALookupServiceBeginW(lpqsRestrictions: *const WSAQUERYSETW, dwControlFlags: u32, lphLookup: *mut HANDLE) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSALookupServiceEnd(hLookup: HANDLE) -> INT;
+        extern fn WSALookupServiceEnd(hLookup: HANDLE) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSALookupServiceNextA(hLookup: HANDLE, dwControlFlags: u32, #[in] #[out] lpdwBufferLength: *mut u32, lpqsResults: *mut WSAQUERYSETA) -> INT;
+        extern fn WSALookupServiceNextA(hLookup: HANDLE, dwControlFlags: u32, #[in] #[out] lpdwBufferLength: *mut u32, lpqsResults: *mut WSAQUERYSETA) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSALookupServiceNextW(hLookup: HANDLE, dwControlFlags: u32, #[in] #[out] lpdwBufferLength: *mut u32, lpqsResults: *mut WSAQUERYSETW) -> INT;
+        extern fn WSALookupServiceNextW(hLookup: HANDLE, dwControlFlags: u32, #[in] #[out] lpdwBufferLength: *mut u32, lpqsResults: *mut WSAQUERYSETW) -> i32;
         type WSANAMESPACE_INFO = WSANAMESPACE_INFOA;
         struct WSANAMESPACE_INFOA {
             NSProviderId: GUID,
@@ -519,15 +519,15 @@ mod Windows {
             lpValue: LPVOID,
         }
         #[library("WS2_32.dll")]
-        extern fn WSANSPIoctl(hLookup: HANDLE, dwControlCode: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpvInBuffer: *const void, cbInBuffer: u32, lpvOutBuffer: *mut void, cbOutBuffer: u32, lpcbBytesReturned: *mut u32, #[opt] lpCompletion: *const WSACOMPLETION) -> INT;
+        extern fn WSANSPIoctl(hLookup: HANDLE, dwControlCode: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpvInBuffer: *const void, cbInBuffer: u32, lpvOutBuffer: *mut void, cbOutBuffer: u32, lpcbBytesReturned: *mut u32, #[opt] lpCompletion: *const WSACOMPLETION) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSANtohl(s: SOCKET, netlong: u_long, lphostlong: *mut u_long) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSANtohs(s: SOCKET, netshort: u_short, lphostshort: *mut u_short) -> i32;
         struct WSAPOLLFD {
             fd: SOCKET,
-            events: SHORT,
-            revents: SHORT,
+            events: i16,
+            revents: i16,
         }
         struct WSAPROTOCOLCHAIN {
             ChainLen: i32,
@@ -554,7 +554,7 @@ mod Windows {
             iSecurityScheme: i32,
             dwMessageSize: u32,
             dwProviderReserved: u32,
-            szProtocol: [CHAR; 256],
+            szProtocol: [i8; 256],
         }
         struct WSAPROTOCOL_INFOW {
             dwServiceFlags1: u32,
@@ -576,13 +576,13 @@ mod Windows {
             iSecurityScheme: i32,
             dwMessageSize: u32,
             dwProviderReserved: u32,
-            szProtocol: [WCHAR; 256],
+            szProtocol: [u16; 256],
         }
         const WSAPROTOCOL_LEN: u32 = 255;
         #[library("WS2_32.dll")]
-        extern fn WSAPoll(#[in] #[out] fdArray: *mut WSAPOLLFD, fds: ULONG, timeout: INT) -> i32;
+        extern fn WSAPoll(#[in] #[out] fdArray: *mut WSAPOLLFD, fds: u32, timeout: i32) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAProviderConfigChange(#[in] #[out] lpNotificationHandle: *mut HANDLE, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> INT;
+        extern fn WSAProviderConfigChange(#[in] #[out] lpNotificationHandle: *mut HANDLE, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> i32;
         type WSAQUERYSET = WSAQUERYSETA;
         type WSAQUERYSET2 = WSAQUERYSET2A;
         struct WSAQUERYSET2A {
@@ -658,7 +658,7 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern fn WSARecvFrom(s: SOCKET, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffers: *const WSABUF, dwBufferCount: u32, #[opt] lpNumberOfBytesRecvd: *mut u32, #[in] #[out] lpFlags: *mut u32, lpFrom: *mut SOCKADDR, #[in] #[out] #[opt] lpFromlen: *mut i32, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpCompletionRoutine: LPWSAOVERLAPPED_COMPLETION_ROUTINE) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSARemoveServiceClass(lpServiceClassId: *const GUID) -> INT;
+        extern fn WSARemoveServiceClass(lpServiceClassId: *const GUID) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAResetEvent(hEvent: HANDLE) -> BOOL;
         type WSASERVICECLASSINFO = WSASERVICECLASSINFOA;
@@ -690,19 +690,19 @@ mod Windows {
         #[library("WS2_32.dll")]
         extern fn WSASetLastError(iError: i32);
         #[library("WS2_32.dll")]
-        extern fn WSASetServiceA(lpqsRegInfo: *const WSAQUERYSETA, essoperation: WSAESETSERVICEOP, dwControlFlags: u32) -> INT;
+        extern fn WSASetServiceA(lpqsRegInfo: *const WSAQUERYSETA, essoperation: WSAESETSERVICEOP, dwControlFlags: u32) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSASetServiceW(lpqsRegInfo: *const WSAQUERYSETW, essoperation: WSAESETSERVICEOP, dwControlFlags: u32) -> INT;
+        extern fn WSASetServiceW(lpqsRegInfo: *const WSAQUERYSETW, essoperation: WSAESETSERVICEOP, dwControlFlags: u32) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSASocketA(af: i32, r#type: i32, protocol: i32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOA, g: GROUP, dwFlags: u32) -> SOCKET;
         #[library("WS2_32.dll")]
         extern fn WSASocketW(af: i32, r#type: i32, protocol: i32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOW, g: GROUP, dwFlags: u32) -> SOCKET;
         #[library("WS2_32.dll")]
-        extern fn WSAStartup(wVersionRequested: WORD, lpWSAData: *mut WSADATA) -> i32;
+        extern fn WSAStartup(wVersionRequested: u16, lpWSAData: *mut WSADATA) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAStringToAddressA(AddressString: PCSTR, AddressFamily: INT, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOA, lpAddress: *mut SOCKADDR, #[in] #[out] lpAddressLength: *mut i32) -> INT;
+        extern fn WSAStringToAddressA(AddressString: PCSTR, AddressFamily: i32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOA, lpAddress: *mut SOCKADDR, #[in] #[out] lpAddressLength: *mut i32) -> i32;
         #[library("WS2_32.dll")]
-        extern fn WSAStringToAddressW(AddressString: PCWSTR, AddressFamily: INT, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOW, lpAddress: *mut SOCKADDR, #[in] #[out] lpAddressLength: *mut i32) -> INT;
+        extern fn WSAStringToAddressW(AddressString: PCWSTR, AddressFamily: i32, #[opt] lpProtocolInfo: *const WSAPROTOCOL_INFOW, lpAddress: *mut SOCKADDR, #[in] #[out] lpAddressLength: *mut i32) -> i32;
         #[library("WS2_32.dll")]
         extern fn WSAUnhookBlockingHook() -> i32;
         struct WSAVERSION {

@@ -12,23 +12,23 @@ mod Windows {
         const TXFS_MINIVERSION_DIRTY_VIEW: u32 = 65535;
         struct TXF_ID {
             Anonymous: #[packed(4)] struct {
-                LowPart: LONGLONG,
-                HighPart: LONGLONG,
+                LowPart: i64,
+                HighPart: i64,
             },
         }
         struct TXF_LOG_RECORD_AFFECTED_FILE {
-            Version: USHORT,
-            RecordLength: ULONG,
-            Flags: ULONG,
+            Version: u16,
+            RecordLength: u32,
+            Flags: u32,
             TxfFileId: TXF_ID,
             KtmGuid: GUID,
-            FileNameLength: ULONG,
-            FileNameByteOffsetInStructure: ULONG,
+            FileNameLength: u32,
+            FileNameByteOffsetInStructure: u32,
         }
         struct TXF_LOG_RECORD_BASE {
-            Version: USHORT,
-            RecordType: USHORT,
-            RecordLength: ULONG,
+            Version: u16,
+            RecordType: u16,
+            RecordLength: u32,
         }
         const TXF_LOG_RECORD_GENERIC_TYPE_ABORT: u32 = 2;
         const TXF_LOG_RECORD_GENERIC_TYPE_COMMIT: u32 = 1;
@@ -36,50 +36,50 @@ mod Windows {
         const TXF_LOG_RECORD_GENERIC_TYPE_PREPARE: u32 = 4;
         #[packed(4)]
         struct TXF_LOG_RECORD_TRUNCATE {
-            Version: USHORT,
-            RecordType: USHORT,
-            RecordLength: ULONG,
-            Flags: ULONG,
+            Version: u16,
+            RecordType: u16,
+            RecordLength: u32,
+            Flags: u32,
             TxfFileId: TXF_ID,
             KtmGuid: GUID,
-            NewFileSize: LONGLONG,
-            FileNameLength: ULONG,
-            FileNameByteOffsetInStructure: ULONG,
+            NewFileSize: i64,
+            FileNameLength: u32,
+            FileNameByteOffsetInStructure: u32,
         }
         const TXF_LOG_RECORD_TYPE_AFFECTED_FILE: u32 = 4;
         const TXF_LOG_RECORD_TYPE_TRUNCATE: u32 = 2;
         const TXF_LOG_RECORD_TYPE_WRITE: u32 = 1;
         #[packed(4)]
         struct TXF_LOG_RECORD_WRITE {
-            Version: USHORT,
-            RecordType: USHORT,
-            RecordLength: ULONG,
-            Flags: ULONG,
+            Version: u16,
+            RecordType: u16,
+            RecordLength: u32,
+            Flags: u32,
             TxfFileId: TXF_ID,
             KtmGuid: GUID,
-            ByteOffsetInFile: LONGLONG,
-            NumBytesWritten: ULONG,
-            ByteOffsetInStructure: ULONG,
-            FileNameLength: ULONG,
-            FileNameByteOffsetInStructure: ULONG,
+            ByteOffsetInFile: i64,
+            NumBytesWritten: u32,
+            ByteOffsetInStructure: u32,
+            FileNameLength: u32,
+            FileNameByteOffsetInStructure: u32,
         }
         #[library("txfw32.dll")]
-        extern fn TxfGetThreadMiniVersionForCreate(MiniVersion: *mut USHORT);
+        extern fn TxfGetThreadMiniVersionForCreate(MiniVersion: *mut u16);
         #[library("txfw32.dll")]
         extern fn TxfLogCreateFileReadContext(LogPath: PCWSTR, BeginningLsn: CLFS_LSN, EndingLsn: CLFS_LSN, TxfFileId: *const TXF_ID, TxfLogContext: *mut PVOID) -> BOOL;
         #[library("txfw32.dll")]
-        extern fn TxfLogCreateRangeReadContext(LogPath: PCWSTR, BeginningLsn: CLFS_LSN, EndingLsn: CLFS_LSN, BeginningVirtualClock: *const LARGE_INTEGER, EndingVirtualClock: *const LARGE_INTEGER, RecordTypeMask: ULONG, TxfLogContext: *mut PVOID) -> BOOL;
+        extern fn TxfLogCreateRangeReadContext(LogPath: PCWSTR, BeginningLsn: CLFS_LSN, EndingLsn: CLFS_LSN, BeginningVirtualClock: *const LARGE_INTEGER, EndingVirtualClock: *const LARGE_INTEGER, RecordTypeMask: u32, TxfLogContext: *mut PVOID) -> BOOL;
         #[library("txfw32.dll")]
         extern fn TxfLogDestroyReadContext(TxfLogContext: *const void) -> BOOL;
         #[library("txfw32.dll")]
-        extern fn TxfLogReadRecords(TxfLogContext: *const void, BufferLength: ULONG, Buffer: *mut void, BytesUsed: *mut ULONG, RecordCount: *mut ULONG) -> BOOL;
+        extern fn TxfLogReadRecords(TxfLogContext: *const void, BufferLength: u32, Buffer: *mut void, BytesUsed: *mut u32, RecordCount: *mut u32) -> BOOL;
         #[library("txfw32.dll")]
-        extern fn TxfLogRecordGetFileName(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] RecordBuffer: *const void, RecordBufferLengthInBytes: ULONG, #[out] NameBuffer: PWSTR, #[in] #[out] NameBufferLengthInBytes: *mut ULONG, #[opt] TxfId: *mut TXF_ID) -> BOOL;
+        extern fn TxfLogRecordGetFileName(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] RecordBuffer: *const void, RecordBufferLengthInBytes: u32, #[out] NameBuffer: PWSTR, #[in] #[out] NameBufferLengthInBytes: *mut u32, #[opt] TxfId: *mut TXF_ID) -> BOOL;
         #[library("txfw32.dll")]
-        extern fn TxfLogRecordGetGenericType(RecordBuffer: *const void, RecordBufferLengthInBytes: ULONG, GenericType: *mut ULONG, #[opt] VirtualClock: *mut LARGE_INTEGER) -> BOOL;
+        extern fn TxfLogRecordGetGenericType(RecordBuffer: *const void, RecordBufferLengthInBytes: u32, GenericType: *mut u32, #[opt] VirtualClock: *mut LARGE_INTEGER) -> BOOL;
         #[library("txfw32.dll")]
-        extern fn TxfReadMetadataInfo(FileHandle: HANDLE, TxfFileId: *mut TXF_ID, LastLsn: *mut CLFS_LSN, TransactionState: *mut ULONG, LockingTransaction: *mut GUID) -> BOOL;
+        extern fn TxfReadMetadataInfo(FileHandle: HANDLE, TxfFileId: *mut TXF_ID, LastLsn: *mut CLFS_LSN, TransactionState: *mut u32, LockingTransaction: *mut GUID) -> BOOL;
         #[library("txfw32.dll")]
-        extern fn TxfSetThreadMiniVersionForCreate(MiniVersion: USHORT);
+        extern fn TxfSetThreadMiniVersionForCreate(MiniVersion: u16);
     }
 }

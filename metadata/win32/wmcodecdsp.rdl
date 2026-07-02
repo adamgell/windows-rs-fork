@@ -27,17 +27,17 @@ mod Windows {
         }
         const ALawCodecWrapper: GUID = 0x36cb6e0c_78c1_42b2_9943_846262f31786;
         struct AecQualityMetrics_Struct {
-            i64Timestamp: LONGLONG,
-            ConvergenceFlag: BYTE,
-            MicClippedFlag: BYTE,
-            MicSilenceFlag: BYTE,
-            PstvFeadbackFlag: BYTE,
-            SpkClippedFlag: BYTE,
-            SpkMuteFlag: BYTE,
-            GlitchFlag: BYTE,
-            DoubleTalkFlag: BYTE,
-            uGlitchCount: ULONG,
-            uMicClipCount: ULONG,
+            i64Timestamp: i64,
+            ConvergenceFlag: u8,
+            MicClippedFlag: u8,
+            MicSilenceFlag: u8,
+            PstvFeadbackFlag: u8,
+            SpkClippedFlag: u8,
+            SpkMuteFlag: u8,
+            GlitchFlag: u8,
+            DoubleTalkFlag: u8,
+            uGlitchCount: u32,
+            uMicClipCount: u32,
             fDuration: f32,
             fTSVariance: f32,
             fTSDriftRate: f32,
@@ -174,26 +174,26 @@ mod Windows {
         }
         #[guid(0x3f07f7b7_c680_41d9_9423_915107ec9ff9)]
         interface IClusterDetector: IUnknown {
-            fn Initialize(&self, wBaseEntryLevel: WORD, wClusterEntryLevel: WORD) -> HRESULT;
+            fn Initialize(&self, wBaseEntryLevel: u16, wClusterEntryLevel: u16) -> HRESULT;
             fn Detect(&self, dwMaxNumClusters: u32, fMinClusterDuration: FLOAT, fMaxClusterDuration: FLOAT, pSrcToc: IToc, ppDstToc: *mut IToc) -> HRESULT;
         }
         #[guid(0xbfccd196_1244_4840_ab44_480975c4ffe4)]
         interface IFileClient: IUnknown {
-            fn GetObjectDiskSize(&self, pqwSize: *mut QWORD) -> HRESULT;
+            fn GetObjectDiskSize(&self, pqwSize: *mut u64) -> HRESULT;
             fn Write(&self, pFio: IFileIo) -> HRESULT;
             fn Read(&self, pFio: IFileIo) -> HRESULT;
         }
         #[guid(0x11993196_1244_4840_ab44_480975c4ffe4)]
         interface IFileIo: IUnknown {
             fn Initialize(&self, eAccessMode: FILE_ACCESSMODE, eOpenMode: FILE_OPENMODE, pwszFileName: PCWSTR) -> HRESULT;
-            fn GetLength(&self, pqwLength: *mut QWORD) -> HRESULT;
-            fn SetLength(&self, qwLength: QWORD) -> HRESULT;
-            fn GetCurrentPosition(&self, pqwPosition: *mut QWORD) -> HRESULT;
-            fn SetCurrentPosition(&self, qwPosition: QWORD) -> HRESULT;
+            fn GetLength(&self, pqwLength: *mut u64) -> HRESULT;
+            fn SetLength(&self, qwLength: u64) -> HRESULT;
+            fn GetCurrentPosition(&self, pqwPosition: *mut u64) -> HRESULT;
+            fn SetCurrentPosition(&self, qwPosition: u64) -> HRESULT;
             fn IsEndOfStream(&self, pbEndOfStream: *mut BOOL) -> HRESULT;
-            fn Read(&self, pbt: *const BYTE, ul: ULONG, pulRead: *mut ULONG) -> HRESULT;
-            fn Write(&self, pbt: *const BYTE, ul: ULONG, pulWritten: *mut ULONG) -> HRESULT;
-            fn Seek(&self, eSeekOrigin: SEEK_ORIGIN, qwSeekOffset: QWORD, dwSeekFlags: u32, pqwCurrentPosition: *mut QWORD) -> HRESULT;
+            fn Read(&self, pbt: *const u8, ul: u32, pulRead: *mut u32) -> HRESULT;
+            fn Write(&self, pbt: *const u8, ul: u32, pulWritten: *mut u32) -> HRESULT;
+            fn Seek(&self, eSeekOrigin: SEEK_ORIGIN, qwSeekOffset: u64, dwSeekFlags: u32, pqwCurrentPosition: *mut u64) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0xd6f05441_a919_423b_91a0_89d5b4a8ab77)]
@@ -201,14 +201,14 @@ mod Windows {
             fn SetDescriptor(&self, pDescriptor: *const TOC_DESCRIPTOR) -> HRESULT;
             fn GetDescriptor(&self, pDescriptor: *mut TOC_DESCRIPTOR) -> HRESULT;
             fn SetDescription(&self, pwszDescription: PCWSTR) -> HRESULT;
-            fn GetDescription(&self, #[in] #[out] pwDescriptionSize: *mut WORD, #[out] #[opt] pwszDescription: PWSTR) -> HRESULT;
-            fn SetContext(&self, dwContextSize: u32, pbtContext: *const BYTE) -> HRESULT;
-            fn GetContext(&self, #[in] #[out] pdwContextSize: *mut u32, pbtContext: *mut BYTE) -> HRESULT;
-            fn GetEntryListCount(&self, pwCount: *mut WORD) -> HRESULT;
-            fn GetEntryListByIndex(&self, wEntryListIndex: WORD, ppEntryList: *mut ITocEntryList) -> HRESULT;
-            fn AddEntryList(&self, pEntryList: ITocEntryList, pwEntryListIndex: *mut WORD) -> HRESULT;
-            fn AddEntryListByIndex(&self, wEntryListIndex: WORD, pEntryList: ITocEntryList) -> HRESULT;
-            fn RemoveEntryListByIndex(&self, wEntryListIndex: WORD) -> HRESULT;
+            fn GetDescription(&self, #[in] #[out] pwDescriptionSize: *mut u16, #[out] #[opt] pwszDescription: PWSTR) -> HRESULT;
+            fn SetContext(&self, dwContextSize: u32, pbtContext: *const u8) -> HRESULT;
+            fn GetContext(&self, #[in] #[out] pdwContextSize: *mut u32, pbtContext: *mut u8) -> HRESULT;
+            fn GetEntryListCount(&self, pwCount: *mut u16) -> HRESULT;
+            fn GetEntryListByIndex(&self, wEntryListIndex: u16, ppEntryList: *mut ITocEntryList) -> HRESULT;
+            fn AddEntryList(&self, pEntryList: ITocEntryList, pwEntryListIndex: *mut u16) -> HRESULT;
+            fn AddEntryListByIndex(&self, wEntryListIndex: u16, pEntryList: ITocEntryList) -> HRESULT;
+            fn RemoveEntryListByIndex(&self, wEntryListIndex: u16) -> HRESULT;
         }
         #[guid(0x23fee831_ae96_42df_b170_25a04847a3ca)]
         interface ITocCollection: IUnknown {
@@ -221,13 +221,13 @@ mod Windows {
         #[guid(0xf22f5e06_585c_4def_8523_6555cfbc0cb3)]
         interface ITocEntry: IUnknown {
             fn SetTitle(&self, pwszTitle: PCWSTR) -> HRESULT;
-            fn GetTitle(&self, #[in] #[out] pwTitleSize: *mut WORD, #[out] #[opt] pwszTitle: PWSTR) -> HRESULT;
+            fn GetTitle(&self, #[in] #[out] pwTitleSize: *mut u16, #[out] #[opt] pwszTitle: PWSTR) -> HRESULT;
             fn SetDescriptor(&self, pDescriptor: *const TOC_ENTRY_DESCRIPTOR) -> HRESULT;
             fn GetDescriptor(&self, pDescriptor: *mut TOC_ENTRY_DESCRIPTOR) -> HRESULT;
-            fn SetSubEntries(&self, dwNumSubEntries: u32, pwSubEntryIndices: *const WORD) -> HRESULT;
-            fn GetSubEntries(&self, #[in] #[out] pdwNumSubEntries: *mut u32, pwSubEntryIndices: *mut WORD) -> HRESULT;
-            fn SetDescriptionData(&self, dwDescriptionDataSize: u32, pbtDescriptionData: *const BYTE, pguidType: *const GUID) -> HRESULT;
-            fn GetDescriptionData(&self, #[in] #[out] pdwDescriptionDataSize: *mut u32, pbtDescriptionData: *mut BYTE, pGuidType: *mut GUID) -> HRESULT;
+            fn SetSubEntries(&self, dwNumSubEntries: u32, pwSubEntryIndices: *const u16) -> HRESULT;
+            fn GetSubEntries(&self, #[in] #[out] pdwNumSubEntries: *mut u32, pwSubEntryIndices: *mut u16) -> HRESULT;
+            fn SetDescriptionData(&self, dwDescriptionDataSize: u32, pbtDescriptionData: *const u8, pguidType: *const GUID) -> HRESULT;
+            fn GetDescriptionData(&self, #[in] #[out] pdwDescriptionDataSize: *mut u32, pbtDescriptionData: *mut u8, pGuidType: *mut GUID) -> HRESULT;
         }
         #[guid(0x3a8cccbd_0efd_43a3_b838_f38a552ba237)]
         interface ITocEntryList: IUnknown {
@@ -250,14 +250,14 @@ mod Windows {
         }
         #[guid(0x04a578b2_e778_422a_a805_b3ee54d90bd9)]
         interface IValidateBinding: IUnknown {
-            fn GetIdentifier(&self, guidLicensorID: GUID, pbEphemeron: *const BYTE, cbEphemeron: u32, ppbBlobValidationID: *mut *mut BYTE, pcbBlobSize: *mut u32) -> HRESULT;
+            fn GetIdentifier(&self, guidLicensorID: GUID, pbEphemeron: *const u8, cbEphemeron: u32, ppbBlobValidationID: *mut *mut u8, pcbBlobSize: *mut u32) -> HRESULT;
         }
         #[guid(0xa81ba647_6227_43b7_b231_c7b15135dd7d)]
         interface IWMCodecLeakyBucket: IUnknown {
-            fn SetBufferSizeBits(&self, ulBufferSize: ULONG) -> HRESULT;
-            fn GetBufferSizeBits(&self, pulBufferSize: *mut ULONG) -> HRESULT;
-            fn SetBufferFullnessBits(&self, ulBufferFullness: ULONG) -> HRESULT;
-            fn GetBufferFullnessBits(&self, pulBufferFullness: *mut ULONG) -> HRESULT;
+            fn SetBufferSizeBits(&self, ulBufferSize: u32) -> HRESULT;
+            fn GetBufferSizeBits(&self, pulBufferSize: *mut u32) -> HRESULT;
+            fn SetBufferFullnessBits(&self, ulBufferFullness: u32) -> HRESULT;
+            fn GetBufferFullnessBits(&self, pulBufferFullness: *mut u32) -> HRESULT;
         }
         #[guid(0xb72adf95_7adc_4a72_bc05_577d8ea6bf68)]
         interface IWMCodecOutputTimestamp: IUnknown {
@@ -266,31 +266,31 @@ mod Windows {
         #[guid(0x73f0be8e_57f7_4f01_aa66_9f57340cfe0e)]
         interface IWMCodecPrivateData: IUnknown {
             fn SetPartialOutputType(&self, pmt: *const DMO_MEDIA_TYPE) -> HRESULT;
-            fn GetPrivateData(&self, #[in] #[out] pbData: *mut BYTE, #[in] #[out] pcbData: *mut ULONG) -> HRESULT;
+            fn GetPrivateData(&self, #[in] #[out] pbData: *mut u8, #[in] #[out] pcbData: *mut u32) -> HRESULT;
         }
         #[guid(0x2573e11a_f01a_4fdd_a98d_63b8e0ba9589)]
         interface IWMCodecProps: IUnknown {
-            fn GetFormatProp(&self, pmt: *const DMO_MEDIA_TYPE, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut BYTE, #[in] #[out] pdwSize: *mut u32) -> HRESULT;
-            fn GetCodecProp(&self, dwFormat: u32, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut BYTE, #[in] #[out] pdwSize: *mut u32) -> HRESULT;
+            fn GetFormatProp(&self, pmt: *const DMO_MEDIA_TYPE, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut u8, #[in] #[out] pdwSize: *mut u32) -> HRESULT;
+            fn GetCodecProp(&self, dwFormat: u32, pszName: PCWSTR, pType: *mut WMT_PROP_DATATYPE, #[in] #[out] pValue: *mut u8, #[in] #[out] pdwSize: *mut u32) -> HRESULT;
         }
         #[guid(0xa7b2504b_e58a_47fb_958b_cac7165a057d)]
         interface IWMCodecStrings: IUnknown {
-            fn GetName(&self, pmt: *const DMO_MEDIA_TYPE, cchLength: ULONG, #[in] #[out] szName: PWSTR, pcchLength: *mut ULONG) -> HRESULT;
-            fn GetDescription(&self, pmt: *const DMO_MEDIA_TYPE, cchLength: ULONG, #[in] #[out] szDescription: PWSTR, pcchLength: *mut ULONG) -> HRESULT;
+            fn GetName(&self, pmt: *const DMO_MEDIA_TYPE, cchLength: u32, #[in] #[out] szName: PWSTR, pcchLength: *mut u32) -> HRESULT;
+            fn GetDescription(&self, pmt: *const DMO_MEDIA_TYPE, cchLength: u32, #[in] #[out] szDescription: PWSTR, pcchLength: *mut u32) -> HRESULT;
         }
         #[guid(0xe6a49e22_c099_421d_aad3_c061fb4ae85b)]
         interface IWMColorConvProps: IUnknown {
-            fn SetMode(&self, lMode: LONG) -> HRESULT;
-            fn SetFullCroppingParam(&self, lSrcCropLeft: LONG, lSrcCropTop: LONG, lDstCropLeft: LONG, lDstCropTop: LONG, lCropWidth: LONG, lCropHeight: LONG) -> HRESULT;
+            fn SetMode(&self, lMode: i32) -> HRESULT;
+            fn SetFullCroppingParam(&self, lSrcCropLeft: i32, lSrcCropTop: i32, lDstCropLeft: i32, lDstCropTop: i32, lCropWidth: i32, lCropHeight: i32) -> HRESULT;
         }
         #[guid(0x776c93b3_b72d_4508_b6d0_208785f553e7)]
         interface IWMColorLegalizerProps: IUnknown {
-            fn SetColorLegalizerQuality(&self, lquality: LONG) -> HRESULT;
+            fn SetColorLegalizerQuality(&self, lquality: i32) -> HRESULT;
         }
         #[guid(0x4c06bb9b_626c_4614_8329_cc6a21b93fa0)]
         interface IWMFrameInterpProps: IUnknown {
-            fn SetFrameRateIn(&self, lFrameRate: LONG, lScale: LONG) -> HRESULT;
-            fn SetFrameRateOut(&self, lFrameRate: LONG, lScale: LONG) -> HRESULT;
+            fn SetFrameRateIn(&self, lFrameRate: i32, lScale: i32) -> HRESULT;
+            fn SetFrameRateOut(&self, lFrameRate: i32, lScale: i32) -> HRESULT;
             fn SetFrameInterpEnabled(&self, bFIEnabled: BOOL) -> HRESULT;
             fn SetComplexityLevel(&self, iComplexity: i32) -> HRESULT;
         }
@@ -302,16 +302,16 @@ mod Windows {
         }
         #[guid(0xe7e9984f_f09f_4da4_903f_6e2e0efe56b5)]
         interface IWMResamplerProps: IUnknown {
-            fn SetHalfFilterLength(&self, lhalfFilterLen: LONG) -> HRESULT;
+            fn SetHalfFilterLength(&self, lhalfFilterLen: i32) -> HRESULT;
             fn SetUserChannelMtx(&self, userChannelMtx: *const ChMtxType) -> HRESULT;
         }
         #[guid(0x57665d4c_0414_4faa_905b_10e546f81c33)]
         interface IWMResizerProps: IUnknown {
-            fn SetResizerQuality(&self, lquality: LONG) -> HRESULT;
-            fn SetInterlaceMode(&self, lmode: LONG) -> HRESULT;
-            fn SetClipRegion(&self, lClipOriXSrc: LONG, lClipOriYSrc: LONG, lClipWidthSrc: LONG, lClipHeightSrc: LONG) -> HRESULT;
-            fn SetFullCropRegion(&self, lClipOriXSrc: LONG, lClipOriYSrc: LONG, lClipWidthSrc: LONG, lClipHeightSrc: LONG, lClipOriXDst: LONG, lClipOriYDst: LONG, lClipWidthDst: LONG, lClipHeightDst: LONG) -> HRESULT;
-            fn GetFullCropRegion(&self, lClipOriXSrc: *mut LONG, lClipOriYSrc: *mut LONG, lClipWidthSrc: *mut LONG, lClipHeightSrc: *mut LONG, lClipOriXDst: *mut LONG, lClipOriYDst: *mut LONG, lClipWidthDst: *mut LONG, lClipHeightDst: *mut LONG) -> HRESULT;
+            fn SetResizerQuality(&self, lquality: i32) -> HRESULT;
+            fn SetInterlaceMode(&self, lmode: i32) -> HRESULT;
+            fn SetClipRegion(&self, lClipOriXSrc: i32, lClipOriYSrc: i32, lClipWidthSrc: i32, lClipHeightSrc: i32) -> HRESULT;
+            fn SetFullCropRegion(&self, lClipOriXSrc: i32, lClipOriYSrc: i32, lClipWidthSrc: i32, lClipHeightSrc: i32, lClipOriXDst: i32, lClipOriYDst: i32, lClipWidthDst: i32, lClipHeightDst: i32) -> HRESULT;
+            fn GetFullCropRegion(&self, lClipOriXSrc: *mut i32, lClipOriYSrc: *mut i32, lClipWidthSrc: *mut i32, lClipHeightSrc: *mut i32, lClipOriXDst: *mut i32, lClipOriYDst: *mut i32, lClipWidthDst: *mut i32, lClipHeightDst: *mut i32) -> HRESULT;
         }
         #[guid(0x9bca9884_0604_4c2a_87da_793ff4d586c3)]
         interface IWMSampleExtensionSupport: IUnknown {
@@ -323,8 +323,8 @@ mod Windows {
         }
         #[guid(0x352bb3bd_2d4d_4323_9e71_dcdcfbd53ca6)]
         interface IWMVideoDecoderHurryup: IUnknown {
-            fn SetHurryup(&self, lHurryup: LONG) -> HRESULT;
-            fn GetHurryup(&self, plHurryup: *mut LONG) -> HRESULT;
+            fn SetHurryup(&self, lHurryup: i32) -> HRESULT;
+            fn GetHurryup(&self, plHurryup: *mut i32) -> HRESULT;
         }
         #[guid(0x45bda2ac_88e2_4923_98ba_3949080711a3)]
         interface IWMVideoDecoderReconBuffer: IUnknown {
@@ -442,16 +442,16 @@ mod Windows {
         const SYSFXUI_DONOTSHOW_VIRTUALSURROUND: u32 = 32;
         struct TOC_DESCRIPTOR {
             guidID: GUID,
-            wStreamNumber: WORD,
+            wStreamNumber: u16,
             guidType: GUID,
-            wLanguageIndex: WORD,
+            wLanguageIndex: u16,
         }
         struct TOC_ENTRY_DESCRIPTOR {
-            qwStartTime: QWORD,
-            qwEndTime: QWORD,
-            qwStartPacketOffset: QWORD,
-            qwEndPacketOffset: QWORD,
-            qwRepresentativeFrameTime: QWORD,
+            qwStartTime: u64,
+            qwEndTime: u64,
+            qwStartPacketOffset: u64,
+            qwEndPacketOffset: u64,
+            qwRepresentativeFrameTime: u64,
         }
         const TOC_ENTRY_MAX_TITLE_SIZE: u32 = 65535;
         const TOC_MAX_DESCRIPTION_SIZE: u32 = 65535;
