@@ -21,9 +21,9 @@ mod Windows {
             eeptBinary = 7,
         }
         #[library("RPCRT4.dll")]
-        extern fn I_RpcAsyncAbortCall(pAsync: PRPC_ASYNC_STATE, ExceptionCode: u32) -> RPC_STATUS;
+        extern fn I_RpcAsyncAbortCall(pAsync: *const RPC_ASYNC_STATE, ExceptionCode: u32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn I_RpcAsyncSetHandle(Message: PRPC_MESSAGE, pAsync: PRPC_ASYNC_STATE) -> RPC_STATUS;
+        extern fn I_RpcAsyncSetHandle(Message: *const RPC_MESSAGE, pAsync: *const RPC_ASYNC_STATE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn I_RpcBindingInqClientTokenAttributes(Binding: RPC_BINDING_HANDLE, #[opt] TokenId: *mut LUID, #[opt] AuthenticationId: *mut LUID, #[opt] ModifiedId: *mut LUID) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
@@ -246,21 +246,21 @@ mod Windows {
         const RPC_QUERY_NO_AUTH_REQUIRED: u32 = 64;
         const RPC_QUERY_SERVER_PRINCIPAL_NAME: u32 = 2;
         #[library("RPCRT4.dll")]
-        extern fn RpcAsyncAbortCall(#[in] #[out] pAsync: PRPC_ASYNC_STATE, ExceptionCode: u32) -> RPC_STATUS;
+        extern fn RpcAsyncAbortCall(#[in] #[out] pAsync: *mut RPC_ASYNC_STATE, ExceptionCode: u32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcAsyncCancelCall(#[in] #[out] pAsync: PRPC_ASYNC_STATE, fAbort: BOOL) -> RPC_STATUS;
+        extern fn RpcAsyncCancelCall(#[in] #[out] pAsync: *mut RPC_ASYNC_STATE, fAbort: BOOL) -> RPC_STATUS;
         #[library("")]
         extern fn RpcAsyncCleanupThread(dwTimeout: DWORD) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcAsyncCompleteCall(#[in] #[out] pAsync: PRPC_ASYNC_STATE, #[opt] Reply: *mut void) -> RPC_STATUS;
+        extern fn RpcAsyncCompleteCall(#[in] #[out] pAsync: *mut RPC_ASYNC_STATE, #[opt] Reply: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcAsyncGetCallStatus(pAsync: PRPC_ASYNC_STATE) -> RPC_STATUS;
+        extern fn RpcAsyncGetCallStatus(pAsync: *const RPC_ASYNC_STATE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcAsyncInitializeHandle(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[out] pAsync: PRPC_ASYNC_STATE, Size: u32) -> RPC_STATUS;
+        extern fn RpcAsyncInitializeHandle(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pAsync: *mut RPC_ASYNC_STATE, Size: u32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcAsyncRegisterInfo(pAsync: PRPC_ASYNC_STATE) -> RPC_STATUS;
+        extern fn RpcAsyncRegisterInfo(pAsync: *const RPC_ASYNC_STATE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcBindingBind(#[opt] pAsync: PRPC_ASYNC_STATE, Binding: RPC_BINDING_HANDLE, IfSpec: RPC_IF_HANDLE) -> RPC_STATUS;
+        extern fn RpcBindingBind(#[opt] pAsync: *const RPC_ASYNC_STATE, Binding: RPC_BINDING_HANDLE, IfSpec: RPC_IF_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcBindingUnbind(Binding: RPC_BINDING_HANDLE) -> RPC_STATUS;
         #[repr(i32)]
@@ -278,27 +278,27 @@ mod Windows {
             rctGuaranteed = 3,
         }
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorAddRecord(#[in] ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> RPC_STATUS;
+        extern fn RpcErrorAddRecord(ErrorInfo: *const RPC_EXTENDED_ERROR_INFO) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcErrorClearInformation();
         #[library("RPCRT4.dll")]
         extern fn RpcErrorEndEnumeration(#[in] #[out] EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorGetNextRecord(#[in] EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, CopyStrings: BOOL, ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> RPC_STATUS;
+        extern fn RpcErrorGetNextRecord(EnumHandle: *const RPC_ERROR_ENUM_HANDLE, CopyStrings: BOOL, ErrorInfo: *mut RPC_EXTENDED_ERROR_INFO) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorGetNumberOfRecords(#[in] EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, Records: *mut i32) -> RPC_STATUS;
+        extern fn RpcErrorGetNumberOfRecords(EnumHandle: *const RPC_ERROR_ENUM_HANDLE, Records: *mut i32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorLoadErrorInfo(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] ErrorBlob: PVOID, BlobSize: size_t, EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
+        extern fn RpcErrorLoadErrorInfo(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] ErrorBlob: *const void, BlobSize: size_t, EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcErrorResetEnumeration(#[in] #[out] EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorSaveErrorInfo(#[in] EnumHandle: *mut RPC_ERROR_ENUM_HANDLE, ErrorBlob: *mut PVOID, BlobSize: *mut size_t) -> RPC_STATUS;
+        extern fn RpcErrorSaveErrorInfo(EnumHandle: *const RPC_ERROR_ENUM_HANDLE, ErrorBlob: *mut PVOID, BlobSize: *mut size_t) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcErrorStartEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcFreeAuthorizationContext(#[in] #[out] pAuthzClientContext: *mut PVOID) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcGetAuthorizationContextForClient(#[opt] ClientBinding: RPC_BINDING_HANDLE, ImpersonateOnReturn: BOOL, #[opt] Reserved1: PVOID, #[opt] pExpirationTime: PLARGE_INTEGER, Reserved2: LUID, Reserved3: DWORD, #[opt] Reserved4: PVOID, pAuthzClientContext: *mut PVOID) -> RPC_STATUS;
+        extern fn RpcGetAuthorizationContextForClient(#[opt] ClientBinding: RPC_BINDING_HANDLE, ImpersonateOnReturn: BOOL, #[opt] Reserved1: *const void, #[opt] pExpirationTime: *const LARGE_INTEGER, Reserved2: LUID, Reserved3: DWORD, #[opt] Reserved4: *const void, pAuthzClientContext: *mut PVOID) -> RPC_STATUS;
         #[repr(i32)]
         enum RpcLocalAddressFormat {
             rlafInvalid = 0,
@@ -311,12 +311,12 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn RpcServerInqCallAttributesW(#[opt] ClientBinding: RPC_BINDING_HANDLE, #[in] #[out] RpcCallAttributes: *mut void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcServerSubscribeForNotification(#[opt] Binding: RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationType: RPC_NOTIFICATION_TYPES, #[in] NotificationInfo: *mut RPC_ASYNC_NOTIFICATION_INFO) -> RPC_STATUS;
+        extern fn RpcServerSubscribeForNotification(#[opt] Binding: RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationType: RPC_NOTIFICATION_TYPES, NotificationInfo: *const RPC_ASYNC_NOTIFICATION_INFO) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcServerUnsubscribeForNotification(#[opt] Binding: RPC_BINDING_HANDLE, Notification: RPC_NOTIFICATIONS, NotificationsQueued: *mut u32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcSsContextLockExclusive(#[opt] ServerBindingHandle: RPC_BINDING_HANDLE, UserContext: PVOID) -> RPC_STATUS;
+        extern fn RpcSsContextLockExclusive(#[opt] ServerBindingHandle: RPC_BINDING_HANDLE, UserContext: *const void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcSsContextLockShared(ServerBindingHandle: RPC_BINDING_HANDLE, UserContext: PVOID) -> RPC_STATUS;
+        extern fn RpcSsContextLockShared(ServerBindingHandle: RPC_BINDING_HANDLE, UserContext: *const void) -> RPC_STATUS;
     }
 }

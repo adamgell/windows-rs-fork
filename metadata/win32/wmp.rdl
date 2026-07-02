@@ -11,12 +11,12 @@ mod Windows {
         }
         #[guid(0xbd94dbeb_417f_4928_aa06_087d56ed9b59)]
         interface IWMPCdromBurn: IUnknown {
-            fn isAvailable(&self, bstrItem: BSTR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
-            fn getItemInfo(&self, bstrItem: BSTR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
+            fn isAvailable(&self, bstrItem: *const OLECHAR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
+            fn getItemInfo(&self, bstrItem: *const OLECHAR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
             #[special]
             fn get_label(&self, #[retval] pbstrLabel: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_label(&self, bstrLabel: BSTR) -> HRESULT;
+            fn put_label(&self, bstrLabel: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_burnFormat(&self, #[retval] pwmpbf: *mut WMPBurnFormat) -> HRESULT;
             #[special]
@@ -39,7 +39,7 @@ mod Windows {
             #[special]
             fn get_count(&self, #[retval] plCount: *mut i32) -> HRESULT;
             fn item(&self, lIndex: i32, #[retval] ppItem: *mut IWMPCdrom) -> HRESULT;
-            fn getByDriveSpecifier(&self, bstrDriveSpecifier: BSTR, #[retval] ppCdrom: *mut IWMPCdrom) -> HRESULT;
+            fn getByDriveSpecifier(&self, bstrDriveSpecifier: *const OLECHAR, #[retval] ppCdrom: *mut IWMPCdrom) -> HRESULT;
         }
         #[guid(0x56e2294f_69ed_4629_a869_aea72c0dcc2c)]
         interface IWMPCdromRip: IUnknown {
@@ -55,19 +55,19 @@ mod Windows {
             #[special]
             fn get_SAMIStyle(&self, #[retval] pbstrSAMIStyle: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SAMIStyle(&self, bstrSAMIStyle: BSTR) -> HRESULT;
+            fn put_SAMIStyle(&self, bstrSAMIStyle: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SAMILang(&self, #[retval] pbstrSAMILang: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SAMILang(&self, bstrSAMILang: BSTR) -> HRESULT;
+            fn put_SAMILang(&self, bstrSAMILang: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SAMIFileName(&self, #[retval] pbstrSAMIFileName: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SAMIFileName(&self, bstrSAMIFileName: BSTR) -> HRESULT;
+            fn put_SAMIFileName(&self, bstrSAMIFileName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_captioningId(&self, #[retval] pbstrCaptioningID: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_captioningId(&self, bstrCaptioningID: BSTR) -> HRESULT;
+            fn put_captioningId(&self, bstrCaptioningID: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x350ba78b_6bc8_4113_a5f5_312056934eb6)]
         interface IWMPClosedCaption2: IWMPClosedCaption {
@@ -82,7 +82,7 @@ mod Windows {
         #[guid(0x74c09e02_f828_11d2_a74b_00a0c905f36e)]
         interface IWMPControls: IDispatch {
             #[special]
-            fn get_isAvailable(&self, bstrItem: BSTR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
+            fn get_isAvailable(&self, bstrItem: *const OLECHAR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
             fn play(&self) -> HRESULT;
             fn stop(&self) -> HRESULT;
             fn pause(&self) -> HRESULT;
@@ -128,7 +128,7 @@ mod Windows {
             #[special]
             fn get_currentPositionTimecode(&self, #[retval] bstrTimecode: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_currentPositionTimecode(&self, bstrTimecode: BSTR) -> HRESULT;
+            fn put_currentPositionTimecode(&self, bstrTimecode: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xd84cca99_cce2_11d2_9ecc_0000f8085981)]
         interface IWMPCore: IDispatch {
@@ -136,7 +136,7 @@ mod Windows {
             #[special]
             fn get_URL(&self, #[retval] pbstrURL: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_URL(&self, bstrURL: BSTR) -> HRESULT;
+            fn put_URL(&self, bstrURL: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_openState(&self, #[retval] pwmpos: *mut WMPOpenState) -> HRESULT;
             #[special]
@@ -155,7 +155,7 @@ mod Windows {
             fn get_playlistCollection(&self, #[retval] ppPlaylistCollection: *mut IWMPPlaylistCollection) -> HRESULT;
             #[special]
             fn get_versionInfo(&self, #[retval] pbstrVersionInfo: *mut BSTR) -> HRESULT;
-            fn launchURL(&self, bstrURL: BSTR) -> HRESULT;
+            fn launchURL(&self, bstrURL: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_network(&self, #[retval] ppQNI: *mut IWMPNetwork) -> HRESULT;
             #[special]
@@ -180,13 +180,13 @@ mod Windows {
         }
         #[guid(0x7587c667_628f_499f_88e7_6a6f4e888464)]
         interface IWMPCore3: IWMPCore2 {
-            fn newPlaylist(&self, bstrName: BSTR, bstrURL: BSTR, #[retval] ppPlaylist: *mut IWMPPlaylist) -> HRESULT;
-            fn newMedia(&self, bstrURL: BSTR, #[retval] ppMedia: *mut IWMPMedia) -> HRESULT;
+            fn newPlaylist(&self, bstrName: *const OLECHAR, bstrURL: *const OLECHAR, #[retval] ppPlaylist: *mut IWMPPlaylist) -> HRESULT;
+            fn newMedia(&self, bstrURL: *const OLECHAR, #[retval] ppMedia: *mut IWMPMedia) -> HRESULT;
         }
         #[guid(0x8da61686_4668_4a5c_ae5d_803193293dbe)]
         interface IWMPDVD: IDispatch {
             #[special]
-            fn get_isAvailable(&self, bstrItem: BSTR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
+            fn get_isAvailable(&self, bstrItem: *const OLECHAR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_domain(&self, #[retval] strDomain: *mut BSTR) -> HRESULT;
             fn topMenu(&self) -> HRESULT;
@@ -227,12 +227,12 @@ mod Windows {
             fn PlayStateChange(&self, NewState: i32);
             fn AudioLanguageChange(&self, LangID: i32);
             fn StatusChange(&self);
-            fn ScriptCommand(&self, scType: BSTR, Param: BSTR);
+            fn ScriptCommand(&self, scType: *const OLECHAR, Param: *const OLECHAR);
             fn NewStream(&self);
             fn Disconnect(&self, Result: i32);
             fn Buffering(&self, Start: VARIANT_BOOL);
             fn Error(&self);
-            fn Warning(&self, WarningType: i32, Param: i32, Description: BSTR);
+            fn Warning(&self, WarningType: i32, Param: i32, Description: *const OLECHAR);
             fn EndOfStream(&self, Result: i32);
             fn PositionChange(&self, oldPosition: f64, newPosition: f64);
             fn MarkerHit(&self, MarkerNum: i32);
@@ -240,22 +240,22 @@ mod Windows {
             fn CdromMediaChange(&self, CdromNum: i32);
             fn PlaylistChange(&self, Playlist: IDispatch, change: WMPPlaylistChangeEventType);
             fn CurrentPlaylistChange(&self, change: WMPPlaylistChangeEventType);
-            fn CurrentPlaylistItemAvailable(&self, bstrItemName: BSTR);
+            fn CurrentPlaylistItemAvailable(&self, bstrItemName: *const OLECHAR);
             fn MediaChange(&self, Item: IDispatch);
-            fn CurrentMediaItemAvailable(&self, bstrItemName: BSTR);
+            fn CurrentMediaItemAvailable(&self, bstrItemName: *const OLECHAR);
             fn CurrentItemChange(&self, pdispMedia: IDispatch);
             fn MediaCollectionChange(&self);
-            fn MediaCollectionAttributeStringAdded(&self, bstrAttribName: BSTR, bstrAttribVal: BSTR);
-            fn MediaCollectionAttributeStringRemoved(&self, bstrAttribName: BSTR, bstrAttribVal: BSTR);
-            fn MediaCollectionAttributeStringChanged(&self, bstrAttribName: BSTR, bstrOldAttribVal: BSTR, bstrNewAttribVal: BSTR);
+            fn MediaCollectionAttributeStringAdded(&self, bstrAttribName: *const OLECHAR, bstrAttribVal: *const OLECHAR);
+            fn MediaCollectionAttributeStringRemoved(&self, bstrAttribName: *const OLECHAR, bstrAttribVal: *const OLECHAR);
+            fn MediaCollectionAttributeStringChanged(&self, bstrAttribName: *const OLECHAR, bstrOldAttribVal: *const OLECHAR, bstrNewAttribVal: *const OLECHAR);
             fn PlaylistCollectionChange(&self);
-            fn PlaylistCollectionPlaylistAdded(&self, bstrPlaylistName: BSTR);
-            fn PlaylistCollectionPlaylistRemoved(&self, bstrPlaylistName: BSTR);
-            fn PlaylistCollectionPlaylistSetAsDeleted(&self, bstrPlaylistName: BSTR, varfIsDeleted: VARIANT_BOOL);
-            fn ModeChange(&self, ModeName: BSTR, NewValue: VARIANT_BOOL);
+            fn PlaylistCollectionPlaylistAdded(&self, bstrPlaylistName: *const OLECHAR);
+            fn PlaylistCollectionPlaylistRemoved(&self, bstrPlaylistName: *const OLECHAR);
+            fn PlaylistCollectionPlaylistSetAsDeleted(&self, bstrPlaylistName: *const OLECHAR, varfIsDeleted: VARIANT_BOOL);
+            fn ModeChange(&self, ModeName: *const OLECHAR, NewValue: VARIANT_BOOL);
             fn MediaError(&self, pMediaObject: IDispatch);
             fn OpenPlaylistSwitch(&self, pItem: IDispatch);
-            fn DomainChange(&self, strDomain: BSTR);
+            fn DomainChange(&self, strDomain: *const OLECHAR);
             fn SwitchedToPlayerApplication(&self);
             fn SwitchedToControl(&self);
             fn PlayerDockedStateChange(&self);
@@ -301,7 +301,7 @@ mod Windows {
             #[special]
             fn get_count(&self, #[retval] plCount: *mut i32) -> HRESULT;
             fn item(&self, lIndex: i32, #[retval] pbstrFolder: *mut BSTR) -> HRESULT;
-            fn add(&self, bstrFolder: BSTR) -> HRESULT;
+            fn add(&self, bstrFolder: *const OLECHAR) -> HRESULT;
             fn remove(&self, lIndex: i32) -> HRESULT;
             #[special]
             fn get_scanState(&self, #[retval] pwmpfss: *mut WMPFolderScanState) -> HRESULT;
@@ -328,7 +328,7 @@ mod Windows {
         }
         #[guid(0xdd578a4e_79b1_426c_bf8f_3add9072500b)]
         interface IWMPLibrary2: IWMPLibrary {
-            fn getItemInfo(&self, bstrItemName: BSTR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
+            fn getItemInfo(&self, bstrItemName: *const OLECHAR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
         }
         #[guid(0x39c2f8d5_1cf2_4d5e_ae09_d73492cf9eaa)]
         interface IWMPLibraryServices: IUnknown {
@@ -350,7 +350,7 @@ mod Windows {
             #[special]
             fn get_name(&self, #[retval] pbstrName: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_name(&self, bstrName: BSTR) -> HRESULT;
+            fn put_name(&self, bstrName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_imageSourceWidth(&self, #[retval] pWidth: *mut i32) -> HRESULT;
             #[special]
@@ -366,11 +366,11 @@ mod Windows {
             #[special]
             fn get_attributeCount(&self, #[retval] plCount: *mut i32) -> HRESULT;
             fn getAttributeName(&self, lIndex: i32, #[retval] pbstrItemName: *mut BSTR) -> HRESULT;
-            fn getItemInfo(&self, bstrItemName: BSTR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
-            fn setItemInfo(&self, bstrItemName: BSTR, bstrVal: BSTR) -> HRESULT;
+            fn getItemInfo(&self, bstrItemName: *const OLECHAR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
+            fn setItemInfo(&self, bstrItemName: *const OLECHAR, bstrVal: *const OLECHAR) -> HRESULT;
             fn getItemInfoByAtom(&self, lAtom: i32, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
             fn isMemberOf(&self, pPlaylist: IWMPPlaylist, #[retval] pvarfIsMemberOf: *mut VARIANT_BOOL) -> HRESULT;
-            fn isReadOnlyItem(&self, bstrItemName: BSTR, #[retval] pvarfIsReadOnly: *mut VARIANT_BOOL) -> HRESULT;
+            fn isReadOnlyItem(&self, bstrItemName: *const OLECHAR, #[retval] pvarfIsReadOnly: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0xab7c88bb_143e_4ea4_acc3_e4350b2106c3)]
         interface IWMPMedia2: IWMPMedia {
@@ -379,30 +379,30 @@ mod Windows {
         }
         #[guid(0xf118efc7_f03a_4fb4_99c9_1c02a5c1065b)]
         interface IWMPMedia3: IWMPMedia2 {
-            fn getAttributeCountByType(&self, bstrType: BSTR, bstrLanguage: BSTR, #[retval] plCount: *mut i32) -> HRESULT;
-            fn getItemInfoByType(&self, bstrType: BSTR, bstrLanguage: BSTR, lIndex: i32, #[retval] pvarValue: *mut VARIANT) -> HRESULT;
+            fn getAttributeCountByType(&self, bstrType: *const OLECHAR, bstrLanguage: *const OLECHAR, #[retval] plCount: *mut i32) -> HRESULT;
+            fn getItemInfoByType(&self, bstrType: *const OLECHAR, bstrLanguage: *const OLECHAR, lIndex: i32, #[retval] pvarValue: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x8363bc22_b4b4_4b19_989d_1cd765749dd1)]
         interface IWMPMediaCollection: IDispatch {
-            fn add(&self, bstrURL: BSTR, #[retval] ppItem: *mut IWMPMedia) -> HRESULT;
+            fn add(&self, bstrURL: *const OLECHAR, #[retval] ppItem: *mut IWMPMedia) -> HRESULT;
             fn getAll(&self, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
-            fn getByName(&self, bstrName: BSTR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
-            fn getByGenre(&self, bstrGenre: BSTR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
-            fn getByAuthor(&self, bstrAuthor: BSTR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
-            fn getByAlbum(&self, bstrAlbum: BSTR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
-            fn getByAttribute(&self, bstrAttribute: BSTR, bstrValue: BSTR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
+            fn getByName(&self, bstrName: *const OLECHAR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
+            fn getByGenre(&self, bstrGenre: *const OLECHAR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
+            fn getByAuthor(&self, bstrAuthor: *const OLECHAR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
+            fn getByAlbum(&self, bstrAlbum: *const OLECHAR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
+            fn getByAttribute(&self, bstrAttribute: *const OLECHAR, bstrValue: *const OLECHAR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
             fn remove(&self, pItem: IWMPMedia, varfDeleteFile: VARIANT_BOOL) -> HRESULT;
-            fn getAttributeStringCollection(&self, bstrAttribute: BSTR, bstrMediaType: BSTR, #[retval] ppStringCollection: *mut IWMPStringCollection) -> HRESULT;
-            fn getMediaAtom(&self, bstrItemName: BSTR, #[retval] plAtom: *mut i32) -> HRESULT;
+            fn getAttributeStringCollection(&self, bstrAttribute: *const OLECHAR, bstrMediaType: *const OLECHAR, #[retval] ppStringCollection: *mut IWMPStringCollection) -> HRESULT;
+            fn getMediaAtom(&self, bstrItemName: *const OLECHAR, #[retval] plAtom: *mut i32) -> HRESULT;
             fn setDeleted(&self, pItem: IWMPMedia, varfIsDeleted: VARIANT_BOOL) -> HRESULT;
             fn isDeleted(&self, pItem: IWMPMedia, #[retval] pvarfIsDeleted: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0x8ba957f5_fd8c_4791_b82d_f840401ee474)]
         interface IWMPMediaCollection2: IWMPMediaCollection {
             fn createQuery(&self, #[retval] ppQuery: *mut IWMPQuery) -> HRESULT;
-            fn getPlaylistByQuery(&self, pQuery: IWMPQuery, bstrMediaType: BSTR, bstrSortAttribute: BSTR, fSortAscending: VARIANT_BOOL, #[retval] ppPlaylist: *mut IWMPPlaylist) -> HRESULT;
-            fn getStringCollectionByQuery(&self, bstrAttribute: BSTR, pQuery: IWMPQuery, bstrMediaType: BSTR, bstrSortAttribute: BSTR, fSortAscending: VARIANT_BOOL, #[retval] ppStringCollection: *mut IWMPStringCollection) -> HRESULT;
-            fn getByAttributeAndMediaType(&self, bstrAttribute: BSTR, bstrValue: BSTR, bstrMediaType: BSTR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
+            fn getPlaylistByQuery(&self, pQuery: IWMPQuery, bstrMediaType: *const OLECHAR, bstrSortAttribute: *const OLECHAR, fSortAscending: VARIANT_BOOL, #[retval] ppPlaylist: *mut IWMPPlaylist) -> HRESULT;
+            fn getStringCollectionByQuery(&self, bstrAttribute: *const OLECHAR, pQuery: IWMPQuery, bstrMediaType: *const OLECHAR, bstrSortAttribute: *const OLECHAR, fSortAscending: VARIANT_BOOL, #[retval] ppStringCollection: *mut IWMPStringCollection) -> HRESULT;
+            fn getByAttributeAndMediaType(&self, bstrAttribute: *const OLECHAR, bstrValue: *const OLECHAR, bstrMediaType: *const OLECHAR, #[retval] ppMediaItems: *mut IWMPPlaylist) -> HRESULT;
         }
         #[guid(0x5c29bbe0_f87d_4c45_aa28_a70f0230ffa9)]
         interface IWMPMetadataPicture: IDispatch {
@@ -450,16 +450,16 @@ mod Windows {
             fn get_maxBitRate(&self, #[retval] plBitRate: *mut i32) -> HRESULT;
             #[special]
             fn get_bitRate(&self, #[retval] plBitRate: *mut i32) -> HRESULT;
-            fn getProxySettings(&self, bstrProtocol: BSTR, #[retval] plProxySetting: *mut i32) -> HRESULT;
-            fn setProxySettings(&self, bstrProtocol: BSTR, lProxySetting: i32) -> HRESULT;
-            fn getProxyName(&self, bstrProtocol: BSTR, #[retval] pbstrProxyName: *mut BSTR) -> HRESULT;
-            fn setProxyName(&self, bstrProtocol: BSTR, bstrProxyName: BSTR) -> HRESULT;
-            fn getProxyPort(&self, bstrProtocol: BSTR, #[retval] lProxyPort: *mut i32) -> HRESULT;
-            fn setProxyPort(&self, bstrProtocol: BSTR, lProxyPort: i32) -> HRESULT;
-            fn getProxyExceptionList(&self, bstrProtocol: BSTR, #[retval] pbstrExceptionList: *mut BSTR) -> HRESULT;
-            fn setProxyExceptionList(&self, bstrProtocol: BSTR, pbstrExceptionList: BSTR) -> HRESULT;
-            fn getProxyBypassForLocal(&self, bstrProtocol: BSTR, #[retval] pfBypassForLocal: *mut VARIANT_BOOL) -> HRESULT;
-            fn setProxyBypassForLocal(&self, bstrProtocol: BSTR, fBypassForLocal: VARIANT_BOOL) -> HRESULT;
+            fn getProxySettings(&self, bstrProtocol: *const OLECHAR, #[retval] plProxySetting: *mut i32) -> HRESULT;
+            fn setProxySettings(&self, bstrProtocol: *const OLECHAR, lProxySetting: i32) -> HRESULT;
+            fn getProxyName(&self, bstrProtocol: *const OLECHAR, #[retval] pbstrProxyName: *mut BSTR) -> HRESULT;
+            fn setProxyName(&self, bstrProtocol: *const OLECHAR, bstrProxyName: *const OLECHAR) -> HRESULT;
+            fn getProxyPort(&self, bstrProtocol: *const OLECHAR, #[retval] lProxyPort: *mut i32) -> HRESULT;
+            fn setProxyPort(&self, bstrProtocol: *const OLECHAR, lProxyPort: i32) -> HRESULT;
+            fn getProxyExceptionList(&self, bstrProtocol: *const OLECHAR, #[retval] pbstrExceptionList: *mut BSTR) -> HRESULT;
+            fn setProxyExceptionList(&self, bstrProtocol: *const OLECHAR, pbstrExceptionList: *const OLECHAR) -> HRESULT;
+            fn getProxyBypassForLocal(&self, bstrProtocol: *const OLECHAR, #[retval] pfBypassForLocal: *mut VARIANT_BOOL) -> HRESULT;
+            fn setProxyBypassForLocal(&self, bstrProtocol: *const OLECHAR, fBypassForLocal: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_maxBandwidth(&self, #[retval] lMaxBandwidth: *mut i32) -> HRESULT;
             #[special]
@@ -486,7 +486,7 @@ mod Windows {
             #[special]
             fn put_enableContextMenu(&self, bEnableContextMenu: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn put_uiMode(&self, bstrMode: BSTR) -> HRESULT;
+            fn put_uiMode(&self, bstrMode: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_uiMode(&self, #[retval] pbstrMode: *mut BSTR) -> HRESULT;
         }
@@ -505,7 +505,7 @@ mod Windows {
             #[special]
             fn put_enableContextMenu(&self, bEnableContextMenu: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn put_uiMode(&self, bstrMode: BSTR) -> HRESULT;
+            fn put_uiMode(&self, bstrMode: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_uiMode(&self, #[retval] pbstrMode: *mut BSTR) -> HRESULT;
             #[special]
@@ -532,7 +532,7 @@ mod Windows {
             #[special]
             fn put_enableContextMenu(&self, bEnableContextMenu: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn put_uiMode(&self, bstrMode: BSTR) -> HRESULT;
+            fn put_uiMode(&self, bstrMode: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_uiMode(&self, #[retval] pbstrMode: *mut BSTR) -> HRESULT;
             #[special]
@@ -559,7 +559,7 @@ mod Windows {
             #[special]
             fn put_enableContextMenu(&self, bEnableContextMenu: VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn put_uiMode(&self, bstrMode: BSTR) -> HRESULT;
+            fn put_uiMode(&self, bstrMode: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_uiMode(&self, #[retval] pbstrMode: *mut BSTR) -> HRESULT;
             #[special]
@@ -574,7 +574,7 @@ mod Windows {
             fn get_isRemote(&self, #[retval] pvarfIsRemote: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_playerApplication(&self, #[retval] ppIWMPPlayerApplication: *mut IWMPPlayerApplication) -> HRESULT;
-            fn openPlayer(&self, bstrURL: BSTR) -> HRESULT;
+            fn openPlayer(&self, bstrURL: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x40897764_ceab_47be_ad4a_8e28537f9bbf)]
         interface IWMPPlayerApplication: IDispatch {
@@ -587,13 +587,13 @@ mod Windows {
         }
         #[guid(0x1d01fbdb_ade2_4c8d_9842_c190b95c3306)]
         interface IWMPPlayerServices: IUnknown {
-            fn activateUIPlugin(&self, bstrPlugin: BSTR) -> HRESULT;
-            fn setTaskPane(&self, bstrTaskPane: BSTR) -> HRESULT;
-            fn setTaskPaneURL(&self, bstrTaskPane: BSTR, bstrURL: BSTR, bstrFriendlyName: BSTR) -> HRESULT;
+            fn activateUIPlugin(&self, bstrPlugin: *const OLECHAR) -> HRESULT;
+            fn setTaskPane(&self, bstrTaskPane: *const OLECHAR) -> HRESULT;
+            fn setTaskPaneURL(&self, bstrTaskPane: *const OLECHAR, bstrURL: *const OLECHAR, bstrFriendlyName: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x1bb1592f_f040_418a_9f71_17c7512b4d70)]
         interface IWMPPlayerServices2: IWMPPlayerServices {
-            fn setBackgroundProcessingPriority(&self, bstrPriority: BSTR) -> HRESULT;
+            fn setBackgroundProcessingPriority(&self, bstrPriority: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xd5f0f4f1_130c_11d3_b14e_00c04f79faa6)]
         interface IWMPPlaylist: IDispatch {
@@ -602,15 +602,15 @@ mod Windows {
             #[special]
             fn get_name(&self, #[retval] pbstrName: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_name(&self, bstrName: BSTR) -> HRESULT;
+            fn put_name(&self, bstrName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_attributeCount(&self, #[retval] plCount: *mut i32) -> HRESULT;
             #[special]
             fn get_attributeName(&self, lIndex: i32, #[retval] pbstrAttributeName: *mut BSTR) -> HRESULT;
             #[special]
             fn get_item(&self, lIndex: i32, #[retval] ppIWMPMedia: *mut IWMPMedia) -> HRESULT;
-            fn getItemInfo(&self, bstrName: BSTR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
-            fn setItemInfo(&self, bstrName: BSTR, bstrValue: BSTR) -> HRESULT;
+            fn getItemInfo(&self, bstrName: *const OLECHAR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
+            fn setItemInfo(&self, bstrName: *const OLECHAR, bstrValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_isIdentical(&self, pIWMPPlaylist: IWMPPlaylist, #[retval] pvbool: *mut VARIANT_BOOL) -> HRESULT;
             fn clear(&self) -> HRESULT;
@@ -627,9 +627,9 @@ mod Windows {
         }
         #[guid(0x10a13217_23a7_439b_b1c0_d847c79b7774)]
         interface IWMPPlaylistCollection: IDispatch {
-            fn newPlaylist(&self, bstrName: BSTR, #[retval] ppItem: *mut IWMPPlaylist) -> HRESULT;
+            fn newPlaylist(&self, bstrName: *const OLECHAR, #[retval] ppItem: *mut IWMPPlaylist) -> HRESULT;
             fn getAll(&self, #[retval] ppPlaylistArray: *mut IWMPPlaylistArray) -> HRESULT;
-            fn getByName(&self, bstrName: BSTR, #[retval] ppPlaylistArray: *mut IWMPPlaylistArray) -> HRESULT;
+            fn getByName(&self, bstrName: *const OLECHAR, #[retval] ppPlaylistArray: *mut IWMPPlaylistArray) -> HRESULT;
             fn remove(&self, pItem: IWMPPlaylist) -> HRESULT;
             fn setDeleted(&self, pItem: IWMPPlaylist, varfIsDeleted: VARIANT_BOOL) -> HRESULT;
             fn isDeleted(&self, pItem: IWMPPlaylist, #[retval] pvarfIsDeleted: *mut VARIANT_BOOL) -> HRESULT;
@@ -637,7 +637,7 @@ mod Windows {
         }
         #[guid(0xa00918f3_a6b0_4bfb_9189_fd834c7bc5a5)]
         interface IWMPQuery: IDispatch {
-            fn addCondition(&self, bstrAttribute: BSTR, bstrOperator: BSTR, bstrValue: BSTR) -> HRESULT;
+            fn addCondition(&self, bstrAttribute: *const OLECHAR, bstrOperator: *const OLECHAR, bstrValue: *const OLECHAR) -> HRESULT;
             fn beginNextGroup(&self) -> HRESULT;
         }
         #[guid(0xcbb92747_741f_44fe_ab5b_f1a48f3b2a59)]
@@ -650,7 +650,7 @@ mod Windows {
         #[guid(0x9104d1ab_80c9_4fed_abf0_2e6417a6df14)]
         interface IWMPSettings: IDispatch {
             #[special]
-            fn get_isAvailable(&self, bstrItem: BSTR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
+            fn get_isAvailable(&self, bstrItem: *const OLECHAR, #[retval] pIsAvailable: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_autoStart(&self, #[retval] pfAutoStart: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -658,11 +658,11 @@ mod Windows {
             #[special]
             fn get_baseURL(&self, #[retval] pbstrBaseURL: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_baseURL(&self, bstrBaseURL: BSTR) -> HRESULT;
+            fn put_baseURL(&self, bstrBaseURL: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_defaultFrame(&self, #[retval] pbstrDefaultFrame: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_defaultFrame(&self, bstrDefaultFrame: BSTR) -> HRESULT;
+            fn put_defaultFrame(&self, bstrDefaultFrame: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_invokeURLs(&self, #[retval] pfInvokeURLs: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -687,8 +687,8 @@ mod Windows {
             fn get_volume(&self, #[retval] plVolume: *mut i32) -> HRESULT;
             #[special]
             fn put_volume(&self, lVolume: i32) -> HRESULT;
-            fn getMode(&self, bstrMode: BSTR, #[retval] pvarfMode: *mut VARIANT_BOOL) -> HRESULT;
-            fn setMode(&self, bstrMode: BSTR, varfMode: VARIANT_BOOL) -> HRESULT;
+            fn getMode(&self, bstrMode: *const OLECHAR, #[retval] pvarfMode: *mut VARIANT_BOOL) -> HRESULT;
+            fn setMode(&self, bstrMode: *const OLECHAR, varfMode: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_enableErrorDialogs(&self, #[retval] pfEnableErrorDialogs: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -700,11 +700,11 @@ mod Windows {
             fn get_defaultAudioLanguage(&self, #[retval] plLangID: *mut i32) -> HRESULT;
             #[special]
             fn get_mediaAccessRights(&self, #[retval] pbstrRights: *mut BSTR) -> HRESULT;
-            fn requestMediaAccessRights(&self, bstrDesiredAccess: BSTR, #[retval] pvbAccepted: *mut VARIANT_BOOL) -> HRESULT;
+            fn requestMediaAccessRights(&self, bstrDesiredAccess: *const OLECHAR, #[retval] pvbAccepted: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0x076f2fa6_ed30_448b_8cc5_3f3ef3529c7a)]
         interface IWMPSkinManager: IUnknown {
-            fn SetVisualStyle(&self, bstrPath: BSTR) -> HRESULT;
+            fn SetVisualStyle(&self, bstrPath: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x4a976298_8c0d_11d3_b389_00c04f68574b)]
         interface IWMPStringCollection: IDispatch {
@@ -715,16 +715,16 @@ mod Windows {
         #[guid(0x46ad648d_53f1_4a74_92e2_2a1b68d63fd4)]
         interface IWMPStringCollection2: IWMPStringCollection {
             fn isIdentical(&self, pIWMPStringCollection2: IWMPStringCollection2, #[retval] pvbool: *mut VARIANT_BOOL) -> HRESULT;
-            fn getItemInfo(&self, lCollectionIndex: i32, bstrItemName: BSTR, #[retval] pbstrValue: *mut BSTR) -> HRESULT;
-            fn getAttributeCountByType(&self, lCollectionIndex: i32, bstrType: BSTR, bstrLanguage: BSTR, #[retval] plCount: *mut i32) -> HRESULT;
-            fn getItemInfoByType(&self, lCollectionIndex: i32, bstrType: BSTR, bstrLanguage: BSTR, lAttributeIndex: i32, #[retval] pvarValue: *mut VARIANT) -> HRESULT;
+            fn getItemInfo(&self, lCollectionIndex: i32, bstrItemName: *const OLECHAR, #[retval] pbstrValue: *mut BSTR) -> HRESULT;
+            fn getAttributeCountByType(&self, lCollectionIndex: i32, bstrType: *const OLECHAR, bstrLanguage: *const OLECHAR, #[retval] plCount: *mut i32) -> HRESULT;
+            fn getItemInfoByType(&self, lCollectionIndex: i32, bstrType: *const OLECHAR, bstrLanguage: *const OLECHAR, lAttributeIndex: i32, #[retval] pvarValue: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x82a2986c_0293_4fd0_b279_b21b86c058be)]
         interface IWMPSyncDevice: IUnknown {
             #[special]
             fn get_friendlyName(&self, #[retval] pbstrName: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_friendlyName(&self, bstrName: BSTR) -> HRESULT;
+            fn put_friendlyName(&self, bstrName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_deviceName(&self, #[retval] pbstrName: *mut BSTR) -> HRESULT;
             #[special]
@@ -739,7 +739,7 @@ mod Windows {
             fn get_syncState(&self, #[retval] pwmpss: *mut WMPSyncState) -> HRESULT;
             #[special]
             fn get_progress(&self, #[retval] plProgress: *mut i32) -> HRESULT;
-            fn getItemInfo(&self, bstrItemName: BSTR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
+            fn getItemInfo(&self, bstrItemName: *const OLECHAR, #[retval] pbstrVal: *mut BSTR) -> HRESULT;
             fn createPartnership(&self, vbShowUI: VARIANT_BOOL) -> HRESULT;
             fn deletePartnership(&self) -> HRESULT;
             fn start(&self) -> HRESULT;
@@ -749,7 +749,7 @@ mod Windows {
         }
         #[guid(0x88afb4b2_140a_44d2_91e6_4543da467cd1)]
         interface IWMPSyncDevice2: IWMPSyncDevice {
-            fn setItemInfo(&self, bstrItemName: BSTR, bstrVal: BSTR) -> HRESULT;
+            fn setItemInfo(&self, bstrItemName: *const OLECHAR, bstrVal: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xb22c85f9_263c_4372_a0da_b518db9b4098)]
         interface IWMPSyncDevice3: IWMPSyncDevice2 {

@@ -11,7 +11,7 @@ mod Windows {
         #[guid(0xb722bcca_4e68_101b_a2bc_00aa00404770)]
         interface IContinueCallback: IUnknown {
             fn FContinue(&self) -> HRESULT;
-            fn FContinuePrinting(&self, nCntPrinted: LONG, nCurPage: LONG, #[in] pwszPrintStatus: *mut u16) -> HRESULT;
+            fn FContinuePrinting(&self, nCntPrinted: LONG, nCurPage: LONG, pwszPrintStatus: *const u16) -> HRESULT;
         }
         #[guid(0xb722bcc8_4e68_101b_a2bc_00aa00404770)]
         interface IEnumOleDocumentViews: IUnknown {
@@ -31,7 +31,7 @@ mod Windows {
         #[guid(0xb722bccb_4e68_101b_a2bc_00aa00404770)]
         interface IOleCommandTarget: IUnknown {
             fn QueryStatus(&self, pguidCmdGroup: *const GUID, cCmds: ULONG, #[in] #[out] prgCmds: [OLECMD; 0], #[in] #[out] pCmdText: *mut OLECMDTEXT) -> HRESULT;
-            fn Exec(&self, pguidCmdGroup: *const GUID, nCmdID: DWORD, nCmdexecopt: DWORD, #[in] pvaIn: *mut VARIANT, #[in] #[out] pvaOut: *mut VARIANT) -> HRESULT;
+            fn Exec(&self, pguidCmdGroup: *const GUID, nCmdID: DWORD, nCmdexecopt: DWORD, pvaIn: *const VARIANT, #[in] #[out] pvaOut: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xb722bcc5_4e68_101b_a2bc_00aa00404770)]
         interface IOleDocument: IUnknown {
@@ -48,15 +48,15 @@ mod Windows {
             fn SetInPlaceSite(&self, pIPSite: IOleInPlaceSite) -> HRESULT;
             fn GetInPlaceSite(&self, ppIPSite: *mut IOleInPlaceSite) -> HRESULT;
             fn GetDocument(&self, ppunk: *mut IUnknown) -> HRESULT;
-            fn SetRect(&self, prcView: LPRECT) -> HRESULT;
-            fn GetRect(&self, #[out] prcView: LPRECT) -> HRESULT;
-            fn SetRectComplex(&self, prcView: LPRECT, prcHScroll: LPRECT, prcVScroll: LPRECT, prcSizeBox: LPRECT) -> HRESULT;
+            fn SetRect(&self, prcView: *const RECT) -> HRESULT;
+            fn GetRect(&self, prcView: *mut RECT) -> HRESULT;
+            fn SetRectComplex(&self, prcView: *const RECT, prcHScroll: *const RECT, prcVScroll: *const RECT, prcSizeBox: *const RECT) -> HRESULT;
             fn Show(&self, fShow: BOOL) -> HRESULT;
             fn UIActivate(&self, fUIActivate: BOOL) -> HRESULT;
             fn Open(&self) -> HRESULT;
             fn CloseView(&self, dwReserved: DWORD) -> HRESULT;
-            fn SaveViewState(&self, pstm: LPSTREAM) -> HRESULT;
-            fn ApplyViewState(&self, pstm: LPSTREAM) -> HRESULT;
+            fn SaveViewState(&self, pstm: IStream) -> HRESULT;
+            fn ApplyViewState(&self, pstm: IStream) -> HRESULT;
             fn Clone(&self, pIPSiteNew: IOleInPlaceSite, ppViewNew: *mut IOleDocumentView) -> HRESULT;
         }
         #[guid(0xb722bcc9_4e68_101b_a2bc_00aa00404770)]
@@ -72,8 +72,8 @@ mod Windows {
         #[guid(0x73c105ee_9dff_4a07_b83c_7eff290c266e)]
         interface IProtectedModeMenuServices: IUnknown {
             fn CreateMenu(&self, phMenu: *mut HMENU) -> HRESULT;
-            fn LoadMenu(&self, pszModuleName: LPCWSTR, pszMenuName: LPCWSTR, phMenu: *mut HMENU) -> HRESULT;
-            fn LoadMenuID(&self, pszModuleName: LPCWSTR, wResourceID: WORD, phMenu: *mut HMENU) -> HRESULT;
+            fn LoadMenu(&self, pszModuleName: PCWSTR, pszMenuName: PCWSTR, phMenu: *mut HMENU) -> HRESULT;
+            fn LoadMenuID(&self, pszModuleName: PCWSTR, wResourceID: WORD, phMenu: *mut HMENU) -> HRESULT;
         }
         #[guid(0x41b68150_904c_4e17_a0ba_a438182e359d)]
         interface IZoomEvents: IUnknown {

@@ -162,15 +162,15 @@ mod Windows {
         const AUTHZ_VALID_RM_INIT_FLAGS: u32 = 7;
         const AUTHZ_WPD_CATEGORY_FLAG: u32 = 16;
         #[library("AUTHZ.dll")]
-        extern fn AuthzAccessCheck(Flags: DWORD, hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pRequest: PAUTHZ_ACCESS_REQUEST, #[opt] hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE, pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[opt] OptionalSecurityDescriptorArray: *mut PSECURITY_DESCRIPTOR, OptionalSecurityDescriptorCount: DWORD, #[in] #[out] pReply: PAUTHZ_ACCESS_REPLY, #[out] #[opt] phAccessCheckResults: PAUTHZ_ACCESS_CHECK_RESULTS_HANDLE) -> BOOL;
+        extern fn AuthzAccessCheck(Flags: DWORD, hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pRequest: *const AUTHZ_ACCESS_REQUEST, #[opt] hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE, pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] OptionalSecurityDescriptorArray: *const PSECURITY_DESCRIPTOR, OptionalSecurityDescriptorCount: DWORD, #[in] #[out] pReply: *mut AUTHZ_ACCESS_REPLY, #[opt] phAccessCheckResults: *mut AUTHZ_ACCESS_CHECK_RESULTS_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzAddSidsToContext(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, #[opt] Sids: PSID_AND_ATTRIBUTES, SidCount: DWORD, #[opt] RestrictedSids: PSID_AND_ATTRIBUTES, RestrictedSidCount: DWORD, #[out] phNewAuthzClientContext: PAUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
+        extern fn AuthzAddSidsToContext(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, #[opt] Sids: *const SID_AND_ATTRIBUTES, SidCount: DWORD, #[opt] RestrictedSids: *const SID_AND_ATTRIBUTES, RestrictedSidCount: DWORD, phNewAuthzClientContext: *mut AUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzCachedAccessCheck(Flags: DWORD, hAccessCheckResults: AUTHZ_ACCESS_CHECK_RESULTS_HANDLE, pRequest: PAUTHZ_ACCESS_REQUEST, #[opt] hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE, #[in] #[out] pReply: PAUTHZ_ACCESS_REPLY) -> BOOL;
+        extern fn AuthzCachedAccessCheck(Flags: DWORD, hAccessCheckResults: AUTHZ_ACCESS_CHECK_RESULTS_HANDLE, pRequest: *const AUTHZ_ACCESS_REQUEST, #[opt] hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE, #[in] #[out] pReply: *mut AUTHZ_ACCESS_REPLY) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzEnumerateSecurityEventSources(dwFlags: DWORD, #[out] Buffer: PAUTHZ_SOURCE_SCHEMA_REGISTRATION, #[out] pdwCount: PDWORD, #[in] #[out] pdwLength: PDWORD) -> BOOL;
+        extern fn AuthzEnumerateSecurityEventSources(dwFlags: DWORD, Buffer: *mut AUTHZ_SOURCE_SCHEMA_REGISTRATION, pdwCount: *mut DWORD, #[in] #[out] pdwLength: *mut DWORD) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzEvaluateSacl(AuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pRequest: PAUTHZ_ACCESS_REQUEST, Sacl: PACL, GrantedAccess: ACCESS_MASK, AccessGranted: BOOL, #[out] pbGenerateAudit: PBOOL) -> BOOL;
+        extern fn AuthzEvaluateSacl(AuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pRequest: *const AUTHZ_ACCESS_REQUEST, Sacl: *const ACL, GrantedAccess: ACCESS_MASK, AccessGranted: BOOL, pbGenerateAudit: *mut BOOL) -> BOOL;
         #[library("AUTHZ.dll")]
         extern fn AuthzFreeAuditEvent(hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
@@ -182,51 +182,51 @@ mod Windows {
         #[library("AUTHZ.dll")]
         extern fn AuthzFreeResourceManager(hAuthzResourceManager: AUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzGetInformationFromContext(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, InfoClass: AUTHZ_CONTEXT_INFORMATION_CLASS, BufferSize: DWORD, #[out] pSizeRequired: PDWORD, #[out] Buffer: PVOID) -> BOOL;
+        extern fn AuthzGetInformationFromContext(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, InfoClass: AUTHZ_CONTEXT_INFORMATION_CLASS, BufferSize: DWORD, pSizeRequired: *mut DWORD, Buffer: *mut void) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeCompoundContext(UserContext: AUTHZ_CLIENT_CONTEXT_HANDLE, DeviceContext: AUTHZ_CLIENT_CONTEXT_HANDLE, #[out] phCompoundContext: PAUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
+        extern fn AuthzInitializeCompoundContext(UserContext: AUTHZ_CLIENT_CONTEXT_HANDLE, DeviceContext: AUTHZ_CLIENT_CONTEXT_HANDLE, phCompoundContext: *mut AUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeContextFromAuthzContext(Flags: DWORD, hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, #[opt] pExpirationTime: PLARGE_INTEGER, Identifier: LUID, DynamicGroupArgs: PVOID, #[out] phNewAuthzClientContext: PAUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
+        extern fn AuthzInitializeContextFromAuthzContext(Flags: DWORD, hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, #[opt] pExpirationTime: *const LARGE_INTEGER, Identifier: LUID, DynamicGroupArgs: *const void, phNewAuthzClientContext: *mut AUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeContextFromSid(Flags: DWORD, UserSid: PSID, hAuthzResourceManager: AUTHZ_RESOURCE_MANAGER_HANDLE, #[opt] pExpirationTime: PLARGE_INTEGER, Identifier: LUID, #[opt] DynamicGroupArgs: PVOID, #[out] phAuthzClientContext: PAUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
+        extern fn AuthzInitializeContextFromSid(Flags: DWORD, UserSid: PSID, hAuthzResourceManager: AUTHZ_RESOURCE_MANAGER_HANDLE, #[opt] pExpirationTime: *const LARGE_INTEGER, Identifier: LUID, #[opt] DynamicGroupArgs: *const void, phAuthzClientContext: *mut AUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeContextFromToken(Flags: DWORD, TokenHandle: HANDLE, hAuthzResourceManager: AUTHZ_RESOURCE_MANAGER_HANDLE, #[opt] pExpirationTime: PLARGE_INTEGER, Identifier: LUID, #[opt] DynamicGroupArgs: PVOID, #[out] phAuthzClientContext: PAUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
+        extern fn AuthzInitializeContextFromToken(Flags: DWORD, TokenHandle: HANDLE, hAuthzResourceManager: AUTHZ_RESOURCE_MANAGER_HANDLE, #[opt] pExpirationTime: *const LARGE_INTEGER, Identifier: LUID, #[opt] DynamicGroupArgs: *const void, phAuthzClientContext: *mut AUTHZ_CLIENT_CONTEXT_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeObjectAccessAuditEvent(Flags: DWORD, hAuditEventType: AUTHZ_AUDIT_EVENT_TYPE_HANDLE, szOperationType: PWSTR, szObjectType: PWSTR, szObjectName: PWSTR, szAdditionalInfo: PWSTR, #[out] phAuditEvent: PAUTHZ_AUDIT_EVENT_HANDLE, dwAdditionalParameterCount: DWORD, ...) -> BOOL;
+        extern fn AuthzInitializeObjectAccessAuditEvent(Flags: DWORD, hAuditEventType: AUTHZ_AUDIT_EVENT_TYPE_HANDLE, szOperationType: PCWSTR, szObjectType: PCWSTR, szObjectName: PCWSTR, szAdditionalInfo: PCWSTR, phAuditEvent: *mut AUTHZ_AUDIT_EVENT_HANDLE, dwAdditionalParameterCount: DWORD, ...) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeObjectAccessAuditEvent2(Flags: DWORD, hAuditEventType: AUTHZ_AUDIT_EVENT_TYPE_HANDLE, szOperationType: PWSTR, szObjectType: PWSTR, szObjectName: PWSTR, szAdditionalInfo: PWSTR, szAdditionalInfo2: PWSTR, #[out] phAuditEvent: PAUTHZ_AUDIT_EVENT_HANDLE, dwAdditionalParameterCount: DWORD, ...) -> BOOL;
+        extern fn AuthzInitializeObjectAccessAuditEvent2(Flags: DWORD, hAuditEventType: AUTHZ_AUDIT_EVENT_TYPE_HANDLE, szOperationType: PCWSTR, szObjectType: PCWSTR, szObjectName: PCWSTR, szAdditionalInfo: PCWSTR, szAdditionalInfo2: PCWSTR, phAuditEvent: *mut AUTHZ_AUDIT_EVENT_HANDLE, dwAdditionalParameterCount: DWORD, ...) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeRemoteResourceManager(pRpcInitInfo: PAUTHZ_RPC_INIT_INFO_CLIENT, #[out] phAuthzResourceManager: PAUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
+        extern fn AuthzInitializeRemoteResourceManager(pRpcInitInfo: *const AUTHZ_RPC_INIT_INFO_CLIENT, phAuthzResourceManager: *mut AUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeResourceManager(Flags: DWORD, #[opt] pfnDynamicAccessCheck: PFN_AUTHZ_DYNAMIC_ACCESS_CHECK, #[opt] pfnComputeDynamicGroups: PFN_AUTHZ_COMPUTE_DYNAMIC_GROUPS, #[opt] pfnFreeDynamicGroups: PFN_AUTHZ_FREE_DYNAMIC_GROUPS, #[opt] szResourceManagerName: PCWSTR, #[out] phAuthzResourceManager: PAUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
+        extern fn AuthzInitializeResourceManager(Flags: DWORD, #[opt] pfnDynamicAccessCheck: PFN_AUTHZ_DYNAMIC_ACCESS_CHECK, #[opt] pfnComputeDynamicGroups: PFN_AUTHZ_COMPUTE_DYNAMIC_GROUPS, #[opt] pfnFreeDynamicGroups: PFN_AUTHZ_FREE_DYNAMIC_GROUPS, #[opt] szResourceManagerName: PCWSTR, phAuthzResourceManager: *mut AUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInitializeResourceManagerEx(#[opt] Flags: DWORD, #[opt] pAuthzInitInfo: PAUTHZ_INIT_INFO, #[out] phAuthzResourceManager: PAUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
+        extern fn AuthzInitializeResourceManagerEx(#[opt] Flags: DWORD, #[opt] pAuthzInitInfo: *const AUTHZ_INIT_INFO, phAuthzResourceManager: *mut AUTHZ_RESOURCE_MANAGER_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzInstallSecurityEventSource(dwFlags: DWORD, pRegistration: PAUTHZ_SOURCE_SCHEMA_REGISTRATION) -> BOOL;
+        extern fn AuthzInstallSecurityEventSource(dwFlags: DWORD, pRegistration: *const AUTHZ_SOURCE_SCHEMA_REGISTRATION) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzModifyClaims(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, ClaimClass: AUTHZ_CONTEXT_INFORMATION_CLASS, pClaimOperations: PAUTHZ_SECURITY_ATTRIBUTE_OPERATION, #[opt] pClaims: PAUTHZ_SECURITY_ATTRIBUTES_INFORMATION) -> BOOL;
+        extern fn AuthzModifyClaims(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, ClaimClass: AUTHZ_CONTEXT_INFORMATION_CLASS, pClaimOperations: *const AUTHZ_SECURITY_ATTRIBUTE_OPERATION, #[opt] pClaims: *const AUTHZ_SECURITY_ATTRIBUTES_INFORMATION) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzModifySecurityAttributes(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pOperations: PAUTHZ_SECURITY_ATTRIBUTE_OPERATION, #[opt] pAttributes: PAUTHZ_SECURITY_ATTRIBUTES_INFORMATION) -> BOOL;
+        extern fn AuthzModifySecurityAttributes(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pOperations: *const AUTHZ_SECURITY_ATTRIBUTE_OPERATION, #[opt] pAttributes: *const AUTHZ_SECURITY_ATTRIBUTES_INFORMATION) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzModifySids(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, SidClass: AUTHZ_CONTEXT_INFORMATION_CLASS, pSidOperations: PAUTHZ_SID_OPERATION, #[opt] pSids: PTOKEN_GROUPS) -> BOOL;
+        extern fn AuthzModifySids(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, SidClass: AUTHZ_CONTEXT_INFORMATION_CLASS, pSidOperations: *const AUTHZ_SID_OPERATION, #[opt] pSids: *const TOKEN_GROUPS) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzOpenObjectAudit(Flags: DWORD, hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pRequest: PAUTHZ_ACCESS_REQUEST, hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE, pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[opt] OptionalSecurityDescriptorArray: *mut PSECURITY_DESCRIPTOR, OptionalSecurityDescriptorCount: DWORD, pReply: PAUTHZ_ACCESS_REPLY) -> BOOL;
+        extern fn AuthzOpenObjectAudit(Flags: DWORD, hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pRequest: *const AUTHZ_ACCESS_REQUEST, hAuditEvent: AUTHZ_AUDIT_EVENT_HANDLE, pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] OptionalSecurityDescriptorArray: *const PSECURITY_DESCRIPTOR, OptionalSecurityDescriptorCount: DWORD, pReply: *const AUTHZ_ACCESS_REPLY) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzRegisterCapChangeNotification(#[out] phCapChangeSubscription: PAUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE, pfnCapChangeCallback: LPTHREAD_START_ROUTINE, #[opt] pCallbackContext: PVOID) -> BOOL;
+        extern fn AuthzRegisterCapChangeNotification(phCapChangeSubscription: *mut AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE, pfnCapChangeCallback: LPTHREAD_START_ROUTINE, #[opt] pCallbackContext: *const void) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzRegisterSecurityEventSource(dwFlags: DWORD, szEventSourceName: PCWSTR, #[out] phEventProvider: PAUTHZ_SECURITY_EVENT_PROVIDER_HANDLE) -> BOOL;
+        extern fn AuthzRegisterSecurityEventSource(dwFlags: DWORD, szEventSourceName: PCWSTR, phEventProvider: *mut AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
         extern fn AuthzReportSecurityEvent(dwFlags: DWORD, #[in] #[out] hEventProvider: AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE, dwAuditId: DWORD, #[opt] pUserSid: PSID, dwCount: DWORD, ...) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzReportSecurityEventFromParams(dwFlags: DWORD, #[in] #[out] hEventProvider: AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE, dwAuditId: DWORD, #[opt] pUserSid: PSID, pParams: PAUDIT_PARAMS) -> BOOL;
+        extern fn AuthzReportSecurityEventFromParams(dwFlags: DWORD, #[in] #[out] hEventProvider: AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE, dwAuditId: DWORD, #[opt] pUserSid: PSID, pParams: *const AUDIT_PARAMS) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzSetAppContainerInformation(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pAppContainerSid: PSID, CapabilityCount: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pCapabilitySids: PSID_AND_ATTRIBUTES) -> BOOL;
+        extern fn AuthzSetAppContainerInformation(hAuthzClientContext: AUTHZ_CLIENT_CONTEXT_HANDLE, pAppContainerSid: PSID, CapabilityCount: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pCapabilitySids: *const SID_AND_ATTRIBUTES) -> BOOL;
         #[library("AUTHZ.dll")]
         extern fn AuthzUninstallSecurityEventSource(dwFlags: DWORD, szEventSourceName: PCWSTR) -> BOOL;
         #[library("AUTHZ.dll")]
         extern fn AuthzUnregisterCapChangeNotification(hCapChangeSubscription: AUTHZ_CAP_CHANGE_SUBSCRIPTION_HANDLE) -> BOOL;
         #[library("AUTHZ.dll")]
-        extern fn AuthzUnregisterSecurityEventSource(dwFlags: DWORD, #[in] #[out] phEventProvider: PAUTHZ_SECURITY_EVENT_PROVIDER_HANDLE) -> BOOL;
+        extern fn AuthzUnregisterSecurityEventSource(dwFlags: DWORD, #[in] #[out] phEventProvider: *mut AUTHZ_SECURITY_EVENT_PROVIDER_HANDLE) -> BOOL;
         type PAUTHZ_ACCESS_CHECK_RESULTS_HANDLE = *mut AUTHZ_ACCESS_CHECK_RESULTS_HANDLE;
         type PAUTHZ_ACCESS_REPLY = *mut AUTHZ_ACCESS_REPLY;
         type PAUTHZ_ACCESS_REQUEST = *mut AUTHZ_ACCESS_REQUEST;

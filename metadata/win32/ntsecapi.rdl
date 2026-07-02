@@ -35,17 +35,17 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn AuditComputeEffectivePolicyByToken(hTokenHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pSubCategoryGuids: *const GUID, dwPolicyCount: ULONG, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditEnumerateCategories(ppAuditCategoriesArray: *mut *mut GUID, #[out] pdwCountReturned: PULONG) -> BOOLEAN;
+        extern fn AuditEnumerateCategories(ppAuditCategoriesArray: *mut *mut GUID, pdwCountReturned: *mut ULONG) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditEnumeratePerUserPolicy(ppAuditSidArray: *mut PPOLICY_AUDIT_SID_ARRAY) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditEnumerateSubCategories(#[opt] pAuditCategoryGuid: *const GUID, bRetrieveAllSubCategories: BOOLEAN, ppAuditSubCategoriesArray: *mut *mut GUID, #[out] pdwCountReturned: PULONG) -> BOOLEAN;
+        extern fn AuditEnumerateSubCategories(#[opt] pAuditCategoryGuid: *const GUID, bRetrieveAllSubCategories: BOOLEAN, ppAuditSubCategoriesArray: *mut *mut GUID, pdwCountReturned: *mut ULONG) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditFree(Buffer: PVOID);
+        extern fn AuditFree(Buffer: *const void);
         #[library("ADVAPI32.dll")]
         extern fn AuditLookupCategoryGuidFromCategoryId(AuditCategoryId: POLICY_AUDIT_EVENT_TYPE, pAuditCategoryGuid: *mut GUID) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditLookupCategoryIdFromCategoryGuid(pAuditCategoryGuid: *const GUID, #[out] pAuditCategoryId: PPOLICY_AUDIT_EVENT_TYPE) -> BOOLEAN;
+        extern fn AuditLookupCategoryIdFromCategoryGuid(pAuditCategoryGuid: *const GUID, pAuditCategoryId: *mut POLICY_AUDIT_EVENT_TYPE) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditLookupCategoryNameA(pAuditCategoryGuid: *const GUID, ppszCategoryName: *mut PSTR) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
@@ -65,9 +65,9 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn AuditQuerySystemPolicy(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSubCategoryGuids: *const GUID, dwPolicyCount: ULONG, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditSetGlobalSaclA(ObjectTypeName: PCSTR, #[opt] Acl: PACL) -> BOOLEAN;
+        extern fn AuditSetGlobalSaclA(ObjectTypeName: PCSTR, #[opt] Acl: *const ACL) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditSetGlobalSaclW(ObjectTypeName: PCWSTR, #[opt] Acl: PACL) -> BOOLEAN;
+        extern fn AuditSetGlobalSaclW(ObjectTypeName: PCWSTR, #[opt] Acl: *const ACL) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditSetPerUserPolicy(pSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pAuditPolicy: PCAUDIT_POLICY_INFORMATION, dwPolicyCount: ULONG) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
@@ -983,97 +983,97 @@ mod Windows {
             DomainIndex: LONG,
         }
         #[library("ADVAPI32.dll")]
-        extern fn LsaAddAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] UserRights: PLSA_UNICODE_STRING, CountOfRights: ULONG) -> NTSTATUS;
+        extern fn LsaAddAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] UserRights: *const LSA_UNICODE_STRING, CountOfRights: ULONG) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaCallAuthenticationPackage(LsaHandle: HANDLE, AuthenticationPackage: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProtocolSubmitBuffer: PVOID, SubmitBufferLength: ULONG, ProtocolReturnBuffer: *mut PVOID, #[out] #[opt] ReturnBufferLength: PULONG, #[out] #[opt] ProtocolStatus: PNTSTATUS) -> NTSTATUS;
+        extern fn LsaCallAuthenticationPackage(LsaHandle: HANDLE, AuthenticationPackage: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProtocolSubmitBuffer: *const void, SubmitBufferLength: ULONG, ProtocolReturnBuffer: *mut PVOID, #[opt] ReturnBufferLength: *mut ULONG, #[opt] ProtocolStatus: *mut LONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaClose(ObjectHandle: LSA_HANDLE) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaConnectUntrusted(#[out] LsaHandle: PHANDLE) -> NTSTATUS;
+        extern fn LsaConnectUntrusted(LsaHandle: *mut HANDLE) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaCreateTrustedDomainEx(PolicyHandle: LSA_HANDLE, TrustedDomainInformation: PTRUSTED_DOMAIN_INFORMATION_EX, AuthenticationInformation: PTRUSTED_DOMAIN_AUTH_INFORMATION, DesiredAccess: ACCESS_MASK, #[out] TrustedDomainHandle: PLSA_HANDLE) -> NTSTATUS;
+        extern fn LsaCreateTrustedDomainEx(PolicyHandle: LSA_HANDLE, TrustedDomainInformation: *const TRUSTED_DOMAIN_INFORMATION_EX, AuthenticationInformation: *const TRUSTED_DOMAIN_AUTH_INFORMATION, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut PVOID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaDeleteTrustedDomain(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaDeregisterLogonProcess(LsaHandle: HANDLE) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, UserRights: *mut PLSA_UNICODE_STRING, #[out] CountOfRights: PULONG) -> NTSTATUS;
+        extern fn LsaEnumerateAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, UserRights: *mut PLSA_UNICODE_STRING, CountOfRights: *mut ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateAccountsWithUserRight(PolicyHandle: LSA_HANDLE, #[opt] UserRight: PLSA_UNICODE_STRING, Buffer: *mut PVOID, #[out] CountReturned: PULONG) -> NTSTATUS;
+        extern fn LsaEnumerateAccountsWithUserRight(PolicyHandle: LSA_HANDLE, #[opt] UserRight: *const LSA_UNICODE_STRING, Buffer: *mut PVOID, CountReturned: *mut ULONG) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaEnumerateLogonSessions(#[out] LogonSessionCount: PULONG, LogonSessionList: *mut PLUID) -> NTSTATUS;
+        extern fn LsaEnumerateLogonSessions(LogonSessionCount: *mut ULONG, LogonSessionList: *mut PLUID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateTrustedDomains(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: PLSA_ENUMERATION_HANDLE, Buffer: *mut PVOID, PreferedMaximumLength: ULONG, #[out] CountReturned: PULONG) -> NTSTATUS;
+        extern fn LsaEnumerateTrustedDomains(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: *mut ULONG, Buffer: *mut PVOID, PreferedMaximumLength: ULONG, CountReturned: *mut ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaEnumerateTrustedDomainsEx(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: PLSA_ENUMERATION_HANDLE, Buffer: *mut PVOID, PreferedMaximumLength: ULONG, #[out] CountReturned: PULONG) -> NTSTATUS;
+        extern fn LsaEnumerateTrustedDomainsEx(PolicyHandle: LSA_HANDLE, #[in] #[out] EnumerationContext: *mut ULONG, Buffer: *mut PVOID, PreferedMaximumLength: ULONG, CountReturned: *mut ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaFreeMemory(#[opt] Buffer: PVOID) -> NTSTATUS;
+        extern fn LsaFreeMemory(#[opt] Buffer: *const void) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaFreeReturnBuffer(Buffer: PVOID) -> NTSTATUS;
+        extern fn LsaFreeReturnBuffer(Buffer: *const void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaGetAppliedCAPIDs(#[opt] SystemName: PLSA_UNICODE_STRING, CAPIDs: *mut *mut PSID, #[out] CAPIDCount: PULONG) -> NTSTATUS;
+        extern fn LsaGetAppliedCAPIDs(#[opt] SystemName: *const LSA_UNICODE_STRING, CAPIDs: *mut *mut PSID, CAPIDCount: *mut ULONG) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaGetLogonSessionData(LogonId: PLUID, ppLogonSessionData: *mut PSECURITY_LOGON_SESSION_DATA) -> NTSTATUS;
+        extern fn LsaGetLogonSessionData(LogonId: *const LUID, ppLogonSessionData: *mut PSECURITY_LOGON_SESSION_DATA) -> NTSTATUS;
         #[library("")]
-        extern "C" fn LsaInsertProtectedProcessAddress(BufferAddress: PVOID, BufferSize: ULONG) -> NTSTATUS;
+        extern "C" fn LsaInsertProtectedProcessAddress(BufferAddress: *mut void, BufferSize: ULONG) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaLogonUser(LsaHandle: HANDLE, OriginName: PLSA_STRING, LogonType: SECURITY_LOGON_TYPE, AuthenticationPackage: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] AuthenticationInformation: PVOID, AuthenticationInformationLength: ULONG, #[opt] LocalGroups: PTOKEN_GROUPS, SourceContext: PTOKEN_SOURCE, ProfileBuffer: *mut PVOID, #[out] ProfileBufferLength: PULONG, #[in] #[out] LogonId: PLUID, #[out] Token: PHANDLE, #[out] Quotas: PQUOTA_LIMITS, #[out] SubStatus: PNTSTATUS) -> NTSTATUS;
+        extern fn LsaLogonUser(LsaHandle: HANDLE, OriginName: *const LSA_STRING, LogonType: SECURITY_LOGON_TYPE, AuthenticationPackage: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] AuthenticationInformation: *const void, AuthenticationInformationLength: ULONG, #[opt] LocalGroups: *const TOKEN_GROUPS, SourceContext: *const TOKEN_SOURCE, ProfileBuffer: *mut PVOID, ProfileBufferLength: *mut ULONG, #[in] #[out] LogonId: *mut LUID, Token: *mut HANDLE, Quotas: *mut QUOTA_LIMITS, SubStatus: *mut LONG) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaLookupAuthenticationPackage(LsaHandle: HANDLE, PackageName: PLSA_STRING, #[out] AuthenticationPackage: PULONG) -> NTSTATUS;
+        extern fn LsaLookupAuthenticationPackage(LsaHandle: HANDLE, PackageName: *const LSA_STRING, AuthenticationPackage: *mut ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaLookupNames(PolicyHandle: LSA_HANDLE, Count: ULONG, Names: PLSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID) -> NTSTATUS;
+        extern fn LsaLookupNames(PolicyHandle: LSA_HANDLE, Count: ULONG, Names: *const LSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaLookupNames2(PolicyHandle: LSA_HANDLE, Flags: ULONG, Count: ULONG, Names: PLSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID2) -> NTSTATUS;
+        extern fn LsaLookupNames2(PolicyHandle: LSA_HANDLE, Flags: ULONG, Count: ULONG, Names: *const LSA_UNICODE_STRING, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Sids: *mut PLSA_TRANSLATED_SID2) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaLookupSids(PolicyHandle: LSA_HANDLE, Count: ULONG, #[in] Sids: *mut PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
+        extern fn LsaLookupSids(PolicyHandle: LSA_HANDLE, Count: ULONG, Sids: *const PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaLookupSids2(PolicyHandle: LSA_HANDLE, LookupOptions: ULONG, Count: ULONG, #[in] Sids: *mut PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
+        extern fn LsaLookupSids2(PolicyHandle: LSA_HANDLE, LookupOptions: ULONG, Count: ULONG, Sids: *const PSID, ReferencedDomains: *mut PLSA_REFERENCED_DOMAIN_LIST, Names: *mut PLSA_TRANSLATED_NAME) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaNtStatusToWinError(Status: NTSTATUS) -> ULONG;
         #[library("ADVAPI32.dll")]
-        extern fn LsaOpenPolicy(#[opt] SystemName: PLSA_UNICODE_STRING, ObjectAttributes: PLSA_OBJECT_ATTRIBUTES, DesiredAccess: ACCESS_MASK, #[out] PolicyHandle: PLSA_HANDLE) -> NTSTATUS;
+        extern fn LsaOpenPolicy(#[opt] SystemName: *const LSA_UNICODE_STRING, ObjectAttributes: *const LSA_OBJECT_ATTRIBUTES, DesiredAccess: ACCESS_MASK, PolicyHandle: *mut PVOID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaOpenTrustedDomainByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, DesiredAccess: ACCESS_MASK, #[out] TrustedDomainHandle: PLSA_HANDLE) -> NTSTATUS;
+        extern fn LsaOpenTrustedDomainByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut PVOID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[opt] CAPIDs: *mut PSID, CAPIDCount: ULONG, CAPs: *mut PCENTRAL_ACCESS_POLICY, #[out] CAPCount: PULONG) -> NTSTATUS;
+        extern fn LsaQueryCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] CAPIDs: *const PSID, CAPIDCount: ULONG, CAPs: *mut PCENTRAL_ACCESS_POLICY, CAPCount: *mut ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryForestTrustInformation(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION) -> NTSTATUS;
+        extern fn LsaQueryForestTrustInformation(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryForestTrustInformation2(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, HighestRecordType: LSA_FOREST_TRUST_RECORD_TYPE, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION2) -> NTSTATUS;
+        extern fn LsaQueryForestTrustInformation2(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, HighestRecordType: LSA_FOREST_TRUST_RECORD_TYPE, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION2) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryTrustedDomainInfo(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryTrustedDomainInfoByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
+        extern fn LsaQueryTrustedDomainInfoByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *mut PVOID) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaRegisterLogonProcess(LogonProcessName: PLSA_STRING, #[out] LsaHandle: PHANDLE, #[out] SecurityMode: PLSA_OPERATIONAL_MODE) -> NTSTATUS;
+        extern fn LsaRegisterLogonProcess(LogonProcessName: *const LSA_STRING, LsaHandle: *mut HANDLE, SecurityMode: *mut ULONG) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaRegisterPolicyChangeNotification(InformationClass: POLICY_NOTIFICATION_INFORMATION_CLASS, NotificationEventHandle: HANDLE) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaRemoveAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, AllRights: BOOLEAN, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] UserRights: PLSA_UNICODE_STRING, CountOfRights: ULONG) -> NTSTATUS;
+        extern fn LsaRemoveAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, AllRights: BOOLEAN, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] UserRights: *const LSA_UNICODE_STRING, CountOfRights: ULONG) -> NTSTATUS;
         #[library("")]
-        extern "C" fn LsaRemoveProtectedProcessAddress(BufferAddress: PVOID, BufferSize: ULONG) -> NTSTATUS;
+        extern "C" fn LsaRemoveProtectedProcessAddress(BufferAddress: *mut void, BufferSize: ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaRetrievePrivateData(PolicyHandle: LSA_HANDLE, KeyName: PLSA_UNICODE_STRING, PrivateData: *mut PLSA_UNICODE_STRING) -> NTSTATUS;
+        extern fn LsaRetrievePrivateData(PolicyHandle: LSA_HANDLE, KeyName: *const LSA_UNICODE_STRING, PrivateData: *mut PLSA_UNICODE_STRING) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] CAPDNs: PLSA_UNICODE_STRING, CAPDNCount: ULONG, Flags: ULONG) -> NTSTATUS;
+        extern fn LsaSetCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] CAPDNs: *const LSA_UNICODE_STRING, CAPDNCount: ULONG, Flags: ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, #[opt] Buffer: PVOID) -> NTSTATUS;
+        extern fn LsaSetDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, #[opt] Buffer: *const void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetForestTrustInformation(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, ForestTrustInfo: PLSA_FOREST_TRUST_INFORMATION, CheckOnly: BOOLEAN, CollisionInfo: *mut PLSA_FOREST_TRUST_COLLISION_INFORMATION) -> NTSTATUS;
+        extern fn LsaSetForestTrustInformation(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, ForestTrustInfo: *const LSA_FOREST_TRUST_INFORMATION, CheckOnly: BOOLEAN, CollisionInfo: *mut PLSA_FOREST_TRUST_COLLISION_INFORMATION) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetForestTrustInformation2(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, HighestRecordType: LSA_FOREST_TRUST_RECORD_TYPE, ForestTrustInfo: PLSA_FOREST_TRUST_INFORMATION2, CheckOnly: BOOLEAN, CollisionInfo: *mut PLSA_FOREST_TRUST_COLLISION_INFORMATION) -> NTSTATUS;
+        extern fn LsaSetForestTrustInformation2(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, HighestRecordType: LSA_FOREST_TRUST_RECORD_TYPE, ForestTrustInfo: *const LSA_FOREST_TRUST_INFORMATION2, CheckOnly: BOOLEAN, CollisionInfo: *mut PLSA_FOREST_TRUST_COLLISION_INFORMATION) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_INFORMATION_CLASS, Buffer: PVOID) -> NTSTATUS;
+        extern fn LsaSetInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_INFORMATION_CLASS, Buffer: *const void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetTrustedDomainInfoByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: PLSA_UNICODE_STRING, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: PVOID) -> NTSTATUS;
+        extern fn LsaSetTrustedDomainInfoByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *const void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetTrustedDomainInformation(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: PVOID) -> NTSTATUS;
+        extern fn LsaSetTrustedDomainInformation(PolicyHandle: LSA_HANDLE, TrustedDomainSid: PSID, InformationClass: TRUSTED_INFORMATION_CLASS, Buffer: *const void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaStorePrivateData(PolicyHandle: LSA_HANDLE, KeyName: PLSA_UNICODE_STRING, #[opt] PrivateData: PLSA_UNICODE_STRING) -> NTSTATUS;
+        extern fn LsaStorePrivateData(PolicyHandle: LSA_HANDLE, KeyName: *const LSA_UNICODE_STRING, #[opt] PrivateData: *const LSA_UNICODE_STRING) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaUnregisterPolicyChangeNotification(InformationClass: POLICY_NOTIFICATION_INFORMATION_CLASS, NotificationEventHandle: HANDLE) -> NTSTATUS;
         const MAXIMUM_CAPES_PER_CAP: u32 = 127;
@@ -1917,11 +1917,11 @@ mod Windows {
         #[arch(X86 | X64 | Arm64)]
         type STRING = LSA_STRING;
         #[library("ADVAPI32.dll")]
-        extern "C" fn SystemFunction036(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[out] RandomBuffer: PVOID, RandomBufferLength: ULONG) -> BOOLEAN;
+        extern "C" fn SystemFunction036(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] RandomBuffer: *mut void, RandomBufferLength: ULONG) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern "C" fn SystemFunction040(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] Memory: PVOID, MemorySize: ULONG, OptionFlags: ULONG) -> NTSTATUS;
+        extern "C" fn SystemFunction040(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] Memory: *mut void, MemorySize: ULONG, OptionFlags: ULONG) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern "C" fn SystemFunction041(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] Memory: PVOID, MemorySize: ULONG, OptionFlags: ULONG) -> NTSTATUS;
+        extern "C" fn SystemFunction041(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] Memory: *mut void, MemorySize: ULONG, OptionFlags: ULONG) -> NTSTATUS;
         struct TRUSTED_CONTROLLERS_INFO {
             Entries: ULONG,
             Names: PLSA_UNICODE_STRING,

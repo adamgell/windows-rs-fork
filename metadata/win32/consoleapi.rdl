@@ -22,7 +22,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn AllocConsole() -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn AllocConsoleWithOptions(#[opt] options: PALLOC_CONSOLE_OPTIONS, #[out] #[opt] result: PALLOC_CONSOLE_RESULT) -> HRESULT;
+        extern fn AllocConsoleWithOptions(#[opt] options: *const ALLOC_CONSOLE_OPTIONS, #[opt] result: *mut ALLOC_CONSOLE_RESULT) -> HRESULT;
         #[library("KERNEL32.dll")]
         extern fn AttachConsole(dwProcessId: DWORD) -> BOOL;
         struct CONSOLE_READCONSOLE_CONTROL {
@@ -60,28 +60,28 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetConsoleCP() -> UINT;
         #[library("KERNEL32.dll")]
-        extern fn GetConsoleMode(hConsoleHandle: HANDLE, #[out] lpMode: LPDWORD) -> BOOL;
+        extern fn GetConsoleMode(hConsoleHandle: HANDLE, lpMode: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetConsoleOutputCP() -> UINT;
         #[library("KERNEL32.dll")]
-        extern fn GetNumberOfConsoleInputEvents(hConsoleInput: HANDLE, #[out] lpNumberOfEvents: LPDWORD) -> BOOL;
+        extern fn GetNumberOfConsoleInputEvents(hConsoleInput: HANDLE, lpNumberOfEvents: *mut DWORD) -> BOOL;
         type PALLOC_CONSOLE_OPTIONS = *mut ALLOC_CONSOLE_OPTIONS;
         type PALLOC_CONSOLE_RESULT = *mut ALLOC_CONSOLE_RESULT;
         type PCONSOLE_READCONSOLE_CONTROL = *mut CONSOLE_READCONSOLE_CONTROL;
         extern fn PHANDLER_ROUTINE(CtrlType: DWORD) -> BOOL;
         const PSEUDOCONSOLE_INHERIT_CURSOR: u32 = 1;
         #[library("KERNEL32.dll")]
-        extern fn PeekConsoleInputA(hConsoleInput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpBuffer: PINPUT_RECORD, nLength: DWORD, #[out] lpNumberOfEventsRead: LPDWORD) -> BOOL;
+        extern fn PeekConsoleInputA(hConsoleInput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffer: *mut INPUT_RECORD, nLength: DWORD, lpNumberOfEventsRead: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn PeekConsoleInputW(hConsoleInput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpBuffer: PINPUT_RECORD, nLength: DWORD, #[out] lpNumberOfEventsRead: LPDWORD) -> BOOL;
+        extern fn PeekConsoleInputW(hConsoleInput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffer: *mut INPUT_RECORD, nLength: DWORD, lpNumberOfEventsRead: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ReadConsoleA(hConsoleInput: HANDLE, lpBuffer: LPVOID, nNumberOfCharsToRead: DWORD, #[out] lpNumberOfCharsRead: LPDWORD, #[opt] pInputControl: PCONSOLE_READCONSOLE_CONTROL) -> BOOL;
+        extern fn ReadConsoleA(hConsoleInput: HANDLE, lpBuffer: *mut void, nNumberOfCharsToRead: DWORD, lpNumberOfCharsRead: *mut DWORD, #[opt] pInputControl: *const CONSOLE_READCONSOLE_CONTROL) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ReadConsoleInputA(hConsoleInput: HANDLE, lpBuffer: PINPUT_RECORD, nLength: DWORD, #[out] lpNumberOfEventsRead: LPDWORD) -> BOOL;
+        extern fn ReadConsoleInputA(hConsoleInput: HANDLE, lpBuffer: *mut INPUT_RECORD, nLength: DWORD, lpNumberOfEventsRead: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ReadConsoleInputW(hConsoleInput: HANDLE, lpBuffer: PINPUT_RECORD, nLength: DWORD, #[out] lpNumberOfEventsRead: LPDWORD) -> BOOL;
+        extern fn ReadConsoleInputW(hConsoleInput: HANDLE, lpBuffer: *mut INPUT_RECORD, nLength: DWORD, lpNumberOfEventsRead: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ReadConsoleW(hConsoleInput: HANDLE, lpBuffer: LPVOID, nNumberOfCharsToRead: DWORD, #[out] lpNumberOfCharsRead: LPDWORD, #[opt] pInputControl: PCONSOLE_READCONSOLE_CONTROL) -> BOOL;
+        extern fn ReadConsoleW(hConsoleInput: HANDLE, lpBuffer: *mut void, nNumberOfCharsToRead: DWORD, lpNumberOfCharsRead: *mut DWORD, #[opt] pInputControl: *const CONSOLE_READCONSOLE_CONTROL) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn ReleasePseudoConsole(hPC: HPCON) -> HRESULT;
         #[library("KERNEL32.dll")]
@@ -91,8 +91,8 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetConsoleMode(hConsoleHandle: HANDLE, dwMode: DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn WriteConsoleA(hConsoleOutput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffer: *const void, nNumberOfCharsToWrite: DWORD, #[out] #[opt] lpNumberOfCharsWritten: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
+        extern fn WriteConsoleA(hConsoleOutput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffer: *const void, nNumberOfCharsToWrite: DWORD, #[opt] lpNumberOfCharsWritten: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn WriteConsoleW(hConsoleOutput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffer: *const void, nNumberOfCharsToWrite: DWORD, #[out] #[opt] lpNumberOfCharsWritten: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPVOID) -> BOOL;
+        extern fn WriteConsoleW(hConsoleOutput: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] lpBuffer: *const void, nNumberOfCharsToWrite: DWORD, #[opt] lpNumberOfCharsWritten: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const void) -> BOOL;
     }
 }

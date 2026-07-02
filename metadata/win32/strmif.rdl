@@ -748,7 +748,7 @@ mod Windows {
         #[guid(0x6feded3e_0ff1_4901_a2f1_43f7012c8515)]
         interface IAMCertifiedOutputProtection: IUnknown {
             fn KeyExchange(&self, pRandom: *mut GUID, VarLenCertGH: *mut *mut BYTE, pdwLengthCertGH: *mut DWORD) -> HRESULT;
-            fn SessionSequenceStart(&self, #[in] pSig: *mut AMCOPPSignature) -> HRESULT;
+            fn SessionSequenceStart(&self, pSig: *const AMCOPPSignature) -> HRESULT;
             fn ProtectionCommand(&self, cmd: *const AMCOPPCommand) -> HRESULT;
             fn ProtectionStatus(&self, pStatusInput: *const AMCOPPStatusInput, pStatusOutput: *mut AMCOPPStatusOutput) -> HRESULT;
         }
@@ -782,7 +782,7 @@ mod Windows {
             fn GetInfo(&self, pdwcbTotalFree: *mut DWORD, pdwcbLargestFree: *mut DWORD, pdwcbTotalMemory: *mut DWORD, pdwcbMinimumChunk: *mut DWORD) -> HRESULT;
             fn CheckMemory(&self, pBuffer: *const BYTE) -> HRESULT;
             fn Alloc(&self, ppBuffer: *mut *mut BYTE, #[in] #[out] pdwcbBuffer: *mut DWORD) -> HRESULT;
-            fn Free(&self, #[in] pBuffer: *mut BYTE) -> HRESULT;
+            fn Free(&self, pBuffer: *const BYTE) -> HRESULT;
             fn GetDevMemoryObject(&self, ppUnkInnner: *mut IUnknown, pUnkOuter: IUnknown) -> HRESULT;
         }
         #[guid(0xc6545bf1_e76b_11d0_bd52_00a0c911ce86)]
@@ -824,7 +824,7 @@ mod Windows {
             fn get_LocalControl(&self, pState: *mut i32) -> HRESULT;
             fn GetStatus(&self, StatusItem: i32, pValue: *mut i32) -> HRESULT;
             fn GetTransportBasicParameters(&self, Param: i32, #[in] #[out] pValue: *mut i32, #[in] #[out] ppszData: *mut LPOLESTR) -> HRESULT;
-            fn SetTransportBasicParameters(&self, Param: i32, Value: i32, pszData: LPCOLESTR) -> HRESULT;
+            fn SetTransportBasicParameters(&self, Param: i32, Value: i32, pszData: *const OLECHAR) -> HRESULT;
             fn GetTransportVideoParameters(&self, Param: i32, pValue: *mut i32) -> HRESULT;
             fn SetTransportVideoParameters(&self, Param: i32, Value: i32) -> HRESULT;
             fn GetTransportAudioParameters(&self, Param: i32, pValue: *mut i32) -> HRESULT;
@@ -892,7 +892,7 @@ mod Windows {
             fn IsDisabled(&self, clsid: *const IID) -> HRESULT;
             fn GetDisabledByIndex(&self, index: DWORD, clsid: *mut CLSID) -> HRESULT;
             fn SetDisabled(&self, clsid: *const IID, disabled: BOOL) -> HRESULT;
-            fn IsLegacyDisabled(&self, dllName: LPCWSTR) -> HRESULT;
+            fn IsLegacyDisabled(&self, dllName: PCWSTR) -> HRESULT;
         }
         #[guid(0xf185fe76_e64e_11d2_b76e_00c04fb6bd3d)]
         interface IAMPushSource: IAMLatency {
@@ -905,11 +905,11 @@ mod Windows {
         }
         #[guid(0x8389d2d0_77d7_11d1_abe6_00a0c905f375)]
         interface IAMResourceControl: IUnknown {
-            fn Reserve(&self, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: PVOID) -> HRESULT;
+            fn Reserve(&self, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void) -> HRESULT;
         }
         #[guid(0xc6e13340_30ac_11d0_a18c_00a0c9118956)]
         interface IAMStreamConfig: IUnknown {
-            fn SetFormat(&self, #[in] pmt: *mut AM_MEDIA_TYPE) -> HRESULT;
+            fn SetFormat(&self, pmt: *const AM_MEDIA_TYPE) -> HRESULT;
             fn GetFormat(&self, ppmt: *mut *mut AM_MEDIA_TYPE) -> HRESULT;
             fn GetNumberOfCapabilities(&self, piCount: *mut i32, piSize: *mut i32) -> HRESULT;
             fn GetStreamCaps(&self, iIndex: i32, ppmt: *mut *mut AM_MEDIA_TYPE, pSCC: *mut BYTE) -> HRESULT;
@@ -966,8 +966,8 @@ mod Windows {
             fn SetTCGMode(&self, Param: i32, Value: i32) -> HRESULT;
             fn put_VITCLine(&self, Line: i32) -> HRESULT;
             fn get_VITCLine(&self, pLine: *mut i32) -> HRESULT;
-            fn SetTimecode(&self, pTimecodeSample: PTIMECODE_SAMPLE) -> HRESULT;
-            fn GetTimecode(&self, #[out] pTimecodeSample: PTIMECODE_SAMPLE) -> HRESULT;
+            fn SetTimecode(&self, pTimecodeSample: *const TIMECODE_SAMPLE) -> HRESULT;
+            fn GetTimecode(&self, pTimecodeSample: *mut TIMECODE_SAMPLE) -> HRESULT;
         }
         #[guid(0x9b496ce1_811b_11cf_8c77_00aa006b6814)]
         interface IAMTimecodeReader: IUnknown {
@@ -975,7 +975,7 @@ mod Windows {
             fn SetTCRMode(&self, Param: i32, Value: i32) -> HRESULT;
             fn put_VITCLine(&self, Line: i32) -> HRESULT;
             fn get_VITCLine(&self, pLine: *mut i32) -> HRESULT;
-            fn GetTimecode(&self, #[out] pTimecodeSample: PTIMECODE_SAMPLE) -> HRESULT;
+            fn GetTimecode(&self, pTimecodeSample: *mut TIMECODE_SAMPLE) -> HRESULT;
         }
         #[guid(0x211a8761_03ac_11d1_8d13_00aa00bd8339)]
         interface IAMTuner: IUnknown {
@@ -1008,8 +1008,8 @@ mod Windows {
         #[guid(0xd8d715a3_6e5e_11d0_b3f0_00aa003761c5)]
         interface IAMVfwCompressDialogs: IUnknown {
             fn ShowDialog(&self, iDialog: i32, hwnd: HWND) -> HRESULT;
-            fn GetState(&self, #[out] pState: LPVOID, #[in] #[out] pcbState: *mut i32) -> HRESULT;
-            fn SetState(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pState: LPVOID, cbState: i32) -> HRESULT;
+            fn GetState(&self, pState: *mut void, #[in] #[out] pcbState: *mut i32) -> HRESULT;
+            fn SetState(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pState: *const void, cbState: i32) -> HRESULT;
             fn SendDriverMessage(&self, uMsg: i32, dw1: i32, dw2: i32) -> HRESULT;
         }
         #[guid(0xc6e13343_30ac_11d0_a18c_00a0c9118956)]
@@ -1022,7 +1022,7 @@ mod Windows {
             fn get_Quality(&self, pQuality: *mut f64) -> HRESULT;
             fn put_WindowSize(&self, WindowSize: DWORDLONG) -> HRESULT;
             fn get_WindowSize(&self, pWindowSize: *mut DWORDLONG) -> HRESULT;
-            fn GetInfo(&self, #[out] #[opt] pszVersion: LPWSTR, #[in] #[out] #[opt] pcbVersion: *mut i32, #[out] #[opt] pszDescription: LPWSTR, #[in] #[out] #[opt] pcbDescription: *mut i32, #[opt] pDefaultKeyFrameRate: *mut i32, #[opt] pDefaultPFramesPerKey: *mut i32, #[opt] pDefaultQuality: *mut f64, #[opt] pCapabilities: *mut i32) -> HRESULT;
+            fn GetInfo(&self, #[out] #[opt] pszVersion: PWSTR, #[in] #[out] #[opt] pcbVersion: *mut i32, #[out] #[opt] pszDescription: PWSTR, #[in] #[out] #[opt] pcbDescription: *mut i32, #[opt] pDefaultKeyFrameRate: *mut i32, #[opt] pDefaultPFramesPerKey: *mut i32, #[opt] pDefaultQuality: *mut f64, #[opt] pCapabilities: *mut i32) -> HRESULT;
             fn OverrideKeyFrame(&self, FrameNumber: i32) -> HRESULT;
             fn OverrideFrameSize(&self, FrameNumber: i32, Size: i32) -> HRESULT;
         }
@@ -1053,7 +1053,7 @@ mod Windows {
         }
         #[guid(0x56a868aa_0ad4_11ce_b03a_0020af0ba770)]
         interface IAsyncReader: IUnknown {
-            fn RequestAllocator(&self, pPreferred: IMemAllocator, #[in] pProps: *mut ALLOCATOR_PROPERTIES, ppActual: *mut IMemAllocator) -> HRESULT;
+            fn RequestAllocator(&self, pPreferred: IMemAllocator, pProps: *const ALLOCATOR_PROPERTIES, ppActual: *mut IMemAllocator) -> HRESULT;
             fn Request(&self, pSample: IMediaSample, dwUser: DWORD_PTR) -> HRESULT;
             fn WaitForNext(&self, dwTimeout: DWORD, #[opt] ppSample: *mut IMediaSample, pdwUser: *mut DWORD_PTR) -> HRESULT;
             fn SyncReadAligned(&self, pSample: IMediaSample) -> HRESULT;
@@ -1071,32 +1071,32 @@ mod Windows {
         #[guid(0x56a86895_0ad4_11ce_b03a_0020af0ba770)]
         interface IBaseFilter: IMediaFilter {
             fn EnumPins(&self, ppEnum: *mut IEnumPins) -> HRESULT;
-            fn FindPin(&self, Id: LPCWSTR, ppPin: *mut IPin) -> HRESULT;
+            fn FindPin(&self, Id: PCWSTR, ppPin: *mut IPin) -> HRESULT;
             fn QueryFilterInfo(&self, pInfo: *mut FILTER_INFO) -> HRESULT;
-            fn JoinFilterGraph(&self, #[opt] pGraph: IFilterGraph, #[opt] pName: LPCWSTR) -> HRESULT;
+            fn JoinFilterGraph(&self, #[opt] pGraph: IFilterGraph, #[opt] pName: PCWSTR) -> HRESULT;
             fn QueryVendorInfo(&self, pVendorInfo: *mut LPWSTR) -> HRESULT;
         }
         #[guid(0xbf87b6e0_8c27_11d0_b3f0_00aa003761c5)]
         interface ICaptureGraphBuilder: IUnknown {
             fn SetFiltergraph(&self, pfg: IGraphBuilder) -> HRESULT;
             fn GetFiltergraph(&self, ppfg: *mut IGraphBuilder) -> HRESULT;
-            fn SetOutputFileName(&self, pType: *const GUID, lpstrFile: LPCOLESTR, ppf: *mut IBaseFilter, ppSink: *mut IFileSinkFilter) -> HRESULT;
+            fn SetOutputFileName(&self, pType: *const GUID, lpstrFile: *const OLECHAR, ppf: *mut IBaseFilter, ppSink: *mut IFileSinkFilter) -> HRESULT;
             fn FindInterface(&self, #[opt] pCategory: *const GUID, pf: IBaseFilter, riid: *const IID, ppint: *mut *mut void) -> HRESULT;
             fn RenderStream(&self, #[opt] pCategory: *const GUID, pSource: IUnknown, pfCompressor: IBaseFilter, pfRenderer: IBaseFilter) -> HRESULT;
-            fn ControlStream(&self, #[opt] pCategory: *const GUID, pFilter: IBaseFilter, #[in] pstart: *mut REFERENCE_TIME, #[in] pstop: *mut REFERENCE_TIME, wStartCookie: WORD, wStopCookie: WORD) -> HRESULT;
-            fn AllocCapFile(&self, lpstr: LPCOLESTR, dwlSize: DWORDLONG) -> HRESULT;
-            fn CopyCaptureFile(&self, lpwstrOld: LPOLESTR, lpwstrNew: LPOLESTR, fAllowEscAbort: i32, pCallback: IAMCopyCaptureFileProgress) -> HRESULT;
+            fn ControlStream(&self, #[opt] pCategory: *const GUID, pFilter: IBaseFilter, pstart: *const REFERENCE_TIME, pstop: *const REFERENCE_TIME, wStartCookie: WORD, wStopCookie: WORD) -> HRESULT;
+            fn AllocCapFile(&self, lpstr: *const OLECHAR, dwlSize: DWORDLONG) -> HRESULT;
+            fn CopyCaptureFile(&self, lpwstrOld: *const OLECHAR, lpwstrNew: *const OLECHAR, fAllowEscAbort: i32, pCallback: IAMCopyCaptureFileProgress) -> HRESULT;
         }
         #[guid(0x93e5a4e0_2d50_11d2_abfa_00a0c9c6e38d)]
         interface ICaptureGraphBuilder2: IUnknown {
             fn SetFiltergraph(&self, pfg: IGraphBuilder) -> HRESULT;
             fn GetFiltergraph(&self, ppfg: *mut IGraphBuilder) -> HRESULT;
-            fn SetOutputFileName(&self, pType: *const GUID, lpstrFile: LPCOLESTR, ppf: *mut IBaseFilter, ppSink: *mut IFileSinkFilter) -> HRESULT;
+            fn SetOutputFileName(&self, pType: *const GUID, lpstrFile: *const OLECHAR, ppf: *mut IBaseFilter, ppSink: *mut IFileSinkFilter) -> HRESULT;
             fn FindInterface(&self, #[opt] pCategory: *const GUID, #[opt] pType: *const GUID, pf: IBaseFilter, riid: *const IID, ppint: *mut *mut void) -> HRESULT;
             fn RenderStream(&self, #[opt] pCategory: *const GUID, pType: *const GUID, pSource: IUnknown, pfCompressor: IBaseFilter, pfRenderer: IBaseFilter) -> HRESULT;
-            fn ControlStream(&self, pCategory: *const GUID, pType: *const GUID, pFilter: IBaseFilter, #[in] #[opt] pstart: *mut REFERENCE_TIME, #[in] #[opt] pstop: *mut REFERENCE_TIME, wStartCookie: WORD, wStopCookie: WORD) -> HRESULT;
-            fn AllocCapFile(&self, lpstr: LPCOLESTR, dwlSize: DWORDLONG) -> HRESULT;
-            fn CopyCaptureFile(&self, lpwstrOld: LPOLESTR, lpwstrNew: LPOLESTR, fAllowEscAbort: i32, pCallback: IAMCopyCaptureFileProgress) -> HRESULT;
+            fn ControlStream(&self, pCategory: *const GUID, pType: *const GUID, pFilter: IBaseFilter, #[opt] pstart: *const REFERENCE_TIME, #[opt] pstop: *const REFERENCE_TIME, wStartCookie: WORD, wStopCookie: WORD) -> HRESULT;
+            fn AllocCapFile(&self, lpstr: *const OLECHAR, dwlSize: DWORDLONG) -> HRESULT;
+            fn CopyCaptureFile(&self, lpwstrOld: *const OLECHAR, lpwstrNew: *const OLECHAR, fAllowEscAbort: i32, pCallback: IAMCopyCaptureFileProgress) -> HRESULT;
             fn FindPin(&self, pSource: IUnknown, pindir: PIN_DIRECTION, #[opt] pCategory: *const GUID, #[opt] pType: *const GUID, fUnconnected: BOOL, num: i32, ppPin: *mut IPin) -> HRESULT;
         }
         #[guid(0x901db4c7_31ce_41a2_85dc_8fa0bf41b8da)]
@@ -1107,11 +1107,11 @@ mod Windows {
             fn GetParameterValues(&self, Api: *const GUID, Values: *mut *mut VARIANT, ValuesCount: *mut ULONG) -> HRESULT;
             fn GetDefaultValue(&self, Api: *const GUID, Value: *mut VARIANT) -> HRESULT;
             fn GetValue(&self, Api: *const GUID, Value: *mut VARIANT) -> HRESULT;
-            fn SetValue(&self, Api: *const GUID, #[in] Value: *mut VARIANT) -> HRESULT;
+            fn SetValue(&self, Api: *const GUID, Value: *const VARIANT) -> HRESULT;
             fn RegisterForEvent(&self, Api: *const GUID, userData: LONG_PTR) -> HRESULT;
             fn UnregisterForEvent(&self, Api: *const GUID) -> HRESULT;
             fn SetAllDefaults(&self) -> HRESULT;
-            fn SetValueWithNotify(&self, Api: *const GUID, #[in] Value: *mut VARIANT, ChangedParam: *mut *mut GUID, ChangedParamCount: *mut ULONG) -> HRESULT;
+            fn SetValueWithNotify(&self, Api: *const GUID, Value: *const VARIANT, ChangedParam: *mut *mut GUID, ChangedParamCount: *mut ULONG) -> HRESULT;
             fn SetAllDefaultsWithNotify(&self, ChangedParam: *mut *mut GUID, ChangedParamCount: *mut ULONG) -> HRESULT;
             fn GetAllSettings(&self, __MIDL__ICodecAPI0000: IStream) -> HRESULT;
             fn SetAllSettings(&self, __MIDL__ICodecAPI0001: IStream) -> HRESULT;
@@ -1154,7 +1154,7 @@ mod Windows {
         #[guid(0xd18e17a0_aacb_11d0_afb0_00aa00b67a42)]
         interface IDVEnc: IUnknown {
             fn get_IFormatResolution(&self, VideoFormat: *mut i32, DVFormat: *mut i32, Resolution: *mut i32, fDVInfo: BYTE, sDVInfo: *mut DVINFO) -> HRESULT;
-            fn put_IFormatResolution(&self, VideoFormat: i32, DVFormat: i32, Resolution: i32, fDVInfo: BYTE, #[in] sDVInfo: *mut DVINFO) -> HRESULT;
+            fn put_IFormatResolution(&self, VideoFormat: i32, DVFormat: i32, Resolution: i32, fDVInfo: BYTE, sDVInfo: *const DVINFO) -> HRESULT;
         }
         #[guid(0x58473a19_2bc8_4663_8012_25f81babddd1)]
         interface IDVRGB219: IUnknown {
@@ -1181,7 +1181,7 @@ mod Windows {
         interface IDrawVideoImage: IUnknown {
             fn DrawVideoImageBegin(&self) -> HRESULT;
             fn DrawVideoImageEnd(&self) -> HRESULT;
-            fn DrawVideoImageDraw(&self, hdc: HDC, lprcSrc: LPRECT, lprcDst: LPRECT) -> HRESULT;
+            fn DrawVideoImageDraw(&self, hdc: HDC, lprcSrc: *const RECT, lprcDst: *const RECT) -> HRESULT;
         }
         #[guid(0x5a4a97e4_94ee_4a55_9751_74b5643aa27d)]
         interface IDvdCmd: IUnknown {
@@ -1221,7 +1221,7 @@ mod Windows {
             fn ParentalCountrySelect(&self, wCountry: WORD) -> HRESULT;
             fn KaraokeAudioPresentationModeChange(&self, ulMode: ULONG) -> HRESULT;
             fn VideoModePreferrence(&self, ulPreferredDisplayMode: ULONG) -> HRESULT;
-            fn SetRoot(&self, pszPath: LPCWSTR) -> HRESULT;
+            fn SetRoot(&self, pszPath: PCWSTR) -> HRESULT;
             fn MouseActivate(&self, point: POINT) -> HRESULT;
             fn MouseSelect(&self, point: POINT) -> HRESULT;
             fn ChapterPlayAutoStop(&self, ulTitle: ULONG, ulChapter: ULONG, ulChaptersToPlay: ULONG) -> HRESULT;
@@ -1230,10 +1230,10 @@ mod Windows {
         interface IDvdControl2: IUnknown {
             fn PlayTitle(&self, ulTitle: ULONG, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn PlayChapterInTitle(&self, ulTitle: ULONG, ulChapter: ULONG, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
-            fn PlayAtTimeInTitle(&self, ulTitle: ULONG, #[in] pStartTime: *mut DVD_HMSF_TIMECODE, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
+            fn PlayAtTimeInTitle(&self, ulTitle: ULONG, pStartTime: *const DVD_HMSF_TIMECODE, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn Stop(&self) -> HRESULT;
             fn ReturnFromSubmenu(&self, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
-            fn PlayAtTime(&self, #[in] pTime: *mut DVD_HMSF_TIMECODE, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
+            fn PlayAtTime(&self, pTime: *const DVD_HMSF_TIMECODE, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn PlayChapter(&self, ulChapter: ULONG, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn PlayPrevChapter(&self, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn ReplayChapter(&self, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
@@ -1256,14 +1256,14 @@ mod Windows {
             fn SelectParentalCountry(&self, bCountry: [BYTE; 2]) -> HRESULT;
             fn SelectKaraokeAudioPresentationMode(&self, ulMode: ULONG) -> HRESULT;
             fn SelectVideoModePreference(&self, ulPreferredDisplayMode: ULONG) -> HRESULT;
-            fn SetDVDDirectory(&self, pszwPath: LPCWSTR) -> HRESULT;
+            fn SetDVDDirectory(&self, pszwPath: PCWSTR) -> HRESULT;
             fn ActivateAtPosition(&self, point: POINT) -> HRESULT;
             fn SelectAtPosition(&self, point: POINT) -> HRESULT;
             fn PlayChaptersAutoStop(&self, ulTitle: ULONG, ulChapter: ULONG, ulChaptersToPlay: ULONG, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn AcceptParentalLevelChange(&self, bAccept: BOOL) -> HRESULT;
             fn SetOption(&self, flag: DVD_OPTION_FLAG, fState: BOOL) -> HRESULT;
             fn SetState(&self, pState: IDvdState, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
-            fn PlayPeriodInTitleAutoStop(&self, ulTitle: ULONG, #[in] pStartTime: *mut DVD_HMSF_TIMECODE, #[in] pEndTime: *mut DVD_HMSF_TIMECODE, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
+            fn PlayPeriodInTitleAutoStop(&self, ulTitle: ULONG, pStartTime: *const DVD_HMSF_TIMECODE, pEndTime: *const DVD_HMSF_TIMECODE, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn SetGPRM(&self, ulIndex: ULONG, wValue: WORD, dwFlags: DWORD, ppCmd: *mut IDvdCmd) -> HRESULT;
             fn SelectDefaultMenuLanguage(&self, Language: LCID) -> HRESULT;
             fn SelectDefaultAudioLanguage(&self, Language: LCID, audioExtension: DVD_AUDIO_LANG_EXT) -> HRESULT;
@@ -1273,7 +1273,7 @@ mod Windows {
         interface IDvdGraphBuilder: IUnknown {
             fn GetFiltergraph(&self, ppGB: *mut IGraphBuilder) -> HRESULT;
             fn GetDvdInterface(&self, riid: *const IID, ppvIF: *mut *mut void) -> HRESULT;
-            fn RenderDvdVideoVolume(&self, lpcwszPathName: LPCWSTR, dwFlags: DWORD, pStatus: *mut AM_DVD_RENDERSTATUS) -> HRESULT;
+            fn RenderDvdVideoVolume(&self, lpcwszPathName: PCWSTR, dwFlags: DWORD, pStatus: *mut AM_DVD_RENDERSTATUS) -> HRESULT;
         }
         #[guid(0xa70efe60_e2a3_11d0_a9be_00aa0061be93)]
         interface IDvdInfo: IUnknown {
@@ -1299,7 +1299,7 @@ mod Windows {
             fn GetPlayerParentalLevel(&self, pulParentalLevel: *mut ULONG, pulCountryCode: *mut ULONG) -> HRESULT;
             fn GetNumberOfChapters(&self, ulTitle: ULONG, pulNumberOfChapters: *mut ULONG) -> HRESULT;
             fn GetTitleParentalLevels(&self, ulTitle: ULONG, pulParentalLevels: *mut ULONG) -> HRESULT;
-            fn GetRoot(&self, #[out] pRoot: LPSTR, ulBufSize: ULONG, pulActualSize: *mut ULONG) -> HRESULT;
+            fn GetRoot(&self, #[out] pRoot: PSTR, ulBufSize: ULONG, pulActualSize: *mut ULONG) -> HRESULT;
         }
         #[guid(0x34151510_eec0_11d2_8201_00a0c9d74842)]
         interface IDvdInfo2: IUnknown {
@@ -1329,9 +1329,9 @@ mod Windows {
             fn GetPlayerParentalLevel(&self, pulParentalLevel: *mut ULONG, #[out] pbCountryCode: [BYTE; 2]) -> HRESULT;
             fn GetNumberOfChapters(&self, ulTitle: ULONG, pulNumOfChapters: *mut ULONG) -> HRESULT;
             fn GetTitleParentalLevels(&self, ulTitle: ULONG, pulParentalLevels: *mut ULONG) -> HRESULT;
-            fn GetDVDDirectory(&self, #[out] pszwPath: LPWSTR, ulMaxSize: ULONG, pulActualSize: *mut ULONG) -> HRESULT;
+            fn GetDVDDirectory(&self, #[out] pszwPath: PWSTR, ulMaxSize: ULONG, pulActualSize: *mut ULONG) -> HRESULT;
             fn IsAudioStreamEnabled(&self, ulStreamNum: ULONG, pbEnabled: *mut BOOL) -> HRESULT;
-            fn GetDiscID(&self, pszwPath: LPCWSTR, pullDiscID: *mut ULONGLONG) -> HRESULT;
+            fn GetDiscID(&self, pszwPath: PCWSTR, pullDiscID: *mut ULONGLONG) -> HRESULT;
             fn GetState(&self, pStateData: *mut IDvdState) -> HRESULT;
             fn GetMenuLanguages(&self, pLanguages: *mut LCID, ulMaxLanguages: ULONG, pulActualLanguages: *mut ULONG) -> HRESULT;
             fn GetButtonAtPosition(&self, point: POINT, pulButtonIndex: *mut ULONG) -> HRESULT;
@@ -1356,7 +1356,7 @@ mod Windows {
             fn GetParameterValues(&self, Api: *const GUID, Values: *mut *mut VARIANT, ValuesCount: *mut ULONG) -> HRESULT;
             fn GetDefaultValue(&self, Api: *const GUID, Value: *mut VARIANT) -> HRESULT;
             fn GetValue(&self, Api: *const GUID, Value: *mut VARIANT) -> HRESULT;
-            fn SetValue(&self, Api: *const GUID, #[in] Value: *mut VARIANT) -> HRESULT;
+            fn SetValue(&self, Api: *const GUID, Value: *const VARIANT) -> HRESULT;
         }
         #[guid(0x56a86893_0ad4_11ce_b03a_0020af0ba770)]
         interface IEnumFilters: IUnknown {
@@ -1395,7 +1395,7 @@ mod Windows {
         }
         #[guid(0xa2104830_7c70_11cf_8bce_00aa00a3f1a6)]
         interface IFileSinkFilter: IUnknown {
-            fn SetFileName(&self, pszFileName: LPCOLESTR, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
+            fn SetFileName(&self, pszFileName: *const OLECHAR, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
             fn GetCurFile(&self, ppszFileName: *mut LPOLESTR, pmt: *mut AM_MEDIA_TYPE) -> HRESULT;
         }
         #[guid(0x00855b90_ce1b_11d0_bd4f_00a0c911ce86)]
@@ -1405,7 +1405,7 @@ mod Windows {
         }
         #[guid(0x56a868a6_0ad4_11ce_b03a_0020af0ba770)]
         interface IFileSourceFilter: IUnknown {
-            fn Load(&self, pszFileName: LPCOLESTR, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
+            fn Load(&self, pszFileName: *const OLECHAR, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
             fn GetCurFile(&self, ppszFileName: *mut LPOLESTR, #[opt] pmt: *mut AM_MEDIA_TYPE) -> HRESULT;
         }
         #[guid(0xdcfbdcf6_0dc2_45f5_9ab2_7c330ea09c29)]
@@ -1417,10 +1417,10 @@ mod Windows {
         }
         #[guid(0x56a8689f_0ad4_11ce_b03a_0020af0ba770)]
         interface IFilterGraph: IUnknown {
-            fn AddFilter(&self, pFilter: IBaseFilter, pName: LPCWSTR) -> HRESULT;
+            fn AddFilter(&self, pFilter: IBaseFilter, pName: PCWSTR) -> HRESULT;
             fn RemoveFilter(&self, pFilter: IBaseFilter) -> HRESULT;
             fn EnumFilters(&self, ppEnum: *mut IEnumFilters) -> HRESULT;
-            fn FindFilterByName(&self, pName: LPCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
+            fn FindFilterByName(&self, pName: PCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
             fn ConnectDirect(&self, ppinOut: IPin, ppinIn: IPin, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
             fn Reconnect(&self, ppin: IPin) -> HRESULT;
             fn Disconnect(&self, ppin: IPin) -> HRESULT;
@@ -1428,9 +1428,9 @@ mod Windows {
         }
         #[guid(0x36b73882_c2c8_11cf_8b46_00805f6cef60)]
         interface IFilterGraph2: IGraphBuilder {
-            fn AddSourceFilterForMoniker(&self, pMoniker: IMoniker, pCtx: IBindCtx, lpcwstrFilterName: LPCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
+            fn AddSourceFilterForMoniker(&self, pMoniker: IMoniker, pCtx: IBindCtx, lpcwstrFilterName: PCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
             fn ReconnectEx(&self, ppin: IPin, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
-            fn RenderEx(&self, pPinOut: IPin, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pvContext: *mut DWORD) -> HRESULT;
+            fn RenderEx(&self, pPinOut: IPin, dwFlags: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvContext: *const DWORD) -> HRESULT;
         }
         #[guid(0xaaf38154_b80b_422f_91e6_b66467509a07)]
         interface IFilterGraph3: IFilterGraph2 {
@@ -1438,20 +1438,20 @@ mod Windows {
         }
         #[guid(0x56a868a3_0ad4_11ce_b03a_0020af0ba770)]
         interface IFilterMapper: IUnknown {
-            fn RegisterFilter(&self, clsid: CLSID, Name: LPCWSTR, dwMerit: DWORD) -> HRESULT;
-            fn RegisterFilterInstance(&self, clsid: CLSID, Name: LPCWSTR, MRId: *mut CLSID) -> HRESULT;
-            fn RegisterPin(&self, Filter: CLSID, Name: LPCWSTR, bRendered: BOOL, bOutput: BOOL, bZero: BOOL, bMany: BOOL, ConnectsToFilter: CLSID, ConnectsToPin: LPCWSTR) -> HRESULT;
-            fn RegisterPinType(&self, clsFilter: CLSID, strName: LPCWSTR, clsMajorType: CLSID, clsSubType: CLSID) -> HRESULT;
+            fn RegisterFilter(&self, clsid: CLSID, Name: PCWSTR, dwMerit: DWORD) -> HRESULT;
+            fn RegisterFilterInstance(&self, clsid: CLSID, Name: PCWSTR, MRId: *mut CLSID) -> HRESULT;
+            fn RegisterPin(&self, Filter: CLSID, Name: PCWSTR, bRendered: BOOL, bOutput: BOOL, bZero: BOOL, bMany: BOOL, ConnectsToFilter: CLSID, ConnectsToPin: PCWSTR) -> HRESULT;
+            fn RegisterPinType(&self, clsFilter: CLSID, strName: PCWSTR, clsMajorType: CLSID, clsSubType: CLSID) -> HRESULT;
             fn UnregisterFilter(&self, Filter: CLSID) -> HRESULT;
             fn UnregisterFilterInstance(&self, MRId: CLSID) -> HRESULT;
-            fn UnregisterPin(&self, Filter: CLSID, Name: LPCWSTR) -> HRESULT;
+            fn UnregisterPin(&self, Filter: CLSID, Name: PCWSTR) -> HRESULT;
             fn EnumMatchingFilters(&self, ppEnum: *mut IEnumRegFilters, dwMerit: DWORD, bInputNeeded: BOOL, clsInMaj: CLSID, clsInSub: CLSID, bRender: BOOL, bOututNeeded: BOOL, clsOutMaj: CLSID, clsOutSub: CLSID) -> HRESULT;
         }
         #[guid(0xb79bb0b0_33c1_11d1_abe1_00a0c905f375)]
         interface IFilterMapper2: IUnknown {
-            fn CreateCategory(&self, clsidCategory: *const IID, dwCategoryMerit: DWORD, Description: LPCWSTR) -> HRESULT;
-            fn UnregisterFilter(&self, pclsidCategory: *const CLSID, szInstance: LPCOLESTR, Filter: *const IID) -> HRESULT;
-            fn RegisterFilter(&self, clsidFilter: *const IID, Name: LPCWSTR, #[in] #[out] #[opt] ppMoniker: *mut IMoniker, pclsidCategory: *const CLSID, szInstance: LPCOLESTR, prf2: *const REGFILTER2) -> HRESULT;
+            fn CreateCategory(&self, clsidCategory: *const IID, dwCategoryMerit: DWORD, Description: PCWSTR) -> HRESULT;
+            fn UnregisterFilter(&self, pclsidCategory: *const CLSID, szInstance: *const OLECHAR, Filter: *const IID) -> HRESULT;
+            fn RegisterFilter(&self, clsidFilter: *const IID, Name: PCWSTR, #[in] #[out] #[opt] ppMoniker: *mut IMoniker, pclsidCategory: *const CLSID, szInstance: *const OLECHAR, prf2: *const REGFILTER2) -> HRESULT;
             fn EnumMatchingFilters(&self, ppEnum: *mut IEnumMoniker, dwFlags: DWORD, bExactMatch: BOOL, dwMerit: DWORD, bInputNeeded: BOOL, cInputTypes: DWORD, #[opt] pInputTypes: *const GUID, #[opt] pMedIn: *const REGPINMEDIUM, #[opt] pPinCategoryIn: *const CLSID, bRender: BOOL, bOutputNeeded: BOOL, cOutputTypes: DWORD, #[opt] pOutputTypes: *const GUID, #[opt] pMedOut: *const REGPINMEDIUM, #[opt] pPinCategoryOut: *const CLSID) -> HRESULT;
         }
         #[guid(0xb79bb0b1_33c1_11d1_abe1_00a0c905f375)]
@@ -1466,8 +1466,8 @@ mod Windows {
         interface IGraphBuilder: IFilterGraph {
             fn Connect(&self, ppinOut: IPin, ppinIn: IPin) -> HRESULT;
             fn Render(&self, ppinOut: IPin) -> HRESULT;
-            fn RenderFile(&self, lpcwstrFile: LPCWSTR, #[opt] lpcwstrPlayList: LPCWSTR) -> HRESULT;
-            fn AddSourceFilter(&self, lpcwstrFileName: LPCWSTR, #[opt] lpcwstrFilterName: LPCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
+            fn RenderFile(&self, lpcwstrFile: PCWSTR, #[opt] lpcwstrPlayList: PCWSTR) -> HRESULT;
+            fn AddSourceFilter(&self, lpcwstrFileName: PCWSTR, #[opt] lpcwstrFilterName: PCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
             fn SetLogFile(&self, hFile: DWORD_PTR) -> HRESULT;
             fn Abort(&self) -> HRESULT;
             fn ShouldOperationContinue(&self) -> HRESULT;
@@ -1475,7 +1475,7 @@ mod Windows {
         #[guid(0x03a1eb8e_32bf_4245_8502_114d08a9cb88)]
         interface IGraphConfig: IUnknown {
             fn Reconnect(&self, pOutputPin: IPin, pInputPin: IPin, pmtFirstConnection: *const AM_MEDIA_TYPE, pUsingFilter: IBaseFilter, hAbortEvent: HANDLE, dwFlags: DWORD) -> HRESULT;
-            fn Reconfigure(&self, pCallback: IGraphConfigCallback, pvContext: PVOID, dwFlags: DWORD, hAbortEvent: HANDLE) -> HRESULT;
+            fn Reconfigure(&self, pCallback: IGraphConfigCallback, pvContext: *const void, dwFlags: DWORD, hAbortEvent: HANDLE) -> HRESULT;
             fn AddFilterToCache(&self, pFilter: IBaseFilter) -> HRESULT;
             fn EnumCacheFilter(&self, pEnum: *mut IEnumFilters) -> HRESULT;
             fn RemoveFilterFromCache(&self, pFilter: IBaseFilter) -> HRESULT;
@@ -1487,7 +1487,7 @@ mod Windows {
         }
         #[guid(0xade0fd60_d19d_11d2_abf6_00a0c905f375)]
         interface IGraphConfigCallback: IUnknown {
-            fn Reconfigure(&self, pvContext: PVOID, dwFlags: DWORD) -> HRESULT;
+            fn Reconfigure(&self, pvContext: *mut void, dwFlags: DWORD) -> HRESULT;
         }
         #[guid(0x56a868ab_0ad4_11ce_b03a_0020af0ba770)]
         interface IGraphVersion: IUnknown {
@@ -1501,7 +1501,7 @@ mod Windows {
         #[guid(0xd0e04c47_25b8_4369_925a_362a01d95444)]
         interface IMPEG2StreamIdMap: IUnknown {
             fn MapStreamId(&self, ulStreamId: ULONG, MediaSampleContent: DWORD, ulSubstreamFilterValue: ULONG, iDataOffset: i32) -> HRESULT;
-            fn UnmapStreamId(&self, culStreamId: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] pulStreamId: *mut ULONG) -> HRESULT;
+            fn UnmapStreamId(&self, culStreamId: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pulStreamId: *const ULONG) -> HRESULT;
             fn EnumStreamIdMap(&self, ppIEnumStreamIdMap: *mut IEnumStreamIdMap) -> HRESULT;
         }
         #[guid(0x56a868a2_0ad4_11ce_b03a_0020af0ba770)]
@@ -1526,7 +1526,7 @@ mod Windows {
             fn GetPointer(&self, ppBuffer: *mut *mut BYTE) -> HRESULT;
             fn GetSize(&self) -> i32;
             fn GetTime(&self, pTimeStart: *mut REFERENCE_TIME, pTimeEnd: *mut REFERENCE_TIME) -> HRESULT;
-            fn SetTime(&self, #[in] #[opt] pTimeStart: *mut REFERENCE_TIME, #[in] #[opt] pTimeEnd: *mut REFERENCE_TIME) -> HRESULT;
+            fn SetTime(&self, #[opt] pTimeStart: *const REFERENCE_TIME, #[opt] pTimeEnd: *const REFERENCE_TIME) -> HRESULT;
             fn IsSyncPoint(&self) -> HRESULT;
             fn SetSyncPoint(&self, bIsSyncPoint: BOOL) -> HRESULT;
             fn IsPreroll(&self) -> HRESULT;
@@ -1534,11 +1534,11 @@ mod Windows {
             fn GetActualDataLength(&self) -> i32;
             fn SetActualDataLength(&self, __MIDL__IMediaSample0000: i32) -> HRESULT;
             fn GetMediaType(&self, ppMediaType: *mut *mut AM_MEDIA_TYPE) -> HRESULT;
-            fn SetMediaType(&self, #[in] pMediaType: *mut AM_MEDIA_TYPE) -> HRESULT;
+            fn SetMediaType(&self, pMediaType: *const AM_MEDIA_TYPE) -> HRESULT;
             fn IsDiscontinuity(&self) -> HRESULT;
             fn SetDiscontinuity(&self, bDiscontinuity: BOOL) -> HRESULT;
             fn GetMediaTime(&self, pTimeStart: *mut LONGLONG, pTimeEnd: *mut LONGLONG) -> HRESULT;
-            fn SetMediaTime(&self, #[in] #[opt] pTimeStart: *mut LONGLONG, #[in] #[opt] pTimeEnd: *mut LONGLONG) -> HRESULT;
+            fn SetMediaTime(&self, #[opt] pTimeStart: *const LONGLONG, #[opt] pTimeEnd: *const LONGLONG) -> HRESULT;
         }
         #[guid(0x36b73884_c2c8_11cf_8b46_00805f6cef60)]
         interface IMediaSample2: IMediaSample {
@@ -1571,11 +1571,11 @@ mod Windows {
         }
         #[guid(0x56a8689c_0ad4_11ce_b03a_0020af0ba770)]
         interface IMemAllocator: IUnknown {
-            fn SetProperties(&self, #[in] pRequest: *mut ALLOCATOR_PROPERTIES, pActual: *mut ALLOCATOR_PROPERTIES) -> HRESULT;
+            fn SetProperties(&self, pRequest: *const ALLOCATOR_PROPERTIES, pActual: *mut ALLOCATOR_PROPERTIES) -> HRESULT;
             fn GetProperties(&self, pProps: *mut ALLOCATOR_PROPERTIES) -> HRESULT;
             fn Commit(&self) -> HRESULT;
             fn Decommit(&self) -> HRESULT;
-            fn GetBuffer(&self, ppBuffer: *mut IMediaSample, #[in] #[opt] pStartTime: *mut REFERENCE_TIME, #[in] #[opt] pEndTime: *mut REFERENCE_TIME, dwFlags: DWORD) -> HRESULT;
+            fn GetBuffer(&self, ppBuffer: *mut IMediaSample, #[opt] pStartTime: *const REFERENCE_TIME, #[opt] pEndTime: *const REFERENCE_TIME, dwFlags: DWORD) -> HRESULT;
             fn ReleaseBuffer(&self, pBuffer: IMediaSample) -> HRESULT;
         }
         #[guid(0x379a0cf0_c1de_11d2_abf5_00a0c905f375)]
@@ -1593,19 +1593,19 @@ mod Windows {
             fn NotifyAllocator(&self, pAllocator: IMemAllocator, bReadOnly: BOOL) -> HRESULT;
             fn GetAllocatorRequirements(&self, pProps: *mut ALLOCATOR_PROPERTIES) -> HRESULT;
             fn Receive(&self, pSample: IMediaSample) -> HRESULT;
-            fn ReceiveMultiple(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] pSamples: *mut IMediaSample, nSamples: i32, nSamplesProcessed: *mut i32) -> HRESULT;
+            fn ReceiveMultiple(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSamples: *const IMediaSample, nSamples: i32, nSamplesProcessed: *mut i32) -> HRESULT;
             fn ReceiveCanBlock(&self) -> HRESULT;
         }
         #[guid(0x436eee9c_264f_4242_90e1_4e330c107512)]
         interface IMpeg2Demultiplexer: IUnknown {
-            fn CreateOutputPin(&self, #[in] pMediaType: *mut AM_MEDIA_TYPE, pszPinName: LPWSTR, ppIPin: *mut IPin) -> HRESULT;
-            fn SetOutputPinMediaType(&self, pszPinName: LPWSTR, #[in] pMediaType: *mut AM_MEDIA_TYPE) -> HRESULT;
-            fn DeleteOutputPin(&self, pszPinName: LPWSTR) -> HRESULT;
+            fn CreateOutputPin(&self, pMediaType: *const AM_MEDIA_TYPE, pszPinName: PCWSTR, ppIPin: *mut IPin) -> HRESULT;
+            fn SetOutputPinMediaType(&self, pszPinName: PCWSTR, pMediaType: *const AM_MEDIA_TYPE) -> HRESULT;
+            fn DeleteOutputPin(&self, pszPinName: PCWSTR) -> HRESULT;
         }
         #[guid(0x56a868a1_0ad4_11ce_b03a_0020af0ba770)]
         interface IOverlay: IUnknown {
             fn GetPalette(&self, #[in] #[out] pdwColors: *mut DWORD, ppPalette: *mut *mut PALETTEENTRY) -> HRESULT;
-            fn SetPalette(&self, dwColors: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[in] pPalette: *mut PALETTEENTRY) -> HRESULT;
+            fn SetPalette(&self, dwColors: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPalette: *const PALETTEENTRY) -> HRESULT;
             fn GetDefaultColorKey(&self, pColorKey: *mut COLORKEY) -> HRESULT;
             fn GetColorKey(&self, pColorKey: *mut COLORKEY) -> HRESULT;
             fn SetColorKey(&self, #[in] #[out] pColorKey: *mut COLORKEY) -> HRESULT;
@@ -1684,8 +1684,8 @@ mod Windows {
         }
         #[guid(0x56a868ac_0ad4_11ce_b03a_0020af0ba770)]
         interface IResourceManager: IUnknown {
-            fn Register(&self, pName: LPCWSTR, cResource: LONG, plToken: *mut LONG) -> HRESULT;
-            fn RegisterGroup(&self, pName: LPCWSTR, cResource: LONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] palTokens: *mut LONG, plToken: *mut LONG) -> HRESULT;
+            fn Register(&self, pName: PCWSTR, cResource: LONG, plToken: *mut LONG) -> HRESULT;
+            fn RegisterGroup(&self, pName: PCWSTR, cResource: LONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] palTokens: *const LONG, plToken: *mut LONG) -> HRESULT;
             fn RequestResource(&self, idResource: LONG, pFocusObject: IUnknown, pConsumer: IResourceConsumer) -> HRESULT;
             fn NotifyAcquire(&self, idResource: LONG, pConsumer: IResourceConsumer, hr: HRESULT) -> HRESULT;
             fn NotifyRelease(&self, idResource: LONG, pConsumer: IResourceConsumer, bStillWant: BOOL) -> HRESULT;
@@ -1704,18 +1704,18 @@ mod Windows {
         }
         #[guid(0xede80b5c_bad6_4623_b537_65586c9f8dfd)]
         interface IVMRAspectRatioControl: IUnknown {
-            fn GetAspectRatioMode(&self, #[out] lpdwARMode: LPDWORD) -> HRESULT;
+            fn GetAspectRatioMode(&self, lpdwARMode: *mut DWORD) -> HRESULT;
             fn SetAspectRatioMode(&self, dwARMode: DWORD) -> HRESULT;
         }
         #[guid(0xbb057577_0db8_4e6a_87a7_1a8c9a505a0f)]
         interface IVMRDeinterlaceControl: IUnknown {
-            fn GetNumberOfDeinterlaceModes(&self, #[in] lpVideoDescription: *mut VMRVideoDesc, #[in] #[out] lpdwNumDeinterlaceModes: LPDWORD, #[out] lpDeinterlaceModes: LPGUID) -> HRESULT;
-            fn GetDeinterlaceModeCaps(&self, lpDeinterlaceMode: LPGUID, #[in] lpVideoDescription: *mut VMRVideoDesc, #[in] #[out] lpDeinterlaceCaps: *mut VMRDeinterlaceCaps) -> HRESULT;
-            fn GetDeinterlaceMode(&self, dwStreamID: DWORD, #[out] lpDeinterlaceMode: LPGUID) -> HRESULT;
-            fn SetDeinterlaceMode(&self, dwStreamID: DWORD, lpDeinterlaceMode: LPGUID) -> HRESULT;
-            fn GetDeinterlacePrefs(&self, #[out] lpdwDeinterlacePrefs: LPDWORD) -> HRESULT;
+            fn GetNumberOfDeinterlaceModes(&self, lpVideoDescription: *const VMRVideoDesc, #[in] #[out] lpdwNumDeinterlaceModes: *mut DWORD, lpDeinterlaceModes: *mut GUID) -> HRESULT;
+            fn GetDeinterlaceModeCaps(&self, lpDeinterlaceMode: *const GUID, lpVideoDescription: *const VMRVideoDesc, #[in] #[out] lpDeinterlaceCaps: *mut VMRDeinterlaceCaps) -> HRESULT;
+            fn GetDeinterlaceMode(&self, dwStreamID: DWORD, lpDeinterlaceMode: *mut GUID) -> HRESULT;
+            fn SetDeinterlaceMode(&self, dwStreamID: DWORD, lpDeinterlaceMode: *const GUID) -> HRESULT;
+            fn GetDeinterlacePrefs(&self, lpdwDeinterlacePrefs: *mut DWORD) -> HRESULT;
             fn SetDeinterlacePrefs(&self, dwDeinterlacePrefs: DWORD) -> HRESULT;
-            fn GetActualDeinterlaceMode(&self, dwStreamID: DWORD, #[out] lpDeinterlaceMode: LPGUID) -> HRESULT;
+            fn GetActualDeinterlaceMode(&self, dwStreamID: DWORD, lpDeinterlaceMode: *mut GUID) -> HRESULT;
         }
         #[guid(0x9e5530c5_7034_48b4_bb46_0b8a6efc8e36)]
         interface IVMRFilterConfig: IUnknown {
@@ -1729,16 +1729,16 @@ mod Windows {
         }
         #[guid(0x7a4fb5af_479f_4074_bb40_ce6722e43c82)]
         interface IVMRImageCompositor: IUnknown {
-            fn InitCompositionTarget(&self, pD3DDevice: IUnknown, pddsRenderTarget: LPDIRECTDRAWSURFACE7) -> HRESULT;
-            fn TermCompositionTarget(&self, pD3DDevice: IUnknown, pddsRenderTarget: LPDIRECTDRAWSURFACE7) -> HRESULT;
-            fn SetStreamMediaType(&self, dwStrmID: DWORD, #[in] pmt: *mut AM_MEDIA_TYPE, fTexture: BOOL) -> HRESULT;
-            fn CompositeImage(&self, pD3DDevice: IUnknown, pddsRenderTarget: LPDIRECTDRAWSURFACE7, #[in] pmtRenderTarget: *mut AM_MEDIA_TYPE, rtStart: REFERENCE_TIME, rtEnd: REFERENCE_TIME, dwClrBkGnd: DWORD, #[in] pVideoStreamInfo: *mut VMRVIDEOSTREAMINFO, cStreams: UINT) -> HRESULT;
+            fn InitCompositionTarget(&self, pD3DDevice: IUnknown, pddsRenderTarget: IDirectDrawSurface7) -> HRESULT;
+            fn TermCompositionTarget(&self, pD3DDevice: IUnknown, pddsRenderTarget: IDirectDrawSurface7) -> HRESULT;
+            fn SetStreamMediaType(&self, dwStrmID: DWORD, pmt: *const AM_MEDIA_TYPE, fTexture: BOOL) -> HRESULT;
+            fn CompositeImage(&self, pD3DDevice: IUnknown, pddsRenderTarget: IDirectDrawSurface7, pmtRenderTarget: *const AM_MEDIA_TYPE, rtStart: REFERENCE_TIME, rtEnd: REFERENCE_TIME, dwClrBkGnd: DWORD, pVideoStreamInfo: *const VMRVIDEOSTREAMINFO, cStreams: UINT) -> HRESULT;
         }
         #[guid(0xce704fe7_e71e_41fb_baa2_c4403e1182f5)]
         interface IVMRImagePresenter: IUnknown {
             fn StartPresenting(&self, dwUserID: DWORD_PTR) -> HRESULT;
             fn StopPresenting(&self, dwUserID: DWORD_PTR) -> HRESULT;
-            fn PresentImage(&self, dwUserID: DWORD_PTR, #[in] lpPresInfo: *mut VMRPRESENTATIONINFO) -> HRESULT;
+            fn PresentImage(&self, dwUserID: DWORD_PTR, lpPresInfo: *const VMRPRESENTATIONINFO) -> HRESULT;
         }
         #[guid(0x9f3a1c85_8555_49ba_935f_be5b5b29d178)]
         interface IVMRImagePresenterConfig: IUnknown {
@@ -1747,14 +1747,14 @@ mod Windows {
         }
         #[guid(0xe6f7ce40_4673_44f1_8f77_5499d68cb4ea)]
         interface IVMRImagePresenterExclModeConfig: IVMRImagePresenterConfig {
-            fn SetXlcModeDDObjAndPrimarySurface(&self, lpDDObj: LPDIRECTDRAW7, lpPrimarySurf: LPDIRECTDRAWSURFACE7) -> HRESULT;
+            fn SetXlcModeDDObjAndPrimarySurface(&self, lpDDObj: IDirectDraw7, lpPrimarySurf: IDirectDrawSurface7) -> HRESULT;
             fn GetXlcModeDDObjAndPrimarySurface(&self, lpDDObj: *mut LPDIRECTDRAW7, lpPrimarySurf: *mut LPDIRECTDRAWSURFACE7) -> HRESULT;
         }
         #[guid(0x1e673275_0257_40aa_af20_7c608d4a0428)]
         interface IVMRMixerBitmap: IUnknown {
             fn SetAlphaBitmap(&self, pBmpParms: *const VMRALPHABITMAP) -> HRESULT;
-            fn UpdateAlphaBitmapParameters(&self, pBmpParms: PVMRALPHABITMAP) -> HRESULT;
-            fn GetAlphaBitmapParameters(&self, #[out] pBmpParms: PVMRALPHABITMAP) -> HRESULT;
+            fn UpdateAlphaBitmapParameters(&self, pBmpParms: *const VMRALPHABITMAP) -> HRESULT;
+            fn GetAlphaBitmapParameters(&self, pBmpParms: *mut VMRALPHABITMAP) -> HRESULT;
         }
         #[guid(0x1c1a17b0_bed0_415d_974b_dc6696131599)]
         interface IVMRMixerControl: IUnknown {
@@ -1765,7 +1765,7 @@ mod Windows {
             fn SetOutputRect(&self, dwStreamID: DWORD, pRect: *const NORMALIZEDRECT) -> HRESULT;
             fn GetOutputRect(&self, dwStreamID: DWORD, pRect: *mut NORMALIZEDRECT) -> HRESULT;
             fn SetBackgroundClr(&self, ClrBkg: COLORREF) -> HRESULT;
-            fn GetBackgroundClr(&self, #[in] lpClrBkg: *mut COLORREF) -> HRESULT;
+            fn GetBackgroundClr(&self, lpClrBkg: *const COLORREF) -> HRESULT;
             fn SetMixingPrefs(&self, dwMixerPrefs: DWORD) -> HRESULT;
             fn GetMixingPrefs(&self, pdwMixerPrefs: *mut DWORD) -> HRESULT;
         }
@@ -1786,24 +1786,24 @@ mod Windows {
         }
         #[guid(0x31ce832e_4484_458b_8cca_f4d7e3db0b52)]
         interface IVMRSurfaceAllocator: IUnknown {
-            fn AllocateSurface(&self, dwUserID: DWORD_PTR, #[in] lpAllocInfo: *mut VMRALLOCATIONINFO, #[in] #[out] lpdwActualBuffers: *mut DWORD, lplpSurface: *mut LPDIRECTDRAWSURFACE7) -> HRESULT;
+            fn AllocateSurface(&self, dwUserID: DWORD_PTR, lpAllocInfo: *const VMRALLOCATIONINFO, #[in] #[out] lpdwActualBuffers: *mut DWORD, lplpSurface: *mut LPDIRECTDRAWSURFACE7) -> HRESULT;
             fn FreeSurface(&self, dwID: DWORD_PTR) -> HRESULT;
-            fn PrepareSurface(&self, dwUserID: DWORD_PTR, lpSurface: LPDIRECTDRAWSURFACE7, dwSurfaceFlags: DWORD) -> HRESULT;
+            fn PrepareSurface(&self, dwUserID: DWORD_PTR, lpSurface: IDirectDrawSurface7, dwSurfaceFlags: DWORD) -> HRESULT;
             fn AdviseNotify(&self, lpIVMRSurfAllocNotify: IVMRSurfaceAllocatorNotify) -> HRESULT;
         }
         #[guid(0xaada05a8_5a4e_4729_af0b_cea27aed51e2)]
         interface IVMRSurfaceAllocatorNotify: IUnknown {
             fn AdviseSurfaceAllocator(&self, dwUserID: DWORD_PTR, lpIVRMSurfaceAllocator: IVMRSurfaceAllocator) -> HRESULT;
-            fn SetDDrawDevice(&self, lpDDrawDevice: LPDIRECTDRAW7, hMonitor: HMONITOR) -> HRESULT;
-            fn ChangeDDrawDevice(&self, lpDDrawDevice: LPDIRECTDRAW7, hMonitor: HMONITOR) -> HRESULT;
+            fn SetDDrawDevice(&self, lpDDrawDevice: IDirectDraw7, hMonitor: HMONITOR) -> HRESULT;
+            fn ChangeDDrawDevice(&self, lpDDrawDevice: IDirectDraw7, hMonitor: HMONITOR) -> HRESULT;
             fn RestoreDDrawSurfaces(&self) -> HRESULT;
             fn NotifyEvent(&self, EventCode: LONG, Param1: LONG_PTR, Param2: LONG_PTR) -> HRESULT;
             fn SetBorderColor(&self, clrBorder: COLORREF) -> HRESULT;
         }
         #[guid(0x058d1f11_2a54_4bef_bd54_df706626b727)]
         interface IVMRVideoStreamControl: IUnknown {
-            fn SetColorKey(&self, lpClrKey: LPDDCOLORKEY) -> HRESULT;
-            fn GetColorKey(&self, #[out] lpClrKey: LPDDCOLORKEY) -> HRESULT;
+            fn SetColorKey(&self, lpClrKey: *const DDCOLORKEY) -> HRESULT;
+            fn GetColorKey(&self, lpClrKey: *mut DDCOLORKEY) -> HRESULT;
             fn SetStreamActiveState(&self, fActive: BOOL) -> HRESULT;
             fn GetStreamActiveState(&self, lpfActive: *mut BOOL) -> HRESULT;
         }
@@ -1812,8 +1812,8 @@ mod Windows {
             fn GetNativeVideoSize(&self, lpWidth: *mut LONG, lpHeight: *mut LONG, lpARWidth: *mut LONG, lpARHeight: *mut LONG) -> HRESULT;
             fn GetMinIdealVideoSize(&self, lpWidth: *mut LONG, lpHeight: *mut LONG) -> HRESULT;
             fn GetMaxIdealVideoSize(&self, lpWidth: *mut LONG, lpHeight: *mut LONG) -> HRESULT;
-            fn SetVideoPosition(&self, lpSRCRect: LPRECT, lpDSTRect: LPRECT) -> HRESULT;
-            fn GetVideoPosition(&self, #[out] lpSRCRect: LPRECT, #[out] lpDSTRect: LPRECT) -> HRESULT;
+            fn SetVideoPosition(&self, lpSRCRect: *const RECT, lpDSTRect: *const RECT) -> HRESULT;
+            fn GetVideoPosition(&self, lpSRCRect: *mut RECT, lpDSTRect: *mut RECT) -> HRESULT;
             fn GetAspectRatioMode(&self, lpAspectRatioMode: *mut DWORD) -> HRESULT;
             fn SetAspectRatioMode(&self, AspectRatioMode: DWORD) -> HRESULT;
             fn SetVideoClippingWindow(&self, hwnd: HWND) -> HRESULT;

@@ -154,11 +154,11 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFAverageTimePerFrameToFrameRate(unAverageTimePerFrame: UINT64, punNumerator: *mut UINT32, punDenominator: *mut UINT32) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFBeginCreateFile(AccessMode: MF_FILE_ACCESSMODE, OpenMode: MF_FILE_OPENMODE, fFlags: MF_FILE_FLAGS, pwszFilePath: LPCWSTR, pCallback: IMFAsyncCallback, pState: IUnknown, ppCancelCookie: *mut IUnknown) -> HRESULT;
+        extern fn MFBeginCreateFile(AccessMode: MF_FILE_ACCESSMODE, OpenMode: MF_FILE_OPENMODE, fFlags: MF_FILE_FLAGS, pwszFilePath: PCWSTR, pCallback: IMFAsyncCallback, pState: IUnknown, ppCancelCookie: *mut IUnknown) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFBeginRegisterWorkQueueWithMMCSS(dwWorkQueueId: DWORD, wszClass: LPCWSTR, dwTaskId: DWORD, pDoneCallback: IMFAsyncCallback, pDoneState: IUnknown) -> HRESULT;
+        extern fn MFBeginRegisterWorkQueueWithMMCSS(dwWorkQueueId: DWORD, wszClass: PCWSTR, dwTaskId: DWORD, pDoneCallback: IMFAsyncCallback, pDoneState: IUnknown) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFBeginRegisterWorkQueueWithMMCSSEx(dwWorkQueueId: DWORD, wszClass: LPCWSTR, dwTaskId: DWORD, lPriority: LONG, pDoneCallback: IMFAsyncCallback, pDoneState: IUnknown) -> HRESULT;
+        extern fn MFBeginRegisterWorkQueueWithMMCSSEx(dwWorkQueueId: DWORD, wszClass: PCWSTR, dwTaskId: DWORD, lPriority: LONG, pDoneCallback: IMFAsyncCallback, pDoneState: IUnknown) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFBeginUnregisterWorkQueueWithMMCSS(dwWorkQueueId: DWORD, pDoneCallback: IMFAsyncCallback, pDoneState: IUnknown) -> HRESULT;
         const MFCAPTURE_METADATA_SCANLINE_VERTICAL: u32 = 4;
@@ -231,7 +231,7 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFCreateEventQueue(ppMediaEventQueue: *mut IMFMediaEventQueue) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFCreateFile(AccessMode: MF_FILE_ACCESSMODE, OpenMode: MF_FILE_OPENMODE, fFlags: MF_FILE_FLAGS, pwszFileURL: LPCWSTR, ppIByteStream: *mut IMFByteStream) -> HRESULT;
+        extern fn MFCreateFile(AccessMode: MF_FILE_ACCESSMODE, OpenMode: MF_FILE_OPENMODE, fFlags: MF_FILE_FLAGS, pwszFileURL: PCWSTR, ppIByteStream: *mut IMFByteStream) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFCreateLegacyMediaBufferOnMFMediaBuffer(#[opt] pSample: IMFSample, pMFMediaBuffer: IMFMediaBuffer, cbOffset: DWORD, ppMediaBuffer: *mut IMediaBuffer) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -249,7 +249,7 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFCreateMediaType(ppMFType: *mut IMFMediaType) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFCreateMediaTypeFromRepresentation(guidRepresentation: GUID, pvRepresentation: LPVOID, ppIMediaType: *mut IMFMediaType) -> HRESULT;
+        extern fn MFCreateMediaTypeFromRepresentation(guidRepresentation: GUID, pvRepresentation: *const void, ppIMediaType: *mut IMFMediaType) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFCreateMemoryBuffer(cbMaxLength: DWORD, ppBuffer: *mut IMFMediaBuffer) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -325,13 +325,13 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFGetUncompressedVideoFormat(pVideoFormat: *const MFVIDEOFORMAT) -> DWORD;
         #[library("MFPlat.DLL")]
-        extern fn MFGetWorkQueueMMCSSClass(dwWorkQueueId: DWORD, pwszClass: LPWSTR, #[in] #[out] pcchClass: *mut DWORD) -> HRESULT;
+        extern fn MFGetWorkQueueMMCSSClass(dwWorkQueueId: DWORD, pwszClass: PWSTR, #[in] #[out] pcchClass: *mut DWORD) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFGetWorkQueueMMCSSPriority(dwWorkQueueId: DWORD, lPriority: *mut LONG) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFGetWorkQueueMMCSSTaskId(dwWorkQueueId: DWORD, #[out] pdwTaskId: LPDWORD) -> HRESULT;
+        extern fn MFGetWorkQueueMMCSSTaskId(dwWorkQueueId: DWORD, pdwTaskId: *mut DWORD) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFHeapAlloc(nSize: size_t, dwFlags: ULONG, #[in] #[opt] pszFile: *mut i8, line: i32, eat: EAllocationType) -> *mut void;
+        extern fn MFHeapAlloc(nSize: size_t, dwFlags: ULONG, #[opt] pszFile: *const i8, line: i32, eat: EAllocationType) -> *mut void;
         #[library("MFPlat.DLL")]
         extern fn MFHeapFree(pv: *mut void);
         const MFImageFormat_JPEG: GUID = 0x19e4a5aa_5662_4fc5_a0c0_1758028e1057;
@@ -355,9 +355,9 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFInitMediaTypeFromWaveFormatEx(pMFType: IMFMediaType, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pWaveFormat: *const WAVEFORMATEX, cbBufSize: UINT32) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFInitVideoFormat(#[in] pVideoFormat: *mut MFVIDEOFORMAT, r#type: MFStandardVideoFormat) -> HRESULT;
+        extern fn MFInitVideoFormat(pVideoFormat: *const MFVIDEOFORMAT, r#type: MFStandardVideoFormat) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFInitVideoFormat_RGB(#[in] pVideoFormat: *mut MFVIDEOFORMAT, dwWidth: DWORD, dwHeight: DWORD, D3Dfmt: DWORD) -> HRESULT;
+        extern fn MFInitVideoFormat_RGB(pVideoFormat: *const MFVIDEOFORMAT, dwWidth: DWORD, dwHeight: DWORD, D3Dfmt: DWORD) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFInvokeCallback(pAsyncResult: IMFAsyncResult) -> HRESULT;
         #[library("")]
@@ -539,7 +539,7 @@ mod Windows {
         const MFSubtitleFormat_WebVTT: GUID = 0xc886d215_f485_40bb_8db6_fadbc619a45d;
         const MFSubtitleFormat_XML: GUID = 0x2006f94f_29ca_4195_b8db_00ded8ff0c97;
         #[library("MFPlat.DLL")]
-        extern fn MFTEnum(guidCategory: GUID, Flags: UINT32, #[in] #[opt] pInputType: *mut MFT_REGISTER_TYPE_INFO, #[in] #[opt] pOutputType: *mut MFT_REGISTER_TYPE_INFO, #[opt] pAttributes: IMFAttributes, ppclsidMFT: *mut *mut CLSID, pcMFTs: *mut UINT32) -> HRESULT;
+        extern fn MFTEnum(guidCategory: GUID, Flags: UINT32, #[opt] pInputType: *const MFT_REGISTER_TYPE_INFO, #[opt] pOutputType: *const MFT_REGISTER_TYPE_INFO, #[opt] pAttributes: IMFAttributes, ppclsidMFT: *mut *mut CLSID, pcMFTs: *mut UINT32) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFTEnum2(guidCategory: GUID, Flags: UINT32, #[opt] pInputType: *const MFT_REGISTER_TYPE_INFO, #[opt] pOutputType: *const MFT_REGISTER_TYPE_INFO, #[opt] pAttributes: IMFAttributes, pppMFTActivate: *mut *mut IMFActivate, pnumMFTActivate: *mut UINT32) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -547,11 +547,11 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFTGetInfo(clsidMFT: CLSID, #[opt] pszName: *mut LPWSTR, ppInputTypes: *mut *mut MFT_REGISTER_TYPE_INFO, #[opt] pcInputTypes: *mut UINT32, ppOutputTypes: *mut *mut MFT_REGISTER_TYPE_INFO, #[opt] pcOutputTypes: *mut UINT32, ppAttributes: *mut IMFAttributes) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFTRegister(clsidMFT: CLSID, guidCategory: GUID, pszName: LPWSTR, Flags: UINT32, cInputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[opt] pInputTypes: *mut MFT_REGISTER_TYPE_INFO, cOutputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[opt] pOutputTypes: *mut MFT_REGISTER_TYPE_INFO, #[opt] pAttributes: IMFAttributes) -> HRESULT;
+        extern fn MFTRegister(clsidMFT: CLSID, guidCategory: GUID, pszName: PCWSTR, Flags: UINT32, cInputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInputTypes: *const MFT_REGISTER_TYPE_INFO, cOutputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] pOutputTypes: *const MFT_REGISTER_TYPE_INFO, #[opt] pAttributes: IMFAttributes) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFTRegisterLocal(pClassFactory: IClassFactory, guidCategory: *const GUID, pszName: LPCWSTR, Flags: UINT32, cInputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInputTypes: *const MFT_REGISTER_TYPE_INFO, cOutputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] pOutputTypes: *const MFT_REGISTER_TYPE_INFO) -> HRESULT;
+        extern fn MFTRegisterLocal(pClassFactory: IClassFactory, guidCategory: *const GUID, pszName: PCWSTR, Flags: UINT32, cInputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInputTypes: *const MFT_REGISTER_TYPE_INFO, cOutputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] pOutputTypes: *const MFT_REGISTER_TYPE_INFO) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFTRegisterLocalByCLSID(clisdMFT: *const IID, guidCategory: *const GUID, pszName: LPCWSTR, Flags: UINT32, cInputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInputTypes: *const MFT_REGISTER_TYPE_INFO, cOutputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] pOutputTypes: *const MFT_REGISTER_TYPE_INFO) -> HRESULT;
+        extern fn MFTRegisterLocalByCLSID(clisdMFT: *const IID, guidCategory: *const GUID, pszName: PCWSTR, Flags: UINT32, cInputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] pInputTypes: *const MFT_REGISTER_TYPE_INFO, cOutputTypes: UINT32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[opt] pOutputTypes: *const MFT_REGISTER_TYPE_INFO) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFTUnregister(clsidMFT: CLSID) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -586,7 +586,7 @@ mod Windows {
         #[library("MFPlat.DLL")]
         extern fn MFUnwrapMediaType(pWrap: IMFMediaType, ppOrig: *mut IMFMediaType) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFValidateMediaTypeSize(FormatType: GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[opt] pBlock: *mut UINT8, cbSize: UINT32) -> HRESULT;
+        extern fn MFValidateMediaTypeSize(FormatType: GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pBlock: *const UINT8, cbSize: UINT32) -> HRESULT;
         #[repr(i32)]
         enum MFVideo3DFormat {
             MFVideo3DSampleFormat_BaseView = 0,

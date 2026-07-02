@@ -177,9 +177,9 @@ mod Windows {
             fn CreateModuleInstance(&self, ppModuleInstance: *mut ID3D11ModuleInstance, ppErrorBuffer: *mut ID3DBlob) -> HRESULT;
             fn SetInputSignature(&self, pInputParameters: *const D3D11_PARAMETER_DESC, cInputParameters: UINT, ppInputNode: *mut ID3D11LinkingNode) -> HRESULT;
             fn SetOutputSignature(&self, pOutputParameters: *const D3D11_PARAMETER_DESC, cOutputParameters: UINT, ppOutputNode: *mut ID3D11LinkingNode) -> HRESULT;
-            fn CallFunction(&self, #[opt] pModuleInstanceNamespace: LPCSTR, pModuleWithFunctionPrototype: ID3D11Module, pFunctionName: LPCSTR, ppCallNode: *mut ID3D11LinkingNode) -> HRESULT;
+            fn CallFunction(&self, #[opt] pModuleInstanceNamespace: PCSTR, pModuleWithFunctionPrototype: ID3D11Module, pFunctionName: PCSTR, ppCallNode: *mut ID3D11LinkingNode) -> HRESULT;
             fn PassValue(&self, pSrcNode: ID3D11LinkingNode, SrcParameterIndex: INT, pDstNode: ID3D11LinkingNode, DstParameterIndex: INT) -> HRESULT;
-            fn PassValueWithSwizzle(&self, pSrcNode: ID3D11LinkingNode, SrcParameterIndex: INT, pSrcSwizzle: LPCSTR, pDstNode: ID3D11LinkingNode, DstParameterIndex: INT, pDstSwizzle: LPCSTR) -> HRESULT;
+            fn PassValueWithSwizzle(&self, pSrcNode: ID3D11LinkingNode, SrcParameterIndex: INT, pSrcSwizzle: PCSTR, pDstNode: ID3D11LinkingNode, DstParameterIndex: INT, pDstSwizzle: PCSTR) -> HRESULT;
             fn GetLastError(&self, ppErrorBuffer: *mut ID3DBlob) -> HRESULT;
             fn GenerateHlsl(&self, uFlags: UINT, ppBuffer: *mut ID3DBlob) -> HRESULT;
         }
@@ -191,10 +191,10 @@ mod Windows {
         interface ID3D11FunctionReflection {
             fn GetDesc(&self, pDesc: *mut D3D11_FUNCTION_DESC) -> HRESULT;
             fn GetConstantBufferByIndex(&self, BufferIndex: UINT) -> ID3D11ShaderReflectionConstantBuffer;
-            fn GetConstantBufferByName(&self, Name: LPCSTR) -> ID3D11ShaderReflectionConstantBuffer;
+            fn GetConstantBufferByName(&self, Name: PCSTR) -> ID3D11ShaderReflectionConstantBuffer;
             fn GetResourceBindingDesc(&self, ResourceIndex: UINT, pDesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> HRESULT;
-            fn GetVariableByName(&self, Name: LPCSTR) -> ID3D11ShaderReflectionVariable;
-            fn GetResourceBindingDescByName(&self, Name: LPCSTR, pDesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> HRESULT;
+            fn GetVariableByName(&self, Name: PCSTR) -> ID3D11ShaderReflectionVariable;
+            fn GetResourceBindingDescByName(&self, Name: PCSTR, pDesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> HRESULT;
             fn GetFunctionParameter(&self, ParameterIndex: INT) -> ID3D11FunctionParameterReflection;
         }
         #[guid(0x54384f1b_5b3e_4bb7_ae01_60ba3097cbb6)]
@@ -210,7 +210,7 @@ mod Windows {
             fn QueryInterface(&self, iid: *const IID, ppv: *mut LPVOID) -> HRESULT;
             fn AddRef(&self) -> ULONG;
             fn Release(&self) -> ULONG;
-            fn Link(&self, pEntry: ID3D11ModuleInstance, pEntryName: LPCSTR, pTargetName: LPCSTR, uFlags: UINT, ppShaderBlob: *mut ID3DBlob, ppErrorBuffer: *mut ID3DBlob) -> HRESULT;
+            fn Link(&self, pEntry: ID3D11ModuleInstance, pEntryName: PCSTR, pTargetName: PCSTR, uFlags: UINT, ppShaderBlob: *mut ID3DBlob, ppErrorBuffer: *mut ID3DBlob) -> HRESULT;
             fn UseLibrary(&self, pLibraryMI: ID3D11ModuleInstance) -> HRESULT;
             fn AddClipPlaneFromCBuffer(&self, uCBufferSlot: UINT, uCBufferEntry: UINT) -> HRESULT;
         }
@@ -225,7 +225,7 @@ mod Windows {
             fn QueryInterface(&self, iid: *const IID, ppv: *mut LPVOID) -> HRESULT;
             fn AddRef(&self) -> ULONG;
             fn Release(&self) -> ULONG;
-            fn CreateInstance(&self, #[opt] pNamespace: LPCSTR, ppModuleInstance: *mut ID3D11ModuleInstance) -> HRESULT;
+            fn CreateInstance(&self, #[opt] pNamespace: PCSTR, ppModuleInstance: *mut ID3D11ModuleInstance) -> HRESULT;
         }
         #[guid(0x469e07f7_045a_48d5_aa12_68a478cdf75d)]
         interface ID3D11ModuleInstance: IUnknown {
@@ -233,15 +233,15 @@ mod Windows {
             fn AddRef(&self) -> ULONG;
             fn Release(&self) -> ULONG;
             fn BindConstantBuffer(&self, uSrcSlot: UINT, uDstSlot: UINT, cbDstOffset: UINT) -> HRESULT;
-            fn BindConstantBufferByName(&self, pName: LPCSTR, uDstSlot: UINT, cbDstOffset: UINT) -> HRESULT;
+            fn BindConstantBufferByName(&self, pName: PCSTR, uDstSlot: UINT, cbDstOffset: UINT) -> HRESULT;
             fn BindResource(&self, uSrcSlot: UINT, uDstSlot: UINT, uCount: UINT) -> HRESULT;
-            fn BindResourceByName(&self, pName: LPCSTR, uDstSlot: UINT, uCount: UINT) -> HRESULT;
+            fn BindResourceByName(&self, pName: PCSTR, uDstSlot: UINT, uCount: UINT) -> HRESULT;
             fn BindSampler(&self, uSrcSlot: UINT, uDstSlot: UINT, uCount: UINT) -> HRESULT;
-            fn BindSamplerByName(&self, pName: LPCSTR, uDstSlot: UINT, uCount: UINT) -> HRESULT;
+            fn BindSamplerByName(&self, pName: PCSTR, uDstSlot: UINT, uCount: UINT) -> HRESULT;
             fn BindUnorderedAccessView(&self, uSrcSlot: UINT, uDstSlot: UINT, uCount: UINT) -> HRESULT;
-            fn BindUnorderedAccessViewByName(&self, pName: LPCSTR, uDstSlot: UINT, uCount: UINT) -> HRESULT;
+            fn BindUnorderedAccessViewByName(&self, pName: PCSTR, uDstSlot: UINT, uCount: UINT) -> HRESULT;
             fn BindResourceAsUnorderedAccessView(&self, uSrcSrvSlot: UINT, uDstUavSlot: UINT, uCount: UINT) -> HRESULT;
-            fn BindResourceAsUnorderedAccessViewByName(&self, pSrvName: LPCSTR, uDstUavSlot: UINT, uCount: UINT) -> HRESULT;
+            fn BindResourceAsUnorderedAccessViewByName(&self, pSrvName: PCSTR, uDstUavSlot: UINT, uCount: UINT) -> HRESULT;
         }
         #[guid(0x8d536ca1_0cca_4956_a837_786963755584)]
         interface ID3D11ShaderReflection: IUnknown {
@@ -250,13 +250,13 @@ mod Windows {
             fn Release(&self) -> ULONG;
             fn GetDesc(&self, pDesc: *mut D3D11_SHADER_DESC) -> HRESULT;
             fn GetConstantBufferByIndex(&self, Index: UINT) -> ID3D11ShaderReflectionConstantBuffer;
-            fn GetConstantBufferByName(&self, Name: LPCSTR) -> ID3D11ShaderReflectionConstantBuffer;
+            fn GetConstantBufferByName(&self, Name: PCSTR) -> ID3D11ShaderReflectionConstantBuffer;
             fn GetResourceBindingDesc(&self, ResourceIndex: UINT, pDesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> HRESULT;
             fn GetInputParameterDesc(&self, ParameterIndex: UINT, pDesc: *mut D3D11_SIGNATURE_PARAMETER_DESC) -> HRESULT;
             fn GetOutputParameterDesc(&self, ParameterIndex: UINT, pDesc: *mut D3D11_SIGNATURE_PARAMETER_DESC) -> HRESULT;
             fn GetPatchConstantParameterDesc(&self, ParameterIndex: UINT, pDesc: *mut D3D11_SIGNATURE_PARAMETER_DESC) -> HRESULT;
-            fn GetVariableByName(&self, Name: LPCSTR) -> ID3D11ShaderReflectionVariable;
-            fn GetResourceBindingDescByName(&self, Name: LPCSTR, pDesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> HRESULT;
+            fn GetVariableByName(&self, Name: PCSTR) -> ID3D11ShaderReflectionVariable;
+            fn GetResourceBindingDescByName(&self, Name: PCSTR, pDesc: *mut D3D11_SHADER_INPUT_BIND_DESC) -> HRESULT;
             fn GetMovInstructionCount(&self) -> UINT;
             fn GetMovcInstructionCount(&self) -> UINT;
             fn GetConversionInstructionCount(&self) -> UINT;
@@ -272,13 +272,13 @@ mod Windows {
         interface ID3D11ShaderReflectionConstantBuffer {
             fn GetDesc(&self, pDesc: *mut D3D11_SHADER_BUFFER_DESC) -> HRESULT;
             fn GetVariableByIndex(&self, Index: UINT) -> ID3D11ShaderReflectionVariable;
-            fn GetVariableByName(&self, Name: LPCSTR) -> ID3D11ShaderReflectionVariable;
+            fn GetVariableByName(&self, Name: PCSTR) -> ID3D11ShaderReflectionVariable;
         }
         #[guid(0x6e6ffa6a_9bae_4613_a51e_91652d508c21)]
         interface ID3D11ShaderReflectionType {
             fn GetDesc(&self, pDesc: *mut D3D11_SHADER_TYPE_DESC) -> HRESULT;
             fn GetMemberTypeByIndex(&self, Index: UINT) -> ID3D11ShaderReflectionType;
-            fn GetMemberTypeByName(&self, Name: LPCSTR) -> ID3D11ShaderReflectionType;
+            fn GetMemberTypeByName(&self, Name: PCSTR) -> ID3D11ShaderReflectionType;
             fn GetMemberTypeName(&self, Index: UINT) -> LPCSTR;
             fn IsEqual(&self, pType: ID3D11ShaderReflectionType) -> HRESULT;
             fn GetSubType(&self) -> ID3D11ShaderReflectionType;

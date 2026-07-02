@@ -1,4 +1,5 @@
 use super::*;
+use crate::bindings::PCWSTR;
 use windows_core::implement_decl;
 
 /// The scrollbar appearance WebView2 uses for pages, set with
@@ -185,7 +186,7 @@ impl ICoreWebView2EnvironmentOptions_Impl for OptionsObject_Impl {
         unsafe { string::allocate(&self.additional_browser_arguments) }
     }
 
-    fn SetAdditionalBrowserArguments(&self, _value: LPCWSTR) -> Result<()> {
+    fn SetAdditionalBrowserArguments(&self, _value: PCWSTR) -> Result<()> {
         Ok(())
     }
 
@@ -193,7 +194,7 @@ impl ICoreWebView2EnvironmentOptions_Impl for OptionsObject_Impl {
         unsafe { string::allocate(&self.language) }
     }
 
-    fn SetLanguage(&self, _value: LPCWSTR) -> Result<()> {
+    fn SetLanguage(&self, _value: PCWSTR) -> Result<()> {
         Ok(())
     }
 
@@ -201,7 +202,7 @@ impl ICoreWebView2EnvironmentOptions_Impl for OptionsObject_Impl {
         unsafe { string::allocate(&self.target_compatible_browser_version) }
     }
 
-    fn SetTargetCompatibleBrowserVersion(&self, _value: LPCWSTR) -> Result<()> {
+    fn SetTargetCompatibleBrowserVersion(&self, _value: PCWSTR) -> Result<()> {
         Ok(())
     }
 

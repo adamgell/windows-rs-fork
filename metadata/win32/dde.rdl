@@ -28,7 +28,7 @@ mod Windows {
             rgb: [BYTE; 1],
         }
         #[library("USER32.dll")]
-        extern fn DdeSetQualityOfService(hwndClient: HWND, pqosNew: *const SECURITY_QUALITY_OF_SERVICE, pqosPrev: PSECURITY_QUALITY_OF_SERVICE) -> BOOL;
+        extern fn DdeSetQualityOfService(hwndClient: HWND, pqosNew: *const SECURITY_QUALITY_OF_SERVICE, pqosPrev: *mut SECURITY_QUALITY_OF_SERVICE) -> BOOL;
         #[library("USER32.dll")]
         extern fn FreeDDElParam(msg: UINT, lParam: LPARAM) -> BOOL;
         #[library("USER32.dll")]
@@ -37,8 +37,12 @@ mod Windows {
         extern fn PackDDElParam(msg: UINT, uiLo: UINT_PTR, uiHi: UINT_PTR) -> LPARAM;
         #[library("USER32.dll")]
         extern fn ReuseDDElParam(lParam: LPARAM, msgIn: UINT, msgOut: UINT, uiLo: UINT_PTR, uiHi: UINT_PTR) -> LPARAM;
+        #[arch(X64 | Arm64)]
         #[library("USER32.dll")]
-        extern fn UnpackDDElParam(msg: UINT, lParam: LPARAM, #[out] puiLo: PUINT_PTR, #[out] puiHi: PUINT_PTR) -> BOOL;
+        extern fn UnpackDDElParam(msg: UINT, lParam: LPARAM, puiLo: *mut u64, puiHi: *mut u64) -> BOOL;
+        #[arch(X86)]
+        #[library("USER32.dll")]
+        extern fn UnpackDDElParam(msg: UINT, lParam: LPARAM, puiLo: *mut u32, puiHi: *mut u32) -> BOOL;
         const WM_DDE_ACK: u32 = 996;
         const WM_DDE_ADVISE: u32 = 994;
         const WM_DDE_DATA: u32 = 997;

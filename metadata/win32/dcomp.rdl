@@ -14,7 +14,7 @@ mod Windows {
         #[library("dcomp.dll")]
         extern fn DCompositionCreateDevice3(#[opt] renderingDevice: IUnknown, iid: *const IID, dcompositionDevice: *mut *mut void) -> HRESULT;
         #[library("dcomp.dll")]
-        extern fn DCompositionCreateSurfaceHandle(desiredAccess: DWORD, #[in] #[opt] securityAttributes: *mut SECURITY_ATTRIBUTES, surfaceHandle: *mut HANDLE) -> HRESULT;
+        extern fn DCompositionCreateSurfaceHandle(desiredAccess: DWORD, #[opt] securityAttributes: *const SECURITY_ATTRIBUTES, surfaceHandle: *mut HANDLE) -> HRESULT;
         #[library("dcomp.dll")]
         extern fn DCompositionGetFrameId(frameIdType: COMPOSITION_FRAME_ID_TYPE, frameId: *mut COMPOSITION_FRAME_ID) -> HRESULT;
         #[library("dcomp.dll")]
@@ -111,12 +111,12 @@ mod Windows {
             fn CreateRotateTransform(&self, rotateTransform: *mut IDCompositionRotateTransform) -> HRESULT;
             fn CreateSkewTransform(&self, skewTransform: *mut IDCompositionSkewTransform) -> HRESULT;
             fn CreateMatrixTransform(&self, matrixTransform: *mut IDCompositionMatrixTransform) -> HRESULT;
-            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] transforms: *mut *mut IDCompositionTransform, elements: UINT, transformGroup: *mut *mut IDCompositionTransform) -> HRESULT;
+            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms: *const *const IDCompositionTransform, elements: UINT, transformGroup: *mut *mut IDCompositionTransform) -> HRESULT;
             fn CreateTranslateTransform3D(&self, translateTransform3D: *mut IDCompositionTranslateTransform3D) -> HRESULT;
             fn CreateScaleTransform3D(&self, scaleTransform3D: *mut IDCompositionScaleTransform3D) -> HRESULT;
             fn CreateRotateTransform3D(&self, rotateTransform3D: *mut IDCompositionRotateTransform3D) -> HRESULT;
             fn CreateMatrixTransform3D(&self, matrixTransform3D: *mut IDCompositionMatrixTransform3D) -> HRESULT;
-            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] transforms3D: *mut *mut IDCompositionTransform3D, elements: UINT, transform3DGroup: *mut *mut IDCompositionTransform3D) -> HRESULT;
+            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms3D: *const *const IDCompositionTransform3D, elements: UINT, transform3DGroup: *mut *mut IDCompositionTransform3D) -> HRESULT;
             fn CreateEffectGroup(&self, effectGroup: *mut IDCompositionEffectGroup) -> HRESULT;
             fn CreateRectangleClip(&self, clip: *mut IDCompositionRectangleClip) -> HRESULT;
             fn CreateAnimation(&self, animation: *mut IDCompositionAnimation) -> HRESULT;
@@ -136,12 +136,12 @@ mod Windows {
             fn CreateRotateTransform(&self, rotateTransform: *mut IDCompositionRotateTransform) -> HRESULT;
             fn CreateSkewTransform(&self, skewTransform: *mut IDCompositionSkewTransform) -> HRESULT;
             fn CreateMatrixTransform(&self, matrixTransform: *mut IDCompositionMatrixTransform) -> HRESULT;
-            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] transforms: *mut *mut IDCompositionTransform, elements: UINT, transformGroup: *mut *mut IDCompositionTransform) -> HRESULT;
+            fn CreateTransformGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms: *const *const IDCompositionTransform, elements: UINT, transformGroup: *mut *mut IDCompositionTransform) -> HRESULT;
             fn CreateTranslateTransform3D(&self, translateTransform3D: *mut IDCompositionTranslateTransform3D) -> HRESULT;
             fn CreateScaleTransform3D(&self, scaleTransform3D: *mut IDCompositionScaleTransform3D) -> HRESULT;
             fn CreateRotateTransform3D(&self, rotateTransform3D: *mut IDCompositionRotateTransform3D) -> HRESULT;
             fn CreateMatrixTransform3D(&self, matrixTransform3D: *mut IDCompositionMatrixTransform3D) -> HRESULT;
-            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] transforms3D: *mut *mut IDCompositionTransform3D, elements: UINT, transform3DGroup: *mut *mut IDCompositionTransform3D) -> HRESULT;
+            fn CreateTransform3DGroup(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] transforms3D: *const *const IDCompositionTransform3D, elements: UINT, transform3DGroup: *mut *mut IDCompositionTransform3D) -> HRESULT;
             fn CreateEffectGroup(&self, effectGroup: *mut IDCompositionEffectGroup) -> HRESULT;
             fn CreateRectangleClip(&self, clip: *mut IDCompositionRectangleClip) -> HRESULT;
             fn CreateAnimation(&self, animation: *mut IDCompositionAnimation) -> HRESULT;
@@ -187,7 +187,7 @@ mod Windows {
         interface IDCompositionEffectGroup: IDCompositionEffect {
             fn SetOpacity(&self, opacity: f32) -> HRESULT;
             fn SetOpacity(&self, animation: IDCompositionAnimation) -> HRESULT;
-            fn SetTransform3D(&self, #[in] #[opt] transform3D: *mut IDCompositionTransform3D) -> HRESULT;
+            fn SetTransform3D(&self, #[opt] transform3D: *const IDCompositionTransform3D) -> HRESULT;
         }
         #[guid(0x30c421d5_8cb2_4e9f_b133_37be270d4ac2)]
         interface IDCompositionFilterEffect: IDCompositionEffect {
@@ -440,13 +440,13 @@ mod Windows {
             fn SetOffsetY(&self, offsetY: f32) -> HRESULT;
             fn SetOffsetY(&self, animation: IDCompositionAnimation) -> HRESULT;
             fn SetTransform(&self, matrix: *const D2D_MATRIX_3X2_F) -> HRESULT;
-            fn SetTransform(&self, #[in] #[opt] transform: *mut IDCompositionTransform) -> HRESULT;
+            fn SetTransform(&self, #[opt] transform: *const IDCompositionTransform) -> HRESULT;
             fn SetTransformParent(&self, #[opt] visual: IDCompositionVisual) -> HRESULT;
-            fn SetEffect(&self, #[in] #[opt] effect: *mut IDCompositionEffect) -> HRESULT;
+            fn SetEffect(&self, #[opt] effect: *const IDCompositionEffect) -> HRESULT;
             fn SetBitmapInterpolationMode(&self, interpolationMode: DCOMPOSITION_BITMAP_INTERPOLATION_MODE) -> HRESULT;
             fn SetBorderMode(&self, borderMode: DCOMPOSITION_BORDER_MODE) -> HRESULT;
             fn SetClip(&self, rect: *const D2D_RECT_F) -> HRESULT;
-            fn SetClip(&self, #[in] #[opt] clip: *mut IDCompositionClip) -> HRESULT;
+            fn SetClip(&self, #[opt] clip: *const IDCompositionClip) -> HRESULT;
             fn SetContent(&self, #[opt] content: IUnknown) -> HRESULT;
             fn AddVisual(&self, visual: IDCompositionVisual, insertAbove: BOOL, #[opt] referenceVisual: IDCompositionVisual) -> HRESULT;
             fn RemoveVisual(&self, visual: IDCompositionVisual) -> HRESULT;
@@ -466,7 +466,7 @@ mod Windows {
             fn SetOpacity(&self, opacity: f32) -> HRESULT;
             fn SetOpacity(&self, animation: IDCompositionAnimation) -> HRESULT;
             fn SetTransform(&self, matrix: *const D2D_MATRIX_4X4_F) -> HRESULT;
-            fn SetTransform(&self, #[in] #[opt] transform: *mut IDCompositionTransform3D) -> HRESULT;
+            fn SetTransform(&self, #[opt] transform: *const IDCompositionTransform3D) -> HRESULT;
             fn SetVisible(&self, visible: BOOL) -> HRESULT;
         }
         #[guid(0xfed2b808_5eb4_43a0_aea3_35f65280f91b)]

@@ -105,35 +105,35 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn NtClose(Handle: HANDLE) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtCreateFile(FileHandle: PHANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: POBJECT_ATTRIBUTES, IoStatusBlock: PIO_STATUS_BLOCK, AllocationSize: PLARGE_INTEGER, FileAttributes: ULONG, ShareAccess: ULONG, CreateDisposition: ULONG, CreateOptions: ULONG, EaBuffer: PVOID, EaLength: ULONG) -> NTSTATUS;
+        extern fn NtCreateFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, AllocationSize: *mut LARGE_INTEGER, FileAttributes: ULONG, ShareAccess: ULONG, CreateDisposition: ULONG, CreateOptions: ULONG, EaBuffer: *mut void, EaLength: ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtDeviceIoControlFile(FileHandle: HANDLE, Event: HANDLE, ApcRoutine: PIO_APC_ROUTINE, ApcContext: PVOID, IoStatusBlock: PIO_STATUS_BLOCK, IoControlCode: ULONG, InputBuffer: PVOID, InputBufferLength: ULONG, OutputBuffer: PVOID, OutputBufferLength: ULONG) -> NTSTATUS;
+        extern fn NtDeviceIoControlFile(FileHandle: HANDLE, Event: HANDLE, ApcRoutine: PIO_APC_ROUTINE, ApcContext: *mut void, IoStatusBlock: *mut IO_STATUS_BLOCK, IoControlCode: ULONG, InputBuffer: *mut void, InputBufferLength: ULONG, OutputBuffer: *mut void, OutputBufferLength: ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtNotifyChangeMultipleKeys(MasterKeyHandle: HANDLE, #[opt] Count: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] SubordinateObjects: [OBJECT_ATTRIBUTES; 0], #[opt] Event: HANDLE, #[opt] ApcRoutine: PIO_APC_ROUTINE, #[opt] ApcContext: PVOID, #[out] IoStatusBlock: PIO_STATUS_BLOCK, CompletionFilter: ULONG, WatchTree: BOOLEAN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 10)] #[out] #[opt] Buffer: PVOID, BufferSize: ULONG, Asynchronous: BOOLEAN) -> NTSTATUS;
+        extern fn NtNotifyChangeMultipleKeys(MasterKeyHandle: HANDLE, #[opt] Count: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] SubordinateObjects: [OBJECT_ATTRIBUTES; 0], #[opt] Event: HANDLE, #[opt] ApcRoutine: PIO_APC_ROUTINE, #[opt] ApcContext: *const void, IoStatusBlock: *mut IO_STATUS_BLOCK, CompletionFilter: ULONG, WatchTree: BOOLEAN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 10)] #[opt] Buffer: *mut void, BufferSize: ULONG, Asynchronous: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtOpenFile(FileHandle: PHANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: POBJECT_ATTRIBUTES, IoStatusBlock: PIO_STATUS_BLOCK, ShareAccess: ULONG, OpenOptions: ULONG) -> NTSTATUS;
+        extern fn NtOpenFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, ShareAccess: ULONG, OpenOptions: ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryInformationProcess(ProcessHandle: HANDLE, ProcessInformationClass: PROCESSINFOCLASS, ProcessInformation: PVOID, ProcessInformationLength: ULONG, ReturnLength: PULONG) -> NTSTATUS;
+        extern fn NtQueryInformationProcess(ProcessHandle: HANDLE, ProcessInformationClass: PROCESSINFOCLASS, ProcessInformation: *mut void, ProcessInformationLength: ULONG, ReturnLength: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, ThreadInformation: PVOID, ThreadInformationLength: ULONG, ReturnLength: PULONG) -> NTSTATUS;
+        extern fn NtQueryInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, ThreadInformation: *mut void, ThreadInformationLength: ULONG, ReturnLength: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryMultipleValueKey(KeyHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] ValueEntries: PKEY_VALUE_ENTRY, EntryCount: ULONG, #[out] ValueBuffer: PVOID, #[in] #[out] BufferLength: PULONG, #[out] #[opt] RequiredBufferLength: PULONG) -> NTSTATUS;
+        extern fn NtQueryMultipleValueKey(KeyHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] ValueEntries: *mut KEY_VALUE_ENTRY, EntryCount: ULONG, ValueBuffer: *mut void, #[in] #[out] BufferLength: *mut ULONG, #[opt] RequiredBufferLength: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryObject(#[opt] Handle: HANDLE, ObjectInformationClass: OBJECT_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] #[opt] ObjectInformation: PVOID, ObjectInformationLength: ULONG, #[out] #[opt] ReturnLength: PULONG) -> NTSTATUS;
+        extern fn NtQueryObject(#[opt] Handle: HANDLE, ObjectInformationClass: OBJECT_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] ObjectInformation: *mut void, ObjectInformationLength: ULONG, #[opt] ReturnLength: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQuerySystemInformation(SystemInformationClass: SYSTEM_INFORMATION_CLASS, SystemInformation: PVOID, SystemInformationLength: ULONG, ReturnLength: PULONG) -> NTSTATUS;
+        extern fn NtQuerySystemInformation(SystemInformationClass: SYSTEM_INFORMATION_CLASS, SystemInformation: *mut void, SystemInformationLength: ULONG, ReturnLength: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQuerySystemTime(SystemTime: PLARGE_INTEGER) -> NTSTATUS;
+        extern fn NtQuerySystemTime(SystemTime: *mut LARGE_INTEGER) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryTimerResolution(#[out] MaximumTime: PULONG, #[out] MinimumTime: PULONG, #[out] CurrentTime: PULONG) -> NTSTATUS;
+        extern fn NtQueryTimerResolution(MaximumTime: *mut ULONG, MinimumTime: *mut ULONG, CurrentTime: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtRenameKey(KeyHandle: HANDLE, NewName: PUNICODE_STRING) -> NTSTATUS;
+        extern fn NtRenameKey(KeyHandle: HANDLE, NewName: *const UNICODE_STRING) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtSetInformationKey(KeyHandle: HANDLE, KeySetInformationClass: KEY_SET_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] KeySetInformation: PVOID, KeySetInformationLength: ULONG) -> NTSTATUS;
+        extern fn NtSetInformationKey(KeyHandle: HANDLE, KeySetInformationClass: KEY_SET_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] KeySetInformation: *const void, KeySetInformationLength: ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtSetInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: PVOID, ThreadInformationLength: ULONG) -> NTSTATUS;
+        extern fn NtSetInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: *const void, ThreadInformationLength: ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtWaitForSingleObject(Handle: HANDLE, Alertable: BOOLEAN, Timeout: PLARGE_INTEGER) -> NTSTATUS;
+        extern fn NtWaitForSingleObject(Handle: HANDLE, Alertable: BOOLEAN, Timeout: *mut LARGE_INTEGER) -> NTSTATUS;
         #[repr(i32)]
         enum OBJECT_INFORMATION_CLASS {
             ObjectBasicInformation = 0,
@@ -245,43 +245,43 @@ mod Windows {
             CommandLine: UNICODE_STRING,
         }
         #[library("ntdll.dll")]
-        extern fn RtlAnsiStringToUnicodeString(DestinationString: PUNICODE_STRING, SourceString: PCANSI_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
+        extern fn RtlAnsiStringToUnicodeString(DestinationString: *mut UNICODE_STRING, SourceString: PCANSI_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlCharToInteger(String: PCSZ, Base: ULONG, Value: PULONG) -> NTSTATUS;
+        extern fn RtlCharToInteger(String: *const i8, Base: ULONG, Value: *mut ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlConvertSidToUnicodeString(UnicodeString: PUNICODE_STRING, Sid: PSID, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
+        extern fn RtlConvertSidToUnicodeString(UnicodeString: *mut UNICODE_STRING, Sid: PSID, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn RtlFreeAnsiString(AnsiString: PANSI_STRING);
         #[library("ntdll.dll")]
         extern fn RtlFreeOemString(OemString: POEM_STRING);
         #[library("ntdll.dll")]
-        extern fn RtlFreeUnicodeString(UnicodeString: PUNICODE_STRING);
+        extern fn RtlFreeUnicodeString(UnicodeString: *mut UNICODE_STRING);
         #[library("ntdll.dll")]
-        extern fn RtlInitAnsiString(DestinationString: PANSI_STRING, SourceString: PCSZ);
+        extern fn RtlInitAnsiString(DestinationString: PANSI_STRING, SourceString: *const i8);
         #[library("ntdll.dll")]
-        extern fn RtlInitAnsiStringEx(DestinationString: PANSI_STRING, SourceString: PCSZ) -> NTSTATUS;
+        extern fn RtlInitAnsiStringEx(DestinationString: PANSI_STRING, SourceString: *const i8) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlInitString(DestinationString: PSTRING, SourceString: PCSZ);
+        extern fn RtlInitString(DestinationString: *mut STRING, SourceString: *const i8);
         #[library("ntdll.dll")]
-        extern fn RtlInitStringEx(DestinationString: PSTRING, SourceString: PCSZ) -> NTSTATUS;
+        extern fn RtlInitStringEx(DestinationString: *mut STRING, SourceString: *const i8) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlInitUnicodeString(DestinationString: PUNICODE_STRING, SourceString: PCWSTR);
+        extern fn RtlInitUnicodeString(DestinationString: *mut UNICODE_STRING, SourceString: PCWSTR);
         #[library("ntdll.dll")]
-        extern fn RtlIsNameLegalDOS8Dot3(Name: PUNICODE_STRING, OemName: POEM_STRING, NameContainsSpaces: PBOOLEAN) -> BOOLEAN;
+        extern fn RtlIsNameLegalDOS8Dot3(Name: *mut UNICODE_STRING, OemName: POEM_STRING, NameContainsSpaces: *mut BOOLEAN) -> BOOLEAN;
         #[library("ntdll.dll")]
-        extern fn RtlLocalTimeToSystemTime(LocalTime: PLARGE_INTEGER, SystemTime: PLARGE_INTEGER) -> NTSTATUS;
+        extern fn RtlLocalTimeToSystemTime(LocalTime: *mut LARGE_INTEGER, SystemTime: *mut LARGE_INTEGER) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn RtlNtStatusToDosError(Status: NTSTATUS) -> ULONG;
         #[library("ntdll.dll")]
-        extern fn RtlTimeToSecondsSince1970(Time: PLARGE_INTEGER, ElapsedSeconds: PULONG) -> BOOLEAN;
+        extern fn RtlTimeToSecondsSince1970(Time: *mut LARGE_INTEGER, ElapsedSeconds: *mut ULONG) -> BOOLEAN;
         #[library("ntdll.dll")]
-        extern fn RtlUnicodeStringToAnsiString(DestinationString: PANSI_STRING, SourceString: PCUNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
+        extern fn RtlUnicodeStringToAnsiString(DestinationString: PANSI_STRING, SourceString: *const UNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlUnicodeStringToOemString(DestinationString: POEM_STRING, SourceString: PCUNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
+        extern fn RtlUnicodeStringToOemString(DestinationString: POEM_STRING, SourceString: *const UNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlUnicodeToMultiByteSize(#[out] BytesInMultiByteString: PULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] UnicodeString: PWCH, BytesInUnicodeString: ULONG) -> NTSTATUS;
+        extern fn RtlUnicodeToMultiByteSize(BytesInMultiByteString: *mut ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] UnicodeString: *const WCHAR, BytesInUnicodeString: ULONG) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlUniform(Seed: PULONG) -> ULONG;
+        extern fn RtlUniform(Seed: *mut ULONG) -> ULONG;
         struct SYSTEM_BASICPROCESS_INFORMATION {
             NextEntryOffset: ULONG,
             UniqueProcessId: HANDLE,

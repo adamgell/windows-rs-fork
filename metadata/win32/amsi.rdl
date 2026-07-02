@@ -100,15 +100,15 @@ mod Windows {
         #[library("Amsi.dll")]
         extern fn AmsiCloseSession(amsiContext: HAMSICONTEXT, amsiSession: HAMSISESSION);
         #[library("Amsi.dll")]
-        extern fn AmsiInitialize(appName: LPCWSTR, amsiContext: *mut HAMSICONTEXT) -> HRESULT;
+        extern fn AmsiInitialize(appName: PCWSTR, amsiContext: *mut HAMSICONTEXT) -> HRESULT;
         #[library("Amsi.dll")]
-        extern fn AmsiNotifyOperation(amsiContext: HAMSICONTEXT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] buffer: PVOID, length: ULONG, #[opt] contentName: LPCWSTR, result: *mut AMSI_RESULT) -> HRESULT;
+        extern fn AmsiNotifyOperation(amsiContext: HAMSICONTEXT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] buffer: *const void, length: ULONG, #[opt] contentName: PCWSTR, result: *mut AMSI_RESULT) -> HRESULT;
         #[library("Amsi.dll")]
         extern fn AmsiOpenSession(amsiContext: HAMSICONTEXT, amsiSession: *mut HAMSISESSION) -> HRESULT;
         #[library("Amsi.dll")]
-        extern fn AmsiScanBuffer(amsiContext: HAMSICONTEXT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] buffer: PVOID, length: ULONG, #[opt] contentName: LPCWSTR, #[opt] amsiSession: HAMSISESSION, result: *mut AMSI_RESULT) -> HRESULT;
+        extern fn AmsiScanBuffer(amsiContext: HAMSICONTEXT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] buffer: *const void, length: ULONG, #[opt] contentName: PCWSTR, #[opt] amsiSession: HAMSISESSION, result: *mut AMSI_RESULT) -> HRESULT;
         #[library("Amsi.dll")]
-        extern fn AmsiScanString(amsiContext: HAMSICONTEXT, string: LPCWSTR, #[opt] contentName: LPCWSTR, #[opt] amsiSession: HAMSISESSION, result: *mut AMSI_RESULT) -> HRESULT;
+        extern fn AmsiScanString(amsiContext: HAMSICONTEXT, string: PCWSTR, #[opt] contentName: PCWSTR, #[opt] amsiSession: HAMSISESSION, result: *mut AMSI_RESULT) -> HRESULT;
         #[library("Amsi.dll")]
         extern fn AmsiUninitialize(amsiContext: HAMSICONTEXT);
         const CAntimalware: GUID = 0xfdb00e52_a214_4aa1_8fba_4357bb0072ec;
@@ -126,7 +126,7 @@ mod Windows {
         }
         #[guid(0x301035b5_2d42_4f56_8c65_2dcaa7fb3cdc)]
         interface IAntimalware2: IAntimalware {
-            fn Notify(&self, buffer: PVOID, length: ULONG, contentName: LPCWSTR, appName: LPCWSTR, pResult: *mut AMSI_RESULT) -> HRESULT;
+            fn Notify(&self, buffer: *const void, length: ULONG, contentName: PCWSTR, appName: PCWSTR, pResult: *mut AMSI_RESULT) -> HRESULT;
         }
         #[guid(0xb2cabfe3_fe04_42b1_a5df_08d483d4d125)]
         interface IAntimalwareProvider: IUnknown {
@@ -136,11 +136,11 @@ mod Windows {
         }
         #[guid(0x7c1e6570_3f73_4e0f_8ad4_98b94cd3290f)]
         interface IAntimalwareProvider2: IAntimalwareProvider {
-            fn Notify(&self, buffer: PVOID, length: ULONG, contentName: LPCWSTR, appName: LPCWSTR, pResult: *mut AMSI_RESULT) -> HRESULT;
+            fn Notify(&self, buffer: *const void, length: ULONG, contentName: PCWSTR, appName: PCWSTR, pResult: *mut AMSI_RESULT) -> HRESULT;
         }
         #[guid(0xb2cabfe4_fe04_42b1_a5df_08d483d4d125)]
         interface IAntimalwareUacProvider: IUnknown {
-            fn UacScan(&self, context: LPAMSI_UAC_REQUEST_CONTEXT, result: *mut AMSI_RESULT) -> HRESULT;
+            fn UacScan(&self, context: *const AMSI_UAC_REQUEST_CONTEXT, result: *mut AMSI_RESULT) -> HRESULT;
             fn DisplayName(&self, displayName: *mut LPWSTR) -> HRESULT;
         }
         type LPAMSI_UAC_REQUEST_AX_INFO = *mut AMSI_UAC_REQUEST_AX_INFO;

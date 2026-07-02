@@ -48,38 +48,38 @@ mod Windows {
         }
         #[guid(0xa558a866_a5b0_11d2_a08f_00c04f72dc3c)]
         interface IWiaDataCallback: IUnknown {
-            fn BandedDataCallback(&self, lMessage: LONG, lStatus: LONG, lPercentComplete: LONG, lOffset: LONG, lLength: LONG, lReserved: LONG, lResLength: LONG, #[in] pbBuffer: *mut BYTE) -> HRESULT;
+            fn BandedDataCallback(&self, lMessage: LONG, lStatus: LONG, lPercentComplete: LONG, lOffset: LONG, lLength: LONG, lReserved: LONG, lResLength: LONG, pbBuffer: *const BYTE) -> HRESULT;
         }
         #[guid(0xa6cef998_a5b0_11d2_a08f_00c04f72dc3c)]
         interface IWiaDataTransfer: IUnknown {
-            fn idtGetData(&self, #[in] #[out] pMedium: LPSTGMEDIUM, pIWiaDataCallback: IWiaDataCallback) -> HRESULT;
-            fn idtGetBandedData(&self, pWiaDataTransInfo: PWIA_DATA_TRANSFER_INFO, pIWiaDataCallback: IWiaDataCallback) -> HRESULT;
-            fn idtQueryGetData(&self, #[in] pfe: *mut WIA_FORMAT_INFO) -> HRESULT;
+            fn idtGetData(&self, #[in] #[out] pMedium: *mut STGMEDIUM, pIWiaDataCallback: IWiaDataCallback) -> HRESULT;
+            fn idtGetBandedData(&self, pWiaDataTransInfo: *const WIA_DATA_TRANSFER_INFO, pIWiaDataCallback: IWiaDataCallback) -> HRESULT;
+            fn idtQueryGetData(&self, pfe: *const WIA_FORMAT_INFO) -> HRESULT;
             fn idtEnumWIA_FORMAT_INFO(&self, ppEnum: *mut IEnumWIA_FORMAT_INFO) -> HRESULT;
-            fn idtGetExtendedTransferInfo(&self, #[out] pExtendedTransferInfo: PWIA_EXTENDED_TRANSFER_INFO) -> HRESULT;
+            fn idtGetExtendedTransferInfo(&self, pExtendedTransferInfo: *mut WIA_EXTENDED_TRANSFER_INFO) -> HRESULT;
         }
         #[guid(0x5eb2502a_8cf1_11d1_bf92_0060081ed811)]
         interface IWiaDevMgr: IUnknown {
             fn EnumDeviceInfo(&self, lFlag: LONG, #[retval] ppIEnum: *mut IEnumWIA_DEV_INFO) -> HRESULT;
-            fn CreateDevice(&self, bstrDeviceID: BSTR, ppWiaItemRoot: *mut IWiaItem) -> HRESULT;
+            fn CreateDevice(&self, bstrDeviceID: *const OLECHAR, ppWiaItemRoot: *mut IWiaItem) -> HRESULT;
             fn SelectDeviceDlg(&self, hwndParent: HWND, lDeviceType: LONG, lFlags: LONG, #[in] #[out] pbstrDeviceID: *mut BSTR, #[retval] ppItemRoot: *mut IWiaItem) -> HRESULT;
             fn SelectDeviceDlgID(&self, hwndParent: HWND, lDeviceType: LONG, lFlags: LONG, #[retval] pbstrDeviceID: *mut BSTR) -> HRESULT;
-            fn GetImageDlg(&self, hwndParent: HWND, lDeviceType: LONG, lFlags: LONG, lIntent: LONG, pItemRoot: IWiaItem, bstrFilename: BSTR, #[in] #[out] pguidFormat: *mut GUID) -> HRESULT;
-            fn RegisterEventCallbackProgram(&self, lFlags: LONG, bstrDeviceID: BSTR, pEventGUID: *const GUID, bstrCommandline: BSTR, bstrName: BSTR, bstrDescription: BSTR, bstrIcon: BSTR) -> HRESULT;
-            fn RegisterEventCallbackInterface(&self, lFlags: LONG, bstrDeviceID: BSTR, pEventGUID: *const GUID, pIWiaEventCallback: IWiaEventCallback, pEventObject: *mut IUnknown) -> HRESULT;
-            fn RegisterEventCallbackCLSID(&self, lFlags: LONG, bstrDeviceID: BSTR, pEventGUID: *const GUID, pClsID: *const GUID, bstrName: BSTR, bstrDescription: BSTR, bstrIcon: BSTR) -> HRESULT;
+            fn GetImageDlg(&self, hwndParent: HWND, lDeviceType: LONG, lFlags: LONG, lIntent: LONG, pItemRoot: IWiaItem, bstrFilename: *const OLECHAR, #[in] #[out] pguidFormat: *mut GUID) -> HRESULT;
+            fn RegisterEventCallbackProgram(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, pEventGUID: *const GUID, bstrCommandline: *const OLECHAR, bstrName: *const OLECHAR, bstrDescription: *const OLECHAR, bstrIcon: *const OLECHAR) -> HRESULT;
+            fn RegisterEventCallbackInterface(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, pEventGUID: *const GUID, pIWiaEventCallback: IWiaEventCallback, pEventObject: *mut IUnknown) -> HRESULT;
+            fn RegisterEventCallbackCLSID(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, pEventGUID: *const GUID, pClsID: *const GUID, bstrName: *const OLECHAR, bstrDescription: *const OLECHAR, bstrIcon: *const OLECHAR) -> HRESULT;
             fn AddDeviceDlg(&self, hwndParent: HWND, lFlags: LONG) -> HRESULT;
         }
         #[guid(0x79c07cf1_cbdd_41ee_8ec3_f00080cada7a)]
         interface IWiaDevMgr2: IUnknown {
             fn EnumDeviceInfo(&self, lFlags: LONG, #[retval] ppIEnum: *mut IEnumWIA_DEV_INFO) -> HRESULT;
-            fn CreateDevice(&self, lFlags: LONG, bstrDeviceID: BSTR, ppWiaItem2Root: *mut IWiaItem2) -> HRESULT;
+            fn CreateDevice(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, ppWiaItem2Root: *mut IWiaItem2) -> HRESULT;
             fn SelectDeviceDlg(&self, hwndParent: HWND, lDeviceType: LONG, lFlags: LONG, #[in] #[out] pbstrDeviceID: *mut BSTR, #[retval] ppItemRoot: *mut IWiaItem2) -> HRESULT;
             fn SelectDeviceDlgID(&self, hwndParent: HWND, lDeviceType: LONG, lFlags: LONG, #[retval] pbstrDeviceID: *mut BSTR) -> HRESULT;
-            fn RegisterEventCallbackInterface(&self, lFlags: LONG, bstrDeviceID: BSTR, pEventGUID: *const GUID, pIWiaEventCallback: IWiaEventCallback, pEventObject: *mut IUnknown) -> HRESULT;
-            fn RegisterEventCallbackProgram(&self, lFlags: LONG, bstrDeviceID: BSTR, pEventGUID: *const GUID, bstrFullAppName: BSTR, bstrCommandLineArg: BSTR, bstrName: BSTR, bstrDescription: BSTR, bstrIcon: BSTR) -> HRESULT;
-            fn RegisterEventCallbackCLSID(&self, lFlags: LONG, bstrDeviceID: BSTR, pEventGUID: *const GUID, pClsID: *const GUID, bstrName: BSTR, bstrDescription: BSTR, bstrIcon: BSTR) -> HRESULT;
-            fn GetImageDlg(&self, lFlags: LONG, bstrDeviceID: BSTR, hwndParent: HWND, bstrFolderName: BSTR, bstrFilename: BSTR, plNumFiles: *mut LONG, ppbstrFilePaths: *mut *mut BSTR, #[in] #[out] ppItem: *mut IWiaItem2) -> HRESULT;
+            fn RegisterEventCallbackInterface(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, pEventGUID: *const GUID, pIWiaEventCallback: IWiaEventCallback, pEventObject: *mut IUnknown) -> HRESULT;
+            fn RegisterEventCallbackProgram(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, pEventGUID: *const GUID, bstrFullAppName: *const OLECHAR, bstrCommandLineArg: *const OLECHAR, bstrName: *const OLECHAR, bstrDescription: *const OLECHAR, bstrIcon: *const OLECHAR) -> HRESULT;
+            fn RegisterEventCallbackCLSID(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, pEventGUID: *const GUID, pClsID: *const GUID, bstrName: *const OLECHAR, bstrDescription: *const OLECHAR, bstrIcon: *const OLECHAR) -> HRESULT;
+            fn GetImageDlg(&self, lFlags: LONG, bstrDeviceID: *const OLECHAR, hwndParent: HWND, bstrFolderName: *const OLECHAR, bstrFilename: *const OLECHAR, plNumFiles: *mut LONG, ppbstrFilePaths: *mut *mut BSTR, #[in] #[out] ppItem: *mut IWiaItem2) -> HRESULT;
         }
         #[guid(0x0e4a51b1_bc1f_443d_a835_72e890759ef3)]
         interface IWiaErrorHandler: IUnknown {
@@ -88,7 +88,7 @@ mod Windows {
         }
         #[guid(0xae6287b0_0084_11d2_973b_00a0c9068f2e)]
         interface IWiaEventCallback: IUnknown {
-            fn ImageEventCallback(&self, pEventGUID: *const GUID, bstrEventDescription: BSTR, bstrDeviceID: BSTR, bstrDeviceDescription: BSTR, dwDeviceType: DWORD, bstrFullItemName: BSTR, #[in] #[out] pulEventType: *mut ULONG, ulReserved: ULONG) -> HRESULT;
+            fn ImageEventCallback(&self, pEventGUID: *const GUID, bstrEventDescription: *const OLECHAR, bstrDeviceID: *const OLECHAR, bstrDeviceDescription: *const OLECHAR, dwDeviceType: DWORD, bstrFullItemName: *const OLECHAR, #[in] #[out] pulEventType: *mut ULONG, ulReserved: ULONG) -> HRESULT;
         }
         #[guid(0xa8a79ffa_450b_41f1_8f87_849ccd94ebf6)]
         interface IWiaImageFilter: IUnknown {
@@ -103,9 +103,9 @@ mod Windows {
             fn AnalyzeItem(&self, lFlags: LONG) -> HRESULT;
             fn EnumChildItems(&self, ppIEnumWiaItem: *mut IEnumWiaItem) -> HRESULT;
             fn DeleteItem(&self, lFlags: LONG) -> HRESULT;
-            fn CreateChildItem(&self, lFlags: LONG, bstrItemName: BSTR, bstrFullItemName: BSTR, ppIWiaItem: *mut IWiaItem) -> HRESULT;
+            fn CreateChildItem(&self, lFlags: LONG, bstrItemName: *const OLECHAR, bstrFullItemName: *const OLECHAR, ppIWiaItem: *mut IWiaItem) -> HRESULT;
             fn EnumRegisterEventInfo(&self, lFlags: LONG, pEventGUID: *const GUID, ppIEnum: *mut IEnumWIA_DEV_CAPS) -> HRESULT;
-            fn FindItemByName(&self, lFlags: LONG, bstrFullItemName: BSTR, ppIWiaItem: *mut IWiaItem) -> HRESULT;
+            fn FindItemByName(&self, lFlags: LONG, bstrFullItemName: *const OLECHAR, ppIWiaItem: *mut IWiaItem) -> HRESULT;
             fn DeviceDlg(&self, hwndParent: HWND, lFlags: LONG, lIntent: LONG, plItemCount: *mut LONG, ppIWiaItem: *mut *mut IWiaItem) -> HRESULT;
             fn DeviceCommand(&self, lFlags: LONG, pCmdGUID: *const GUID, #[in] #[out] pIWiaItem: *mut IWiaItem) -> HRESULT;
             fn GetRootItem(&self, ppIWiaItem: *mut IWiaItem) -> HRESULT;
@@ -113,46 +113,46 @@ mod Windows {
             fn DumpItemData(&self, bstrData: *mut BSTR) -> HRESULT;
             fn DumpDrvItemData(&self, bstrData: *mut BSTR) -> HRESULT;
             fn DumpTreeItemData(&self, bstrData: *mut BSTR) -> HRESULT;
-            fn Diagnostic(&self, ulSize: ULONG, #[in] pBuffer: *mut BYTE) -> HRESULT;
+            fn Diagnostic(&self, ulSize: ULONG, pBuffer: *const BYTE) -> HRESULT;
         }
         #[guid(0x6cba0075_1287_407d_9b77_cf0e030435cc)]
         interface IWiaItem2: IUnknown {
-            fn CreateChildItem(&self, lItemFlags: LONG, lCreationFlags: LONG, bstrItemName: BSTR, ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
+            fn CreateChildItem(&self, lItemFlags: LONG, lCreationFlags: LONG, bstrItemName: *const OLECHAR, ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
             fn DeleteItem(&self, lFlags: LONG) -> HRESULT;
             fn EnumChildItems(&self, pCategoryGUID: *const GUID, ppIEnumWiaItem2: *mut IEnumWiaItem2) -> HRESULT;
-            fn FindItemByName(&self, lFlags: LONG, bstrFullItemName: BSTR, ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
+            fn FindItemByName(&self, lFlags: LONG, bstrFullItemName: *const OLECHAR, ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
             fn GetItemCategory(&self, pItemCategoryGUID: *mut GUID) -> HRESULT;
             fn GetItemType(&self, pItemType: *mut LONG) -> HRESULT;
-            fn DeviceDlg(&self, lFlags: LONG, hwndParent: HWND, bstrFolderName: BSTR, bstrFilename: BSTR, plNumFiles: *mut LONG, ppbstrFilePaths: *mut *mut BSTR, #[opt] ppItem: *mut IWiaItem2) -> HRESULT;
+            fn DeviceDlg(&self, lFlags: LONG, hwndParent: HWND, bstrFolderName: *const OLECHAR, bstrFilename: *const OLECHAR, plNumFiles: *mut LONG, ppbstrFilePaths: *mut *mut BSTR, #[opt] ppItem: *mut IWiaItem2) -> HRESULT;
             fn DeviceCommand(&self, lFlags: LONG, pCmdGUID: *const GUID, #[in] #[out] ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
             fn EnumDeviceCapabilities(&self, lFlags: LONG, ppIEnumWIA_DEV_CAPS: *mut IEnumWIA_DEV_CAPS) -> HRESULT;
-            fn CheckExtension(&self, lFlags: LONG, bstrName: BSTR, riidExtensionInterface: *const IID, pbExtensionExists: *mut BOOL) -> HRESULT;
-            fn GetExtension(&self, lFlags: LONG, bstrName: BSTR, riidExtensionInterface: *const IID, ppOut: *mut *mut void) -> HRESULT;
+            fn CheckExtension(&self, lFlags: LONG, bstrName: *const OLECHAR, riidExtensionInterface: *const IID, pbExtensionExists: *mut BOOL) -> HRESULT;
+            fn GetExtension(&self, lFlags: LONG, bstrName: *const OLECHAR, riidExtensionInterface: *const IID, ppOut: *mut *mut void) -> HRESULT;
             fn GetParentItem(&self, ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
             fn GetRootItem(&self, ppIWiaItem2: *mut IWiaItem2) -> HRESULT;
             fn GetPreviewComponent(&self, lFlags: LONG, ppWiaPreview: *mut IWiaPreview) -> HRESULT;
             fn EnumRegisterEventInfo(&self, lFlags: LONG, pEventGUID: *const GUID, ppIEnum: *mut IEnumWIA_DEV_CAPS) -> HRESULT;
-            fn Diagnostic(&self, ulSize: ULONG, #[in] pBuffer: *mut BYTE) -> HRESULT;
+            fn Diagnostic(&self, ulSize: ULONG, pBuffer: *const BYTE) -> HRESULT;
         }
         #[guid(0x6291ef2c_36ef_4532_876a_8e132593778d)]
         interface IWiaItemExtras: IUnknown {
             fn GetExtendedErrorInfo(&self, bstrErrorText: *mut BSTR) -> HRESULT;
-            fn Escape(&self, dwEscapeCode: DWORD, #[in] lpInData: *mut BYTE, cbInDataSize: DWORD, pOutData: *mut BYTE, dwOutDataSize: DWORD, pdwActualDataSize: *mut DWORD) -> HRESULT;
+            fn Escape(&self, dwEscapeCode: DWORD, lpInData: *const BYTE, cbInDataSize: DWORD, pOutData: *mut BYTE, dwOutDataSize: DWORD, pdwActualDataSize: *mut DWORD) -> HRESULT;
             fn CancelPendingIO(&self) -> HRESULT;
         }
         #[guid(0xa00c10b6_82a1_452f_8b6c_86062aad6890)]
         interface IWiaLog: IUnknown {
             fn InitializeLog(&self, hInstance: LONG) -> HRESULT;
             fn hResult(&self, hResult: HRESULT) -> HRESULT;
-            fn Log(&self, lFlags: LONG, lResID: LONG, lDetail: LONG, bstrText: BSTR) -> HRESULT;
+            fn Log(&self, lFlags: LONG, lResID: LONG, lDetail: LONG, bstrText: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xaf1f22ac_7a40_4787_b421_aeb47a1fbd0b)]
         interface IWiaLogEx: IUnknown {
-            fn InitializeLogEx(&self, #[in] hInstance: *mut BYTE) -> HRESULT;
+            fn InitializeLogEx(&self, hInstance: *const BYTE) -> HRESULT;
             fn hResult(&self, hResult: HRESULT) -> HRESULT;
-            fn Log(&self, lFlags: LONG, lResID: LONG, lDetail: LONG, bstrText: BSTR) -> HRESULT;
+            fn Log(&self, lFlags: LONG, lResID: LONG, lDetail: LONG, bstrText: *const OLECHAR) -> HRESULT;
             fn hResultEx(&self, lMethodId: LONG, hResult: HRESULT) -> HRESULT;
-            fn LogEx(&self, lMethodId: LONG, lFlags: LONG, lResID: LONG, lDetail: LONG, bstrText: BSTR) -> HRESULT;
+            fn LogEx(&self, lMethodId: LONG, lFlags: LONG, lResID: LONG, lDetail: LONG, bstrText: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x70681ea0_e7bf_4291_9fb1_4e8813a3f78e)]
         interface IWiaNotifyDevMgr: IUnknown {
@@ -182,7 +182,7 @@ mod Windows {
             fn GetPropertyAttributes(&self, cpspec: ULONG, rgpspec: [PROPSPEC; 0], #[out] rgflags: [ULONG; 0], #[out] rgpropvar: [PROPVARIANT; 0]) -> HRESULT;
             fn GetCount(&self, pulNumProps: *mut ULONG) -> HRESULT;
             fn GetPropertyStream(&self, pCompatibilityId: *mut GUID, ppIStream: *mut IStream) -> HRESULT;
-            fn SetPropertyStream(&self, #[in] pCompatibilityId: *mut GUID, pIStream: IStream) -> HRESULT;
+            fn SetPropertyStream(&self, pCompatibilityId: *const GUID, pIStream: IStream) -> HRESULT;
         }
         #[guid(0xec46a697_ac04_4447_8f65_ff63d5154b21)]
         interface IWiaSegmentationFilter: IUnknown {
@@ -197,8 +197,8 @@ mod Windows {
         }
         #[guid(0x27d4eaaf_28a6_4ca5_9aab_e678168b9527)]
         interface IWiaTransferCallback: IUnknown {
-            fn TransferCallback(&self, lFlags: LONG, #[in] pWiaTransferParams: *mut WiaTransferParams) -> HRESULT;
-            fn GetNextStream(&self, lFlags: LONG, bstrItemName: BSTR, bstrFullItemName: BSTR, ppDestination: *mut IStream) -> HRESULT;
+            fn TransferCallback(&self, lFlags: LONG, pWiaTransferParams: *const WiaTransferParams) -> HRESULT;
+            fn GetNextStream(&self, lFlags: LONG, bstrItemName: *const OLECHAR, bstrFullItemName: *const OLECHAR, ppDestination: *mut IStream) -> HRESULT;
         }
         type PWIA_DATA_CALLBACK_HEADER = *mut WIA_DATA_CALLBACK_HEADER;
         type PWIA_DATA_TRANSFER_INFO = *mut WIA_DATA_TRANSFER_INFO;

@@ -3,7 +3,7 @@ mod Windows {
     mod Win32 {
         #[guid(0xe7fe2e12_661c_40da_92f9_4f002ab67627)]
         interface IMFReadWriteClassFactory: IUnknown {
-            fn CreateInstanceFromURL(&self, clsid: *const IID, pwszURL: LPCWSTR, #[opt] pAttributes: IMFAttributes, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
+            fn CreateInstanceFromURL(&self, clsid: *const IID, pwszURL: PCWSTR, #[opt] pAttributes: IMFAttributes, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
             fn CreateInstanceFromObject(&self, clsid: *const IID, punkObject: IUnknown, #[opt] pAttributes: IMFAttributes, riid: *const IID, ppvObject: *mut LPVOID) -> HRESULT;
         }
         #[guid(0x3137f1cd_fe5e_4805_a5d8_fb477448cb3d)]
@@ -13,7 +13,7 @@ mod Windows {
             fn BeginWriting(&self) -> HRESULT;
             fn WriteSample(&self, dwStreamIndex: DWORD, pSample: IMFSample) -> HRESULT;
             fn SendStreamTick(&self, dwStreamIndex: DWORD, llTimestamp: LONGLONG) -> HRESULT;
-            fn PlaceMarker(&self, dwStreamIndex: DWORD, pvContext: LPVOID) -> HRESULT;
+            fn PlaceMarker(&self, dwStreamIndex: DWORD, pvContext: *const void) -> HRESULT;
             fn NotifyEndOfSegment(&self, dwStreamIndex: DWORD) -> HRESULT;
             fn Flush(&self, dwStreamIndex: DWORD) -> HRESULT;
             fn Finalize(&self) -> HRESULT;
@@ -23,7 +23,7 @@ mod Windows {
         #[guid(0x666f76de_33d2_41b9_a458_29ed0a972c58)]
         interface IMFSinkWriterCallback: IUnknown {
             fn OnFinalize(&self, hrStatus: HRESULT) -> HRESULT;
-            fn OnMarker(&self, dwStreamIndex: DWORD, pvContext: LPVOID) -> HRESULT;
+            fn OnMarker(&self, dwStreamIndex: DWORD, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x2456bd58_c067_4513_84fe_8d0c88ffdc61)]
         interface IMFSinkWriterCallback2: IMFSinkWriterCallback {
@@ -45,7 +45,7 @@ mod Windows {
             fn SetStreamSelection(&self, dwStreamIndex: DWORD, fSelected: BOOL) -> HRESULT;
             fn GetNativeMediaType(&self, dwStreamIndex: DWORD, dwMediaTypeIndex: DWORD, ppMediaType: *mut IMFMediaType) -> HRESULT;
             fn GetCurrentMediaType(&self, dwStreamIndex: DWORD, ppMediaType: *mut IMFMediaType) -> HRESULT;
-            fn SetCurrentMediaType(&self, dwStreamIndex: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pdwReserved: *mut DWORD, pMediaType: IMFMediaType) -> HRESULT;
+            fn SetCurrentMediaType(&self, dwStreamIndex: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pdwReserved: *const DWORD, pMediaType: IMFMediaType) -> HRESULT;
             fn SetCurrentPosition(&self, guidTimeFormat: *const GUID, varPosition: *const PROPVARIANT) -> HRESULT;
             fn ReadSample(&self, dwStreamIndex: DWORD, dwControlFlags: DWORD, #[opt] pdwActualStreamIndex: *mut DWORD, #[opt] pdwStreamFlags: *mut DWORD, #[opt] pllTimestamp: *mut LONGLONG, #[opt] ppSample: *mut IMFSample) -> HRESULT;
             fn Flush(&self, dwStreamIndex: DWORD) -> HRESULT;
@@ -73,13 +73,13 @@ mod Windows {
         #[library("MFReadWrite.dll")]
         extern fn MFCreateSinkWriterFromMediaSink(pMediaSink: IMFMediaSink, #[opt] pAttributes: IMFAttributes, ppSinkWriter: *mut IMFSinkWriter) -> HRESULT;
         #[library("MFReadWrite.dll")]
-        extern fn MFCreateSinkWriterFromURL(#[opt] pwszOutputURL: LPCWSTR, #[opt] pByteStream: IMFByteStream, #[opt] pAttributes: IMFAttributes, ppSinkWriter: *mut IMFSinkWriter) -> HRESULT;
+        extern fn MFCreateSinkWriterFromURL(#[opt] pwszOutputURL: PCWSTR, #[opt] pByteStream: IMFByteStream, #[opt] pAttributes: IMFAttributes, ppSinkWriter: *mut IMFSinkWriter) -> HRESULT;
         #[library("MFReadWrite.dll")]
         extern fn MFCreateSourceReaderFromByteStream(pByteStream: IMFByteStream, #[opt] pAttributes: IMFAttributes, ppSourceReader: *mut IMFSourceReader) -> HRESULT;
         #[library("MFReadWrite.dll")]
         extern fn MFCreateSourceReaderFromMediaSource(pMediaSource: IMFMediaSource, #[opt] pAttributes: IMFAttributes, ppSourceReader: *mut IMFSourceReader) -> HRESULT;
         #[library("MFReadWrite.dll")]
-        extern fn MFCreateSourceReaderFromURL(pwszURL: LPCWSTR, #[opt] pAttributes: IMFAttributes, ppSourceReader: *mut IMFSourceReader) -> HRESULT;
+        extern fn MFCreateSourceReaderFromURL(pwszURL: PCWSTR, #[opt] pAttributes: IMFAttributes, ppSourceReader: *mut IMFSourceReader) -> HRESULT;
         const MF_SINK_WRITER_ALL_STREAMS: i32 = -2;
         const MF_SINK_WRITER_INVALID_STREAM_INDEX: i32 = -1;
         const MF_SINK_WRITER_MEDIASINK: i32 = -1;

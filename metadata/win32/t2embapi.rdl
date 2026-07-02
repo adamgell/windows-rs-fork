@@ -73,7 +73,7 @@ mod Windows {
         const LICENSE_PREVIEWPRINT: u32 = 4;
         extern fn READEMBEDPROC(param_0: *mut void, param_1: *mut void, param_2: u32) -> u32;
         #[library("t2embed.dll")]
-        extern fn TTCharToUnicode(hDC: HDC, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] pucCharCodes: *mut UCHAR, ulCharCodeSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pusShortCodes: *mut USHORT, ulShortCodeSize: ULONG, ulFlags: ULONG) -> LONG;
+        extern fn TTCharToUnicode(hDC: HDC, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pucCharCodes: *const UCHAR, ulCharCodeSize: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pusShortCodes: *mut USHORT, ulShortCodeSize: ULONG, ulFlags: ULONG) -> LONG;
         const TTDELETE_DONTREMOVEFONT: u32 = 1;
         #[library("t2embed.dll")]
         extern fn TTDeleteEmbeddedFont(hFontReference: HANDLE, ulFlags: ULONG, pulStatus: *mut ULONG) -> LONG;
@@ -93,23 +93,23 @@ mod Windows {
         const TTEMBED_WEBOBJECT: u32 = 128;
         const TTEMBED_XORENCRYPTDATA: u32 = 268435456;
         #[library("t2embed.dll")]
-        extern fn TTEmbedFont(hDC: HDC, ulFlags: ULONG, ulCharSet: ULONG, pulPrivStatus: *mut ULONG, pulStatus: *mut ULONG, lpfnWriteToStream: WRITEEMBEDPROC, lpvWriteStream: LPVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] pusCharCodeSet: *mut USHORT, usCharCodeCount: USHORT, usLanguage: USHORT, #[in] #[opt] pTTEmbedInfo: *mut TTEMBEDINFO) -> LONG;
+        extern fn TTEmbedFont(hDC: HDC, ulFlags: ULONG, ulCharSet: ULONG, pulPrivStatus: *mut ULONG, pulStatus: *mut ULONG, lpfnWriteToStream: WRITEEMBEDPROC, lpvWriteStream: *const void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] pusCharCodeSet: *const USHORT, usCharCodeCount: USHORT, usLanguage: USHORT, #[opt] pTTEmbedInfo: *const TTEMBEDINFO) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTEmbedFontEx(hDC: HDC, ulFlags: ULONG, ulCharSet: ULONG, pulPrivStatus: *mut ULONG, pulStatus: *mut ULONG, lpfnWriteToStream: WRITEEMBEDPROC, lpvWriteStream: LPVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] pulCharCodeSet: *mut ULONG, usCharCodeCount: USHORT, usLanguage: USHORT, #[in] #[opt] pTTEmbedInfo: *mut TTEMBEDINFO) -> LONG;
+        extern fn TTEmbedFontEx(hDC: HDC, ulFlags: ULONG, ulCharSet: ULONG, pulPrivStatus: *mut ULONG, pulStatus: *mut ULONG, lpfnWriteToStream: WRITEEMBEDPROC, lpvWriteStream: *const void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] pulCharCodeSet: *const ULONG, usCharCodeCount: USHORT, usLanguage: USHORT, #[opt] pTTEmbedInfo: *const TTEMBEDINFO) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTEmbedFontFromFileA(hDC: HDC, szFontFileName: LPCSTR, usTTCIndex: USHORT, ulFlags: ULONG, ulCharSet: ULONG, pulPrivStatus: *mut ULONG, pulStatus: *mut ULONG, lpfnWriteToStream: WRITEEMBEDPROC, lpvWriteStream: LPVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 10)] #[in] pusCharCodeSet: *mut USHORT, usCharCodeCount: USHORT, usLanguage: USHORT, #[in] #[opt] pTTEmbedInfo: *mut TTEMBEDINFO) -> LONG;
+        extern fn TTEmbedFontFromFileA(hDC: HDC, szFontFileName: PCSTR, usTTCIndex: USHORT, ulFlags: ULONG, ulCharSet: ULONG, pulPrivStatus: *mut ULONG, pulStatus: *mut ULONG, lpfnWriteToStream: WRITEEMBEDPROC, lpvWriteStream: *const void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 10)] pusCharCodeSet: *const USHORT, usCharCodeCount: USHORT, usLanguage: USHORT, #[opt] pTTEmbedInfo: *const TTEMBEDINFO) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTEnableEmbeddingForFacename(lpszFacename: LPCSTR, bEnable: BOOL) -> LONG;
+        extern fn TTEnableEmbeddingForFacename(lpszFacename: PCSTR, bEnable: BOOL) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTGetEmbeddedFontInfo(ulFlags: ULONG, pulPrivStatus: *mut ULONG, ulPrivs: ULONG, pulStatus: *mut ULONG, lpfnReadFromStream: READEMBEDPROC, lpvReadStream: LPVOID, #[in] #[opt] pTTLoadInfo: *mut TTLOADINFO) -> LONG;
+        extern fn TTGetEmbeddedFontInfo(ulFlags: ULONG, pulPrivStatus: *mut ULONG, ulPrivs: ULONG, pulStatus: *mut ULONG, lpfnReadFromStream: READEMBEDPROC, lpvReadStream: *const void, #[opt] pTTLoadInfo: *const TTLOADINFO) -> LONG;
         #[library("t2embed.dll")]
         extern fn TTGetEmbeddingType(hDC: HDC, pulEmbedType: *mut ULONG) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTGetNewFontName(#[in] phFontReference: *mut HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] wzWinFamilyName: LPWSTR, cchMaxWinName: LONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] szMacFamilyName: LPSTR, cchMaxMacName: LONG) -> LONG;
+        extern fn TTGetNewFontName(phFontReference: *const HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] wzWinFamilyName: PWSTR, cchMaxWinName: LONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] szMacFamilyName: PSTR, cchMaxMacName: LONG) -> LONG;
         #[library("t2embed.dll")]
         extern fn TTIsEmbeddingEnabled(hDC: HDC, pbEnabled: *mut BOOL) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTIsEmbeddingEnabledForFacename(lpszFacename: LPCSTR, pbEnabled: *mut BOOL) -> LONG;
+        extern fn TTIsEmbeddingEnabledForFacename(lpszFacename: PCSTR, pbEnabled: *mut BOOL) -> LONG;
         struct TTLOADINFO {
             usStructSize: u16,
             usRefStrSize: u16,
@@ -121,11 +121,11 @@ mod Windows {
         const TTLOAD_FONT_SUBSETTED: u32 = 1;
         const TTLOAD_PRIVATE: u32 = 1;
         #[library("t2embed.dll")]
-        extern fn TTLoadEmbeddedFont(phFontReference: *mut HANDLE, ulFlags: ULONG, pulPrivStatus: *mut ULONG, ulPrivs: ULONG, pulStatus: *mut ULONG, lpfnReadFromStream: READEMBEDPROC, lpvReadStream: LPVOID, #[opt] szWinFamilyName: LPWSTR, #[opt] szMacFamilyName: LPSTR, #[in] #[opt] pTTLoadInfo: *mut TTLOADINFO) -> LONG;
+        extern fn TTLoadEmbeddedFont(phFontReference: *mut HANDLE, ulFlags: ULONG, pulPrivStatus: *mut ULONG, ulPrivs: ULONG, pulStatus: *mut ULONG, lpfnReadFromStream: READEMBEDPROC, lpvReadStream: *const void, #[opt] szWinFamilyName: PCWSTR, #[opt] szMacFamilyName: PCSTR, #[opt] pTTLoadInfo: *const TTLOADINFO) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTRunValidationTests(hDC: HDC, #[in] pTestParam: *mut TTVALIDATIONTESTSPARAMS) -> LONG;
+        extern fn TTRunValidationTests(hDC: HDC, pTestParam: *const TTVALIDATIONTESTSPARAMS) -> LONG;
         #[library("t2embed.dll")]
-        extern fn TTRunValidationTestsEx(hDC: HDC, #[in] pTestParam: *mut TTVALIDATIONTESTSPARAMSEX) -> LONG;
+        extern fn TTRunValidationTestsEx(hDC: HDC, pTestParam: *const TTVALIDATIONTESTSPARAMSEX) -> LONG;
         struct TTVALIDATIONTESTSPARAMS {
             ulStructSize: u32,
             lTestFromSize: i32,

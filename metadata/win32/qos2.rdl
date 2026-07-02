@@ -13,27 +13,27 @@ mod Windows {
         type PQOS_TRAFFIC_TYPE = *mut QOS_TRAFFIC_TYPE;
         type PQOS_VERSION = *mut QOS_VERSION;
         #[library("qwave.dll")]
-        extern fn QOSAddSocketToFlow(QOSHandle: HANDLE, Socket: SOCKET, #[opt] DestAddr: PSOCKADDR, TrafficType: QOS_TRAFFIC_TYPE, #[opt] Flags: DWORD, #[in] #[out] FlowId: PQOS_FLOWID) -> BOOL;
+        extern fn QOSAddSocketToFlow(QOSHandle: HANDLE, Socket: SOCKET, #[opt] DestAddr: *const SOCKADDR, TrafficType: QOS_TRAFFIC_TYPE, #[opt] Flags: DWORD, #[in] #[out] FlowId: *mut ULONG) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSCancel(QOSHandle: HANDLE, Overlapped: LPOVERLAPPED) -> BOOL;
+        extern fn QOSCancel(QOSHandle: HANDLE, Overlapped: *const OVERLAPPED) -> BOOL;
         #[library("qwave.dll")]
         extern fn QOSCloseHandle(QOSHandle: HANDLE) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSCreateHandle(Version: PQOS_VERSION, #[out] QOSHandle: PHANDLE) -> BOOL;
+        extern fn QOSCreateHandle(Version: *const QOS_VERSION, QOSHandle: *mut HANDLE) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSEnumerateFlows(QOSHandle: HANDLE, #[in] #[out] Size: PULONG, #[out] Buffer: PVOID) -> BOOL;
+        extern fn QOSEnumerateFlows(QOSHandle: HANDLE, #[in] #[out] Size: *mut ULONG, Buffer: *mut void) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSNotifyFlow(QOSHandle: HANDLE, FlowId: QOS_FLOWID, Operation: QOS_NOTIFY_FLOW, #[in] #[out] #[opt] Size: PULONG, Buffer: PVOID, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD, #[out] #[opt] Overlapped: LPOVERLAPPED) -> BOOL;
+        extern fn QOSNotifyFlow(QOSHandle: HANDLE, FlowId: QOS_FLOWID, Operation: QOS_NOTIFY_FLOW, #[in] #[out] #[opt] Size: *mut ULONG, Buffer: *mut void, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD, #[opt] Overlapped: *mut OVERLAPPED) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSQueryFlow(QOSHandle: HANDLE, FlowId: QOS_FLOWID, Operation: QOS_QUERY_FLOW, #[in] #[out] Size: PULONG, #[out] Buffer: PVOID, #[opt] Flags: DWORD, #[out] #[opt] Overlapped: LPOVERLAPPED) -> BOOL;
+        extern fn QOSQueryFlow(QOSHandle: HANDLE, FlowId: QOS_FLOWID, Operation: QOS_QUERY_FLOW, #[in] #[out] Size: *mut ULONG, Buffer: *mut void, #[opt] Flags: DWORD, #[opt] Overlapped: *mut OVERLAPPED) -> BOOL;
         #[library("qwave.dll")]
         extern fn QOSRemoveSocketFromFlow(QOSHandle: HANDLE, #[opt] Socket: SOCKET, FlowId: QOS_FLOWID, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSSetFlow(QOSHandle: HANDLE, FlowId: QOS_FLOWID, Operation: QOS_SET_FLOW, Size: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Buffer: PVOID, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD, #[out] #[opt] Overlapped: LPOVERLAPPED) -> BOOL;
+        extern fn QOSSetFlow(QOSHandle: HANDLE, FlowId: QOS_FLOWID, Operation: QOS_SET_FLOW, Size: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Buffer: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD, #[opt] Overlapped: *mut OVERLAPPED) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSStartTrackingClient(QOSHandle: HANDLE, DestAddr: PSOCKADDR, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD) -> BOOL;
+        extern fn QOSStartTrackingClient(QOSHandle: HANDLE, DestAddr: *const SOCKADDR, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD) -> BOOL;
         #[library("qwave.dll")]
-        extern fn QOSStopTrackingClient(QOSHandle: HANDLE, DestAddr: PSOCKADDR, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD) -> BOOL;
+        extern fn QOSStopTrackingClient(QOSHandle: HANDLE, DestAddr: *const SOCKADDR, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: DWORD) -> BOOL;
         type QOS_FLOWID = ULONG;
         struct QOS_FLOWRATE_OUTGOING {
             Bandwidth: UINT64,

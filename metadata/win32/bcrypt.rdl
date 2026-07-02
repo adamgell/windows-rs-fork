@@ -735,7 +735,7 @@ mod Windows {
         const BCRYPT_XTS_AES_ALGORITHM: String = "XTS-AES";
         const BCRYPT_XTS_AES_ALG_HANDLE: BCRYPT_ALG_HANDLE = 897;
         #[library("bcrypt.dll")]
-        extern fn BCryptAddContextFunction(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR, dwPosition: ULONG) -> NTSTATUS;
+        extern fn BCryptAddContextFunction(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR, dwPosition: ULONG) -> NTSTATUS;
         struct BCryptBuffer {
             cbBuffer: ULONG,
             BufferType: ULONG,
@@ -749,27 +749,27 @@ mod Windows {
         #[library("bcrypt.dll")]
         extern fn BCryptCloseAlgorithmProvider(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptConfigureContext(dwTable: ULONG, pszContext: LPCWSTR, pConfig: PCRYPT_CONTEXT_CONFIG) -> NTSTATUS;
+        extern fn BCryptConfigureContext(dwTable: ULONG, pszContext: PCWSTR, pConfig: *const CRYPT_CONTEXT_CONFIG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptConfigureContextFunction(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR, pConfig: PCRYPT_CONTEXT_FUNCTION_CONFIG) -> NTSTATUS;
+        extern fn BCryptConfigureContextFunction(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR, pConfig: *const CRYPT_CONTEXT_FUNCTION_CONFIG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptCreateContext(dwTable: ULONG, pszContext: LPCWSTR, #[opt] pConfig: PCRYPT_CONTEXT_CONFIG) -> NTSTATUS;
+        extern fn BCryptCreateContext(dwTable: ULONG, pszContext: PCWSTR, #[opt] pConfig: *const CRYPT_CONTEXT_CONFIG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptCreateHash(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phHash: *mut BCRYPT_HASH_HANDLE, pbHashObject: PUCHAR, cbHashObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbSecret: PUCHAR, cbSecret: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptCreateHash(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phHash: *mut BCRYPT_HASH_HANDLE, pbHashObject: *mut UCHAR, cbHashObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbSecret: *const UCHAR, cbSecret: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptCreateMultiHash(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phHash: *mut BCRYPT_HASH_HANDLE, nHashes: ULONG, pbHashObject: PUCHAR, cbHashObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] pbSecret: PUCHAR, cbSecret: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptCreateMultiHash(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phHash: *mut BCRYPT_HASH_HANDLE, nHashes: ULONG, pbHashObject: *mut UCHAR, cbHashObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] pbSecret: *const UCHAR, cbSecret: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDecapsulate(hKey: BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbCipherText: PUCHAR, cbCipherText: ULONG, pbSecretKey: PUCHAR, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDecapsulate(hKey: BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbCipherText: *const UCHAR, cbCipherText: ULONG, pbSecretKey: *mut UCHAR, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDecrypt(#[in] #[out] hKey: BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: PUCHAR, cbInput: ULONG, #[in] #[opt] pPaddingInfo: *mut void, pbIV: PUCHAR, cbIV: ULONG, pbOutput: PUCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDecrypt(#[in] #[out] hKey: BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: *const UCHAR, cbInput: ULONG, #[opt] pPaddingInfo: *const void, pbIV: *mut UCHAR, cbIV: ULONG, pbOutput: *mut UCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDeleteContext(dwTable: ULONG, pszContext: LPCWSTR) -> NTSTATUS;
+        extern fn BCryptDeleteContext(dwTable: ULONG, pszContext: PCWSTR) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDeriveKey(hSharedSecret: BCRYPT_SECRET_HANDLE, pwszKDF: LPCWSTR, #[in] #[opt] pParameterList: *mut BCryptBufferDesc, pbDerivedKey: PUCHAR, cbDerivedKey: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDeriveKey(hSharedSecret: BCRYPT_SECRET_HANDLE, pwszKDF: PCWSTR, #[opt] pParameterList: *const BCryptBufferDesc, pbDerivedKey: *mut UCHAR, cbDerivedKey: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDeriveKeyCapi(hHash: BCRYPT_HASH_HANDLE, #[opt] hTargetAlg: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] pbDerivedKey: PUCHAR, cbDerivedKey: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDeriveKeyCapi(hHash: BCRYPT_HASH_HANDLE, #[opt] hTargetAlg: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbDerivedKey: *mut UCHAR, cbDerivedKey: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDeriveKeyPBKDF2(hPrf: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbPassword: PUCHAR, cbPassword: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pbSalt: PUCHAR, cbSalt: ULONG, cIterations: ULONGLONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[out] pbDerivedKey: PUCHAR, cbDerivedKey: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDeriveKeyPBKDF2(hPrf: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbPassword: *const UCHAR, cbPassword: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pbSalt: *const UCHAR, cbSalt: ULONG, cIterations: ULONGLONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] pbDerivedKey: *mut UCHAR, cbDerivedKey: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptDestroyHash(#[in] #[out] hHash: BCRYPT_HASH_HANDLE) -> NTSTATUS;
         #[library("bcrypt.dll")]
@@ -777,83 +777,83 @@ mod Windows {
         #[library("bcrypt.dll")]
         extern fn BCryptDestroySecret(#[in] #[out] hSecret: BCRYPT_SECRET_HANDLE) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDuplicateHash(hHash: BCRYPT_HASH_HANDLE, phNewHash: *mut BCRYPT_HASH_HANDLE, pbHashObject: PUCHAR, cbHashObject: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDuplicateHash(hHash: BCRYPT_HASH_HANDLE, phNewHash: *mut BCRYPT_HASH_HANDLE, pbHashObject: *mut UCHAR, cbHashObject: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptDuplicateKey(hKey: BCRYPT_KEY_HANDLE, phNewKey: *mut BCRYPT_KEY_HANDLE, pbKeyObject: PUCHAR, cbKeyObject: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptDuplicateKey(hKey: BCRYPT_KEY_HANDLE, phNewKey: *mut BCRYPT_KEY_HANDLE, pbKeyObject: *mut UCHAR, cbKeyObject: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptEncapsulate(hKey: BCRYPT_KEY_HANDLE, pbSecretKey: PUCHAR, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, pbCipherText: PUCHAR, cbCipherText: ULONG, pcbCipherText: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptEncapsulate(hKey: BCRYPT_KEY_HANDLE, pbSecretKey: *mut UCHAR, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, pbCipherText: *mut UCHAR, cbCipherText: ULONG, pcbCipherText: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptEncrypt(#[in] #[out] hKey: BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: PUCHAR, cbInput: ULONG, #[in] #[opt] pPaddingInfo: *mut void, pbIV: PUCHAR, cbIV: ULONG, pbOutput: PUCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptEncrypt(#[in] #[out] hKey: BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: *const UCHAR, cbInput: ULONG, #[opt] pPaddingInfo: *const void, pbIV: *mut UCHAR, cbIV: ULONG, pbOutput: *mut UCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptEnumAlgorithms(dwAlgOperations: ULONG, pAlgCount: *mut ULONG, ppAlgList: *mut *mut BCRYPT_ALGORITHM_IDENTIFIER, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptEnumContextFunctionProviders(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_FUNCTION_PROVIDERS) -> NTSTATUS;
+        extern fn BCryptEnumContextFunctionProviders(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_FUNCTION_PROVIDERS) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptEnumContextFunctions(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_FUNCTIONS) -> NTSTATUS;
+        extern fn BCryptEnumContextFunctions(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_FUNCTIONS) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptEnumContexts(dwTable: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXTS) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptEnumProviders(pszAlgId: LPCWSTR, pImplCount: *mut ULONG, ppImplList: *mut *mut BCRYPT_PROVIDER_NAME, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptEnumProviders(pszAlgId: PCWSTR, pImplCount: *mut ULONG, ppImplList: *mut *mut BCRYPT_PROVIDER_NAME, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptEnumRegisteredProviders(#[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_PROVIDERS) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptExportKey(hKey: BCRYPT_KEY_HANDLE, #[opt] hExportKey: BCRYPT_KEY_HANDLE, pszBlobType: LPCWSTR, pbOutput: PUCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptExportKey(hKey: BCRYPT_KEY_HANDLE, #[opt] hExportKey: BCRYPT_KEY_HANDLE, pszBlobType: PCWSTR, pbOutput: *mut UCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptFinalizeKeyPair(#[in] #[out] hKey: BCRYPT_KEY_HANDLE, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptFinishHash(#[in] #[out] hHash: BCRYPT_HASH_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] pbOutput: PUCHAR, cbOutput: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptFinishHash(#[in] #[out] hHash: BCRYPT_HASH_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbOutput: *mut UCHAR, cbOutput: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptFreeBuffer(pvBuffer: PVOID);
+        extern fn BCryptFreeBuffer(pvBuffer: *const void);
         #[library("bcrypt.dll")]
-        extern fn BCryptGenRandom(#[opt] hAlgorithm: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] pbBuffer: PUCHAR, cbBuffer: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptGenRandom(#[opt] hAlgorithm: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbBuffer: *mut UCHAR, cbBuffer: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptGenerateKeyPair(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phKey: *mut BCRYPT_KEY_HANDLE, dwLength: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptGenerateSymmetricKey(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phKey: *mut BCRYPT_KEY_HANDLE, pbKeyObject: PUCHAR, cbKeyObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSecret: PUCHAR, cbSecret: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptGenerateSymmetricKey(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, phKey: *mut BCRYPT_KEY_HANDLE, pbKeyObject: *mut UCHAR, cbKeyObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSecret: *const UCHAR, cbSecret: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptGetFipsAlgorithmMode(pfEnabled: *mut BOOLEAN) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptGetProperty(hObject: BCRYPT_HANDLE, pszProperty: LPCWSTR, pbOutput: PUCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptGetProperty(hObject: BCRYPT_HANDLE, pszProperty: PCWSTR, pbOutput: *mut UCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptHash(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbSecret: PUCHAR, cbSecret: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pbInput: PUCHAR, cbInput: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[out] pbOutput: PUCHAR, cbOutput: ULONG) -> NTSTATUS;
+        extern fn BCryptHash(#[in] #[out] hAlgorithm: BCRYPT_ALG_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbSecret: *const UCHAR, cbSecret: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pbInput: *const UCHAR, cbInput: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] pbOutput: *mut UCHAR, cbOutput: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptHashData(#[in] #[out] hHash: BCRYPT_HASH_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbInput: PUCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptHashData(#[in] #[out] hHash: BCRYPT_HASH_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbInput: *const UCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptImportKey(hAlgorithm: BCRYPT_ALG_HANDLE, #[opt] hImportKey: BCRYPT_KEY_HANDLE, pszBlobType: LPCWSTR, phKey: *mut BCRYPT_KEY_HANDLE, pbKeyObject: PUCHAR, cbKeyObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] pbInput: PUCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptImportKey(hAlgorithm: BCRYPT_ALG_HANDLE, #[opt] hImportKey: BCRYPT_KEY_HANDLE, pszBlobType: PCWSTR, phKey: *mut BCRYPT_KEY_HANDLE, pbKeyObject: *mut UCHAR, cbKeyObject: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] pbInput: *const UCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptImportKeyPair(hAlgorithm: BCRYPT_ALG_HANDLE, #[opt] hImportKey: BCRYPT_KEY_HANDLE, pszBlobType: LPCWSTR, phKey: *mut BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbInput: PUCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptImportKeyPair(hAlgorithm: BCRYPT_ALG_HANDLE, #[opt] hImportKey: BCRYPT_KEY_HANDLE, pszBlobType: PCWSTR, phKey: *mut BCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbInput: *const UCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptKeyDerivation(hKey: BCRYPT_KEY_HANDLE, #[in] #[opt] pParameterList: *mut BCryptBufferDesc, pbDerivedKey: PUCHAR, cbDerivedKey: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptKeyDerivation(hKey: BCRYPT_KEY_HANDLE, #[opt] pParameterList: *const BCryptBufferDesc, pbDerivedKey: *mut UCHAR, cbDerivedKey: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptOpenAlgorithmProvider(phAlgorithm: *mut BCRYPT_ALG_HANDLE, pszAlgId: LPCWSTR, #[opt] pszImplementation: LPCWSTR, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptOpenAlgorithmProvider(phAlgorithm: *mut BCRYPT_ALG_HANDLE, pszAlgId: PCWSTR, #[opt] pszImplementation: PCWSTR, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptProcessMultiOperations(#[in] #[out] hObject: BCRYPT_HANDLE, operationType: BCRYPT_MULTI_OPERATION_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pOperations: PVOID, cbOperations: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptProcessMultiOperations(#[in] #[out] hObject: BCRYPT_HANDLE, operationType: BCRYPT_MULTI_OPERATION_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pOperations: *const void, cbOperations: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptQueryContextConfiguration(dwTable: ULONG, pszContext: LPCWSTR, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_CONFIG) -> NTSTATUS;
+        extern fn BCryptQueryContextConfiguration(dwTable: ULONG, pszContext: PCWSTR, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_CONFIG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptQueryContextFunctionConfiguration(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_FUNCTION_CONFIG) -> NTSTATUS;
+        extern fn BCryptQueryContextFunctionConfiguration(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_CONTEXT_FUNCTION_CONFIG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptQueryContextFunctionProperty(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR, pszProperty: LPCWSTR, #[in] #[out] pcbValue: *mut ULONG, ppbValue: *mut PUCHAR) -> NTSTATUS;
+        extern fn BCryptQueryContextFunctionProperty(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR, pszProperty: PCWSTR, #[in] #[out] pcbValue: *mut ULONG, ppbValue: *mut PUCHAR) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptQueryProviderRegistration(pszProvider: LPCWSTR, dwMode: ULONG, dwInterface: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_PROVIDER_REG) -> NTSTATUS;
+        extern fn BCryptQueryProviderRegistration(pszProvider: PCWSTR, dwMode: ULONG, dwInterface: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_PROVIDER_REG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptRegisterConfigChangeNotify(phEvent: *mut HANDLE) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptRemoveContextFunction(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR) -> NTSTATUS;
+        extern fn BCryptRemoveContextFunction(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptResolveProviders(#[opt] pszContext: LPCWSTR, #[opt] dwInterface: ULONG, #[opt] pszFunction: LPCWSTR, #[opt] pszProvider: LPCWSTR, dwMode: ULONG, dwFlags: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_PROVIDER_REFS) -> NTSTATUS;
+        extern fn BCryptResolveProviders(#[opt] pszContext: PCWSTR, #[opt] dwInterface: ULONG, #[opt] pszFunction: PCWSTR, #[opt] pszProvider: PCWSTR, dwMode: ULONG, dwFlags: ULONG, #[in] #[out] pcbBuffer: *mut ULONG, ppBuffer: *mut PCRYPT_PROVIDER_REFS) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptSecretAgreement(hPrivKey: BCRYPT_KEY_HANDLE, hPubKey: BCRYPT_KEY_HANDLE, phAgreedSecret: *mut BCRYPT_SECRET_HANDLE, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptSetContextFunctionProperty(dwTable: ULONG, pszContext: LPCWSTR, dwInterface: ULONG, pszFunction: LPCWSTR, pszProperty: LPCWSTR, cbValue: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbValue: PUCHAR) -> NTSTATUS;
+        extern fn BCryptSetContextFunctionProperty(dwTable: ULONG, pszContext: PCWSTR, dwInterface: ULONG, pszFunction: PCWSTR, pszProperty: PCWSTR, cbValue: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pbValue: *const UCHAR) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptSetProperty(#[in] #[out] hObject: BCRYPT_HANDLE, pszProperty: LPCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbInput: PUCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptSetProperty(#[in] #[out] hObject: BCRYPT_HANDLE, pszProperty: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbInput: *const UCHAR, cbInput: ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptSignHash(hKey: BCRYPT_KEY_HANDLE, #[in] #[opt] pPaddingInfo: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbInput: PUCHAR, cbInput: ULONG, pbOutput: PUCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptSignHash(hKey: BCRYPT_KEY_HANDLE, #[opt] pPaddingInfo: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbInput: *const UCHAR, cbInput: ULONG, pbOutput: *mut UCHAR, cbOutput: ULONG, pcbResult: *mut ULONG, dwFlags: ULONG) -> NTSTATUS;
         #[library("bcrypt.dll")]
         extern fn BCryptUnregisterConfigChangeNotify(hEvent: HANDLE) -> NTSTATUS;
         #[library("bcrypt.dll")]
-        extern fn BCryptVerifySignature(hKey: BCRYPT_KEY_HANDLE, #[in] #[opt] pPaddingInfo: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHash: PUCHAR, cbHash: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSignature: PUCHAR, cbSignature: ULONG, dwFlags: ULONG) -> NTSTATUS;
+        extern fn BCryptVerifySignature(hKey: BCRYPT_KEY_HANDLE, #[opt] pPaddingInfo: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHash: *const UCHAR, cbHash: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSignature: *const UCHAR, cbSignature: ULONG, dwFlags: ULONG) -> NTSTATUS;
         const CRYPT_ALL_FUNCTIONS: u32 = 1;
         const CRYPT_ALL_PROVIDERS: u32 = 2;
         const CRYPT_ANY: u32 = 4;

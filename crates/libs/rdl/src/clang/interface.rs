@@ -96,7 +96,6 @@ impl Interface {
                 if param_name.is_empty() {
                     param_name = format!("param{param_idx}");
                 }
-                let param_ty = param.ty().to_type(parser);
                 let sal_annotation = extract_param_annotation(&param, parser.tu);
                 let annotation = if sal_annotation.is_annotated() {
                     sal_annotation
@@ -106,6 +105,9 @@ impl Interface {
                         .cloned()
                         .unwrap_or_default()
                 };
+                // Pointer const-ness follows the SAL direction — see ledger #4 in
+                // `docs/crates/windows-rdl.md`.
+                let param_ty = param_metadata_type(&param.ty(), &annotation, parser);
                 param_idx += 1;
                 params.push(Param {
                     name: param_name,

@@ -48,23 +48,23 @@ mod Windows {
             fn TxEnableScrollBar(&self, fuSBFlags: INT, fuArrowflags: INT) -> BOOL;
             fn TxSetScrollRange(&self, fnBar: INT, nMinPos: LONG, nMaxPos: INT, fRedraw: BOOL) -> BOOL;
             fn TxSetScrollPos(&self, fnBar: INT, nPos: INT, fRedraw: BOOL) -> BOOL;
-            fn TxInvalidateRect(&self, prc: LPCRECT, fMode: BOOL);
+            fn TxInvalidateRect(&self, prc: *const RECT, fMode: BOOL);
             fn TxViewChange(&self, fUpdate: BOOL);
             fn TxCreateCaret(&self, hbmp: HBITMAP, xWidth: INT, yHeight: INT) -> BOOL;
             fn TxShowCaret(&self, fShow: BOOL) -> BOOL;
             fn TxSetCaretPos(&self, x: INT, y: INT) -> BOOL;
             fn TxSetTimer(&self, idTimer: UINT, uTimeout: UINT) -> BOOL;
             fn TxKillTimer(&self, idTimer: UINT);
-            fn TxScrollWindowEx(&self, dx: INT, dy: INT, lprcScroll: LPCRECT, lprcClip: LPCRECT, hrgnUpdate: HRGN, lprcUpdate: LPRECT, fuScroll: UINT);
+            fn TxScrollWindowEx(&self, dx: INT, dy: INT, lprcScroll: *const RECT, lprcClip: *const RECT, hrgnUpdate: HRGN, lprcUpdate: *mut RECT, fuScroll: UINT);
             fn TxSetCapture(&self, fCapture: BOOL);
             fn TxSetFocus(&self);
             fn TxSetCursor(&self, hcur: HCURSOR, fText: BOOL);
-            fn TxScreenToClient(&self, lppt: LPPOINT) -> BOOL;
-            fn TxClientToScreen(&self, lppt: LPPOINT) -> BOOL;
+            fn TxScreenToClient(&self, lppt: *mut POINT) -> BOOL;
+            fn TxClientToScreen(&self, lppt: *mut POINT) -> BOOL;
             fn TxActivate(&self, plOldState: *mut LONG) -> HRESULT;
             fn TxDeactivate(&self, lNewState: LONG) -> HRESULT;
-            fn TxGetClientRect(&self, prc: LPRECT) -> HRESULT;
-            fn TxGetViewInset(&self, prc: LPRECT) -> HRESULT;
+            fn TxGetClientRect(&self, prc: *mut RECT) -> HRESULT;
+            fn TxGetViewInset(&self, prc: *mut RECT) -> HRESULT;
             fn TxGetCharFormat(&self, ppCF: *const *const CHARFORMATW) -> HRESULT;
             fn TxGetParaFormat(&self, ppPF: *const *const PARAFORMAT) -> HRESULT;
             fn TxGetSysColor(&self, nIndex: i32) -> COLORREF;
@@ -73,7 +73,7 @@ mod Windows {
             fn TxGetScrollBars(&self, pdwScrollBar: *mut DWORD) -> HRESULT;
             fn TxGetPasswordChar(&self, pch: *mut TCHAR) -> HRESULT;
             fn TxGetAcceleratorPos(&self, pcp: *mut LONG) -> HRESULT;
-            fn TxGetExtent(&self, lpExtent: LPSIZEL) -> HRESULT;
+            fn TxGetExtent(&self, lpExtent: *mut SIZE) -> HRESULT;
             fn OnTxCharFormatChange(&self, pCF: *const CHARFORMATW) -> HRESULT;
             fn OnTxParaFormatChange(&self, pPF: *const PARAFORMAT) -> HRESULT;
             fn TxGetPropertyBits(&self, dwMask: DWORD, pdwBits: *mut DWORD) -> HRESULT;
@@ -93,24 +93,24 @@ mod Windows {
             fn TxFreeTextServicesNotification(&self);
             fn TxGetEditStyle(&self, dwItem: DWORD, pdwData: *mut DWORD) -> HRESULT;
             fn TxGetWindowStyles(&self, pdwStyle: *mut DWORD, pdwExStyle: *mut DWORD) -> HRESULT;
-            fn TxShowDropCaret(&self, fShow: BOOL, hdc: HDC, prc: LPCRECT) -> HRESULT;
+            fn TxShowDropCaret(&self, fShow: BOOL, hdc: HDC, prc: *const RECT) -> HRESULT;
             fn TxDestroyCaret(&self) -> HRESULT;
             fn TxGetHorzExtent(&self, plHorzExtent: *mut LONG) -> HRESULT;
         }
         #[no_guid]
         interface ITextServices: IUnknown {
             fn TxSendMessage(&self, msg: UINT, wparam: WPARAM, lparam: LPARAM, plresult: *mut LRESULT) -> HRESULT;
-            fn TxDraw(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcBounds: LPCRECTL, lprcWBounds: LPCRECTL, lprcUpdate: LPRECT, pfnContinue: *mut u8, dwContinue: DWORD, lViewId: LONG) -> HRESULT;
+            fn TxDraw(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcBounds: *const RECTL, lprcWBounds: *const RECTL, lprcUpdate: *mut RECT, pfnContinue: *mut u8, dwContinue: DWORD, lViewId: LONG) -> HRESULT;
             fn TxGetHScroll(&self, plMin: *mut LONG, plMax: *mut LONG, plPos: *mut LONG, plPage: *mut LONG, pfEnabled: *mut BOOL) -> HRESULT;
             fn TxGetVScroll(&self, plMin: *mut LONG, plMax: *mut LONG, plPos: *mut LONG, plPage: *mut LONG, pfEnabled: *mut BOOL) -> HRESULT;
-            fn OnTxSetCursor(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcClient: LPCRECT, x: INT, y: INT) -> HRESULT;
-            fn TxQueryHitPoint(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcClient: LPCRECT, x: INT, y: INT, pHitResult: *mut DWORD) -> HRESULT;
-            fn OnTxInPlaceActivate(&self, prcClient: LPCRECT) -> HRESULT;
+            fn OnTxSetCursor(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcClient: *const RECT, x: INT, y: INT) -> HRESULT;
+            fn TxQueryHitPoint(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *mut void, ptd: *mut DVTARGETDEVICE, hdcDraw: HDC, hicTargetDev: HDC, lprcClient: *const RECT, x: INT, y: INT, pHitResult: *mut DWORD) -> HRESULT;
+            fn OnTxInPlaceActivate(&self, prcClient: *const RECT) -> HRESULT;
             fn OnTxInPlaceDeactivate(&self) -> HRESULT;
             fn OnTxUIActivate(&self) -> HRESULT;
             fn OnTxUIDeactivate(&self) -> HRESULT;
             fn TxGetText(&self, pbstrText: *mut BSTR) -> HRESULT;
-            fn TxSetText(&self, pszText: LPCWSTR) -> HRESULT;
+            fn TxSetText(&self, pszText: PCWSTR) -> HRESULT;
             fn TxGetCurTargetX(&self, param0: *mut LONG) -> HRESULT;
             fn TxGetBaseLinePos(&self, param0: *mut LONG) -> HRESULT;
             fn TxGetNaturalSize(&self, dwAspect: DWORD, hdcDraw: HDC, hicTargetDev: HDC, ptd: *mut DVTARGETDEVICE, dwMode: DWORD, psizelExtent: *const SIZEL, pwidth: *mut LONG, pheight: *mut LONG) -> HRESULT;
@@ -121,7 +121,7 @@ mod Windows {
         #[no_guid]
         interface ITextServices2: ITextServices {
             fn TxGetNaturalSize2(&self, dwAspect: DWORD, hdcDraw: HDC, hicTargetDev: HDC, ptd: *mut DVTARGETDEVICE, dwMode: DWORD, psizelExtent: *const SIZEL, pwidth: *mut LONG, pheight: *mut LONG, pascent: *mut LONG) -> HRESULT;
-            fn TxDrawD2D(&self, pRenderTarget: ID2D1RenderTarget, lprcBounds: LPCRECTL, lprcUpdate: LPRECT, lViewId: LONG) -> HRESULT;
+            fn TxDrawD2D(&self, pRenderTarget: ID2D1RenderTarget, lprcBounds: *const RECTL, lprcUpdate: *mut RECT, lViewId: LONG) -> HRESULT;
         }
         extern fn PCreateTextServices(punkOuter: IUnknown, pITextHost: ITextHost, ppUnk: *mut IUnknown) -> HRESULT;
         extern fn PShutdownTextServices(pTextServices: IUnknown) -> HRESULT;

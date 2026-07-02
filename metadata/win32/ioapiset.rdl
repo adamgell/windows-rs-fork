@@ -4,22 +4,26 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn CancelIo(hFile: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn CancelIoEx(hFile: HANDLE, #[opt] lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn CancelIoEx(hFile: HANDLE, #[opt] lpOverlapped: *const OVERLAPPED) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn CancelSynchronousIo(hThread: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn CreateIoCompletionPort(FileHandle: HANDLE, #[opt] ExistingCompletionPort: HANDLE, CompletionKey: ULONG_PTR, NumberOfConcurrentThreads: DWORD) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn DeviceIoControl(hDevice: HANDLE, dwIoControlCode: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpInBuffer: LPVOID, nInBufferSize: DWORD, lpOutBuffer: LPVOID, nOutBufferSize: DWORD, #[out] #[opt] lpBytesReturned: LPDWORD, #[in] #[out] #[opt] lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn DeviceIoControl(hDevice: HANDLE, dwIoControlCode: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpInBuffer: *const void, nInBufferSize: DWORD, lpOutBuffer: *mut void, nOutBufferSize: DWORD, #[opt] lpBytesReturned: *mut DWORD, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetOverlappedResult(hFile: HANDLE, lpOverlapped: LPOVERLAPPED, #[out] lpNumberOfBytesTransferred: LPDWORD, bWait: BOOL) -> BOOL;
+        extern fn GetOverlappedResult(hFile: HANDLE, lpOverlapped: *const OVERLAPPED, lpNumberOfBytesTransferred: *mut DWORD, bWait: BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetOverlappedResultEx(hFile: HANDLE, lpOverlapped: LPOVERLAPPED, #[out] lpNumberOfBytesTransferred: LPDWORD, dwMilliseconds: DWORD, bAlertable: BOOL) -> BOOL;
+        extern fn GetOverlappedResultEx(hFile: HANDLE, lpOverlapped: *const OVERLAPPED, lpNumberOfBytesTransferred: *mut DWORD, dwMilliseconds: DWORD, bAlertable: BOOL) -> BOOL;
+        #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn GetQueuedCompletionStatus(CompletionPort: HANDLE, #[out] lpNumberOfBytesTransferred: LPDWORD, #[out] lpCompletionKey: PULONG_PTR, lpOverlapped: *mut LPOVERLAPPED, dwMilliseconds: DWORD) -> BOOL;
+        extern fn GetQueuedCompletionStatus(CompletionPort: HANDLE, lpNumberOfBytesTransferred: *mut DWORD, lpCompletionKey: *mut u64, lpOverlapped: *mut LPOVERLAPPED, dwMilliseconds: DWORD) -> BOOL;
+        #[arch(X86)]
         #[library("KERNEL32.dll")]
-        extern fn GetQueuedCompletionStatusEx(CompletionPort: HANDLE, lpCompletionPortEntries: LPOVERLAPPED_ENTRY, ulCount: ULONG, #[out] ulNumEntriesRemoved: PULONG, dwMilliseconds: DWORD, fAlertable: BOOL) -> BOOL;
+        extern fn GetQueuedCompletionStatus(CompletionPort: HANDLE, lpNumberOfBytesTransferred: *mut DWORD, lpCompletionKey: *mut u32, lpOverlapped: *mut LPOVERLAPPED, dwMilliseconds: DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn PostQueuedCompletionStatus(CompletionPort: HANDLE, dwNumberOfBytesTransferred: DWORD, dwCompletionKey: ULONG_PTR, #[opt] lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern fn GetQueuedCompletionStatusEx(CompletionPort: HANDLE, lpCompletionPortEntries: *mut OVERLAPPED_ENTRY, ulCount: ULONG, ulNumEntriesRemoved: *mut ULONG, dwMilliseconds: DWORD, fAlertable: BOOL) -> BOOL;
+        #[library("KERNEL32.dll")]
+        extern fn PostQueuedCompletionStatus(CompletionPort: HANDLE, dwNumberOfBytesTransferred: DWORD, dwCompletionKey: ULONG_PTR, #[opt] lpOverlapped: *const OVERLAPPED) -> BOOL;
     }
 }

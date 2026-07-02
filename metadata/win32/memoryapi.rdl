@@ -1,25 +1,37 @@
 #[win32]
 mod Windows {
     mod Win32 {
+        #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn AllocateUserPhysicalPages(hProcess: HANDLE, #[in] #[out] NumberOfPages: PULONG_PTR, PageArray: PULONG_PTR) -> BOOL;
+        extern fn AllocateUserPhysicalPages(hProcess: HANDLE, #[in] #[out] NumberOfPages: *mut u64, PageArray: *mut u64) -> BOOL;
+        #[arch(X86)]
+        #[library("KERNEL32.dll")]
+        extern fn AllocateUserPhysicalPages(hProcess: HANDLE, #[in] #[out] NumberOfPages: *mut u32, PageArray: *mut u32) -> BOOL;
+        #[arch(X64 | Arm64)]
         #[library("")]
-        extern fn AllocateUserPhysicalPages2(ObjectHandle: HANDLE, #[in] #[out] NumberOfPages: PULONG_PTR, #[out] PageArray: PULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] ExtendedParameters: PMEM_EXTENDED_PARAMETER, ExtendedParameterCount: ULONG) -> BOOL;
+        extern fn AllocateUserPhysicalPages2(ObjectHandle: HANDLE, #[in] #[out] NumberOfPages: *mut u64, PageArray: *mut u64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ExtendedParameterCount: ULONG) -> BOOL;
+        #[arch(X86)]
+        #[library("")]
+        extern fn AllocateUserPhysicalPages2(ObjectHandle: HANDLE, #[in] #[out] NumberOfPages: *mut u32, PageArray: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ExtendedParameterCount: ULONG) -> BOOL;
+        #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn AllocateUserPhysicalPagesNuma(hProcess: HANDLE, #[in] #[out] NumberOfPages: PULONG_PTR, PageArray: PULONG_PTR, nndPreferred: DWORD) -> BOOL;
+        extern fn AllocateUserPhysicalPagesNuma(hProcess: HANDLE, #[in] #[out] NumberOfPages: *mut u64, PageArray: *mut u64, nndPreferred: DWORD) -> BOOL;
+        #[arch(X86)]
+        #[library("KERNEL32.dll")]
+        extern fn AllocateUserPhysicalPagesNuma(hProcess: HANDLE, #[in] #[out] NumberOfPages: *mut u32, PageArray: *mut u32, nndPreferred: DWORD) -> BOOL;
         extern fn BAD_MEMORY_CALLBACK_ROUTINE();
         #[library("")]
-        extern fn CreateFileMapping2(File: HANDLE, #[in] #[opt] SecurityAttributes: *mut SECURITY_ATTRIBUTES, DesiredAccess: ULONG, PageProtection: ULONG, AllocationAttributes: ULONG, MaximumSize: ULONG64, #[opt] Name: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> HANDLE;
+        extern fn CreateFileMapping2(File: HANDLE, #[opt] SecurityAttributes: *const SECURITY_ATTRIBUTES, DesiredAccess: ULONG, PageProtection: ULONG, AllocationAttributes: ULONG, MaximumSize: ULONG64, #[opt] Name: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateFileMappingFromApp(hFile: HANDLE, #[opt] SecurityAttributes: PSECURITY_ATTRIBUTES, PageProtection: ULONG, MaximumSize: ULONG64, #[opt] Name: PCWSTR) -> HANDLE;
+        extern fn CreateFileMappingFromApp(hFile: HANDLE, #[opt] SecurityAttributes: *const SECURITY_ATTRIBUTES, PageProtection: ULONG, MaximumSize: ULONG64, #[opt] Name: PCWSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateFileMappingNumaW(hFile: HANDLE, #[opt] lpFileMappingAttributes: LPSECURITY_ATTRIBUTES, flProtect: DWORD, dwMaximumSizeHigh: DWORD, dwMaximumSizeLow: DWORD, #[opt] lpName: LPCWSTR, nndPreferred: DWORD) -> HANDLE;
+        extern fn CreateFileMappingNumaW(hFile: HANDLE, #[opt] lpFileMappingAttributes: *const SECURITY_ATTRIBUTES, flProtect: DWORD, dwMaximumSizeHigh: DWORD, dwMaximumSizeLow: DWORD, #[opt] lpName: PCWSTR, nndPreferred: DWORD) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn CreateFileMappingW(hFile: HANDLE, #[opt] lpFileMappingAttributes: LPSECURITY_ATTRIBUTES, flProtect: DWORD, dwMaximumSizeHigh: DWORD, dwMaximumSizeLow: DWORD, #[opt] lpName: LPCWSTR) -> HANDLE;
+        extern fn CreateFileMappingW(hFile: HANDLE, #[opt] lpFileMappingAttributes: *const SECURITY_ATTRIBUTES, flProtect: DWORD, dwMaximumSizeHigh: DWORD, dwMaximumSizeLow: DWORD, #[opt] lpName: PCWSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
         extern fn CreateMemoryResourceNotification(NotificationType: MEMORY_RESOURCE_NOTIFICATION_TYPE) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn DiscardVirtualMemory(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] VirtualAddress: PVOID, Size: SIZE_T) -> DWORD;
+        extern fn DiscardVirtualMemory(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] VirtualAddress: *mut void, Size: SIZE_T) -> DWORD;
         const FILE_CACHE_MAX_HARD_DISABLE: u32 = 2;
         const FILE_CACHE_MAX_HARD_ENABLE: u32 = 1;
         const FILE_CACHE_MIN_HARD_DISABLE: u32 = 8;
@@ -33,45 +45,53 @@ mod Windows {
         const FILE_MAP_TARGETS_INVALID: u32 = 1073741824;
         const FILE_MAP_WRITE: u32 = 2;
         #[library("KERNEL32.dll")]
-        extern fn FlushViewOfFile(lpBaseAddress: LPCVOID, dwNumberOfBytesToFlush: SIZE_T) -> BOOL;
+        extern fn FlushViewOfFile(lpBaseAddress: *const void, dwNumberOfBytesToFlush: SIZE_T) -> BOOL;
+        #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn FreeUserPhysicalPages(hProcess: HANDLE, #[in] #[out] NumberOfPages: PULONG_PTR, PageArray: PULONG_PTR) -> BOOL;
+        extern fn FreeUserPhysicalPages(hProcess: HANDLE, #[in] #[out] NumberOfPages: *mut u64, PageArray: *const u64) -> BOOL;
+        #[arch(X86)]
+        #[library("KERNEL32.dll")]
+        extern fn FreeUserPhysicalPages(hProcess: HANDLE, #[in] #[out] NumberOfPages: *mut u32, PageArray: *const u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetLargePageMinimum() -> SIZE_T;
         #[library("KERNEL32.dll")]
-        extern fn GetMemoryErrorHandlingCapabilities(#[out] Capabilities: PULONG) -> BOOL;
+        extern fn GetMemoryErrorHandlingCapabilities(Capabilities: *mut ULONG) -> BOOL;
         #[library("")]
         extern fn GetMemoryNumaClosestInitiatorNode(TargetNodeNumber: ULONG, InitiatorNodeNumber: *mut ULONG) -> BOOL;
         #[library("")]
         extern fn GetMemoryNumaPerformanceInformation(NodeNumber: ULONG, DataType: UCHAR, PerfInfo: *mut *mut WIN32_MEMORY_NUMA_PERFORMANCE_INFORMATION_OUTPUT) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessWorkingSetSize(hProcess: HANDLE, #[out] lpMinimumWorkingSetSize: PSIZE_T, #[out] lpMaximumWorkingSetSize: PSIZE_T) -> BOOL;
+        extern fn GetProcessWorkingSetSize(hProcess: HANDLE, lpMinimumWorkingSetSize: *mut ULONG_PTR, lpMaximumWorkingSetSize: *mut ULONG_PTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessWorkingSetSizeEx(hProcess: HANDLE, #[out] lpMinimumWorkingSetSize: PSIZE_T, #[out] lpMaximumWorkingSetSize: PSIZE_T, #[out] Flags: PDWORD) -> BOOL;
+        extern fn GetProcessWorkingSetSizeEx(hProcess: HANDLE, lpMinimumWorkingSetSize: *mut ULONG_PTR, lpMaximumWorkingSetSize: *mut ULONG_PTR, Flags: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetSystemFileCacheSize(#[out] lpMinimumFileCacheSize: PSIZE_T, #[out] lpMaximumFileCacheSize: PSIZE_T, #[out] lpFlags: PDWORD) -> BOOL;
+        extern fn GetSystemFileCacheSize(lpMinimumFileCacheSize: *mut ULONG_PTR, lpMaximumFileCacheSize: *mut ULONG_PTR, lpFlags: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetWriteWatch(dwFlags: DWORD, lpBaseAddress: PVOID, dwRegionSize: SIZE_T, lpAddresses: *mut PVOID, #[in] #[out] #[opt] lpdwCount: *mut ULONG_PTR, #[out] #[opt] lpdwGranularity: LPDWORD) -> UINT;
+        extern fn GetWriteWatch(dwFlags: DWORD, lpBaseAddress: *const void, dwRegionSize: SIZE_T, lpAddresses: *mut PVOID, #[in] #[out] #[opt] lpdwCount: *mut ULONG_PTR, #[opt] lpdwGranularity: *mut DWORD) -> UINT;
         const MEHC_PATROL_SCRUBBER_PRESENT: u32 = 1;
         #[repr(i32)]
         enum MEMORY_RESOURCE_NOTIFICATION_TYPE {
             LowMemoryResourceNotification = 0,
             HighMemoryResourceNotification = 1,
         }
+        #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn MapUserPhysicalPages(VirtualAddress: PVOID, NumberOfPages: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: PULONG_PTR) -> BOOL;
+        extern fn MapUserPhysicalPages(VirtualAddress: *const void, NumberOfPages: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u64) -> BOOL;
+        #[arch(X86)]
+        #[library("KERNEL32.dll")]
+        extern fn MapUserPhysicalPages(VirtualAddress: *const void, NumberOfPages: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn MapViewOfFile(hFileMappingObject: HANDLE, dwDesiredAccess: DWORD, dwFileOffsetHigh: DWORD, dwFileOffsetLow: DWORD, dwNumberOfBytesToMap: SIZE_T) -> LPVOID;
         #[library("")]
-        extern fn MapViewOfFile3(FileMapping: HANDLE, #[opt] Process: HANDLE, #[opt] BaseAddress: PVOID, Offset: ULONG64, ViewSize: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
+        extern fn MapViewOfFile3(FileMapping: HANDLE, #[opt] Process: HANDLE, #[opt] BaseAddress: *const void, Offset: ULONG64, ViewSize: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
         #[library("")]
-        extern fn MapViewOfFile3FromApp(FileMapping: HANDLE, #[opt] Process: HANDLE, #[opt] BaseAddress: PVOID, Offset: ULONG64, ViewSize: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
+        extern fn MapViewOfFile3FromApp(FileMapping: HANDLE, #[opt] Process: HANDLE, #[opt] BaseAddress: *const void, Offset: ULONG64, ViewSize: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
         #[library("KERNEL32.dll")]
-        extern fn MapViewOfFileEx(hFileMappingObject: HANDLE, dwDesiredAccess: DWORD, dwFileOffsetHigh: DWORD, dwFileOffsetLow: DWORD, dwNumberOfBytesToMap: SIZE_T, #[opt] lpBaseAddress: LPVOID) -> LPVOID;
+        extern fn MapViewOfFileEx(hFileMappingObject: HANDLE, dwDesiredAccess: DWORD, dwFileOffsetHigh: DWORD, dwFileOffsetLow: DWORD, dwNumberOfBytesToMap: SIZE_T, #[opt] lpBaseAddress: *const void) -> LPVOID;
         #[library("KERNEL32.dll")]
         extern fn MapViewOfFileFromApp(hFileMappingObject: HANDLE, DesiredAccess: ULONG, FileOffset: ULONG64, NumberOfBytesToMap: SIZE_T) -> PVOID;
         #[library("")]
-        extern fn MapViewOfFileNuma2(FileMappingHandle: HANDLE, ProcessHandle: HANDLE, Offset: ULONG64, #[opt] BaseAddress: PVOID, ViewSize: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, PreferredNode: ULONG) -> PVOID;
+        extern fn MapViewOfFileNuma2(FileMappingHandle: HANDLE, ProcessHandle: HANDLE, Offset: ULONG64, #[opt] BaseAddress: *const void, ViewSize: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, PreferredNode: ULONG) -> PVOID;
         #[repr(i32)]
         enum OFFER_PRIORITY {
             VmOfferPriorityVeryLow = 1,
@@ -80,35 +100,35 @@ mod Windows {
             VmOfferPriorityNormal = 4,
         }
         #[library("KERNEL32.dll")]
-        extern fn OfferVirtualMemory(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] VirtualAddress: PVOID, Size: SIZE_T, Priority: OFFER_PRIORITY) -> DWORD;
+        extern fn OfferVirtualMemory(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] VirtualAddress: *mut void, Size: SIZE_T, Priority: OFFER_PRIORITY) -> DWORD;
         #[library("")]
         extern fn OpenDedicatedMemoryPartition(Partition: HANDLE, DedicatedMemoryTypeId: ULONG64, DesiredAccess: ACCESS_MASK, InheritHandle: BOOL) -> HANDLE;
         #[library("")]
         extern fn OpenFileMappingFromApp(DesiredAccess: ULONG, InheritHandle: BOOL, Name: PCWSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn OpenFileMappingW(dwDesiredAccess: DWORD, bInheritHandle: BOOL, lpName: LPCWSTR) -> HANDLE;
+        extern fn OpenFileMappingW(dwDesiredAccess: DWORD, bInheritHandle: BOOL, lpName: PCWSTR) -> HANDLE;
         extern fn PBAD_MEMORY_CALLBACK_ROUTINE();
         type PWIN32_MEMORY_RANGE_ENTRY = *mut WIN32_MEMORY_RANGE_ENTRY;
         #[library("KERNEL32.dll")]
-        extern fn PrefetchVirtualMemory(hProcess: HANDLE, NumberOfEntries: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: PWIN32_MEMORY_RANGE_ENTRY, Flags: ULONG) -> BOOL;
+        extern fn PrefetchVirtualMemory(hProcess: HANDLE, NumberOfEntries: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const WIN32_MEMORY_RANGE_ENTRY, Flags: ULONG) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn QueryMemoryResourceNotification(ResourceNotificationHandle: HANDLE, #[out] ResourceState: PBOOL) -> BOOL;
+        extern fn QueryMemoryResourceNotification(ResourceNotificationHandle: HANDLE, ResourceState: *mut BOOL) -> BOOL;
         #[library("")]
-        extern fn QueryPartitionInformation(Partition: HANDLE, PartitionInformationClass: WIN32_MEMORY_PARTITION_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[in] #[out] PartitionInformation: PVOID, PartitionInformationLength: ULONG) -> BOOL;
+        extern fn QueryPartitionInformation(Partition: HANDLE, PartitionInformationClass: WIN32_MEMORY_PARTITION_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[in] #[out] PartitionInformation: *mut void, PartitionInformationLength: ULONG) -> BOOL;
         #[library("")]
-        extern fn QueryVirtualMemoryInformation(Process: HANDLE, VirtualAddress: *const void, MemoryInformationClass: WIN32_MEMORY_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[out] MemoryInformation: PVOID, MemoryInformationSize: SIZE_T, #[out] #[opt] ReturnSize: PSIZE_T) -> BOOL;
+        extern fn QueryVirtualMemoryInformation(Process: HANDLE, VirtualAddress: *const void, MemoryInformationClass: WIN32_MEMORY_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] MemoryInformation: *mut void, MemoryInformationSize: SIZE_T, #[opt] ReturnSize: *mut ULONG_PTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ReadProcessMemory(hProcess: HANDLE, lpBaseAddress: LPCVOID, lpBuffer: LPVOID, nSize: SIZE_T, #[opt] lpNumberOfBytesRead: *mut SIZE_T) -> BOOL;
+        extern fn ReadProcessMemory(hProcess: HANDLE, lpBaseAddress: *const void, lpBuffer: *mut void, nSize: SIZE_T, #[opt] lpNumberOfBytesRead: *mut SIZE_T) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn ReclaimVirtualMemory(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddress: *const void, Size: SIZE_T) -> DWORD;
         #[library("KERNEL32.dll")]
         extern fn RegisterBadMemoryNotification(Callback: PBAD_MEMORY_CALLBACK_ROUTINE) -> PVOID;
         #[library("KERNEL32.dll")]
-        extern fn ResetWriteWatch(lpBaseAddress: LPVOID, dwRegionSize: SIZE_T) -> UINT;
+        extern fn ResetWriteWatch(lpBaseAddress: *const void, dwRegionSize: SIZE_T) -> UINT;
         #[library("")]
-        extern fn SetProcessValidCallTargets(hProcess: HANDLE, VirtualAddress: PVOID, RegionSize: SIZE_T, NumberOfOffsets: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] OffsetInformation: PCFG_CALL_TARGET_INFO) -> BOOL;
+        extern fn SetProcessValidCallTargets(hProcess: HANDLE, VirtualAddress: *const void, RegionSize: SIZE_T, NumberOfOffsets: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] OffsetInformation: *mut CFG_CALL_TARGET_INFO) -> BOOL;
         #[library("")]
-        extern fn SetProcessValidCallTargetsForMappedView(Process: HANDLE, VirtualAddress: PVOID, RegionSize: SIZE_T, NumberOfOffsets: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] OffsetInformation: PCFG_CALL_TARGET_INFO, Section: HANDLE, ExpectedFileOffset: ULONG64) -> BOOL;
+        extern fn SetProcessValidCallTargetsForMappedView(Process: HANDLE, VirtualAddress: *const void, RegionSize: SIZE_T, NumberOfOffsets: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] OffsetInformation: *mut CFG_CALL_TARGET_INFO, Section: HANDLE, ExpectedFileOffset: ULONG64) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetProcessWorkingSetSize(hProcess: HANDLE, dwMinimumWorkingSetSize: SIZE_T, dwMaximumWorkingSetSize: SIZE_T) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -116,45 +136,45 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetSystemFileCacheSize(MinimumFileCacheSize: SIZE_T, MaximumFileCacheSize: SIZE_T, Flags: DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn UnmapViewOfFile(lpBaseAddress: LPCVOID) -> BOOL;
+        extern fn UnmapViewOfFile(lpBaseAddress: *const void) -> BOOL;
         #[library("")]
-        extern fn UnmapViewOfFile2(Process: HANDLE, BaseAddress: PVOID, UnmapFlags: ULONG) -> BOOL;
+        extern fn UnmapViewOfFile2(Process: HANDLE, BaseAddress: *const void, UnmapFlags: ULONG) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn UnmapViewOfFileEx(BaseAddress: PVOID, UnmapFlags: ULONG) -> BOOL;
+        extern fn UnmapViewOfFileEx(BaseAddress: *const void, UnmapFlags: ULONG) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn UnregisterBadMemoryNotification(RegistrationHandle: PVOID) -> BOOL;
+        extern fn UnregisterBadMemoryNotification(RegistrationHandle: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn VirtualAlloc(#[opt] lpAddress: LPVOID, dwSize: SIZE_T, flAllocationType: DWORD, flProtect: DWORD) -> LPVOID;
+        extern fn VirtualAlloc(#[opt] lpAddress: *const void, dwSize: SIZE_T, flAllocationType: DWORD, flProtect: DWORD) -> LPVOID;
         #[library("")]
-        extern fn VirtualAlloc2(#[opt] Process: HANDLE, #[opt] BaseAddress: PVOID, Size: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
+        extern fn VirtualAlloc2(#[opt] Process: HANDLE, #[opt] BaseAddress: *const void, Size: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
         #[library("")]
-        extern fn VirtualAlloc2FromApp(#[opt] Process: HANDLE, #[opt] BaseAddress: PVOID, Size: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
+        extern fn VirtualAlloc2FromApp(#[opt] Process: HANDLE, #[opt] BaseAddress: *const void, Size: SIZE_T, AllocationType: ULONG, PageProtection: ULONG, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] #[in] #[out] #[opt] ExtendedParameters: *mut MEM_EXTENDED_PARAMETER, ParameterCount: ULONG) -> PVOID;
         #[library("KERNEL32.dll")]
-        extern fn VirtualAllocEx(hProcess: HANDLE, #[opt] lpAddress: LPVOID, dwSize: SIZE_T, flAllocationType: DWORD, flProtect: DWORD) -> LPVOID;
+        extern fn VirtualAllocEx(hProcess: HANDLE, #[opt] lpAddress: *const void, dwSize: SIZE_T, flAllocationType: DWORD, flProtect: DWORD) -> LPVOID;
         #[library("KERNEL32.dll")]
-        extern fn VirtualAllocExNuma(hProcess: HANDLE, #[opt] lpAddress: LPVOID, dwSize: SIZE_T, flAllocationType: DWORD, flProtect: DWORD, nndPreferred: DWORD) -> LPVOID;
+        extern fn VirtualAllocExNuma(hProcess: HANDLE, #[opt] lpAddress: *const void, dwSize: SIZE_T, flAllocationType: DWORD, flProtect: DWORD, nndPreferred: DWORD) -> LPVOID;
         #[library("")]
-        extern fn VirtualAllocFromApp(#[opt] BaseAddress: PVOID, Size: SIZE_T, AllocationType: ULONG, Protection: ULONG) -> PVOID;
+        extern fn VirtualAllocFromApp(#[opt] BaseAddress: *const void, Size: SIZE_T, AllocationType: ULONG, Protection: ULONG) -> PVOID;
         #[library("KERNEL32.dll")]
-        extern fn VirtualFree(lpAddress: LPVOID, dwSize: SIZE_T, dwFreeType: DWORD) -> BOOL;
+        extern fn VirtualFree(lpAddress: *mut void, dwSize: SIZE_T, dwFreeType: DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn VirtualFreeEx(hProcess: HANDLE, lpAddress: LPVOID, dwSize: SIZE_T, dwFreeType: DWORD) -> BOOL;
+        extern fn VirtualFreeEx(hProcess: HANDLE, lpAddress: *mut void, dwSize: SIZE_T, dwFreeType: DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn VirtualLock(lpAddress: LPVOID, dwSize: SIZE_T) -> BOOL;
+        extern fn VirtualLock(lpAddress: *const void, dwSize: SIZE_T) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn VirtualProtect(lpAddress: LPVOID, dwSize: SIZE_T, flNewProtect: DWORD, #[out] lpflOldProtect: PDWORD) -> BOOL;
+        extern fn VirtualProtect(lpAddress: *const void, dwSize: SIZE_T, flNewProtect: DWORD, lpflOldProtect: *mut DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn VirtualProtectEx(hProcess: HANDLE, lpAddress: LPVOID, dwSize: SIZE_T, flNewProtect: DWORD, #[out] lpflOldProtect: PDWORD) -> BOOL;
+        extern fn VirtualProtectEx(hProcess: HANDLE, lpAddress: *const void, dwSize: SIZE_T, flNewProtect: DWORD, lpflOldProtect: *mut DWORD) -> BOOL;
         #[library("")]
-        extern fn VirtualProtectFromApp(Address: PVOID, Size: SIZE_T, NewProtection: ULONG, #[out] OldProtection: PULONG) -> BOOL;
+        extern fn VirtualProtectFromApp(Address: *const void, Size: SIZE_T, NewProtection: ULONG, OldProtection: *mut ULONG) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn VirtualQuery(#[opt] lpAddress: LPCVOID, lpBuffer: PMEMORY_BASIC_INFORMATION, dwLength: SIZE_T) -> SIZE_T;
+        extern fn VirtualQuery(#[opt] lpAddress: *const void, lpBuffer: *mut MEMORY_BASIC_INFORMATION, dwLength: SIZE_T) -> SIZE_T;
         #[library("KERNEL32.dll")]
-        extern fn VirtualQueryEx(hProcess: HANDLE, #[opt] lpAddress: LPCVOID, lpBuffer: PMEMORY_BASIC_INFORMATION, dwLength: SIZE_T) -> SIZE_T;
+        extern fn VirtualQueryEx(hProcess: HANDLE, #[opt] lpAddress: *const void, lpBuffer: *mut MEMORY_BASIC_INFORMATION, dwLength: SIZE_T) -> SIZE_T;
         #[library("KERNEL32.dll")]
-        extern fn VirtualUnlock(lpAddress: LPVOID, dwSize: SIZE_T) -> BOOL;
+        extern fn VirtualUnlock(lpAddress: *const void, dwSize: SIZE_T) -> BOOL;
         #[library("")]
-        extern fn VirtualUnlockEx(#[opt] Process: HANDLE, Address: LPVOID, Size: SIZE_T) -> BOOL;
+        extern fn VirtualUnlockEx(#[opt] Process: HANDLE, Address: *const void, Size: SIZE_T) -> BOOL;
         #[repr(i32)]
         enum WIN32_MEMORY_INFORMATION_CLASS {
             MemoryRegionInfo = 0,
@@ -219,6 +239,6 @@ mod Windows {
             CommitSize: SIZE_T,
         }
         #[library("KERNEL32.dll")]
-        extern fn WriteProcessMemory(hProcess: HANDLE, lpBaseAddress: LPVOID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpBuffer: LPCVOID, nSize: SIZE_T, #[opt] lpNumberOfBytesWritten: *mut SIZE_T) -> BOOL;
+        extern fn WriteProcessMemory(hProcess: HANDLE, lpBaseAddress: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpBuffer: *const void, nSize: SIZE_T, #[opt] lpNumberOfBytesWritten: *mut SIZE_T) -> BOOL;
     }
 }

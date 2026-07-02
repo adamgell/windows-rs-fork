@@ -143,13 +143,17 @@ impl Fn {
             if name.is_empty() {
                 name = format!("param{param_idx}");
             }
-            let ty = child.ty().to_type(parser);
             let sal_annotation = extract_param_annotation(&child, parser.tu);
             let annotation = if sal_annotation.is_annotated() {
                 sal_annotation
             } else {
                 midl_annotations.get(param_idx).cloned().unwrap_or_default()
             };
+            // Pointer const-ness follows the SAL direction (`_In_`/`_Reserved_` →
+            // `*const`, `_Out_`/`_Inout_` → `*mut`), overriding the C typedef's own
+            // mutability; named read-only pointer aliases are unwrapped to the raw
+            // `*const` they spell. See ledger #4 in `docs/crates/windows-rdl.md`.
+            let ty = param_metadata_type(&child.ty(), &annotation, parser);
             param_idx += 1;
             params.push(Param {
                 name,

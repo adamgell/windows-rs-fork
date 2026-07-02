@@ -22,8 +22,8 @@ mod Windows {
             #[special]
             fn SetDefaultTabStop(&self, Value: f32) -> HRESULT;
             fn New(&self) -> HRESULT;
-            fn Open(&self, #[in] pVar: *mut VARIANT, Flags: i32, CodePage: i32) -> HRESULT;
-            fn Save(&self, #[in] pVar: *mut VARIANT, Flags: i32, CodePage: i32) -> HRESULT;
+            fn Open(&self, pVar: *const VARIANT, Flags: i32, CodePage: i32) -> HRESULT;
+            fn Save(&self, pVar: *const VARIANT, Flags: i32, CodePage: i32) -> HRESULT;
             fn Freeze(&self, #[retval] pCount: *mut i32) -> HRESULT;
             fn Unfreeze(&self, #[retval] pCount: *mut i32) -> HRESULT;
             fn BeginEditCollection(&self) -> HRESULT;
@@ -193,7 +193,7 @@ mod Windows {
             #[special]
             fn GetName(&self, #[retval] pbstr: *mut BSTR) -> HRESULT;
             #[special]
-            fn SetName(&self, bstr: BSTR) -> HRESULT;
+            fn SetName(&self, bstr: *const OLECHAR) -> HRESULT;
             #[special]
             fn GetOutline(&self, #[retval] pValue: *mut i32) -> HRESULT;
             #[special]
@@ -455,7 +455,7 @@ mod Windows {
             #[special]
             fn GetText(&self, #[retval] pbstr: *mut BSTR) -> HRESULT;
             #[special]
-            fn SetText(&self, bstr: BSTR) -> HRESULT;
+            fn SetText(&self, bstr: *const OLECHAR) -> HRESULT;
             #[special]
             fn GetChar(&self, #[retval] pChar: *mut i32) -> HRESULT;
             #[special]
@@ -500,20 +500,20 @@ mod Windows {
             fn Move(&self, Unit: i32, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
             fn MoveStart(&self, Unit: i32, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
             fn MoveEnd(&self, Unit: i32, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn MoveWhile(&self, #[in] Cset: *mut VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn MoveStartWhile(&self, #[in] Cset: *mut VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn MoveEndWhile(&self, #[in] Cset: *mut VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn MoveUntil(&self, #[in] Cset: *mut VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn MoveStartUntil(&self, #[in] Cset: *mut VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn MoveEndUntil(&self, #[in] Cset: *mut VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn FindText(&self, bstr: BSTR, Count: i32, Flags: i32, #[retval] pLength: *mut i32) -> HRESULT;
-            fn FindTextStart(&self, bstr: BSTR, Count: i32, Flags: i32, #[retval] pLength: *mut i32) -> HRESULT;
-            fn FindTextEnd(&self, bstr: BSTR, Count: i32, Flags: i32, #[retval] pLength: *mut i32) -> HRESULT;
+            fn MoveWhile(&self, Cset: *const VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
+            fn MoveStartWhile(&self, Cset: *const VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
+            fn MoveEndWhile(&self, Cset: *const VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
+            fn MoveUntil(&self, Cset: *const VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
+            fn MoveStartUntil(&self, Cset: *const VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
+            fn MoveEndUntil(&self, Cset: *const VARIANT, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
+            fn FindText(&self, bstr: *const OLECHAR, Count: i32, Flags: i32, #[retval] pLength: *mut i32) -> HRESULT;
+            fn FindTextStart(&self, bstr: *const OLECHAR, Count: i32, Flags: i32, #[retval] pLength: *mut i32) -> HRESULT;
+            fn FindTextEnd(&self, bstr: *const OLECHAR, Count: i32, Flags: i32, #[retval] pLength: *mut i32) -> HRESULT;
             fn Delete(&self, Unit: i32, Count: i32, #[retval] pDelta: *mut i32) -> HRESULT;
             fn Cut(&self, pVar: *mut VARIANT) -> HRESULT;
             fn Copy(&self, pVar: *mut VARIANT) -> HRESULT;
-            fn Paste(&self, #[in] pVar: *mut VARIANT, Format: i32) -> HRESULT;
-            fn CanPaste(&self, #[in] pVar: *mut VARIANT, Format: i32, #[retval] pValue: *mut i32) -> HRESULT;
+            fn Paste(&self, pVar: *const VARIANT, Format: i32) -> HRESULT;
+            fn CanPaste(&self, pVar: *const VARIANT, Format: i32, #[retval] pValue: *mut i32) -> HRESULT;
             fn CanEdit(&self, #[retval] pValue: *mut i32) -> HRESULT;
             fn ChangeCase(&self, Type: i32) -> HRESULT;
             fn GetPoint(&self, Type: i32, px: *mut i32, py: *mut i32) -> HRESULT;
@@ -558,7 +558,7 @@ mod Windows {
             #[special]
             fn GetURL(&self, #[retval] pbstr: *mut BSTR) -> HRESULT;
             #[special]
-            fn SetURL(&self, bstr: BSTR) -> HRESULT;
+            fn SetURL(&self, bstr: *const OLECHAR) -> HRESULT;
             fn AddSubrange(&self, cp1: i32, cp2: i32, Activate: i32) -> HRESULT;
             fn BuildUpMath(&self, Flags: i32) -> HRESULT;
             fn DeleteSubrange(&self, cpFirst: i32, cpLim: i32) -> HRESULT;
@@ -576,11 +576,11 @@ mod Windows {
             fn SetActiveSubrange(&self, cpAnchor: i32, cpActive: i32) -> HRESULT;
             fn SetDropCap(&self, cLine: i32, Position: i32) -> HRESULT;
             fn SetProperty(&self, Type: i32, Value: i32) -> HRESULT;
-            fn SetText2(&self, Flags: i32, bstr: BSTR) -> HRESULT;
+            fn SetText2(&self, Flags: i32, bstr: *const OLECHAR) -> HRESULT;
             fn UnicodeToHex(&self) -> HRESULT;
             fn SetInlineObject(&self, Type: i32, Align: i32, Char: i32, Char1: i32, Char2: i32, Count: i32, TeXStyle: i32, cCol: i32) -> HRESULT;
-            fn GetMathFunctionType(&self, bstr: BSTR, pValue: *mut i32) -> HRESULT;
-            fn InsertImage(&self, width: i32, height: i32, ascent: i32, Type: i32, bstrAltText: BSTR, pStream: IStream) -> HRESULT;
+            fn GetMathFunctionType(&self, bstr: *const OLECHAR, pValue: *mut i32) -> HRESULT;
+            fn InsertImage(&self, width: i32, height: i32, ascent: i32, Type: i32, bstrAltText: *const OLECHAR, pStream: IStream) -> HRESULT;
         }
         #[guid(0xc241f5ef_7206_11d8_a2c7_00a0d1d6c6b3)]
         interface ITextRow: IDispatch {
@@ -680,7 +680,7 @@ mod Windows {
             fn MoveDown(&self, Unit: i32, Count: i32, Extend: i32, #[retval] pDelta: *mut i32) -> HRESULT;
             fn HomeKey(&self, Unit: i32, Extend: i32, #[retval] pDelta: *mut i32) -> HRESULT;
             fn EndKey(&self, Unit: i32, Extend: i32, #[retval] pDelta: *mut i32) -> HRESULT;
-            fn TypeText(&self, bstr: BSTR) -> HRESULT;
+            fn TypeText(&self, bstr: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xc241f5e1_7206_11d8_a2c7_00a0d1d6c6b3)]
         interface ITextSelection2: ITextRange2 {}
@@ -703,7 +703,7 @@ mod Windows {
             fn GetText(&self, Flags: i32, #[retval] pbstr: *mut BSTR) -> HRESULT;
             fn SetFormattedText(&self, pUnk: IUnknown) -> HRESULT;
             fn SetProperty(&self, Type: i32, Value: i32) -> HRESULT;
-            fn SetText(&self, Flags: i32, bstr: BSTR) -> HRESULT;
+            fn SetText(&self, Flags: i32, bstr: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x8cc497c5_a1df_11ce_8098_00aa0047be5d)]
         interface ITextStoryRanges: IDispatch {
@@ -721,20 +721,20 @@ mod Windows {
             fn Item(&self, Index: i32, #[retval] ppRange: *mut ITextRange2) -> HRESULT;
             #[special]
             fn GetCount(&self, #[retval] pCount: *mut i32) -> HRESULT;
-            fn Add(&self, bstr: BSTR) -> HRESULT;
+            fn Add(&self, bstr: *const OLECHAR) -> HRESULT;
             fn Append(&self, pRange: ITextRange2, iString: i32) -> HRESULT;
             fn Cat2(&self, iString: i32) -> HRESULT;
-            fn CatTop2(&self, bstr: BSTR) -> HRESULT;
+            fn CatTop2(&self, bstr: *const OLECHAR) -> HRESULT;
             fn DeleteRange(&self, pRange: ITextRange2) -> HRESULT;
             fn EncodeFunction(&self, Type: i32, Align: i32, Char: i32, Char1: i32, Char2: i32, Count: i32, TeXStyle: i32, cCol: i32, pRange: ITextRange2) -> HRESULT;
             fn GetCch(&self, iString: i32, pcch: *mut i32) -> HRESULT;
             fn InsertNullStr(&self, iString: i32) -> HRESULT;
             fn MoveBoundary(&self, iString: i32, cch: i32) -> HRESULT;
-            fn PrefixTop(&self, bstr: BSTR) -> HRESULT;
+            fn PrefixTop(&self, bstr: *const OLECHAR) -> HRESULT;
             fn Remove(&self, iString: i32, cString: i32) -> HRESULT;
             fn SetFormattedText(&self, pRangeD: ITextRange2, pRangeS: ITextRange2) -> HRESULT;
             fn SetOpCp(&self, iString: i32, cp: i32) -> HRESULT;
-            fn SuffixTop(&self, bstr: BSTR, pRange: ITextRange2) -> HRESULT;
+            fn SuffixTop(&self, bstr: *const OLECHAR, pRange: ITextRange2) -> HRESULT;
             fn Swap(&self) -> HRESULT;
         }
         #[repr(i32)]

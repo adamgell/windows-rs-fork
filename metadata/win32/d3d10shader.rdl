@@ -2,9 +2,9 @@
 mod Windows {
     mod Win32 {
         #[library("d3d10.dll")]
-        extern fn D3D10CompileShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCSTR, SrcDataSize: SIZE_T, #[opt] pFileName: LPCSTR, #[opt] pDefines: *const D3D10_SHADER_MACRO, #[opt] pInclude: LPD3D10INCLUDE, pFunctionName: LPCSTR, pProfile: LPCSTR, Flags: UINT, ppShader: *mut ID3D10Blob, #[opt] ppErrorMsgs: *mut ID3D10Blob) -> HRESULT;
+        extern fn D3D10CompileShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: PCSTR, SrcDataSize: SIZE_T, #[opt] pFileName: PCSTR, #[opt] pDefines: *const D3D10_SHADER_MACRO, #[opt] pInclude: ID3DInclude, pFunctionName: PCSTR, pProfile: PCSTR, Flags: UINT, ppShader: *mut ID3D10Blob, #[opt] ppErrorMsgs: *mut ID3D10Blob) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10DisassembleShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pShader: *const void, BytecodeLength: SIZE_T, EnableColorCode: BOOL, #[opt] pComments: LPCSTR, ppDisassembly: *mut ID3D10Blob) -> HRESULT;
+        extern fn D3D10DisassembleShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pShader: *const void, BytecodeLength: SIZE_T, EnableColorCode: BOOL, #[opt] pComments: PCSTR, ppDisassembly: *mut ID3D10Blob) -> HRESULT;
         #[library("d3d10.dll")]
         extern fn D3D10GetGeometryShaderProfile(pDevice: ID3D10Device) -> LPCSTR;
         #[library("d3d10.dll")]
@@ -20,7 +20,7 @@ mod Windows {
         #[library("d3d10.dll")]
         extern fn D3D10GetVertexShaderProfile(pDevice: ID3D10Device) -> LPCSTR;
         #[library("d3d10.dll")]
-        extern fn D3D10PreprocessShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: LPCSTR, SrcDataSize: SIZE_T, #[opt] pFileName: LPCSTR, #[opt] pDefines: *const D3D10_SHADER_MACRO, #[opt] pInclude: LPD3D10INCLUDE, ppShaderText: *mut ID3D10Blob, #[opt] ppErrorMsgs: *mut ID3D10Blob) -> HRESULT;
+        extern fn D3D10PreprocessShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pSrcData: PCSTR, SrcDataSize: SIZE_T, #[opt] pFileName: PCSTR, #[opt] pDefines: *const D3D10_SHADER_MACRO, #[opt] pInclude: ID3DInclude, ppShaderText: *mut ID3D10Blob, #[opt] ppErrorMsgs: *mut ID3D10Blob) -> HRESULT;
         #[library("d3d10.dll")]
         extern fn D3D10ReflectShader(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pShaderBytecode: *const void, BytecodeLength: SIZE_T, ppReflector: *mut ID3D10ShaderReflection) -> HRESULT;
         const D3D10_ALL_RESOURCES_BOUND: u32 = 2097152;
@@ -142,7 +142,7 @@ mod Windows {
             fn Release(&self) -> ULONG;
             fn GetDesc(&self, pDesc: *mut D3D10_SHADER_DESC) -> HRESULT;
             fn GetConstantBufferByIndex(&self, Index: UINT) -> ID3D10ShaderReflectionConstantBuffer;
-            fn GetConstantBufferByName(&self, Name: LPCSTR) -> ID3D10ShaderReflectionConstantBuffer;
+            fn GetConstantBufferByName(&self, Name: PCSTR) -> ID3D10ShaderReflectionConstantBuffer;
             fn GetResourceBindingDesc(&self, ResourceIndex: UINT, pDesc: *mut D3D10_SHADER_INPUT_BIND_DESC) -> HRESULT;
             fn GetInputParameterDesc(&self, ParameterIndex: UINT, pDesc: *mut D3D10_SIGNATURE_PARAMETER_DESC) -> HRESULT;
             fn GetOutputParameterDesc(&self, ParameterIndex: UINT, pDesc: *mut D3D10_SIGNATURE_PARAMETER_DESC) -> HRESULT;
@@ -151,13 +151,13 @@ mod Windows {
         interface ID3D10ShaderReflectionConstantBuffer {
             fn GetDesc(&self, pDesc: *mut D3D10_SHADER_BUFFER_DESC) -> HRESULT;
             fn GetVariableByIndex(&self, Index: UINT) -> ID3D10ShaderReflectionVariable;
-            fn GetVariableByName(&self, Name: LPCSTR) -> ID3D10ShaderReflectionVariable;
+            fn GetVariableByName(&self, Name: PCSTR) -> ID3D10ShaderReflectionVariable;
         }
         #[guid(0xc530ad7d_9b16_4395_a979_ba2ecff83add)]
         interface ID3D10ShaderReflectionType {
             fn GetDesc(&self, pDesc: *mut D3D10_SHADER_TYPE_DESC) -> HRESULT;
             fn GetMemberTypeByIndex(&self, Index: UINT) -> ID3D10ShaderReflectionType;
-            fn GetMemberTypeByName(&self, Name: LPCSTR) -> ID3D10ShaderReflectionType;
+            fn GetMemberTypeByName(&self, Name: PCSTR) -> ID3D10ShaderReflectionType;
             fn GetMemberTypeName(&self, Index: UINT) -> LPCSTR;
         }
         #[guid(0x1bf63c95_2650_405d_99c1_3636bd1da0a1)]

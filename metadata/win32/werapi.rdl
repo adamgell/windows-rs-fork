@@ -363,7 +363,7 @@ mod Windows {
         #[library("wer.dll")]
         extern "C" fn WerFreeString(pwszStr: PCWSTR);
         #[library("KERNEL32.dll")]
-        extern fn WerGetFlags(hProcess: HANDLE, #[out] pdwFlags: PDWORD) -> HRESULT;
+        extern fn WerGetFlags(hProcess: HANDLE, pdwFlags: *mut DWORD) -> HRESULT;
         #[library("KERNEL32.dll")]
         extern fn WerRegisterAdditionalProcess(processId: DWORD, captureExtraInfoForThreadId: DWORD) -> HRESULT;
         #[library("KERNEL32.dll")]
@@ -375,25 +375,25 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn WerRegisterFile(pwzFile: PCWSTR, regFileType: WER_REGISTER_FILE_TYPE, dwFlags: DWORD) -> HRESULT;
         #[library("KERNEL32.dll")]
-        extern fn WerRegisterMemoryBlock(pvAddress: PVOID, dwSize: DWORD) -> HRESULT;
+        extern fn WerRegisterMemoryBlock(pvAddress: *const void, dwSize: DWORD) -> HRESULT;
         #[library("KERNEL32.dll")]
-        extern fn WerRegisterRuntimeExceptionModule(pwszOutOfProcessCallbackDll: PCWSTR, pContext: PVOID) -> HRESULT;
+        extern fn WerRegisterRuntimeExceptionModule(pwszOutOfProcessCallbackDll: PCWSTR, pContext: *const void) -> HRESULT;
         #[library("wer.dll")]
         extern fn WerRemoveExcludedApplication(pwzExeName: PCWSTR, bAllUsers: BOOL) -> HRESULT;
         #[library("wer.dll")]
-        extern fn WerReportAddDump(hReportHandle: HREPORT, hProcess: HANDLE, #[opt] hThread: HANDLE, dumpType: WER_DUMP_TYPE, #[opt] pExceptionParam: PWER_EXCEPTION_INFORMATION, #[opt] pDumpCustomOptions: PWER_DUMP_CUSTOM_OPTIONS, dwFlags: DWORD) -> HRESULT;
+        extern fn WerReportAddDump(hReportHandle: HREPORT, hProcess: HANDLE, #[opt] hThread: HANDLE, dumpType: WER_DUMP_TYPE, #[opt] pExceptionParam: *const WER_EXCEPTION_INFORMATION, #[opt] pDumpCustomOptions: *const WER_DUMP_CUSTOM_OPTIONS, dwFlags: DWORD) -> HRESULT;
         #[library("wer.dll")]
         extern fn WerReportAddFile(hReportHandle: HREPORT, pwzPath: PCWSTR, repFileType: WER_FILE_TYPE, dwFileFlags: DWORD) -> HRESULT;
         #[library("wer.dll")]
         extern fn WerReportCloseHandle(hReportHandle: HREPORT) -> HRESULT;
         #[library("wer.dll")]
-        extern fn WerReportCreate(pwzEventType: PCWSTR, repType: WER_REPORT_TYPE, #[opt] pReportInformation: PWER_REPORT_INFORMATION, phReportHandle: *mut HREPORT) -> HRESULT;
+        extern fn WerReportCreate(pwzEventType: PCWSTR, repType: WER_REPORT_TYPE, #[opt] pReportInformation: *const WER_REPORT_INFORMATION, phReportHandle: *mut HREPORT) -> HRESULT;
         #[library("wer.dll")]
         extern fn WerReportSetParameter(hReportHandle: HREPORT, dwparamID: DWORD, #[opt] pwzName: PCWSTR, pwzValue: PCWSTR) -> HRESULT;
         #[library("wer.dll")]
         extern fn WerReportSetUIOption(hReportHandle: HREPORT, repUITypeID: WER_REPORT_UI, pwzValue: PCWSTR) -> HRESULT;
         #[library("wer.dll")]
-        extern fn WerReportSubmit(hReportHandle: HREPORT, consent: WER_CONSENT, dwFlags: DWORD, #[out] #[opt] pSubmitResult: PWER_SUBMIT_RESULT) -> HRESULT;
+        extern fn WerReportSubmit(hReportHandle: HREPORT, consent: WER_CONSENT, dwFlags: DWORD, #[opt] pSubmitResult: *mut WER_SUBMIT_RESULT) -> HRESULT;
         #[library("KERNEL32.dll")]
         extern fn WerSetFlags(dwFlags: DWORD) -> HRESULT;
         #[library("")]
@@ -409,17 +409,17 @@ mod Windows {
         #[library("wer.dll")]
         extern "C" fn WerStoreGetSizeOnDisk(hReportStore: HREPORTSTORE, pqwSizeInBytes: *mut ULONGLONG) -> HRESULT;
         #[library("wer.dll")]
-        extern "C" fn WerStoreOpen(repStoreType: REPORT_STORE_TYPES, #[out] phReportStore: PHREPORTSTORE) -> HRESULT;
+        extern "C" fn WerStoreOpen(repStoreType: REPORT_STORE_TYPES, phReportStore: *mut PVOID) -> HRESULT;
         #[library("wer.dll")]
         extern "C" fn WerStorePurge() -> HRESULT;
         #[library("wer.dll")]
-        extern "C" fn WerStoreQueryReportMetadataV1(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, #[out] pReportMetadata: PWER_REPORT_METADATA_V1) -> HRESULT;
+        extern "C" fn WerStoreQueryReportMetadataV1(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, pReportMetadata: *mut WER_REPORT_METADATA_V1) -> HRESULT;
         #[library("wer.dll")]
-        extern "C" fn WerStoreQueryReportMetadataV2(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, #[out] pReportMetadata: PWER_REPORT_METADATA_V2) -> HRESULT;
+        extern "C" fn WerStoreQueryReportMetadataV2(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, pReportMetadata: *mut WER_REPORT_METADATA_V2) -> HRESULT;
         #[library("wer.dll")]
-        extern "C" fn WerStoreQueryReportMetadataV3(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, #[out] pReportMetadata: PWER_REPORT_METADATA_V3) -> HRESULT;
+        extern "C" fn WerStoreQueryReportMetadataV3(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, pReportMetadata: *mut WER_REPORT_METADATA_V3) -> HRESULT;
         #[library("wer.dll")]
-        extern "C" fn WerStoreUploadReport(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, dwFlags: DWORD, #[out] #[opt] pSubmitResult: PWER_SUBMIT_RESULT) -> HRESULT;
+        extern "C" fn WerStoreUploadReport(hReportStore: HREPORTSTORE, pszReportKey: PCWSTR, dwFlags: DWORD, #[opt] pSubmitResult: *mut WER_SUBMIT_RESULT) -> HRESULT;
         #[library("KERNEL32.dll")]
         extern fn WerUnregisterAdditionalProcess(processId: DWORD) -> HRESULT;
         #[library("KERNEL32.dll")]
@@ -431,8 +431,8 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn WerUnregisterFile(pwzFilePath: PCWSTR) -> HRESULT;
         #[library("KERNEL32.dll")]
-        extern fn WerUnregisterMemoryBlock(pvAddress: PVOID) -> HRESULT;
+        extern fn WerUnregisterMemoryBlock(pvAddress: *const void) -> HRESULT;
         #[library("KERNEL32.dll")]
-        extern fn WerUnregisterRuntimeExceptionModule(pwszOutOfProcessCallbackDll: PCWSTR, pContext: PVOID) -> HRESULT;
+        extern fn WerUnregisterRuntimeExceptionModule(pwszOutOfProcessCallbackDll: PCWSTR, pContext: *const void) -> HRESULT;
     }
 }

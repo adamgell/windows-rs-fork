@@ -17,8 +17,8 @@ mod Windows {
             #[special]
             fn get_Count(&self, #[retval] plCount: *mut LONG) -> HRESULT;
             fn GetValueByIndex(&self, lIndex: i32, szName: *mut BSTR, lCount: *mut i32, dLast: *mut f64, dAverage: *mut f64, dStdDev: *mut f64, dMin: *mut f64, dMax: *mut f64) -> HRESULT;
-            fn GetValueByName(&self, szName: BSTR, lIndex: *mut i32, lCount: *mut i32, dLast: *mut f64, dAverage: *mut f64, dStdDev: *mut f64, dMin: *mut f64, dMax: *mut f64) -> HRESULT;
-            fn GetIndex(&self, szName: BSTR, lCreate: i32, plIndex: *mut i32) -> HRESULT;
+            fn GetValueByName(&self, szName: *const OLECHAR, lIndex: *mut i32, lCount: *mut i32, dLast: *mut f64, dAverage: *mut f64, dStdDev: *mut f64, dMin: *mut f64, dMax: *mut f64) -> HRESULT;
+            fn GetIndex(&self, szName: *const OLECHAR, lCreate: i32, plIndex: *mut i32) -> HRESULT;
             fn AddValue(&self, lIndex: i32, dValue: f64) -> HRESULT;
         }
         #[guid(0x56a868b3_0ad4_11ce_b03a_0020af0ba770)]
@@ -101,7 +101,7 @@ mod Windows {
         }
         #[guid(0x56a868ba_0ad4_11ce_b03a_0020af0ba770)]
         interface IFilterInfo: IDispatch {
-            fn FindPin(&self, strPinID: BSTR, ppUnk: *mut IDispatch) -> HRESULT;
+            fn FindPin(&self, strPinID: *const OLECHAR, ppUnk: *mut IDispatch) -> HRESULT;
             #[special]
             fn get_Name(&self, #[retval] strName: *mut BSTR) -> HRESULT;
             #[special]
@@ -115,7 +115,7 @@ mod Windows {
             #[special]
             fn get_Filename(&self, #[retval] pstrFilename: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Filename(&self, strFilename: BSTR) -> HRESULT;
+            fn put_Filename(&self, strFilename: *const OLECHAR) -> HRESULT;
         }
         const IID_IAMCollection: GUID = 0x56a868b9_0ad4_11ce_b03a_0020af0ba770;
         const IID_IAMStats: GUID = 0xbc9bcf80_dcd2_11d2_abf6_00a0c905f375;
@@ -139,8 +139,8 @@ mod Windows {
             fn Pause(&self) -> HRESULT;
             fn Stop(&self) -> HRESULT;
             fn GetState(&self, msTimeout: LONG, pfs: *mut OAFilterState) -> HRESULT;
-            fn RenderFile(&self, strFilename: BSTR) -> HRESULT;
-            fn AddSourceFilter(&self, strFilename: BSTR, ppUnk: *mut IDispatch) -> HRESULT;
+            fn RenderFile(&self, strFilename: *const OLECHAR) -> HRESULT;
+            fn AddSourceFilter(&self, strFilename: *const OLECHAR, ppUnk: *mut IDispatch) -> HRESULT;
             #[special]
             fn get_FilterCollection(&self, #[retval] ppUnk: *mut IDispatch) -> HRESULT;
             #[special]
@@ -218,8 +218,8 @@ mod Windows {
         }
         #[guid(0x56a868b7_0ad4_11ce_b03a_0020af0ba770)]
         interface IQueueCommand: IUnknown {
-            fn InvokeAtStreamTime(&self, pCmd: *mut IDeferredCommand, time: REFTIME, #[in] iid: *mut GUID, dispidMethod: i32, wFlags: i16, cArgs: i32, #[in] pDispParams: *mut VARIANT, #[in] #[out] pvarResult: *mut VARIANT, puArgErr: *mut i16) -> HRESULT;
-            fn InvokeAtPresentationTime(&self, pCmd: *mut IDeferredCommand, time: REFTIME, #[in] iid: *mut GUID, dispidMethod: i32, wFlags: i16, cArgs: i32, #[in] pDispParams: *mut VARIANT, #[in] #[out] pvarResult: *mut VARIANT, puArgErr: *mut i16) -> HRESULT;
+            fn InvokeAtStreamTime(&self, pCmd: *mut IDeferredCommand, time: REFTIME, iid: *const GUID, dispidMethod: i32, wFlags: i16, cArgs: i32, pDispParams: *const VARIANT, #[in] #[out] pvarResult: *mut VARIANT, puArgErr: *mut i16) -> HRESULT;
+            fn InvokeAtPresentationTime(&self, pCmd: *mut IDeferredCommand, time: REFTIME, iid: *const GUID, dispidMethod: i32, wFlags: i16, cArgs: i32, pDispParams: *const VARIANT, #[in] #[out] pvarResult: *mut VARIANT, puArgErr: *mut i16) -> HRESULT;
         }
         #[guid(0x56a868bb_0ad4_11ce_b03a_0020af0ba770)]
         interface IRegFilterInfo: IDispatch {
@@ -230,7 +230,7 @@ mod Windows {
         #[guid(0x56a868b4_0ad4_11ce_b03a_0020af0ba770)]
         interface IVideoWindow: IDispatch {
             #[special]
-            fn put_Caption(&self, strCaption: BSTR) -> HRESULT;
+            fn put_Caption(&self, strCaption: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Caption(&self, #[retval] strCaption: *mut BSTR) -> HRESULT;
             #[special]

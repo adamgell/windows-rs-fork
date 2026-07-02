@@ -60,7 +60,7 @@ mod Windows {
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
         const MO_QUEUE_TOKEN: String = "QUEUE";
         #[library("mqrt.dll")]
-        extern fn MQADsPathToFormatName(lpwcsADsPath: LPCWSTR, #[out] lpwcsFormatName: LPWSTR, #[in] #[out] lpdwFormatNameLength: LPDWORD) -> HRESULT;
+        extern fn MQADsPathToFormatName(lpwcsADsPath: PCWSTR, #[out] lpwcsFormatName: PWSTR, #[in] #[out] lpdwFormatNameLength: *mut DWORD) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQBeginTransaction(ppTransaction: *mut ITransaction) -> HRESULT;
         const MQCERT_REGISTER_ALWAYS: u32 = 1;
@@ -94,35 +94,35 @@ mod Windows {
             MQCONN_OUT_OF_MEMORY = -2147483635,
         }
         #[library("mqrt.dll")]
-        extern fn MQCreateCursor(hQueue: QUEUEHANDLE, #[out] phCursor: PHANDLE) -> HRESULT;
+        extern fn MQCreateCursor(hQueue: QUEUEHANDLE, phCursor: *mut HANDLE) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQCreateQueue(#[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[in] #[out] pQueueProps: *mut MQQUEUEPROPS, #[out] #[opt] lpwcsFormatName: LPWSTR, #[in] #[out] lpdwFormatNameLength: LPDWORD) -> HRESULT;
+        extern fn MQCreateQueue(#[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[in] #[out] pQueueProps: *mut MQQUEUEPROPS, #[out] #[opt] lpwcsFormatName: PWSTR, #[in] #[out] lpdwFormatNameLength: *mut DWORD) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQDeleteQueue(lpwcsFormatName: LPCWSTR) -> HRESULT;
+        extern fn MQDeleteQueue(lpwcsFormatName: PCWSTR) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQFreeMemory(pvMemory: PVOID);
+        extern fn MQFreeMemory(pvMemory: *const void);
         #[library("mqrt.dll")]
         extern fn MQFreeSecurityContext(hSecurityContext: HANDLE);
         #[library("mqrt.dll")]
-        extern fn MQGetMachineProperties(#[opt] lpwcsMachineName: LPCWSTR, #[opt] pguidMachineId: *const GUID, #[in] #[out] pQMProps: *mut MQQMPROPS) -> HRESULT;
+        extern fn MQGetMachineProperties(#[opt] lpwcsMachineName: PCWSTR, #[opt] pguidMachineId: *const GUID, #[in] #[out] pQMProps: *mut MQQMPROPS) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQGetOverlappedResult(lpOverlapped: LPOVERLAPPED) -> HRESULT;
+        extern fn MQGetOverlappedResult(lpOverlapped: *const OVERLAPPED) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQGetPrivateComputerInformation(#[opt] lpwcsComputerName: LPCWSTR, #[in] #[out] pPrivateProps: *mut MQPRIVATEPROPS) -> HRESULT;
+        extern fn MQGetPrivateComputerInformation(#[opt] lpwcsComputerName: PCWSTR, #[in] #[out] pPrivateProps: *mut MQPRIVATEPROPS) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQGetQueueProperties(lpwcsFormatName: LPCWSTR, #[in] #[out] pQueueProps: *mut MQQUEUEPROPS) -> HRESULT;
+        extern fn MQGetQueueProperties(lpwcsFormatName: PCWSTR, #[in] #[out] pQueueProps: *mut MQQUEUEPROPS) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQGetQueueSecurity(lpwcsFormatName: LPCWSTR, RequestedInformation: SECURITY_INFORMATION, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] pSecurityDescriptor: PSECURITY_DESCRIPTOR, nLength: DWORD, #[out] lpnLengthNeeded: LPDWORD) -> HRESULT;
+        extern fn MQGetQueueSecurity(lpwcsFormatName: PCWSTR, RequestedInformation: SECURITY_INFORMATION, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] pSecurityDescriptor: PSECURITY_DESCRIPTOR, nLength: DWORD, lpnLengthNeeded: *mut DWORD) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQGetSecurityContext(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] lpCertBuffer: PVOID, dwCertBufferLength: DWORD, phSecurityContext: *mut HANDLE) -> HRESULT;
+        extern fn MQGetSecurityContext(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] lpCertBuffer: *const void, dwCertBufferLength: DWORD, phSecurityContext: *mut HANDLE) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQGetSecurityContextEx(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] lpCertBuffer: PVOID, dwCertBufferLength: DWORD, phSecurityContext: *mut HANDLE) -> HRESULT;
+        extern fn MQGetSecurityContextEx(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] lpCertBuffer: *const void, dwCertBufferLength: DWORD, phSecurityContext: *mut HANDLE) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQHandleToFormatName(hQueue: QUEUEHANDLE, #[out] lpwcsFormatName: LPWSTR, #[in] #[out] lpdwFormatNameLength: LPDWORD) -> HRESULT;
+        extern fn MQHandleToFormatName(hQueue: QUEUEHANDLE, #[out] lpwcsFormatName: PWSTR, #[in] #[out] lpdwFormatNameLength: *mut DWORD) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQInstanceToFormatName(#[in] pGuid: *mut GUID, #[out] lpwcsFormatName: LPWSTR, #[in] #[out] lpdwFormatNameLength: LPDWORD) -> HRESULT;
+        extern fn MQInstanceToFormatName(pGuid: *const GUID, #[out] lpwcsFormatName: PWSTR, #[in] #[out] lpdwFormatNameLength: *mut DWORD) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQLocateBegin(#[opt] lpwcsContext: LPCWSTR, #[in] #[opt] pRestriction: *mut MQRESTRICTION, #[in] pColumns: *mut MQCOLUMNSET, #[in] pSort: *mut MQSORTSET, #[out] phEnum: PHANDLE) -> HRESULT;
+        extern fn MQLocateBegin(#[opt] lpwcsContext: PCWSTR, #[opt] pRestriction: *const MQRESTRICTION, pColumns: *const MQCOLUMNSET, pSort: *const MQSORTSET, phEnum: *mut HANDLE) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQLocateEnd(hEnum: HANDLE) -> HRESULT;
         #[library("mqrt.dll")]
@@ -206,13 +206,13 @@ mod Windows {
         #[library("mqrt.dll")]
         extern fn MQMarkMessageRejected(hQueue: HANDLE, ullLookupId: ULONGLONG) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQMgmtAction(#[opt] pComputerName: LPCWSTR, pObjectName: LPCWSTR, pAction: LPCWSTR) -> HRESULT;
+        extern fn MQMgmtAction(#[opt] pComputerName: PCWSTR, pObjectName: PCWSTR, pAction: PCWSTR) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQMgmtGetInfo(#[opt] pComputerName: LPCWSTR, pObjectName: LPCWSTR, #[in] #[out] pMgmtProps: *mut MQMGMTPROPS) -> HRESULT;
+        extern fn MQMgmtGetInfo(#[opt] pComputerName: PCWSTR, pObjectName: PCWSTR, #[in] #[out] pMgmtProps: *mut MQMGMTPROPS) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQMoveMessage(hSourceQueue: QUEUEHANDLE, hDestinationQueue: QUEUEHANDLE, ullLookupId: ULONGLONG, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQOpenQueue(lpwcsFormatName: LPCWSTR, dwAccess: DWORD, dwShareMode: DWORD, phQueue: *mut QUEUEHANDLE) -> HRESULT;
+        extern fn MQOpenQueue(lpwcsFormatName: PCWSTR, dwAccess: DWORD, dwShareMode: DWORD, phQueue: *mut QUEUEHANDLE) -> HRESULT;
         struct MQPRIVATEPROPS {
             cProp: DWORD,
             aPropID: *mut QMPROPID,
@@ -226,7 +226,7 @@ mod Windows {
         }
         type MQPROPVARIANT = tagMQPROPVARIANT;
         #[library("mqrt.dll")]
-        extern fn MQPathNameToFormatName(lpwcsPathName: LPCWSTR, #[out] lpwcsFormatName: LPWSTR, #[in] #[out] lpdwFormatNameLength: LPDWORD) -> HRESULT;
+        extern fn MQPathNameToFormatName(lpwcsPathName: PCWSTR, #[out] lpwcsFormatName: PWSTR, #[in] #[out] lpdwFormatNameLength: *mut DWORD) -> HRESULT;
         #[library("mqrt.dll")]
         extern fn MQPurgeQueue(hQueue: QUEUEHANDLE) -> HRESULT;
         struct MQQMPROPS {
@@ -246,11 +246,11 @@ mod Windows {
             paPropRes: *mut MQPROPERTYRESTRICTION,
         }
         #[library("mqrt.dll")]
-        extern fn MQReceiveMessage(hSource: QUEUEHANDLE, dwTimeout: DWORD, dwAction: DWORD, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: LPOVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] hCursor: HANDLE, #[opt] pTransaction: ITransaction) -> HRESULT;
+        extern fn MQReceiveMessage(hSource: QUEUEHANDLE, dwTimeout: DWORD, dwAction: DWORD, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] hCursor: HANDLE, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQReceiveMessageByLookupId(hSource: QUEUEHANDLE, ullLookupId: ULONGLONG, dwLookupAction: DWORD, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: LPOVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] pTransaction: ITransaction) -> HRESULT;
+        extern fn MQReceiveMessageByLookupId(hSource: QUEUEHANDLE, ullLookupId: ULONGLONG, dwLookupAction: DWORD, #[in] #[out] #[opt] pMessageProps: *mut MQMSGPROPS, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] fnReceiveCallback: PMQRECEIVECALLBACK, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQRegisterCertificate(dwFlags: DWORD, lpCertBuffer: PVOID, dwCertBufferLength: DWORD) -> HRESULT;
+        extern fn MQRegisterCertificate(dwFlags: DWORD, lpCertBuffer: *const void, dwCertBufferLength: DWORD) -> HRESULT;
         const MQSEC_CHANGE_QUEUE_PERMISSIONS: u32 = 262144;
         const MQSEC_DELETE_JOURNAL_MESSAGE: u32 = 8;
         const MQSEC_DELETE_MESSAGE: u32 = 1;
@@ -276,11 +276,11 @@ mod Windows {
             aCol: *mut MQSORTKEY,
         }
         #[library("mqrt.dll")]
-        extern fn MQSendMessage(hDestinationQueue: QUEUEHANDLE, #[in] pMessageProps: *mut MQMSGPROPS, #[opt] pTransaction: ITransaction) -> HRESULT;
+        extern fn MQSendMessage(hDestinationQueue: QUEUEHANDLE, pMessageProps: *const MQMSGPROPS, #[opt] pTransaction: ITransaction) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQSetQueueProperties(lpwcsFormatName: LPCWSTR, #[in] #[out] pQueueProps: *mut MQQUEUEPROPS) -> HRESULT;
+        extern fn MQSetQueueProperties(lpwcsFormatName: PCWSTR, #[in] #[out] pQueueProps: *mut MQQUEUEPROPS) -> HRESULT;
         #[library("mqrt.dll")]
-        extern fn MQSetQueueSecurity(lpwcsFormatName: LPCWSTR, SecurityInformation: SECURITY_INFORMATION, #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR) -> HRESULT;
+        extern fn MQSetQueueSecurity(lpwcsFormatName: PCWSTR, SecurityInformation: SECURITY_INFORMATION, #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR) -> HRESULT;
         const MQ_ACTION_PEEK_CURRENT: u32 = 2147483648;
         const MQ_ACTION_PEEK_NEXT: u32 = 2147483649;
         const MQ_ACTION_RECEIVE: u32 = 0;

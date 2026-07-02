@@ -33,7 +33,7 @@ mod Windows {
         const FSRM_DISPID_SETTING: u32 = 20971520;
         #[guid(0x40002314_590b_45a5_8e1b_8c05da527e52)]
         interface IFsrmAccessDeniedRemediationClient: IDispatch {
-            fn Show(&self, parentWnd: ULONG_PTR, accessPath: BSTR, errorType: AdrClientErrorType, flags: i32, windowTitle: BSTR, windowMessage: BSTR, #[retval] result: *mut i32) -> HRESULT;
+            fn Show(&self, parentWnd: ULONG_PTR, accessPath: *const OLECHAR, errorType: AdrClientErrorType, flags: i32, windowTitle: *const OLECHAR, windowMessage: *const OLECHAR, #[retval] result: *mut i32) -> HRESULT;
         }
         #[guid(0x6cd6408a_ae60_463b_9ef1_e117534d69dc)]
         interface IFsrmAction: IDispatch {
@@ -52,11 +52,11 @@ mod Windows {
             #[special]
             fn get_ExecutablePath(&self, #[retval] executablePath: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ExecutablePath(&self, executablePath: BSTR) -> HRESULT;
+            fn put_ExecutablePath(&self, executablePath: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Arguments(&self, #[retval] arguments: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Arguments(&self, arguments: BSTR) -> HRESULT;
+            fn put_Arguments(&self, arguments: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Account(&self, #[retval] account: *mut FsrmAccountType) -> HRESULT;
             #[special]
@@ -64,7 +64,7 @@ mod Windows {
             #[special]
             fn get_WorkingDirectory(&self, #[retval] workingDirectory: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_WorkingDirectory(&self, workingDirectory: BSTR) -> HRESULT;
+            fn put_WorkingDirectory(&self, workingDirectory: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MonitorCommand(&self, #[retval] monitorCommand: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -83,31 +83,31 @@ mod Windows {
             #[special]
             fn get_MailFrom(&self, #[retval] mailFrom: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailFrom(&self, mailFrom: BSTR) -> HRESULT;
+            fn put_MailFrom(&self, mailFrom: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MailReplyTo(&self, #[retval] mailReplyTo: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailReplyTo(&self, mailReplyTo: BSTR) -> HRESULT;
+            fn put_MailReplyTo(&self, mailReplyTo: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MailTo(&self, #[retval] mailTo: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailTo(&self, mailTo: BSTR) -> HRESULT;
+            fn put_MailTo(&self, mailTo: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MailCc(&self, #[retval] mailCc: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailCc(&self, mailCc: BSTR) -> HRESULT;
+            fn put_MailCc(&self, mailCc: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MailBcc(&self, #[retval] mailBcc: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailBcc(&self, mailBcc: BSTR) -> HRESULT;
+            fn put_MailBcc(&self, mailBcc: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MailSubject(&self, #[retval] mailSubject: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailSubject(&self, mailSubject: BSTR) -> HRESULT;
+            fn put_MailSubject(&self, mailSubject: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MessageText(&self, #[retval] messageText: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MessageText(&self, messageText: BSTR) -> HRESULT;
+            fn put_MessageText(&self, messageText: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x8276702f_2532_4839_89bf_4872609a2ea4)]
         interface IFsrmActionEmail2: IFsrmActionEmail {
@@ -125,18 +125,18 @@ mod Windows {
             #[special]
             fn get_MessageText(&self, #[retval] messageText: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MessageText(&self, messageText: BSTR) -> HRESULT;
+            fn put_MessageText(&self, messageText: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x2dbe63c4_b340_48a0_a5b0_158e07fc567e)]
         interface IFsrmActionReport: IFsrmAction {
             #[special]
             fn get_ReportTypes(&self, #[retval] reportTypes: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_ReportTypes(&self, #[in] reportTypes: *mut SAFEARRAY) -> HRESULT;
+            fn put_ReportTypes(&self, reportTypes: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_MailTo(&self, #[retval] mailTo: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailTo(&self, mailTo: BSTR) -> HRESULT;
+            fn put_MailTo(&self, mailTo: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xf76fbf3b_8ddd_4b42_b05a_cb1c3ff1fee8)]
         interface IFsrmCollection: IDispatch {
@@ -165,12 +165,12 @@ mod Windows {
         }
         #[guid(0xefcb0ab1_16c4_4a79_812c_725614c3306b)]
         interface IFsrmExportImport: IDispatch {
-            fn ExportFileGroups(&self, filePath: BSTR, #[in] fileGroupNamesSafeArray: *mut VARIANT, remoteHost: BSTR) -> HRESULT;
-            fn ImportFileGroups(&self, filePath: BSTR, #[in] fileGroupNamesSafeArray: *mut VARIANT, remoteHost: BSTR, #[retval] fileGroups: *mut IFsrmCommittableCollection) -> HRESULT;
-            fn ExportFileScreenTemplates(&self, filePath: BSTR, #[in] templateNamesSafeArray: *mut VARIANT, remoteHost: BSTR) -> HRESULT;
-            fn ImportFileScreenTemplates(&self, filePath: BSTR, #[in] templateNamesSafeArray: *mut VARIANT, remoteHost: BSTR, #[retval] templates: *mut IFsrmCommittableCollection) -> HRESULT;
-            fn ExportQuotaTemplates(&self, filePath: BSTR, #[in] templateNamesSafeArray: *mut VARIANT, remoteHost: BSTR) -> HRESULT;
-            fn ImportQuotaTemplates(&self, filePath: BSTR, #[in] templateNamesSafeArray: *mut VARIANT, remoteHost: BSTR, #[retval] templates: *mut IFsrmCommittableCollection) -> HRESULT;
+            fn ExportFileGroups(&self, filePath: *const OLECHAR, fileGroupNamesSafeArray: *const VARIANT, remoteHost: *const OLECHAR) -> HRESULT;
+            fn ImportFileGroups(&self, filePath: *const OLECHAR, fileGroupNamesSafeArray: *const VARIANT, remoteHost: *const OLECHAR, #[retval] fileGroups: *mut IFsrmCommittableCollection) -> HRESULT;
+            fn ExportFileScreenTemplates(&self, filePath: *const OLECHAR, templateNamesSafeArray: *const VARIANT, remoteHost: *const OLECHAR) -> HRESULT;
+            fn ImportFileScreenTemplates(&self, filePath: *const OLECHAR, templateNamesSafeArray: *const VARIANT, remoteHost: *const OLECHAR, #[retval] templates: *mut IFsrmCommittableCollection) -> HRESULT;
+            fn ExportQuotaTemplates(&self, filePath: *const OLECHAR, templateNamesSafeArray: *const VARIANT, remoteHost: *const OLECHAR) -> HRESULT;
+            fn ImportQuotaTemplates(&self, filePath: *const OLECHAR, templateNamesSafeArray: *const VARIANT, remoteHost: *const OLECHAR, #[retval] templates: *mut IFsrmCommittableCollection) -> HRESULT;
         }
         #[guid(0x1bb617b8_3886_49dc_af82_a6c90fa35dda)]
         interface IFsrmMutableCollection: IFsrmCollection {
@@ -186,28 +186,28 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] description: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, description: BSTR) -> HRESULT;
+            fn put_Description(&self, description: *const OLECHAR) -> HRESULT;
             fn Delete(&self) -> HRESULT;
             fn Commit(&self) -> HRESULT;
         }
         #[guid(0x6f4dbfff_6920_4821_a6c3_b7e94c1fd60c)]
         interface IFsrmPathMapper: IDispatch {
-            fn GetSharePathsForLocalPath(&self, localPath: BSTR, #[retval] sharePaths: *mut *mut SAFEARRAY) -> HRESULT;
+            fn GetSharePathsForLocalPath(&self, localPath: *const OLECHAR, #[retval] sharePaths: *mut *mut SAFEARRAY) -> HRESULT;
         }
         #[guid(0xf411d4fd_14be_4260_8c40_03b7c95e608a)]
         interface IFsrmSetting: IDispatch {
             #[special]
             fn get_SmtpServer(&self, #[retval] smtpServer: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SmtpServer(&self, smtpServer: BSTR) -> HRESULT;
+            fn put_SmtpServer(&self, smtpServer: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MailFrom(&self, #[retval] mailFrom: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MailFrom(&self, mailFrom: BSTR) -> HRESULT;
+            fn put_MailFrom(&self, mailFrom: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AdminEmail(&self, #[retval] adminEmail: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_AdminEmail(&self, adminEmail: BSTR) -> HRESULT;
+            fn put_AdminEmail(&self, adminEmail: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_DisableCommandLine(&self, #[retval] disableCommandLine: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -216,7 +216,7 @@ mod Windows {
             fn get_EnableScreeningAudit(&self, #[retval] enableScreeningAudit: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
             fn put_EnableScreeningAudit(&self, enableScreeningAudit: VARIANT_BOOL) -> HRESULT;
-            fn EmailTest(&self, mailTo: BSTR) -> HRESULT;
+            fn EmailTest(&self, mailTo: *const OLECHAR) -> HRESULT;
             fn SetActionRunLimitInterval(&self, actionType: FsrmActionType, delayTimeMinutes: i32) -> HRESULT;
             fn GetActionRunLimitInterval(&self, actionType: FsrmActionType, #[retval] delayTimeMinutes: *mut i32) -> HRESULT;
         }

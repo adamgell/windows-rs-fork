@@ -2,11 +2,11 @@
 mod Windows {
     mod Win32 {
         #[library("ADVAPI32.dll")]
-        extern fn AbortSystemShutdownA(#[opt] lpMachineName: LPSTR) -> BOOL;
+        extern fn AbortSystemShutdownA(#[opt] lpMachineName: PCSTR) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn AbortSystemShutdownW(#[opt] lpMachineName: LPWSTR) -> BOOL;
+        extern fn AbortSystemShutdownW(#[opt] lpMachineName: PCWSTR) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn CheckForHiberboot(#[in] #[out] pHiberboot: PBOOLEAN, bClearFlag: BOOLEAN) -> DWORD;
+        extern fn CheckForHiberboot(#[in] #[out] pHiberboot: *mut BOOLEAN, bClearFlag: BOOLEAN) -> DWORD;
         const HKEY_CLASSES_ROOT: HKEY = -2147483648;
         const HKEY_CURRENT_CONFIG: HKEY = -2147483643;
         const HKEY_CURRENT_USER: HKEY = -2147483647;
@@ -18,17 +18,17 @@ mod Windows {
         const HKEY_PERFORMANCE_TEXT: HKEY = -2147483568;
         const HKEY_USERS: HKEY = -2147483645;
         #[library("ADVAPI32.dll")]
-        extern fn InitiateShutdownA(#[opt] lpMachineName: LPSTR, #[opt] lpMessage: LPSTR, dwGracePeriod: DWORD, dwShutdownFlags: DWORD, dwReason: DWORD) -> DWORD;
+        extern fn InitiateShutdownA(#[opt] lpMachineName: PCSTR, #[opt] lpMessage: PCSTR, dwGracePeriod: DWORD, dwShutdownFlags: DWORD, dwReason: DWORD) -> DWORD;
         #[library("ADVAPI32.dll")]
-        extern fn InitiateShutdownW(#[opt] lpMachineName: LPWSTR, #[opt] lpMessage: LPWSTR, dwGracePeriod: DWORD, dwShutdownFlags: DWORD, dwReason: DWORD) -> DWORD;
+        extern fn InitiateShutdownW(#[opt] lpMachineName: PCWSTR, #[opt] lpMessage: PCWSTR, dwGracePeriod: DWORD, dwShutdownFlags: DWORD, dwReason: DWORD) -> DWORD;
         #[library("ADVAPI32.dll")]
-        extern fn InitiateSystemShutdownA(#[opt] lpMachineName: LPSTR, #[opt] lpMessage: LPSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL) -> BOOL;
+        extern fn InitiateSystemShutdownA(#[opt] lpMachineName: PCSTR, #[opt] lpMessage: PCSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn InitiateSystemShutdownExA(#[opt] lpMachineName: LPSTR, #[opt] lpMessage: LPSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL, dwReason: DWORD) -> BOOL;
+        extern fn InitiateSystemShutdownExA(#[opt] lpMachineName: PCSTR, #[opt] lpMessage: PCSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL, dwReason: DWORD) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn InitiateSystemShutdownExW(#[opt] lpMachineName: LPWSTR, #[opt] lpMessage: LPWSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL, dwReason: DWORD) -> BOOL;
+        extern fn InitiateSystemShutdownExW(#[opt] lpMachineName: PCWSTR, #[opt] lpMessage: PCWSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL, dwReason: DWORD) -> BOOL;
         #[library("ADVAPI32.dll")]
-        extern fn InitiateSystemShutdownW(#[opt] lpMachineName: LPWSTR, #[opt] lpMessage: LPWSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL) -> BOOL;
+        extern fn InitiateSystemShutdownW(#[opt] lpMachineName: PCWSTR, #[opt] lpMessage: PCWSTR, dwTimeout: DWORD, bForceAppsClosed: BOOL, bRebootAfterShutdown: BOOL) -> BOOL;
         const MAX_SHUTDOWN_TIMEOUT: u32 = 315360000;
         type PPROVIDER = *mut REG_PROVIDER;
         type PPVALUE = PPVALUEA;
@@ -96,53 +96,53 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn RegCloseKey(hKey: HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegConnectRegistryA(#[opt] lpMachineName: LPCSTR, hKey: HKEY, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegConnectRegistryA(#[opt] lpMachineName: PCSTR, hKey: HKEY, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegConnectRegistryExA(#[opt] lpMachineName: LPCSTR, hKey: HKEY, Flags: ULONG, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegConnectRegistryExA(#[opt] lpMachineName: PCSTR, hKey: HKEY, Flags: ULONG, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegConnectRegistryExW(#[opt] lpMachineName: LPCWSTR, hKey: HKEY, Flags: ULONG, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegConnectRegistryExW(#[opt] lpMachineName: PCWSTR, hKey: HKEY, Flags: ULONG, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegConnectRegistryW(#[opt] lpMachineName: LPCWSTR, hKey: HKEY, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegConnectRegistryW(#[opt] lpMachineName: PCWSTR, hKey: HKEY, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCopyTreeA(hKeySrc: HKEY, #[opt] lpSubKey: LPCSTR, hKeyDest: HKEY) -> WIN32_ERROR;
+        extern fn RegCopyTreeA(hKeySrc: HKEY, #[opt] lpSubKey: PCSTR, hKeyDest: HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCopyTreeW(hKeySrc: HKEY, #[opt] lpSubKey: LPCWSTR, hKeyDest: HKEY) -> WIN32_ERROR;
+        extern fn RegCopyTreeW(hKeySrc: HKEY, #[opt] lpSubKey: PCWSTR, hKeyDest: HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCreateKeyA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegCreateKeyA(hKey: HKEY, #[opt] lpSubKey: PCSTR, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCreateKeyExA(hKey: HKEY, lpSubKey: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: LPSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES, #[out] phkResult: PHKEY, #[out] #[opt] lpdwDisposition: LPDWORD) -> WIN32_ERROR;
+        extern fn RegCreateKeyExA(hKey: HKEY, lpSubKey: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: PCSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, phkResult: *mut HKEY, #[opt] lpdwDisposition: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCreateKeyExW(hKey: HKEY, lpSubKey: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: LPWSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES, #[out] phkResult: PHKEY, #[out] #[opt] lpdwDisposition: LPDWORD) -> WIN32_ERROR;
+        extern fn RegCreateKeyExW(hKey: HKEY, lpSubKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: PCWSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, phkResult: *mut HKEY, #[opt] lpdwDisposition: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCreateKeyTransactedA(hKey: HKEY, lpSubKey: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: LPSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES, #[out] phkResult: PHKEY, #[out] #[opt] lpdwDisposition: LPDWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: PVOID) -> WIN32_ERROR;
+        extern fn RegCreateKeyTransactedA(hKey: HKEY, lpSubKey: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: PCSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, phkResult: *mut HKEY, #[opt] lpdwDisposition: *mut DWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: *const void) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCreateKeyTransactedW(hKey: HKEY, lpSubKey: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: LPWSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES, #[out] phkResult: PHKEY, #[out] #[opt] lpdwDisposition: LPDWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: PVOID) -> WIN32_ERROR;
+        extern fn RegCreateKeyTransactedW(hKey: HKEY, lpSubKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, #[opt] lpClass: PCWSTR, dwOptions: DWORD, samDesired: REGSAM, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, phkResult: *mut HKEY, #[opt] lpdwDisposition: *mut DWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: *const void) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegCreateKeyW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegCreateKeyW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyA(hKey: HKEY, lpSubKey: LPCSTR) -> WIN32_ERROR;
+        extern fn RegDeleteKeyA(hKey: HKEY, lpSubKey: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyExA(hKey: HKEY, lpSubKey: LPCSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
+        extern fn RegDeleteKeyExA(hKey: HKEY, lpSubKey: PCSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyExW(hKey: HKEY, lpSubKey: LPCWSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
+        extern fn RegDeleteKeyExW(hKey: HKEY, lpSubKey: PCWSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyTransactedA(hKey: HKEY, lpSubKey: LPCSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParameter: PVOID) -> WIN32_ERROR;
+        extern fn RegDeleteKeyTransactedA(hKey: HKEY, lpSubKey: PCSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParameter: *const void) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyTransactedW(hKey: HKEY, lpSubKey: LPCWSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParameter: PVOID) -> WIN32_ERROR;
+        extern fn RegDeleteKeyTransactedW(hKey: HKEY, lpSubKey: PCWSTR, samDesired: REGSAM, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParameter: *const void) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyValueA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, #[opt] lpValueName: LPCSTR) -> WIN32_ERROR;
+        extern fn RegDeleteKeyValueA(hKey: HKEY, #[opt] lpSubKey: PCSTR, #[opt] lpValueName: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyValueW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, #[opt] lpValueName: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegDeleteKeyValueW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, #[opt] lpValueName: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteKeyW(hKey: HKEY, lpSubKey: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegDeleteKeyW(hKey: HKEY, lpSubKey: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteTreeA(hKey: HKEY, #[opt] lpSubKey: LPCSTR) -> WIN32_ERROR;
+        extern fn RegDeleteTreeA(hKey: HKEY, #[opt] lpSubKey: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteTreeW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegDeleteTreeW(hKey: HKEY, #[opt] lpSubKey: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteValueA(hKey: HKEY, #[opt] lpValueName: LPCSTR) -> WIN32_ERROR;
+        extern fn RegDeleteValueA(hKey: HKEY, #[opt] lpValueName: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegDeleteValueW(hKey: HKEY, #[opt] lpValueName: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegDeleteValueW(hKey: HKEY, #[opt] lpValueName: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
         extern fn RegDisablePredefinedCache() -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
@@ -152,111 +152,111 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn RegEnableReflectionKey(hBase: HKEY) -> LONG;
         #[library("ADVAPI32.dll")]
-        extern fn RegEnumKeyA(hKey: HKEY, dwIndex: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] lpName: LPSTR, cchName: DWORD) -> WIN32_ERROR;
+        extern fn RegEnumKeyA(hKey: HKEY, dwIndex: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] lpName: PSTR, cchName: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegEnumKeyExA(hKey: HKEY, dwIndex: DWORD, lpName: LPSTR, #[in] #[out] lpcchName: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, lpClass: LPSTR, #[in] #[out] #[opt] lpcchClass: LPDWORD, #[out] #[opt] lpftLastWriteTime: PFILETIME) -> WIN32_ERROR;
+        extern fn RegEnumKeyExA(hKey: HKEY, dwIndex: DWORD, lpName: PSTR, #[in] #[out] lpcchName: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, lpClass: PSTR, #[in] #[out] #[opt] lpcchClass: *mut DWORD, #[opt] lpftLastWriteTime: *mut FILETIME) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegEnumKeyExW(hKey: HKEY, dwIndex: DWORD, lpName: LPWSTR, #[in] #[out] lpcchName: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, lpClass: LPWSTR, #[in] #[out] #[opt] lpcchClass: LPDWORD, #[out] #[opt] lpftLastWriteTime: PFILETIME) -> WIN32_ERROR;
+        extern fn RegEnumKeyExW(hKey: HKEY, dwIndex: DWORD, lpName: PWSTR, #[in] #[out] lpcchName: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, lpClass: PWSTR, #[in] #[out] #[opt] lpcchClass: *mut DWORD, #[opt] lpftLastWriteTime: *mut FILETIME) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegEnumKeyW(hKey: HKEY, dwIndex: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] lpName: LPWSTR, cchName: DWORD) -> WIN32_ERROR;
+        extern fn RegEnumKeyW(hKey: HKEY, dwIndex: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] lpName: PWSTR, cchName: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegEnumValueA(hKey: HKEY, dwIndex: DWORD, lpValueName: LPSTR, #[in] #[out] lpcchValueName: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, #[out] #[opt] lpType: LPDWORD, lpData: LPBYTE, #[in] #[out] #[opt] lpcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn RegEnumValueA(hKey: HKEY, dwIndex: DWORD, lpValueName: PSTR, #[in] #[out] lpcchValueName: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, #[opt] lpType: *mut DWORD, lpData: *mut BYTE, #[in] #[out] #[opt] lpcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegEnumValueW(hKey: HKEY, dwIndex: DWORD, lpValueName: LPWSTR, #[in] #[out] lpcchValueName: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, #[out] #[opt] lpType: LPDWORD, lpData: LPBYTE, #[in] #[out] #[opt] lpcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn RegEnumValueW(hKey: HKEY, dwIndex: DWORD, lpValueName: PWSTR, #[in] #[out] lpcchValueName: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, #[opt] lpType: *mut DWORD, lpData: *mut BYTE, #[in] #[out] #[opt] lpcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
         extern fn RegFlushKey(hKey: HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegGetKeySecurity(hKey: HKEY, SecurityInformation: SECURITY_INFORMATION, #[out] #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[in] #[out] lpcbSecurityDescriptor: LPDWORD) -> WIN32_ERROR;
+        extern fn RegGetKeySecurity(hKey: HKEY, SecurityInformation: SECURITY_INFORMATION, #[out] #[opt] pSecurityDescriptor: PSECURITY_DESCRIPTOR, #[in] #[out] lpcbSecurityDescriptor: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegGetValueA(hkey: HKEY, #[opt] lpSubKey: LPCSTR, #[opt] lpValue: LPCSTR, dwFlags: DWORD, #[out] #[opt] pdwType: LPDWORD, pvData: PVOID, #[in] #[out] #[opt] pcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn RegGetValueA(hkey: HKEY, #[opt] lpSubKey: PCSTR, #[opt] lpValue: PCSTR, dwFlags: DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegGetValueW(hkey: HKEY, #[opt] lpSubKey: LPCWSTR, #[opt] lpValue: LPCWSTR, dwFlags: DWORD, #[out] #[opt] pdwType: LPDWORD, pvData: PVOID, #[in] #[out] #[opt] pcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn RegGetValueW(hkey: HKEY, #[opt] lpSubKey: PCWSTR, #[opt] lpValue: PCWSTR, dwFlags: DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegLoadAppKeyA(lpFile: LPCSTR, #[out] phkResult: PHKEY, samDesired: REGSAM, dwOptions: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
+        extern fn RegLoadAppKeyA(lpFile: PCSTR, phkResult: *mut HKEY, samDesired: REGSAM, dwOptions: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegLoadAppKeyW(lpFile: LPCWSTR, #[out] phkResult: PHKEY, samDesired: REGSAM, dwOptions: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
+        extern fn RegLoadAppKeyW(lpFile: PCWSTR, phkResult: *mut HKEY, samDesired: REGSAM, dwOptions: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegLoadKeyA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, lpFile: LPCSTR) -> WIN32_ERROR;
+        extern fn RegLoadKeyA(hKey: HKEY, #[opt] lpSubKey: PCSTR, lpFile: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegLoadKeyW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, lpFile: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegLoadKeyW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, lpFile: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegLoadMUIStringA(hKey: HKEY, #[opt] pszValue: LPCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] #[opt] pszOutBuf: LPSTR, cbOutBuf: DWORD, #[out] #[opt] pcbData: LPDWORD, Flags: DWORD, #[opt] pszDirectory: LPCSTR) -> WIN32_ERROR;
+        extern fn RegLoadMUIStringA(hKey: HKEY, #[opt] pszValue: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] #[opt] pszOutBuf: PSTR, cbOutBuf: DWORD, #[opt] pcbData: *mut DWORD, Flags: DWORD, #[opt] pszDirectory: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegLoadMUIStringW(hKey: HKEY, #[opt] pszValue: LPCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] #[opt] pszOutBuf: LPWSTR, cbOutBuf: DWORD, #[out] #[opt] pcbData: LPDWORD, Flags: DWORD, #[opt] pszDirectory: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegLoadMUIStringW(hKey: HKEY, #[opt] pszValue: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[out] #[opt] pszOutBuf: PWSTR, cbOutBuf: DWORD, #[opt] pcbData: *mut DWORD, Flags: DWORD, #[opt] pszDirectory: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
         extern fn RegNotifyChangeKeyValue(hKey: HKEY, bWatchSubtree: BOOL, dwNotifyFilter: DWORD, #[opt] hEvent: HANDLE, fAsynchronous: BOOL) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenCurrentUser(samDesired: REGSAM, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegOpenCurrentUser(samDesired: REGSAM, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenKeyA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegOpenKeyA(hKey: HKEY, #[opt] lpSubKey: PCSTR, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenKeyExA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegOpenKeyExA(hKey: HKEY, #[opt] lpSubKey: PCSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenKeyExW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegOpenKeyExW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenKeyTransactedA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, #[out] phkResult: PHKEY, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: PVOID) -> WIN32_ERROR;
+        extern fn RegOpenKeyTransactedA(hKey: HKEY, #[opt] lpSubKey: PCSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, phkResult: *mut HKEY, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: *const void) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenKeyTransactedW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, #[out] phkResult: PHKEY, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: PVOID) -> WIN32_ERROR;
+        extern fn RegOpenKeyTransactedW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, #[opt] ulOptions: DWORD, samDesired: REGSAM, phkResult: *mut HKEY, hTransaction: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] pExtendedParemeter: *const void) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenKeyW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegOpenKeyW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegOpenUserClassesRoot(hToken: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] dwOptions: DWORD, samDesired: REGSAM, #[out] phkResult: PHKEY) -> WIN32_ERROR;
+        extern fn RegOpenUserClassesRoot(hToken: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] dwOptions: DWORD, samDesired: REGSAM, phkResult: *mut HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
         extern fn RegOverridePredefKey(hKey: HKEY, #[opt] hNewHKey: HKEY) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryInfoKeyA(hKey: HKEY, lpClass: LPSTR, #[in] #[out] #[opt] lpcchClass: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, #[out] #[opt] lpcSubKeys: LPDWORD, #[out] #[opt] lpcbMaxSubKeyLen: LPDWORD, #[out] #[opt] lpcbMaxClassLen: LPDWORD, #[out] #[opt] lpcValues: LPDWORD, #[out] #[opt] lpcbMaxValueNameLen: LPDWORD, #[out] #[opt] lpcbMaxValueLen: LPDWORD, #[out] #[opt] lpcbSecurityDescriptor: LPDWORD, #[out] #[opt] lpftLastWriteTime: PFILETIME) -> WIN32_ERROR;
+        extern fn RegQueryInfoKeyA(hKey: HKEY, lpClass: PSTR, #[in] #[out] #[opt] lpcchClass: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, #[opt] lpcSubKeys: *mut DWORD, #[opt] lpcbMaxSubKeyLen: *mut DWORD, #[opt] lpcbMaxClassLen: *mut DWORD, #[opt] lpcValues: *mut DWORD, #[opt] lpcbMaxValueNameLen: *mut DWORD, #[opt] lpcbMaxValueLen: *mut DWORD, #[opt] lpcbSecurityDescriptor: *mut DWORD, #[opt] lpftLastWriteTime: *mut FILETIME) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryInfoKeyW(hKey: HKEY, lpClass: LPWSTR, #[in] #[out] #[opt] lpcchClass: LPDWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, #[out] #[opt] lpcSubKeys: LPDWORD, #[out] #[opt] lpcbMaxSubKeyLen: LPDWORD, #[out] #[opt] lpcbMaxClassLen: LPDWORD, #[out] #[opt] lpcValues: LPDWORD, #[out] #[opt] lpcbMaxValueNameLen: LPDWORD, #[out] #[opt] lpcbMaxValueLen: LPDWORD, #[out] #[opt] lpcbSecurityDescriptor: LPDWORD, #[out] #[opt] lpftLastWriteTime: PFILETIME) -> WIN32_ERROR;
+        extern fn RegQueryInfoKeyW(hKey: HKEY, lpClass: PWSTR, #[in] #[out] #[opt] lpcchClass: *mut DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, #[opt] lpcSubKeys: *mut DWORD, #[opt] lpcbMaxSubKeyLen: *mut DWORD, #[opt] lpcbMaxClassLen: *mut DWORD, #[opt] lpcValues: *mut DWORD, #[opt] lpcbMaxValueNameLen: *mut DWORD, #[opt] lpcbMaxValueLen: *mut DWORD, #[opt] lpcbSecurityDescriptor: *mut DWORD, #[opt] lpftLastWriteTime: *mut FILETIME) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryMultipleValuesA(hKey: HKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] val_list: PVALENTA, num_vals: DWORD, lpValueBuf: LPSTR, #[in] #[out] #[opt] ldwTotsize: LPDWORD) -> WIN32_ERROR;
+        extern fn RegQueryMultipleValuesA(hKey: HKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] val_list: *mut VALENTA, num_vals: DWORD, lpValueBuf: PSTR, #[in] #[out] #[opt] ldwTotsize: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryMultipleValuesW(hKey: HKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] val_list: PVALENTW, num_vals: DWORD, lpValueBuf: LPWSTR, #[in] #[out] #[opt] ldwTotsize: LPDWORD) -> WIN32_ERROR;
+        extern fn RegQueryMultipleValuesW(hKey: HKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] val_list: *mut VALENTW, num_vals: DWORD, lpValueBuf: PWSTR, #[in] #[out] #[opt] ldwTotsize: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
         extern fn RegQueryReflectionKey(hBase: HKEY, bIsReflectionDisabled: *mut BOOL) -> LONG;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryValueA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, lpData: LPSTR, #[in] #[out] #[opt] lpcbData: PLONG) -> WIN32_ERROR;
+        extern fn RegQueryValueA(hKey: HKEY, #[opt] lpSubKey: PCSTR, lpData: PSTR, #[in] #[out] #[opt] lpcbData: *mut LONG) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryValueExA(hKey: HKEY, #[opt] lpValueName: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, #[out] #[opt] lpType: LPDWORD, lpData: LPBYTE, lpcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn RegQueryValueExA(hKey: HKEY, #[opt] lpValueName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, #[opt] lpType: *mut DWORD, lpData: *mut BYTE, lpcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryValueExW(hKey: HKEY, #[opt] lpValueName: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: LPDWORD, #[out] #[opt] lpType: LPDWORD, lpData: LPBYTE, lpcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn RegQueryValueExW(hKey: HKEY, #[opt] lpValueName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] lpReserved: *const DWORD, #[opt] lpType: *mut DWORD, lpData: *mut BYTE, lpcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegQueryValueW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, lpData: LPWSTR, #[in] #[out] #[opt] lpcbData: PLONG) -> WIN32_ERROR;
+        extern fn RegQueryValueW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, lpData: PWSTR, #[in] #[out] #[opt] lpcbData: *mut LONG) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegRenameKey(hKey: HKEY, #[opt] lpSubKeyName: LPCWSTR, lpNewKeyName: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegRenameKey(hKey: HKEY, #[opt] lpSubKeyName: PCWSTR, lpNewKeyName: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegReplaceKeyA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, lpNewFile: LPCSTR, lpOldFile: LPCSTR) -> WIN32_ERROR;
+        extern fn RegReplaceKeyA(hKey: HKEY, #[opt] lpSubKey: PCSTR, lpNewFile: PCSTR, lpOldFile: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegReplaceKeyW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, lpNewFile: LPCWSTR, lpOldFile: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegReplaceKeyW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, lpNewFile: PCWSTR, lpOldFile: PCWSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegRestoreKeyA(hKey: HKEY, lpFile: LPCSTR, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn RegRestoreKeyA(hKey: HKEY, lpFile: PCSTR, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegRestoreKeyW(hKey: HKEY, lpFile: LPCWSTR, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn RegRestoreKeyW(hKey: HKEY, lpFile: PCWSTR, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSaveKeyA(hKey: HKEY, lpFile: LPCSTR, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES) -> WIN32_ERROR;
+        extern fn RegSaveKeyA(hKey: HKEY, lpFile: PCSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSaveKeyExA(hKey: HKEY, lpFile: LPCSTR, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES, Flags: DWORD) -> WIN32_ERROR;
+        extern fn RegSaveKeyExA(hKey: HKEY, lpFile: PCSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, Flags: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSaveKeyExW(hKey: HKEY, lpFile: LPCWSTR, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES, Flags: DWORD) -> WIN32_ERROR;
+        extern fn RegSaveKeyExW(hKey: HKEY, lpFile: PCWSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, Flags: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSaveKeyW(hKey: HKEY, lpFile: LPCWSTR, #[opt] lpSecurityAttributes: LPSECURITY_ATTRIBUTES) -> WIN32_ERROR;
+        extern fn RegSaveKeyW(hKey: HKEY, lpFile: PCWSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
         extern fn RegSetKeySecurity(hKey: HKEY, SecurityInformation: SECURITY_INFORMATION, pSecurityDescriptor: PSECURITY_DESCRIPTOR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSetKeyValueA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, #[opt] lpValueName: LPCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: LPCVOID, cbData: DWORD) -> WIN32_ERROR;
+        extern fn RegSetKeyValueA(hKey: HKEY, #[opt] lpSubKey: PCSTR, #[opt] lpValueName: PCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const void, cbData: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSetKeyValueW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, #[opt] lpValueName: LPCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: LPCVOID, cbData: DWORD) -> WIN32_ERROR;
+        extern fn RegSetKeyValueW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, #[opt] lpValueName: PCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const void, cbData: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSetValueA(hKey: HKEY, #[opt] lpSubKey: LPCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpData: LPCSTR, cbData: DWORD) -> WIN32_ERROR;
+        extern fn RegSetValueA(hKey: HKEY, #[opt] lpSubKey: PCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpData: PCSTR, cbData: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSetValueExA(hKey: HKEY, #[opt] lpValueName: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const BYTE, cbData: DWORD) -> WIN32_ERROR;
+        extern fn RegSetValueExA(hKey: HKEY, #[opt] lpValueName: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const BYTE, cbData: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSetValueExW(hKey: HKEY, #[opt] lpValueName: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const BYTE, cbData: DWORD) -> WIN32_ERROR;
+        extern fn RegSetValueExW(hKey: HKEY, #[opt] lpValueName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: DWORD, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] lpData: *const BYTE, cbData: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegSetValueW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpData: LPCWSTR, cbData: DWORD) -> WIN32_ERROR;
+        extern fn RegSetValueW(hKey: HKEY, #[opt] lpSubKey: PCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpData: PCWSTR, cbData: DWORD) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegUnLoadKeyA(hKey: HKEY, #[opt] lpSubKey: LPCSTR) -> WIN32_ERROR;
+        extern fn RegUnLoadKeyA(hKey: HKEY, #[opt] lpSubKey: PCSTR) -> WIN32_ERROR;
         #[library("ADVAPI32.dll")]
-        extern fn RegUnLoadKeyW(hKey: HKEY, #[opt] lpSubKey: LPCWSTR) -> WIN32_ERROR;
+        extern fn RegUnLoadKeyW(hKey: HKEY, #[opt] lpSubKey: PCWSTR) -> WIN32_ERROR;
         const SHUTDOWN_ARSO: u32 = 8192;
         const SHUTDOWN_CHECK_SAFE_FOR_SERVER: u32 = 16384;
         const SHUTDOWN_FORCE_OTHERS: u32 = 1;

@@ -934,6 +934,7 @@ impl Type {
                     // `type CRM_PROTOCOL_ID = GUID`, …). Whether the typedef is a
                     // record's public name or a distinct alias, the reference is by
                     // the typedef's name, which resolves within the flat namespace.
+                    // (`LSTATUS` is the sole remap — the Win32 error-code domain.)
                     let name = error_code_typedef(&name).unwrap_or(&name);
                     metadata::Type::value_named(parser.namespace, name)
                 } else if let Some(ns) = parser.ref_map.get(&name) {
@@ -1121,6 +1122,163 @@ pub(crate) fn pointer_sized_abi(name: &str) -> Option<metadata::Type> {
 /// per-symbol curation.
 pub(crate) fn error_code_typedef(name: &str) -> Option<&'static str> {
     (name == "LSTATUS").then_some("WIN32_ERROR")
+}
+
+/// Normalise a string pointer alias to its canonical `P*` wrapper name, preserving the
+/// alias's own const-ness (`LPWSTR`/`PWSTR` → `PWSTR`; `LPCWSTR`/`PCWSTR` → `PCWSTR`;
+/// and the narrow `*STR` family → `PSTR`/`PCSTR`). These four are kept *named* — not
+/// collapsed to a raw `*mut u16` / `*const i8` — so the `windows` projection can project
+/// them to its ergonomic string wrappers. SAL then flips the const/non-const variant via
+/// [`string_const_variant`]. See the "Editorial deviations" ledger #5.
+fn normalize_string_alias(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "LPWSTR" | "PWSTR" => "PWSTR",
+        "LPCWSTR" | "PCWSTR" => "PCWSTR",
+        "LPSTR" | "PSTR" => "PSTR",
+        "LPCSTR" | "PCSTR" => "PCSTR",
+        _ => return None,
+    })
+}
+
+/// Select the const or non-const variant of a canonical string wrapper for a parameter's
+/// SAL direction: an `_In_` (read-only) string is `PCWSTR`/`PCSTR`; an `_Out_`/`_Inout_`
+/// (writable) string is `PWSTR`/`PSTR`. See ledger #4.
+fn string_const_variant(name: &str, make_const: bool) -> Option<&'static str> {
+    Some(match name {
+        "PWSTR" | "PCWSTR" => {
+            if make_const {
+                "PCWSTR"
+            } else {
+                "PWSTR"
+            }
+        }
+        "PSTR" | "PCSTR" => {
+            if make_const {
+                "PCSTR"
+            } else {
+                "PSTR"
+            }
+        }
+        _ => return None,
+    })
+}
+
+/// The generic `void*` pointer aliases (`PVOID`, `LPVOID`, `LPCVOID`, …) that are plain
+/// data pointers, as opposed to `void*` *handle* typedefs (`HANDLE`, `HGLOBAL`, …) which
+/// are structurally identical but semantically opaque values passed by name. Only the
+/// former are collapsed to a raw `*mut void`; a handle is kept named. See ledger #5.
+fn is_generic_void_pointer(name: &str) -> bool {
+    matches!(
+        name,
+        "PVOID" | "LPVOID" | "LPCVOID" | "PCVOID" | "PVOID64" | "LPCTVOID"
+    )
+}
+
+/// Collapse an `LP*`/`P*` *pointer* typedef parameter (`LPDWORD`, `PHKEY`,
+/// `LPSECURITY_ATTRIBUTES`, …) to the raw pointer it spells (`*mut DWORD`, `*mut HKEY`,
+/// `*const SECURITY_ATTRIBUTES`), so the pointer level — and hence its SAL-driven
+/// const-ness — is expressed structurally in the ABI rather than hidden inside an opaque
+/// alias that bindgen cannot const-qualify. The alias is inlined one level via
+/// `to_type`, which preserves the *named* pointee (`DWORD`, `HKEY`, a record/enum) and
+/// its C const-ness; only the redundant `LP*`/`P*` wrapper is dropped. See ledger #5.
+///
+/// Kept named (returned unchanged, or normalised): the string wrappers
+/// ([`normalize_string_alias`]); non-pointer aliases (scalars like `DWORD`, records,
+/// enums); and handles — a `void*` handle (`HANDLE`) or a `DECLARE_HANDLE` tag
+/// (`HWND` = `struct HWND__ *`) — which are opaque values, never pointers-to-data.
+fn collapse_pointer_alias_param(
+    cursor_ty: &Type,
+    base: metadata::Type,
+    parser: &mut Parser<'_>,
+) -> metadata::Type {
+    let metadata::Type::ValueName(ref type_name) = base else {
+        return base;
+    };
+    let name = type_name.name.clone();
+    // The four canonical string wrappers are kept named; normalise `LP*` aliases to the
+    // `P*` form (preserving const), then SAL selects the const/non-const variant.
+    if let Some(normalized) = normalize_string_alias(&name) {
+        return metadata::Type::value_named(&type_name.namespace, normalized);
+    }
+    // Resolve one typedef level; a pointer alias's underlying type is the pointer.
+    let mut underlying = cursor_ty.ty().typedef_underlying_type();
+    if underlying.kind() == CXType_Elaborated {
+        underlying = underlying.underlying_type();
+    }
+    if underlying.kind() != CXType_Pointer {
+        // A scalar / record / enum alias (`DWORD`, `GUID`, …) — keep it named.
+        return base;
+    }
+    let pointee = underlying.pointee_type();
+    // Canonicalise the pointee so an elaborated/typedef-sugared handle tag
+    // (`struct HWND__` / `HKEY`) is classified by its underlying shape.
+    let pointee_canon = pointee.canonical_type();
+    match pointee_canon.kind() {
+        // A `void*` handle (`HANDLE`) is an opaque value; only the generic-void data
+        // pointers (`PVOID`, …) collapse.
+        CXType_Void if !is_generic_void_pointer(&name) => base,
+        // A `DECLARE_HANDLE` tag (`struct X__ *`) is an opaque handle value.
+        CXType_Record if pointee_canon.ty().name().ends_with("__") => base,
+        // A function-pointer alias (`FARPROC`, …) is kept named — it is emitted as a
+        // distinct callback type, not flattened to an opaque `*mut u8`.
+        CXType_FunctionProto | CXType_FunctionNoProto => base,
+        // Inline the alias to its raw pointer, reusing the `CXType_Pointer` conversion
+        // (named pointee, const flattening, interface stripping).
+        _ => underlying.to_type(parser),
+    }
+}
+
+/// Override a collapsed pointer parameter's const-ness from its SAL direction:
+/// `_In_`/`_In_opt_`/`_Reserved_` (read-only) → `*const`; `_Out_`/`_Inout_` (writable)
+/// → `*mut`. SAL is the author's read/write contract, so it wins over the C typedef's
+/// own mutability (`_In_ LPWSTR` is a *read-only* buffer). Only a raw pointer's outermost
+/// level is flipped; named aliases (string wrappers, handles) and non-pointers are
+/// returned unchanged. See ledger #4.
+fn apply_sal_constness(ty: metadata::Type, annotation: &ParamAnnotation) -> metadata::Type {
+    if !annotation.is_annotated() {
+        return ty;
+    }
+    // In / Reserved (read-only) → const; Out / Inout (writable) → mut; a bare
+    // `_*_opt_`/array annotation with no direction leaves the C const-ness intact.
+    let make_const = if annotation.out_param {
+        false
+    } else if annotation.in_param || annotation.reserved {
+        true
+    } else {
+        return ty;
+    };
+    match ty {
+        metadata::Type::PtrMut(inner, n) | metadata::Type::PtrConst(inner, n) => {
+            if make_const {
+                metadata::Type::PtrConst(inner, n)
+            } else {
+                metadata::Type::PtrMut(inner, n)
+            }
+        }
+        // A canonical string wrapper flips between its const/non-const named variant
+        // (`PWSTR` ↔ `PCWSTR`, `PSTR` ↔ `PCSTR`).
+        metadata::Type::ValueName(ref type_name)
+            if string_const_variant(&type_name.name, make_const).is_some() =>
+        {
+            let variant = string_const_variant(&type_name.name, make_const).unwrap();
+            metadata::Type::value_named(&type_name.namespace, variant)
+        }
+        other => other,
+    }
+}
+
+/// Resolve a parameter's metadata type: collapse `LP*`/`P*` pointer aliases to raw
+/// pointers ([`collapse_pointer_alias_param`], ledger #5) then apply SAL-driven pointer
+/// const-ness ([`apply_sal_constness`], ledger #4). Fields, returns and constants keep
+/// their named aliases; only parameters are collapsed.
+pub(crate) fn param_metadata_type(
+    cursor_ty: &Type,
+    annotation: &ParamAnnotation,
+    parser: &mut Parser<'_>,
+) -> metadata::Type {
+    let base = cursor_ty.to_type(parser);
+    let base = collapse_pointer_alias_param(cursor_ty, base, parser);
+    apply_sal_constness(base, annotation)
 }
 
 /// Map a builtin scalar [`CXTypeKind`] to its [`metadata::Type`] (LLP64 widths).

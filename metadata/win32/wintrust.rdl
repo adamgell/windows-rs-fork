@@ -657,13 +657,13 @@ mod Windows {
         const WT_TRUSTDBDIALOG_WRITE_IEAK_STORE_FLAG: u32 = 512;
         const WT_TRUSTDBDIALOG_WRITE_LEGACY_REG_FLAG: u32 = 256;
         #[library("WINTRUST.dll")]
-        extern fn WinVerifyTrust(hwnd: HWND, pgActionID: *mut GUID, pWVTData: LPVOID) -> LONG;
+        extern fn WinVerifyTrust(hwnd: HWND, pgActionID: *mut GUID, pWVTData: *mut void) -> LONG;
         #[library("WINTRUST.dll")]
         extern fn WinVerifyTrustEx(hwnd: HWND, pgActionID: *mut GUID, pWinTrustData: *mut WINTRUST_DATA) -> i32;
         #[library("WINTRUST.dll")]
-        extern fn WintrustAddActionID(#[in] pgActionID: *mut GUID, fdwFlags: DWORD, #[in] psProvInfo: *mut CRYPT_REGISTER_ACTIONID) -> BOOL;
+        extern fn WintrustAddActionID(pgActionID: *const GUID, fdwFlags: DWORD, psProvInfo: *const CRYPT_REGISTER_ACTIONID) -> BOOL;
         #[library("WINTRUST.dll")]
-        extern fn WintrustAddDefaultForUsage(pszUsageOID: *const i8, #[in] psDefUsage: *mut CRYPT_PROVIDER_REGDEFUSAGE) -> BOOL;
+        extern fn WintrustAddDefaultForUsage(pszUsageOID: *const i8, psDefUsage: *const CRYPT_PROVIDER_REGDEFUSAGE) -> BOOL;
         #[library("WINTRUST.dll")]
         extern fn WintrustGetDefaultForUsage(dwAction: DWORD, pszUsageOID: *const i8, #[in] #[out] psUsage: *mut CRYPT_PROVIDER_DEFUSAGE) -> BOOL;
         #[library("WINTRUST.dll")]
@@ -671,7 +671,7 @@ mod Windows {
         #[library("WINTRUST.dll")]
         extern fn WintrustLoadFunctionPointers(pgActionID: *mut GUID, pPfns: *mut CRYPT_PROVIDER_FUNCTIONS) -> BOOL;
         #[library("WINTRUST.dll")]
-        extern fn WintrustRemoveActionID(#[in] pgActionID: *mut GUID) -> BOOL;
+        extern fn WintrustRemoveActionID(pgActionID: *const GUID) -> BOOL;
         #[library("WINTRUST.dll")]
         extern fn WintrustSetDefaultIncludePEPageHashes(fIncludePEPageHashes: BOOL);
         #[library("WINTRUST.dll")]

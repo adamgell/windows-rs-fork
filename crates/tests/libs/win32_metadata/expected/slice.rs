@@ -3,8 +3,8 @@ windows_link::link!("gdi32.dll" "system" fn CreateCompatibleBitmap(hdc : HDC, cx
 windows_link::link!("gdi32.dll" "system" fn CreateCompatibleDC(hdc : HDC) -> HDC);
 windows_link::link!("gdi32.dll" "system" fn DeleteDC(hdc : HDC) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn DeleteObject(ho : HGDIOBJ) -> BOOL);
-windows_link::link!("user32.dll" "system" fn GetMessageA(lpmsg : LPMSG, hwnd : HWND, wmsgfiltermin : UINT, wmsgfiltermax : UINT) -> BOOL);
-windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : LPCSTR, lpcaption : LPCSTR, utype : UINT) -> i32);
+windows_link::link!("user32.dll" "system" fn GetMessageA(lpmsg : *mut MSG, hwnd : HWND, wmsgfiltermin : UINT, wmsgfiltermax : UINT) -> BOOL);
+windows_link::link!("user32.dll" "system" fn MessageBoxA(hwnd : HWND, lptext : PCSTR, lpcaption : PCSTR, utype : UINT) -> i32);
 windows_link::link!("gdi32.dll" "system" fn Polyline(hdc : HDC, apt : *const POINT, cpt : i32) -> BOOL);
 windows_link::link!("gdi32.dll" "system" fn SelectObject(hdc : HDC, h : HGDIOBJ) -> HGDIOBJ);
 #[repr(C, align(16))]
@@ -308,6 +308,7 @@ impl Default for CONTEXT_0_0 {
         unsafe { core::mem::zeroed() }
     }
 }
+#[cfg(target_arch = "aarch64")]
 pub type CONTEXT = ARM64_NT_CONTEXT;
 pub type DWORD = u32;
 pub type DWORD64 = u64;
@@ -369,7 +370,6 @@ pub type LONG_PTR = i32;
 pub type LONG_PTR = isize;
 pub type LPARAM = LONG_PTR;
 pub type LPCSTR = *const i8;
-pub type LPMSG = *mut MSG;
 pub type LPWSTR = *mut WCHAR;
 pub type LRESULT = LONG_PTR;
 #[repr(C, align(16))]
@@ -413,7 +413,9 @@ impl Default for MSG {
         unsafe { core::mem::zeroed() }
     }
 }
+#[cfg(target_arch = "aarch64")]
 pub type NEON128 = ARM64_NT_NEON128;
+pub type PCSTR = *const u8;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct POINT {
@@ -505,6 +507,7 @@ pub type WNDPROC = Option<
 >;
 pub type WORD = u16;
 pub type WPARAM = UINT_PTR;
+#[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]
 pub type XMM_SAVE_AREA32 = XSAVE_FORMAT;
 #[repr(C)]
 #[cfg(target_arch = "x86")]

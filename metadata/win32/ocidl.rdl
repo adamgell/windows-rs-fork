@@ -123,7 +123,7 @@ mod Windows {
         interface IClassFactory2: IClassFactory {
             fn GetLicInfo(&self, #[in] #[out] pLicInfo: *mut LICINFO) -> HRESULT;
             fn RequestLicKey(&self, dwReserved: DWORD, pBstrKey: *mut BSTR) -> HRESULT;
-            fn CreateInstanceLic(&self, #[opt] pUnkOuter: IUnknown, #[Windows::Win32::Foundation::Metadata::Reserved] pUnkReserved: IUnknown, riid: *const IID, bstrKey: BSTR, ppvObj: *mut PVOID) -> HRESULT;
+            fn CreateInstanceLic(&self, #[opt] pUnkOuter: IUnknown, #[Windows::Win32::Foundation::Metadata::Reserved] pUnkReserved: IUnknown, riid: *const IID, bstrKey: *const OLECHAR, ppvObj: *mut PVOID) -> HRESULT;
         }
         #[guid(0xb196b286_bab4_101a_b69c_00aa00341d07)]
         interface IConnectionPoint: IUnknown {
@@ -147,7 +147,7 @@ mod Windows {
         }
         #[guid(0xb196b287_bab4_101a_b69c_00aa00341d07)]
         interface IEnumConnections: IUnknown {
-            fn Next(&self, cConnections: ULONG, #[out] rgcd: LPCONNECTDATA, pcFetched: *mut ULONG) -> HRESULT;
+            fn Next(&self, cConnections: ULONG, rgcd: *mut CONNECTDATA, pcFetched: *mut ULONG) -> HRESULT;
             fn Skip(&self, cConnections: ULONG) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppEnum: *mut IEnumConnections) -> HRESULT;
@@ -162,7 +162,7 @@ mod Windows {
         #[guid(0xbef6e002_a874_101a_8bba_00aa00300cab)]
         interface IFont: IUnknown {
             fn get_Name(&self, pName: *mut BSTR) -> HRESULT;
-            fn put_Name(&self, name: BSTR) -> HRESULT;
+            fn put_Name(&self, name: *const OLECHAR) -> HRESULT;
             fn get_Size(&self, pSize: *mut CY) -> HRESULT;
             fn put_Size(&self, size: CY) -> HRESULT;
             fn get_Bold(&self, pBold: *mut BOOL) -> HRESULT;
@@ -198,7 +198,7 @@ mod Windows {
         #[guid(0xb196b288_bab4_101a_b69c_00aa00341d07)]
         interface IOleControl: IUnknown {
             fn GetControlInfo(&self, #[in] #[out] pCI: *mut CONTROLINFO) -> HRESULT;
-            fn OnMnemonic(&self, #[in] pMsg: *mut MSG) -> HRESULT;
+            fn OnMnemonic(&self, pMsg: *const MSG) -> HRESULT;
             fn OnAmbientPropertyChange(&self, dispID: DISPID) -> HRESULT;
             fn FreezeEvents(&self, bFreeze: BOOL) -> HRESULT;
         }
@@ -208,7 +208,7 @@ mod Windows {
             fn LockInPlaceActive(&self, fLock: BOOL) -> HRESULT;
             fn GetExtendedControl(&self, ppDisp: *mut IDispatch) -> HRESULT;
             fn TransformCoords(&self, #[in] #[out] pPtlHimetric: *mut POINTL, #[in] #[out] pPtfContainer: *mut POINTF, dwFlags: DWORD) -> HRESULT;
-            fn TranslateAccelerator(&self, #[in] pMsg: *mut MSG, grfModifiers: DWORD) -> HRESULT;
+            fn TranslateAccelerator(&self, pMsg: *const MSG, grfModifiers: DWORD) -> HRESULT;
             fn OnFocus(&self, fGotFocus: BOOL) -> HRESULT;
             fn ShowPropertyFrame(&self) -> HRESULT;
         }
@@ -230,12 +230,12 @@ mod Windows {
             fn SetCapture(&self, fCapture: BOOL) -> HRESULT;
             fn GetFocus(&self) -> HRESULT;
             fn SetFocus(&self, fFocus: BOOL) -> HRESULT;
-            fn GetDC(&self, pRect: LPCRECT, grfFlags: DWORD, phDC: *mut HDC) -> HRESULT;
+            fn GetDC(&self, pRect: *const RECT, grfFlags: DWORD, phDC: *mut HDC) -> HRESULT;
             fn ReleaseDC(&self, hDC: HDC) -> HRESULT;
-            fn InvalidateRect(&self, pRect: LPCRECT, fErase: BOOL) -> HRESULT;
+            fn InvalidateRect(&self, pRect: *const RECT, fErase: BOOL) -> HRESULT;
             fn InvalidateRgn(&self, hRGN: HRGN, fErase: BOOL) -> HRESULT;
-            fn ScrollRect(&self, dx: INT, dy: INT, pRectScroll: LPCRECT, pRectClip: LPCRECT) -> HRESULT;
-            fn AdjustRect(&self, #[in] #[out] prc: LPRECT) -> HRESULT;
+            fn ScrollRect(&self, dx: INT, dy: INT, pRectScroll: *const RECT, pRectClip: *const RECT) -> HRESULT;
+            fn AdjustRect(&self, #[in] #[out] prc: *mut RECT) -> HRESULT;
             fn OnDefWindowMessage(&self, msg: UINT, wParam: WPARAM, lParam: LPARAM, plResult: *mut LRESULT) -> HRESULT;
         }
         #[guid(0xa1faf330_ef97_11ce_9bc9_00aa00608e01)]
@@ -278,8 +278,8 @@ mod Windows {
         #[guid(0xbd1ae5e0_a6ae_11ce_bd37_504200c10000)]
         interface IPersistMemory: IPersist {
             fn IsDirty(&self) -> HRESULT;
-            fn Load(&self, pMem: LPVOID, cbSize: ULONG) -> HRESULT;
-            fn Save(&self, #[out] pMem: LPVOID, fClearDirty: BOOL, cbSize: ULONG) -> HRESULT;
+            fn Load(&self, pMem: *const void, cbSize: ULONG) -> HRESULT;
+            fn Save(&self, pMem: *mut void, fClearDirty: BOOL, cbSize: ULONG) -> HRESULT;
             fn GetSizeMax(&self, pCbSize: *mut ULONG) -> HRESULT;
             fn InitNew(&self) -> HRESULT;
         }
@@ -299,8 +299,8 @@ mod Windows {
         #[guid(0x7fd52380_4e07_101b_ae2d_08002b2ec713)]
         interface IPersistStreamInit: IPersist {
             fn IsDirty(&self) -> HRESULT;
-            fn Load(&self, pStm: LPSTREAM) -> HRESULT;
-            fn Save(&self, pStm: LPSTREAM, fClearDirty: BOOL) -> HRESULT;
+            fn Load(&self, pStm: IStream) -> HRESULT;
+            fn Save(&self, pStm: IStream, fClearDirty: BOOL) -> HRESULT;
             fn GetSizeMax(&self, pCbSize: *mut ULARGE_INTEGER) -> HRESULT;
             fn InitNew(&self) -> HRESULT;
         }
@@ -311,14 +311,14 @@ mod Windows {
             fn get_Type(&self, pType: *mut SHORT) -> HRESULT;
             fn get_Width(&self, pWidth: *mut OLE_XSIZE_HIMETRIC) -> HRESULT;
             fn get_Height(&self, pHeight: *mut OLE_YSIZE_HIMETRIC) -> HRESULT;
-            fn Render(&self, hDC: HDC, x: LONG, y: LONG, cx: LONG, cy: LONG, xSrc: OLE_XPOS_HIMETRIC, ySrc: OLE_YPOS_HIMETRIC, cxSrc: OLE_XSIZE_HIMETRIC, cySrc: OLE_YSIZE_HIMETRIC, pRcWBounds: LPCRECT) -> HRESULT;
+            fn Render(&self, hDC: HDC, x: LONG, y: LONG, cx: LONG, cy: LONG, xSrc: OLE_XPOS_HIMETRIC, ySrc: OLE_YPOS_HIMETRIC, cxSrc: OLE_XSIZE_HIMETRIC, cySrc: OLE_YSIZE_HIMETRIC, pRcWBounds: *const RECT) -> HRESULT;
             fn set_hPal(&self, hPal: OLE_HANDLE) -> HRESULT;
             fn get_CurDC(&self, phDC: *mut HDC) -> HRESULT;
             fn SelectPicture(&self, hDCIn: HDC, phDCOut: *mut HDC, phBmpOut: *mut OLE_HANDLE) -> HRESULT;
             fn get_KeepOriginalFormat(&self, pKeep: *mut BOOL) -> HRESULT;
             fn put_KeepOriginalFormat(&self, keep: BOOL) -> HRESULT;
             fn PictureChanged(&self) -> HRESULT;
-            fn SaveAsFile(&self, pStream: LPSTREAM, fSaveMemCopy: BOOL, pCbSize: *mut LONG) -> HRESULT;
+            fn SaveAsFile(&self, pStream: IStream, fSaveMemCopy: BOOL, pCbSize: *mut LONG) -> HRESULT;
             fn get_Attributes(&self, pDwAttr: *mut DWORD) -> HRESULT;
         }
         #[guid(0xf5185dd8_2012_4b0b_aad9_f052c6bd482b)]
@@ -328,14 +328,14 @@ mod Windows {
             fn get_Type(&self, pType: *mut SHORT) -> HRESULT;
             fn get_Width(&self, pWidth: *mut OLE_XSIZE_HIMETRIC) -> HRESULT;
             fn get_Height(&self, pHeight: *mut OLE_YSIZE_HIMETRIC) -> HRESULT;
-            fn Render(&self, hDC: HDC, x: LONG, y: LONG, cx: LONG, cy: LONG, xSrc: OLE_XPOS_HIMETRIC, ySrc: OLE_YPOS_HIMETRIC, cxSrc: OLE_XSIZE_HIMETRIC, cySrc: OLE_YSIZE_HIMETRIC, pRcWBounds: LPCRECT) -> HRESULT;
+            fn Render(&self, hDC: HDC, x: LONG, y: LONG, cx: LONG, cy: LONG, xSrc: OLE_XPOS_HIMETRIC, ySrc: OLE_YPOS_HIMETRIC, cxSrc: OLE_XSIZE_HIMETRIC, cySrc: OLE_YSIZE_HIMETRIC, pRcWBounds: *const RECT) -> HRESULT;
             fn set_hPal(&self, hPal: HHANDLE) -> HRESULT;
             fn get_CurDC(&self, phDC: *mut HDC) -> HRESULT;
             fn SelectPicture(&self, hDCIn: HDC, phDCOut: *mut HDC, phBmpOut: *mut HHANDLE) -> HRESULT;
             fn get_KeepOriginalFormat(&self, pKeep: *mut BOOL) -> HRESULT;
             fn put_KeepOriginalFormat(&self, keep: BOOL) -> HRESULT;
             fn PictureChanged(&self) -> HRESULT;
-            fn SaveAsFile(&self, pStream: LPSTREAM, fSaveMemCopy: BOOL, pCbSize: *mut LONG) -> HRESULT;
+            fn SaveAsFile(&self, pStream: IStream, fSaveMemCopy: BOOL, pCbSize: *mut LONG) -> HRESULT;
             fn get_Attributes(&self, pDwAttr: *mut DWORD) -> HRESULT;
         }
         #[guid(0x7bf80981_bf32_101a_8bbb_00aa00300cab)]
@@ -343,16 +343,16 @@ mod Windows {
         #[guid(0x55980ba0_35aa_11cf_b671_00aa004cd6d8)]
         interface IPointerInactive: IUnknown {
             fn GetActivationPolicy(&self, pdwPolicy: *mut DWORD) -> HRESULT;
-            fn OnInactiveMouseMove(&self, pRectBounds: LPCRECT, x: LONG, y: LONG, grfKeyState: DWORD) -> HRESULT;
-            fn OnInactiveSetCursor(&self, pRectBounds: LPCRECT, x: LONG, y: LONG, dwMouseMsg: DWORD, fSetAlways: BOOL) -> HRESULT;
+            fn OnInactiveMouseMove(&self, pRectBounds: *const RECT, x: LONG, y: LONG, grfKeyState: DWORD) -> HRESULT;
+            fn OnInactiveSetCursor(&self, pRectBounds: *const RECT, x: LONG, y: LONG, dwMouseMsg: DWORD, fSetAlways: BOOL) -> HRESULT;
         }
         #[guid(0x22f55882_280b_11d0_a8a9_00a0c90c2004)]
         interface IPropertyBag2: IUnknown {
-            fn Read(&self, cProperties: ULONG, #[in] pPropBag: *mut PROPBAG2, pErrLog: IErrorLog, pvarValue: *mut VARIANT, #[in] #[out] phrError: *mut HRESULT) -> HRESULT;
-            fn Write(&self, cProperties: ULONG, #[in] pPropBag: *mut PROPBAG2, #[in] pvarValue: *mut VARIANT) -> HRESULT;
+            fn Read(&self, cProperties: ULONG, pPropBag: *const PROPBAG2, pErrLog: IErrorLog, pvarValue: *mut VARIANT, #[in] #[out] phrError: *mut HRESULT) -> HRESULT;
+            fn Write(&self, cProperties: ULONG, pPropBag: *const PROPBAG2, pvarValue: *const VARIANT) -> HRESULT;
             fn CountProperties(&self, pcProperties: *mut ULONG) -> HRESULT;
             fn GetPropertyInfo(&self, iProperty: ULONG, cProperties: ULONG, pPropBag: *mut PROPBAG2, pcProperties: *mut ULONG) -> HRESULT;
-            fn LoadObject(&self, pstrName: LPCOLESTR, dwHint: DWORD, pUnkObject: IUnknown, pErrLog: IErrorLog) -> HRESULT;
+            fn LoadObject(&self, pstrName: *const OLECHAR, dwHint: DWORD, pUnkObject: IUnknown, pErrLog: IErrorLog) -> HRESULT;
         }
         #[guid(0x9bfbbc02_eff1_101a_84ed_00aa00341d07)]
         interface IPropertyNotifySink: IUnknown {
@@ -362,16 +362,16 @@ mod Windows {
         #[guid(0xb196b28d_bab4_101a_b69c_00aa00341d07)]
         interface IPropertyPage: IUnknown {
             fn SetPageSite(&self, pPageSite: IPropertyPageSite) -> HRESULT;
-            fn Activate(&self, hWndParent: HWND, pRect: LPCRECT, bModal: BOOL) -> HRESULT;
+            fn Activate(&self, hWndParent: HWND, pRect: *const RECT, bModal: BOOL) -> HRESULT;
             fn Deactivate(&self) -> HRESULT;
             fn GetPageInfo(&self, pPageInfo: *mut PROPPAGEINFO) -> HRESULT;
-            fn SetObjects(&self, cObjects: ULONG, #[in] ppUnk: *mut IUnknown) -> HRESULT;
+            fn SetObjects(&self, cObjects: ULONG, ppUnk: *const IUnknown) -> HRESULT;
             fn Show(&self, nCmdShow: UINT) -> HRESULT;
-            fn Move(&self, pRect: LPCRECT) -> HRESULT;
+            fn Move(&self, pRect: *const RECT) -> HRESULT;
             fn IsPageDirty(&self) -> HRESULT;
             fn Apply(&self) -> HRESULT;
-            fn Help(&self, pszHelpDir: LPCOLESTR) -> HRESULT;
-            fn TranslateAccelerator(&self, #[in] pMsg: *mut MSG) -> HRESULT;
+            fn Help(&self, pszHelpDir: *const OLECHAR) -> HRESULT;
+            fn TranslateAccelerator(&self, pMsg: *const MSG) -> HRESULT;
         }
         #[guid(0x01e44665_24ac_101b_84ed_08002b2ec713)]
         interface IPropertyPage2: IPropertyPage {
@@ -382,7 +382,7 @@ mod Windows {
             fn OnStatusChange(&self, dwFlags: DWORD) -> HRESULT;
             fn GetLocaleID(&self, pLocaleID: *mut LCID) -> HRESULT;
             fn GetPageContainer(&self, ppUnk: *mut IUnknown) -> HRESULT;
-            fn TranslateAccelerator(&self, #[in] pMsg: *mut MSG) -> HRESULT;
+            fn TranslateAccelerator(&self, pMsg: *const MSG) -> HRESULT;
         }
         #[guid(0xb196b283_bab4_101a_b69c_00aa00341d07)]
         interface IProvideClassInfo: IUnknown {
@@ -399,9 +399,9 @@ mod Windows {
         }
         #[guid(0xcf51ed10_62fe_11cf_bf86_00a0c9034836)]
         interface IQuickActivate: IUnknown {
-            fn QuickActivate(&self, #[in] pQaContainer: *mut QACONTAINER, #[in] #[out] pQaControl: *mut QACONTROL) -> HRESULT;
-            fn SetContentExtent(&self, pSizel: LPSIZEL) -> HRESULT;
-            fn GetContentExtent(&self, #[out] pSizel: LPSIZEL) -> HRESULT;
+            fn QuickActivate(&self, pQaContainer: *const QACONTAINER, #[in] #[out] pQaControl: *mut QACONTROL) -> HRESULT;
+            fn SetContentExtent(&self, pSizel: *const SIZE) -> HRESULT;
+            fn GetContentExtent(&self, pSizel: *mut SIZE) -> HRESULT;
         }
         #[guid(0x742b0e01_14e6_101b_914e_00aa00300cab)]
         interface ISimpleFrameSite: IUnknown {
@@ -414,11 +414,11 @@ mod Windows {
         }
         #[guid(0x3af24292_0c96_11ce_a0cf_00aa00600ab8)]
         interface IViewObjectEx: IViewObject2 {
-            fn GetRect(&self, dwAspect: DWORD, #[out] pRect: LPRECTL) -> HRESULT;
+            fn GetRect(&self, dwAspect: DWORD, pRect: *mut RECTL) -> HRESULT;
             fn GetViewStatus(&self, pdwStatus: *mut DWORD) -> HRESULT;
-            fn QueryHitPoint(&self, dwAspect: DWORD, pRectBounds: LPCRECT, ptlLoc: POINT, lCloseHint: LONG, pHitResult: *mut DWORD) -> HRESULT;
-            fn QueryHitRect(&self, dwAspect: DWORD, pRectBounds: LPCRECT, pRectLoc: LPCRECT, lCloseHint: LONG, pHitResult: *mut DWORD) -> HRESULT;
-            fn GetNaturalExtent(&self, dwAspect: DWORD, lindex: LONG, #[in] ptd: *mut DVTARGETDEVICE, hicTargetDev: HDC, #[in] pExtentInfo: *mut DVEXTENTINFO, #[out] pSizel: LPSIZEL) -> HRESULT;
+            fn QueryHitPoint(&self, dwAspect: DWORD, pRectBounds: *const RECT, ptlLoc: POINT, lCloseHint: LONG, pHitResult: *mut DWORD) -> HRESULT;
+            fn QueryHitRect(&self, dwAspect: DWORD, pRectBounds: *const RECT, pRectLoc: *const RECT, lCloseHint: LONG, pHitResult: *mut DWORD) -> HRESULT;
+            fn GetNaturalExtent(&self, dwAspect: DWORD, lindex: LONG, ptd: *const DVTARGETDEVICE, hicTargetDev: HDC, pExtentInfo: *const DVEXTENTINFO, pSizel: *mut SIZE) -> HRESULT;
         }
         struct LICINFO {
             cbLicInfo: LONG,

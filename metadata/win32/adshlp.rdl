@@ -4,13 +4,13 @@ mod Windows {
         #[library("ACTIVEDS.dll")]
         extern fn ADsBuildEnumerator(pADsContainer: IADsContainer, ppEnumVariant: *mut IEnumVARIANT) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsBuildVarArrayInt(lpdwObjectTypes: LPDWORD, dwObjectTypes: DWORD, pVar: *mut VARIANT) -> HRESULT;
+        extern fn ADsBuildVarArrayInt(lpdwObjectTypes: *mut DWORD, dwObjectTypes: DWORD, pVar: *mut VARIANT) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsBuildVarArrayStr(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] lppPathNames: *mut LPWSTR, dwPathNames: DWORD, pVar: *mut VARIANT) -> HRESULT;
+        extern fn ADsBuildVarArrayStr(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] lppPathNames: *const LPWSTR, dwPathNames: DWORD, pVar: *mut VARIANT) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsDecodeBinaryData(szSrcData: LPCWSTR, ppbDestData: *mut PBYTE, pdwDestLen: *mut ULONG) -> HRESULT;
+        extern fn ADsDecodeBinaryData(szSrcData: PCWSTR, ppbDestData: *mut PBYTE, pdwDestLen: *mut ULONG) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsEncodeBinaryData(pbSrcData: PBYTE, dwSrcLen: DWORD, ppszDestData: *mut LPWSTR) -> HRESULT;
+        extern fn ADsEncodeBinaryData(pbSrcData: *mut u8, dwSrcLen: DWORD, ppszDestData: *mut LPWSTR) -> HRESULT;
         #[library("ACTIVEDS.dll")]
         extern fn ADsEnumerateNext(pEnumVariant: IEnumVARIANT, cElements: ULONG, pvar: *mut VARIANT, pcElementsFetched: *mut ULONG) -> HRESULT;
         #[library("")]
@@ -18,34 +18,34 @@ mod Windows {
         #[library("ACTIVEDS.dll")]
         extern fn ADsFreeEnumerator(pEnumVariant: IEnumVARIANT) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsGetLastError(lpError: LPDWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpErrorBuf: LPWSTR, dwErrorBufLen: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] lpNameBuf: LPWSTR, dwNameBufLen: DWORD) -> HRESULT;
+        extern fn ADsGetLastError(lpError: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] lpErrorBuf: PWSTR, dwErrorBufLen: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] lpNameBuf: PWSTR, dwNameBufLen: DWORD) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsGetObject(lpszPathName: LPCWSTR, riid: *const IID, ppObject: *mut *mut void) -> HRESULT;
+        extern fn ADsGetObject(lpszPathName: PCWSTR, riid: *const IID, ppObject: *mut *mut void) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsOpenObject(lpszPathName: LPCWSTR, lpszUserName: LPCWSTR, lpszPassword: LPCWSTR, dwReserved: DWORD, riid: *const IID, ppObject: *mut *mut void) -> HRESULT;
+        extern fn ADsOpenObject(lpszPathName: PCWSTR, lpszUserName: PCWSTR, lpszPassword: PCWSTR, dwReserved: DWORD, riid: *const IID, ppObject: *mut *mut void) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ADsSetLastError(dwErr: DWORD, pszError: LPCWSTR, pszProvider: LPCWSTR);
+        extern fn ADsSetLastError(dwErr: DWORD, pszError: PCWSTR, pszProvider: PCWSTR);
         #[library("ACTIVEDS.dll")]
-        extern fn AdsFreeAdsValues(pAdsValues: PADSVALUE, dwNumValues: DWORD);
+        extern fn AdsFreeAdsValues(pAdsValues: *mut ADSVALUE, dwNumValues: DWORD);
         #[library("ACTIVEDS.dll")]
-        extern fn AdsTypeToPropVariant(pAdsValues: PADSVALUE, dwNumValues: DWORD, pVariant: *mut VARIANT) -> HRESULT;
+        extern fn AdsTypeToPropVariant(pAdsValues: *mut ADSVALUE, dwNumValues: DWORD, pVariant: *mut VARIANT) -> HRESULT;
         #[library("ACTIVEDS.dll")]
         extern fn AllocADsMem(cb: DWORD) -> LPVOID;
         #[library("ACTIVEDS.dll")]
-        extern fn AllocADsStr(pStr: LPCWSTR) -> LPWSTR;
+        extern fn AllocADsStr(pStr: PCWSTR) -> LPWSTR;
         #[library("ACTIVEDS.dll")]
-        extern fn BinarySDToSecurityDescriptor(pSecurityDescriptor: PSECURITY_DESCRIPTOR, pVarsec: *mut VARIANT, pszServerName: LPCWSTR, userName: LPCWSTR, passWord: LPCWSTR, dwFlags: DWORD) -> HRESULT;
+        extern fn BinarySDToSecurityDescriptor(pSecurityDescriptor: PSECURITY_DESCRIPTOR, pVarsec: *mut VARIANT, pszServerName: PCWSTR, userName: PCWSTR, passWord: PCWSTR, dwFlags: DWORD) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn FreeADsMem(pMem: LPVOID) -> BOOL;
+        extern fn FreeADsMem(pMem: *mut void) -> BOOL;
         #[library("ACTIVEDS.dll")]
-        extern fn FreeADsStr(pStr: LPWSTR) -> BOOL;
+        extern fn FreeADsStr(pStr: PCWSTR) -> BOOL;
         #[library("ACTIVEDS.dll")]
-        extern fn PropVariantToAdsType(pVariant: *mut VARIANT, dwNumVariant: DWORD, ppAdsValues: *mut PADSVALUE, pdwNumValues: PDWORD) -> HRESULT;
+        extern fn PropVariantToAdsType(pVariant: *mut VARIANT, dwNumVariant: DWORD, ppAdsValues: *mut PADSVALUE, pdwNumValues: *mut DWORD) -> HRESULT;
         #[library("ACTIVEDS.dll")]
-        extern fn ReallocADsMem(pOldMem: LPVOID, cbOld: DWORD, cbNew: DWORD) -> LPVOID;
+        extern fn ReallocADsMem(pOldMem: *mut void, cbOld: DWORD, cbNew: DWORD) -> LPVOID;
         #[library("ACTIVEDS.dll")]
-        extern fn ReallocADsStr(#[in] #[out] ppStr: *mut LPWSTR, pStr: LPWSTR) -> BOOL;
+        extern fn ReallocADsStr(#[in] #[out] ppStr: *mut LPWSTR, pStr: PCWSTR) -> BOOL;
         #[library("ACTIVEDS.dll")]
-        extern fn SecurityDescriptorToBinarySD(vVarSecDes: VARIANT, ppSecurityDescriptor: *mut PSECURITY_DESCRIPTOR, pdwSDLength: PDWORD, pszServerName: LPCWSTR, userName: LPCWSTR, passWord: LPCWSTR, dwFlags: DWORD) -> HRESULT;
+        extern fn SecurityDescriptorToBinarySD(vVarSecDes: VARIANT, ppSecurityDescriptor: *mut PSECURITY_DESCRIPTOR, pdwSDLength: *mut DWORD, pszServerName: PCWSTR, userName: PCWSTR, passWord: PCWSTR, dwFlags: DWORD) -> HRESULT;
     }
 }

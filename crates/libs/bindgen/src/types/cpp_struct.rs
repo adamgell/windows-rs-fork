@@ -121,7 +121,9 @@ impl CppStruct {
                 Type::Void => quote! { core::ffi::c_void },
                 ty => ty.write_name(config),
             };
+            let arches = write_arches(self.def);
             return quote! {
+                #arches
                 pub type #name = #ty;
             };
         }
@@ -132,7 +134,9 @@ impl CppStruct {
             let ty = field
                 .field_type(Some(self), config.reader)
                 .write_name(config);
+            let arches = write_arches(self.def);
             return quote! {
+                #arches
                 pub type #name = #ty;
             };
         }

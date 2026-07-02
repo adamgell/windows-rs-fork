@@ -36,7 +36,7 @@ mod Windows {
             fn GetRate(&self, pflRate: *mut f32) -> HRESULT;
             fn GetSupportedRates(&self, fForwardDirection: BOOL, pflSlowestRate: *mut f32, pflFastestRate: *mut f32) -> HRESULT;
             fn GetState(&self, peState: *mut MFP_MEDIAPLAYER_STATE) -> HRESULT;
-            fn CreateMediaItemFromURL(&self, pwszURL: LPCWSTR, fSync: BOOL, dwUserData: DWORD_PTR, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
+            fn CreateMediaItemFromURL(&self, pwszURL: PCWSTR, fSync: BOOL, dwUserData: DWORD_PTR, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
             fn CreateMediaItemFromObject(&self, pIUnknownObj: IUnknown, fSync: BOOL, dwUserData: DWORD_PTR, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
             fn SetMediaItem(&self, pIMFPMediaItem: IMFPMediaItem) -> HRESULT;
             fn ClearMediaItem(&self) -> HRESULT;
@@ -64,10 +64,10 @@ mod Windows {
         }
         #[guid(0x766c8ffb_5fdb_4fea_a28d_b912996f51bd)]
         interface IMFPMediaPlayerCallback: IUnknown {
-            fn OnMediaPlayerEvent(&self, #[in] pEventHeader: *mut MFP_EVENT_HEADER);
+            fn OnMediaPlayerEvent(&self, pEventHeader: *const MFP_EVENT_HEADER);
         }
         #[library("")]
-        extern fn MFPCreateMediaPlayer(#[opt] pwszURL: LPCWSTR, fStartPlayback: BOOL, #[opt] creationOptions: MFP_CREATION_OPTIONS, #[opt] pCallback: IMFPMediaPlayerCallback, #[opt] hWnd: HWND, #[opt] ppMediaPlayer: *mut IMFPMediaPlayer) -> HRESULT;
+        extern fn MFPCreateMediaPlayer(#[opt] pwszURL: PCWSTR, fStartPlayback: BOOL, #[opt] creationOptions: MFP_CREATION_OPTIONS, #[opt] pCallback: IMFPMediaPlayerCallback, #[opt] hWnd: HWND, #[opt] ppMediaPlayer: *mut IMFPMediaPlayer) -> HRESULT;
         struct MFP_ACQUIRE_USER_CREDENTIAL_EVENT {
             header: MFP_EVENT_HEADER,
             dwUserData: DWORD_PTR,

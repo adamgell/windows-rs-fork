@@ -6,9 +6,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn AddVectoredExceptionHandler(First: ULONG, Handler: PVECTORED_EXCEPTION_HANDLER) -> PVOID;
         #[library("KERNEL32.dll")]
-        extern fn FatalAppExitA(uAction: UINT, lpMessageText: LPCSTR);
+        extern fn FatalAppExitA(uAction: UINT, lpMessageText: PCSTR);
         #[library("KERNEL32.dll")]
-        extern fn FatalAppExitW(uAction: UINT, lpMessageText: LPCWSTR);
+        extern fn FatalAppExitW(uAction: UINT, lpMessageText: PCWSTR);
         #[library("KERNEL32.dll")]
         extern fn GetErrorMode() -> UINT;
         #[library("KERNEL32.dll")]
@@ -19,23 +19,27 @@ mod Windows {
         extern fn PTOP_LEVEL_EXCEPTION_FILTER(ExceptionInfo: *mut EXCEPTION_POINTERS) -> LONG;
         #[library("KERNEL32.dll")]
         extern fn RaiseException(dwExceptionCode: DWORD, dwExceptionFlags: DWORD, nNumberOfArguments: DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] lpArguments: *const ULONG_PTR);
+        #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn RaiseFailFastException(#[opt] pExceptionRecord: PEXCEPTION_RECORD, #[opt] pContextRecord: PCONTEXT, dwFlags: DWORD);
+        extern fn RaiseFailFastException(#[opt] pExceptionRecord: *const EXCEPTION_RECORD, #[opt] pContextRecord: *const ARM64_NT_CONTEXT, dwFlags: DWORD);
+        #[arch(X86 | X64)]
         #[library("KERNEL32.dll")]
-        extern fn RemoveVectoredContinueHandler(Handle: PVOID) -> ULONG;
+        extern fn RaiseFailFastException(#[opt] pExceptionRecord: *const EXCEPTION_RECORD, #[opt] pContextRecord: *const CONTEXT, dwFlags: DWORD);
         #[library("KERNEL32.dll")]
-        extern fn RemoveVectoredExceptionHandler(Handle: PVOID) -> ULONG;
+        extern fn RemoveVectoredContinueHandler(Handle: *const void) -> ULONG;
+        #[library("KERNEL32.dll")]
+        extern fn RemoveVectoredExceptionHandler(Handle: *const void) -> ULONG;
         #[library("KERNEL32.dll")]
         extern fn SetErrorMode(uMode: UINT) -> UINT;
         #[library("KERNEL32.dll")]
         extern fn SetLastError(dwErrCode: DWORD);
         #[library("KERNEL32.dll")]
-        extern fn SetThreadErrorMode(dwNewMode: DWORD, #[opt] lpOldMode: LPDWORD) -> BOOL;
+        extern fn SetThreadErrorMode(dwNewMode: DWORD, #[opt] lpOldMode: *const DWORD) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetUnhandledExceptionFilter(#[opt] lpTopLevelExceptionFilter: LPTOP_LEVEL_EXCEPTION_FILTER) -> LPTOP_LEVEL_EXCEPTION_FILTER;
         #[library("")]
         extern fn TerminateProcessOnMemoryExhaustion(FailedAllocationSize: SIZE_T);
         #[library("KERNEL32.dll")]
-        extern fn UnhandledExceptionFilter(#[in] ExceptionInfo: *mut EXCEPTION_POINTERS) -> LONG;
+        extern fn UnhandledExceptionFilter(ExceptionInfo: *const EXCEPTION_POINTERS) -> LONG;
     }
 }

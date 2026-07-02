@@ -808,9 +808,9 @@ mod Windows {
         extern fn FNIMPORTPFXTOPROVIDERFREEDATA(cCert: DWORD, rgpCert: *mut PCCERT_CONTEXT);
         #[guid(0x728ab313_217d_11da_b2a4_000e7bbb2b09)]
         interface IAlternativeName: IDispatch {
-            fn InitializeFromString(&self, Type: AlternativeNameType, strValue: BSTR) -> HRESULT;
-            fn InitializeFromRawData(&self, Type: AlternativeNameType, Encoding: EncodingType, strRawData: BSTR) -> HRESULT;
-            fn InitializeFromOtherName(&self, pObjectId: IObjectId, Encoding: EncodingType, strRawData: BSTR, ToBeWrapped: VARIANT_BOOL) -> HRESULT;
+            fn InitializeFromString(&self, Type: AlternativeNameType, strValue: *const OLECHAR) -> HRESULT;
+            fn InitializeFromRawData(&self, Type: AlternativeNameType, Encoding: EncodingType, strRawData: *const OLECHAR) -> HRESULT;
+            fn InitializeFromOtherName(&self, pObjectId: IObjectId, Encoding: EncodingType, strRawData: *const OLECHAR, ToBeWrapped: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_Type(&self, #[retval] pValue: *mut AlternativeNameType) -> HRESULT;
             #[special]
@@ -834,14 +834,14 @@ mod Windows {
         }
         #[guid(0x728ab302_217d_11da_b2a4_000e7bbb2b09)]
         interface IBinaryConverter: IDispatch {
-            fn StringToString(&self, strEncodedIn: BSTR, EncodingIn: EncodingType, Encoding: EncodingType, #[retval] pstrEncoded: *mut BSTR) -> HRESULT;
-            fn VariantByteArrayToString(&self, #[in] pvarByteArray: *mut VARIANT, Encoding: EncodingType, #[retval] pstrEncoded: *mut BSTR) -> HRESULT;
-            fn StringToVariantByteArray(&self, strEncoded: BSTR, Encoding: EncodingType, #[retval] pvarByteArray: *mut VARIANT) -> HRESULT;
+            fn StringToString(&self, strEncodedIn: *const OLECHAR, EncodingIn: EncodingType, Encoding: EncodingType, #[retval] pstrEncoded: *mut BSTR) -> HRESULT;
+            fn VariantByteArrayToString(&self, pvarByteArray: *const VARIANT, Encoding: EncodingType, #[retval] pstrEncoded: *mut BSTR) -> HRESULT;
+            fn StringToVariantByteArray(&self, strEncoded: *const OLECHAR, Encoding: EncodingType, #[retval] pvarByteArray: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x8d7928b4_4e17_428d_9a17_728df00d1b2b)]
         interface IBinaryConverter2: IBinaryConverter {
-            fn StringArrayToVariantArray(&self, #[in] pvarStringArray: *mut VARIANT, #[retval] pvarVariantArray: *mut VARIANT) -> HRESULT;
-            fn VariantArrayToStringArray(&self, #[in] pvarVariantArray: *mut VARIANT, #[retval] pvarStringArray: *mut VARIANT) -> HRESULT;
+            fn StringArrayToVariantArray(&self, pvarStringArray: *const VARIANT, #[retval] pvarVariantArray: *mut VARIANT) -> HRESULT;
+            fn VariantArrayToStringArray(&self, pvarVariantArray: *const VARIANT, #[retval] pvarStringArray: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x728ab32f_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertProperties: IDispatch {
@@ -854,20 +854,20 @@ mod Windows {
             fn Add(&self, pVal: ICertProperty) -> HRESULT;
             fn Remove(&self, Index: LONG) -> HRESULT;
             fn Clear(&self) -> HRESULT;
-            fn InitializeFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
+            fn InitializeFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x728ab32e_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertProperty: IDispatch {
-            fn InitializeFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_PropertyId(&self, #[retval] pValue: *mut CERTENROLL_PROPERTYID) -> HRESULT;
             #[special]
             fn put_PropertyId(&self, Value: CERTENROLL_PROPERTYID) -> HRESULT;
             #[special]
             fn get_RawData(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
-            fn RemoveFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
-            fn SetValueOnCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
+            fn RemoveFromCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
+            fn SetValueOnCertificate(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x728ab337_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyArchived: ICertProperty {
@@ -877,13 +877,13 @@ mod Windows {
         }
         #[guid(0x728ab33b_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyArchivedKeyHash: ICertProperty {
-            fn Initialize(&self, Encoding: EncodingType, strArchivedKeyHashValue: BSTR) -> HRESULT;
+            fn Initialize(&self, Encoding: EncodingType, strArchivedKeyHashValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ArchivedKeyHash(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab332_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyAutoEnroll: ICertProperty {
-            fn Initialize(&self, strTemplateName: BSTR) -> HRESULT;
+            fn Initialize(&self, strTemplateName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_TemplateName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
@@ -898,13 +898,13 @@ mod Windows {
         }
         #[guid(0x728ab331_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyDescription: ICertProperty {
-            fn Initialize(&self, strDescription: BSTR) -> HRESULT;
+            fn Initialize(&self, strDescription: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Description(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab339_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyEnrollment: ICertProperty {
-            fn Initialize(&self, RequestId: LONG, strCADnsName: BSTR, strCAName: BSTR, strFriendlyName: BSTR) -> HRESULT;
+            fn Initialize(&self, RequestId: LONG, strCADnsName: *const OLECHAR, strCAName: *const OLECHAR, strFriendlyName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_RequestId(&self, #[retval] pValue: *mut LONG) -> HRESULT;
             #[special]
@@ -916,7 +916,7 @@ mod Windows {
         }
         #[guid(0x728ab34a_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyEnrollmentPolicyServer: ICertProperty {
-            fn Initialize(&self, PropertyFlags: EnrollmentPolicyServerPropertyFlags, AuthFlags: X509EnrollmentAuthFlags, EnrollmentServerAuthFlags: X509EnrollmentAuthFlags, UrlFlags: PolicyServerUrlFlags, strRequestId: BSTR, strUrl: BSTR, strId: BSTR, strEnrollmentServerUrl: BSTR) -> HRESULT;
+            fn Initialize(&self, PropertyFlags: EnrollmentPolicyServerPropertyFlags, AuthFlags: X509EnrollmentAuthFlags, EnrollmentServerAuthFlags: X509EnrollmentAuthFlags, UrlFlags: PolicyServerUrlFlags, strRequestId: *const OLECHAR, strUrl: *const OLECHAR, strId: *const OLECHAR, strEnrollmentServerUrl: *const OLECHAR) -> HRESULT;
             fn GetPolicyServerUrl(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetPolicyServerId(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetEnrollmentServerUrl(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
@@ -928,7 +928,7 @@ mod Windows {
         }
         #[guid(0x728ab330_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyFriendlyName: ICertProperty {
-            fn Initialize(&self, strFriendlyName: BSTR) -> HRESULT;
+            fn Initialize(&self, strFriendlyName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_FriendlyName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
@@ -940,27 +940,27 @@ mod Windows {
         }
         #[guid(0x728ab33a_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyRenewal: ICertProperty {
-            fn Initialize(&self, Encoding: EncodingType, strRenewalValue: BSTR) -> HRESULT;
-            fn InitializeFromCertificateHash(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
+            fn Initialize(&self, Encoding: EncodingType, strRenewalValue: *const OLECHAR) -> HRESULT;
+            fn InitializeFromCertificateHash(&self, MachineContext: VARIANT_BOOL, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Renewal(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab333_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertyRequestOriginator: ICertProperty {
-            fn Initialize(&self, strRequestOriginator: BSTR) -> HRESULT;
+            fn Initialize(&self, strRequestOriginator: *const OLECHAR) -> HRESULT;
             fn InitializeFromLocalRequestOriginator(&self) -> HRESULT;
             #[special]
             fn get_RequestOriginator(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab334_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertPropertySHA1Hash: ICertProperty {
-            fn Initialize(&self, Encoding: EncodingType, strRenewalValue: BSTR) -> HRESULT;
+            fn Initialize(&self, Encoding: EncodingType, strRenewalValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SHA1Hash(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x6f175a7c_4a3a_40ae_9dba_592fd6bbf9b8)]
         interface ICertificateAttestationChallenge: IDispatch {
-            fn Initialize(&self, Encoding: EncodingType, strPendingFullCmcResponseWithChallenge: BSTR) -> HRESULT;
+            fn Initialize(&self, Encoding: EncodingType, strPendingFullCmcResponseWithChallenge: *const OLECHAR) -> HRESULT;
             fn DecryptChallenge(&self, Encoding: EncodingType, #[retval] pstrEnvelopedPkcs7ReencryptedToCA: *mut BSTR) -> HRESULT;
             #[special]
             fn get_RequestID(&self, #[retval] pstrRequestID: *mut BSTR) -> HRESULT;
@@ -968,9 +968,9 @@ mod Windows {
         #[guid(0x4631334d_e266_47d6_bd79_be53cb2e2753)]
         interface ICertificateAttestationChallenge2: ICertificateAttestationChallenge {
             #[special]
-            fn put_KeyContainerName(&self, Value: BSTR) -> HRESULT;
+            fn put_KeyContainerName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
-            fn put_KeyBlob(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_KeyBlob(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x728ab31f_217d_11da_b2a4_000e7bbb2b09)]
         interface ICertificatePolicies: IDispatch {
@@ -1005,7 +1005,7 @@ mod Windows {
             fn Clear(&self) -> HRESULT;
             fn ComputeSiteCosts(&self) -> HRESULT;
             #[special]
-            fn get_ItemByName(&self, strName: BSTR, #[retval] ppValue: *mut ICertificationAuthority) -> HRESULT;
+            fn get_ItemByName(&self, strName: *const OLECHAR, #[retval] ppValue: *mut ICertificationAuthority) -> HRESULT;
         }
         #[guid(0x835d1f61_1e95_4bc8_b4d3_976c42b968f7)]
         interface ICertificationAuthority: IDispatch {
@@ -1070,13 +1070,13 @@ mod Windows {
             fn Remove(&self, Index: LONG) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_ItemByName(&self, strName: BSTR, #[retval] ppValue: *mut ICspAlgorithm) -> HRESULT;
+            fn get_ItemByName(&self, strName: *const OLECHAR, #[retval] ppValue: *mut ICspAlgorithm) -> HRESULT;
             #[special]
             fn get_IndexByObjectId(&self, pObjectId: IObjectId, #[retval] pIndex: *mut LONG) -> HRESULT;
         }
         #[guid(0x728ab307_217d_11da_b2a4_000e7bbb2b09)]
         interface ICspInformation: IDispatch {
-            fn InitializeFromName(&self, strName: BSTR) -> HRESULT;
+            fn InitializeFromName(&self, strName: *const OLECHAR) -> HRESULT;
             fn InitializeFromType(&self, Type: X509ProviderType, pAlgorithm: IObjectId, MachineContext: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_CspAlgorithms(&self, #[retval] ppValue: *mut ICspAlgorithms) -> HRESULT;
@@ -1120,8 +1120,8 @@ mod Windows {
             fn Clear(&self) -> HRESULT;
             fn AddAvailableCsps(&self) -> HRESULT;
             #[special]
-            fn get_ItemByName(&self, strName: BSTR, #[retval] ppCspInformation: *mut ICspInformation) -> HRESULT;
-            fn GetCspStatusFromProviderName(&self, strProviderName: BSTR, LegacyKeySpec: X509KeySpec, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
+            fn get_ItemByName(&self, strName: *const OLECHAR, #[retval] ppCspInformation: *mut ICspInformation) -> HRESULT;
+            fn GetCspStatusFromProviderName(&self, strProviderName: *const OLECHAR, LegacyKeySpec: X509KeySpec, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             fn GetCspStatusesFromOperations(&self, Operations: AlgorithmOperationFlags, pCspInformation: ICspInformation, #[retval] ppValue: *mut ICspStatuses) -> HRESULT;
             fn GetEncryptionCspAlgorithms(&self, pCspInformation: ICspInformation, #[retval] ppValue: *mut ICspAlgorithms) -> HRESULT;
             fn GetHashAlgorithms(&self, pCspInformation: ICspInformation, #[retval] ppValue: *mut IObjectIds) -> HRESULT;
@@ -1154,25 +1154,25 @@ mod Windows {
             fn Remove(&self, Index: LONG) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_ItemByName(&self, strCspName: BSTR, strAlgorithmName: BSTR, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
+            fn get_ItemByName(&self, strCspName: *const OLECHAR, strAlgorithmName: *const OLECHAR, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             #[special]
             fn get_ItemByOrdinal(&self, Ordinal: LONG, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             #[special]
-            fn get_ItemByOperations(&self, strCspName: BSTR, strAlgorithmName: BSTR, Operations: AlgorithmOperationFlags, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
+            fn get_ItemByOperations(&self, strCspName: *const OLECHAR, strAlgorithmName: *const OLECHAR, Operations: AlgorithmOperationFlags, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
             #[special]
             fn get_ItemByProvider(&self, pCspStatus: ICspStatus, #[retval] ppValue: *mut ICspStatus) -> HRESULT;
         }
         #[guid(0x728ab300_217d_11da_b2a4_000e7bbb2b09)]
         interface IObjectId: IDispatch {
             fn InitializeFromName(&self, Name: CERTENROLL_OBJECTID) -> HRESULT;
-            fn InitializeFromValue(&self, strValue: BSTR) -> HRESULT;
-            fn InitializeFromAlgorithmName(&self, GroupId: ObjectIdGroupId, KeyFlags: ObjectIdPublicKeyFlags, AlgFlags: AlgorithmFlags, strAlgorithmName: BSTR) -> HRESULT;
+            fn InitializeFromValue(&self, strValue: *const OLECHAR) -> HRESULT;
+            fn InitializeFromAlgorithmName(&self, GroupId: ObjectIdGroupId, KeyFlags: ObjectIdPublicKeyFlags, AlgFlags: AlgorithmFlags, strAlgorithmName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Name(&self, #[retval] pValue: *mut CERTENROLL_OBJECTID) -> HRESULT;
             #[special]
             fn get_FriendlyName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FriendlyName(&self, Value: BSTR) -> HRESULT;
+            fn put_FriendlyName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Value(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetAlgorithmName(&self, GroupId: ObjectIdGroupId, KeyFlags: ObjectIdPublicKeyFlags, #[retval] pstrAlgorithmName: *mut BSTR) -> HRESULT;
@@ -1192,7 +1192,7 @@ mod Windows {
         }
         #[guid(0x728ab31c_217d_11da_b2a4_000e7bbb2b09)]
         interface IPolicyQualifier: IDispatch {
-            fn InitializeEncode(&self, strQualifier: BSTR, Type: PolicyQualifierType) -> HRESULT;
+            fn InitializeEncode(&self, strQualifier: *const OLECHAR, Type: PolicyQualifierType) -> HRESULT;
             #[special]
             fn get_ObjectId(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1216,7 +1216,7 @@ mod Windows {
         }
         #[guid(0x728ab33d_217d_11da_b2a4_000e7bbb2b09)]
         interface ISignerCertificate: IDispatch {
-            fn Initialize(&self, MachineContext: VARIANT_BOOL, VerifyType: X509PrivateKeyVerify, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
+            fn Initialize(&self, MachineContext: VARIANT_BOOL, VerifyType: X509PrivateKeyVerify, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Certificate(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1232,9 +1232,9 @@ mod Windows {
             #[special]
             fn get_UIContextMessage(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_UIContextMessage(&self, Value: BSTR) -> HRESULT;
+            fn put_UIContextMessage(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
-            fn put_Pin(&self, Value: BSTR) -> HRESULT;
+            fn put_Pin(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SignatureInformation(&self, #[retval] ppValue: *mut IX509SignatureInformation) -> HRESULT;
         }
@@ -1275,8 +1275,8 @@ mod Windows {
         }
         #[guid(0x728ab303_217d_11da_b2a4_000e7bbb2b09)]
         interface IX500DistinguishedName: IDispatch {
-            fn Decode(&self, strEncodedName: BSTR, Encoding: EncodingType, NameFlags: X500NameFlags) -> HRESULT;
-            fn Encode(&self, strName: BSTR, NameFlags: X500NameFlags) -> HRESULT;
+            fn Decode(&self, strEncodedName: *const OLECHAR, Encoding: EncodingType, NameFlags: X500NameFlags) -> HRESULT;
+            fn Encode(&self, strName: *const OLECHAR, NameFlags: X500NameFlags) -> HRESULT;
             #[special]
             fn get_Name(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1284,7 +1284,7 @@ mod Windows {
         }
         #[guid(0x728ab322_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509Attribute: IDispatch {
-            fn Initialize(&self, pObjectId: IObjectId, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn Initialize(&self, pObjectId: IObjectId, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ObjectId(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1292,8 +1292,8 @@ mod Windows {
         }
         #[guid(0x728ab327_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeArchiveKey: IX509Attribute {
-            fn InitializeEncode(&self, pKey: IX509PrivateKey, Encoding: EncodingType, strCAXCert: BSTR, pAlgorithm: IObjectId, EncryptionStrength: LONG) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, pKey: IX509PrivateKey, Encoding: EncodingType, strCAXCert: *const OLECHAR, pAlgorithm: IObjectId, EncryptionStrength: LONG) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_EncryptedKeyBlob(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1303,15 +1303,15 @@ mod Windows {
         }
         #[guid(0x728ab328_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeArchiveKeyHash: IX509Attribute {
-            fn InitializeEncodeFromEncryptedKeyBlob(&self, Encoding: EncodingType, strEncryptedKeyBlob: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncodeFromEncryptedKeyBlob(&self, Encoding: EncodingType, strEncryptedKeyBlob: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_EncryptedKeyHashBlob(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab325_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeClientId: IX509Attribute {
-            fn InitializeEncode(&self, ClientId: RequestClientInfoClientId, strMachineDnsName: BSTR, strUserSamName: BSTR, strProcessName: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, ClientId: RequestClientInfoClientId, strMachineDnsName: *const OLECHAR, strUserSamName: *const OLECHAR, strProcessName: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClientId(&self, #[retval] pValue: *mut RequestClientInfoClientId) -> HRESULT;
             #[special]
@@ -1323,8 +1323,8 @@ mod Windows {
         }
         #[guid(0x728ab32b_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeCspProvider: IX509Attribute {
-            fn InitializeEncode(&self, KeySpec: X509KeySpec, strProviderName: BSTR, Encoding: EncodingType, strSignature: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, KeySpec: X509KeySpec, strProviderName: *const OLECHAR, Encoding: EncodingType, strSignature: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_KeySpec(&self, #[retval] pValue: *mut X509KeySpec) -> HRESULT;
             #[special]
@@ -1335,21 +1335,21 @@ mod Windows {
         #[guid(0x728ab324_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeExtensions: IX509Attribute {
             fn InitializeEncode(&self, pExtensions: IX509Extensions) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_X509Extensions(&self, #[retval] ppValue: *mut IX509Extensions) -> HRESULT;
         }
         #[guid(0x728ab32a_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeOSVersion: IX509Attribute {
-            fn InitializeEncode(&self, strOSVersion: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, strOSVersion: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_OSVersion(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab326_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509AttributeRenewalCertificate: IX509Attribute {
-            fn InitializeEncode(&self, Encoding: EncodingType, strCert: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, Encoding: EncodingType, strCert: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_RenewalCertificate(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
@@ -1386,7 +1386,7 @@ mod Windows {
             #[special]
             fn get_UIContextMessage(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_UIContextMessage(&self, Value: BSTR) -> HRESULT;
+            fn put_UIContextMessage(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SuppressDefaults(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -1394,7 +1394,7 @@ mod Windows {
             #[special]
             fn get_RenewalCertificate(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_RenewalCertificate(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_RenewalCertificate(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClientId(&self, #[retval] pValue: *mut RequestClientInfoClientId) -> HRESULT;
             #[special]
@@ -1432,7 +1432,7 @@ mod Windows {
             #[special]
             fn get_SerialNumber(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SerialNumber(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_SerialNumber(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SignerCertificate(&self, #[retval] ppValue: *mut ISignerCertificate) -> HRESULT;
             #[special]
@@ -1449,7 +1449,7 @@ mod Windows {
         }
         #[guid(0x728ab345_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateRequestCmc: IX509CertificateRequestPkcs7 {
-            fn InitializeFromInnerRequestTemplateName(&self, pInnerRequest: IX509CertificateRequest, strTemplateName: BSTR) -> HRESULT;
+            fn InitializeFromInnerRequestTemplateName(&self, pInnerRequest: IX509CertificateRequest, strTemplateName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_TemplateObjectId(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1471,7 +1471,7 @@ mod Windows {
             #[special]
             fn get_SenderNonce(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SenderNonce(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_SenderNonce(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SignatureInformation(&self, #[retval] ppValue: *mut IX509SignatureInformation) -> HRESULT;
             #[special]
@@ -1481,7 +1481,7 @@ mod Windows {
             #[special]
             fn get_KeyArchivalCertificate(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_KeyArchivalCertificate(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_KeyArchivalCertificate(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_EncryptionAlgorithm(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1508,11 +1508,11 @@ mod Windows {
         }
         #[guid(0x728ab342_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateRequestPkcs10: IX509CertificateRequest {
-            fn InitializeFromTemplateName(&self, Context: X509CertificateEnrollmentContext, strTemplateName: BSTR) -> HRESULT;
-            fn InitializeFromPrivateKey(&self, Context: X509CertificateEnrollmentContext, pPrivateKey: IX509PrivateKey, strTemplateName: BSTR) -> HRESULT;
-            fn InitializeFromPublicKey(&self, Context: X509CertificateEnrollmentContext, pPublicKey: IX509PublicKey, strTemplateName: BSTR) -> HRESULT;
-            fn InitializeFromCertificate(&self, Context: X509CertificateEnrollmentContext, strCertificate: BSTR, Encoding: EncodingType, InheritOptions: X509RequestInheritOptions) -> HRESULT;
-            fn InitializeDecode(&self, strEncodedData: BSTR, Encoding: EncodingType) -> HRESULT;
+            fn InitializeFromTemplateName(&self, Context: X509CertificateEnrollmentContext, strTemplateName: *const OLECHAR) -> HRESULT;
+            fn InitializeFromPrivateKey(&self, Context: X509CertificateEnrollmentContext, pPrivateKey: IX509PrivateKey, strTemplateName: *const OLECHAR) -> HRESULT;
+            fn InitializeFromPublicKey(&self, Context: X509CertificateEnrollmentContext, pPublicKey: IX509PublicKey, strTemplateName: *const OLECHAR) -> HRESULT;
+            fn InitializeFromCertificate(&self, Context: X509CertificateEnrollmentContext, strCertificate: *const OLECHAR, Encoding: EncodingType, InheritOptions: X509RequestInheritOptions) -> HRESULT;
+            fn InitializeDecode(&self, strEncodedData: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
             fn CheckSignature(&self, AllowedSignatureTypes: Pkcs10AllowedSignatureTypes) -> HRESULT;
             fn IsSmartCard(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -1542,7 +1542,7 @@ mod Windows {
             #[special]
             fn get_KeyContainerNamePrefix(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_KeyContainerNamePrefix(&self, Value: BSTR) -> HRESULT;
+            fn put_KeyContainerNamePrefix(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_CryptAttributes(&self, #[retval] ppValue: *mut ICryptAttributes) -> HRESULT;
             #[special]
@@ -1576,7 +1576,7 @@ mod Windows {
             #[special]
             fn get_AttestationEncryptionCertificate(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_AttestationEncryptionCertificate(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_AttestationEncryptionCertificate(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_EncryptionAlgorithm(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1588,7 +1588,7 @@ mod Windows {
             #[special]
             fn get_ChallengePassword(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ChallengePassword(&self, Value: BSTR) -> HRESULT;
+            fn put_ChallengePassword(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_NameValuePairs(&self, #[retval] ppValue: *mut IX509NameValuePairs) -> HRESULT;
         }
@@ -1605,14 +1605,14 @@ mod Windows {
         }
         #[guid(0x728ab344_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateRequestPkcs7: IX509CertificateRequest {
-            fn InitializeFromTemplateName(&self, Context: X509CertificateEnrollmentContext, strTemplateName: BSTR) -> HRESULT;
-            fn InitializeFromCertificate(&self, Context: X509CertificateEnrollmentContext, RenewalRequest: VARIANT_BOOL, strCertificate: BSTR, Encoding: EncodingType, InheritOptions: X509RequestInheritOptions) -> HRESULT;
+            fn InitializeFromTemplateName(&self, Context: X509CertificateEnrollmentContext, strTemplateName: *const OLECHAR) -> HRESULT;
+            fn InitializeFromCertificate(&self, Context: X509CertificateEnrollmentContext, RenewalRequest: VARIANT_BOOL, strCertificate: *const OLECHAR, Encoding: EncodingType, InheritOptions: X509RequestInheritOptions) -> HRESULT;
             fn InitializeFromInnerRequest(&self, pInnerRequest: IX509CertificateRequest) -> HRESULT;
-            fn InitializeDecode(&self, strEncodedData: BSTR, Encoding: EncodingType) -> HRESULT;
+            fn InitializeDecode(&self, strEncodedData: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
             #[special]
             fn get_RequesterName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_RequesterName(&self, Value: BSTR) -> HRESULT;
+            fn put_RequesterName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SignerCertificate(&self, #[retval] ppValue: *mut ISignerCertificate) -> HRESULT;
             #[special]
@@ -1630,7 +1630,7 @@ mod Windows {
         #[guid(0x728ab360_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateRevocationList: IDispatch {
             fn Initialize(&self) -> HRESULT;
-            fn InitializeDecode(&self, strEncodedData: BSTR, Encoding: EncodingType) -> HRESULT;
+            fn InitializeDecode(&self, strEncodedData: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
             fn Encode(&self) -> HRESULT;
             fn ResetForEncode(&self) -> HRESULT;
             fn CheckPublicKeySignature(&self, pPublicKey: IX509PublicKey) -> HRESULT;
@@ -1660,7 +1660,7 @@ mod Windows {
             #[special]
             fn get_CRLNumber(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CRLNumber(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_CRLNumber(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_CAVersion(&self, #[retval] pValue: *mut LONG) -> HRESULT;
             #[special]
@@ -1698,12 +1698,12 @@ mod Windows {
             fn Remove(&self, Index: LONG) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_IndexBySerialNumber(&self, Encoding: EncodingType, SerialNumber: BSTR, #[retval] pIndex: *mut LONG) -> HRESULT;
+            fn get_IndexBySerialNumber(&self, Encoding: EncodingType, SerialNumber: *const OLECHAR, #[retval] pIndex: *mut LONG) -> HRESULT;
             fn AddRange(&self, pValue: IX509CertificateRevocationListEntries) -> HRESULT;
         }
         #[guid(0x728ab35e_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509CertificateRevocationListEntry: IDispatch {
-            fn Initialize(&self, Encoding: EncodingType, SerialNumber: BSTR, RevocationDate: DATE) -> HRESULT;
+            fn Initialize(&self, Encoding: EncodingType, SerialNumber: *const OLECHAR, RevocationDate: DATE) -> HRESULT;
             #[special]
             fn get_SerialNumber(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -1725,7 +1725,7 @@ mod Windows {
         #[guid(0xf49466a7_395a_4e9e_b6e7_32b331600dc0)]
         interface IX509CertificateTemplateWritable: IDispatch {
             fn Initialize(&self, pValue: IX509CertificateTemplate) -> HRESULT;
-            fn Commit(&self, commitFlags: CommitTemplateFlags, strServerContext: BSTR) -> HRESULT;
+            fn Commit(&self, commitFlags: CommitTemplateFlags, strServerContext: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Property(&self, property: EnrollmentTemplateProperty, #[retval] pValue: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1745,7 +1745,7 @@ mod Windows {
             fn Remove(&self, Index: LONG) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             #[special]
-            fn get_ItemByName(&self, bstrName: BSTR, #[retval] ppValue: *mut IX509CertificateTemplate) -> HRESULT;
+            fn get_ItemByName(&self, bstrName: *const OLECHAR, #[retval] ppValue: *mut IX509CertificateTemplate) -> HRESULT;
             #[special]
             fn get_ItemByOid(&self, pOid: IObjectId, #[retval] ppValue: *mut IX509CertificateTemplate) -> HRESULT;
         }
@@ -1754,13 +1754,13 @@ mod Windows {
             #[special]
             fn get_ProviderName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ProviderName(&self, Value: BSTR) -> HRESULT;
+            fn put_ProviderName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Length(&self, #[retval] pValue: *mut LONG) -> HRESULT;
             #[special]
             fn get_Opened(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
-            fn AddCertificate(&self, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
-            fn RemoveCertificate(&self, Encoding: EncodingType, strCertificate: BSTR) -> HRESULT;
+            fn AddCertificate(&self, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
+            fn RemoveCertificate(&self, Encoding: EncodingType, strCertificate: *const OLECHAR) -> HRESULT;
             fn GetCertificateByIndex(&self, ManufacturerOnly: VARIANT_BOOL, dwIndex: LONG, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetCertificateCount(&self, ManufacturerOnly: VARIANT_BOOL, #[retval] pCount: *mut LONG) -> HRESULT;
             fn ExportPublicKey(&self, #[retval] ppPublicKey: *mut IX509PublicKey) -> HRESULT;
@@ -1770,12 +1770,12 @@ mod Windows {
         #[guid(0x728ab346_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509Enrollment: IDispatch {
             fn Initialize(&self, Context: X509CertificateEnrollmentContext) -> HRESULT;
-            fn InitializeFromTemplateName(&self, Context: X509CertificateEnrollmentContext, strTemplateName: BSTR) -> HRESULT;
+            fn InitializeFromTemplateName(&self, Context: X509CertificateEnrollmentContext, strTemplateName: *const OLECHAR) -> HRESULT;
             fn InitializeFromRequest(&self, pRequest: IX509CertificateRequest) -> HRESULT;
             fn CreateRequest(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn Enroll(&self) -> HRESULT;
-            fn InstallResponse(&self, Restrictions: InstallResponseRestrictionFlags, strResponse: BSTR, Encoding: EncodingType, strPassword: BSTR) -> HRESULT;
-            fn CreatePFX(&self, strPassword: BSTR, ExportOptions: PFXExportOptions, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
+            fn InstallResponse(&self, Restrictions: InstallResponseRestrictionFlags, strResponse: *const OLECHAR, Encoding: EncodingType, strPassword: *const OLECHAR) -> HRESULT;
+            fn CreatePFX(&self, strPassword: *const OLECHAR, ExportOptions: PFXExportOptions, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
             fn get_Request(&self, #[retval] pValue: *mut IX509CertificateRequest) -> HRESULT;
             #[special]
@@ -1799,11 +1799,11 @@ mod Windows {
             #[special]
             fn get_CertificateFriendlyName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CertificateFriendlyName(&self, strValue: BSTR) -> HRESULT;
+            fn put_CertificateFriendlyName(&self, strValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_CertificateDescription(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CertificateDescription(&self, strValue: BSTR) -> HRESULT;
+            fn put_CertificateDescription(&self, strValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_RequestId(&self, #[retval] pValue: *mut LONG) -> HRESULT;
             #[special]
@@ -1812,7 +1812,7 @@ mod Windows {
         #[guid(0x728ab350_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509Enrollment2: IX509Enrollment {
             fn InitializeFromTemplate(&self, context: X509CertificateEnrollmentContext, pPolicyServer: IX509EnrollmentPolicyServer, pTemplate: IX509CertificateTemplate) -> HRESULT;
-            fn InstallResponse2(&self, Restrictions: InstallResponseRestrictionFlags, strResponse: BSTR, Encoding: EncodingType, strPassword: BSTR, strEnrollmentPolicyServerUrl: BSTR, strEnrollmentPolicyServerID: BSTR, EnrollmentPolicyServerFlags: PolicyServerUrlFlags, authFlags: X509EnrollmentAuthFlags) -> HRESULT;
+            fn InstallResponse2(&self, Restrictions: InstallResponseRestrictionFlags, strResponse: *const OLECHAR, Encoding: EncodingType, strPassword: *const OLECHAR, strEnrollmentPolicyServerUrl: *const OLECHAR, strEnrollmentPolicyServerID: *const OLECHAR, EnrollmentPolicyServerFlags: PolicyServerUrlFlags, authFlags: X509EnrollmentAuthFlags) -> HRESULT;
             #[special]
             fn get_PolicyServer(&self, #[retval] ppPolicyServer: *mut IX509EnrollmentPolicyServer) -> HRESULT;
             #[special]
@@ -1822,14 +1822,14 @@ mod Windows {
         }
         #[guid(0x728ab351_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509EnrollmentHelper: IDispatch {
-            fn AddPolicyServer(&self, strEnrollmentPolicyServerURI: BSTR, strEnrollmentPolicyID: BSTR, EnrollmentPolicyServerFlags: PolicyServerUrlFlags, authFlags: X509EnrollmentAuthFlags, strCredential: BSTR, strPassword: BSTR) -> HRESULT;
-            fn AddEnrollmentServer(&self, strEnrollmentServerURI: BSTR, authFlags: X509EnrollmentAuthFlags, strCredential: BSTR, strPassword: BSTR) -> HRESULT;
-            fn Enroll(&self, strEnrollmentPolicyServerURI: BSTR, strTemplateName: BSTR, Encoding: EncodingType, enrollFlags: WebEnrollmentFlags, #[retval] pstrCertificate: *mut BSTR) -> HRESULT;
+            fn AddPolicyServer(&self, strEnrollmentPolicyServerURI: *const OLECHAR, strEnrollmentPolicyID: *const OLECHAR, EnrollmentPolicyServerFlags: PolicyServerUrlFlags, authFlags: X509EnrollmentAuthFlags, strCredential: *const OLECHAR, strPassword: *const OLECHAR) -> HRESULT;
+            fn AddEnrollmentServer(&self, strEnrollmentServerURI: *const OLECHAR, authFlags: X509EnrollmentAuthFlags, strCredential: *const OLECHAR, strPassword: *const OLECHAR) -> HRESULT;
+            fn Enroll(&self, strEnrollmentPolicyServerURI: *const OLECHAR, strTemplateName: *const OLECHAR, Encoding: EncodingType, enrollFlags: WebEnrollmentFlags, #[retval] pstrCertificate: *mut BSTR) -> HRESULT;
             fn Initialize(&self, Context: X509CertificateEnrollmentContext) -> HRESULT;
         }
         #[guid(0x13b79026_2181_11da_b2a4_000e7bbb2b09)]
         interface IX509EnrollmentPolicyServer: IDispatch {
-            fn Initialize(&self, bstrPolicyServerUrl: BSTR, bstrPolicyServerId: BSTR, authFlags: X509EnrollmentAuthFlags, fIsUnTrusted: VARIANT_BOOL, context: X509CertificateEnrollmentContext) -> HRESULT;
+            fn Initialize(&self, bstrPolicyServerUrl: *const OLECHAR, bstrPolicyServerId: *const OLECHAR, authFlags: X509EnrollmentAuthFlags, fIsUnTrusted: VARIANT_BOOL, context: X509CertificateEnrollmentContext) -> HRESULT;
             fn LoadPolicy(&self, option: X509EnrollmentPolicyLoadOption) -> HRESULT;
             fn GetTemplates(&self, #[retval] pTemplates: *mut IX509CertificateTemplates) -> HRESULT;
             fn GetCAsForTemplate(&self, pTemplate: IX509CertificateTemplate, #[retval] ppCAs: *mut ICertificationAuthorities) -> HRESULT;
@@ -1847,7 +1847,7 @@ mod Windows {
             fn GetCachePath(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetCacheDir(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn GetAuthFlags(&self, #[retval] pValue: *mut X509EnrollmentAuthFlags) -> HRESULT;
-            fn SetCredential(&self, hWndParent: LONG, flag: X509EnrollmentAuthFlags, strCredential: BSTR, strPassword: BSTR) -> HRESULT;
+            fn SetCredential(&self, hWndParent: LONG, flag: X509EnrollmentAuthFlags, strCredential: *const OLECHAR, strPassword: *const OLECHAR) -> HRESULT;
             fn QueryChanges(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             fn InitializeImport(&self, val: VARIANT) -> HRESULT;
             fn Export(&self, exportFlags: X509EnrollmentPolicyExportFlags, #[retval] pVal: *mut VARIANT) -> HRESULT;
@@ -1858,11 +1858,11 @@ mod Windows {
         }
         #[guid(0x728ab304_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509EnrollmentStatus: IDispatch {
-            fn AppendText(&self, strText: BSTR) -> HRESULT;
+            fn AppendText(&self, strText: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Text(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Text(&self, Value: BSTR) -> HRESULT;
+            fn put_Text(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Selected(&self, #[retval] pValue: *mut EnrollmentSelectionStatus) -> HRESULT;
             #[special]
@@ -1884,11 +1884,11 @@ mod Windows {
         }
         #[guid(0x728ab349_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509EnrollmentWebClassFactory: IDispatch {
-            fn CreateObject(&self, strProgID: BSTR, #[retval] ppIUnknown: *mut IUnknown) -> HRESULT;
+            fn CreateObject(&self, strProgID: *const OLECHAR, #[retval] ppIUnknown: *mut IUnknown) -> HRESULT;
         }
         #[guid(0x728ab30d_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509Extension: IDispatch {
-            fn Initialize(&self, pObjectId: IObjectId, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn Initialize(&self, pObjectId: IObjectId, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ObjectId(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1901,21 +1901,21 @@ mod Windows {
         #[guid(0x728ab315_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionAlternativeNames: IX509Extension {
             fn InitializeEncode(&self, pValue: IAlternativeNames) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AlternativeNames(&self, #[retval] ppValue: *mut IAlternativeNames) -> HRESULT;
         }
         #[guid(0x728ab318_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionAuthorityKeyIdentifier: IX509Extension {
-            fn InitializeEncode(&self, Encoding: EncodingType, strKeyIdentifier: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, Encoding: EncodingType, strKeyIdentifier: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AuthorityKeyIdentifier(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab316_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionBasicConstraints: IX509Extension {
             fn InitializeEncode(&self, IsCA: VARIANT_BOOL, PathLenConstraint: LONG) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_IsCA(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -1924,49 +1924,49 @@ mod Windows {
         #[guid(0x728ab320_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionCertificatePolicies: IX509Extension {
             fn InitializeEncode(&self, pValue: ICertificatePolicies) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Policies(&self, #[retval] ppValue: *mut ICertificatePolicies) -> HRESULT;
         }
         #[guid(0x728ab310_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionEnhancedKeyUsage: IX509Extension {
             fn InitializeEncode(&self, pValue: IObjectIds) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_EnhancedKeyUsage(&self, #[retval] ppValue: *mut IObjectIds) -> HRESULT;
         }
         #[guid(0x728ab30f_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionKeyUsage: IX509Extension {
             fn InitializeEncode(&self, UsageFlags: X509KeyUsageFlags) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_KeyUsage(&self, #[retval] pValue: *mut X509KeyUsageFlags) -> HRESULT;
         }
         #[guid(0x728ab321_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionMSApplicationPolicies: IX509Extension {
             fn InitializeEncode(&self, pValue: ICertificatePolicies) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Policies(&self, #[retval] ppValue: *mut ICertificatePolicies) -> HRESULT;
         }
         #[guid(0x728ab31b_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionSmimeCapabilities: IX509Extension {
             fn InitializeEncode(&self, pValue: ISmimeCapabilities) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SmimeCapabilities(&self, #[retval] ppValue: *mut ISmimeCapabilities) -> HRESULT;
         }
         #[guid(0x728ab317_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionSubjectKeyIdentifier: IX509Extension {
-            fn InitializeEncode(&self, Encoding: EncodingType, strKeyIdentifier: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, Encoding: EncodingType, strKeyIdentifier: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_SubjectKeyIdentifier(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
         #[guid(0x728ab312_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionTemplate: IX509Extension {
             fn InitializeEncode(&self, pTemplateOid: IObjectId, MajorVersion: LONG, MinorVersion: LONG) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_TemplateOid(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -1976,8 +1976,8 @@ mod Windows {
         }
         #[guid(0x728ab311_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509ExtensionTemplateName: IX509Extension {
-            fn InitializeEncode(&self, strTemplateName: BSTR) -> HRESULT;
-            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: BSTR) -> HRESULT;
+            fn InitializeEncode(&self, strTemplateName: *const OLECHAR) -> HRESULT;
+            fn InitializeDecode(&self, Encoding: EncodingType, strEncodedData: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_TemplateName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
         }
@@ -1998,11 +1998,11 @@ mod Windows {
         }
         #[guid(0x728ab352_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509MachineEnrollmentFactory: IDispatch {
-            fn CreateObject(&self, strProgID: BSTR, #[retval] ppIHelper: *mut IX509EnrollmentHelper) -> HRESULT;
+            fn CreateObject(&self, strProgID: *const OLECHAR, #[retval] ppIHelper: *mut IX509EnrollmentHelper) -> HRESULT;
         }
         #[guid(0x728ab33f_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509NameValuePair: IDispatch {
-            fn Initialize(&self, strName: BSTR, strValue: BSTR) -> HRESULT;
+            fn Initialize(&self, strName: *const OLECHAR, strValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Value(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -2039,7 +2039,7 @@ mod Windows {
             #[special]
             fn get_Url(&self, #[retval] ppValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Url(&self, pValue: BSTR) -> HRESULT;
+            fn put_Url(&self, pValue: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Default(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -2057,7 +2057,7 @@ mod Windows {
             #[special]
             fn put_Cost(&self, value: DWORD) -> HRESULT;
             fn GetStringProperty(&self, propertyId: PolicyServerUrlPropertyID, #[retval] ppValue: *mut BSTR) -> HRESULT;
-            fn SetStringProperty(&self, propertyId: PolicyServerUrlPropertyID, pValue: BSTR) -> HRESULT;
+            fn SetStringProperty(&self, propertyId: PolicyServerUrlPropertyID, pValue: *const OLECHAR) -> HRESULT;
             fn UpdateRegistry(&self, context: X509CertificateEnrollmentContext) -> HRESULT;
             fn RemoveFromRegistry(&self, context: X509CertificateEnrollmentContext) -> HRESULT;
         }
@@ -2068,21 +2068,21 @@ mod Windows {
             fn Close(&self) -> HRESULT;
             fn Delete(&self) -> HRESULT;
             fn Verify(&self, VerifyType: X509PrivateKeyVerify) -> HRESULT;
-            fn Import(&self, strExportType: BSTR, strEncodedKey: BSTR, Encoding: EncodingType) -> HRESULT;
-            fn Export(&self, strExportType: BSTR, Encoding: EncodingType, #[retval] pstrEncodedKey: *mut BSTR) -> HRESULT;
+            fn Import(&self, strExportType: *const OLECHAR, strEncodedKey: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
+            fn Export(&self, strExportType: *const OLECHAR, Encoding: EncodingType, #[retval] pstrEncodedKey: *mut BSTR) -> HRESULT;
             fn ExportPublicKey(&self, #[retval] ppPublicKey: *mut IX509PublicKey) -> HRESULT;
             #[special]
             fn get_ContainerName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ContainerName(&self, Value: BSTR) -> HRESULT;
+            fn put_ContainerName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ContainerNamePrefix(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ContainerNamePrefix(&self, Value: BSTR) -> HRESULT;
+            fn put_ContainerNamePrefix(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ReaderName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ReaderName(&self, Value: BSTR) -> HRESULT;
+            fn put_ReaderName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_CspInformations(&self, #[retval] ppValue: *mut ICspInformations) -> HRESULT;
             #[special]
@@ -2094,7 +2094,7 @@ mod Windows {
             #[special]
             fn get_ProviderName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ProviderName(&self, Value: BSTR) -> HRESULT;
+            fn put_ProviderName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ProviderType(&self, #[retval] pValue: *mut X509ProviderType) -> HRESULT;
             #[special]
@@ -2134,11 +2134,11 @@ mod Windows {
             #[special]
             fn get_SecurityDescriptor(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SecurityDescriptor(&self, Value: BSTR) -> HRESULT;
+            fn put_SecurityDescriptor(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Certificate(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Certificate(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_Certificate(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_UniqueContainerName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -2160,17 +2160,17 @@ mod Windows {
             #[special]
             fn get_UIContextMessage(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_UIContextMessage(&self, Value: BSTR) -> HRESULT;
+            fn put_UIContextMessage(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
-            fn put_Pin(&self, Value: BSTR) -> HRESULT;
+            fn put_Pin(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_FriendlyName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FriendlyName(&self, Value: BSTR) -> HRESULT;
+            fn put_FriendlyName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Description(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, Value: BSTR) -> HRESULT;
+            fn put_Description(&self, Value: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x728ab362_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509PrivateKey2: IX509PrivateKey {
@@ -2181,15 +2181,15 @@ mod Windows {
             #[special]
             fn get_AlternateStorageLocation(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_AlternateStorageLocation(&self, Value: BSTR) -> HRESULT;
+            fn put_AlternateStorageLocation(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AlgorithmName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_AlgorithmName(&self, Value: BSTR) -> HRESULT;
+            fn put_AlgorithmName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AlgorithmParameters(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_AlgorithmParameters(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_AlgorithmParameters(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ParametersExportType(&self, #[retval] pValue: *mut X509KeyParametersExportType) -> HRESULT;
             #[special]
@@ -2197,8 +2197,8 @@ mod Windows {
         }
         #[guid(0x728ab30b_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509PublicKey: IDispatch {
-            fn Initialize(&self, pObjectId: IObjectId, strEncodedKey: BSTR, strEncodedParameters: BSTR, Encoding: EncodingType) -> HRESULT;
-            fn InitializeFromEncodedPublicKeyInfo(&self, strEncodedPublicKeyInfo: BSTR, Encoding: EncodingType) -> HRESULT;
+            fn Initialize(&self, pObjectId: IObjectId, strEncodedKey: *const OLECHAR, strEncodedParameters: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
+            fn InitializeFromEncodedPublicKeyInfo(&self, strEncodedPublicKeyInfo: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
             #[special]
             fn get_Algorithm(&self, #[retval] ppValue: *mut IObjectId) -> HRESULT;
             #[special]
@@ -2211,14 +2211,14 @@ mod Windows {
         }
         #[guid(0x728ab361_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509SCEPEnrollment: IDispatch {
-            fn Initialize(&self, pRequest: IX509CertificateRequestPkcs10, strThumbprint: BSTR, ThumprintEncoding: EncodingType, strServerCertificates: BSTR, Encoding: EncodingType) -> HRESULT;
+            fn Initialize(&self, pRequest: IX509CertificateRequestPkcs10, strThumbprint: *const OLECHAR, ThumprintEncoding: EncodingType, strServerCertificates: *const OLECHAR, Encoding: EncodingType) -> HRESULT;
             fn InitializeForPending(&self, Context: X509CertificateEnrollmentContext) -> HRESULT;
             fn CreateRequestMessage(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             fn CreateRetrievePendingMessage(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
-            fn CreateRetrieveCertificateMessage(&self, Context: X509CertificateEnrollmentContext, strIssuer: BSTR, IssuerEncoding: EncodingType, strSerialNumber: BSTR, SerialNumberEncoding: EncodingType, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
-            fn ProcessResponseMessage(&self, strResponse: BSTR, Encoding: EncodingType, #[retval] pDisposition: *mut X509SCEPDisposition) -> HRESULT;
+            fn CreateRetrieveCertificateMessage(&self, Context: X509CertificateEnrollmentContext, strIssuer: *const OLECHAR, IssuerEncoding: EncodingType, strSerialNumber: *const OLECHAR, SerialNumberEncoding: EncodingType, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
+            fn ProcessResponseMessage(&self, strResponse: *const OLECHAR, Encoding: EncodingType, #[retval] pDisposition: *mut X509SCEPDisposition) -> HRESULT;
             #[special]
-            fn put_ServerCapabilities(&self, Value: BSTR) -> HRESULT;
+            fn put_ServerCapabilities(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_FailInfo(&self, #[retval] pValue: *mut X509SCEPFailInfo) -> HRESULT;
             #[special]
@@ -2232,13 +2232,13 @@ mod Windows {
             #[special]
             fn get_TransactionId(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_TransactionId(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_TransactionId(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Request(&self, #[retval] ppValue: *mut IX509CertificateRequestPkcs10) -> HRESULT;
             #[special]
             fn get_CertificateFriendlyName(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CertificateFriendlyName(&self, Value: BSTR) -> HRESULT;
+            fn put_CertificateFriendlyName(&self, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Status(&self, #[retval] ppValue: *mut IX509EnrollmentStatus) -> HRESULT;
             #[special]
@@ -2252,7 +2252,7 @@ mod Windows {
         #[guid(0x728ab364_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509SCEPEnrollment2: IX509SCEPEnrollment {
             fn CreateChallengeAnswerMessage(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
-            fn ProcessResponseMessage2(&self, Flags: X509SCEPProcessMessageFlags, strResponse: BSTR, Encoding: EncodingType, #[retval] pDisposition: *mut X509SCEPDisposition) -> HRESULT;
+            fn ProcessResponseMessage2(&self, Flags: X509SCEPProcessMessageFlags, strResponse: *const OLECHAR, Encoding: EncodingType, #[retval] pDisposition: *mut X509SCEPDisposition) -> HRESULT;
             #[special]
             fn get_ResultMessageText(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
@@ -2260,12 +2260,12 @@ mod Windows {
             #[special]
             fn get_ActivityId(&self, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ActivityId(&self, Value: BSTR) -> HRESULT;
+            fn put_ActivityId(&self, Value: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x728ab365_217d_11da_b2a4_000e7bbb2b09)]
         interface IX509SCEPEnrollmentHelper: IDispatch {
-            fn Initialize(&self, strServerUrl: BSTR, strRequestHeaders: BSTR, pRequest: IX509CertificateRequestPkcs10, strCACertificateThumbprint: BSTR) -> HRESULT;
-            fn InitializeForPending(&self, strServerUrl: BSTR, strRequestHeaders: BSTR, Context: X509CertificateEnrollmentContext, strTransactionId: BSTR) -> HRESULT;
+            fn Initialize(&self, strServerUrl: *const OLECHAR, strRequestHeaders: *const OLECHAR, pRequest: IX509CertificateRequestPkcs10, strCACertificateThumbprint: *const OLECHAR) -> HRESULT;
+            fn InitializeForPending(&self, strServerUrl: *const OLECHAR, strRequestHeaders: *const OLECHAR, Context: X509CertificateEnrollmentContext, strTransactionId: *const OLECHAR) -> HRESULT;
             fn Enroll(&self, ProcessFlags: X509SCEPProcessMessageFlags, #[retval] pDisposition: *mut X509SCEPDisposition) -> HRESULT;
             fn FetchPending(&self, ProcessFlags: X509SCEPProcessMessageFlags, #[retval] pDisposition: *mut X509SCEPDisposition) -> HRESULT;
             #[special]
@@ -2286,7 +2286,7 @@ mod Windows {
             #[special]
             fn get_Parameters(&self, Encoding: EncodingType, #[retval] pValue: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Parameters(&self, Encoding: EncodingType, Value: BSTR) -> HRESULT;
+            fn put_Parameters(&self, Encoding: EncodingType, Value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AlternateSignatureAlgorithm(&self, #[retval] pValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]

@@ -23,11 +23,11 @@ mod Windows {
         #[library("POWRPROF.dll")]
         extern fn DevicePowerClose() -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn DevicePowerEnumDevices(QueryIndex: ULONG, QueryInterpretationFlags: ULONG, QueryFlags: ULONG, #[out] #[opt] pReturnBuffer: PBYTE, #[in] #[out] pBufferSize: PULONG) -> BOOLEAN;
+        extern fn DevicePowerEnumDevices(QueryIndex: ULONG, QueryInterpretationFlags: ULONG, QueryFlags: ULONG, #[opt] pReturnBuffer: *mut BYTE, #[in] #[out] pBufferSize: *mut ULONG) -> BOOLEAN;
         #[library("POWRPROF.dll")]
         extern fn DevicePowerOpen(#[opt] DebugMask: ULONG) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn DevicePowerSetDeviceState(DeviceDescription: LPCWSTR, SetFlags: ULONG, #[opt] SetData: PVOID) -> DWORD;
+        extern fn DevicePowerSetDeviceState(DeviceDescription: PCWSTR, SetFlags: ULONG, #[opt] SetData: *const void) -> DWORD;
         const EnableMultiBatteryDisplay: u32 = 2;
         const EnablePasswordLogon: u32 = 4;
         const EnableSysTrayBatteryMeter: u32 = 1;
@@ -57,13 +57,13 @@ mod Windows {
             GlobalFlags: ULONG,
         }
         #[library("POWRPROF.dll")]
-        extern fn GetActivePwrScheme(#[out] puiID: PUINT) -> BOOLEAN;
+        extern fn GetActivePwrScheme(puiID: *mut u32) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn GetCurrentPowerPolicies(#[out] pGlobalPowerPolicy: PGLOBAL_POWER_POLICY, #[out] pPowerPolicy: PPOWER_POLICY) -> BOOLEAN;
+        extern fn GetCurrentPowerPolicies(pGlobalPowerPolicy: *mut GLOBAL_POWER_POLICY, pPowerPolicy: *mut POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn GetPwrDiskSpindownRange(#[out] puiMax: PUINT, #[out] puiMin: PUINT) -> BOOLEAN;
+        extern fn GetPwrDiskSpindownRange(puiMax: *mut u32, puiMin: *mut u32) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn IsAdminOverrideActive(papp: PADMINISTRATOR_POWER_POLICY) -> BOOLEAN;
+        extern fn IsAdminOverrideActive(papp: *const ADMINISTRATOR_POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
         extern fn IsPwrHibernateAllowed() -> BOOLEAN;
         #[library("POWRPROF.dll")]
@@ -173,7 +173,7 @@ mod Windows {
         #[library("POWRPROF.dll")]
         extern fn PowerGetUserConfiguredDCPowerMode(PowerModeGuid: *mut GUID) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerImportPowerScheme(#[opt] RootPowerKey: HKEY, ImportFileNamePath: LPCWSTR, #[in] #[out] DestinationSchemeGuid: *mut *mut GUID) -> DWORD;
+        extern fn PowerImportPowerScheme(#[opt] RootPowerKey: HKEY, ImportFileNamePath: PCWSTR, #[in] #[out] DestinationSchemeGuid: *mut *mut GUID) -> DWORD;
         #[library("POWRPROF.dll")]
         extern fn PowerIsSettingRangeDefined(#[opt] SubKeyGuid: *const GUID, #[opt] SettingGuid: *const GUID) -> BOOLEAN;
         #[library("POWRPROF.dll")]
@@ -181,41 +181,41 @@ mod Windows {
         #[library("POWRPROF.dll")]
         extern fn PowerOpenUserPowerKey(phUserPowerKey: *mut HKEY, Access: REGSAM, OpenExisting: BOOL) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadACDefaultIndex(#[opt] RootPowerKey: HKEY, SchemePersonalityGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, PowerSettingGuid: *const GUID, #[out] AcDefaultIndex: LPDWORD) -> DWORD;
+        extern fn PowerReadACDefaultIndex(#[opt] RootPowerKey: HKEY, SchemePersonalityGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, PowerSettingGuid: *const GUID, AcDefaultIndex: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadACValueIndex(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] AcValueIndex: LPDWORD) -> DWORD;
+        extern fn PowerReadACValueIndex(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, AcValueIndex: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadDCDefaultIndex(#[opt] RootPowerKey: HKEY, SchemePersonalityGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, PowerSettingGuid: *const GUID, #[out] DcDefaultIndex: LPDWORD) -> DWORD;
+        extern fn PowerReadDCDefaultIndex(#[opt] RootPowerKey: HKEY, SchemePersonalityGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, PowerSettingGuid: *const GUID, DcDefaultIndex: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadDCValueIndex(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] DcValueIndex: LPDWORD) -> DWORD;
+        extern fn PowerReadDCValueIndex(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, DcValueIndex: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadDescription(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] #[opt] Buffer: PUCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadDescription(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadFriendlyName(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] #[opt] Buffer: PUCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadFriendlyName(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadIconResourceSpecifier(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] #[opt] Buffer: PUCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadIconResourceSpecifier(#[opt] RootPowerKey: HKEY, #[opt] SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadPossibleDescription(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[out] #[opt] Buffer: PUCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadPossibleDescription(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadPossibleFriendlyName(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[out] #[opt] Buffer: PUCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadPossibleFriendlyName(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadPossibleValue(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] #[opt] Type: PULONG, PossibleSettingIndex: ULONG, #[out] #[opt] Buffer: PUCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadPossibleValue(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[opt] Type: *mut ULONG, PossibleSettingIndex: ULONG, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
         extern fn PowerReadSettingAttributes(#[opt] SubGroupGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadValueIncrement(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] ValueIncrement: LPDWORD) -> DWORD;
+        extern fn PowerReadValueIncrement(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, ValueIncrement: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadValueMax(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] ValueMaximum: LPDWORD) -> DWORD;
+        extern fn PowerReadValueMax(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, ValueMaximum: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadValueMin(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[out] ValueMinimum: LPDWORD) -> DWORD;
+        extern fn PowerReadValueMin(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, ValueMinimum: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReadValueUnitsSpecifier(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: LPDWORD) -> DWORD;
+        extern fn PowerReadValueUnitsSpecifier(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[opt] Buffer: *mut UCHAR, #[in] #[out] BufferSize: *mut DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
         extern fn PowerRemovePowerSetting(PowerSettingSubKeyGuid: *const GUID, PowerSettingGuid: *const GUID) -> DWORD;
         #[library("POWRPROF.dll")]
         extern fn PowerReplaceDefaultPowerSchemes() -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerReportThermalEvent(Event: PTHERMAL_EVENT) -> DWORD;
+        extern fn PowerReportThermalEvent(Event: *const THERMAL_EVENT) -> DWORD;
         #[library("POWRPROF.dll")]
         extern fn PowerRestoreDefaultPowerSchemes() -> DWORD;
         #[library("POWRPROF.dll")]
@@ -233,17 +233,17 @@ mod Windows {
         #[library("POWRPROF.dll")]
         extern fn PowerWriteDCDefaultIndex(#[opt] RootSystemPowerKey: HKEY, SchemePersonalityGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, PowerSettingGuid: *const GUID, DefaultDcIndex: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWriteDescription(#[opt] RootPowerKey: HKEY, SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWriteDescription(#[opt] RootPowerKey: HKEY, SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWriteFriendlyName(#[opt] RootPowerKey: HKEY, SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWriteFriendlyName(#[opt] RootPowerKey: HKEY, SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWriteIconResourceSpecifier(#[opt] RootPowerKey: HKEY, SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWriteIconResourceSpecifier(#[opt] RootPowerKey: HKEY, SchemeGuid: *const GUID, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWritePossibleDescription(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWritePossibleDescription(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWritePossibleFriendlyName(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWritePossibleFriendlyName(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, PossibleSettingIndex: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWritePossibleValue(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, Type: ULONG, PossibleSettingIndex: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWritePossibleValue(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, Type: ULONG, PossibleSettingIndex: ULONG, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
         extern fn PowerWriteSettingAttributes(#[opt] SubGroupGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, Attributes: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
@@ -253,15 +253,15 @@ mod Windows {
         #[library("POWRPROF.dll")]
         extern fn PowerWriteValueMin(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, ValueMinimum: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn PowerWriteValueUnitsSpecifier(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[in] Buffer: *mut UCHAR, BufferSize: DWORD) -> DWORD;
+        extern fn PowerWriteValueUnitsSpecifier(#[opt] RootPowerKey: HKEY, #[opt] SubGroupOfPowerSettingsGuid: *const GUID, #[opt] PowerSettingGuid: *const GUID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] Buffer: *const UCHAR, BufferSize: DWORD) -> DWORD;
         #[library("POWRPROF.dll")]
-        extern fn ReadGlobalPwrPolicy(pGlobalPowerPolicy: PGLOBAL_POWER_POLICY) -> BOOLEAN;
+        extern fn ReadGlobalPwrPolicy(pGlobalPowerPolicy: *const GLOBAL_POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn ReadProcessorPwrScheme(uiID: UINT, #[out] pMachineProcessorPowerPolicy: PMACHINE_PROCESSOR_POWER_POLICY) -> BOOLEAN;
+        extern fn ReadProcessorPwrScheme(uiID: UINT, pMachineProcessorPowerPolicy: *mut MACHINE_PROCESSOR_POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn ReadPwrScheme(uiID: UINT, #[out] pPowerPolicy: PPOWER_POLICY) -> BOOLEAN;
+        extern fn ReadPwrScheme(uiID: UINT, pPowerPolicy: *mut POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn SetActivePwrScheme(uiID: UINT, #[opt] pGlobalPowerPolicy: PGLOBAL_POWER_POLICY, #[opt] pPowerPolicy: PPOWER_POLICY) -> BOOLEAN;
+        extern fn SetActivePwrScheme(uiID: UINT, #[opt] pGlobalPowerPolicy: *const GLOBAL_POWER_POLICY, #[opt] pPowerPolicy: *const POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
         extern fn SetSuspendState(bHibernate: BOOLEAN, bForce: BOOLEAN, bWakeupEventsDisabled: BOOLEAN) -> BOOLEAN;
         struct THERMAL_EVENT {
@@ -298,12 +298,12 @@ mod Windows {
             ForcedThrottleDc: UCHAR,
         }
         #[library("POWRPROF.dll")]
-        extern fn ValidatePowerPolicies(#[in] #[out] #[opt] pGlobalPowerPolicy: PGLOBAL_POWER_POLICY, #[in] #[out] #[opt] pPowerPolicy: PPOWER_POLICY) -> BOOLEAN;
+        extern fn ValidatePowerPolicies(#[in] #[out] #[opt] pGlobalPowerPolicy: *mut GLOBAL_POWER_POLICY, #[in] #[out] #[opt] pPowerPolicy: *mut POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn WriteGlobalPwrPolicy(pGlobalPowerPolicy: PGLOBAL_POWER_POLICY) -> BOOLEAN;
+        extern fn WriteGlobalPwrPolicy(pGlobalPowerPolicy: *const GLOBAL_POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn WriteProcessorPwrScheme(uiID: UINT, pMachineProcessorPowerPolicy: PMACHINE_PROCESSOR_POWER_POLICY) -> BOOLEAN;
+        extern fn WriteProcessorPwrScheme(uiID: UINT, pMachineProcessorPowerPolicy: *const MACHINE_PROCESSOR_POWER_POLICY) -> BOOLEAN;
         #[library("POWRPROF.dll")]
-        extern fn WritePwrScheme(puiID: PUINT, lpszSchemeName: LPCWSTR, #[opt] lpszDescription: LPCWSTR, lpScheme: PPOWER_POLICY) -> BOOLEAN;
+        extern fn WritePwrScheme(puiID: *const u32, lpszSchemeName: PCWSTR, #[opt] lpszDescription: PCWSTR, lpScheme: *const POWER_POLICY) -> BOOLEAN;
     }
 }

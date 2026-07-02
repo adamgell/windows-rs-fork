@@ -644,45 +644,45 @@ mod Windows {
         type NCryptBuffer = BCryptBuffer;
         type NCryptBufferDesc = BCryptBufferDesc;
         #[library("ncrypt.dll")]
-        extern fn NCryptCreateClaim(#[opt] hSubjectKey: NCRYPT_KEY_HANDLE, #[opt] hAuthorityKey: NCRYPT_KEY_HANDLE, dwClaimType: DWORD, #[in] #[opt] pParameterList: *mut NCryptBufferDesc, pbClaimBlob: PBYTE, cbClaimBlob: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptCreateClaim(#[opt] hSubjectKey: NCRYPT_KEY_HANDLE, #[opt] hAuthorityKey: NCRYPT_KEY_HANDLE, dwClaimType: DWORD, #[opt] pParameterList: *const NCryptBufferDesc, pbClaimBlob: *mut BYTE, cbClaimBlob: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptCreatePersistedKey(hProvider: NCRYPT_PROV_HANDLE, phKey: *mut NCRYPT_KEY_HANDLE, pszAlgId: LPCWSTR, #[opt] pszKeyName: LPCWSTR, dwLegacyKeySpec: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptCreatePersistedKey(hProvider: NCRYPT_PROV_HANDLE, phKey: *mut NCRYPT_KEY_HANDLE, pszAlgId: PCWSTR, #[opt] pszKeyName: PCWSTR, dwLegacyKeySpec: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptDecapsulate(hKey: NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbCipherText: PBYTE, cbCipherText: ULONG, pbSecretKey: PBYTE, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, dwFlags: ULONG) -> SECURITY_STATUS;
+        extern fn NCryptDecapsulate(hKey: NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbCipherText: *const BYTE, cbCipherText: ULONG, pbSecretKey: *mut BYTE, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, dwFlags: ULONG) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptDecrypt(hKey: NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: PBYTE, cbInput: DWORD, #[in] #[opt] pPaddingInfo: *mut void, pbOutput: PBYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptDecrypt(hKey: NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: *const BYTE, cbInput: DWORD, #[opt] pPaddingInfo: *const void, pbOutput: *mut BYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptDeleteKey(hKey: NCRYPT_KEY_HANDLE, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptDeriveKey(hSharedSecret: NCRYPT_SECRET_HANDLE, pwszKDF: LPCWSTR, #[in] #[opt] pParameterList: *mut NCryptBufferDesc, pbDerivedKey: PBYTE, cbDerivedKey: DWORD, pcbResult: *mut DWORD, dwFlags: ULONG) -> SECURITY_STATUS;
+        extern fn NCryptDeriveKey(hSharedSecret: NCRYPT_SECRET_HANDLE, pwszKDF: PCWSTR, #[opt] pParameterList: *const NCryptBufferDesc, pbDerivedKey: *mut BYTE, cbDerivedKey: DWORD, pcbResult: *mut DWORD, dwFlags: ULONG) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptEncapsulate(hKey: NCRYPT_KEY_HANDLE, pbSecretKey: PBYTE, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, pbCipherText: PBYTE, cbCipherText: ULONG, pcbCipherText: *mut ULONG, dwFlags: ULONG) -> SECURITY_STATUS;
+        extern fn NCryptEncapsulate(hKey: NCRYPT_KEY_HANDLE, pbSecretKey: *mut BYTE, cbSecretKey: ULONG, pcbSecretKey: *mut ULONG, pbCipherText: *mut BYTE, cbCipherText: ULONG, pcbCipherText: *mut ULONG, dwFlags: ULONG) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptEncrypt(hKey: NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: PBYTE, cbInput: DWORD, #[in] #[opt] pPaddingInfo: *mut void, pbOutput: PBYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptEncrypt(hKey: NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pbInput: *const BYTE, cbInput: DWORD, #[opt] pPaddingInfo: *const void, pbOutput: *mut BYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptEnumAlgorithms(hProvider: NCRYPT_PROV_HANDLE, dwAlgOperations: DWORD, pdwAlgCount: *mut DWORD, ppAlgList: *mut *mut NCryptAlgorithmName, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptEnumKeys(hProvider: NCRYPT_PROV_HANDLE, #[opt] pszScope: LPCWSTR, ppKeyName: *mut *mut NCryptKeyName, #[in] #[out] ppEnumState: *mut PVOID, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptEnumKeys(hProvider: NCRYPT_PROV_HANDLE, #[opt] pszScope: PCWSTR, ppKeyName: *mut *mut NCryptKeyName, #[in] #[out] ppEnumState: *mut PVOID, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptEnumStorageProviders(pdwProviderCount: *mut DWORD, ppProviderList: *mut *mut NCryptProviderName, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptExportKey(hKey: NCRYPT_KEY_HANDLE, #[opt] hExportKey: NCRYPT_KEY_HANDLE, pszBlobType: LPCWSTR, #[in] #[opt] pParameterList: *mut NCryptBufferDesc, pbOutput: PBYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptExportKey(hKey: NCRYPT_KEY_HANDLE, #[opt] hExportKey: NCRYPT_KEY_HANDLE, pszBlobType: PCWSTR, #[opt] pParameterList: *const NCryptBufferDesc, pbOutput: *mut BYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptFinalizeKey(hKey: NCRYPT_KEY_HANDLE, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptFreeBuffer(pvInput: PVOID) -> SECURITY_STATUS;
+        extern fn NCryptFreeBuffer(pvInput: *mut void) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptFreeObject(hObject: NCRYPT_HANDLE) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptGetProperty(hObject: NCRYPT_HANDLE, pszProperty: LPCWSTR, pbOutput: PBYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptGetProperty(hObject: NCRYPT_HANDLE, pszProperty: PCWSTR, pbOutput: *mut BYTE, cbOutput: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptImportKey(hProvider: NCRYPT_PROV_HANDLE, #[opt] hImportKey: NCRYPT_KEY_HANDLE, pszBlobType: LPCWSTR, #[in] #[opt] pParameterList: *mut NCryptBufferDesc, phKey: *mut NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] pbData: PBYTE, cbData: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptImportKey(hProvider: NCRYPT_PROV_HANDLE, #[opt] hImportKey: NCRYPT_KEY_HANDLE, pszBlobType: PCWSTR, #[opt] pParameterList: *const NCryptBufferDesc, phKey: *mut NCRYPT_KEY_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] pbData: *const BYTE, cbData: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptIsAlgSupported(hProvider: NCRYPT_PROV_HANDLE, pszAlgId: LPCWSTR, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptIsAlgSupported(hProvider: NCRYPT_PROV_HANDLE, pszAlgId: PCWSTR, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptIsKeyHandle(hKey: NCRYPT_KEY_HANDLE) -> BOOL;
         #[library("ncrypt.dll")]
-        extern fn NCryptKeyDerivation(hKey: NCRYPT_KEY_HANDLE, #[in] #[opt] pParameterList: *mut NCryptBufferDesc, pbDerivedKey: PUCHAR, cbDerivedKey: DWORD, pcbResult: *mut DWORD, dwFlags: ULONG) -> SECURITY_STATUS;
+        extern fn NCryptKeyDerivation(hKey: NCRYPT_KEY_HANDLE, #[opt] pParameterList: *const NCryptBufferDesc, pbDerivedKey: *mut UCHAR, cbDerivedKey: DWORD, pcbResult: *mut DWORD, dwFlags: ULONG) -> SECURITY_STATUS;
         struct NCryptKeyName {
             pszName: LPWSTR,
             pszAlgid: LPWSTR,
@@ -692,9 +692,9 @@ mod Windows {
         #[library("ncrypt.dll")]
         extern fn NCryptNotifyChangeKey(hProvider: NCRYPT_PROV_HANDLE, #[in] #[out] phEvent: *mut HANDLE, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptOpenKey(hProvider: NCRYPT_PROV_HANDLE, phKey: *mut NCRYPT_KEY_HANDLE, pszKeyName: LPCWSTR, #[opt] dwLegacyKeySpec: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptOpenKey(hProvider: NCRYPT_PROV_HANDLE, phKey: *mut NCRYPT_KEY_HANDLE, pszKeyName: PCWSTR, #[opt] dwLegacyKeySpec: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptOpenStorageProvider(phProvider: *mut NCRYPT_PROV_HANDLE, #[opt] pszProviderName: LPCWSTR, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptOpenStorageProvider(phProvider: *mut NCRYPT_PROV_HANDLE, #[opt] pszProviderName: PCWSTR, dwFlags: DWORD) -> SECURITY_STATUS;
         struct NCryptProviderName {
             pszName: LPWSTR,
             pszComment: LPWSTR,
@@ -702,15 +702,15 @@ mod Windows {
         #[library("ncrypt.dll")]
         extern fn NCryptSecretAgreement(hPrivKey: NCRYPT_KEY_HANDLE, hPubKey: NCRYPT_KEY_HANDLE, phAgreedSecret: *mut NCRYPT_SECRET_HANDLE, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptSetProperty(hObject: NCRYPT_HANDLE, pszProperty: LPCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbInput: PBYTE, cbInput: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptSetProperty(hObject: NCRYPT_HANDLE, pszProperty: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbInput: *const BYTE, cbInput: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptSignHash(hKey: NCRYPT_KEY_HANDLE, #[in] #[opt] pPaddingInfo: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHashValue: PBYTE, cbHashValue: DWORD, pbSignature: PBYTE, cbSignature: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptSignHash(hKey: NCRYPT_KEY_HANDLE, #[opt] pPaddingInfo: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHashValue: *const BYTE, cbHashValue: DWORD, pbSignature: *mut BYTE, cbSignature: DWORD, pcbResult: *mut DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
         extern fn NCryptTranslateHandle(#[opt] phProvider: *mut NCRYPT_PROV_HANDLE, phKey: *mut NCRYPT_KEY_HANDLE, hLegacyProv: HCRYPTPROV, #[opt] hLegacyKey: HCRYPTKEY, #[opt] dwLegacyKeySpec: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptVerifyClaim(hSubjectKey: NCRYPT_KEY_HANDLE, #[opt] hAuthorityKey: NCRYPT_KEY_HANDLE, dwClaimType: DWORD, #[in] #[opt] pParameterList: *mut NCryptBufferDesc, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbClaimBlob: PBYTE, cbClaimBlob: DWORD, pOutput: *mut NCryptBufferDesc, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptVerifyClaim(hSubjectKey: NCRYPT_KEY_HANDLE, #[opt] hAuthorityKey: NCRYPT_KEY_HANDLE, dwClaimType: DWORD, #[opt] pParameterList: *const NCryptBufferDesc, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbClaimBlob: *const BYTE, cbClaimBlob: DWORD, pOutput: *mut NCryptBufferDesc, dwFlags: DWORD) -> SECURITY_STATUS;
         #[library("ncrypt.dll")]
-        extern fn NCryptVerifySignature(hKey: NCRYPT_KEY_HANDLE, #[in] #[opt] pPaddingInfo: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHashValue: PBYTE, cbHashValue: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSignature: PBYTE, cbSignature: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
+        extern fn NCryptVerifySignature(hKey: NCRYPT_KEY_HANDLE, #[opt] pPaddingInfo: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHashValue: *const BYTE, cbHashValue: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pbSignature: *const BYTE, cbSignature: DWORD, dwFlags: DWORD) -> SECURITY_STATUS;
         extern fn PFN_NCRYPT_ALLOC(cbSize: SIZE_T) -> LPVOID;
         extern fn PFN_NCRYPT_FREE(pv: LPVOID);
         type PNCRYPT_CIPHER_PADDING_INFO = *mut NCRYPT_CIPHER_PADDING_INFO;

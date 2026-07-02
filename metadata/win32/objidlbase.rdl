@@ -39,21 +39,21 @@ mod Windows {
         interface AsyncIPipeByte: IUnknown {
             fn Begin_Pull(&self, cRequest: ULONG) -> HRESULT;
             fn Finish_Pull(&self, buf: *mut BYTE, pcReturned: *mut ULONG) -> HRESULT;
-            fn Begin_Push(&self, #[in] buf: *mut BYTE, cSent: ULONG) -> HRESULT;
+            fn Begin_Push(&self, buf: *const BYTE, cSent: ULONG) -> HRESULT;
             fn Finish_Push(&self) -> HRESULT;
         }
         #[guid(0xdb2f3acf_2f86_11d1_8e04_00c04fb9989a)]
         interface AsyncIPipeDouble: IUnknown {
             fn Begin_Pull(&self, cRequest: ULONG) -> HRESULT;
             fn Finish_Pull(&self, buf: *mut DOUBLE, pcReturned: *mut ULONG) -> HRESULT;
-            fn Begin_Push(&self, #[in] buf: *mut DOUBLE, cSent: ULONG) -> HRESULT;
+            fn Begin_Push(&self, buf: *const DOUBLE, cSent: ULONG) -> HRESULT;
             fn Finish_Push(&self) -> HRESULT;
         }
         #[guid(0xdb2f3acd_2f86_11d1_8e04_00c04fb9989a)]
         interface AsyncIPipeLong: IUnknown {
             fn Begin_Pull(&self, cRequest: ULONG) -> HRESULT;
             fn Finish_Pull(&self, buf: *mut LONG, pcReturned: *mut ULONG) -> HRESULT;
-            fn Begin_Push(&self, #[in] buf: *mut LONG, cSent: ULONG) -> HRESULT;
+            fn Begin_Push(&self, buf: *const LONG, cSent: ULONG) -> HRESULT;
             fn Finish_Push(&self) -> HRESULT;
         }
         struct COSERVERINFO {
@@ -188,7 +188,7 @@ mod Windows {
         interface IAsyncRpcChannelBuffer: IRpcChannelBuffer2 {
             fn Send(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pSync: ISynchronize, pulStatus: *mut ULONG) -> HRESULT;
             fn Receive(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pulStatus: *mut ULONG) -> HRESULT;
-            fn GetDestCtxEx(&self, #[in] pMsg: *mut RPCOLEMESSAGE, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
+            fn GetDestCtxEx(&self, pMsg: *const RPCOLEMESSAGE, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
         }
         #[guid(0x1c733a30_2a1c_11ce_ade5_00aa0044773d)]
         interface ICallFactory: IUnknown {
@@ -202,16 +202,16 @@ mod Windows {
         #[guid(0x1008c4a0_7613_11cf_9af1_0020af6e72f4)]
         interface IChannelHook: IUnknown {
             fn ClientGetSize(&self, uExtent: *const GUID, riid: *const IID, pDataSize: *mut ULONG);
-            fn ClientFillBuffer(&self, uExtent: *const GUID, riid: *const IID, #[in] #[out] pDataSize: *mut ULONG, #[in] pDataBuffer: *mut void);
-            fn ClientNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, #[in] pDataBuffer: *mut void, lDataRep: DWORD, hrFault: HRESULT);
-            fn ServerNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, #[in] pDataBuffer: *mut void, lDataRep: DWORD);
+            fn ClientFillBuffer(&self, uExtent: *const GUID, riid: *const IID, #[in] #[out] pDataSize: *mut ULONG, pDataBuffer: *const void);
+            fn ClientNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, pDataBuffer: *const void, lDataRep: DWORD, hrFault: HRESULT);
+            fn ServerNotify(&self, uExtent: *const GUID, riid: *const IID, cbDataSize: ULONG, pDataBuffer: *const void, lDataRep: DWORD);
             fn ServerGetSize(&self, uExtent: *const GUID, riid: *const IID, hrFault: HRESULT, pDataSize: *mut ULONG);
-            fn ServerFillBuffer(&self, uExtent: *const GUID, riid: *const IID, #[in] #[out] pDataSize: *mut ULONG, #[in] pDataBuffer: *mut void, hrFault: HRESULT);
+            fn ServerFillBuffer(&self, uExtent: *const GUID, riid: *const IID, #[in] #[out] pDataSize: *mut ULONG, pDataBuffer: *const void, hrFault: HRESULT);
         }
         #[guid(0x0000013d_0000_0000_c000_000000000046)]
         interface IClientSecurity: IUnknown {
             fn QueryBlanket(&self, pProxy: IUnknown, pAuthnSvc: *mut DWORD, #[opt] pAuthzSvc: *mut DWORD, pServerPrincName: *mut *mut OLECHAR, #[opt] pAuthnLevel: *mut DWORD, #[opt] pImpLevel: *mut DWORD, pAuthInfo: *mut *mut void, #[opt] pCapabilites: *mut DWORD) -> HRESULT;
-            fn SetBlanket(&self, pProxy: IUnknown, dwAuthnSvc: DWORD, dwAuthzSvc: DWORD, #[in] pServerPrincName: *mut OLECHAR, dwAuthnLevel: DWORD, dwImpLevel: DWORD, #[in] #[opt] pAuthInfo: *mut void, dwCapabilities: DWORD) -> HRESULT;
+            fn SetBlanket(&self, pProxy: IUnknown, dwAuthnSvc: DWORD, dwAuthzSvc: DWORD, pServerPrincName: *const OLECHAR, dwAuthnLevel: DWORD, dwImpLevel: DWORD, #[opt] pAuthInfo: *const void, dwCapabilities: DWORD) -> HRESULT;
             fn CopyProxy(&self, pProxy: IUnknown, ppCopy: *mut IUnknown) -> HRESULT;
         }
         #[guid(0x000001ce_0000_0000_c000_000000000046)]
@@ -261,24 +261,24 @@ mod Windows {
         }
         #[guid(0x26d709ac_f70b_4421_a96f_d2878fafb00d)]
         interface IMachineGlobalObjectTable: IUnknown {
-            fn RegisterObject(&self, clsid: *const IID, identifier: LPCWSTR, object: IUnknown, token: *mut MachineGlobalObjectTableRegistrationToken) -> HRESULT;
-            fn GetObject(&self, clsid: *const IID, identifier: LPCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn RegisterObject(&self, clsid: *const IID, identifier: PCWSTR, object: IUnknown, token: *mut MachineGlobalObjectTableRegistrationToken) -> HRESULT;
+            fn GetObject(&self, clsid: *const IID, identifier: PCWSTR, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn RevokeObject(&self, token: MachineGlobalObjectTableRegistrationToken) -> HRESULT;
         }
         #[guid(0x00000002_0000_0000_c000_000000000046)]
         interface IMalloc: IUnknown {
             fn Alloc(&self, cb: SIZE_T) -> *mut void;
-            fn Realloc(&self, #[in] #[opt] pv: *mut void, cb: SIZE_T) -> *mut void;
-            fn Free(&self, #[in] #[opt] pv: *mut void);
-            fn GetSize(&self, #[in] #[opt] pv: *mut void) -> SIZE_T;
-            fn DidAlloc(&self, #[in] #[opt] pv: *mut void) -> i32;
+            fn Realloc(&self, #[opt] pv: *const void, cb: SIZE_T) -> *mut void;
+            fn Free(&self, #[opt] pv: *const void);
+            fn GetSize(&self, #[opt] pv: *const void) -> SIZE_T;
+            fn DidAlloc(&self, #[opt] pv: *const void) -> i32;
             fn HeapMinimize(&self);
         }
         #[guid(0x00000003_0000_0000_c000_000000000046)]
         interface IMarshal: IUnknown {
-            fn GetUnmarshalClass(&self, riid: *const IID, #[in] #[opt] pv: *mut void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pvDestContext: *mut void, mshlflags: DWORD, pCid: *mut CLSID) -> HRESULT;
-            fn GetMarshalSizeMax(&self, riid: *const IID, #[in] #[opt] pv: *mut void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pvDestContext: *mut void, mshlflags: DWORD, pSize: *mut DWORD) -> HRESULT;
-            fn MarshalInterface(&self, pStm: IStream, riid: *const IID, #[in] #[opt] pv: *mut void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pvDestContext: *mut void, mshlflags: DWORD) -> HRESULT;
+            fn GetUnmarshalClass(&self, riid: *const IID, #[opt] pv: *const void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: DWORD, pCid: *mut CLSID) -> HRESULT;
+            fn GetMarshalSizeMax(&self, riid: *const IID, #[opt] pv: *const void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: DWORD, pSize: *mut DWORD) -> HRESULT;
+            fn MarshalInterface(&self, pStm: IStream, riid: *const IID, #[opt] pv: *const void, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, mshlflags: DWORD) -> HRESULT;
             fn UnmarshalInterface(&self, pStm: IStream, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn ReleaseMarshalData(&self, pStm: IStream) -> HRESULT;
             fn DisconnectObject(&self, dwReserved: DWORD) -> HRESULT;
@@ -308,17 +308,17 @@ mod Windows {
         #[guid(0xdb2f3aca_2f86_11d1_8e04_00c04fb9989a)]
         interface IPipeByte: IUnknown {
             fn Pull(&self, buf: *mut BYTE, cRequest: ULONG, pcReturned: *mut ULONG) -> HRESULT;
-            fn Push(&self, #[in] buf: *mut BYTE, cSent: ULONG) -> HRESULT;
+            fn Push(&self, buf: *const BYTE, cSent: ULONG) -> HRESULT;
         }
         #[guid(0xdb2f3ace_2f86_11d1_8e04_00c04fb9989a)]
         interface IPipeDouble: IUnknown {
             fn Pull(&self, buf: *mut DOUBLE, cRequest: ULONG, pcReturned: *mut ULONG) -> HRESULT;
-            fn Push(&self, #[in] buf: *mut DOUBLE, cSent: ULONG) -> HRESULT;
+            fn Push(&self, buf: *const DOUBLE, cSent: ULONG) -> HRESULT;
         }
         #[guid(0xdb2f3acc_2f86_11d1_8e04_00c04fb9989a)]
         interface IPipeLong: IUnknown {
             fn Pull(&self, buf: *mut LONG, cRequest: ULONG, pcReturned: *mut ULONG) -> HRESULT;
-            fn Push(&self, #[in] buf: *mut LONG, cSent: ULONG) -> HRESULT;
+            fn Push(&self, buf: *const LONG, cSent: ULONG) -> HRESULT;
         }
         #[guid(0x72380d55_8d2b_43a3_8513_2b6ef31434e9)]
         interface IProcessInitControl: IUnknown {
@@ -345,15 +345,15 @@ mod Windows {
             fn Send(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pulStatus: *mut ULONG) -> HRESULT;
             fn Receive(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, ulSize: ULONG, pulStatus: *mut ULONG) -> HRESULT;
             fn Cancel(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE) -> HRESULT;
-            fn GetCallContext(&self, #[in] pMsg: *mut RPCOLEMESSAGE, riid: *const IID, pInterface: *mut *mut void) -> HRESULT;
-            fn GetDestCtxEx(&self, #[in] pMsg: *mut RPCOLEMESSAGE, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
-            fn GetState(&self, #[in] pMsg: *mut RPCOLEMESSAGE, pState: *mut DWORD) -> HRESULT;
+            fn GetCallContext(&self, pMsg: *const RPCOLEMESSAGE, riid: *const IID, pInterface: *mut *mut void) -> HRESULT;
+            fn GetDestCtxEx(&self, pMsg: *const RPCOLEMESSAGE, pdwDestContext: *mut DWORD, ppvDestContext: *mut *mut void) -> HRESULT;
+            fn GetState(&self, pMsg: *const RPCOLEMESSAGE, pState: *mut DWORD) -> HRESULT;
             fn RegisterAsync(&self, #[in] #[out] pMsg: *mut RPCOLEMESSAGE, pAsyncMgr: IAsyncManager) -> HRESULT;
         }
         #[guid(0x00000149_0000_0000_c000_000000000046)]
         interface IRpcHelper: IUnknown {
             fn GetDCOMProtocolVersion(&self, pComVersion: *mut DWORD) -> HRESULT;
-            fn GetIIDFromOBJREF(&self, #[in] pObjRef: *mut void, piid: *mut *mut IID) -> HRESULT;
+            fn GetIIDFromOBJREF(&self, pObjRef: *const void, piid: *mut *mut IID) -> HRESULT;
         }
         #[guid(0x00000144_0000_0000_c000_000000000046)]
         interface IRpcOptions: IUnknown {
@@ -373,7 +373,7 @@ mod Windows {
             fn IsIIDSupported(&self, riid: *const IID) -> IRpcStubBuffer;
             fn CountRefs(&self) -> ULONG;
             fn DebugServerQueryInterface(&self, ppv: *mut *mut void) -> HRESULT;
-            fn DebugServerRelease(&self, #[in] pv: *mut void);
+            fn DebugServerRelease(&self, pv: *const void);
         }
         #[guid(0x58a08519_24c8_4935_b482_3fd823333a4f)]
         interface IRpcSyntaxNegotiate: IUnknown {
@@ -393,7 +393,7 @@ mod Windows {
         }
         #[guid(0x00000018_0000_0000_c000_000000000046)]
         interface IStdMarshalInfo: IUnknown {
-            fn GetClassForHandler(&self, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pvDestContext: *mut void, pClsid: *mut CLSID) -> HRESULT;
+            fn GetClassForHandler(&self, dwDestContext: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pvDestContext: *const void, pClsid: *mut CLSID) -> HRESULT;
         }
         #[guid(0x0000000c_0000_0000_c000_000000000046)]
         interface IStream: ISequentialStream {
@@ -441,7 +441,7 @@ mod Windows {
         }
         #[guid(0x00000032_0000_0000_c000_000000000046)]
         interface ISynchronizeEvent: ISynchronizeHandle {
-            fn SetEventHandle(&self, #[in] ph: *mut HANDLE) -> HRESULT;
+            fn SetEventHandle(&self, ph: *const HANDLE) -> HRESULT;
         }
         #[guid(0x00000031_0000_0000_c000_000000000046)]
         interface ISynchronizeHandle: IUnknown {

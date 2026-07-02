@@ -51,7 +51,7 @@ mod Windows {
             fn GetDouble(&self, guidKey: *const GUID, pfValue: *mut f64) -> HRESULT;
             fn GetGUID(&self, guidKey: *const GUID, pguidValue: *mut GUID) -> HRESULT;
             fn GetStringLength(&self, guidKey: *const GUID, pcchLength: *mut UINT32) -> HRESULT;
-            fn GetString(&self, guidKey: *const GUID, #[out] pwszValue: LPWSTR, cchBufSize: UINT32, #[in] #[out] pcchLength: *mut UINT32) -> HRESULT;
+            fn GetString(&self, guidKey: *const GUID, #[out] pwszValue: PWSTR, cchBufSize: UINT32, #[in] #[out] pcchLength: *mut UINT32) -> HRESULT;
             fn GetAllocatedString(&self, guidKey: *const GUID, ppwszValue: *mut LPWSTR, pcchLength: *mut UINT32) -> HRESULT;
             fn GetBlobSize(&self, guidKey: *const GUID, pcbBlobSize: *mut UINT32) -> HRESULT;
             fn GetBlob(&self, guidKey: *const GUID, pBuf: *mut UINT8, cbBufSize: UINT32, #[in] #[out] pcbBlobSize: *mut UINT32) -> HRESULT;
@@ -64,7 +64,7 @@ mod Windows {
             fn SetUINT64(&self, guidKey: *const GUID, unValue: UINT64) -> HRESULT;
             fn SetDouble(&self, guidKey: *const GUID, fValue: f64) -> HRESULT;
             fn SetGUID(&self, guidKey: *const GUID, guidValue: *const GUID) -> HRESULT;
-            fn SetString(&self, guidKey: *const GUID, wszValue: LPCWSTR) -> HRESULT;
+            fn SetString(&self, guidKey: *const GUID, wszValue: PCWSTR) -> HRESULT;
             fn SetBlob(&self, guidKey: *const GUID, pBuf: *const UINT8, cbBufSize: UINT32) -> HRESULT;
             fn SetUnknown(&self, guidKey: *const GUID, pUnknown: IUnknown) -> HRESULT;
             fn LockStore(&self) -> HRESULT;
@@ -170,7 +170,7 @@ mod Windows {
             fn IsCompressedFormat(&self, pfCompressed: *mut BOOL) -> HRESULT;
             fn IsEqual(&self, pIMediaType: IMFMediaType, pdwFlags: *mut DWORD) -> HRESULT;
             fn GetRepresentation(&self, guidRepresentation: GUID, ppvRepresentation: *mut LPVOID) -> HRESULT;
-            fn FreeRepresentation(&self, guidRepresentation: GUID, pvRepresentation: LPVOID) -> HRESULT;
+            fn FreeRepresentation(&self, guidRepresentation: GUID, pvRepresentation: *const void) -> HRESULT;
         }
         #[guid(0xce8bd576_e440_43b3_be34_1e53f565f7e8)]
         interface IMFMuxStreamAttributesManager: IUnknown {
@@ -194,9 +194,9 @@ mod Windows {
         }
         #[guid(0x5c6c44bf_1db6_435b_9249_e8cd10fdec96)]
         interface IMFPluginControl: IUnknown {
-            fn GetPreferredClsid(&self, pluginType: DWORD, selector: LPCWSTR, clsid: *mut CLSID) -> HRESULT;
+            fn GetPreferredClsid(&self, pluginType: DWORD, selector: PCWSTR, clsid: *mut CLSID) -> HRESULT;
             fn GetPreferredClsidByIndex(&self, pluginType: DWORD, index: DWORD, selector: *mut LPWSTR, clsid: *mut CLSID) -> HRESULT;
-            fn SetPreferredClsid(&self, pluginType: DWORD, selector: LPCWSTR, #[opt] clsid: *const CLSID) -> HRESULT;
+            fn SetPreferredClsid(&self, pluginType: DWORD, selector: PCWSTR, #[opt] clsid: *const CLSID) -> HRESULT;
             fn IsDisabled(&self, pluginType: DWORD, clsid: *const IID) -> HRESULT;
             fn GetDisabledByIndex(&self, pluginType: DWORD, index: DWORD, clsid: *mut CLSID) -> HRESULT;
             fn SetDisabled(&self, pluginType: DWORD, clsid: *const IID, disabled: BOOL) -> HRESULT;

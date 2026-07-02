@@ -13,17 +13,17 @@ mod Windows {
             fn GetLinkCount(&self) -> LONG;
             fn GetObject(&self, iob: LONG, lpreobject: *mut REOBJECT, dwFlags: DWORD) -> HRESULT;
             fn InsertObject(&self, lpreobject: *mut REOBJECT) -> HRESULT;
-            fn ConvertObject(&self, iob: LONG, rclsidNew: *const IID, lpstrUserTypeNew: LPCSTR) -> HRESULT;
+            fn ConvertObject(&self, iob: LONG, rclsidNew: *const IID, lpstrUserTypeNew: PCSTR) -> HRESULT;
             fn ActivateAs(&self, rclsid: *const IID, rclsidAs: *const IID) -> HRESULT;
-            fn SetHostNames(&self, lpstrContainerApp: LPCSTR, lpstrContainerObj: LPCSTR) -> HRESULT;
+            fn SetHostNames(&self, lpstrContainerApp: PCSTR, lpstrContainerObj: PCSTR) -> HRESULT;
             fn SetLinkAvailable(&self, iob: LONG, fAvailable: BOOL) -> HRESULT;
             fn SetDvaspect(&self, iob: LONG, dvaspect: DWORD) -> HRESULT;
             fn HandsOffStorage(&self, iob: LONG) -> HRESULT;
-            fn SaveCompleted(&self, iob: LONG, lpstg: LPSTORAGE) -> HRESULT;
+            fn SaveCompleted(&self, iob: LONG, lpstg: IStorage) -> HRESULT;
             fn InPlaceDeactivate(&self) -> HRESULT;
             fn ContextSensitiveHelp(&self, fEnterMode: BOOL) -> HRESULT;
             fn GetClipboardData(&self, lpchrg: *mut CHARRANGE, reco: DWORD, lplpdataobj: *mut LPDATAOBJECT) -> HRESULT;
-            fn ImportDataObject(&self, lpdataobj: LPDATAOBJECT, cf: CLIPFORMAT, hMetaPict: HGLOBAL) -> HRESULT;
+            fn ImportDataObject(&self, lpdataobj: IDataObject, cf: CLIPFORMAT, hMetaPict: HGLOBAL) -> HRESULT;
         }
         #[guid(0x00020d03_0000_0000_c000_000000000046)]
         interface IRichEditOleCallback: IUnknown {
@@ -31,15 +31,15 @@ mod Windows {
             fn AddRef(&self) -> ULONG;
             fn Release(&self) -> ULONG;
             fn GetNewStorage(&self, lplpstg: *mut LPSTORAGE) -> HRESULT;
-            fn GetInPlaceContext(&self, lplpFrame: *mut LPOLEINPLACEFRAME, lplpDoc: *mut LPOLEINPLACEUIWINDOW, lpFrameInfo: LPOLEINPLACEFRAMEINFO) -> HRESULT;
+            fn GetInPlaceContext(&self, lplpFrame: *mut LPOLEINPLACEFRAME, lplpDoc: *mut LPOLEINPLACEUIWINDOW, lpFrameInfo: *mut OLEINPLACEFRAMEINFO) -> HRESULT;
             fn ShowContainerUI(&self, fShow: BOOL) -> HRESULT;
-            fn QueryInsertObject(&self, lpclsid: LPCLSID, lpstg: LPSTORAGE, cp: LONG) -> HRESULT;
-            fn DeleteObject(&self, lpoleobj: LPOLEOBJECT) -> HRESULT;
-            fn QueryAcceptData(&self, lpdataobj: LPDATAOBJECT, lpcfFormat: *mut CLIPFORMAT, reco: DWORD, fReally: BOOL, hMetaPict: HGLOBAL) -> HRESULT;
+            fn QueryInsertObject(&self, lpclsid: *mut CLSID, lpstg: IStorage, cp: LONG) -> HRESULT;
+            fn DeleteObject(&self, lpoleobj: IOleObject) -> HRESULT;
+            fn QueryAcceptData(&self, lpdataobj: IDataObject, lpcfFormat: *mut CLIPFORMAT, reco: DWORD, fReally: BOOL, hMetaPict: HGLOBAL) -> HRESULT;
             fn ContextSensitiveHelp(&self, fEnterMode: BOOL) -> HRESULT;
             fn GetClipboardData(&self, lpchrg: *mut CHARRANGE, reco: DWORD, lplpdataobj: *mut LPDATAOBJECT) -> HRESULT;
-            fn GetDragDropEffect(&self, fDrag: BOOL, grfKeyState: DWORD, pdwEffect: LPDWORD) -> HRESULT;
-            fn GetContextMenu(&self, seltype: WORD, lpoleobj: LPOLEOBJECT, lpchrg: *mut CHARRANGE, lphmenu: *mut HMENU) -> HRESULT;
+            fn GetDragDropEffect(&self, fDrag: BOOL, grfKeyState: DWORD, pdwEffect: *mut DWORD) -> HRESULT;
+            fn GetContextMenu(&self, seltype: WORD, lpoleobj: IOleObject, lpchrg: *mut CHARRANGE, lphmenu: *mut HMENU) -> HRESULT;
         }
         type LPRICHEDITOLE = IRichEditOle;
         type LPRICHEDITOLECALLBACK = IRichEditOleCallback;

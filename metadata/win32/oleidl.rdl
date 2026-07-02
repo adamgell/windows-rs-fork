@@ -111,12 +111,12 @@ mod Windows {
         }
         #[guid(0x390e3878_fd55_4e18_819d_4682081c0cfd)]
         interface IEnterpriseDropTarget: IUnknown {
-            fn SetDropSourceEnterpriseId(&self, identity: LPCWSTR) -> HRESULT;
+            fn SetDropSourceEnterpriseId(&self, identity: PCWSTR) -> HRESULT;
             fn IsEvaluatingEdpPolicy(&self, #[retval] value: *mut BOOL) -> HRESULT;
         }
         #[guid(0x00000104_0000_0000_c000_000000000046)]
         interface IEnumOLEVERB: IUnknown {
-            fn Next(&self, celt: ULONG, #[out] rgelt: LPOLEVERB, #[opt] pceltFetched: *mut ULONG) -> HRESULT;
+            fn Next(&self, celt: ULONG, rgelt: *mut OLEVERB, #[opt] pceltFetched: *mut ULONG) -> HRESULT;
             fn Skip(&self, celt: ULONG) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Clone(&self, ppenum: *mut IEnumOLEVERB) -> HRESULT;
@@ -132,20 +132,20 @@ mod Windows {
         }
         #[guid(0x0000011e_0000_0000_c000_000000000046)]
         interface IOleCache: IUnknown {
-            fn Cache(&self, #[in] pformatetc: *mut FORMATETC, advf: DWORD, pdwConnection: *mut DWORD) -> HRESULT;
+            fn Cache(&self, pformatetc: *const FORMATETC, advf: DWORD, pdwConnection: *mut DWORD) -> HRESULT;
             fn Uncache(&self, dwConnection: DWORD) -> HRESULT;
             fn EnumCache(&self, ppenumSTATDATA: *mut IEnumSTATDATA) -> HRESULT;
             fn InitCache(&self, pDataObject: IDataObject) -> HRESULT;
-            fn SetData(&self, #[in] pformatetc: *mut FORMATETC, #[in] pmedium: *mut STGMEDIUM, fRelease: BOOL) -> HRESULT;
+            fn SetData(&self, pformatetc: *const FORMATETC, pmedium: *const STGMEDIUM, fRelease: BOOL) -> HRESULT;
         }
         #[guid(0x00000128_0000_0000_c000_000000000046)]
         interface IOleCache2: IOleCache {
-            fn UpdateCache(&self, pDataObject: LPDATAOBJECT, grfUpdf: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: LPVOID) -> HRESULT;
+            fn UpdateCache(&self, pDataObject: IDataObject, grfUpdf: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void) -> HRESULT;
             fn DiscardCache(&self, dwDiscardOptions: DWORD) -> HRESULT;
         }
         #[guid(0x00000129_0000_0000_c000_000000000046)]
         interface IOleCacheControl: IUnknown {
-            fn OnRun(&self, pDataObject: LPDATAOBJECT) -> HRESULT;
+            fn OnRun(&self, pDataObject: IDataObject) -> HRESULT;
             fn OnStop(&self) -> HRESULT;
         }
         #[guid(0x00000118_0000_0000_c000_000000000046)]
@@ -164,26 +164,26 @@ mod Windows {
         }
         #[guid(0x00000117_0000_0000_c000_000000000046)]
         interface IOleInPlaceActiveObject: IOleWindow {
-            fn TranslateAccelerator(&self, #[opt] lpmsg: LPMSG) -> HRESULT;
+            fn TranslateAccelerator(&self, #[opt] lpmsg: *const MSG) -> HRESULT;
             fn OnFrameWindowActivate(&self, fActivate: BOOL) -> HRESULT;
             fn OnDocWindowActivate(&self, fActivate: BOOL) -> HRESULT;
-            fn ResizeBorder(&self, prcBorder: LPCRECT, pUIWindow: IOleInPlaceUIWindow, fFrameWindow: BOOL) -> HRESULT;
+            fn ResizeBorder(&self, prcBorder: *const RECT, pUIWindow: IOleInPlaceUIWindow, fFrameWindow: BOOL) -> HRESULT;
             fn EnableModeless(&self, fEnable: BOOL) -> HRESULT;
         }
         #[guid(0x00000116_0000_0000_c000_000000000046)]
         interface IOleInPlaceFrame: IOleInPlaceUIWindow {
-            fn InsertMenus(&self, hmenuShared: HMENU, #[in] #[out] lpMenuWidths: LPOLEMENUGROUPWIDTHS) -> HRESULT;
+            fn InsertMenus(&self, hmenuShared: HMENU, #[in] #[out] lpMenuWidths: *mut OLEMENUGROUPWIDTHS) -> HRESULT;
             fn SetMenu(&self, hmenuShared: HMENU, holemenu: HOLEMENU, hwndActiveObject: HWND) -> HRESULT;
             fn RemoveMenus(&self, hmenuShared: HMENU) -> HRESULT;
-            fn SetStatusText(&self, pszStatusText: LPCOLESTR) -> HRESULT;
+            fn SetStatusText(&self, pszStatusText: *const OLECHAR) -> HRESULT;
             fn EnableModeless(&self, fEnable: BOOL) -> HRESULT;
-            fn TranslateAccelerator(&self, lpmsg: LPMSG, wID: WORD) -> HRESULT;
+            fn TranslateAccelerator(&self, lpmsg: *const MSG, wID: WORD) -> HRESULT;
         }
         #[guid(0x00000113_0000_0000_c000_000000000046)]
         interface IOleInPlaceObject: IOleWindow {
             fn InPlaceDeactivate(&self) -> HRESULT;
             fn UIDeactivate(&self) -> HRESULT;
-            fn SetObjectRects(&self, lprcPosRect: LPCRECT, lprcClipRect: LPCRECT) -> HRESULT;
+            fn SetObjectRects(&self, lprcPosRect: *const RECT, lprcClipRect: *const RECT) -> HRESULT;
             fn ReactivateAndUndo(&self) -> HRESULT;
         }
         #[guid(0x00000119_0000_0000_c000_000000000046)]
@@ -191,26 +191,26 @@ mod Windows {
             fn CanInPlaceActivate(&self) -> HRESULT;
             fn OnInPlaceActivate(&self) -> HRESULT;
             fn OnUIActivate(&self) -> HRESULT;
-            fn GetWindowContext(&self, ppFrame: *mut IOleInPlaceFrame, ppDoc: *mut IOleInPlaceUIWindow, #[out] lprcPosRect: LPRECT, #[out] lprcClipRect: LPRECT, #[in] #[out] lpFrameInfo: LPOLEINPLACEFRAMEINFO) -> HRESULT;
+            fn GetWindowContext(&self, ppFrame: *mut IOleInPlaceFrame, ppDoc: *mut IOleInPlaceUIWindow, lprcPosRect: *mut RECT, lprcClipRect: *mut RECT, #[in] #[out] lpFrameInfo: *mut OLEINPLACEFRAMEINFO) -> HRESULT;
             fn Scroll(&self, scrollExtant: SIZE) -> HRESULT;
             fn OnUIDeactivate(&self, fUndoable: BOOL) -> HRESULT;
             fn OnInPlaceDeactivate(&self) -> HRESULT;
             fn DiscardUndoState(&self) -> HRESULT;
             fn DeactivateAndUndo(&self) -> HRESULT;
-            fn OnPosRectChange(&self, lprcPosRect: LPCRECT) -> HRESULT;
+            fn OnPosRectChange(&self, lprcPosRect: *const RECT) -> HRESULT;
         }
         #[guid(0x00000115_0000_0000_c000_000000000046)]
         interface IOleInPlaceUIWindow: IOleWindow {
-            fn GetBorder(&self, #[out] lprectBorder: LPRECT) -> HRESULT;
+            fn GetBorder(&self, lprectBorder: *mut RECT) -> HRESULT;
             fn RequestBorderSpace(&self, pborderwidths: LPCBORDERWIDTHS) -> HRESULT;
             fn SetBorderSpace(&self, pborderwidths: LPCBORDERWIDTHS) -> HRESULT;
-            fn SetActiveObject(&self, pActiveObject: IOleInPlaceActiveObject, pszObjName: LPCOLESTR) -> HRESULT;
+            fn SetActiveObject(&self, pActiveObject: IOleInPlaceActiveObject, pszObjName: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x0000011c_0000_0000_c000_000000000046)]
         interface IOleItemContainer: IOleContainer {
-            fn GetObject(&self, pszItem: LPOLESTR, dwSpeedNeeded: DWORD, pbc: IBindCtx, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
-            fn GetObjectStorage(&self, pszItem: LPOLESTR, pbc: IBindCtx, riid: *const IID, ppvStorage: *mut *mut void) -> HRESULT;
-            fn IsRunning(&self, pszItem: LPOLESTR) -> HRESULT;
+            fn GetObject(&self, pszItem: *const OLECHAR, dwSpeedNeeded: DWORD, pbc: IBindCtx, riid: *const IID, ppvObject: *mut *mut void) -> HRESULT;
+            fn GetObjectStorage(&self, pszItem: *const OLECHAR, pbc: IBindCtx, riid: *const IID, ppvStorage: *mut *mut void) -> HRESULT;
+            fn IsRunning(&self, pszItem: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x0000011d_0000_0000_c000_000000000046)]
         interface IOleLink: IUnknown {
@@ -218,7 +218,7 @@ mod Windows {
             fn GetUpdateOptions(&self, pdwUpdateOpt: *mut DWORD) -> HRESULT;
             fn SetSourceMoniker(&self, pmk: IMoniker, rclsid: *const IID) -> HRESULT;
             fn GetSourceMoniker(&self, ppmk: *mut IMoniker) -> HRESULT;
-            fn SetSourceDisplayName(&self, pszStatusText: LPCOLESTR) -> HRESULT;
+            fn SetSourceDisplayName(&self, pszStatusText: *const OLECHAR) -> HRESULT;
             fn GetSourceDisplayName(&self, ppszDisplayName: *mut LPOLESTR) -> HRESULT;
             fn BindToSource(&self, bindflags: DWORD, pbc: IBindCtx) -> HRESULT;
             fn BindIfRunning(&self) -> HRESULT;
@@ -230,25 +230,25 @@ mod Windows {
         interface IOleObject: IUnknown {
             fn SetClientSite(&self, pClientSite: IOleClientSite) -> HRESULT;
             fn GetClientSite(&self, ppClientSite: *mut IOleClientSite) -> HRESULT;
-            fn SetHostNames(&self, szContainerApp: LPCOLESTR, szContainerObj: LPCOLESTR) -> HRESULT;
+            fn SetHostNames(&self, szContainerApp: *const OLECHAR, szContainerObj: *const OLECHAR) -> HRESULT;
             fn Close(&self, dwSaveOption: DWORD) -> HRESULT;
             fn SetMoniker(&self, dwWhichMoniker: DWORD, pmk: IMoniker) -> HRESULT;
             fn GetMoniker(&self, dwAssign: DWORD, dwWhichMoniker: DWORD, ppmk: *mut IMoniker) -> HRESULT;
             fn InitFromData(&self, pDataObject: IDataObject, fCreation: BOOL, dwReserved: DWORD) -> HRESULT;
             fn GetClipboardData(&self, dwReserved: DWORD, ppDataObject: *mut IDataObject) -> HRESULT;
-            fn DoVerb(&self, iVerb: LONG, lpmsg: LPMSG, pActiveSite: IOleClientSite, lindex: LONG, hwndParent: HWND, lprcPosRect: LPCRECT) -> HRESULT;
+            fn DoVerb(&self, iVerb: LONG, lpmsg: *const MSG, pActiveSite: IOleClientSite, lindex: LONG, hwndParent: HWND, lprcPosRect: *const RECT) -> HRESULT;
             fn EnumVerbs(&self, ppEnumOleVerb: *mut IEnumOLEVERB) -> HRESULT;
             fn Update(&self) -> HRESULT;
             fn IsUpToDate(&self) -> HRESULT;
             fn GetUserClassID(&self, pClsid: *mut CLSID) -> HRESULT;
             fn GetUserType(&self, dwFormOfType: DWORD, pszUserType: *mut LPOLESTR) -> HRESULT;
-            fn SetExtent(&self, dwDrawAspect: DWORD, #[in] psizel: *mut SIZEL) -> HRESULT;
+            fn SetExtent(&self, dwDrawAspect: DWORD, psizel: *const SIZEL) -> HRESULT;
             fn GetExtent(&self, dwDrawAspect: DWORD, psizel: *mut SIZEL) -> HRESULT;
             fn Advise(&self, pAdvSink: IAdviseSink, pdwConnection: *mut DWORD) -> HRESULT;
             fn Unadvise(&self, dwConnection: DWORD) -> HRESULT;
             fn EnumAdvise(&self, ppenumAdvise: *mut IEnumSTATDATA) -> HRESULT;
             fn GetMiscStatus(&self, dwAspect: DWORD, pdwStatus: *mut DWORD) -> HRESULT;
-            fn SetColorScheme(&self, #[in] pLogpal: *mut LOGPALETTE) -> HRESULT;
+            fn SetColorScheme(&self, pLogpal: *const LOGPALETTE) -> HRESULT;
         }
         #[guid(0x00000114_0000_0000_c000_000000000046)]
         interface IOleWindow: IUnknown {
@@ -257,20 +257,20 @@ mod Windows {
         }
         #[guid(0x0000011a_0000_0000_c000_000000000046)]
         interface IParseDisplayName: IUnknown {
-            fn ParseDisplayName(&self, pbc: IBindCtx, pszDisplayName: LPOLESTR, pchEaten: *mut ULONG, ppmkOut: *mut IMoniker) -> HRESULT;
+            fn ParseDisplayName(&self, pbc: IBindCtx, pszDisplayName: *const OLECHAR, pchEaten: *mut ULONG, ppmkOut: *mut IMoniker) -> HRESULT;
         }
         #[guid(0x0000010d_0000_0000_c000_000000000046)]
         interface IViewObject: IUnknown {
-            fn Draw(&self, dwDrawAspect: DWORD, lindex: LONG, #[in] pvAspect: *mut void, #[in] #[opt] ptd: *mut DVTARGETDEVICE, #[opt] hdcTargetDev: HDC, hdcDraw: HDC, #[opt] lprcBounds: LPCRECTL, #[opt] lprcWBounds: LPCRECTL, #[in] #[opt] pfnContinue: *mut u8, dwContinue: ULONG_PTR) -> HRESULT;
-            fn GetColorSet(&self, dwDrawAspect: DWORD, lindex: LONG, #[in] pvAspect: *mut void, #[in] #[opt] ptd: *mut DVTARGETDEVICE, #[opt] hicTargetDev: HDC, ppColorSet: *mut *mut LOGPALETTE) -> HRESULT;
-            fn Freeze(&self, dwDrawAspect: DWORD, lindex: LONG, #[in] pvAspect: *mut void, pdwFreeze: *mut DWORD) -> HRESULT;
+            fn Draw(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *const void, #[opt] ptd: *const DVTARGETDEVICE, #[opt] hdcTargetDev: HDC, hdcDraw: HDC, #[opt] lprcBounds: *const RECTL, #[opt] lprcWBounds: *const RECTL, #[opt] pfnContinue: *const u8, dwContinue: ULONG_PTR) -> HRESULT;
+            fn GetColorSet(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *const void, #[opt] ptd: *const DVTARGETDEVICE, #[opt] hicTargetDev: HDC, ppColorSet: *mut *mut LOGPALETTE) -> HRESULT;
+            fn Freeze(&self, dwDrawAspect: DWORD, lindex: LONG, pvAspect: *const void, pdwFreeze: *mut DWORD) -> HRESULT;
             fn Unfreeze(&self, dwFreeze: DWORD) -> HRESULT;
             fn SetAdvise(&self, aspects: DWORD, advf: DWORD, pAdvSink: IAdviseSink) -> HRESULT;
             fn GetAdvise(&self, #[opt] pAspects: *mut DWORD, #[opt] pAdvf: *mut DWORD, ppAdvSink: *mut IAdviseSink) -> HRESULT;
         }
         #[guid(0x00000127_0000_0000_c000_000000000046)]
         interface IViewObject2: IViewObject {
-            fn GetExtent(&self, dwDrawAspect: DWORD, lindex: LONG, #[in] ptd: *mut DVTARGETDEVICE, #[out] lpsizel: LPSIZEL) -> HRESULT;
+            fn GetExtent(&self, dwDrawAspect: DWORD, lindex: LONG, ptd: *const DVTARGETDEVICE, lpsizel: *mut SIZE) -> HRESULT;
         }
         type LINKSRCDESCRIPTOR = OBJECTDESCRIPTOR;
         type LPBORDERWIDTHS = LPRECT;

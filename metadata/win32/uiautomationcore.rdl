@@ -186,7 +186,7 @@ mod Windows {
         interface ILegacyIAccessibleProvider: IUnknown {
             fn Select(&self, flagsSelect: i32) -> HRESULT;
             fn DoDefaultAction(&self) -> HRESULT;
-            fn SetValue(&self, szValue: LPCWSTR) -> HRESULT;
+            fn SetValue(&self, szValue: PCWSTR) -> HRESULT;
             fn GetIAccessible(&self, #[retval] ppAccessible: *mut IAccessible) -> HRESULT;
             #[special]
             fn get_ChildId(&self, #[retval] pRetVal: *mut i32) -> HRESULT;
@@ -228,7 +228,7 @@ mod Windows {
         interface IProxyProviderWinEventSink: IUnknown {
             fn AddAutomationPropertyChangedEvent(&self, pProvider: IRawElementProviderSimple, id: PROPERTYID, newValue: VARIANT) -> HRESULT;
             fn AddAutomationEvent(&self, pProvider: IRawElementProviderSimple, id: EVENTID) -> HRESULT;
-            fn AddStructureChangedEvent(&self, pProvider: IRawElementProviderSimple, structureChangeType: StructureChangeType, #[in] runtimeId: *mut SAFEARRAY) -> HRESULT;
+            fn AddStructureChangedEvent(&self, pProvider: IRawElementProviderSimple, structureChangeType: StructureChangeType, runtimeId: *const SAFEARRAY) -> HRESULT;
         }
         #[guid(0x36dc7aef_33e6_4691_afe1_2be7274b3d33)]
         interface IRangeValueProvider: IUnknown {
@@ -248,8 +248,8 @@ mod Windows {
         }
         #[guid(0xa407b27b_0f6d_4427_9292_473c7bf93258)]
         interface IRawElementProviderAdviseEvents: IUnknown {
-            fn AdviseEventAdded(&self, eventId: EVENTID, #[in] propertyIDs: *mut SAFEARRAY) -> HRESULT;
-            fn AdviseEventRemoved(&self, eventId: EVENTID, #[in] propertyIDs: *mut SAFEARRAY) -> HRESULT;
+            fn AdviseEventAdded(&self, eventId: EVENTID, propertyIDs: *const SAFEARRAY) -> HRESULT;
+            fn AdviseEventRemoved(&self, eventId: EVENTID, propertyIDs: *const SAFEARRAY) -> HRESULT;
         }
         #[guid(0xf7063da8_8359_439c_9297_bbc5299a7d87)]
         interface IRawElementProviderFragment: IUnknown {
@@ -355,7 +355,7 @@ mod Windows {
         }
         #[guid(0x6f6b5d35_5525_4f80_b758_85473832ffc7)]
         interface ISpreadsheetProvider: IUnknown {
-            fn GetItemByName(&self, name: LPCWSTR, #[retval] pRetVal: *mut IRawElementProviderSimple) -> HRESULT;
+            fn GetItemByName(&self, name: PCWSTR, #[retval] pRetVal: *mut IRawElementProviderSimple) -> HRESULT;
         }
         #[guid(0x19b6b649_f5d7_4a6d_bdcb_129252be588a)]
         interface IStylesProvider: IUnknown {
@@ -426,7 +426,7 @@ mod Windows {
             fn CompareEndpoints(&self, endpoint: TextPatternRangeEndpoint, targetRange: ITextRangeProvider, targetEndpoint: TextPatternRangeEndpoint, #[retval] pRetVal: *mut i32) -> HRESULT;
             fn ExpandToEnclosingUnit(&self, unit: TextUnit) -> HRESULT;
             fn FindAttribute(&self, attributeId: TEXTATTRIBUTEID, val: VARIANT, backward: BOOL, #[retval] pRetVal: *mut ITextRangeProvider) -> HRESULT;
-            fn FindText(&self, text: BSTR, backward: BOOL, ignoreCase: BOOL, #[retval] pRetVal: *mut ITextRangeProvider) -> HRESULT;
+            fn FindText(&self, text: *const OLECHAR, backward: BOOL, ignoreCase: BOOL, #[retval] pRetVal: *mut ITextRangeProvider) -> HRESULT;
             fn GetAttributeValue(&self, attributeId: TEXTATTRIBUTEID, #[retval] pRetVal: *mut VARIANT) -> HRESULT;
             fn GetBoundingRectangles(&self, #[retval] pRetVal: *mut *mut SAFEARRAY) -> HRESULT;
             fn GetEnclosingElement(&self, #[retval] pRetVal: *mut IRawElementProviderSimple) -> HRESULT;
@@ -511,7 +511,7 @@ mod Windows {
         }
         #[guid(0xc7935180_6fb3_4201_b174_7df73adbf64a)]
         interface IValueProvider: IUnknown {
-            fn SetValue(&self, val: LPCWSTR) -> HRESULT;
+            fn SetValue(&self, val: PCWSTR) -> HRESULT;
             #[special]
             fn get_Value(&self, #[retval] pRetVal: *mut BSTR) -> HRESULT;
             #[special]

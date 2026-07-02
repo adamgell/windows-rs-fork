@@ -4,7 +4,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetProcessHeap() -> HANDLE;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessHeaps(NumberOfHeaps: DWORD, ProcessHeaps: PHANDLE) -> DWORD;
+        extern fn GetProcessHeaps(NumberOfHeaps: DWORD, ProcessHeaps: *mut HANDLE) -> DWORD;
         struct HEAP_SUMMARY {
             cb: DWORD,
             cbAllocated: SIZE_T,
@@ -21,25 +21,25 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn HeapDestroy(hHeap: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn HeapFree(#[in] #[out] hHeap: HANDLE, dwFlags: DWORD, lpMem: LPVOID) -> BOOL;
+        extern fn HeapFree(#[in] #[out] hHeap: HANDLE, dwFlags: DWORD, lpMem: *mut void) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn HeapLock(hHeap: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn HeapQueryInformation(#[opt] HeapHandle: HANDLE, HeapInformationClass: HEAP_INFORMATION_CLASS, HeapInformation: PVOID, HeapInformationLength: SIZE_T, #[out] #[opt] ReturnLength: PSIZE_T) -> BOOL;
+        extern fn HeapQueryInformation(#[opt] HeapHandle: HANDLE, HeapInformationClass: HEAP_INFORMATION_CLASS, HeapInformation: *mut void, HeapInformationLength: SIZE_T, #[opt] ReturnLength: *mut ULONG_PTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn HeapReAlloc(#[in] #[out] hHeap: HANDLE, dwFlags: DWORD, lpMem: LPVOID, dwBytes: SIZE_T) -> LPVOID;
+        extern fn HeapReAlloc(#[in] #[out] hHeap: HANDLE, dwFlags: DWORD, lpMem: *mut void, dwBytes: SIZE_T) -> LPVOID;
         #[library("KERNEL32.dll")]
-        extern fn HeapSetInformation(#[opt] HeapHandle: HANDLE, HeapInformationClass: HEAP_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] HeapInformation: PVOID, HeapInformationLength: SIZE_T) -> BOOL;
+        extern fn HeapSetInformation(#[opt] HeapHandle: HANDLE, HeapInformationClass: HEAP_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] HeapInformation: *const void, HeapInformationLength: SIZE_T) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn HeapSize(hHeap: HANDLE, dwFlags: DWORD, lpMem: LPCVOID) -> SIZE_T;
+        extern fn HeapSize(hHeap: HANDLE, dwFlags: DWORD, lpMem: *const void) -> SIZE_T;
         #[library("KERNEL32.dll")]
         extern fn HeapSummary(hHeap: HANDLE, dwFlags: DWORD, #[out] lpSummary: LPHEAP_SUMMARY) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn HeapUnlock(hHeap: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn HeapValidate(hHeap: HANDLE, dwFlags: DWORD, #[opt] lpMem: LPCVOID) -> BOOL;
+        extern fn HeapValidate(hHeap: HANDLE, dwFlags: DWORD, #[opt] lpMem: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn HeapWalk(hHeap: HANDLE, #[in] #[out] lpEntry: LPPROCESS_HEAP_ENTRY) -> BOOL;
+        extern fn HeapWalk(hHeap: HANDLE, #[in] #[out] lpEntry: *mut PROCESS_HEAP_ENTRY) -> BOOL;
         type LPHEAP_SUMMARY = PHEAP_SUMMARY;
         type PHEAP_SUMMARY = *mut HEAP_SUMMARY;
     }

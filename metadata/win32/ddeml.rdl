@@ -97,23 +97,23 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn DdeAbandonTransaction(idInst: DWORD, hConv: HCONV, idTransaction: DWORD) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeAccessData(hData: HDDEDATA, #[out] #[opt] pcbDataSize: LPDWORD) -> LPBYTE;
+        extern fn DdeAccessData(hData: HDDEDATA, #[opt] pcbDataSize: *mut DWORD) -> LPBYTE;
         #[library("USER32.dll")]
-        extern fn DdeAddData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pSrc: LPBYTE, cb: DWORD, cbOff: DWORD) -> HDDEDATA;
+        extern fn DdeAddData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pSrc: *const BYTE, cb: DWORD, cbOff: DWORD) -> HDDEDATA;
         #[library("USER32.dll")]
-        extern fn DdeClientTransaction(#[opt] pData: LPBYTE, cbData: DWORD, hConv: HCONV, #[opt] hszItem: HSZ, wFmt: UINT, wType: UINT, dwTimeout: DWORD, #[out] #[opt] pdwResult: LPDWORD) -> HDDEDATA;
+        extern fn DdeClientTransaction(#[opt] pData: *const BYTE, cbData: DWORD, hConv: HCONV, #[opt] hszItem: HSZ, wFmt: UINT, wType: UINT, dwTimeout: DWORD, #[opt] pdwResult: *mut DWORD) -> HDDEDATA;
         #[library("USER32.dll")]
         extern fn DdeCmpStringHandles(hsz1: HSZ, hsz2: HSZ) -> i32;
         #[library("USER32.dll")]
-        extern fn DdeConnect(idInst: DWORD, hszService: HSZ, hszTopic: HSZ, #[opt] pCC: PCONVCONTEXT) -> HCONV;
+        extern fn DdeConnect(idInst: DWORD, hszService: HSZ, hszTopic: HSZ, #[opt] pCC: *const CONVCONTEXT) -> HCONV;
         #[library("USER32.dll")]
-        extern fn DdeConnectList(idInst: DWORD, hszService: HSZ, hszTopic: HSZ, hConvList: HCONVLIST, #[opt] pCC: PCONVCONTEXT) -> HCONVLIST;
+        extern fn DdeConnectList(idInst: DWORD, hszService: HSZ, hszTopic: HSZ, hConvList: HCONVLIST, #[opt] pCC: *const CONVCONTEXT) -> HCONVLIST;
         #[library("USER32.dll")]
-        extern fn DdeCreateDataHandle(idInst: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pSrc: LPBYTE, cb: DWORD, cbOff: DWORD, #[opt] hszItem: HSZ, wFmt: UINT, afCmd: UINT) -> HDDEDATA;
+        extern fn DdeCreateDataHandle(idInst: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pSrc: *const BYTE, cb: DWORD, cbOff: DWORD, #[opt] hszItem: HSZ, wFmt: UINT, afCmd: UINT) -> HDDEDATA;
         #[library("USER32.dll")]
-        extern fn DdeCreateStringHandleA(idInst: DWORD, psz: LPCSTR, iCodePage: i32) -> HSZ;
+        extern fn DdeCreateStringHandleA(idInst: DWORD, psz: PCSTR, iCodePage: i32) -> HSZ;
         #[library("USER32.dll")]
-        extern fn DdeCreateStringHandleW(idInst: DWORD, psz: LPCWSTR, iCodePage: i32) -> HSZ;
+        extern fn DdeCreateStringHandleW(idInst: DWORD, psz: PCWSTR, iCodePage: i32) -> HSZ;
         #[library("USER32.dll")]
         extern fn DdeDisconnect(hConv: HCONV) -> BOOL;
         #[library("USER32.dll")]
@@ -125,15 +125,15 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn DdeFreeStringHandle(idInst: DWORD, hsz: HSZ) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeGetData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[out] #[opt] pDst: LPBYTE, cbMax: DWORD, cbOff: DWORD) -> DWORD;
+        extern fn DdeGetData(hData: HDDEDATA, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pDst: *mut BYTE, cbMax: DWORD, cbOff: DWORD) -> DWORD;
         #[library("USER32.dll")]
         extern fn DdeGetLastError(idInst: DWORD) -> UINT;
         #[library("USER32.dll")]
         extern fn DdeImpersonateClient(hConv: HCONV) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeInitializeA(#[in] #[out] pidInst: LPDWORD, pfnCallback: PFNCALLBACK, afCmd: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: DWORD) -> UINT;
+        extern fn DdeInitializeA(#[in] #[out] pidInst: *mut DWORD, pfnCallback: PFNCALLBACK, afCmd: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: DWORD) -> UINT;
         #[library("USER32.dll")]
-        extern fn DdeInitializeW(#[in] #[out] pidInst: LPDWORD, pfnCallback: PFNCALLBACK, afCmd: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: DWORD) -> UINT;
+        extern fn DdeInitializeW(#[in] #[out] pidInst: *mut DWORD, pfnCallback: PFNCALLBACK, afCmd: DWORD, #[Windows::Win32::Foundation::Metadata::Reserved] ulRes: DWORD) -> UINT;
         #[library("USER32.dll")]
         extern fn DdeKeepStringHandle(idInst: DWORD, hsz: HSZ) -> BOOL;
         #[library("USER32.dll")]
@@ -141,13 +141,13 @@ mod Windows {
         #[library("USER32.dll")]
         extern fn DdePostAdvise(idInst: DWORD, hszTopic: HSZ, hszItem: HSZ) -> BOOL;
         #[library("USER32.dll")]
-        extern fn DdeQueryConvInfo(hConv: HCONV, idTransaction: DWORD, #[in] #[out] pConvInfo: PCONVINFO) -> UINT;
+        extern fn DdeQueryConvInfo(hConv: HCONV, idTransaction: DWORD, #[in] #[out] pConvInfo: *mut CONVINFO) -> UINT;
         #[library("USER32.dll")]
         extern fn DdeQueryNextServer(hConvList: HCONVLIST, hConvPrev: HCONV) -> HCONV;
         #[library("USER32.dll")]
-        extern fn DdeQueryStringA(idInst: DWORD, hsz: HSZ, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] psz: LPSTR, cchMax: DWORD, iCodePage: i32) -> DWORD;
+        extern fn DdeQueryStringA(idInst: DWORD, hsz: HSZ, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] psz: PSTR, cchMax: DWORD, iCodePage: i32) -> DWORD;
         #[library("USER32.dll")]
-        extern fn DdeQueryStringW(idInst: DWORD, hsz: HSZ, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] psz: LPWSTR, cchMax: DWORD, iCodePage: i32) -> DWORD;
+        extern fn DdeQueryStringW(idInst: DWORD, hsz: HSZ, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] #[opt] psz: PWSTR, cchMax: DWORD, iCodePage: i32) -> DWORD;
         #[library("USER32.dll")]
         extern fn DdeReconnect(hConv: HCONV) -> HCONV;
         #[library("USER32.dll")]

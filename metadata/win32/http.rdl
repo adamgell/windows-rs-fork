@@ -1115,13 +1115,13 @@ mod Windows {
             ControlSocketSum: ULONGLONG,
         }
         #[library("HTTPAPI.dll")]
-        extern fn HttpAddFragmentToCache(RequestQueueHandle: HANDLE, UrlPrefix: PCWSTR, DataChunk: PHTTP_DATA_CHUNK, CachePolicy: PHTTP_CACHE_POLICY, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpAddFragmentToCache(RequestQueueHandle: HANDLE, UrlPrefix: PCWSTR, DataChunk: *mut HTTP_DATA_CHUNK, CachePolicy: *mut HTTP_CACHE_POLICY, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpAddUrl(RequestQueueHandle: HANDLE, FullyQualifiedUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: PVOID) -> ULONG;
+        extern fn HttpAddUrl(RequestQueueHandle: HANDLE, FullyQualifiedUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: *const void) -> ULONG;
         #[library("HTTPAPI.dll")]
         extern fn HttpAddUrlToUrlGroup(UrlGroupId: HTTP_URL_GROUP_ID, pFullyQualifiedUrl: PCWSTR, UrlContext: HTTP_URL_CONTEXT, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpCancelHttpRequest(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpCancelHttpRequest(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
         extern fn HttpCloseRequestQueue(RequestQueueHandle: HANDLE) -> ULONG;
         #[library("HTTPAPI.dll")]
@@ -1129,79 +1129,79 @@ mod Windows {
         #[library("HTTPAPI.dll")]
         extern fn HttpCloseUrlGroup(UrlGroupId: HTTP_URL_GROUP_ID) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpCreateHttpHandle(RequestQueueHandle: PHANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
+        extern fn HttpCreateHttpHandle(RequestQueueHandle: *mut HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpCreateRequestQueue(Version: HTTPAPI_VERSION, Name: PCWSTR, SecurityAttributes: PSECURITY_ATTRIBUTES, Flags: ULONG, RequestQueueHandle: PHANDLE) -> ULONG;
+        extern fn HttpCreateRequestQueue(Version: HTTPAPI_VERSION, Name: PCWSTR, SecurityAttributes: *mut SECURITY_ATTRIBUTES, Flags: ULONG, RequestQueueHandle: *mut HANDLE) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpCreateServerSession(Version: HTTPAPI_VERSION, ServerSessionId: PHTTP_SERVER_SESSION_ID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
+        extern fn HttpCreateServerSession(Version: HTTPAPI_VERSION, ServerSessionId: *mut HTTP_OPAQUE_ID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpCreateUrlGroup(ServerSessionId: HTTP_SERVER_SESSION_ID, pUrlGroupId: PHTTP_URL_GROUP_ID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
+        extern fn HttpCreateUrlGroup(ServerSessionId: HTTP_SERVER_SESSION_ID, pUrlGroupId: *mut HTTP_OPAQUE_ID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpDeclarePush(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Verb: HTTP_VERB, Path: PCWSTR, #[opt] Query: PCSTR, #[opt] Headers: PHTTP_REQUEST_HEADERS) -> ULONG;
+        extern fn HttpDeclarePush(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Verb: HTTP_VERB, Path: PCWSTR, #[opt] Query: PCSTR, #[opt] Headers: *const HTTP_REQUEST_HEADERS) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpDelegateRequestEx(RequestQueueHandle: HANDLE, DelegateQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, DelegateUrlGroupId: HTTP_URL_GROUP_ID, PropertyInfoSetSize: ULONG, PropertyInfoSet: PHTTP_DELEGATE_REQUEST_PROPERTY_INFO) -> ULONG;
+        extern fn HttpDelegateRequestEx(RequestQueueHandle: HANDLE, DelegateQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, DelegateUrlGroupId: HTTP_URL_GROUP_ID, PropertyInfoSetSize: ULONG, PropertyInfoSet: *const HTTP_DELEGATE_REQUEST_PROPERTY_INFO) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpDeleteServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] ServiceHandle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pConfigInformation: PVOID, ConfigInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pOverlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpDeleteServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] ServiceHandle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pConfigInformation: *const void, ConfigInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pOverlapped: *const OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpFindUrlGroupId(FullyQualifiedUrl: PCWSTR, RequestQueueHandle: HANDLE, #[out] UrlGroupId: PHTTP_URL_GROUP_ID) -> ULONG;
+        extern fn HttpFindUrlGroupId(FullyQualifiedUrl: PCWSTR, RequestQueueHandle: HANDLE, UrlGroupId: *mut HTTP_OPAQUE_ID) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpFlushResponseCache(RequestQueueHandle: HANDLE, UrlPrefix: PCWSTR, Flags: ULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpFlushResponseCache(RequestQueueHandle: HANDLE, UrlPrefix: PCWSTR, Flags: ULONG, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpGetExtension(Version: HTTPAPI_VERSION, Extension: ULONG, Buffer: PVOID, BufferSize: ULONG) -> ULONG;
+        extern fn HttpGetExtension(Version: HTTPAPI_VERSION, Extension: ULONG, Buffer: *mut void, BufferSize: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpInitialize(Version: HTTPAPI_VERSION, Flags: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: PVOID) -> ULONG;
+        extern fn HttpInitialize(Version: HTTPAPI_VERSION, Flags: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void) -> ULONG;
         #[library("HTTPAPI.dll")]
         extern fn HttpIsFeatureSupported(FeatureId: HTTP_FEATURE_ID) -> BOOL;
         #[library("HTTPAPI.dll")]
-        extern fn HttpPrepareUrl(#[Windows::Win32::Foundation::Metadata::Reserved] Reserved: PVOID, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: ULONG, Url: PCWSTR, PreparedUrl: *mut PWSTR) -> ULONG;
+        extern fn HttpPrepareUrl(#[Windows::Win32::Foundation::Metadata::Reserved] Reserved: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: ULONG, Url: PCWSTR, PreparedUrl: *mut PWSTR) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpQueryRequestProperty(RequestQueueHandle: HANDLE, Id: HTTP_OPAQUE_ID, PropertyId: HTTP_REQUEST_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Qualifier: *const void, QualifierSize: ULONG, Output: PVOID, OutputBufferSize: ULONG, #[out] #[opt] BytesReturned: PULONG, #[opt] Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpQueryRequestProperty(RequestQueueHandle: HANDLE, Id: HTTP_OPAQUE_ID, PropertyId: HTTP_REQUEST_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Qualifier: *const void, QualifierSize: ULONG, Output: *mut void, OutputBufferSize: ULONG, #[opt] BytesReturned: *mut ULONG, #[opt] Overlapped: *const OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpQueryRequestQueueProperty(RequestQueueHandle: HANDLE, Property: HTTP_SERVER_PROPERTY, PropertyInformation: PVOID, PropertyInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: ULONG, #[out] #[opt] ReturnLength: PULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: PVOID) -> ULONG;
+        extern fn HttpQueryRequestQueueProperty(RequestQueueHandle: HANDLE, Property: HTTP_SERVER_PROPERTY, PropertyInformation: *mut void, PropertyInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: ULONG, #[opt] ReturnLength: *mut ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: *const void) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpQueryServerSessionProperty(ServerSessionId: HTTP_SERVER_SESSION_ID, Property: HTTP_SERVER_PROPERTY, PropertyInformation: PVOID, PropertyInformationLength: ULONG, #[out] #[opt] ReturnLength: PULONG) -> ULONG;
+        extern fn HttpQueryServerSessionProperty(ServerSessionId: HTTP_SERVER_SESSION_ID, Property: HTTP_SERVER_PROPERTY, PropertyInformation: *mut void, PropertyInformationLength: ULONG, #[opt] ReturnLength: *mut ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpQueryServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] ServiceHandle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pInput: PVOID, InputLength: ULONG, pOutput: PVOID, OutputLength: ULONG, #[out] #[opt] pReturnLength: PULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pOverlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpQueryServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] ServiceHandle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pInput: *const void, InputLength: ULONG, pOutput: *mut void, OutputLength: ULONG, #[opt] pReturnLength: *mut ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pOverlapped: *const OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpQueryUrlGroupProperty(UrlGroupId: HTTP_URL_GROUP_ID, Property: HTTP_SERVER_PROPERTY, PropertyInformation: PVOID, PropertyInformationLength: ULONG, #[out] #[opt] ReturnLength: PULONG) -> ULONG;
+        extern fn HttpQueryUrlGroupProperty(UrlGroupId: HTTP_URL_GROUP_ID, Property: HTTP_SERVER_PROPERTY, PropertyInformation: *mut void, PropertyInformationLength: ULONG, #[opt] ReturnLength: *mut ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpReadFragmentFromCache(RequestQueueHandle: HANDLE, UrlPrefix: PCWSTR, ByteRange: PHTTP_BYTE_RANGE, Buffer: PVOID, BufferLength: ULONG, #[out] #[opt] BytesRead: PULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpReadFragmentFromCache(RequestQueueHandle: HANDLE, UrlPrefix: PCWSTR, ByteRange: *mut HTTP_BYTE_RANGE, Buffer: *mut void, BufferLength: ULONG, #[opt] BytesRead: *mut ULONG, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpReceiveClientCertificate(RequestQueueHandle: HANDLE, ConnectionId: HTTP_CONNECTION_ID, Flags: ULONG, SslClientCertInfo: PHTTP_SSL_CLIENT_CERT_INFO, SslClientCertInfoSize: ULONG, #[out] #[opt] BytesReceived: PULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpReceiveClientCertificate(RequestQueueHandle: HANDLE, ConnectionId: HTTP_CONNECTION_ID, Flags: ULONG, SslClientCertInfo: *mut HTTP_SSL_CLIENT_CERT_INFO, SslClientCertInfoSize: ULONG, #[opt] BytesReceived: *mut ULONG, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpReceiveHttpRequest(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, RequestBuffer: PHTTP_REQUEST, RequestBufferLength: ULONG, #[out] #[opt] BytesReturned: PULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpReceiveHttpRequest(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, RequestBuffer: *mut HTTP_REQUEST, RequestBufferLength: ULONG, #[opt] BytesReturned: *mut ULONG, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpReceiveRequestEntityBody(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, EntityBuffer: PVOID, EntityBufferLength: ULONG, #[out] #[opt] BytesReturned: PULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpReceiveRequestEntityBody(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, EntityBuffer: *mut void, EntityBufferLength: ULONG, #[opt] BytesReturned: *mut ULONG, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
         extern fn HttpRemoveUrl(RequestQueueHandle: HANDLE, FullyQualifiedUrl: PCWSTR) -> ULONG;
         #[library("HTTPAPI.dll")]
         extern fn HttpRemoveUrlFromUrlGroup(UrlGroupId: HTTP_URL_GROUP_ID, pFullyQualifiedUrl: PCWSTR, Flags: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSendHttpResponse(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, HttpResponse: PHTTP_RESPONSE, CachePolicy: PHTTP_CACHE_POLICY, BytesSent: PULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: PVOID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: ULONG, Overlapped: LPOVERLAPPED, LogData: PHTTP_LOG_DATA) -> ULONG;
+        extern fn HttpSendHttpResponse(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, HttpResponse: *mut HTTP_RESPONSE, CachePolicy: *mut HTTP_CACHE_POLICY, BytesSent: *mut ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: ULONG, Overlapped: *mut OVERLAPPED, LogData: *mut HTTP_LOG_DATA) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSendResponseEntityBody(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, EntityChunkCount: USHORT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] EntityChunks: PHTTP_DATA_CHUNK, BytesSent: PULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: PVOID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: ULONG, Overlapped: LPOVERLAPPED, LogData: PHTTP_LOG_DATA) -> ULONG;
+        extern fn HttpSendResponseEntityBody(RequestQueueHandle: HANDLE, RequestId: HTTP_REQUEST_ID, Flags: ULONG, EntityChunkCount: USHORT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] EntityChunks: *const HTTP_DATA_CHUNK, BytesSent: *mut ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: *const void, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: ULONG, Overlapped: *mut OVERLAPPED, LogData: *mut HTTP_LOG_DATA) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSetRequestProperty(RequestQueueHandle: HANDLE, Id: HTTP_OPAQUE_ID, PropertyId: HTTP_REQUEST_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Input: PVOID, InputPropertySize: ULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpSetRequestProperty(RequestQueueHandle: HANDLE, Id: HTTP_OPAQUE_ID, PropertyId: HTTP_REQUEST_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Input: *const void, InputPropertySize: ULONG, Overlapped: *const OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSetRequestQueueProperty(RequestQueueHandle: HANDLE, Property: HTTP_SERVER_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] PropertyInformation: PVOID, PropertyInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: PVOID) -> ULONG;
+        extern fn HttpSetRequestQueueProperty(RequestQueueHandle: HANDLE, Property: HTTP_SERVER_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] PropertyInformation: *const void, PropertyInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved1: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved2: *const void) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSetServerSessionProperty(ServerSessionId: HTTP_SERVER_SESSION_ID, Property: HTTP_SERVER_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] PropertyInformation: PVOID, PropertyInformationLength: ULONG) -> ULONG;
+        extern fn HttpSetServerSessionProperty(ServerSessionId: HTTP_SERVER_SESSION_ID, Property: HTTP_SERVER_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] PropertyInformation: *const void, PropertyInformationLength: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSetServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] ServiceHandle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pConfigInformation: PVOID, ConfigInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pOverlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpSetServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] ServiceHandle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pConfigInformation: *const void, ConfigInformationLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pOverlapped: *const OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpSetUrlGroupProperty(UrlGroupId: HTTP_URL_GROUP_ID, Property: HTTP_SERVER_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] PropertyInformation: PVOID, PropertyInformationLength: ULONG) -> ULONG;
+        extern fn HttpSetUrlGroupProperty(UrlGroupId: HTTP_URL_GROUP_ID, Property: HTTP_SERVER_PROPERTY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] PropertyInformation: *const void, PropertyInformationLength: ULONG) -> ULONG;
         #[library("HTTPAPI.dll")]
         extern fn HttpShutdownRequestQueue(RequestQueueHandle: HANDLE) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpTerminate(Flags: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: PVOID) -> ULONG;
+        extern fn HttpTerminate(Flags: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const void) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpUpdateServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] Handle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ConfigInfo: PVOID, ConfigInfoLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpUpdateServiceConfiguration(#[Windows::Win32::Foundation::Metadata::Reserved] Handle: HANDLE, ConfigId: HTTP_SERVICE_CONFIG_ID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ConfigInfo: *const void, ConfigInfoLength: ULONG, #[Windows::Win32::Foundation::Metadata::Reserved] Overlapped: *const OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpWaitForDemandStart(RequestQueueHandle: HANDLE, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpWaitForDemandStart(RequestQueueHandle: HANDLE, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpWaitForDisconnect(RequestQueueHandle: HANDLE, ConnectionId: HTTP_CONNECTION_ID, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpWaitForDisconnect(RequestQueueHandle: HANDLE, ConnectionId: HTTP_CONNECTION_ID, Overlapped: *mut OVERLAPPED) -> ULONG;
         #[library("HTTPAPI.dll")]
-        extern fn HttpWaitForDisconnectEx(RequestQueueHandle: HANDLE, ConnectionId: HTTP_CONNECTION_ID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG, Overlapped: LPOVERLAPPED) -> ULONG;
+        extern fn HttpWaitForDisconnectEx(RequestQueueHandle: HANDLE, ConnectionId: HTTP_CONNECTION_ID, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: ULONG, Overlapped: *mut OVERLAPPED) -> ULONG;
         type PHTTP2_SETTINGS_LIMITS_PARAM = *mut HTTP2_SETTINGS_LIMITS_PARAM;
         type PHTTP2_WINDOW_SIZE_PARAM = *mut HTTP2_WINDOW_SIZE_PARAM;
         type PHTTPAPI_VERSION = *mut HTTPAPI_VERSION;

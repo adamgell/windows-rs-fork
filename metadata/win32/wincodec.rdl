@@ -174,11 +174,11 @@ mod Windows {
             fn DoesSupportChromakey(&self, pfSupportChromakey: *mut BOOL) -> HRESULT;
             fn DoesSupportLossless(&self, pfSupportLossless: *mut BOOL) -> HRESULT;
             fn DoesSupportMultiframe(&self, pfSupportMultiframe: *mut BOOL) -> HRESULT;
-            fn MatchesMimeType(&self, wzMimeType: LPCWSTR, pfMatches: *mut BOOL) -> HRESULT;
+            fn MatchesMimeType(&self, wzMimeType: PCWSTR, pfMatches: *mut BOOL) -> HRESULT;
         }
         #[guid(0x64c1024e_c3cf_4462_8078_88c2b11c46d9)]
         interface IWICBitmapCodecProgressNotification: IUnknown {
-            fn RegisterProgressNotification(&self, #[opt] pfnProgressNotification: PFNProgressNotification, #[opt] pvData: LPVOID, dwProgressFlags: DWORD) -> HRESULT;
+            fn RegisterProgressNotification(&self, #[opt] pfnProgressNotification: PFNProgressNotification, #[opt] pvData: *const void, dwProgressFlags: DWORD) -> HRESULT;
         }
         #[guid(0x9edde9e7_8dee_47ea_99df_e6faf2ed44bf)]
         interface IWICBitmapDecoder: IUnknown {
@@ -205,7 +205,7 @@ mod Windows {
             fn Initialize(&self, pIStream: IStream, cacheOption: WICBitmapEncoderCacheOption) -> HRESULT;
             fn GetContainerFormat(&self, pguidContainerFormat: *mut GUID) -> HRESULT;
             fn GetEncoderInfo(&self, ppIEncoderInfo: *mut IWICBitmapEncoderInfo) -> HRESULT;
-            fn SetColorContexts(&self, cCount: UINT, #[in] ppIColorContext: *mut IWICColorContext) -> HRESULT;
+            fn SetColorContexts(&self, cCount: UINT, ppIColorContext: *const IWICColorContext) -> HRESULT;
             fn SetPalette(&self, pIPalette: IWICPalette) -> HRESULT;
             fn SetThumbnail(&self, pIThumbnail: IWICBitmapSource) -> HRESULT;
             fn SetPreview(&self, pIPreview: IWICBitmapSource) -> HRESULT;
@@ -243,11 +243,11 @@ mod Windows {
             fn SetSize(&self, uiWidth: UINT, uiHeight: UINT) -> HRESULT;
             fn SetResolution(&self, dpiX: f64, dpiY: f64) -> HRESULT;
             fn SetPixelFormat(&self, #[in] #[out] pPixelFormat: *mut WICPixelFormatGUID) -> HRESULT;
-            fn SetColorContexts(&self, cCount: UINT, #[in] ppIColorContext: *mut IWICColorContext) -> HRESULT;
+            fn SetColorContexts(&self, cCount: UINT, ppIColorContext: *const IWICColorContext) -> HRESULT;
             fn SetPalette(&self, pIPalette: IWICPalette) -> HRESULT;
             fn SetThumbnail(&self, pIThumbnail: IWICBitmapSource) -> HRESULT;
-            fn WritePixels(&self, lineCount: UINT, cbStride: UINT, cbBufferSize: UINT, #[in] pbPixels: *mut BYTE) -> HRESULT;
-            fn WriteSource(&self, pIBitmapSource: IWICBitmapSource, #[in] prc: *mut WICRect) -> HRESULT;
+            fn WritePixels(&self, lineCount: UINT, cbStride: UINT, cbBufferSize: UINT, pbPixels: *const BYTE) -> HRESULT;
+            fn WriteSource(&self, pIBitmapSource: IWICBitmapSource, prc: *const WICRect) -> HRESULT;
             fn Commit(&self) -> HRESULT;
             fn GetMetadataQueryWriter(&self, ppIMetadataQueryWriter: *mut IWICMetadataQueryWriter) -> HRESULT;
         }
@@ -272,14 +272,14 @@ mod Windows {
         }
         #[guid(0x3b16811b_6a43_4ec9_b713_3d5a0c13b940)]
         interface IWICBitmapSourceTransform: IUnknown {
-            fn CopyPixels(&self, prc: *const WICRect, uiWidth: UINT, uiHeight: UINT, #[in] pguidDstFormat: *mut WICPixelFormatGUID, dstTransform: WICBitmapTransformOptions, nStride: UINT, cbBufferSize: UINT, pbBuffer: *mut BYTE) -> HRESULT;
+            fn CopyPixels(&self, prc: *const WICRect, uiWidth: UINT, uiHeight: UINT, pguidDstFormat: *const WICPixelFormatGUID, dstTransform: WICBitmapTransformOptions, nStride: UINT, cbBufferSize: UINT, pbBuffer: *mut BYTE) -> HRESULT;
             fn GetClosestSize(&self, #[in] #[out] puiWidth: *mut UINT, #[in] #[out] puiHeight: *mut UINT) -> HRESULT;
             fn GetClosestPixelFormat(&self, #[in] #[out] pguidDstFormat: *mut WICPixelFormatGUID) -> HRESULT;
             fn DoesSupportTransform(&self, dstTransform: WICBitmapTransformOptions, pfIsSupported: *mut BOOL) -> HRESULT;
         }
         #[guid(0xc3373fdf_6d39_4e5f_8e79_bf40c0b7ed77)]
         interface IWICBitmapSourceTransform2: IWICBitmapSourceTransform {
-            fn GetColorContextsForPixelFormat(&self, #[in] pPixelFormat: *mut WICPixelFormatGUID, cCount: UINT, #[in] ppIColorContexts: *mut IWICColorContext, pcActualCount: *mut UINT) -> HRESULT;
+            fn GetColorContextsForPixelFormat(&self, pPixelFormat: *const WICPixelFormatGUID, cCount: UINT, ppIColorContexts: *const IWICColorContext, pcActualCount: *mut UINT) -> HRESULT;
         }
         #[guid(0x44728ded_1edf_4fe9_b50b_c89a264c9439)]
         interface IWICBitmapToneMapper: IWICBitmapSource {
@@ -288,7 +288,7 @@ mod Windows {
         }
         #[guid(0x3c613a02_34b2_44ea_9a7c_45aea9c6fd6d)]
         interface IWICColorContext: IUnknown {
-            fn InitializeFromFilename(&self, wzFilename: LPCWSTR) -> HRESULT;
+            fn InitializeFromFilename(&self, wzFilename: PCWSTR) -> HRESULT;
             fn InitializeFromMemory(&self, pbBuffer: *const BYTE, cbBufferSize: UINT) -> HRESULT;
             fn InitializeFromExifColorSpace(&self, value: UINT) -> HRESULT;
             fn GetType(&self, pType: *mut WICColorContextType) -> HRESULT;
@@ -324,7 +324,7 @@ mod Windows {
         }
         #[guid(0x5cacdb4c_407e_41b3_b936_d0f010cd6732)]
         interface IWICDdsEncoder: IUnknown {
-            fn SetParameters(&self, #[in] pParameters: *mut WICDdsParameters) -> HRESULT;
+            fn SetParameters(&self, pParameters: *const WICDdsParameters) -> HRESULT;
             fn GetParameters(&self, pParameters: *mut WICDdsParameters) -> HRESULT;
             fn CreateNewFrame(&self, ppIFrameEncode: *mut IWICBitmapFrameEncode, #[opt] pArrayIndex: *mut UINT, #[opt] pMipLevel: *mut UINT, #[opt] pSliceIndex: *mut UINT) -> HRESULT;
         }
@@ -375,7 +375,7 @@ mod Windows {
         }
         #[guid(0xde9d91d2_70b4_4f41_836c_25fcd39626d3)]
         interface IWICDisplayAdaptationControl: IUnknown {
-            fn DoesSupportChangingMaxLuminance(&self, #[in] pguidDstFormat: *mut WICPixelFormatGUID, pfIsSupported: *mut BOOL) -> HRESULT;
+            fn DoesSupportChangingMaxLuminance(&self, pguidDstFormat: *const WICPixelFormatGUID, pfIsSupported: *mut BOOL) -> HRESULT;
             fn SetDisplayMaxLuminance(&self, fLuminanceInNits: FLOAT) -> HRESULT;
             fn GetDisplayMaxLuminance(&self, #[retval] pfLuminanceInNits: *mut FLOAT) -> HRESULT;
         }
@@ -411,13 +411,13 @@ mod Windows {
         }
         #[guid(0x04c75bf8_3ce1_473b_acc5_3cc4f5e94999)]
         interface IWICImageEncoder: IUnknown {
-            fn WriteFrame(&self, #[in] pImage: *mut ID2D1Image, pFrameEncode: IWICBitmapFrameEncode, pImageParameters: *const WICImageParameters) -> HRESULT;
-            fn WriteFrameThumbnail(&self, #[in] pImage: *mut ID2D1Image, pFrameEncode: IWICBitmapFrameEncode, pImageParameters: *const WICImageParameters) -> HRESULT;
-            fn WriteThumbnail(&self, #[in] pImage: *mut ID2D1Image, pEncoder: IWICBitmapEncoder, pImageParameters: *const WICImageParameters) -> HRESULT;
+            fn WriteFrame(&self, pImage: *const ID2D1Image, pFrameEncode: IWICBitmapFrameEncode, pImageParameters: *const WICImageParameters) -> HRESULT;
+            fn WriteFrameThumbnail(&self, pImage: *const ID2D1Image, pFrameEncode: IWICBitmapFrameEncode, pImageParameters: *const WICImageParameters) -> HRESULT;
+            fn WriteThumbnail(&self, pImage: *const ID2D1Image, pEncoder: IWICBitmapEncoder, pImageParameters: *const WICImageParameters) -> HRESULT;
         }
         #[guid(0xec5ec8a9_c395_4314_9c77_54d7a935ff70)]
         interface IWICImagingFactory: IUnknown {
-            fn CreateDecoderFromFilename(&self, wzFilename: LPCWSTR, pguidVendor: *const GUID, dwDesiredAccess: DWORD, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
+            fn CreateDecoderFromFilename(&self, wzFilename: PCWSTR, pguidVendor: *const GUID, dwDesiredAccess: DWORD, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromStream(&self, pIStream: IStream, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateDecoderFromFileHandle(&self, hFile: ULONG_PTR, pguidVendor: *const GUID, metadataOptions: WICDecodeOptions, #[retval] ppIDecoder: *mut IWICBitmapDecoder) -> HRESULT;
             fn CreateComponentInfo(&self, clsidComponent: *const IID, ppIInfo: *mut IWICComponentInfo) -> HRESULT;
@@ -434,7 +434,7 @@ mod Windows {
             fn CreateBitmap(&self, uiWidth: UINT, uiHeight: UINT, pixelFormat: REFWICPixelFormatGUID, option: WICBitmapCreateCacheOption, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateBitmapFromSource(&self, pIBitmapSource: IWICBitmapSource, option: WICBitmapCreateCacheOption, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateBitmapFromSourceRect(&self, pIBitmapSource: IWICBitmapSource, x: UINT, y: UINT, width: UINT, height: UINT, ppIBitmap: *mut IWICBitmap) -> HRESULT;
-            fn CreateBitmapFromMemory(&self, uiWidth: UINT, uiHeight: UINT, pixelFormat: REFWICPixelFormatGUID, cbStride: UINT, cbBufferSize: UINT, #[in] pbBuffer: *mut BYTE, ppIBitmap: *mut IWICBitmap) -> HRESULT;
+            fn CreateBitmapFromMemory(&self, uiWidth: UINT, uiHeight: UINT, pixelFormat: REFWICPixelFormatGUID, cbStride: UINT, cbBufferSize: UINT, pbBuffer: *const BYTE, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateBitmapFromHBITMAP(&self, hBitmap: HBITMAP, hPalette: HPALETTE, options: WICBitmapAlphaChannelOption, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateBitmapFromHICON(&self, hIcon: HICON, ppIBitmap: *mut IWICBitmap) -> HRESULT;
             fn CreateComponentEnumerator(&self, componentTypes: DWORD, options: DWORD, ppIEnumUnknown: *mut IEnumUnknown) -> HRESULT;
@@ -475,18 +475,18 @@ mod Windows {
         interface IWICMetadataQueryReader: IUnknown {
             fn GetContainerFormat(&self, pguidContainerFormat: *mut GUID) -> HRESULT;
             fn GetLocation(&self, cchMaxLength: UINT, #[in] #[out] wzNamespace: *mut WCHAR, pcchActualLength: *mut UINT) -> HRESULT;
-            fn GetMetadataByName(&self, wzName: LPCWSTR, #[in] #[out] pvarValue: *mut PROPVARIANT) -> HRESULT;
+            fn GetMetadataByName(&self, wzName: PCWSTR, #[in] #[out] pvarValue: *mut PROPVARIANT) -> HRESULT;
             fn GetEnumerator(&self, ppIEnumString: *mut IEnumString) -> HRESULT;
         }
         #[guid(0xa721791a_0def_4d06_bd91_2118bf1db10b)]
         interface IWICMetadataQueryWriter: IWICMetadataQueryReader {
-            fn SetMetadataByName(&self, wzName: LPCWSTR, pvarValue: *const PROPVARIANT) -> HRESULT;
-            fn RemoveMetadataByName(&self, wzName: LPCWSTR) -> HRESULT;
+            fn SetMetadataByName(&self, wzName: PCWSTR, pvarValue: *const PROPVARIANT) -> HRESULT;
+            fn RemoveMetadataByName(&self, wzName: PCWSTR) -> HRESULT;
         }
         #[guid(0x00000040_a8f2_4877_ba0a_fd2b6645fb94)]
         interface IWICPalette: IUnknown {
             fn InitializePredefined(&self, ePaletteType: WICBitmapPaletteType, fAddTransparentColor: BOOL) -> HRESULT;
-            fn InitializeCustom(&self, #[in] pColors: *mut WICColor, cCount: UINT) -> HRESULT;
+            fn InitializeCustom(&self, pColors: *const WICColor, cCount: UINT) -> HRESULT;
             fn InitializeFromBitmap(&self, pISurface: IWICBitmapSource, cCount: UINT, fAddTransparentColor: BOOL) -> HRESULT;
             fn InitializeFromPalette(&self, pIPalette: IWICPalette) -> HRESULT;
             fn GetType(&self, pePaletteType: *mut WICBitmapPaletteType) -> HRESULT;
@@ -511,8 +511,8 @@ mod Windows {
         }
         #[guid(0xf928b7b8_2221_40c1_b72e_7e82f1974d1a)]
         interface IWICPlanarBitmapFrameEncode: IUnknown {
-            fn WritePixels(&self, lineCount: UINT, #[in] pPlanes: *mut WICBitmapPlane, cPlanes: UINT) -> HRESULT;
-            fn WriteSource(&self, #[in] ppPlanes: *mut IWICBitmapSource, cPlanes: UINT, #[in] prcSource: *mut WICRect) -> HRESULT;
+            fn WritePixels(&self, lineCount: UINT, pPlanes: *const WICBitmapPlane, cPlanes: UINT) -> HRESULT;
+            fn WriteSource(&self, ppPlanes: *const IWICBitmapSource, cPlanes: UINT, prcSource: *const WICRect) -> HRESULT;
         }
         #[guid(0x3aff9cce_be95_4303_b927_e7d16ff4a613)]
         interface IWICPlanarBitmapSourceTransform: IUnknown {
@@ -521,7 +521,7 @@ mod Windows {
         }
         #[guid(0xbebee9cb_83b0_4dcc_8132_b0aaa55eac96)]
         interface IWICPlanarFormatConverter: IWICBitmapSource {
-            fn Initialize(&self, #[in] ppPlanes: *mut IWICBitmapSource, cPlanes: UINT, dstFormat: REFWICPixelFormatGUID, dither: WICBitmapDitherType, pIPalette: IWICPalette, alphaThresholdPercent: f64, paletteTranslate: WICBitmapPaletteType) -> HRESULT;
+            fn Initialize(&self, ppPlanes: *const IWICBitmapSource, cPlanes: UINT, dstFormat: REFWICPixelFormatGUID, dither: WICBitmapDitherType, pIPalette: IWICPalette, alphaThresholdPercent: f64, paletteTranslate: WICBitmapPaletteType) -> HRESULT;
             fn CanConvert(&self, pSrcPixelFormats: *const WICPixelFormatGUID, cSrcPlanes: UINT, dstPixelFormat: REFWICPixelFormatGUID, pfCanConvert: *mut BOOL) -> HRESULT;
         }
         #[guid(0x4776f9cd_9517_45fa_bf24_e89c5ec5c60c)]
@@ -537,8 +537,8 @@ mod Windows {
         #[guid(0x135ff860_22b7_4ddf_b0f6_218f4f299a43)]
         interface IWICStream: IStream {
             fn InitializeFromIStream(&self, pIStream: IStream) -> HRESULT;
-            fn InitializeFromFilename(&self, wzFileName: LPCWSTR, dwDesiredAccess: DWORD) -> HRESULT;
-            fn InitializeFromMemory(&self, pbBuffer: WICInProcPointer, cbBufferSize: DWORD) -> HRESULT;
+            fn InitializeFromFilename(&self, wzFileName: PCWSTR, dwDesiredAccess: DWORD) -> HRESULT;
+            fn InitializeFromMemory(&self, pbBuffer: *const BYTE, cbBufferSize: DWORD) -> HRESULT;
             fn InitializeFromIStreamRegion(&self, pIStream: IStream, ulOffset: ULARGE_INTEGER, ulMaxSize: ULARGE_INTEGER) -> HRESULT;
         }
         extern fn PFNProgressNotification(pvData: LPVOID, uFrameNum: ULONG, operation: WICProgressOperation, dblProgress: f64) -> HRESULT;
@@ -944,7 +944,7 @@ mod Windows {
         #[library("")]
         extern fn WICMapGuidToShortName(guid: *const GUID, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
         #[library("")]
-        extern fn WICMapSchemaToName(guidMetadataFormat: *const GUID, pwzSchema: LPWSTR, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
+        extern fn WICMapSchemaToName(guidMetadataFormat: *const GUID, pwzSchema: PCWSTR, cchName: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] #[opt] wzName: *mut WCHAR, pcchActual: *mut UINT) -> HRESULT;
         #[library("")]
         extern fn WICMapShortNameToGuid(wzName: PCWSTR, pguid: *mut GUID) -> HRESULT;
         #[repr(i32)]

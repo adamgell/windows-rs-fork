@@ -8,7 +8,7 @@ mod Windows {
         }
         #[guid(0x1005cbcf_e64f_4646_bcd3_3a089d8a84b4)]
         interface IWbemDecoupledRegistrar: IUnknown {
-            fn Register(&self, a_Flags: i32, a_Context: IWbemContext, a_User: LPCWSTR, a_Locale: LPCWSTR, a_Scope: LPCWSTR, a_Registration: LPCWSTR, pIUnknown: IUnknown) -> HRESULT;
+            fn Register(&self, a_Flags: i32, a_Context: IWbemContext, a_User: PCWSTR, a_Locale: PCWSTR, a_Scope: PCWSTR, a_Registration: PCWSTR, pIUnknown: IUnknown) -> HRESULT;
             fn UnRegister(&self) -> HRESULT;
         }
         #[guid(0xe246107a_b06e_11d0_ad61_00c04fd8fdff)]
@@ -30,24 +30,24 @@ mod Windows {
         }
         #[guid(0x3ae0080a_7e3a_4366_bf89_0feedc931659)]
         interface IWbemEventSink: IWbemObjectSink {
-            fn SetSinkSecurity(&self, lSDLength: i32, #[in] pSD: *mut BYTE) -> HRESULT;
+            fn SetSinkSecurity(&self, lSDLength: i32, pSD: *const BYTE) -> HRESULT;
             fn IsActive(&self) -> HRESULT;
             fn GetRestrictedSink(&self, lNumQueries: i32, awszQueries: *const LPCWSTR, pCallback: IUnknown, ppSink: *mut IWbemEventSink) -> HRESULT;
             fn SetBatchingParameters(&self, lFlags: LONG, dwMaxBufferSize: DWORD, dwMaxSendLatency: DWORD) -> HRESULT;
         }
         #[guid(0x49353c93_516b_11d1_aea6_00c04fb68820)]
         interface IWbemHiPerfProvider: IUnknown {
-            fn QueryInstances(&self, pNamespace: IWbemServices, #[in] wszClass: *mut WCHAR, lFlags: i32, pCtx: IWbemContext, #[out] pSink: IWbemObjectSink) -> HRESULT;
+            fn QueryInstances(&self, pNamespace: IWbemServices, wszClass: *const WCHAR, lFlags: i32, pCtx: IWbemContext, #[out] pSink: IWbemObjectSink) -> HRESULT;
             fn CreateRefresher(&self, pNamespace: IWbemServices, lFlags: i32, ppRefresher: *mut IWbemRefresher) -> HRESULT;
             fn CreateRefreshableObject(&self, pNamespace: IWbemServices, pTemplate: IWbemObjectAccess, pRefresher: IWbemRefresher, lFlags: i32, pContext: IWbemContext, ppRefreshable: *mut IWbemObjectAccess, plId: *mut i32) -> HRESULT;
             fn StopRefreshing(&self, pRefresher: IWbemRefresher, lId: i32, lFlags: i32) -> HRESULT;
-            fn CreateRefreshableEnum(&self, pNamespace: IWbemServices, wszClass: LPCWSTR, pRefresher: IWbemRefresher, lFlags: i32, pContext: IWbemContext, pHiPerfEnum: IWbemHiPerfEnum, plId: *mut i32) -> HRESULT;
+            fn CreateRefreshableEnum(&self, pNamespace: IWbemServices, wszClass: PCWSTR, pRefresher: IWbemRefresher, lFlags: i32, pContext: IWbemContext, pHiPerfEnum: IWbemHiPerfEnum, plId: *mut i32) -> HRESULT;
             fn GetObjects(&self, pNamespace: IWbemServices, lNumObjects: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] apObj: *mut IWbemObjectAccess, lFlags: i32, pContext: IWbemContext) -> HRESULT;
         }
         #[guid(0xce61e841_65bc_11d0_b6bd_00aa003240c7)]
         interface IWbemPropertyProvider: IUnknown {
-            fn GetProperty(&self, lFlags: i32, strLocale: BSTR, strClassMapping: BSTR, strInstMapping: BSTR, strPropMapping: BSTR, pvValue: *mut VARIANT) -> HRESULT;
-            fn PutProperty(&self, lFlags: i32, strLocale: BSTR, strClassMapping: BSTR, strInstMapping: BSTR, strPropMapping: BSTR, pvValue: *const VARIANT) -> HRESULT;
+            fn GetProperty(&self, lFlags: i32, strLocale: *const OLECHAR, strClassMapping: *const OLECHAR, strInstMapping: *const OLECHAR, strPropMapping: *const OLECHAR, pvValue: *mut VARIANT) -> HRESULT;
+            fn PutProperty(&self, lFlags: i32, strLocale: *const OLECHAR, strClassMapping: *const OLECHAR, strInstMapping: *const OLECHAR, strPropMapping: *const OLECHAR, pvValue: *const VARIANT) -> HRESULT;
         }
         #[guid(0x631f7d97_d993_11d2_b339_00105a1f4aaf)]
         interface IWbemProviderIdentity: IUnknown {
@@ -55,7 +55,7 @@ mod Windows {
         }
         #[guid(0x1be41572_91dd_11d1_aeb2_00c04fb68820)]
         interface IWbemProviderInit: IUnknown {
-            fn Initialize(&self, wszUser: LPWSTR, lFlags: LONG, wszNamespace: LPWSTR, wszLocale: LPWSTR, pNamespace: IWbemServices, pCtx: IWbemContext, pInitSink: IWbemProviderInitSink) -> HRESULT;
+            fn Initialize(&self, wszUser: PCWSTR, lFlags: LONG, wszNamespace: PCWSTR, wszLocale: PCWSTR, pNamespace: IWbemServices, pCtx: IWbemContext, pInitSink: IWbemProviderInitSink) -> HRESULT;
         }
         #[guid(0x1be41571_91dd_11d1_aeb2_00c04fb68820)]
         interface IWbemProviderInitSink: IUnknown {
@@ -63,7 +63,7 @@ mod Windows {
         }
         #[guid(0xe246107b_b06e_11d0_ad61_00c04fd8fdff)]
         interface IWbemUnboundObjectSink: IUnknown {
-            fn IndicateToConsumer(&self, pLogicalConsumer: IWbemClassObject, lNumObjects: i32, #[in] apObjects: *mut IWbemClassObject) -> HRESULT;
+            fn IndicateToConsumer(&self, pLogicalConsumer: IWbemClassObject, lNumObjects: i32, apObjects: *const IWbemClassObject) -> HRESULT;
         }
         #[repr(i32)]
         enum WBEM_BATCH_TYPE {

@@ -7118,27 +7118,34 @@ mod Windows {
         }
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern "C" fn RtlAddFunctionTable(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] FunctionTable: PRUNTIME_FUNCTION, EntryCount: DWORD, BaseAddress: ULONG_PTR) -> BOOLEAN;
+        extern "C" fn RtlAddFunctionTable(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] FunctionTable: *const ARM64_RUNTIME_FUNCTION, EntryCount: DWORD, BaseAddress: ULONG_PTR) -> BOOLEAN;
         #[arch(X64)]
         #[library("KERNEL32.dll")]
-        extern "C" fn RtlAddFunctionTable(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] FunctionTable: PRUNTIME_FUNCTION, EntryCount: DWORD, BaseAddress: DWORD64) -> BOOLEAN;
-        #[arch(X64 | Arm64)]
+        extern "C" fn RtlAddFunctionTable(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] FunctionTable: *const RUNTIME_FUNCTION, EntryCount: DWORD, BaseAddress: DWORD64) -> BOOLEAN;
+        #[arch(Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: PRUNTIME_FUNCTION, EntryCount: DWORD, MaximumEntryCount: DWORD, RangeBase: ULONG_PTR, RangeEnd: ULONG_PTR) -> DWORD;
-        #[library("KERNEL32.dll")]
-        extern fn RtlCaptureContext(#[out] ContextRecord: PCONTEXT);
+        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: *const ARM64_RUNTIME_FUNCTION, EntryCount: DWORD, MaximumEntryCount: DWORD, RangeBase: ULONG_PTR, RangeEnd: ULONG_PTR) -> DWORD;
         #[arch(X64)]
         #[library("ntdll.dll")]
-        extern fn RtlCaptureContext2(#[in] #[out] ContextRecord: PCONTEXT);
+        extern fn RtlAddGrowableFunctionTable(DynamicTable: *mut PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] FunctionTable: *const RUNTIME_FUNCTION, EntryCount: DWORD, MaximumEntryCount: DWORD, RangeBase: ULONG_PTR, RangeEnd: ULONG_PTR) -> DWORD;
+        #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlCaptureStackBackTrace(FramesToSkip: DWORD, FramesToCapture: DWORD, BackTrace: *mut PVOID, #[out] #[opt] BackTraceHash: PDWORD) -> WORD;
+        extern fn RtlCaptureContext(ContextRecord: *mut ARM64_NT_CONTEXT);
+        #[arch(X86 | X64)]
+        #[library("KERNEL32.dll")]
+        extern fn RtlCaptureContext(ContextRecord: *mut CONTEXT);
+        #[arch(X64)]
+        #[library("ntdll.dll")]
+        extern fn RtlCaptureContext2(#[in] #[out] ContextRecord: *mut CONTEXT);
+        #[library("KERNEL32.dll")]
+        extern fn RtlCaptureStackBackTrace(FramesToSkip: DWORD, FramesToCapture: DWORD, BackTrace: *mut PVOID, #[opt] BackTraceHash: *mut DWORD) -> WORD;
         #[arch(Arm64)]
         #[library("")]
         extern fn RtlCompareDeviceMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Source1: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Source2: *const void, Length: SIZE_T) -> SIZE_T;
         #[library("KERNEL32.dll")]
         extern fn RtlCompareMemory(Source1: *const void, Source2: *const void, Length: SIZE_T) -> SIZE_T;
         #[library("ntdll.dll")]
-        extern fn RtlConvertDeviceFamilyInfoToString(#[in] #[out] pulDeviceFamilyBufferSize: PDWORD, #[in] #[out] pulDeviceFormBufferSize: PDWORD, #[out] DeviceFamily: PWSTR, #[out] DeviceForm: PWSTR) -> DWORD;
+        extern fn RtlConvertDeviceFamilyInfoToString(#[in] #[out] pulDeviceFamilyBufferSize: *mut DWORD, #[in] #[out] pulDeviceFormBufferSize: *mut DWORD, #[out] DeviceFamily: PWSTR, #[out] DeviceForm: PWSTR) -> DWORD;
         #[library("")]
         extern "C" fn RtlCopyDeviceMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Destination: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Source: *const void, Length: size_t) -> *mut void;
         #[library("")]
@@ -7147,114 +7154,132 @@ mod Windows {
         extern fn RtlCrc32(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] Buffer: *const void, Size: size_t, InitialCrc: DWORD) -> DWORD;
         #[library("ntdll.dll")]
         extern fn RtlCrc64(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] Buffer: *const void, Size: size_t, InitialCrc: ULONGLONG) -> ULONGLONG;
-        #[arch(X64 | Arm64)]
+        #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern "C" fn RtlDeleteFunctionTable(FunctionTable: PRUNTIME_FUNCTION) -> BOOLEAN;
+        extern "C" fn RtlDeleteFunctionTable(FunctionTable: *const ARM64_RUNTIME_FUNCTION) -> BOOLEAN;
+        #[arch(X64)]
+        #[library("KERNEL32.dll")]
+        extern "C" fn RtlDeleteFunctionTable(FunctionTable: *const RUNTIME_FUNCTION) -> BOOLEAN;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlDeleteGrowableFunctionTable(DynamicTable: PVOID);
+        extern fn RtlDeleteGrowableFunctionTable(DynamicTable: *const void);
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlDrainNonVolatileFlush(NvToken: PVOID) -> DWORD;
+        extern fn RtlDrainNonVolatileFlush(NvToken: *const void) -> DWORD;
         #[library("ntdll.dll")]
-        extern fn RtlExtendCorrelationVector(#[in] #[out] CorrelationVector: PCORRELATION_VECTOR) -> DWORD;
+        extern fn RtlExtendCorrelationVector(#[in] #[out] CorrelationVector: *mut CORRELATION_VECTOR) -> DWORD;
         #[arch(Arm64)]
         #[library("")]
         extern "C" fn RtlFillDeviceMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] Destination: *mut void, Length: size_t, Fill: i32) -> *mut void;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlFillNonVolatileMemory(NvToken: PVOID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] NvDestination: *mut void, Size: SIZE_T, Value: BYTE, Flags: DWORD) -> DWORD;
+        extern fn RtlFillNonVolatileMemory(NvToken: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] NvDestination: *mut void, Size: SIZE_T, Value: BYTE, Flags: DWORD) -> DWORD;
         #[library("ntdll.dll")]
         extern fn RtlFirstEntrySList(ListHead: *const SLIST_HEADER) -> PSLIST_ENTRY;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlFlushNonVolatileMemory(NvToken: PVOID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] NvBuffer: PVOID, Size: SIZE_T, Flags: DWORD) -> DWORD;
+        extern fn RtlFlushNonVolatileMemory(NvToken: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] NvBuffer: *const void, Size: SIZE_T, Flags: DWORD) -> DWORD;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlFlushNonVolatileMemoryRanges(NvToken: PVOID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] NvRanges: PNV_MEMORY_RANGE, NumRanges: SIZE_T, Flags: DWORD) -> DWORD;
+        extern fn RtlFlushNonVolatileMemoryRanges(NvToken: *const void, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] NvRanges: *const NV_MEMORY_RANGE, NumRanges: SIZE_T, Flags: DWORD) -> DWORD;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlFreeNonVolatileToken(NvToken: PVOID) -> DWORD;
+        extern fn RtlFreeNonVolatileToken(NvToken: *const void) -> DWORD;
         #[library("ntdll.dll")]
         extern fn RtlGetDeviceFamilyInfoEnum(#[opt] pullUAPInfo: *mut ULONGLONG, #[opt] pulDeviceFamily: *mut DWORD, #[opt] pulDeviceForm: *mut DWORD);
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlGetNonVolatileToken(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] NvBuffer: PVOID, Size: SIZE_T, NvToken: *mut PVOID) -> DWORD;
+        extern fn RtlGetNonVolatileToken(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] NvBuffer: *const void, Size: SIZE_T, NvToken: *mut PVOID) -> DWORD;
         #[library("ntdll.dll")]
-        extern fn RtlGetProductInfo(OSMajorVersion: DWORD, OSMinorVersion: DWORD, SpMajorVersion: DWORD, SpMinorVersion: DWORD, #[out] ReturnedProductType: PDWORD) -> BOOLEAN;
+        extern fn RtlGetProductInfo(OSMajorVersion: DWORD, OSMinorVersion: DWORD, SpMajorVersion: DWORD, SpMinorVersion: DWORD, ReturnedProductType: *mut DWORD) -> BOOLEAN;
         #[library("ntdll.dll")]
         extern fn RtlGetReturnAddressHijackTarget() -> ULONG_PTR;
         #[library("ntdll.dll")]
-        extern fn RtlGetSystemGlobalData(DataId: RTL_SYSTEM_GLOBAL_DATA_ID, #[in] #[out] Buffer: PVOID, Size: DWORD) -> DWORD;
+        extern fn RtlGetSystemGlobalData(DataId: RTL_SYSTEM_GLOBAL_DATA_ID, #[in] #[out] Buffer: *mut void, Size: DWORD) -> DWORD;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlGrowFunctionTable(#[in] #[out] DynamicTable: PVOID, NewEntryCount: DWORD);
+        extern fn RtlGrowFunctionTable(#[in] #[out] DynamicTable: *mut void, NewEntryCount: DWORD);
         #[library("ntdll.dll")]
-        extern fn RtlIncrementCorrelationVector(#[in] #[out] CorrelationVector: PCORRELATION_VECTOR) -> DWORD;
+        extern fn RtlIncrementCorrelationVector(#[in] #[out] CorrelationVector: *mut CORRELATION_VECTOR) -> DWORD;
         #[library("ntdll.dll")]
-        extern fn RtlInitializeCorrelationVector(#[out] CorrelationVector: PCORRELATION_VECTOR, Version: i32, #[opt] Guid: *const GUID) -> DWORD;
+        extern fn RtlInitializeCorrelationVector(CorrelationVector: *mut CORRELATION_VECTOR, Version: i32, #[opt] Guid: *const GUID) -> DWORD;
         #[library("ntdll.dll")]
-        extern fn RtlInitializeSListHead(#[out] ListHead: PSLIST_HEADER);
+        extern fn RtlInitializeSListHead(ListHead: *mut SLIST_HEADER);
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern "C" fn RtlInstallFunctionTableCallback(TableIdentifier: ULONG_PTR, BaseAddress: ULONG_PTR, Length: DWORD, Callback: PGET_RUNTIME_FUNCTION_CALLBACK, #[opt] Context: PVOID, #[opt] OutOfProcessCallbackDll: PCWSTR) -> BOOLEAN;
+        extern "C" fn RtlInstallFunctionTableCallback(TableIdentifier: ULONG_PTR, BaseAddress: ULONG_PTR, Length: DWORD, Callback: PGET_RUNTIME_FUNCTION_CALLBACK, #[opt] Context: *const void, #[opt] OutOfProcessCallbackDll: PCWSTR) -> BOOLEAN;
         #[arch(X64)]
         #[library("KERNEL32.dll")]
-        extern "C" fn RtlInstallFunctionTableCallback(TableIdentifier: DWORD64, BaseAddress: DWORD64, Length: DWORD, Callback: PGET_RUNTIME_FUNCTION_CALLBACK, #[opt] Context: PVOID, #[opt] OutOfProcessCallbackDll: PCWSTR) -> BOOLEAN;
+        extern "C" fn RtlInstallFunctionTableCallback(TableIdentifier: DWORD64, BaseAddress: DWORD64, Length: DWORD, Callback: PGET_RUNTIME_FUNCTION_CALLBACK, #[opt] Context: *const void, #[opt] OutOfProcessCallbackDll: PCWSTR) -> BOOLEAN;
         #[library("ntdll.dll")]
-        extern fn RtlInterlockedFlushSList(#[in] #[out] ListHead: PSLIST_HEADER) -> PSLIST_ENTRY;
+        extern fn RtlInterlockedFlushSList(#[in] #[out] ListHead: *mut SLIST_HEADER) -> PSLIST_ENTRY;
         #[library("ntdll.dll")]
-        extern fn RtlInterlockedPopEntrySList(#[in] #[out] ListHead: PSLIST_HEADER) -> PSLIST_ENTRY;
+        extern fn RtlInterlockedPopEntrySList(#[in] #[out] ListHead: *mut SLIST_HEADER) -> PSLIST_ENTRY;
+        #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlInterlockedPushEntrySList(#[in] #[out] ListHead: PSLIST_HEADER, #[in] #[out] ListEntry: PSLIST_ENTRY) -> PSLIST_ENTRY;
+        extern fn RtlInterlockedPushEntrySList(#[in] #[out] ListHead: *mut SLIST_HEADER, #[in] #[out] ListEntry: *mut SLIST_ENTRY) -> PSLIST_ENTRY;
+        #[arch(X86)]
         #[library("ntdll.dll")]
-        extern fn RtlInterlockedPushListSListEx(#[in] #[out] ListHead: PSLIST_HEADER, #[in] #[out] List: PSLIST_ENTRY, #[in] #[out] ListEnd: PSLIST_ENTRY, Count: DWORD) -> PSLIST_ENTRY;
+        extern fn RtlInterlockedPushEntrySList(#[in] #[out] ListHead: *mut SLIST_HEADER, #[in] #[out] ListEntry: *mut SINGLE_LIST_ENTRY) -> PSLIST_ENTRY;
+        #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlIsZeroMemory(Buffer: PVOID, Length: SIZE_T) -> BOOLEAN;
+        extern fn RtlInterlockedPushListSListEx(#[in] #[out] ListHead: *mut SLIST_HEADER, #[in] #[out] List: *mut SLIST_ENTRY, #[in] #[out] ListEnd: *mut SLIST_ENTRY, Count: DWORD) -> PSLIST_ENTRY;
+        #[arch(X86)]
+        #[library("ntdll.dll")]
+        extern fn RtlInterlockedPushListSListEx(#[in] #[out] ListHead: *mut SLIST_HEADER, #[in] #[out] List: *mut SINGLE_LIST_ENTRY, #[in] #[out] ListEnd: *mut SINGLE_LIST_ENTRY, Count: DWORD) -> PSLIST_ENTRY;
+        #[library("ntdll.dll")]
+        extern fn RtlIsZeroMemory(Buffer: *const void, Length: SIZE_T) -> BOOLEAN;
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlLookupFunctionEntry(ControlPc: ULONG_PTR, #[out] ImageBase: PULONG_PTR, #[in] #[out] #[opt] HistoryTable: PUNWIND_HISTORY_TABLE) -> PRUNTIME_FUNCTION;
+        extern fn RtlLookupFunctionEntry(ControlPc: ULONG_PTR, ImageBase: *mut u64, #[in] #[out] #[opt] HistoryTable: *mut UNWIND_HISTORY_TABLE) -> PRUNTIME_FUNCTION;
         #[arch(X64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlLookupFunctionEntry(ControlPc: DWORD64, #[out] ImageBase: PDWORD64, #[in] #[out] #[opt] HistoryTable: PUNWIND_HISTORY_TABLE) -> PRUNTIME_FUNCTION;
+        extern fn RtlLookupFunctionEntry(ControlPc: DWORD64, ImageBase: *mut u64, #[in] #[out] #[opt] HistoryTable: *mut UNWIND_HISTORY_TABLE) -> PRUNTIME_FUNCTION;
         #[library("")]
         extern "C" fn RtlMoveVolatileMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Destination: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Source: *const void, Length: size_t) -> *mut void;
         #[library("ntdll.dll")]
-        extern fn RtlNormalizeSecurityDescriptor(#[in] #[out] SecurityDescriptor: *mut PSECURITY_DESCRIPTOR, SecurityDescriptorLength: DWORD, #[opt] NewSecurityDescriptor: *mut PSECURITY_DESCRIPTOR, #[out] #[opt] NewSecurityDescriptorLength: PDWORD, CheckOnly: BOOLEAN) -> BOOLEAN;
+        extern fn RtlNormalizeSecurityDescriptor(#[in] #[out] SecurityDescriptor: *mut PSECURITY_DESCRIPTOR, SecurityDescriptorLength: DWORD, #[opt] NewSecurityDescriptor: *mut PSECURITY_DESCRIPTOR, #[opt] NewSecurityDescriptorLength: *mut DWORD, CheckOnly: BOOLEAN) -> BOOLEAN;
         #[library("ntdll.dll")]
         extern fn RtlOsDeploymentState(Flags: DWORD) -> OS_DEPLOYEMENT_STATE_VALUES;
         #[library("KERNEL32.dll")]
-        extern fn RtlPcToFileHeader(PcValue: PVOID, BaseOfImage: *mut PVOID) -> PVOID;
+        extern fn RtlPcToFileHeader(PcValue: *const void, BaseOfImage: *mut PVOID) -> PVOID;
         #[library("ntdll.dll")]
-        extern fn RtlQueryDepthSList(ListHead: PSLIST_HEADER) -> WORD;
+        extern fn RtlQueryDepthSList(ListHead: *const SLIST_HEADER) -> WORD;
         #[library("ntdll.dll")]
-        extern fn RtlRaiseCustomSystemEventTrigger(TriggerConfig: PCUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG) -> DWORD;
+        extern fn RtlRaiseCustomSystemEventTrigger(TriggerConfig: *const CUSTOM_SYSTEM_EVENT_TRIGGER_CONFIG) -> DWORD;
         #[library("KERNEL32.dll")]
-        extern fn RtlRaiseException(ExceptionRecord: PEXCEPTION_RECORD);
+        extern fn RtlRaiseException(ExceptionRecord: *const EXCEPTION_RECORD);
+        #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern "C" fn RtlRestoreContext(ContextRecord: PCONTEXT, #[in] #[opt] ExceptionRecord: *mut EXCEPTION_RECORD);
+        extern "C" fn RtlRestoreContext(ContextRecord: *const ARM64_NT_CONTEXT, #[opt] ExceptionRecord: *const EXCEPTION_RECORD);
+        #[arch(X86 | X64)]
+        #[library("KERNEL32.dll")]
+        extern "C" fn RtlRestoreContext(ContextRecord: *const CONTEXT, #[opt] ExceptionRecord: *const EXCEPTION_RECORD);
         #[library("")]
-        extern fn RtlSetSystemGlobalData(DataId: RTL_SYSTEM_GLOBAL_DATA_ID, Buffer: PVOID, Size: DWORD) -> DWORD;
+        extern fn RtlSetSystemGlobalData(DataId: RTL_SYSTEM_GLOBAL_DATA_ID, Buffer: *const void, Size: DWORD) -> DWORD;
         #[library("")]
         extern "C" fn RtlSetVolatileMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Destination: *mut void, Fill: i32, Length: size_t) -> *mut void;
         #[library("ntdll.dll")]
-        extern fn RtlSwitchedVVI(VersionInfo: PRTL_OSVERSIONINFOEXW, TypeMask: DWORD, ConditionMask: ULONGLONG) -> DWORD;
+        extern fn RtlSwitchedVVI(VersionInfo: *const OSVERSIONINFOEXW, TypeMask: DWORD, ConditionMask: ULONGLONG) -> DWORD;
         #[library("KERNEL32.dll")]
-        extern fn RtlUnwind(#[opt] TargetFrame: PVOID, #[opt] TargetIp: PVOID, #[opt] ExceptionRecord: PEXCEPTION_RECORD, ReturnValue: PVOID);
-        #[arch(X64 | Arm64)]
-        #[library("KERNEL32.dll")]
-        extern fn RtlUnwindEx(#[opt] TargetFrame: PVOID, #[opt] TargetIp: PVOID, #[opt] ExceptionRecord: PEXCEPTION_RECORD, ReturnValue: PVOID, ContextRecord: PCONTEXT, #[opt] HistoryTable: PUNWIND_HISTORY_TABLE);
-        #[library("ntdll.dll")]
-        extern fn RtlValidateCorrelationVector(Vector: PCORRELATION_VECTOR) -> DWORD;
+        extern fn RtlUnwind(#[opt] TargetFrame: *const void, #[opt] TargetIp: *const void, #[opt] ExceptionRecord: *const EXCEPTION_RECORD, ReturnValue: *const void);
         #[arch(Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlVirtualUnwind(HandlerType: DWORD, ImageBase: ULONG_PTR, ControlPc: ULONG_PTR, FunctionEntry: PRUNTIME_FUNCTION, #[in] #[out] ContextRecord: PCONTEXT, HandlerData: *mut PVOID, #[out] EstablisherFrame: PULONG_PTR, #[in] #[out] #[opt] ContextPointers: PKNONVOLATILE_CONTEXT_POINTERS) -> PEXCEPTION_ROUTINE;
+        extern fn RtlUnwindEx(#[opt] TargetFrame: *const void, #[opt] TargetIp: *const void, #[opt] ExceptionRecord: *const EXCEPTION_RECORD, ReturnValue: *const void, ContextRecord: *const ARM64_NT_CONTEXT, #[opt] HistoryTable: *const UNWIND_HISTORY_TABLE);
         #[arch(X64)]
         #[library("KERNEL32.dll")]
-        extern fn RtlVirtualUnwind(HandlerType: DWORD, ImageBase: DWORD64, ControlPc: DWORD64, FunctionEntry: PRUNTIME_FUNCTION, #[in] #[out] ContextRecord: PCONTEXT, HandlerData: *mut PVOID, #[out] EstablisherFrame: PDWORD64, #[in] #[out] #[opt] ContextPointers: PKNONVOLATILE_CONTEXT_POINTERS) -> PEXCEPTION_ROUTINE;
+        extern fn RtlUnwindEx(#[opt] TargetFrame: *const void, #[opt] TargetIp: *const void, #[opt] ExceptionRecord: *const EXCEPTION_RECORD, ReturnValue: *const void, ContextRecord: *const CONTEXT, #[opt] HistoryTable: *const UNWIND_HISTORY_TABLE);
+        #[library("ntdll.dll")]
+        extern fn RtlValidateCorrelationVector(Vector: *const CORRELATION_VECTOR) -> DWORD;
+        #[arch(Arm64)]
+        #[library("KERNEL32.dll")]
+        extern fn RtlVirtualUnwind(HandlerType: DWORD, ImageBase: ULONG_PTR, ControlPc: ULONG_PTR, FunctionEntry: *const ARM64_RUNTIME_FUNCTION, #[in] #[out] ContextRecord: *mut ARM64_NT_CONTEXT, HandlerData: *mut PVOID, EstablisherFrame: *mut u64, #[in] #[out] #[opt] ContextPointers: *mut KNONVOLATILE_CONTEXT_POINTERS_ARM64) -> PEXCEPTION_ROUTINE;
+        #[arch(X64)]
+        #[library("KERNEL32.dll")]
+        extern fn RtlVirtualUnwind(HandlerType: DWORD, ImageBase: DWORD64, ControlPc: DWORD64, FunctionEntry: *const RUNTIME_FUNCTION, #[in] #[out] ContextRecord: *mut CONTEXT, HandlerData: *mut PVOID, EstablisherFrame: *mut u64, #[in] #[out] #[opt] ContextPointers: *mut KNONVOLATILE_CONTEXT_POINTERS) -> PEXCEPTION_ROUTINE;
         #[arch(X64 | Arm64)]
         #[library("ntdll.dll")]
-        extern fn RtlWriteNonVolatileMemory(NvToken: PVOID, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] NvDestination: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Source: *const void, Size: SIZE_T, Flags: DWORD) -> DWORD;
+        extern fn RtlWriteNonVolatileMemory(NvToken: *const void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] NvDestination: *mut void, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Source: *const void, Size: SIZE_T, Flags: DWORD) -> DWORD;
         const SACL_SECURITY_INFORMATION: u32 = 8;
         const SANDBOX_INERT: u32 = 2;
         const SCOPE_SECURITY_INFORMATION: u32 = 64;
@@ -9686,7 +9711,7 @@ mod Windows {
         extern "C" fn _InterlockedCompareExchange64(#[in] #[out] Destination: *mut LONG64, ExChange: LONG64, Comperand: LONG64) -> LONG64;
         #[arch(X64)]
         #[library("")]
-        extern "C" fn _InterlockedCompareExchangePointer(#[in] #[out] Destination: *mut PVOID, #[opt] Exchange: PVOID, #[opt] Comperand: PVOID) -> PVOID;
+        extern "C" fn _InterlockedCompareExchangePointer(#[in] #[out] Destination: *mut PVOID, #[opt] Exchange: *const void, #[opt] Comperand: *const void) -> PVOID;
         #[arch(X86 | X64)]
         #[library("")]
         extern "C" fn _InterlockedDecrement(#[in] #[out] Addend: *mut LONG) -> LONG;
@@ -9719,7 +9744,7 @@ mod Windows {
         extern "C" fn _InterlockedExchangeAdd8(#[in] #[out] _Addend: *mut i8, _Value: i8) -> i8;
         #[arch(X64)]
         #[library("")]
-        extern "C" fn _InterlockedExchangePointer(#[in] #[out] Target: *mut PVOID, #[opt] Value: PVOID) -> PVOID;
+        extern "C" fn _InterlockedExchangePointer(#[in] #[out] Target: *mut PVOID, #[opt] Value: *const void) -> PVOID;
         #[arch(X86 | X64)]
         #[library("")]
         extern "C" fn _InterlockedIncrement(#[in] #[out] Addend: *mut LONG) -> LONG;
@@ -9824,16 +9849,16 @@ mod Windows {
         extern "C" fn __int2c();
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __movsb(Destination: PBYTE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const BYTE, Count: SIZE_T);
+        extern "C" fn __movsb(Destination: *mut BYTE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const BYTE, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __movsd(Destination: PDWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const DWORD, Count: SIZE_T);
+        extern "C" fn __movsd(Destination: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const DWORD, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __movsq(Destination: PDWORD64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const DWORD64, Count: SIZE_T);
+        extern "C" fn __movsq(Destination: *mut u64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const DWORD64, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __movsw(Destination: PWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const WORD, Count: SIZE_T);
+        extern "C" fn __movsw(Destination: *mut WORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] Source: *const WORD, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
         extern "C" fn __mulh(Multiplier: LONG64, Multiplicand: LONG64) -> LONGLONG;
@@ -9878,16 +9903,16 @@ mod Windows {
         extern "C" fn __shiftright128(LowPart: DWORD64, HighPart: DWORD64, Shift: BYTE) -> DWORD64;
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __stosb(Destination: PBYTE, Value: BYTE, Count: SIZE_T);
+        extern "C" fn __stosb(Destination: *mut BYTE, Value: BYTE, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __stosd(Destination: PDWORD, Value: DWORD, Count: SIZE_T);
+        extern "C" fn __stosd(Destination: *mut DWORD, Value: DWORD, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __stosq(Destination: PDWORD64, Value: DWORD64, Count: SIZE_T);
+        extern "C" fn __stosq(Destination: *mut u64, Value: DWORD64, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
-        extern "C" fn __stosw(Destination: PWORD, Value: WORD, Count: SIZE_T);
+        extern "C" fn __stosw(Destination: *mut WORD, Value: WORD, Count: SIZE_T);
         #[arch(X64)]
         #[library("")]
         extern "C" fn __umulh(Multiplier: DWORD64, Multiplicand: DWORD64) -> ULONGLONG;

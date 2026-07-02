@@ -2,10 +2,10 @@
 mod Windows {
     mod Win32 {
         #[library("MSWSOCK.dll")]
-        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, #[out] lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, #[out] lpdwBytesReceived: LPDWORD, #[in] #[out] lpOverlapped: LPOVERLAPPED) -> BOOL;
+        extern "C" fn AcceptEx(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: *mut void, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, lpdwBytesReceived: *mut DWORD, #[in] #[out] lpOverlapped: *mut OVERLAPPED) -> BOOL;
         const DE_REUSE_SOCKET: u32 = 2;
         #[library("MSWSOCK.dll")]
-        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, #[out] LocalSockaddrLength: LPINT, RemoteSockaddr: *mut *mut SOCKADDR, #[out] RemoteSockaddrLength: LPINT);
+        extern "C" fn GetAcceptExSockaddrs(lpOutputBuffer: *const void, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, LocalSockaddr: *mut *mut SOCKADDR, LocalSockaddrLength: *mut i32, RemoteSockaddr: *mut *mut SOCKADDR, RemoteSockaddrLength: *mut i32);
         extern fn LPFN_ACCEPTEX(sListenSocket: SOCKET, sAcceptSocket: SOCKET, lpOutputBuffer: PVOID, dwReceiveDataLength: DWORD, dwLocalAddressLength: DWORD, dwRemoteAddressLength: DWORD, lpdwBytesReceived: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
         extern fn LPFN_CONNECTEX(s: SOCKET, name: *const SOCKADDR, namelen: i32, lpSendBuffer: PVOID, dwSendDataLength: DWORD, lpdwBytesSent: LPDWORD, lpOverlapped: LPOVERLAPPED) -> BOOL;
         extern fn LPFN_DISCONNECTEX(s: SOCKET, lpOverlapped: LPOVERLAPPED, dwFlags: DWORD, dwReserved: DWORD) -> BOOL;
@@ -189,7 +189,7 @@ mod Windows {
             },
         }
         #[library("MSWSOCK.dll")]
-        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, #[in] #[out] #[opt] lpOverlapped: LPOVERLAPPED, #[opt] lpTransmitBuffers: LPTRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
+        extern "C" fn TransmitFile(hSocket: SOCKET, hFile: HANDLE, nNumberOfBytesToWrite: DWORD, nNumberOfBytesPerSend: DWORD, #[in] #[out] #[opt] lpOverlapped: *mut OVERLAPPED, #[opt] lpTransmitBuffers: *const TRANSMIT_FILE_BUFFERS, dwReserved: DWORD) -> BOOL;
         struct WSAPOLLDATA {
             result: i32,
             fds: ULONG,

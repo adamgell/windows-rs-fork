@@ -1,4 +1,5 @@
 use super::*;
+use crate::bindings::PCWSTR;
 use std::cell::RefCell;
 use windows_core::implement_decl;
 
@@ -12,7 +13,7 @@ const WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL: COREWEBVIEW2_WEB_RESOURCE_REQUEST_S
 /// Registers a web-resource-requested filter for `uri`. On runtimes that support
 /// it (`ICoreWebView2_22`) the filter covers every request source — including
 /// iframes and workers — falling back to the document-only filter otherwise.
-pub(crate) unsafe fn add_requested_filter(webview: &ICoreWebView2, uri: LPCWSTR) -> Result<()> {
+pub(crate) unsafe fn add_requested_filter(webview: &ICoreWebView2, uri: PCWSTR) -> Result<()> {
     unsafe {
         match webview.cast::<ICoreWebView2_22>() {
             Ok(webview) => webview.AddWebResourceRequestedFilterWithRequestSourceKinds(
@@ -27,7 +28,7 @@ pub(crate) unsafe fn add_requested_filter(webview: &ICoreWebView2, uri: LPCWSTR)
 
 /// Removes a filter registered with [`add_requested_filter`], matching whichever
 /// API registered it.
-pub(crate) unsafe fn remove_requested_filter(webview: &ICoreWebView2, uri: LPCWSTR) {
+pub(crate) unsafe fn remove_requested_filter(webview: &ICoreWebView2, uri: PCWSTR) {
     let _ = unsafe {
         match webview.cast::<ICoreWebView2_22>() {
             Ok(webview) => webview.RemoveWebResourceRequestedFilterWithRequestSourceKinds(

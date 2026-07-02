@@ -77,17 +77,17 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn AssocIsDangerous(pszAssoc: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn AssocQueryKeyA(flags: ASSOCF, key: ASSOCKEY, pszAssoc: LPCSTR, #[opt] pszExtra: LPCSTR, phkeyOut: *mut HKEY) -> HRESULT;
+        extern fn AssocQueryKeyA(flags: ASSOCF, key: ASSOCKEY, pszAssoc: PCSTR, #[opt] pszExtra: PCSTR, phkeyOut: *mut HKEY) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn AssocQueryKeyW(flags: ASSOCF, key: ASSOCKEY, pszAssoc: LPCWSTR, #[opt] pszExtra: LPCWSTR, phkeyOut: *mut HKEY) -> HRESULT;
+        extern fn AssocQueryKeyW(flags: ASSOCF, key: ASSOCKEY, pszAssoc: PCWSTR, #[opt] pszExtra: PCWSTR, phkeyOut: *mut HKEY) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn AssocQueryStringA(flags: ASSOCF, str: ASSOCSTR, pszAssoc: LPCSTR, #[opt] pszExtra: LPCSTR, #[out] #[opt] pszOut: LPSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
+        extern fn AssocQueryStringA(flags: ASSOCF, str: ASSOCSTR, pszAssoc: PCSTR, #[opt] pszExtra: PCSTR, #[out] #[opt] pszOut: PSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn AssocQueryStringByKeyA(flags: ASSOCF, str: ASSOCSTR, hkAssoc: HKEY, #[opt] pszExtra: LPCSTR, #[out] #[opt] pszOut: LPSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
+        extern fn AssocQueryStringByKeyA(flags: ASSOCF, str: ASSOCSTR, hkAssoc: HKEY, #[opt] pszExtra: PCSTR, #[out] #[opt] pszOut: PSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn AssocQueryStringByKeyW(flags: ASSOCF, str: ASSOCSTR, hkAssoc: HKEY, #[opt] pszExtra: LPCWSTR, #[out] #[opt] pszOut: LPWSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
+        extern fn AssocQueryStringByKeyW(flags: ASSOCF, str: ASSOCSTR, hkAssoc: HKEY, #[opt] pszExtra: PCWSTR, #[out] #[opt] pszOut: PWSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn AssocQueryStringW(flags: ASSOCF, str: ASSOCSTR, pszAssoc: LPCWSTR, #[opt] pszExtra: LPCWSTR, #[out] #[opt] pszOut: LPWSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
+        extern fn AssocQueryStringW(flags: ASSOCF, str: ASSOCSTR, pszAssoc: PCWSTR, #[opt] pszExtra: PCWSTR, #[out] #[opt] pszOut: PWSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
         const CTF_COINIT: i32 = 8;
         const CTF_COINIT_MTA: i32 = 4096;
         const CTF_COINIT_STA: i32 = 8;
@@ -176,24 +176,24 @@ mod Windows {
         const GCT_SHORTCHAR: u32 = 2;
         const GCT_WILD: u32 = 4;
         #[library("SHLWAPI.dll")]
-        extern fn GetAcceptLanguagesA(pszLanguages: LPSTR, #[in] #[out] pcchLanguages: *mut DWORD) -> HRESULT;
+        extern fn GetAcceptLanguagesA(pszLanguages: PSTR, #[in] #[out] pcchLanguages: *mut DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn GetAcceptLanguagesW(pszLanguages: LPWSTR, #[in] #[out] pcchLanguages: *mut DWORD) -> HRESULT;
+        extern fn GetAcceptLanguagesW(pszLanguages: PWSTR, #[in] #[out] pcchLanguages: *mut DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
         extern fn GetMenuPosFromID(hmenu: HMENU, id: UINT) -> i32;
         #[library("")]
         extern fn GetProcessReference(punk: *mut IUnknown) -> HRESULT;
         type HUSKEY = HANDLE;
         #[library("SHLWAPI.dll")]
-        extern fn HashData(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] pbData: *mut BYTE, cbData: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHash: *mut BYTE, cbHash: DWORD) -> HRESULT;
+        extern fn HashData(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbData: *const BYTE, cbData: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbHash: *mut BYTE, cbHash: DWORD) -> HRESULT;
         const ILMM_IE4: u32 = 0;
         #[guid(0xc46ca590_3c3f_11d2_bee6_0000f805ca57)]
         interface IQueryAssociations: IUnknown {
-            fn Init(&self, flags: ASSOCF, #[opt] pszAssoc: LPCWSTR, #[opt] hkProgid: HKEY, #[opt] hwnd: HWND) -> HRESULT;
-            fn GetString(&self, flags: ASSOCF, str: ASSOCSTR, #[opt] pszExtra: LPCWSTR, #[out] #[opt] pszOut: LPWSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
-            fn GetKey(&self, flags: ASSOCF, key: ASSOCKEY, #[opt] pszExtra: LPCWSTR, phkeyOut: *mut HKEY) -> HRESULT;
-            fn GetData(&self, flags: ASSOCF, data: ASSOCDATA, #[opt] pszExtra: LPCWSTR, #[opt] pvOut: *mut void, #[in] #[out] #[opt] pcbOut: *mut DWORD) -> HRESULT;
-            fn GetEnum(&self, flags: ASSOCF, assocenum: ASSOCENUM, #[opt] pszExtra: LPCWSTR, riid: *const IID, ppvOut: *mut *mut void) -> HRESULT;
+            fn Init(&self, flags: ASSOCF, #[opt] pszAssoc: PCWSTR, #[opt] hkProgid: HKEY, #[opt] hwnd: HWND) -> HRESULT;
+            fn GetString(&self, flags: ASSOCF, str: ASSOCSTR, #[opt] pszExtra: PCWSTR, #[out] #[opt] pszOut: PWSTR, #[in] #[out] pcchOut: *mut DWORD) -> HRESULT;
+            fn GetKey(&self, flags: ASSOCF, key: ASSOCKEY, #[opt] pszExtra: PCWSTR, phkeyOut: *mut HKEY) -> HRESULT;
+            fn GetData(&self, flags: ASSOCF, data: ASSOCDATA, #[opt] pszExtra: PCWSTR, #[opt] pvOut: *mut void, #[in] #[out] #[opt] pcbOut: *mut DWORD) -> HRESULT;
+            fn GetEnum(&self, flags: ASSOCF, assocenum: ASSOCENUM, #[opt] pszExtra: PCWSTR, riid: *const IID, ppvOut: *mut *mut void) -> HRESULT;
         }
         #[library("SHLWAPI.dll")]
         extern fn IStream_Copy(pstmFrom: IStream, pstmTo: IStream, cb: DWORD) -> HRESULT;
@@ -210,7 +210,7 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn IStream_Write(pstm: IStream, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pv: *const void, cb: ULONG) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn IStream_WritePidl(pstm: IStream, pidlWrite: LPCITEMIDLIST) -> HRESULT;
+        extern fn IStream_WritePidl(pstm: IStream, pidlWrite: *const ITEMIDLIST) -> HRESULT;
         #[library("SHLWAPI.dll")]
         extern fn IStream_WriteStr(pstm: IStream, psz: PCWSTR) -> HRESULT;
         #[library("SHLWAPI.dll")]
@@ -226,9 +226,9 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn IUnknown_SetSite(punk: IUnknown, #[opt] punkSite: IUnknown) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn IntlStrEqWorkerA(fCaseSens: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString1: LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString2: LPCSTR, nChar: i32) -> BOOL;
+        extern fn IntlStrEqWorkerA(fCaseSens: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString1: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString2: PCSTR, nChar: i32) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn IntlStrEqWorkerW(fCaseSens: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString1: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString2: LPCWSTR, nChar: i32) -> BOOL;
+        extern fn IntlStrEqWorkerW(fCaseSens: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString1: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] lpString2: PCWSTR, nChar: i32) -> BOOL;
         #[library("SHLWAPI.dll")]
         extern fn IsCharSpaceA(wch: CHAR) -> BOOL;
         #[library("SHLWAPI.dll")]
@@ -304,45 +304,45 @@ mod Windows {
         type PPARSEDURLA = *mut PARSEDURLA;
         type PPARSEDURLW = *mut PARSEDURLW;
         #[library("SHLWAPI.dll")]
-        extern fn ParseURLA(pcszURL: LPCSTR, #[in] #[out] ppu: *mut PARSEDURLA) -> HRESULT;
+        extern fn ParseURLA(pcszURL: PCSTR, #[in] #[out] ppu: *mut PARSEDURLA) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn ParseURLW(pcszURL: LPCWSTR, #[in] #[out] ppu: *mut PARSEDURLW) -> HRESULT;
+        extern fn ParseURLW(pcszURL: PCWSTR, #[in] #[out] ppu: *mut PARSEDURLW) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn PathAddBackslashA(#[in] #[out] pszPath: LPSTR) -> LPSTR;
+        extern fn PathAddBackslashA(#[in] #[out] pszPath: PSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathAddBackslashW(#[in] #[out] pszPath: LPWSTR) -> LPWSTR;
+        extern fn PathAddBackslashW(#[in] #[out] pszPath: PWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathAddExtensionA(#[in] #[out] pszPath: LPSTR, #[opt] pszExt: LPCSTR) -> BOOL;
+        extern fn PathAddExtensionA(#[in] #[out] pszPath: PSTR, #[opt] pszExt: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathAddExtensionW(#[in] #[out] pszPath: LPWSTR, #[opt] pszExt: LPCWSTR) -> BOOL;
+        extern fn PathAddExtensionW(#[in] #[out] pszPath: PWSTR, #[opt] pszExt: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathAppendA(#[in] #[out] pszPath: LPSTR, pszMore: LPCSTR) -> BOOL;
+        extern fn PathAppendA(#[in] #[out] pszPath: PSTR, pszMore: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathAppendW(#[in] #[out] pszPath: LPWSTR, pszMore: LPCWSTR) -> BOOL;
+        extern fn PathAppendW(#[in] #[out] pszPath: PWSTR, pszMore: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathBuildRootA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 4)] #[out] pszRoot: LPSTR, iDrive: i32) -> LPSTR;
+        extern fn PathBuildRootA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 4)] #[out] pszRoot: PSTR, iDrive: i32) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathBuildRootW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 4)] #[out] pszRoot: LPWSTR, iDrive: i32) -> LPWSTR;
+        extern fn PathBuildRootW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 4)] #[out] pszRoot: PWSTR, iDrive: i32) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathCanonicalizeA(#[out] pszBuf: LPSTR, pszPath: LPCSTR) -> BOOL;
+        extern fn PathCanonicalizeA(#[out] pszBuf: PSTR, pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathCanonicalizeW(#[out] pszBuf: LPWSTR, pszPath: LPCWSTR) -> BOOL;
+        extern fn PathCanonicalizeW(#[out] pszBuf: PWSTR, pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathCombineA(#[out] pszDest: LPSTR, #[opt] pszDir: LPCSTR, #[opt] pszFile: LPCSTR) -> LPSTR;
+        extern fn PathCombineA(#[out] pszDest: PSTR, #[opt] pszDir: PCSTR, #[opt] pszFile: PCSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathCombineW(#[out] pszDest: LPWSTR, #[opt] pszDir: LPCWSTR, #[opt] pszFile: LPCWSTR) -> LPWSTR;
+        extern fn PathCombineW(#[out] pszDest: PWSTR, #[opt] pszDir: PCWSTR, #[opt] pszFile: PCWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathCommonPrefixA(pszFile1: LPCSTR, pszFile2: LPCSTR, #[out] #[opt] achPath: LPSTR) -> i32;
+        extern fn PathCommonPrefixA(pszFile1: PCSTR, pszFile2: PCSTR, #[out] #[opt] achPath: PSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn PathCommonPrefixW(pszFile1: LPCWSTR, pszFile2: LPCWSTR, #[out] #[opt] achPath: LPWSTR) -> i32;
+        extern fn PathCommonPrefixW(pszFile1: PCWSTR, pszFile2: PCWSTR, #[out] #[opt] achPath: PWSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn PathCompactPathA(#[opt] hDC: HDC, #[in] #[out] pszPath: LPSTR, dx: UINT) -> BOOL;
+        extern fn PathCompactPathA(#[opt] hDC: HDC, #[in] #[out] pszPath: PSTR, dx: UINT) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathCompactPathExA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszOut: LPSTR, pszSrc: LPCSTR, cchMax: UINT, dwFlags: DWORD) -> BOOL;
+        extern fn PathCompactPathExA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszOut: PSTR, pszSrc: PCSTR, cchMax: UINT, dwFlags: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathCompactPathExW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszOut: LPWSTR, pszSrc: LPCWSTR, cchMax: UINT, dwFlags: DWORD) -> BOOL;
+        extern fn PathCompactPathExW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszOut: PWSTR, pszSrc: PCWSTR, cchMax: UINT, dwFlags: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathCompactPathW(#[opt] hDC: HDC, #[in] #[out] pszPath: LPWSTR, dx: UINT) -> BOOL;
+        extern fn PathCompactPathW(#[opt] hDC: HDC, #[in] #[out] pszPath: PWSTR, dx: UINT) -> BOOL;
         #[library("SHLWAPI.dll")]
         extern fn PathCreateFromUrlA(pszUrl: PCSTR, pszPath: PSTR, #[in] #[out] pcchPath: *mut DWORD, dwFlags: DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
@@ -350,191 +350,191 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn PathCreateFromUrlW(pszUrl: PCWSTR, pszPath: PWSTR, #[in] #[out] pcchPath: *mut DWORD, dwFlags: DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn PathFileExistsA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathFileExistsA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathFileExistsW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathFileExistsW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindExtensionA(pszPath: LPCSTR) -> LPSTR;
+        extern fn PathFindExtensionA(pszPath: PCSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindExtensionW(pszPath: LPCWSTR) -> LPWSTR;
+        extern fn PathFindExtensionW(pszPath: PCWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindFileNameA(pszPath: LPCSTR) -> LPSTR;
+        extern fn PathFindFileNameA(pszPath: PCSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindFileNameW(pszPath: LPCWSTR) -> LPWSTR;
+        extern fn PathFindFileNameW(pszPath: PCWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindNextComponentA(pszPath: LPCSTR) -> LPSTR;
+        extern fn PathFindNextComponentA(pszPath: PCSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindNextComponentW(pszPath: LPCWSTR) -> LPWSTR;
+        extern fn PathFindNextComponentW(pszPath: PCWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindOnPathA(#[in] #[out] pszPath: LPSTR, #[opt] ppszOtherDirs: PZPCSTR) -> BOOL;
+        extern fn PathFindOnPathA(#[in] #[out] pszPath: PSTR, #[opt] ppszOtherDirs: *const PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindOnPathW(#[in] #[out] pszPath: LPWSTR, #[opt] ppszOtherDirs: PZPCWSTR) -> BOOL;
+        extern fn PathFindOnPathW(#[in] #[out] pszPath: PWSTR, #[opt] ppszOtherDirs: *const PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindSuffixArrayA(pszPath: LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] apszSuffix: *const LPCSTR, iArraySize: i32) -> LPCSTR;
+        extern fn PathFindSuffixArrayA(pszPath: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] apszSuffix: *const LPCSTR, iArraySize: i32) -> LPCSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathFindSuffixArrayW(pszPath: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] apszSuffix: *const LPCWSTR, iArraySize: i32) -> LPCWSTR;
+        extern fn PathFindSuffixArrayW(pszPath: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] apszSuffix: *const LPCWSTR, iArraySize: i32) -> LPCWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathGetArgsA(pszPath: LPCSTR) -> LPSTR;
+        extern fn PathGetArgsA(pszPath: PCSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathGetArgsW(pszPath: LPCWSTR) -> LPWSTR;
+        extern fn PathGetArgsW(pszPath: PCWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
         extern fn PathGetCharTypeA(ch: UCHAR) -> UINT;
         #[library("SHLWAPI.dll")]
         extern fn PathGetCharTypeW(ch: WCHAR) -> UINT;
         #[library("SHLWAPI.dll")]
-        extern fn PathGetDriveNumberA(pszPath: LPCSTR) -> i32;
+        extern fn PathGetDriveNumberA(pszPath: PCSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn PathGetDriveNumberW(pszPath: LPCWSTR) -> i32;
+        extern fn PathGetDriveNumberW(pszPath: PCWSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsContentTypeA(pszPath: LPCSTR, pszContentType: LPCSTR) -> BOOL;
+        extern fn PathIsContentTypeA(pszPath: PCSTR, pszContentType: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsContentTypeW(pszPath: LPCWSTR, pszContentType: LPCWSTR) -> BOOL;
+        extern fn PathIsContentTypeW(pszPath: PCWSTR, pszContentType: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsDirectoryA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsDirectoryA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsDirectoryEmptyA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsDirectoryEmptyA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsDirectoryEmptyW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsDirectoryEmptyW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsDirectoryW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsDirectoryW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsFileSpecA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsFileSpecA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsFileSpecW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsFileSpecW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsLFNFileSpecA(pszName: LPCSTR) -> BOOL;
+        extern fn PathIsLFNFileSpecA(pszName: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsLFNFileSpecW(pszName: LPCWSTR) -> BOOL;
+        extern fn PathIsLFNFileSpecW(pszName: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsNetworkPathA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsNetworkPathA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsNetworkPathW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsNetworkPathW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsPrefixA(pszPrefix: LPCSTR, pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsPrefixA(pszPrefix: PCSTR, pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsPrefixW(pszPrefix: LPCWSTR, pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsPrefixW(pszPrefix: PCWSTR, pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsRelativeA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsRelativeA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsRelativeW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsRelativeW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsRootA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsRootA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsRootW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsRootW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsSameRootA(pszPath1: LPCSTR, pszPath2: LPCSTR) -> BOOL;
+        extern fn PathIsSameRootA(pszPath1: PCSTR, pszPath2: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsSameRootW(pszPath1: LPCWSTR, pszPath2: LPCWSTR) -> BOOL;
+        extern fn PathIsSameRootW(pszPath1: PCWSTR, pszPath2: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsSystemFolderA(#[opt] pszPath: LPCSTR, dwAttrb: DWORD) -> BOOL;
+        extern fn PathIsSystemFolderA(#[opt] pszPath: PCSTR, dwAttrb: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsSystemFolderW(#[opt] pszPath: LPCWSTR, dwAttrb: DWORD) -> BOOL;
+        extern fn PathIsSystemFolderW(#[opt] pszPath: PCWSTR, dwAttrb: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsUNCA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsUNCA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsUNCServerA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsUNCServerA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsUNCServerShareA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsUNCServerShareA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsUNCServerShareW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsUNCServerShareW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsUNCServerW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsUNCServerW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsUNCW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsUNCW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsURLA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathIsURLA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathIsURLW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathIsURLW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathMakePrettyA(#[in] #[out] pszPath: LPSTR) -> BOOL;
+        extern fn PathMakePrettyA(#[in] #[out] pszPath: PSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathMakePrettyW(#[in] #[out] pszPath: LPWSTR) -> BOOL;
+        extern fn PathMakePrettyW(#[in] #[out] pszPath: PWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathMakeSystemFolderA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathMakeSystemFolderA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathMakeSystemFolderW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathMakeSystemFolderW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathMatchSpecA(pszFile: LPCSTR, pszSpec: LPCSTR) -> BOOL;
+        extern fn PathMatchSpecA(pszFile: PCSTR, pszSpec: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathMatchSpecExA(pszFile: LPCSTR, pszSpec: LPCSTR, dwFlags: DWORD) -> HRESULT;
+        extern fn PathMatchSpecExA(pszFile: PCSTR, pszSpec: PCSTR, dwFlags: DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn PathMatchSpecExW(pszFile: LPCWSTR, pszSpec: LPCWSTR, dwFlags: DWORD) -> HRESULT;
+        extern fn PathMatchSpecExW(pszFile: PCWSTR, pszSpec: PCWSTR, dwFlags: DWORD) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn PathMatchSpecW(pszFile: LPCWSTR, pszSpec: LPCWSTR) -> BOOL;
+        extern fn PathMatchSpecW(pszFile: PCWSTR, pszSpec: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathParseIconLocationA(#[in] #[out] pszIconFile: LPSTR) -> i32;
+        extern fn PathParseIconLocationA(#[in] #[out] pszIconFile: PSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn PathParseIconLocationW(#[in] #[out] pszIconFile: LPWSTR) -> i32;
+        extern fn PathParseIconLocationW(#[in] #[out] pszIconFile: PWSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn PathQuoteSpacesA(#[in] #[out] lpsz: LPSTR) -> BOOL;
+        extern fn PathQuoteSpacesA(#[in] #[out] lpsz: PSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathQuoteSpacesW(#[in] #[out] lpsz: LPWSTR) -> BOOL;
+        extern fn PathQuoteSpacesW(#[in] #[out] lpsz: PWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathRelativePathToA(#[out] pszPath: LPSTR, pszFrom: LPCSTR, dwAttrFrom: DWORD, pszTo: LPCSTR, dwAttrTo: DWORD) -> BOOL;
+        extern fn PathRelativePathToA(#[out] pszPath: PSTR, pszFrom: PCSTR, dwAttrFrom: DWORD, pszTo: PCSTR, dwAttrTo: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathRelativePathToW(#[out] pszPath: LPWSTR, pszFrom: LPCWSTR, dwAttrFrom: DWORD, pszTo: LPCWSTR, dwAttrTo: DWORD) -> BOOL;
+        extern fn PathRelativePathToW(#[out] pszPath: PWSTR, pszFrom: PCWSTR, dwAttrFrom: DWORD, pszTo: PCWSTR, dwAttrTo: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveArgsA(#[in] #[out] pszPath: LPSTR);
+        extern fn PathRemoveArgsA(#[in] #[out] pszPath: PSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveArgsW(#[in] #[out] pszPath: LPWSTR);
+        extern fn PathRemoveArgsW(#[in] #[out] pszPath: PWSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveBackslashA(#[in] #[out] pszPath: LPSTR) -> LPSTR;
+        extern fn PathRemoveBackslashA(#[in] #[out] pszPath: PSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveBackslashW(#[in] #[out] pszPath: LPWSTR) -> LPWSTR;
+        extern fn PathRemoveBackslashW(#[in] #[out] pszPath: PWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveBlanksA(#[in] #[out] pszPath: LPSTR);
+        extern fn PathRemoveBlanksA(#[in] #[out] pszPath: PSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveBlanksW(#[in] #[out] pszPath: LPWSTR);
+        extern fn PathRemoveBlanksW(#[in] #[out] pszPath: PWSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveExtensionA(#[in] #[out] pszPath: LPSTR);
+        extern fn PathRemoveExtensionA(#[in] #[out] pszPath: PSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveExtensionW(#[in] #[out] pszPath: LPWSTR);
+        extern fn PathRemoveExtensionW(#[in] #[out] pszPath: PWSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveFileSpecA(#[in] #[out] pszPath: LPSTR) -> BOOL;
+        extern fn PathRemoveFileSpecA(#[in] #[out] pszPath: PSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathRemoveFileSpecW(#[in] #[out] pszPath: LPWSTR) -> BOOL;
+        extern fn PathRemoveFileSpecW(#[in] #[out] pszPath: PWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathRenameExtensionA(#[in] #[out] pszPath: LPSTR, pszExt: LPCSTR) -> BOOL;
+        extern fn PathRenameExtensionA(#[in] #[out] pszPath: PSTR, pszExt: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathRenameExtensionW(#[in] #[out] pszPath: LPWSTR, pszExt: LPCWSTR) -> BOOL;
+        extern fn PathRenameExtensionW(#[in] #[out] pszPath: PWSTR, pszExt: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathSearchAndQualifyA(pszPath: LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: LPSTR, cchBuf: UINT) -> BOOL;
+        extern fn PathSearchAndQualifyA(pszPath: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: PSTR, cchBuf: UINT) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathSearchAndQualifyW(pszPath: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: LPWSTR, cchBuf: UINT) -> BOOL;
+        extern fn PathSearchAndQualifyW(pszPath: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: PWSTR, cchBuf: UINT) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathSetDlgItemPathA(hDlg: HWND, id: i32, pszPath: LPCSTR);
+        extern fn PathSetDlgItemPathA(hDlg: HWND, id: i32, pszPath: PCSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathSetDlgItemPathW(hDlg: HWND, id: i32, pszPath: LPCWSTR);
+        extern fn PathSetDlgItemPathW(hDlg: HWND, id: i32, pszPath: PCWSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathSkipRootA(pszPath: LPCSTR) -> LPSTR;
+        extern fn PathSkipRootA(pszPath: PCSTR) -> LPSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathSkipRootW(pszPath: LPCWSTR) -> LPWSTR;
+        extern fn PathSkipRootW(pszPath: PCWSTR) -> LPWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn PathStripPathA(#[in] #[out] pszPath: LPSTR);
+        extern fn PathStripPathA(#[in] #[out] pszPath: PSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathStripPathW(#[in] #[out] pszPath: LPWSTR);
+        extern fn PathStripPathW(#[in] #[out] pszPath: PWSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathStripToRootA(#[in] #[out] pszPath: LPSTR) -> BOOL;
+        extern fn PathStripToRootA(#[in] #[out] pszPath: PSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathStripToRootW(#[in] #[out] pszPath: LPWSTR) -> BOOL;
+        extern fn PathStripToRootW(#[in] #[out] pszPath: PWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathUnExpandEnvStringsA(pszPath: LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: LPSTR, cchBuf: UINT) -> BOOL;
+        extern fn PathUnExpandEnvStringsA(pszPath: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: PSTR, cchBuf: UINT) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathUnExpandEnvStringsW(pszPath: LPCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: LPWSTR, cchBuf: UINT) -> BOOL;
+        extern fn PathUnExpandEnvStringsW(pszPath: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszBuf: PWSTR, cchBuf: UINT) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathUndecorateA(#[in] #[out] pszPath: LPSTR);
+        extern fn PathUndecorateA(#[in] #[out] pszPath: PSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathUndecorateW(#[in] #[out] pszPath: LPWSTR);
+        extern fn PathUndecorateW(#[in] #[out] pszPath: PWSTR);
         #[library("SHLWAPI.dll")]
-        extern fn PathUnmakeSystemFolderA(pszPath: LPCSTR) -> BOOL;
+        extern fn PathUnmakeSystemFolderA(pszPath: PCSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathUnmakeSystemFolderW(pszPath: LPCWSTR) -> BOOL;
+        extern fn PathUnmakeSystemFolderW(pszPath: PCWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathUnquoteSpacesA(#[in] #[out] lpsz: LPSTR) -> BOOL;
+        extern fn PathUnquoteSpacesA(#[in] #[out] lpsz: PSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn PathUnquoteSpacesW(#[in] #[out] lpsz: LPWSTR) -> BOOL;
+        extern fn PathUnquoteSpacesW(#[in] #[out] lpsz: PWSTR) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn QISearch(#[in] #[out] that: *mut void, pqit: LPCQITAB, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn QISearch(#[in] #[out] that: *mut void, pqit: *const QITAB, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         struct QITAB {
             piid: *const IID,
             dwOffset: DWORD,
@@ -563,49 +563,49 @@ mod Windows {
         extern fn SHAutoComplete(hwndEdit: HWND, dwFlags: DWORD) -> HRESULT;
         type SHCT_FLAGS = DWORD;
         #[library("SHLWAPI.dll")]
-        extern fn SHCopyKeyA(hkeySrc: HKEY, #[opt] pszSrcSubKey: LPCSTR, hkeyDest: HKEY, #[Windows::Win32::Foundation::Metadata::Reserved] fReserved: DWORD) -> WIN32_ERROR;
+        extern fn SHCopyKeyA(hkeySrc: HKEY, #[opt] pszSrcSubKey: PCSTR, hkeyDest: HKEY, #[Windows::Win32::Foundation::Metadata::Reserved] fReserved: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHCopyKeyW(hkeySrc: HKEY, #[opt] pszSrcSubKey: LPCWSTR, hkeyDest: HKEY, #[Windows::Win32::Foundation::Metadata::Reserved] fReserved: DWORD) -> WIN32_ERROR;
+        extern fn SHCopyKeyW(hkeySrc: HKEY, #[opt] pszSrcSubKey: PCWSTR, hkeyDest: HKEY, #[Windows::Win32::Foundation::Metadata::Reserved] fReserved: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
         extern fn SHCreateMemStream(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pInit: *const BYTE, cbInit: UINT) -> IStream;
         #[library("SHLWAPI.dll")]
         extern fn SHCreateShellPalette(#[opt] hdc: HDC) -> HPALETTE;
         #[library("SHLWAPI.dll")]
-        extern fn SHCreateStreamOnFileA(pszFile: LPCSTR, grfMode: DWORD, ppstm: *mut IStream) -> HRESULT;
+        extern fn SHCreateStreamOnFileA(pszFile: PCSTR, grfMode: DWORD, ppstm: *mut IStream) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHCreateStreamOnFileEx(pszFile: LPCWSTR, grfMode: DWORD, dwAttributes: DWORD, fCreate: BOOL, #[opt] pstmTemplate: IStream, ppstm: *mut IStream) -> HRESULT;
+        extern fn SHCreateStreamOnFileEx(pszFile: PCWSTR, grfMode: DWORD, dwAttributes: DWORD, fCreate: BOOL, #[opt] pstmTemplate: IStream, ppstm: *mut IStream) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHCreateStreamOnFileW(pszFile: LPCWSTR, grfMode: DWORD, ppstm: *mut IStream) -> HRESULT;
+        extern fn SHCreateStreamOnFileW(pszFile: PCWSTR, grfMode: DWORD, ppstm: *mut IStream) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHCreateThread(pfnThreadProc: LPTHREAD_START_ROUTINE, #[in] #[opt] pData: *mut void, flags: SHCT_FLAGS, #[opt] pfnCallback: LPTHREAD_START_ROUTINE) -> BOOL;
+        extern fn SHCreateThread(pfnThreadProc: LPTHREAD_START_ROUTINE, #[opt] pData: *const void, flags: SHCT_FLAGS, #[opt] pfnCallback: LPTHREAD_START_ROUTINE) -> BOOL;
         #[library("SHLWAPI.dll")]
         extern fn SHCreateThreadRef(#[in] #[out] pcRef: *mut LONG, ppunk: *mut IUnknown) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHCreateThreadWithHandle(pfnThreadProc: LPTHREAD_START_ROUTINE, #[in] #[opt] pData: *mut void, flags: SHCT_FLAGS, #[opt] pfnCallback: LPTHREAD_START_ROUTINE, #[opt] pHandle: *mut HANDLE) -> BOOL;
+        extern fn SHCreateThreadWithHandle(pfnThreadProc: LPTHREAD_START_ROUTINE, #[opt] pData: *const void, flags: SHCT_FLAGS, #[opt] pfnCallback: LPTHREAD_START_ROUTINE, #[opt] pHandle: *mut HANDLE) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn SHDeleteEmptyKeyA(hkey: HKEY, #[opt] pszSubKey: LPCSTR) -> WIN32_ERROR;
+        extern fn SHDeleteEmptyKeyA(hkey: HKEY, #[opt] pszSubKey: PCSTR) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHDeleteEmptyKeyW(hkey: HKEY, #[opt] pszSubKey: LPCWSTR) -> WIN32_ERROR;
+        extern fn SHDeleteEmptyKeyW(hkey: HKEY, #[opt] pszSubKey: PCWSTR) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHDeleteKeyA(hkey: HKEY, #[opt] pszSubKey: LPCSTR) -> WIN32_ERROR;
+        extern fn SHDeleteKeyA(hkey: HKEY, #[opt] pszSubKey: PCSTR) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHDeleteKeyW(hkey: HKEY, #[opt] pszSubKey: LPCWSTR) -> WIN32_ERROR;
+        extern fn SHDeleteKeyW(hkey: HKEY, #[opt] pszSubKey: PCWSTR) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHDeleteValueA(hkey: HKEY, #[opt] pszSubKey: LPCSTR, pszValue: LPCSTR) -> WIN32_ERROR;
+        extern fn SHDeleteValueA(hkey: HKEY, #[opt] pszSubKey: PCSTR, pszValue: PCSTR) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHDeleteValueW(hkey: HKEY, #[opt] pszSubKey: LPCWSTR, pszValue: LPCWSTR) -> WIN32_ERROR;
+        extern fn SHDeleteValueW(hkey: HKEY, #[opt] pszSubKey: PCWSTR, pszValue: PCWSTR) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHEnumKeyExA(hkey: HKEY, dwIndex: DWORD, #[out] pszName: LPSTR, #[in] #[out] pcchName: LPDWORD) -> WIN32_ERROR;
+        extern fn SHEnumKeyExA(hkey: HKEY, dwIndex: DWORD, #[out] pszName: PSTR, #[in] #[out] pcchName: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHEnumKeyExW(hkey: HKEY, dwIndex: DWORD, #[out] pszName: LPWSTR, #[in] #[out] pcchName: LPDWORD) -> WIN32_ERROR;
+        extern fn SHEnumKeyExW(hkey: HKEY, dwIndex: DWORD, #[out] pszName: PWSTR, #[in] #[out] pcchName: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHEnumValueA(hkey: HKEY, dwIndex: DWORD, #[out] #[opt] pszValueName: PSTR, #[in] #[out] #[opt] pcchValueName: LPDWORD, #[out] #[opt] pdwType: LPDWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn SHEnumValueA(hkey: HKEY, dwIndex: DWORD, #[out] #[opt] pszValueName: PSTR, #[in] #[out] #[opt] pcchValueName: *mut DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHEnumValueW(hkey: HKEY, dwIndex: DWORD, #[out] #[opt] pszValueName: PWSTR, #[in] #[out] #[opt] pcchValueName: LPDWORD, #[out] #[opt] pdwType: LPDWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: LPDWORD) -> WIN32_ERROR;
+        extern fn SHEnumValueW(hkey: HKEY, dwIndex: DWORD, #[out] #[opt] pszValueName: PWSTR, #[in] #[out] #[opt] pcchValueName: *mut DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHFormatDateTimeA(pft: *const FILETIME, #[in] #[out] #[opt] pdwFlags: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: LPSTR, cchBuf: UINT) -> i32;
+        extern fn SHFormatDateTimeA(pft: *const FILETIME, #[in] #[out] #[opt] pdwFlags: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: PSTR, cchBuf: UINT) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn SHFormatDateTimeW(pft: *const FILETIME, #[in] #[out] #[opt] pdwFlags: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: LPWSTR, cchBuf: UINT) -> i32;
+        extern fn SHFormatDateTimeW(pft: *const FILETIME, #[in] #[out] #[opt] pdwFlags: *mut DWORD, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: PWSTR, cchBuf: UINT) -> i32;
         #[library("SHLWAPI.dll")]
         extern fn SHFreeShared(hData: HANDLE, dwProcessId: DWORD) -> BOOL;
         #[repr(i32)]
@@ -689,11 +689,11 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn SHGetThreadRef(ppunk: *mut IUnknown) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHGetValueA(hkey: HKEY, #[opt] pszSubKey: LPCSTR, #[opt] pszValue: LPCSTR, #[opt] pdwType: *mut DWORD, #[opt] pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
+        extern fn SHGetValueA(hkey: HKEY, #[opt] pszSubKey: PCSTR, #[opt] pszValue: PCSTR, #[opt] pdwType: *mut DWORD, #[opt] pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHGetValueW(hkey: HKEY, #[opt] pszSubKey: LPCWSTR, #[opt] pszValue: LPCWSTR, #[opt] pdwType: *mut DWORD, #[opt] pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
+        extern fn SHGetValueW(hkey: HKEY, #[opt] pszSubKey: PCWSTR, #[opt] pszValue: PCWSTR, #[opt] pdwType: *mut DWORD, #[opt] pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHGetViewStatePropertyBag(#[opt] pidl: LPCITEMIDLIST, #[opt] pszBagName: PCWSTR, dwFlags: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+        extern fn SHGetViewStatePropertyBag(#[opt] pidl: *const ITEMIDLIST, #[opt] pszBagName: PCWSTR, dwFlags: DWORD, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         #[library("SHLWAPI.dll")]
         extern fn SHGlobalCounterDecrement(id: SHGLOBALCOUNTER) -> i32;
         #[library("SHLWAPI.dll")]
@@ -703,29 +703,29 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn SHIsLowMemoryMachine(dwType: DWORD) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn SHLoadIndirectString(pszSource: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszOutBuf: PWSTR, cchOutBuf: UINT, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] ppvReserved: *mut *mut void) -> HRESULT;
+        extern fn SHLoadIndirectString(pszSource: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszOutBuf: PWSTR, cchOutBuf: UINT, #[Windows::Win32::Foundation::Metadata::Reserved] ppvReserved: *const *const void) -> HRESULT;
         #[library("SHLWAPI.dll")]
         extern fn SHLockShared(hData: HANDLE, dwProcessId: DWORD) -> *mut void;
         #[library("SHLWAPI.dll")]
-        extern fn SHMessageBoxCheckA(#[opt] hwnd: HWND, pszText: LPCSTR, pszCaption: LPCSTR, uType: UINT, iDefault: i32, pszRegVal: LPCSTR) -> i32;
+        extern fn SHMessageBoxCheckA(#[opt] hwnd: HWND, pszText: PCSTR, pszCaption: PCSTR, uType: UINT, iDefault: i32, pszRegVal: PCSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn SHMessageBoxCheckW(#[opt] hwnd: HWND, pszText: LPCWSTR, pszCaption: LPCWSTR, uType: UINT, iDefault: i32, pszRegVal: LPCWSTR) -> i32;
+        extern fn SHMessageBoxCheckW(#[opt] hwnd: HWND, pszText: PCWSTR, pszCaption: PCWSTR, uType: UINT, iDefault: i32, pszRegVal: PCWSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn SHOpenRegStream2A(hkey: HKEY, #[opt] pszSubkey: LPCSTR, #[opt] pszValue: LPCSTR, grfMode: DWORD) -> IStream;
+        extern fn SHOpenRegStream2A(hkey: HKEY, #[opt] pszSubkey: PCSTR, #[opt] pszValue: PCSTR, grfMode: DWORD) -> IStream;
         #[library("SHLWAPI.dll")]
-        extern fn SHOpenRegStream2W(hkey: HKEY, #[opt] pszSubkey: LPCWSTR, #[opt] pszValue: LPCWSTR, grfMode: DWORD) -> IStream;
+        extern fn SHOpenRegStream2W(hkey: HKEY, #[opt] pszSubkey: PCWSTR, #[opt] pszValue: PCWSTR, grfMode: DWORD) -> IStream;
         #[library("SHLWAPI.dll")]
-        extern fn SHOpenRegStreamA(hkey: HKEY, #[opt] pszSubkey: LPCSTR, #[opt] pszValue: LPCSTR, grfMode: DWORD) -> IStream;
+        extern fn SHOpenRegStreamA(hkey: HKEY, #[opt] pszSubkey: PCSTR, #[opt] pszValue: PCSTR, grfMode: DWORD) -> IStream;
         #[library("SHLWAPI.dll")]
-        extern fn SHOpenRegStreamW(hkey: HKEY, #[opt] pszSubkey: LPCWSTR, #[opt] pszValue: LPCWSTR, grfMode: DWORD) -> IStream;
+        extern fn SHOpenRegStreamW(hkey: HKEY, #[opt] pszSubkey: PCWSTR, #[opt] pszValue: PCWSTR, grfMode: DWORD) -> IStream;
         #[library("SHLWAPI.dll")]
-        extern fn SHQueryInfoKeyA(hkey: HKEY, #[out] #[opt] pcSubKeys: LPDWORD, #[out] #[opt] pcchMaxSubKeyLen: LPDWORD, #[out] #[opt] pcValues: LPDWORD, #[out] #[opt] pcchMaxValueNameLen: LPDWORD) -> WIN32_ERROR;
+        extern fn SHQueryInfoKeyA(hkey: HKEY, #[opt] pcSubKeys: *mut DWORD, #[opt] pcchMaxSubKeyLen: *mut DWORD, #[opt] pcValues: *mut DWORD, #[opt] pcchMaxValueNameLen: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHQueryInfoKeyW(hkey: HKEY, #[out] #[opt] pcSubKeys: LPDWORD, #[out] #[opt] pcchMaxSubKeyLen: LPDWORD, #[out] #[opt] pcValues: LPDWORD, #[out] #[opt] pcchMaxValueNameLen: LPDWORD) -> WIN32_ERROR;
+        extern fn SHQueryInfoKeyW(hkey: HKEY, #[opt] pcSubKeys: *mut DWORD, #[opt] pcchMaxSubKeyLen: *mut DWORD, #[opt] pcValues: *mut DWORD, #[opt] pcchMaxValueNameLen: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHQueryValueExA(hkey: HKEY, #[opt] pszValue: LPCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pdwReserved: *mut DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
+        extern fn SHQueryValueExA(hkey: HKEY, #[opt] pszValue: PCSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pdwReserved: *const DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHQueryValueExW(hkey: HKEY, #[opt] pszValue: LPCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] #[in] pdwReserved: *mut DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
+        extern fn SHQueryValueExW(hkey: HKEY, #[opt] pszValue: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] pdwReserved: *const DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[repr(i32)]
         enum SHREGDEL_FLAGS {
             SHREGDEL_DEFAULT = 0,
@@ -748,75 +748,75 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn SHRegCloseUSKey(hUSKey: HUSKEY) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegCreateUSKeyA(pszPath: LPCSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, #[out] phNewUSKey: PHUSKEY, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegCreateUSKeyA(pszPath: PCSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, phNewUSKey: *mut HUSKEY, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegCreateUSKeyW(pwzPath: LPCWSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, #[out] phNewUSKey: PHUSKEY, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegCreateUSKeyW(pwzPath: PCWSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, phNewUSKey: *mut HUSKEY, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegDeleteEmptyUSKeyA(hUSKey: HUSKEY, pszSubKey: LPCSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegDeleteEmptyUSKeyA(hUSKey: HUSKEY, pszSubKey: PCSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegDeleteEmptyUSKeyW(hUSKey: HUSKEY, pwzSubKey: LPCWSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegDeleteEmptyUSKeyW(hUSKey: HUSKEY, pwzSubKey: PCWSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegDeleteUSValueA(hUSKey: HUSKEY, pszValue: LPCSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegDeleteUSValueA(hUSKey: HUSKEY, pszValue: PCSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegDeleteUSValueW(hUSKey: HUSKEY, pwzValue: LPCWSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegDeleteUSValueW(hUSKey: HUSKEY, pwzValue: PCWSTR, delRegFlags: SHREGDEL_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
         extern fn SHRegDuplicateHKey(hkey: HKEY) -> HKEY;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegEnumUSKeyA(hUSKey: HUSKEY, dwIndex: DWORD, pszName: LPSTR, #[in] #[out] pcchName: LPDWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegEnumUSKeyA(hUSKey: HUSKEY, dwIndex: DWORD, pszName: PSTR, #[in] #[out] pcchName: *mut DWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegEnumUSKeyW(hUSKey: HUSKEY, dwIndex: DWORD, pwzName: LPWSTR, #[in] #[out] pcchName: LPDWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegEnumUSKeyW(hUSKey: HUSKEY, dwIndex: DWORD, pwzName: PWSTR, #[in] #[out] pcchName: *mut DWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegEnumUSValueA(hUSkey: HUSKEY, dwIndex: DWORD, pszValueName: LPSTR, #[in] #[out] pcchValueName: LPDWORD, #[out] #[opt] pdwType: LPDWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: LPDWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegEnumUSValueA(hUSkey: HUSKEY, dwIndex: DWORD, pszValueName: PSTR, #[in] #[out] pcchValueName: *mut DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegEnumUSValueW(hUSkey: HUSKEY, dwIndex: DWORD, pszValueName: LPWSTR, #[in] #[out] pcchValueName: LPDWORD, #[out] #[opt] pdwType: LPDWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: LPDWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegEnumUSValueW(hUSkey: HUSKEY, dwIndex: DWORD, pszValueName: PWSTR, #[in] #[out] pcchValueName: *mut DWORD, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetBoolUSValueA(pszSubKey: LPCSTR, #[opt] pszValue: LPCSTR, fIgnoreHKCU: BOOL, fDefault: BOOL) -> BOOL;
+        extern fn SHRegGetBoolUSValueA(pszSubKey: PCSTR, #[opt] pszValue: PCSTR, fIgnoreHKCU: BOOL, fDefault: BOOL) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetBoolUSValueW(pszSubKey: LPCWSTR, #[opt] pszValue: LPCWSTR, fIgnoreHKCU: BOOL, fDefault: BOOL) -> BOOL;
+        extern fn SHRegGetBoolUSValueW(pszSubKey: PCWSTR, #[opt] pszValue: PCWSTR, fIgnoreHKCU: BOOL, fDefault: BOOL) -> BOOL;
         #[library("")]
         extern fn SHRegGetBoolValueFromHKCUHKLM(pszKey: PCWSTR, #[opt] pszValue: PCWSTR, fDefault: BOOL) -> BOOL;
         #[library("SHLWAPI.dll")]
         extern fn SHRegGetIntW(hk: HKEY, #[opt] pwzKey: PCWSTR, iDefault: i32) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetPathA(hKey: HKEY, #[opt] pcszSubKey: LPCSTR, #[opt] pcszValue: LPCSTR, #[out] pszPath: LPSTR, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegGetPathA(hKey: HKEY, #[opt] pcszSubKey: PCSTR, #[opt] pcszValue: PCSTR, #[out] pszPath: PSTR, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetPathW(hKey: HKEY, #[opt] pcszSubKey: LPCWSTR, #[opt] pcszValue: LPCWSTR, #[out] pszPath: LPWSTR, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegGetPathW(hKey: HKEY, #[opt] pcszSubKey: PCWSTR, #[opt] pcszValue: PCWSTR, #[out] pszPath: PWSTR, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetUSValueA(pszSubKey: LPCSTR, #[opt] pszValue: LPCSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[in] #[opt] pvDefaultData: *mut void, dwDefaultDataSize: DWORD) -> WIN32_ERROR;
+        extern fn SHRegGetUSValueA(pszSubKey: PCSTR, #[opt] pszValue: PCSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[opt] pvDefaultData: *const void, dwDefaultDataSize: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetUSValueW(pszSubKey: LPCWSTR, #[opt] pszValue: LPCWSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[in] #[opt] pvDefaultData: *mut void, dwDefaultDataSize: DWORD) -> WIN32_ERROR;
+        extern fn SHRegGetUSValueW(pszSubKey: PCWSTR, #[opt] pszValue: PCWSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[opt] pvDefaultData: *const void, dwDefaultDataSize: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetValueA(hkey: HKEY, #[opt] pszSubKey: LPCSTR, #[opt] pszValue: LPCSTR, srrfFlags: SRRF, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
+        extern fn SHRegGetValueA(hkey: HKEY, #[opt] pszSubKey: PCSTR, #[opt] pszValue: PCSTR, srrfFlags: SRRF, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("")]
         extern fn SHRegGetValueFromHKCUHKLM(pwszKey: PCWSTR, #[opt] pwszValue: PCWSTR, srrfFlags: SRRF, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegGetValueW(hkey: HKEY, #[opt] pszSubKey: LPCWSTR, #[opt] pszValue: LPCWSTR, srrfFlags: SRRF, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
+        extern fn SHRegGetValueW(hkey: HKEY, #[opt] pszSubKey: PCWSTR, #[opt] pszValue: PCWSTR, srrfFlags: SRRF, #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegOpenUSKeyA(pszPath: LPCSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, #[out] phNewUSKey: PHUSKEY, fIgnoreHKCU: BOOL) -> WIN32_ERROR;
+        extern fn SHRegOpenUSKeyA(pszPath: PCSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, phNewUSKey: *mut HUSKEY, fIgnoreHKCU: BOOL) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegOpenUSKeyW(pwzPath: LPCWSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, #[out] phNewUSKey: PHUSKEY, fIgnoreHKCU: BOOL) -> WIN32_ERROR;
+        extern fn SHRegOpenUSKeyW(pwzPath: PCWSTR, samDesired: REGSAM, #[opt] hRelativeUSKey: HUSKEY, phNewUSKey: *mut HUSKEY, fIgnoreHKCU: BOOL) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegQueryInfoUSKeyA(hUSKey: HUSKEY, #[out] #[opt] pcSubKeys: LPDWORD, #[out] #[opt] pcchMaxSubKeyLen: LPDWORD, #[out] #[opt] pcValues: LPDWORD, #[out] #[opt] pcchMaxValueNameLen: LPDWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegQueryInfoUSKeyA(hUSKey: HUSKEY, #[opt] pcSubKeys: *mut DWORD, #[opt] pcchMaxSubKeyLen: *mut DWORD, #[opt] pcValues: *mut DWORD, #[opt] pcchMaxValueNameLen: *mut DWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegQueryInfoUSKeyW(hUSKey: HUSKEY, #[out] #[opt] pcSubKeys: LPDWORD, #[out] #[opt] pcchMaxSubKeyLen: LPDWORD, #[out] #[opt] pcValues: LPDWORD, #[out] #[opt] pcchMaxValueNameLen: LPDWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
+        extern fn SHRegQueryInfoUSKeyW(hUSKey: HUSKEY, #[opt] pcSubKeys: *mut DWORD, #[opt] pcchMaxSubKeyLen: *mut DWORD, #[opt] pcValues: *mut DWORD, #[opt] pcchMaxValueNameLen: *mut DWORD, enumRegFlags: SHREGENUM_FLAGS) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegQueryUSValueA(hUSKey: HUSKEY, #[opt] pszValue: LPCSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[in] #[opt] pvDefaultData: *mut void, #[opt] dwDefaultDataSize: DWORD) -> WIN32_ERROR;
+        extern fn SHRegQueryUSValueA(hUSKey: HUSKEY, #[opt] pszValue: PCSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[opt] pvDefaultData: *const void, #[opt] dwDefaultDataSize: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegQueryUSValueW(hUSKey: HUSKEY, #[opt] pszValue: LPCWSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[in] #[opt] pvDefaultData: *mut void, #[opt] dwDefaultDataSize: DWORD) -> WIN32_ERROR;
+        extern fn SHRegQueryUSValueW(hUSKey: HUSKEY, #[opt] pszValue: PCWSTR, #[in] #[out] #[opt] pdwType: *mut DWORD, pvData: *mut void, #[in] #[out] #[opt] pcbData: *mut DWORD, fIgnoreHKCU: BOOL, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 7)] #[opt] pvDefaultData: *const void, #[opt] dwDefaultDataSize: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegSetPathA(hKey: HKEY, #[opt] pcszSubKey: LPCSTR, #[opt] pcszValue: LPCSTR, pcszPath: LPCSTR, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegSetPathA(hKey: HKEY, #[opt] pcszSubKey: PCSTR, #[opt] pcszValue: PCSTR, pcszPath: PCSTR, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegSetPathW(hKey: HKEY, #[opt] pcszSubKey: LPCWSTR, #[opt] pcszValue: LPCWSTR, pcszPath: LPCWSTR, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegSetPathW(hKey: HKEY, #[opt] pcszSubKey: PCWSTR, #[opt] pcszValue: PCWSTR, pcszPath: PCWSTR, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegSetUSValueA(pszSubKey: LPCSTR, pszValue: LPCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvData: *const void, #[opt] cbData: DWORD, #[opt] dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegSetUSValueA(pszSubKey: PCSTR, pszValue: PCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvData: *const void, #[opt] cbData: DWORD, #[opt] dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegSetUSValueW(pwzSubKey: LPCWSTR, pwzValue: LPCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvData: *const void, #[opt] cbData: DWORD, #[opt] dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegSetUSValueW(pwzSubKey: PCWSTR, pwzValue: PCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] pvData: *const void, #[opt] cbData: DWORD, #[opt] dwFlags: DWORD) -> WIN32_ERROR;
         #[library("")]
-        extern fn SHRegSetValue(hkey: HKEY, #[opt] pszSubKey: LPCWSTR, #[opt] pszValue: LPCWSTR, srrfFlags: SRRF, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] pvData: LPCVOID, #[opt] cbData: DWORD) -> WIN32_ERROR;
+        extern fn SHRegSetValue(hkey: HKEY, #[opt] pszSubKey: PCWSTR, #[opt] pszValue: PCWSTR, srrfFlags: SRRF, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 6)] #[opt] pvData: *const void, #[opt] cbData: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegWriteUSValueA(hUSKey: HUSKEY, pszValue: LPCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pvData: *const void, cbData: DWORD, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegWriteUSValueA(hUSKey: HUSKEY, pszValue: PCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pvData: *const void, cbData: DWORD, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHRegWriteUSValueW(hUSKey: HUSKEY, pwzValue: LPCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pvData: *const void, cbData: DWORD, dwFlags: DWORD) -> WIN32_ERROR;
+        extern fn SHRegWriteUSValueW(hUSKey: HUSKEY, pwzValue: PCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] pvData: *const void, cbData: DWORD, dwFlags: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
         extern fn SHReleaseThreadRef() -> HRESULT;
         #[library("SHLWAPI.dll")]
@@ -826,25 +826,25 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn SHSetThreadRef(#[opt] punk: IUnknown) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHSetValueA(hkey: HKEY, #[opt] pszSubKey: LPCSTR, #[opt] pszValue: LPCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pvData: LPCVOID, cbData: DWORD) -> WIN32_ERROR;
+        extern fn SHSetValueA(hkey: HKEY, #[opt] pszSubKey: PCSTR, #[opt] pszValue: PCSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pvData: *const void, cbData: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
-        extern fn SHSetValueW(hkey: HKEY, #[opt] pszSubKey: LPCWSTR, #[opt] pszValue: LPCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pvData: LPCVOID, cbData: DWORD) -> WIN32_ERROR;
+        extern fn SHSetValueW(hkey: HKEY, #[opt] pszSubKey: PCWSTR, #[opt] pszValue: PCWSTR, dwType: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] #[opt] pvData: *const void, cbData: DWORD) -> WIN32_ERROR;
         #[library("SHLWAPI.dll")]
         extern fn SHSkipJunction(#[opt] pbc: IBindCtx, pclsid: *const CLSID) -> BOOL;
         #[library("SHLWAPI.dll")]
-        extern fn SHStrDupA(psz: LPCSTR, ppwsz: *mut LPWSTR) -> HRESULT;
+        extern fn SHStrDupA(psz: PCSTR, ppwsz: *mut LPWSTR) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHStrDupW(psz: LPCWSTR, ppwsz: *mut LPWSTR) -> HRESULT;
+        extern fn SHStrDupW(psz: PCWSTR, ppwsz: *mut LPWSTR) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn SHStripMneumonicA(#[in] #[out] pszMenu: LPSTR) -> CHAR;
+        extern fn SHStripMneumonicA(#[in] #[out] pszMenu: PSTR) -> CHAR;
         #[library("SHLWAPI.dll")]
-        extern fn SHStripMneumonicW(#[in] #[out] pszMenu: LPWSTR) -> WCHAR;
+        extern fn SHStripMneumonicW(#[in] #[out] pszMenu: PWSTR) -> WCHAR;
         #[library("SHLWAPI.dll")]
         extern fn SHUnicodeToAnsi(pwszSrc: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszDst: PSTR, cchBuf: i32) -> i32;
         #[library("SHLWAPI.dll")]
         extern fn SHUnicodeToUnicode(pwzSrc: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pwzDst: PWSTR, cwchBuf: i32) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn SHUnlockShared(#[in] pvData: *mut void) -> BOOL;
+        extern fn SHUnlockShared(pvData: *const void) -> BOOL;
         type SRRF = i32;
         const SRRF_NOEXPAND: u32 = 268435456;
         const SRRF_NOVIRT: u32 = 1073741824;
@@ -905,13 +905,13 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn StrChrW(pszStart: PCWSTR, wMatch: WCHAR) -> PWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpCA(pszStr1: LPCSTR, pszStr2: LPCSTR) -> i32;
+        extern fn StrCmpCA(pszStr1: PCSTR, pszStr2: PCSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpCW(pszStr1: LPCWSTR, pszStr2: LPCWSTR) -> i32;
+        extern fn StrCmpCW(pszStr1: PCWSTR, pszStr2: PCWSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpICA(pszStr1: LPCSTR, pszStr2: LPCSTR) -> i32;
+        extern fn StrCmpICA(pszStr1: PCSTR, pszStr2: PCSTR) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpICW(pszStr1: LPCWSTR, pszStr2: LPCWSTR) -> i32;
+        extern fn StrCmpICW(pszStr1: PCWSTR, pszStr2: PCWSTR) -> i32;
         #[library("SHLWAPI.dll")]
         extern fn StrCmpIW(psz1: PCWSTR, psz2: PCWSTR) -> i32;
         #[library("SHLWAPI.dll")]
@@ -919,15 +919,15 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn StrCmpNA(psz1: PCSTR, psz2: PCSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpNCA(pszStr1: LPCSTR, pszStr2: LPCSTR, nChar: i32) -> i32;
+        extern fn StrCmpNCA(pszStr1: PCSTR, pszStr2: PCSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpNCW(pszStr1: LPCWSTR, pszStr2: LPCWSTR, nChar: i32) -> i32;
+        extern fn StrCmpNCW(pszStr1: PCWSTR, pszStr2: PCWSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
         extern fn StrCmpNIA(psz1: PCSTR, psz2: PCSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpNICA(pszStr1: LPCSTR, pszStr2: LPCSTR, nChar: i32) -> i32;
+        extern fn StrCmpNICA(pszStr1: PCSTR, pszStr2: PCSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
-        extern fn StrCmpNICW(pszStr1: LPCWSTR, pszStr2: LPCWSTR, nChar: i32) -> i32;
+        extern fn StrCmpNICW(pszStr1: PCWSTR, pszStr2: PCWSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
         extern fn StrCmpNIW(psz1: PCWSTR, psz2: PCWSTR, nChar: i32) -> i32;
         #[library("SHLWAPI.dll")]
@@ -983,15 +983,15 @@ mod Windows {
         #[library("SHLWAPI.dll")]
         extern fn StrRStrIW(pszSource: PCWSTR, #[opt] pszLast: PCWSTR, pszSrch: PCWSTR) -> PWSTR;
         #[library("SHLWAPI.dll")]
-        extern fn StrRetToBSTR(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: LPCITEMIDLIST, pbstr: *mut BSTR) -> HRESULT;
+        extern fn StrRetToBSTR(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: *const ITEMIDLIST, pbstr: *mut BSTR) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn StrRetToBufA(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: LPCITEMIDLIST, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: LPSTR, cchBuf: UINT) -> HRESULT;
+        extern fn StrRetToBufA(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: *const ITEMIDLIST, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: PSTR, cchBuf: UINT) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn StrRetToBufW(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: LPCITEMIDLIST, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: LPWSTR, cchBuf: UINT) -> HRESULT;
+        extern fn StrRetToBufW(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: *const ITEMIDLIST, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] pszBuf: PWSTR, cchBuf: UINT) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn StrRetToStrA(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: LPCITEMIDLIST, ppsz: *mut LPSTR) -> HRESULT;
+        extern fn StrRetToStrA(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: *const ITEMIDLIST, ppsz: *mut LPSTR) -> HRESULT;
         #[library("SHLWAPI.dll")]
-        extern fn StrRetToStrW(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: LPCITEMIDLIST, ppsz: *mut LPWSTR) -> HRESULT;
+        extern fn StrRetToStrW(#[in] #[out] pstr: *mut STRRET, #[opt] pidl: *const ITEMIDLIST, ppsz: *mut LPWSTR) -> HRESULT;
         #[library("SHLWAPI.dll")]
         extern fn StrSpnA(psz: PCSTR, pszSet: PCSTR) -> i32;
         #[library("SHLWAPI.dll")]
@@ -1169,8 +1169,16 @@ mod Windows {
         extern "C" fn wnsprintfA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszDest: PSTR, cchDest: i32, pszFmt: PCSTR, ...) -> i32;
         #[library("SHLWAPI.dll")]
         extern "C" fn wnsprintfW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszDest: PWSTR, cchDest: i32, pszFmt: PCWSTR, ...) -> i32;
+        #[arch(X64)]
+        #[library("SHLWAPI.dll")]
+        extern fn wvnsprintfA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszDest: PSTR, cchDest: i32, pszFmt: PCSTR, arglist: *const i8) -> i32;
+        #[arch(X86 | Arm64)]
         #[library("SHLWAPI.dll")]
         extern fn wvnsprintfA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszDest: PSTR, cchDest: i32, pszFmt: PCSTR, arglist: va_list) -> i32;
+        #[arch(X64)]
+        #[library("SHLWAPI.dll")]
+        extern fn wvnsprintfW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszDest: PWSTR, cchDest: i32, pszFmt: PCWSTR, arglist: *const i8) -> i32;
+        #[arch(X86 | Arm64)]
         #[library("SHLWAPI.dll")]
         extern fn wvnsprintfW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] pszDest: PWSTR, cchDest: i32, pszFmt: PCWSTR, arglist: va_list) -> i32;
     }

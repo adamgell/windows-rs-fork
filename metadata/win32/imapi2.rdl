@@ -19,8 +19,8 @@ mod Windows {
         }
         #[guid(0x27354131_7f64_5b0f_8f00_5d77afbe261e)]
         interface DDiscMaster2Events: IDispatch {
-            fn NotifyDeviceAdded(&self, object: IDispatch, uniqueId: BSTR) -> HRESULT;
-            fn NotifyDeviceRemoved(&self, object: IDispatch, uniqueId: BSTR) -> HRESULT;
+            fn NotifyDeviceAdded(&self, object: IDispatch, uniqueId: *const OLECHAR) -> HRESULT;
+            fn NotifyDeviceRemoved(&self, object: IDispatch, uniqueId: *const OLECHAR) -> HRESULT;
         }
         const DISPID_DDISCFORMAT2DATAEVENTS_UPDATE: u32 = 512;
         const DISPID_DDISCFORMAT2RAWCDEVENTS_UPDATE: u32 = 512;
@@ -265,7 +265,7 @@ mod Windows {
             #[special]
             fn get_CurrentPhysicalMediaType(&self, #[retval] value: *mut IMAPI_MEDIA_PHYSICAL_TYPE) -> HRESULT;
             #[special]
-            fn put_ClientName(&self, value: BSTR) -> HRESULT;
+            fn put_ClientName(&self, value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClientName(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
@@ -314,7 +314,7 @@ mod Windows {
             #[special]
             fn get_CurrentPhysicalMediaType(&self, #[retval] value: *mut IMAPI_MEDIA_PHYSICAL_TYPE) -> HRESULT;
             #[special]
-            fn put_ClientName(&self, value: BSTR) -> HRESULT;
+            fn put_ClientName(&self, value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClientName(&self, #[retval] value: *mut BSTR) -> HRESULT;
             fn EraseMedia(&self) -> HRESULT;
@@ -348,7 +348,7 @@ mod Windows {
             #[special]
             fn get_RequestedSectorType(&self, #[retval] value: *mut IMAPI_FORMAT2_RAW_CD_DATA_SECTOR_TYPE) -> HRESULT;
             #[special]
-            fn put_ClientName(&self, value: BSTR) -> HRESULT;
+            fn put_ClientName(&self, value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClientName(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
@@ -405,7 +405,7 @@ mod Windows {
             #[special]
             fn get_CurrentPhysicalMediaType(&self, #[retval] value: *mut IMAPI_MEDIA_PHYSICAL_TYPE) -> HRESULT;
             #[special]
-            fn put_ClientName(&self, value: BSTR) -> HRESULT;
+            fn put_ClientName(&self, value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClientName(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
@@ -447,11 +447,11 @@ mod Windows {
         interface IDiscRecorder2: IDispatch {
             fn EjectMedia(&self) -> HRESULT;
             fn CloseTray(&self) -> HRESULT;
-            fn AcquireExclusiveAccess(&self, force: VARIANT_BOOL, __MIDL__IDiscRecorder20000: BSTR) -> HRESULT;
+            fn AcquireExclusiveAccess(&self, force: VARIANT_BOOL, __MIDL__IDiscRecorder20000: *const OLECHAR) -> HRESULT;
             fn ReleaseExclusiveAccess(&self) -> HRESULT;
             fn DisableMcn(&self) -> HRESULT;
             fn EnableMcn(&self) -> HRESULT;
-            fn InitializeDiscRecorder(&self, recorderUniqueId: BSTR) -> HRESULT;
+            fn InitializeDiscRecorder(&self, recorderUniqueId: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ActiveDiscRecorder(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
@@ -483,18 +483,18 @@ mod Windows {
         }
         #[guid(0x27354132_7f64_5b0f_8f00_5d77afbe261e)]
         interface IDiscRecorder2Ex: IUnknown {
-            fn SendCommandNoData(&self, #[in] Cdb: *mut BYTE, CdbSize: ULONG, #[out] SenseBuffer: [BYTE; 18], Timeout: ULONG) -> HRESULT;
-            fn SendCommandSendDataToDevice(&self, #[in] Cdb: *mut BYTE, CdbSize: ULONG, #[out] SenseBuffer: [BYTE; 18], Timeout: ULONG, #[in] Buffer: *mut BYTE, BufferSize: ULONG_IMAPI2_NONZERO) -> HRESULT;
-            fn SendCommandGetDataFromDevice(&self, #[in] Cdb: *mut BYTE, CdbSize: ULONG, #[out] SenseBuffer: [BYTE; 18], Timeout: ULONG, Buffer: *mut BYTE, BufferSize: ULONG_IMAPI2_NONZERO, BufferFetched: *mut ULONG_IMAPI2_NOT_NEGATIVE) -> HRESULT;
+            fn SendCommandNoData(&self, Cdb: *const BYTE, CdbSize: ULONG, #[out] SenseBuffer: [BYTE; 18], Timeout: ULONG) -> HRESULT;
+            fn SendCommandSendDataToDevice(&self, Cdb: *const BYTE, CdbSize: ULONG, #[out] SenseBuffer: [BYTE; 18], Timeout: ULONG, Buffer: *const BYTE, BufferSize: ULONG_IMAPI2_NONZERO) -> HRESULT;
+            fn SendCommandGetDataFromDevice(&self, Cdb: *const BYTE, CdbSize: ULONG, #[out] SenseBuffer: [BYTE; 18], Timeout: ULONG, Buffer: *mut BYTE, BufferSize: ULONG_IMAPI2_NONZERO, BufferFetched: *mut ULONG_IMAPI2_NOT_NEGATIVE) -> HRESULT;
             fn ReadDvdStructure(&self, format: ULONG, address: ULONG, layer: ULONG, agid: ULONG, data: *mut *mut BYTE, count: *mut ULONG_IMAPI2_DVD_STRUCTURE) -> HRESULT;
-            fn SendDvdStructure(&self, format: ULONG, #[in] data: *mut BYTE, count: ULONG_IMAPI2_DVD_STRUCTURE) -> HRESULT;
+            fn SendDvdStructure(&self, format: ULONG, data: *const BYTE, count: ULONG_IMAPI2_DVD_STRUCTURE) -> HRESULT;
             fn GetAdapterDescriptor(&self, data: *mut *mut BYTE, byteSize: *mut ULONG_IMAPI2_ADAPTER_DESCRIPTOR) -> HRESULT;
             fn GetDeviceDescriptor(&self, data: *mut *mut BYTE, byteSize: *mut ULONG_IMAPI2_DEVICE_DESCRIPTOR) -> HRESULT;
             fn GetDiscInformation(&self, discInformation: *mut *mut BYTE, byteSize: *mut ULONG_IMAPI2_DISC_INFORMATION) -> HRESULT;
             fn GetTrackInformation(&self, address: ULONG, addressType: IMAPI_READ_TRACK_ADDRESS_TYPE, trackInformation: *mut *mut BYTE, byteSize: *mut ULONG_IMAPI2_TRACK_INFORMATION) -> HRESULT;
             fn GetFeaturePage(&self, requestedFeature: IMAPI_FEATURE_PAGE_TYPE, currentFeatureOnly: BOOLEAN, featureData: *mut *mut BYTE, byteSize: *mut ULONG_IMAPI2_FEATURE_PAGE) -> HRESULT;
             fn GetModePage(&self, requestedModePage: IMAPI_MODE_PAGE_TYPE, requestType: IMAPI_MODE_PAGE_REQUEST_TYPE, modePageData: *mut *mut BYTE, byteSize: *mut ULONG_IMAPI2_MODE_PAGE) -> HRESULT;
-            fn SetModePage(&self, requestType: IMAPI_MODE_PAGE_REQUEST_TYPE, #[in] data: *mut BYTE, byteSize: ULONG_IMAPI2_MODE_PAGE) -> HRESULT;
+            fn SetModePage(&self, requestType: IMAPI_MODE_PAGE_REQUEST_TYPE, data: *const BYTE, byteSize: ULONG_IMAPI2_MODE_PAGE) -> HRESULT;
             fn GetSupportedFeaturePages(&self, currentFeatureOnly: BOOLEAN, featureData: *mut *mut IMAPI_FEATURE_PAGE_TYPE, byteSize: *mut ULONG_IMAPI2_ALL_FEATURE_PAGES) -> HRESULT;
             fn GetSupportedProfiles(&self, currentOnly: BOOLEAN, profileTypes: *mut *mut IMAPI_PROFILE_TYPE, validProfiles: *mut ULONG_IMAPI2_ALL_PROFILES) -> HRESULT;
             fn GetSupportedModePages(&self, requestType: IMAPI_MODE_PAGE_REQUEST_TYPE, modePageTypes: *mut *mut IMAPI_MODE_PAGE_TYPE, validPages: *mut ULONG_IMAPI2_ALL_MODE_PAGES) -> HRESULT;
@@ -788,7 +788,7 @@ mod Windows {
             #[special]
             fn get_DisableGaplessAudio(&self, #[retval] value: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
-            fn put_MediaCatalogNumber(&self, value: BSTR) -> HRESULT;
+            fn put_MediaCatalogNumber(&self, value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_MediaCatalogNumber(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
@@ -817,7 +817,7 @@ mod Windows {
             #[special]
             fn get_ISRC(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ISRC(&self, value: BSTR) -> HRESULT;
+            fn put_ISRC(&self, value: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_DigitalAudioCopySetting(&self, #[retval] value: *mut IMAPI_CD_TRACK_DIGITAL_COPY_SETTING) -> HRESULT;
             #[special]
@@ -834,19 +834,19 @@ mod Windows {
         #[guid(0x27354146_7f64_5b0f_8f00_5d77afbe261e)]
         interface IStreamConcatenate: IStream {
             fn Initialize(&self, stream1: IStream, stream2: IStream) -> HRESULT;
-            fn Initialize2(&self, #[in] streams: *mut IStream, streamCount: ULONG) -> HRESULT;
+            fn Initialize2(&self, streams: *const IStream, streamCount: ULONG) -> HRESULT;
             fn Append(&self, stream: IStream) -> HRESULT;
-            fn Append2(&self, #[in] streams: *mut IStream, streamCount: ULONG) -> HRESULT;
+            fn Append2(&self, streams: *const IStream, streamCount: ULONG) -> HRESULT;
         }
         #[guid(0x27354147_7f64_5b0f_8f00_5d77afbe261e)]
         interface IStreamInterleave: IStream {
-            fn Initialize(&self, #[in] streams: *mut IStream, #[in] interleaveSizes: *mut ULONG, streamCount: ULONG) -> HRESULT;
+            fn Initialize(&self, streams: *const IStream, interleaveSizes: *const ULONG, streamCount: ULONG) -> HRESULT;
         }
         #[guid(0x27354145_7f64_5b0f_8f00_5d77afbe261e)]
         interface IStreamPseudoRandomBased: IStream {
             fn put_Seed(&self, value: ULONG) -> HRESULT;
             fn get_Seed(&self, value: *mut ULONG) -> HRESULT;
-            fn put_ExtendedSeed(&self, #[in] values: *mut ULONG, eCount: ULONG) -> HRESULT;
+            fn put_ExtendedSeed(&self, values: *const ULONG, eCount: ULONG) -> HRESULT;
             fn get_ExtendedSeed(&self, values: *mut *mut ULONG, eCount: *mut ULONG) -> HRESULT;
         }
         #[guid(0x27354135_7f64_5b0f_8f00_5d77afbe261e)]

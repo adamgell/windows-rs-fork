@@ -1,7 +1,8 @@
 use super::*;
+use crate::bindings::PCWSTR;
 
 /// Encodes a string slice as a null-terminated UTF-16 buffer suitable for
-/// passing as an `LPCWSTR` parameter. The returned buffer must be kept alive
+/// passing as a `PCWSTR` parameter. The returned buffer must be kept alive
 /// for the duration of the call.
 pub(crate) fn encode(value: &str) -> Vec<u16> {
     value.encode_utf16().chain(std::iter::once(0)).collect()
@@ -9,7 +10,7 @@ pub(crate) fn encode(value: &str) -> Vec<u16> {
 
 /// Decodes a null-terminated UTF-16 string returned by WebView2 into an owned
 /// `String`. Returns an empty string for a null pointer.
-pub(crate) unsafe fn decode(value: LPCWSTR) -> String {
+pub(crate) unsafe fn decode(value: PCWSTR) -> String {
     if value.is_null() {
         return String::new();
     }

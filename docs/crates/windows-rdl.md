@@ -2431,3 +2431,49 @@ reference). Definition-remap regression fixture:
 `crates/tests/libs/clang/{input,expected}/typedef_lstatus.*` (the reference remap is only exercised in
 flat `write_by_header` mode, so it is validated via the full corpus rather than the per-namespace
 `clang.rs` harness, which desugars typedef references).
+
+### Editorial deviations from source (the ledger)
+
+The scrape is deliberately **faithful to the C headers** — but a small, explicitly-tracked set of
+places *tip the scales* to recover the semantics the SDK authors clearly intended (but that decades of
+C typedef/`#define` conventions erased at the type level). This ledger is the single source of truth
+for **every** such bias. The rule: keep this list short, keep each entry justified by original intent
+(not by matching win32metadata for its own sake), and add nothing here silently. If a change makes the
+metadata diverge from a literal reading of the headers, it belongs in this table with a rationale.
+
+| # | Deviation | Rule (automatable — no per-symbol list) | Preserve-set (the only curation) | Where | Rationale |
+|---|-----------|------------------------------------------|-----------------------------------|-------|-----------|
+| 1 | **Non-negative integer constants → `u32`/`u64`** | A `#define` literal's suffix (`L`/`LL`) encodes *width*, not *signedness*; default unsigned, negated → `i32`/`i64`, explicit keyword/named cast wins. | — | `clang/const.rs` | `L` means "at least `long`", never "signed value". Win32 flag/id constants are unsigned domains. |
+| 2 | **`_HRESULT_TYPEDEF_(x)` etc. → typed `HRESULT`** | A hardcoded 3-macro map of the canonical SDK error-typedef cast macros routes through `parse_named_cast`. | 3 SDK macros (`_HRESULT_TYPEDEF_`, `_NDIS_ERROR_TYPEDEF_`, …) | `clang/const.rs` | The macro *is* the author's type annotation; `E_FAIL` is an `HRESULT`, not a bare `i32`. |
+| 3 | **`LSTATUS` → `WIN32_ERROR` (`type WIN32_ERROR = u32`)** | `error_code_typedef` remaps the one canonical error-code typedef at both its definition and every reference. | 1 typedef (`LSTATUS`) | `clang/cx.rs`, `clang/typedef.rs` | `LSTATUS` is definitionally an unsigned `ERROR_*` domain despite its signed `LONG` spelling. Plain `u32` typedef, **not** win32metadata's synthetic enum. |
+| 4 | **Pointer const-ness follows SAL direction (parameters)** | `_In_`/`_In_opt_`/`_Reserved_` (read-only) pointer param → `*const`; `_Out_`/`_Inout_` (writable) → `*mut`. Overrides the C typedef's own mutability. A string wrapper flips its *named* const variant instead (`PWSTR`↔`PCWSTR`, `PSTR`↔`PCSTR`). | — | `clang/cx.rs` (`apply_sal_constness`), applied from `clang/fn.rs`, `clang/interface.rs` | SAL is the author's read/write contract; `_In_ LPWSTR` is a *read-only* string despite `LPWSTR` being `*mut`. Matches the reference. Parameters only — struct fields keep their C const-ness. |
+| 5 | **`LP*`/`P*` pointer aliases collapse to raw pointers (parameters only)** | At a parameter site, a typedef whose one-level underlying type is a pointer is inlined to the raw pointer it spells, keeping the *named* pointee (`LPDWORD`→`*mut DWORD`, `PHKEY`→`*mut HKEY`, `LPSECURITY_ATTRIBUTES`→`*const SECURITY_ATTRIBUTES`). The four string wrappers are normalised to `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` and kept named (SAL picks the const variant, #4). | Kept named: string wrappers; handles — a `void*` handle (`HANDLE`) or a `DECLARE_HANDLE` tag (`HWND`=`struct HWND__*`); function-pointer aliases (`FARPROC`); and non-pointer aliases (`DWORD`, records, enums). | `clang/cx.rs` (`collapse_pointer_alias_param`) | These aliases are pure portability spelling (`LPDWORD`=`DWORD*`); the pointer *is* the ABI, and SAL const (#4) cannot be expressed while it is hidden inside an opaque `*mut` alias. Collapsing **only at parameter sites** keeps the change surgical — fields, returns and constants keep their named aliases, so no `type LP* = …` definition is ever left dangling — and reproduces the reference's registry signatures. The pointee keeps its Win32 name (`*mut DWORD`, not the reference's canonical `*mut u32`): ABI-identical, and consistent with the rest of the corpus, which does not collapse scalar aliases. |
+
+Guard-rails: entries #4–#5 are the only ones that touch *every* pointer parameter in the corpus, so they
+are validated by re-scraping and by compiling the bootstrap consumer (`windows-registry`) against the
+in-house winmd — a `*mut`/`*const` mismatch there is the signal that a rule has strayed. The preserve-sets
+are the entire curated surface; everything else is derived from the header text. Scalar portability
+aliases (`DWORD`, `WORD`, …) are deliberately **not** collapsed to their primitive — they stay named
+throughout, diverging from the reference (which has no `DWORD` type) but remaining ABI-identical and
+faithful to the header spelling.
+
+### Future study: direct-to-winmd scrape (fewer files, mostly in-memory)
+
+Today the scraper's pipeline is **clang → per-arch RDL text (on disk) → merge → `Windows.Win32.winmd` →
+re-derive the committed `metadata/win32/*.rdl`**. That writes ~606 partitions × 3 arches of RDL to
+`target/win32/<arch>/` before the merge, plus the ~600 committed files — a lot of disk churn for what is
+largely a transformation between in-memory representations.
+
+A worthwhile study is a **direct-to-winmd** shape: scrape each arch straight into an in-memory winmd,
+merge the three in memory, and emit RDL text only once (for the committed, reviewable corpus). This would
+cut the intermediate per-arch RDL files entirely and keep the hot path in memory.
+
+The tension to weigh before doing this — **RDL is currently the source of truth.** The committed
+`metadata/win32/*.rdl` is the human-reviewable, diffable artifact; the winmd is derived from it, and CI
+re-derives to prove they agree. A direct-to-winmd path inverts that: winmd becomes primary and RDL a
+rendered view. That is the *same* inversion we consciously rejected for nested-type fidelity (keeping the
+RDL reader/writer as the authority rather than a bespoke winmd scraper). So the study should be framed as
+a **performance restructuring of the scrape's internals** that still emits the committed RDL as the
+review surface — not as a decision to make winmd the source of truth. If the two goals genuinely conflict
+(e.g. an in-memory merge that no longer round-trips cleanly through RDL), keeping RDL authoritative wins,
+and the performance work stops at "scrape to in-memory winmd per arch, merge, then serialise RDL once".

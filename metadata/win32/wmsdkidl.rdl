@@ -39,21 +39,21 @@ mod Windows {
         interface IWMAddressAccess: IUnknown {
             fn GetAccessEntryCount(&self, aeType: WM_AETYPE, pcEntries: *mut DWORD) -> HRESULT;
             fn GetAccessEntry(&self, aeType: WM_AETYPE, dwEntryNum: DWORD, pAddrAccessEntry: *mut WM_ADDRESS_ACCESSENTRY) -> HRESULT;
-            fn AddAccessEntry(&self, aeType: WM_AETYPE, #[in] pAddrAccessEntry: *mut WM_ADDRESS_ACCESSENTRY) -> HRESULT;
+            fn AddAccessEntry(&self, aeType: WM_AETYPE, pAddrAccessEntry: *const WM_ADDRESS_ACCESSENTRY) -> HRESULT;
             fn RemoveAccessEntry(&self, aeType: WM_AETYPE, dwEntryNum: DWORD) -> HRESULT;
         }
         #[guid(0x65a83fc2_3e98_4d4d_81b5_2a742886b33d)]
         interface IWMAddressAccess2: IWMAddressAccess {
             fn GetAccessEntryEx(&self, aeType: WM_AETYPE, dwEntryNum: DWORD, pbstrAddress: *mut BSTR, pbstrMask: *mut BSTR) -> HRESULT;
-            fn AddAccessEntryEx(&self, aeType: WM_AETYPE, bstrAddress: BSTR, bstrMask: BSTR) -> HRESULT;
+            fn AddAccessEntryEx(&self, aeType: WM_AETYPE, bstrAddress: *const OLECHAR, bstrMask: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x3c8e0da6_996f_4ff3_a1af_4838f9377e2e)]
         interface IWMBackupRestoreProps: IUnknown {
             fn GetPropCount(&self, pcProps: *mut WORD) -> HRESULT;
             fn GetPropByIndex(&self, wIndex: WORD, pwszName: *mut WCHAR, #[in] #[out] pcchNameLen: *mut WORD, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn GetPropByName(&self, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn SetProp(&self, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
-            fn RemoveProp(&self, pcwszName: LPCWSTR) -> HRESULT;
+            fn GetPropByName(&self, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn SetProp(&self, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn RemoveProp(&self, pcwszName: PCWSTR) -> HRESULT;
             fn RemoveAllProps(&self) -> HRESULT;
         }
         #[guid(0xad694af1_f8d9_42f8_bc47_70311b0c4f9e)]
@@ -85,23 +85,23 @@ mod Windows {
         }
         #[guid(0x7e51f487_4d93_4f98_8ab4_27d0565adc51)]
         interface IWMCodecInfo3: IWMCodecInfo2 {
-            fn GetCodecFormatProp(&self, guidType: *const GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
-            fn GetCodecProp(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
-            fn SetCodecEnumerationSetting(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, dwSize: DWORD) -> HRESULT;
-            fn GetCodecEnumerationSetting(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetCodecFormatProp(&self, guidType: *const GUID, dwCodecIndex: DWORD, dwFormatIndex: DWORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetCodecProp(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn SetCodecEnumerationSetting(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, dwSize: DWORD) -> HRESULT;
+            fn GetCodecEnumerationSetting(&self, guidType: *const GUID, dwCodecIndex: DWORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
         }
         #[guid(0x342e0eb7_e651_450c_975b_2ace2c90c48e)]
         interface IWMCredentialCallback: IUnknown {
-            fn AcquireCredentials(&self, #[in] pwszRealm: *mut WCHAR, #[in] pwszSite: *mut WCHAR, pwszUser: *mut WCHAR, cchUser: DWORD, pwszPassword: *mut WCHAR, cchPassword: DWORD, hrStatus: HRESULT, pdwFlags: *mut DWORD) -> HRESULT;
+            fn AcquireCredentials(&self, pwszRealm: *const WCHAR, pwszSite: *const WCHAR, pwszUser: *mut WCHAR, cchUser: DWORD, pwszPassword: *mut WCHAR, cchPassword: DWORD, hrStatus: HRESULT, pdwFlags: *mut DWORD) -> HRESULT;
         }
         #[guid(0xff130ebc_a6c3_42a6_b401_c3382c3e08b3)]
         interface IWMDRMEditor: IUnknown {
-            fn GetDRMProperty(&self, pwstrName: LPCWSTR, pdwType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn GetDRMProperty(&self, pwstrName: PCWSTR, pdwType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
         }
         #[guid(0xa73a0072_25a0_4c99_b4a5_ede8101a6c39)]
         interface IWMDRMMessageParser: IUnknown {
-            fn ParseRegistrationReqMsg(&self, #[in] pbRegistrationReqMsg: *mut BYTE, cbRegistrationReqMsg: DWORD, ppDeviceCert: *mut INSSBuffer, pDeviceSerialNumber: *mut DRM_VAL16) -> HRESULT;
-            fn ParseLicenseRequestMsg(&self, #[in] pbLicenseRequestMsg: *mut BYTE, cbLicenseRequestMsg: DWORD, ppDeviceCert: *mut INSSBuffer, pDeviceSerialNumber: *mut DRM_VAL16, pbstrAction: *mut BSTR) -> HRESULT;
+            fn ParseRegistrationReqMsg(&self, pbRegistrationReqMsg: *const BYTE, cbRegistrationReqMsg: DWORD, ppDeviceCert: *mut INSSBuffer, pDeviceSerialNumber: *mut DRM_VAL16) -> HRESULT;
+            fn ParseLicenseRequestMsg(&self, pbLicenseRequestMsg: *const BYTE, cbLicenseRequestMsg: DWORD, ppDeviceCert: *mut INSSBuffer, pDeviceSerialNumber: *mut DRM_VAL16, pbstrAction: *mut BSTR) -> HRESULT;
         }
         #[guid(0xd2827540_3ee7_432c_b14c_dc17f085d3b3)]
         interface IWMDRMReader: IUnknown {
@@ -111,8 +111,8 @@ mod Windows {
             fn CancelIndividualization(&self) -> HRESULT;
             fn MonitorLicenseAcquisition(&self) -> HRESULT;
             fn CancelMonitorLicenseAcquisition(&self) -> HRESULT;
-            fn SetDRMProperty(&self, pwstrName: LPCWSTR, dwType: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
-            fn GetDRMProperty(&self, pwstrName: LPCWSTR, pdwType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn SetDRMProperty(&self, pwstrName: PCWSTR, dwType: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn GetDRMProperty(&self, pwstrName: PCWSTR, pdwType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
         }
         #[guid(0xbefe7a75_9f1d_4075_b9d9_a3c37bda49a0)]
         interface IWMDRMReader2: IWMDRMReader {
@@ -131,9 +131,9 @@ mod Windows {
         }
         #[guid(0x69059850_6e6f_4bb2_806f_71863ddfc471)]
         interface IWMDRMTranscryptor: IUnknown {
-            fn Initialize(&self, bstrFileName: BSTR, #[in] pbLicenseRequestMsg: *mut BYTE, cbLicenseRequestMsg: DWORD, ppLicenseResponseMsg: *mut INSSBuffer, pCallback: IWMStatusCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn Initialize(&self, bstrFileName: *const OLECHAR, pbLicenseRequestMsg: *const BYTE, cbLicenseRequestMsg: DWORD, ppLicenseResponseMsg: *mut INSSBuffer, pCallback: IWMStatusCallback, pvContext: *const void) -> HRESULT;
             fn Seek(&self, hnsTime: QWORD) -> HRESULT;
-            fn Read(&self, #[in] pbData: *mut BYTE, #[in] pcbData: *mut DWORD) -> HRESULT;
+            fn Read(&self, pbData: *const BYTE, pcbData: *const DWORD) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0xe0da439f_d331_496a_bece_18e5bac5dd23)]
@@ -148,38 +148,38 @@ mod Windows {
             fn GenerateKeySeed(&self, pwszKeySeed: *mut WCHAR, #[in] #[out] pcwchLength: *mut DWORD) -> HRESULT;
             fn GenerateKeyID(&self, pwszKeyID: *mut WCHAR, #[in] #[out] pcwchLength: *mut DWORD) -> HRESULT;
             fn GenerateSigningKeyPair(&self, pwszPrivKey: *mut WCHAR, #[in] #[out] pcwchPrivKeyLength: *mut DWORD, pwszPubKey: *mut WCHAR, #[in] #[out] pcwchPubKeyLength: *mut DWORD) -> HRESULT;
-            fn SetDRMAttribute(&self, wStreamNum: WORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn SetDRMAttribute(&self, wStreamNum: WORD, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
         }
         #[guid(0x38ee7a94_40e2_4e10_aa3f_33fd3210ed5b)]
         interface IWMDRMWriter2: IWMDRMWriter {
-            fn SetWMDRMNetEncryption(&self, fSamplesEncrypted: BOOL, #[in] pbKeyID: *mut BYTE, cbKeyID: DWORD) -> HRESULT;
+            fn SetWMDRMNetEncryption(&self, fSamplesEncrypted: BOOL, pbKeyID: *const BYTE, cbKeyID: DWORD) -> HRESULT;
         }
         #[guid(0xa7184082_a4aa_4dde_ac9c_e75dbd1117ce)]
         interface IWMDRMWriter3: IWMDRMWriter2 {
-            fn SetProtectStreamSamples(&self, #[in] pImportInitStruct: *mut WMDRM_IMPORT_INIT_STRUCT) -> HRESULT;
+            fn SetProtectStreamSamples(&self, pImportInitStruct: *const WMDRM_IMPORT_INIT_STRUCT) -> HRESULT;
         }
         #[guid(0xf6211f03_8d21_4e94_93e6_8510805f2d99)]
         interface IWMDeviceRegistration: IUnknown {
-            fn RegisterDevice(&self, dwRegisterType: DWORD, #[in] pbCertificate: *mut BYTE, cbCertificate: DWORD, SerialNumber: DRM_VAL16, ppDevice: *mut IWMRegisteredDevice) -> HRESULT;
-            fn UnregisterDevice(&self, dwRegisterType: DWORD, #[in] pbCertificate: *mut BYTE, cbCertificate: DWORD, SerialNumber: DRM_VAL16) -> HRESULT;
+            fn RegisterDevice(&self, dwRegisterType: DWORD, pbCertificate: *const BYTE, cbCertificate: DWORD, SerialNumber: DRM_VAL16, ppDevice: *mut IWMRegisteredDevice) -> HRESULT;
+            fn UnregisterDevice(&self, dwRegisterType: DWORD, pbCertificate: *const BYTE, cbCertificate: DWORD, SerialNumber: DRM_VAL16) -> HRESULT;
             fn GetRegistrationStats(&self, dwRegisterType: DWORD, pcRegisteredDevices: *mut DWORD) -> HRESULT;
             fn GetFirstRegisteredDevice(&self, dwRegisterType: DWORD, ppDevice: *mut IWMRegisteredDevice) -> HRESULT;
             fn GetNextRegisteredDevice(&self, ppDevice: *mut IWMRegisteredDevice) -> HRESULT;
-            fn GetRegisteredDeviceByID(&self, dwRegisterType: DWORD, #[in] pbCertificate: *mut BYTE, cbCertificate: DWORD, SerialNumber: DRM_VAL16, ppDevice: *mut IWMRegisteredDevice) -> HRESULT;
+            fn GetRegisteredDeviceByID(&self, dwRegisterType: DWORD, pbCertificate: *const BYTE, cbCertificate: DWORD, SerialNumber: DRM_VAL16, ppDevice: *mut IWMRegisteredDevice) -> HRESULT;
         }
         #[guid(0x96406bda_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMHeaderInfo: IUnknown {
             fn GetAttributeCount(&self, wStreamNum: WORD, pcAttributes: *mut WORD) -> HRESULT;
             fn GetAttributeByIndex(&self, wIndex: WORD, #[in] #[out] pwStreamNum: *mut WORD, pwszName: *mut WCHAR, #[in] #[out] pcchNameLen: *mut WORD, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn GetAttributeByName(&self, #[in] #[out] pwStreamNum: *mut WORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn SetAttribute(&self, wStreamNum: WORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn GetAttributeByName(&self, #[in] #[out] pwStreamNum: *mut WORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn SetAttribute(&self, wStreamNum: WORD, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
             fn GetMarkerCount(&self, pcMarkers: *mut WORD) -> HRESULT;
             fn GetMarker(&self, wIndex: WORD, pwszMarkerName: *mut WCHAR, #[in] #[out] pcchMarkerNameLen: *mut WORD, pcnsMarkerTime: *mut QWORD) -> HRESULT;
-            fn AddMarker(&self, pwszMarkerName: LPWSTR, cnsMarkerTime: QWORD) -> HRESULT;
+            fn AddMarker(&self, pwszMarkerName: PCWSTR, cnsMarkerTime: QWORD) -> HRESULT;
             fn RemoveMarker(&self, wIndex: WORD) -> HRESULT;
             fn GetScriptCount(&self, pcScripts: *mut WORD) -> HRESULT;
             fn GetScript(&self, wIndex: WORD, pwszType: *mut WCHAR, #[in] #[out] pcchTypeLen: *mut WORD, pwszCommand: *mut WCHAR, #[in] #[out] pcchCommandLen: *mut WORD, pcnsScriptTime: *mut QWORD) -> HRESULT;
-            fn AddScript(&self, pwszType: LPWSTR, pwszCommand: LPWSTR, cnsScriptTime: QWORD) -> HRESULT;
+            fn AddScript(&self, pwszType: PCWSTR, pwszCommand: PCWSTR, cnsScriptTime: QWORD) -> HRESULT;
             fn RemoveScript(&self, wIndex: WORD) -> HRESULT;
         }
         #[guid(0x15cf9781_454e_482e_b393_85fae487a810)]
@@ -190,16 +190,16 @@ mod Windows {
         #[guid(0x15cc68e3_27cc_4ecd_b222_3f5d02d80bd5)]
         interface IWMHeaderInfo3: IWMHeaderInfo2 {
             fn GetAttributeCountEx(&self, wStreamNum: WORD, pcAttributes: *mut WORD) -> HRESULT;
-            fn GetAttributeIndices(&self, wStreamNum: WORD, pwszName: LPCWSTR, #[in] pwLangIndex: *mut WORD, pwIndices: *mut WORD, #[in] #[out] pwCount: *mut WORD) -> HRESULT;
-            fn GetAttributeByIndexEx(&self, wStreamNum: WORD, wIndex: WORD, #[out] pwszName: LPWSTR, #[in] #[out] pwNameLen: *mut WORD, pType: *mut WMT_ATTR_DATATYPE, pwLangIndex: *mut WORD, pValue: *mut BYTE, #[in] #[out] pdwDataLength: *mut DWORD) -> HRESULT;
+            fn GetAttributeIndices(&self, wStreamNum: WORD, pwszName: PCWSTR, pwLangIndex: *const WORD, pwIndices: *mut WORD, #[in] #[out] pwCount: *mut WORD) -> HRESULT;
+            fn GetAttributeByIndexEx(&self, wStreamNum: WORD, wIndex: WORD, #[out] pwszName: PWSTR, #[in] #[out] pwNameLen: *mut WORD, pType: *mut WMT_ATTR_DATATYPE, pwLangIndex: *mut WORD, pValue: *mut BYTE, #[in] #[out] pdwDataLength: *mut DWORD) -> HRESULT;
             fn ModifyAttribute(&self, wStreamNum: WORD, wIndex: WORD, Type: WMT_ATTR_DATATYPE, wLangIndex: WORD, pValue: *const BYTE, dwLength: DWORD) -> HRESULT;
-            fn AddAttribute(&self, wStreamNum: WORD, pszName: LPCWSTR, pwIndex: *mut WORD, Type: WMT_ATTR_DATATYPE, wLangIndex: WORD, pValue: *const BYTE, dwLength: DWORD) -> HRESULT;
+            fn AddAttribute(&self, wStreamNum: WORD, pszName: PCWSTR, pwIndex: *mut WORD, Type: WMT_ATTR_DATATYPE, wLangIndex: WORD, pValue: *const BYTE, dwLength: DWORD) -> HRESULT;
             fn DeleteAttribute(&self, wStreamNum: WORD, wIndex: WORD) -> HRESULT;
-            fn AddCodecInfo(&self, pwszName: LPWSTR, pwszDescription: LPWSTR, codecType: WMT_CODEC_INFO_TYPE, cbCodecInfo: WORD, #[in] pbCodecInfo: *mut BYTE) -> HRESULT;
+            fn AddCodecInfo(&self, pwszName: PCWSTR, pwszDescription: PCWSTR, codecType: WMT_CODEC_INFO_TYPE, cbCodecInfo: WORD, pbCodecInfo: *const BYTE) -> HRESULT;
         }
         #[guid(0x6816dad3_2b4b_4c8e_8149_874c3483a753)]
         interface IWMIStreamProps: IUnknown {
-            fn GetProperty(&self, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetProperty(&self, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
         }
         #[guid(0x9f0aa3b6_7267_4d89_88f2_ba915aa5c4c6)]
         interface IWMImageInfo: IUnknown {
@@ -208,12 +208,12 @@ mod Windows {
         }
         #[guid(0x6d7cdc71_9888_11d3_8edc_00c04f6109cf)]
         interface IWMIndexer: IUnknown {
-            fn StartIndexing(&self, pwszURL: *const WCHAR, pCallback: IWMStatusCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn StartIndexing(&self, pwszURL: *const WCHAR, pCallback: IWMStatusCallback, pvContext: *const void) -> HRESULT;
             fn Cancel(&self) -> HRESULT;
         }
         #[guid(0xb70f1e42_6255_4df0_a6b9_02b212d9e2bb)]
         interface IWMIndexer2: IWMIndexer {
-            fn Configure(&self, wStreamNum: WORD, nIndexerType: WMT_INDEXER_TYPE, #[in] pvInterval: *mut void, #[in] pvIndexType: *mut void) -> HRESULT;
+            fn Configure(&self, wStreamNum: WORD, nIndexerType: WMT_INDEXER_TYPE, pvInterval: *const void, pvIndexType: *const void) -> HRESULT;
         }
         #[guid(0x96406bd5_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMInputMediaProps: IWMMediaProps {
@@ -224,7 +224,7 @@ mod Windows {
         interface IWMLanguageList: IUnknown {
             fn GetLanguageCount(&self, pwCount: *mut WORD) -> HRESULT;
             fn GetLanguageDetails(&self, wIndex: WORD, pwszLanguageString: *mut WCHAR, #[in] #[out] pcchLanguageStringLength: *mut WORD) -> HRESULT;
-            fn AddLanguageByRFC1766String(&self, pwszLanguageString: LPWSTR, pwIndex: *mut WORD) -> HRESULT;
+            fn AddLanguageByRFC1766String(&self, pwszLanguageString: PCWSTR, pwIndex: *mut WORD) -> HRESULT;
         }
         #[guid(0x05e5ac9f_3fb6_4508_bb43_a4067ba1ebe8)]
         interface IWMLicenseBackup: IUnknown {
@@ -238,14 +238,14 @@ mod Windows {
         }
         #[guid(0x6967f2c9_4e26_4b57_8894_799880f7ac7b)]
         interface IWMLicenseRevocationAgent: IUnknown {
-            fn GetLRBChallenge(&self, #[in] pMachineID: *mut BYTE, dwMachineIDLength: DWORD, #[in] pChallenge: *mut BYTE, dwChallengeLength: DWORD, pChallengeOutput: *mut BYTE, pdwChallengeOutputLength: *mut DWORD) -> HRESULT;
-            fn ProcessLRB(&self, #[in] pSignedLRB: *mut BYTE, dwSignedLRBLength: DWORD, pSignedACK: *mut BYTE, pdwSignedACKLength: *mut DWORD) -> HRESULT;
+            fn GetLRBChallenge(&self, pMachineID: *const BYTE, dwMachineIDLength: DWORD, pChallenge: *const BYTE, dwChallengeLength: DWORD, pChallengeOutput: *mut BYTE, pdwChallengeOutputLength: *mut DWORD) -> HRESULT;
+            fn ProcessLRB(&self, pSignedLRB: *const BYTE, dwSignedLRBLength: DWORD, pSignedACK: *mut BYTE, pdwSignedACKLength: *mut DWORD) -> HRESULT;
         }
         #[guid(0x96406bce_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMMediaProps: IUnknown {
             fn GetType(&self, pguidType: *mut GUID) -> HRESULT;
             fn GetMediaType(&self, pType: *mut WM_MEDIA_TYPE, #[in] #[out] pcbType: *mut DWORD) -> HRESULT;
-            fn SetMediaType(&self, #[in] pType: *mut WM_MEDIA_TYPE) -> HRESULT;
+            fn SetMediaType(&self, pType: *const WM_MEDIA_TYPE) -> HRESULT;
         }
         #[guid(0x96406bd9_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMMetadataEditor: IUnknown {
@@ -265,12 +265,12 @@ mod Windows {
         #[guid(0x0302b57d_89d1_4ba2_85c9_166f2c53eb91)]
         interface IWMMutualExclusion2: IWMMutualExclusion {
             fn GetName(&self, pwszName: *mut WCHAR, #[in] #[out] pcchName: *mut WORD) -> HRESULT;
-            fn SetName(&self, pwszName: LPWSTR) -> HRESULT;
+            fn SetName(&self, pwszName: PCWSTR) -> HRESULT;
             fn GetRecordCount(&self, pwRecordCount: *mut WORD) -> HRESULT;
             fn AddRecord(&self) -> HRESULT;
             fn RemoveRecord(&self, wRecordNumber: WORD) -> HRESULT;
             fn GetRecordName(&self, wRecordNumber: WORD, pwszRecordName: *mut WCHAR, #[in] #[out] pcchRecordName: *mut WORD) -> HRESULT;
-            fn SetRecordName(&self, wRecordNumber: WORD, pwszRecordName: LPWSTR) -> HRESULT;
+            fn SetRecordName(&self, wRecordNumber: WORD, pwszRecordName: PCWSTR) -> HRESULT;
             fn GetStreamsForRecord(&self, wRecordNumber: WORD, pwStreamNumArray: *mut WORD, #[in] #[out] pcStreams: *mut WORD) -> HRESULT;
             fn AddStreamForRecord(&self, wRecordNumber: WORD, wStreamNumber: WORD) -> HRESULT;
             fn RemoveStreamForRecord(&self, wRecordNumber: WORD, wStreamNumber: WORD) -> HRESULT;
@@ -339,7 +339,7 @@ mod Windows {
             fn CreateEmptyProfile(&self, dwVersion: WMT_VERSION, ppProfile: *mut IWMProfile) -> HRESULT;
             fn LoadProfileByID(&self, guidProfile: *const GUID, ppProfile: *mut IWMProfile) -> HRESULT;
             fn LoadProfileByData(&self, pwszProfile: *const WCHAR, ppProfile: *mut IWMProfile) -> HRESULT;
-            fn SaveProfile(&self, pIWMProfile: IWMProfile, #[in] pwszProfile: *mut WCHAR, #[in] #[out] pdwLength: *mut DWORD) -> HRESULT;
+            fn SaveProfile(&self, pIWMProfile: IWMProfile, pwszProfile: *const WCHAR, #[in] #[out] pdwLength: *mut DWORD) -> HRESULT;
             fn GetSystemProfileCount(&self, pcProfiles: *mut DWORD) -> HRESULT;
             fn LoadSystemProfile(&self, dwProfileIndex: DWORD, ppProfile: *mut IWMProfile) -> HRESULT;
         }
@@ -355,27 +355,27 @@ mod Windows {
         }
         #[guid(0x72995a79_5090_42a4_9c8c_d9d0b6d34be5)]
         interface IWMPropertyVault: IUnknown {
-            fn GetPropertyCount(&self, #[in] pdwCount: *mut DWORD) -> HRESULT;
-            fn GetPropertyByName(&self, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
-            fn SetProperty(&self, pszName: LPCWSTR, pType: WMT_ATTR_DATATYPE, #[in] pValue: *mut BYTE, dwSize: DWORD) -> HRESULT;
-            fn GetPropertyByIndex(&self, dwIndex: DWORD, #[out] pszName: LPWSTR, #[in] #[out] pdwNameLen: *mut DWORD, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn GetPropertyCount(&self, pdwCount: *const DWORD) -> HRESULT;
+            fn GetPropertyByName(&self, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
+            fn SetProperty(&self, pszName: PCWSTR, pType: WMT_ATTR_DATATYPE, pValue: *const BYTE, dwSize: DWORD) -> HRESULT;
+            fn GetPropertyByIndex(&self, dwIndex: DWORD, #[out] pszName: PWSTR, #[in] #[out] pdwNameLen: *mut DWORD, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pdwSize: *mut DWORD) -> HRESULT;
             fn CopyPropertiesFrom(&self, pIWMPropertyVault: IWMPropertyVault) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
         #[guid(0x6a9fd8ee_b651_4bf0_b849_7d4ece79a2b1)]
         interface IWMProximityDetection: IUnknown {
-            fn StartDetection(&self, #[in] pbRegistrationMsg: *mut BYTE, cbRegistrationMsg: DWORD, #[in] pbLocalAddress: *mut BYTE, cbLocalAddress: DWORD, dwExtraPortsAllowed: DWORD, ppRegistrationResponseMsg: *mut INSSBuffer, pCallback: IWMStatusCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn StartDetection(&self, pbRegistrationMsg: *const BYTE, cbRegistrationMsg: DWORD, pbLocalAddress: *const BYTE, cbLocalAddress: DWORD, dwExtraPortsAllowed: DWORD, ppRegistrationResponseMsg: *mut INSSBuffer, pCallback: IWMStatusCallback, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x96406bd6_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMReader: IUnknown {
-            fn Open(&self, pwszURL: *const WCHAR, pCallback: IWMReaderCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn Open(&self, pwszURL: *const WCHAR, pCallback: IWMReaderCallback, pvContext: *const void) -> HRESULT;
             fn Close(&self) -> HRESULT;
             fn GetOutputCount(&self, pcOutputs: *mut DWORD) -> HRESULT;
             fn GetOutputProps(&self, dwOutputNum: DWORD, ppOutput: *mut IWMOutputMediaProps) -> HRESULT;
             fn SetOutputProps(&self, dwOutputNum: DWORD, pOutput: IWMOutputMediaProps) -> HRESULT;
             fn GetOutputFormatCount(&self, dwOutputNumber: DWORD, pcFormats: *mut DWORD) -> HRESULT;
             fn GetOutputFormat(&self, dwOutputNumber: DWORD, dwFormatNumber: DWORD, ppProps: *mut IWMOutputMediaProps) -> HRESULT;
-            fn Start(&self, cnsStart: QWORD, cnsDuration: QWORD, fRate: f32, #[in] pvContext: *mut void) -> HRESULT;
+            fn Start(&self, cnsStart: QWORD, cnsDuration: QWORD, fRate: f32, pvContext: *const void) -> HRESULT;
             fn Stop(&self) -> HRESULT;
             fn Pause(&self) -> HRESULT;
             fn Resume(&self) -> HRESULT;
@@ -383,7 +383,7 @@ mod Windows {
         #[guid(0xbddc4d08_944d_4d52_a612_46c3fda07dd4)]
         interface IWMReaderAccelerator: IUnknown {
             fn GetCodecInterface(&self, dwOutputNum: DWORD, riid: *const IID, ppvCodecInterface: *mut *mut void) -> HRESULT;
-            fn Notify(&self, dwOutputNum: DWORD, #[in] pSubtype: *mut WM_MEDIA_TYPE) -> HRESULT;
+            fn Notify(&self, dwOutputNum: DWORD, pSubtype: *const WM_MEDIA_TYPE) -> HRESULT;
         }
         #[guid(0x96406bea_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMReaderAdvanced: IUnknown {
@@ -392,7 +392,7 @@ mod Windows {
             fn DeliverTime(&self, cnsTime: QWORD) -> HRESULT;
             fn SetManualStreamSelection(&self, fSelection: BOOL) -> HRESULT;
             fn GetManualStreamSelection(&self, pfSelection: *mut BOOL) -> HRESULT;
-            fn SetStreamsSelected(&self, cStreamCount: WORD, #[in] pwStreamNumbers: *mut WORD, #[in] pSelections: *mut WMT_STREAM_SELECTION) -> HRESULT;
+            fn SetStreamsSelected(&self, cStreamCount: WORD, pwStreamNumbers: *const WORD, pSelections: *const WMT_STREAM_SELECTION) -> HRESULT;
             fn GetStreamSelected(&self, wStreamNum: WORD, pSelection: *mut WMT_STREAM_SELECTION) -> HRESULT;
             fn SetReceiveSelectionCallbacks(&self, fGetCallbacks: BOOL) -> HRESULT;
             fn GetReceiveSelectionCallbacks(&self, pfGetCallbacks: *mut BOOL) -> HRESULT;
@@ -403,7 +403,7 @@ mod Windows {
             fn SetAllocateForStream(&self, wStreamNum: WORD, fAllocate: BOOL) -> HRESULT;
             fn GetAllocateForStream(&self, dwSreamNum: WORD, pfAllocate: *mut BOOL) -> HRESULT;
             fn GetStatistics(&self, #[in] #[out] pStatistics: *mut WM_READER_STATISTICS) -> HRESULT;
-            fn SetClientInfo(&self, #[in] pClientInfo: *mut WM_READER_CLIENTINFO) -> HRESULT;
+            fn SetClientInfo(&self, pClientInfo: *const WM_READER_CLIENTINFO) -> HRESULT;
             fn GetMaxOutputSampleSize(&self, dwOutput: DWORD, pcbMax: *mut DWORD) -> HRESULT;
             fn GetMaxStreamSampleSize(&self, wStream: WORD, pcbMax: *mut DWORD) -> HRESULT;
             fn NotifyLateDelivery(&self, cnsLateness: QWORD) -> HRESULT;
@@ -417,19 +417,19 @@ mod Windows {
             fn GetSaveAsProgress(&self, pdwPercent: *mut DWORD) -> HRESULT;
             fn SaveFileAs(&self, pwszFilename: *const WCHAR) -> HRESULT;
             fn GetProtocolName(&self, pwszProtocol: *mut WCHAR, #[in] #[out] pcchProtocol: *mut DWORD) -> HRESULT;
-            fn StartAtMarker(&self, wMarkerIndex: WORD, cnsDuration: QWORD, fRate: f32, #[in] pvContext: *mut void) -> HRESULT;
-            fn GetOutputSetting(&self, dwOutputNum: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn SetOutputSetting(&self, dwOutputNum: DWORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn StartAtMarker(&self, wMarkerIndex: WORD, cnsDuration: QWORD, fRate: f32, pvContext: *const void) -> HRESULT;
+            fn GetOutputSetting(&self, dwOutputNum: DWORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn SetOutputSetting(&self, dwOutputNum: DWORD, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
             fn Preroll(&self, cnsStart: QWORD, cnsDuration: QWORD, fRate: f32) -> HRESULT;
             fn SetLogClientID(&self, fLogClientID: BOOL) -> HRESULT;
             fn GetLogClientID(&self, pfLogClientID: *mut BOOL) -> HRESULT;
             fn StopBuffering(&self) -> HRESULT;
-            fn OpenStream(&self, pStream: IStream, pCallback: IWMReaderCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn OpenStream(&self, pStream: IStream, pCallback: IWMReaderCallback, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x5dc0674b_f04b_4a4e_9f2a_b1afde2c8100)]
         interface IWMReaderAdvanced3: IWMReaderAdvanced2 {
             fn StopNetStreaming(&self) -> HRESULT;
-            fn StartAtPosition(&self, wStreamNum: WORD, #[in] pvOffsetStart: *mut void, #[in] pvDuration: *mut void, dwOffsetFormat: WMT_OFFSET_FORMAT, fRate: f32, #[in] pvContext: *mut void) -> HRESULT;
+            fn StartAtPosition(&self, wStreamNum: WORD, pvOffsetStart: *const void, pvDuration: *const void, dwOffsetFormat: WMT_OFFSET_FORMAT, fRate: f32, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x945a76a2_12ae_4d48_bd3c_cd1d90399b85)]
         interface IWMReaderAdvanced4: IWMReaderAdvanced3 {
@@ -437,7 +437,7 @@ mod Windows {
             fn GetLanguage(&self, dwOutputNum: DWORD, wLanguage: WORD, pwszLanguageString: *mut WCHAR, #[in] #[out] pcchLanguageStringLength: *mut WORD) -> HRESULT;
             fn GetMaxSpeedFactor(&self, pdblFactor: *mut f64) -> HRESULT;
             fn IsUsingFastCache(&self, pfUsingFastCache: *mut BOOL) -> HRESULT;
-            fn AddLogParam(&self, wszNameSpace: LPCWSTR, wszName: LPCWSTR, wszValue: LPCWSTR) -> HRESULT;
+            fn AddLogParam(&self, wszNameSpace: PCWSTR, wszName: PCWSTR, wszValue: PCWSTR) -> HRESULT;
             fn SendLogParams(&self) -> HRESULT;
             fn CanSaveFileAs(&self, pfCanSave: *mut BOOL) -> HRESULT;
             fn CancelSaveFileAs(&self) -> HRESULT;
@@ -449,42 +449,42 @@ mod Windows {
         }
         #[guid(0x18a2e7f8_428f_4acd_8a00_e64639bc93de)]
         interface IWMReaderAdvanced6: IWMReaderAdvanced5 {
-            fn SetProtectStreamSamples(&self, #[in] pbCertificate: *mut BYTE, cbCertificate: DWORD, dwCertificateType: DWORD, dwFlags: DWORD, pbInitializationVector: *mut BYTE, #[in] #[out] pcbInitializationVector: *mut DWORD) -> HRESULT;
+            fn SetProtectStreamSamples(&self, pbCertificate: *const BYTE, cbCertificate: DWORD, dwCertificateType: DWORD, dwFlags: DWORD, pbInitializationVector: *mut BYTE, #[in] #[out] pcbInitializationVector: *mut DWORD) -> HRESULT;
         }
         #[guid(0x9f762fa7_a22e_428d_93c9_ac82f3aafe5a)]
         interface IWMReaderAllocatorEx: IUnknown {
-            fn AllocateForStreamEx(&self, wStreamNum: WORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, dwFlags: DWORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, #[in] pvContext: *mut void) -> HRESULT;
-            fn AllocateForOutputEx(&self, dwOutputNum: DWORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, dwFlags: DWORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, #[in] pvContext: *mut void) -> HRESULT;
+            fn AllocateForStreamEx(&self, wStreamNum: WORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, dwFlags: DWORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, pvContext: *const void) -> HRESULT;
+            fn AllocateForOutputEx(&self, dwOutputNum: DWORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, dwFlags: DWORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x96406bd8_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMReaderCallback: IWMStatusCallback {
-            fn OnSample(&self, dwOutputNum: DWORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, dwFlags: DWORD, pSample: INSSBuffer, #[in] pvContext: *mut void) -> HRESULT;
+            fn OnSample(&self, dwOutputNum: DWORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, dwFlags: DWORD, pSample: INSSBuffer, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x96406beb_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMReaderCallbackAdvanced: IUnknown {
-            fn OnStreamSample(&self, wStreamNum: WORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, dwFlags: DWORD, pSample: INSSBuffer, #[in] pvContext: *mut void) -> HRESULT;
-            fn OnTime(&self, cnsCurrentTime: QWORD, #[in] pvContext: *mut void) -> HRESULT;
-            fn OnStreamSelection(&self, wStreamCount: WORD, #[in] pStreamNumbers: *mut WORD, #[in] pSelections: *mut WMT_STREAM_SELECTION, #[in] pvContext: *mut void) -> HRESULT;
-            fn OnOutputPropsChanged(&self, dwOutputNum: DWORD, #[in] pMediaType: *mut WM_MEDIA_TYPE, #[in] pvContext: *mut void) -> HRESULT;
-            fn AllocateForStream(&self, wStreamNum: WORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, #[in] pvContext: *mut void) -> HRESULT;
-            fn AllocateForOutput(&self, dwOutputNum: DWORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, #[in] pvContext: *mut void) -> HRESULT;
+            fn OnStreamSample(&self, wStreamNum: WORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, dwFlags: DWORD, pSample: INSSBuffer, pvContext: *const void) -> HRESULT;
+            fn OnTime(&self, cnsCurrentTime: QWORD, pvContext: *const void) -> HRESULT;
+            fn OnStreamSelection(&self, wStreamCount: WORD, pStreamNumbers: *const WORD, pSelections: *const WMT_STREAM_SELECTION, pvContext: *const void) -> HRESULT;
+            fn OnOutputPropsChanged(&self, dwOutputNum: DWORD, pMediaType: *const WM_MEDIA_TYPE, pvContext: *const void) -> HRESULT;
+            fn AllocateForStream(&self, wStreamNum: WORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, pvContext: *const void) -> HRESULT;
+            fn AllocateForOutput(&self, dwOutputNum: DWORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x96406bec_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMReaderNetworkConfig: IUnknown {
             fn GetBufferingTime(&self, pcnsBufferingTime: *mut QWORD) -> HRESULT;
             fn SetBufferingTime(&self, cnsBufferingTime: QWORD) -> HRESULT;
             fn GetUDPPortRanges(&self, pRangeArray: *mut WM_PORT_NUMBER_RANGE, #[in] #[out] pcRanges: *mut DWORD) -> HRESULT;
-            fn SetUDPPortRanges(&self, #[in] pRangeArray: *mut WM_PORT_NUMBER_RANGE, cRanges: DWORD) -> HRESULT;
-            fn GetProxySettings(&self, pwszProtocol: LPCWSTR, pProxySetting: *mut WMT_PROXY_SETTINGS) -> HRESULT;
-            fn SetProxySettings(&self, pwszProtocol: LPCWSTR, ProxySetting: WMT_PROXY_SETTINGS) -> HRESULT;
-            fn GetProxyHostName(&self, pwszProtocol: LPCWSTR, pwszHostName: *mut WCHAR, #[in] #[out] pcchHostName: *mut DWORD) -> HRESULT;
-            fn SetProxyHostName(&self, pwszProtocol: LPCWSTR, pwszHostName: LPCWSTR) -> HRESULT;
-            fn GetProxyPort(&self, pwszProtocol: LPCWSTR, pdwPort: *mut DWORD) -> HRESULT;
-            fn SetProxyPort(&self, pwszProtocol: LPCWSTR, dwPort: DWORD) -> HRESULT;
-            fn GetProxyExceptionList(&self, pwszProtocol: LPCWSTR, pwszExceptionList: *mut WCHAR, #[in] #[out] pcchExceptionList: *mut DWORD) -> HRESULT;
-            fn SetProxyExceptionList(&self, pwszProtocol: LPCWSTR, pwszExceptionList: LPCWSTR) -> HRESULT;
-            fn GetProxyBypassForLocal(&self, pwszProtocol: LPCWSTR, pfBypassForLocal: *mut BOOL) -> HRESULT;
-            fn SetProxyBypassForLocal(&self, pwszProtocol: LPCWSTR, fBypassForLocal: BOOL) -> HRESULT;
+            fn SetUDPPortRanges(&self, pRangeArray: *const WM_PORT_NUMBER_RANGE, cRanges: DWORD) -> HRESULT;
+            fn GetProxySettings(&self, pwszProtocol: PCWSTR, pProxySetting: *mut WMT_PROXY_SETTINGS) -> HRESULT;
+            fn SetProxySettings(&self, pwszProtocol: PCWSTR, ProxySetting: WMT_PROXY_SETTINGS) -> HRESULT;
+            fn GetProxyHostName(&self, pwszProtocol: PCWSTR, pwszHostName: *mut WCHAR, #[in] #[out] pcchHostName: *mut DWORD) -> HRESULT;
+            fn SetProxyHostName(&self, pwszProtocol: PCWSTR, pwszHostName: PCWSTR) -> HRESULT;
+            fn GetProxyPort(&self, pwszProtocol: PCWSTR, pdwPort: *mut DWORD) -> HRESULT;
+            fn SetProxyPort(&self, pwszProtocol: PCWSTR, dwPort: DWORD) -> HRESULT;
+            fn GetProxyExceptionList(&self, pwszProtocol: PCWSTR, pwszExceptionList: *mut WCHAR, #[in] #[out] pcchExceptionList: *mut DWORD) -> HRESULT;
+            fn SetProxyExceptionList(&self, pwszProtocol: PCWSTR, pwszExceptionList: PCWSTR) -> HRESULT;
+            fn GetProxyBypassForLocal(&self, pwszProtocol: PCWSTR, pfBypassForLocal: *mut BOOL) -> HRESULT;
+            fn SetProxyBypassForLocal(&self, pwszProtocol: PCWSTR, fBypassForLocal: BOOL) -> HRESULT;
             fn GetForceRerunAutoProxyDetection(&self, pfForceRerunDetection: *mut BOOL) -> HRESULT;
             fn SetForceRerunAutoProxyDetection(&self, fForceRerunDetection: BOOL) -> HRESULT;
             fn GetEnableMulticast(&self, pfEnableMulticast: *mut BOOL) -> HRESULT;
@@ -500,8 +500,8 @@ mod Windows {
             fn SetConnectionBandwidth(&self, dwConnectionBandwidth: DWORD) -> HRESULT;
             fn GetNumProtocolsSupported(&self, pcProtocols: *mut DWORD) -> HRESULT;
             fn GetSupportedProtocolName(&self, dwProtocolNum: DWORD, pwszProtocolName: *mut WCHAR, #[in] #[out] pcchProtocolName: *mut DWORD) -> HRESULT;
-            fn AddLoggingUrl(&self, pwszUrl: LPCWSTR) -> HRESULT;
-            fn GetLoggingUrl(&self, dwIndex: DWORD, #[out] pwszUrl: LPWSTR, #[in] #[out] pcchUrl: *mut DWORD) -> HRESULT;
+            fn AddLoggingUrl(&self, pwszUrl: PCWSTR) -> HRESULT;
+            fn GetLoggingUrl(&self, dwIndex: DWORD, #[out] pwszUrl: PWSTR, #[in] #[out] pcchUrl: *mut DWORD) -> HRESULT;
             fn GetLoggingUrlCount(&self, pdwUrlCount: *mut DWORD) -> HRESULT;
             fn ResetLoggingUrlList(&self) -> HRESULT;
         }
@@ -523,15 +523,15 @@ mod Windows {
         }
         #[guid(0xf28c0300_9baa_4477_a846_1744d9cbf533)]
         interface IWMReaderPlaylistBurn: IUnknown {
-            fn InitPlaylistBurn(&self, cFiles: DWORD, #[in] ppwszFilenames: *mut LPWSTR, pCallback: IWMStatusCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn InitPlaylistBurn(&self, cFiles: DWORD, ppwszFilenames: *const LPWSTR, pCallback: IWMStatusCallback, pvContext: *const void) -> HRESULT;
             fn GetInitResults(&self, cFiles: DWORD, phrStati: *mut HRESULT) -> HRESULT;
             fn Cancel(&self) -> HRESULT;
             fn EndPlaylistBurn(&self, hrBurnResult: HRESULT) -> HRESULT;
         }
         #[guid(0x96406bed_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMReaderStreamClock: IUnknown {
-            fn GetTime(&self, #[in] pcnsNow: *mut QWORD) -> HRESULT;
-            fn SetTimer(&self, cnsWhen: QWORD, #[in] pvParam: *mut void, pdwTimerId: *mut DWORD) -> HRESULT;
+            fn GetTime(&self, pcnsNow: *const QWORD) -> HRESULT;
+            fn SetTimer(&self, cnsWhen: QWORD, pvParam: *const void, pdwTimerId: *mut DWORD) -> HRESULT;
             fn KillTimer(&self, dwTimerId: DWORD) -> HRESULT;
         }
         #[guid(0xf369e2f0_e081_4fe6_8450_b810b2f410d1)]
@@ -545,8 +545,8 @@ mod Windows {
         }
         #[guid(0xcf4b1f99_4de2_4e49_a363_252740d99bc1)]
         interface IWMRegisterCallback: IUnknown {
-            fn Advise(&self, pCallback: IWMStatusCallback, #[in] pvContext: *mut void) -> HRESULT;
-            fn Unadvise(&self, pCallback: IWMStatusCallback, #[in] pvContext: *mut void) -> HRESULT;
+            fn Advise(&self, pCallback: IWMStatusCallback, pvContext: *const void) -> HRESULT;
+            fn Unadvise(&self, pCallback: IWMStatusCallback, pvContext: *const void) -> HRESULT;
         }
         #[guid(0xa4503bec_5508_4148_97ac_bfa75760a70d)]
         interface IWMRegisteredDevice: IUnknown {
@@ -555,8 +555,8 @@ mod Windows {
             fn GetDeviceType(&self, pdwType: *mut DWORD) -> HRESULT;
             fn GetAttributeCount(&self, pcAttributes: *mut DWORD) -> HRESULT;
             fn GetAttributeByIndex(&self, dwIndex: DWORD, pbstrName: *mut BSTR, pbstrValue: *mut BSTR) -> HRESULT;
-            fn GetAttributeByName(&self, bstrName: BSTR, pbstrValue: *mut BSTR) -> HRESULT;
-            fn SetAttributeByName(&self, bstrName: BSTR, bstrValue: BSTR) -> HRESULT;
+            fn GetAttributeByName(&self, bstrName: *const OLECHAR, pbstrValue: *mut BSTR) -> HRESULT;
+            fn SetAttributeByName(&self, bstrName: *const OLECHAR, bstrValue: *const OLECHAR) -> HRESULT;
             fn Approve(&self, fApprove: BOOL) -> HRESULT;
             fn IsValid(&self, pfValid: *mut BOOL) -> HRESULT;
             fn IsApproved(&self, pfApproved: *mut BOOL) -> HRESULT;
@@ -567,7 +567,7 @@ mod Windows {
         }
         #[guid(0x6d7cdc70_9888_11d3_8edc_00c04f6109cf)]
         interface IWMStatusCallback: IUnknown {
-            fn OnStatus(&self, Status: WMT_STATUS, hr: HRESULT, dwType: WMT_ATTR_DATATYPE, #[in] pValue: *mut BYTE, #[in] pvContext: *mut void) -> HRESULT;
+            fn OnStatus(&self, Status: WMT_STATUS, hr: HRESULT, dwType: WMT_ATTR_DATATYPE, pValue: *const BYTE, pvContext: *const void) -> HRESULT;
         }
         #[guid(0x96406bdc_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMStreamConfig: IUnknown {
@@ -575,9 +575,9 @@ mod Windows {
             fn GetStreamNumber(&self, pwStreamNum: *mut WORD) -> HRESULT;
             fn SetStreamNumber(&self, wStreamNum: WORD) -> HRESULT;
             fn GetStreamName(&self, pwszStreamName: *mut WCHAR, #[in] #[out] pcchStreamName: *mut WORD) -> HRESULT;
-            fn SetStreamName(&self, pwszStreamName: LPWSTR) -> HRESULT;
+            fn SetStreamName(&self, pwszStreamName: PCWSTR) -> HRESULT;
             fn GetConnectionName(&self, pwszInputName: *mut WCHAR, #[in] #[out] pcchInputName: *mut WORD) -> HRESULT;
-            fn SetConnectionName(&self, pwszInputName: LPWSTR) -> HRESULT;
+            fn SetConnectionName(&self, pwszInputName: PCWSTR) -> HRESULT;
             fn GetBitrate(&self, pdwBitrate: *mut DWORD) -> HRESULT;
             fn SetBitrate(&self, pdwBitrate: DWORD) -> HRESULT;
             fn GetBufferWindow(&self, pmsBufferWindow: *mut DWORD) -> HRESULT;
@@ -587,7 +587,7 @@ mod Windows {
         interface IWMStreamConfig2: IWMStreamConfig {
             fn GetTransportType(&self, pnTransportType: *mut WMT_TRANSPORT_TYPE) -> HRESULT;
             fn SetTransportType(&self, nTransportType: WMT_TRANSPORT_TYPE) -> HRESULT;
-            fn AddDataUnitExtension(&self, guidExtensionSystemID: GUID, cbExtensionDataSize: WORD, #[in] pbExtensionSystemInfo: *mut BYTE, cbExtensionSystemInfo: DWORD) -> HRESULT;
+            fn AddDataUnitExtension(&self, guidExtensionSystemID: GUID, cbExtensionDataSize: WORD, pbExtensionSystemInfo: *const BYTE, cbExtensionSystemInfo: DWORD) -> HRESULT;
             fn GetDataUnitExtensionCount(&self, pcDataUnitExtensions: *mut WORD) -> HRESULT;
             fn GetDataUnitExtension(&self, wDataUnitExtensionNumber: WORD, pguidExtensionSystemID: *mut GUID, pcbExtensionDataSize: *mut WORD, pbExtensionSystemInfo: *mut BYTE, #[in] #[out] pcbExtensionSystemInfo: *mut DWORD) -> HRESULT;
             fn RemoveAllDataUnitExtensions(&self) -> HRESULT;
@@ -595,7 +595,7 @@ mod Windows {
         #[guid(0xcb164104_3aa9_45a7_9ac9_4daee131d6e1)]
         interface IWMStreamConfig3: IWMStreamConfig2 {
             fn GetLanguage(&self, pwszLanguageString: *mut WCHAR, #[in] #[out] pcchLanguageStringLength: *mut WORD) -> HRESULT;
-            fn SetLanguage(&self, pwszLanguageString: LPWSTR) -> HRESULT;
+            fn SetLanguage(&self, pwszLanguageString: PCWSTR) -> HRESULT;
         }
         #[guid(0x96406bdd_2b2b_11d3_b36b_00c04f6108ff)]
         interface IWMStreamList: IUnknown {
@@ -606,7 +606,7 @@ mod Windows {
         #[guid(0x8c1c6090_f9a8_4748_8ec3_dd1108ba1e77)]
         interface IWMStreamPrioritization: IUnknown {
             fn GetPriorityRecords(&self, pRecordArray: *mut WM_STREAM_PRIORITY_RECORD, #[in] #[out] pcRecords: *mut WORD) -> HRESULT;
-            fn SetPriorityRecords(&self, #[in] pRecordArray: *mut WM_STREAM_PRIORITY_RECORD, cRecords: WORD) -> HRESULT;
+            fn SetPriorityRecords(&self, pRecordArray: *const WM_STREAM_PRIORITY_RECORD, cRecords: WORD) -> HRESULT;
         }
         #[guid(0x9397f121_7705_4dc9_b049_98b698188414)]
         interface IWMSyncReader: IUnknown {
@@ -615,12 +615,12 @@ mod Windows {
             fn SetRange(&self, cnsStartTime: QWORD, cnsDuration: LONGLONG) -> HRESULT;
             fn SetRangeByFrame(&self, wStreamNum: WORD, qwFrameNumber: QWORD, cFramesToRead: LONGLONG) -> HRESULT;
             fn GetNextSample(&self, wStreamNum: WORD, ppSample: *mut INSSBuffer, pcnsSampleTime: *mut QWORD, pcnsDuration: *mut QWORD, pdwFlags: *mut DWORD, pdwOutputNum: *mut DWORD, pwStreamNum: *mut WORD) -> HRESULT;
-            fn SetStreamsSelected(&self, cStreamCount: WORD, #[in] pwStreamNumbers: *mut WORD, #[in] pSelections: *mut WMT_STREAM_SELECTION) -> HRESULT;
+            fn SetStreamsSelected(&self, cStreamCount: WORD, pwStreamNumbers: *const WORD, pSelections: *const WMT_STREAM_SELECTION) -> HRESULT;
             fn GetStreamSelected(&self, wStreamNum: WORD, pSelection: *mut WMT_STREAM_SELECTION) -> HRESULT;
             fn SetReadStreamSamples(&self, wStreamNum: WORD, fCompressed: BOOL) -> HRESULT;
             fn GetReadStreamSamples(&self, wStreamNum: WORD, pfCompressed: *mut BOOL) -> HRESULT;
-            fn GetOutputSetting(&self, dwOutputNum: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn SetOutputSetting(&self, dwOutputNum: DWORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn GetOutputSetting(&self, dwOutputNum: DWORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn SetOutputSetting(&self, dwOutputNum: DWORD, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
             fn GetOutputCount(&self, pcOutputs: *mut DWORD) -> HRESULT;
             fn GetOutputProps(&self, dwOutputNum: DWORD, ppOutput: *mut IWMOutputMediaProps) -> HRESULT;
             fn SetOutputProps(&self, dwOutputNum: DWORD, pOutput: IWMOutputMediaProps) -> HRESULT;
@@ -634,7 +634,7 @@ mod Windows {
         }
         #[guid(0xfaed3d21_1b6b_4af7_8cb6_3e189bbc187b)]
         interface IWMSyncReader2: IWMSyncReader {
-            fn SetRangeByTimecode(&self, wStreamNum: WORD, #[in] pStart: *mut WMT_TIMECODE_EXTENSION_DATA, #[in] pEnd: *mut WMT_TIMECODE_EXTENSION_DATA) -> HRESULT;
+            fn SetRangeByTimecode(&self, wStreamNum: WORD, pStart: *const WMT_TIMECODE_EXTENSION_DATA, pEnd: *const WMT_TIMECODE_EXTENSION_DATA) -> HRESULT;
             fn SetRangeByFrameEx(&self, wStreamNum: WORD, qwFrameNumber: QWORD, cFramesToRead: LONGLONG, pcnsStartTime: *mut QWORD) -> HRESULT;
             fn SetAllocateForOutput(&self, dwOutputNum: DWORD, pAllocator: IWMReaderAllocatorEx) -> HRESULT;
             fn GetAllocateForOutput(&self, dwOutputNum: DWORD, ppAllocator: *mut IWMReaderAllocatorEx) -> HRESULT;
@@ -685,8 +685,8 @@ mod Windows {
         }
         #[guid(0x962dc1ec_c046_4db8_9cc7_26ceae500817)]
         interface IWMWriterAdvanced2: IWMWriterAdvanced {
-            fn GetInputSetting(&self, dwInputNum: DWORD, pszName: LPCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
-            fn SetInputSetting(&self, dwInputNum: DWORD, pszName: LPCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
+            fn GetInputSetting(&self, dwInputNum: DWORD, pszName: PCWSTR, pType: *mut WMT_ATTR_DATATYPE, pValue: *mut BYTE, #[in] #[out] pcbLength: *mut WORD) -> HRESULT;
+            fn SetInputSetting(&self, dwInputNum: DWORD, pszName: PCWSTR, Type: WMT_ATTR_DATATYPE, pValue: *const BYTE, cbLength: WORD) -> HRESULT;
         }
         #[guid(0x2cd6492d_7c37_4e76_9d3b_59261183a22e)]
         interface IWMWriterAdvanced3: IWMWriterAdvanced2 {
@@ -713,7 +713,7 @@ mod Windows {
             fn GetAutoIndexing(&self, pfAutoIndexing: *mut BOOL) -> HRESULT;
             fn SetControlStream(&self, wStreamNumber: WORD, fShouldControlStartAndStop: BOOL) -> HRESULT;
             fn GetMode(&self, pdwFileSinkMode: *mut DWORD) -> HRESULT;
-            fn OnDataUnitEx(&self, #[in] pFileSinkDataUnit: *mut WMT_FILESINK_DATA_UNIT) -> HRESULT;
+            fn OnDataUnitEx(&self, pFileSinkDataUnit: *const WMT_FILESINK_DATA_UNIT) -> HRESULT;
             fn SetUnbufferedIO(&self, fUnbufferedIO: BOOL, fRestrictMemUsage: BOOL) -> HRESULT;
             fn GetUnbufferedIO(&self, pfUnbufferedIO: *mut BOOL) -> HRESULT;
             fn CompleteOperations(&self) -> HRESULT;
@@ -743,8 +743,8 @@ mod Windows {
         }
         #[guid(0xd9d6549d_a193_4f24_b308_03123d9b7f8d)]
         interface IWMWriterPostViewCallback: IWMStatusCallback {
-            fn OnPostViewSample(&self, wStreamNumber: WORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, dwFlags: DWORD, pSample: INSSBuffer, #[in] pvContext: *mut void) -> HRESULT;
-            fn AllocateForPostView(&self, wStreamNum: WORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, #[in] pvContext: *mut void) -> HRESULT;
+            fn OnPostViewSample(&self, wStreamNumber: WORD, cnsSampleTime: QWORD, cnsSampleDuration: QWORD, dwFlags: DWORD, pSample: INSSBuffer, pvContext: *const void) -> HRESULT;
+            fn AllocateForPostView(&self, wStreamNum: WORD, cbBuffer: DWORD, ppBuffer: *mut INSSBuffer, pvContext: *const void) -> HRESULT;
         }
         #[guid(0xfc54a285_38c4_45b5_aa23_85b9f7cb424b)]
         interface IWMWriterPreprocess: IUnknown {
@@ -756,7 +756,7 @@ mod Windows {
         }
         #[guid(0xdc10e6a5_072c_467d_bf57_6330a9dde12a)]
         interface IWMWriterPushSink: IWMWriterSink {
-            fn Connect(&self, pwszURL: LPCWSTR, pwszTemplateURL: LPCWSTR, fAutoDestroy: BOOL) -> HRESULT;
+            fn Connect(&self, pwszURL: PCWSTR, pwszTemplateURL: PCWSTR, fAutoDestroy: BOOL) -> HRESULT;
             fn Disconnect(&self) -> HRESULT;
             fn EndSession(&self) -> HRESULT;
         }

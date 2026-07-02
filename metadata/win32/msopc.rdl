@@ -53,8 +53,8 @@ mod Windows {
         #[guid(0x6d0b4446_cd73_4ab3_94f4_8ccdf6116154)]
         interface IOpcFactory: IUnknown {
             fn CreatePackageRootUri(&self, #[retval] rootUri: *mut IOpcUri) -> HRESULT;
-            fn CreatePartUri(&self, pwzUri: LPCWSTR, #[retval] partUri: *mut IOpcPartUri) -> HRESULT;
-            fn CreateStreamOnFile(&self, filename: LPCWSTR, ioMode: OPC_STREAM_IO_MODE, securityAttributes: LPSECURITY_ATTRIBUTES, dwFlagsAndAttributes: DWORD, #[retval] stream: *mut IStream) -> HRESULT;
+            fn CreatePartUri(&self, pwzUri: PCWSTR, #[retval] partUri: *mut IOpcPartUri) -> HRESULT;
+            fn CreateStreamOnFile(&self, filename: PCWSTR, ioMode: OPC_STREAM_IO_MODE, securityAttributes: *const SECURITY_ATTRIBUTES, dwFlagsAndAttributes: DWORD, #[retval] stream: *mut IStream) -> HRESULT;
             fn CreatePackage(&self, #[retval] package: *mut IOpcPackage) -> HRESULT;
             fn ReadPackageFromStream(&self, stream: IStream, flags: OPC_READ_FLAGS, #[retval] package: *mut IOpcPackage) -> HRESULT;
             fn WritePackageToStream(&self, package: IOpcPackage, flags: OPC_WRITE_FLAGS, stream: IStream) -> HRESULT;
@@ -83,7 +83,7 @@ mod Windows {
         #[guid(0x42195949_3b79_4fc8_89c6_fc7fb979ee73)]
         interface IOpcPartSet: IUnknown {
             fn GetPart(&self, name: IOpcPartUri, #[retval] part: *mut IOpcPart) -> HRESULT;
-            fn CreatePart(&self, name: IOpcPartUri, contentType: LPCWSTR, compressionOptions: OPC_COMPRESSION_OPTIONS, #[retval] part: *mut IOpcPart) -> HRESULT;
+            fn CreatePart(&self, name: IOpcPartUri, contentType: PCWSTR, compressionOptions: OPC_COMPRESSION_OPTIONS, #[retval] part: *mut IOpcPart) -> HRESULT;
             fn DeletePart(&self, name: IOpcPartUri) -> HRESULT;
             fn PartExists(&self, name: IOpcPartUri, #[retval] partExists: *mut BOOL) -> HRESULT;
             fn GetEnumerator(&self, #[retval] partEnumerator: *mut IOpcPartEnumerator) -> HRESULT;
@@ -123,18 +123,18 @@ mod Windows {
         }
         #[guid(0x6e34c269_a4d3_47c0_b5c4_87ff2b3b6136)]
         interface IOpcRelationshipSelectorSet: IUnknown {
-            fn Create(&self, selector: OPC_RELATIONSHIP_SELECTOR, selectionCriterion: LPCWSTR, #[retval] relationshipSelector: *mut IOpcRelationshipSelector) -> HRESULT;
+            fn Create(&self, selector: OPC_RELATIONSHIP_SELECTOR, selectionCriterion: PCWSTR, #[retval] relationshipSelector: *mut IOpcRelationshipSelector) -> HRESULT;
             fn Delete(&self, relationshipSelector: IOpcRelationshipSelector) -> HRESULT;
             fn GetEnumerator(&self, #[retval] relationshipSelectorEnumerator: *mut IOpcRelationshipSelectorEnumerator) -> HRESULT;
         }
         #[guid(0x42195949_3b79_4fc8_89c6_fc7fb979ee74)]
         interface IOpcRelationshipSet: IUnknown {
-            fn GetRelationship(&self, relationshipIdentifier: LPCWSTR, #[retval] relationship: *mut IOpcRelationship) -> HRESULT;
-            fn CreateRelationship(&self, relationshipIdentifier: LPCWSTR, relationshipType: LPCWSTR, targetUri: IUri, targetMode: OPC_URI_TARGET_MODE, #[retval] relationship: *mut IOpcRelationship) -> HRESULT;
-            fn DeleteRelationship(&self, relationshipIdentifier: LPCWSTR) -> HRESULT;
-            fn RelationshipExists(&self, relationshipIdentifier: LPCWSTR, #[retval] relationshipExists: *mut BOOL) -> HRESULT;
+            fn GetRelationship(&self, relationshipIdentifier: PCWSTR, #[retval] relationship: *mut IOpcRelationship) -> HRESULT;
+            fn CreateRelationship(&self, relationshipIdentifier: PCWSTR, relationshipType: PCWSTR, targetUri: IUri, targetMode: OPC_URI_TARGET_MODE, #[retval] relationship: *mut IOpcRelationship) -> HRESULT;
+            fn DeleteRelationship(&self, relationshipIdentifier: PCWSTR) -> HRESULT;
+            fn RelationshipExists(&self, relationshipIdentifier: PCWSTR, #[retval] relationshipExists: *mut BOOL) -> HRESULT;
             fn GetEnumerator(&self, #[retval] relationshipEnumerator: *mut IOpcRelationshipEnumerator) -> HRESULT;
-            fn GetEnumeratorForType(&self, relationshipType: LPCWSTR, #[retval] relationshipEnumerator: *mut IOpcRelationshipEnumerator) -> HRESULT;
+            fn GetEnumeratorForType(&self, relationshipType: PCWSTR, #[retval] relationshipEnumerator: *mut IOpcRelationshipEnumerator) -> HRESULT;
             fn GetRelationshipsContentStream(&self, #[retval] contents: *mut IStream) -> HRESULT;
         }
         #[guid(0x5d77a19e_62c1_44e7_becd_45da5ae51a56)]
@@ -171,7 +171,7 @@ mod Windows {
         }
         #[guid(0x6c9fe28c_ecd9_4b22_9d36_7fdde670fec0)]
         interface IOpcSignaturePartReferenceSet: IUnknown {
-            fn Create(&self, partUri: IOpcPartUri, digestMethod: LPCWSTR, transformMethod: OPC_CANONICALIZATION_METHOD, #[retval] partReference: *mut IOpcSignaturePartReference) -> HRESULT;
+            fn Create(&self, partUri: IOpcPartUri, digestMethod: PCWSTR, transformMethod: OPC_CANONICALIZATION_METHOD, #[retval] partReference: *mut IOpcSignaturePartReference) -> HRESULT;
             fn Delete(&self, partReference: IOpcSignaturePartReference) -> HRESULT;
             fn GetEnumerator(&self, #[retval] partReferenceEnumerator: *mut IOpcSignaturePartReferenceEnumerator) -> HRESULT;
         }
@@ -193,7 +193,7 @@ mod Windows {
         }
         #[guid(0xf3b02d31_ab12_42dd_9e2f_2b16761c3c1e)]
         interface IOpcSignatureReferenceSet: IUnknown {
-            fn Create(&self, referenceUri: IUri, referenceId: LPCWSTR, r#type: LPCWSTR, digestMethod: LPCWSTR, transformMethod: OPC_CANONICALIZATION_METHOD, #[retval] reference: *mut IOpcSignatureReference) -> HRESULT;
+            fn Create(&self, referenceUri: IUri, referenceId: PCWSTR, r#type: PCWSTR, digestMethod: PCWSTR, transformMethod: OPC_CANONICALIZATION_METHOD, #[retval] reference: *mut IOpcSignatureReference) -> HRESULT;
             fn Delete(&self, reference: IOpcSignatureReference) -> HRESULT;
             fn GetEnumerator(&self, #[retval] referenceEnumerator: *mut IOpcSignatureReferenceEnumerator) -> HRESULT;
         }
@@ -215,7 +215,7 @@ mod Windows {
         }
         #[guid(0x9f863ca5_3631_404c_828d_807e0715069b)]
         interface IOpcSignatureRelationshipReferenceSet: IUnknown {
-            fn Create(&self, sourceUri: IOpcUri, digestMethod: LPCWSTR, relationshipSigningOption: OPC_RELATIONSHIPS_SIGNING_OPTION, selectorSet: IOpcRelationshipSelectorSet, transformMethod: OPC_CANONICALIZATION_METHOD, #[retval] relationshipReference: *mut IOpcSignatureRelationshipReference) -> HRESULT;
+            fn Create(&self, sourceUri: IOpcUri, digestMethod: PCWSTR, relationshipSigningOption: OPC_RELATIONSHIPS_SIGNING_OPTION, selectorSet: IOpcRelationshipSelectorSet, transformMethod: OPC_CANONICALIZATION_METHOD, #[retval] relationshipReference: *mut IOpcSignatureRelationshipReference) -> HRESULT;
             fn CreateRelationshipSelectorSet(&self, selectorSet: *mut IOpcRelationshipSelectorSet) -> HRESULT;
             fn Delete(&self, relationshipReference: IOpcSignatureRelationshipReference) -> HRESULT;
             fn GetEnumerator(&self, #[retval] relationshipReferenceEnumerator: *mut IOpcSignatureRelationshipReferenceEnumerator) -> HRESULT;
@@ -223,11 +223,11 @@ mod Windows {
         #[guid(0x50d2d6a5_7aeb_46c0_b241_43ab0e9b407e)]
         interface IOpcSigningOptions: IUnknown {
             fn GetSignatureId(&self, #[retval] signatureId: *mut LPWSTR) -> HRESULT;
-            fn SetSignatureId(&self, signatureId: LPCWSTR) -> HRESULT;
+            fn SetSignatureId(&self, signatureId: PCWSTR) -> HRESULT;
             fn GetSignatureMethod(&self, #[retval] signatureMethod: *mut LPWSTR) -> HRESULT;
-            fn SetSignatureMethod(&self, signatureMethod: LPCWSTR) -> HRESULT;
+            fn SetSignatureMethod(&self, signatureMethod: PCWSTR) -> HRESULT;
             fn GetDefaultDigestMethod(&self, #[retval] digestMethod: *mut LPWSTR) -> HRESULT;
-            fn SetDefaultDigestMethod(&self, digestMethod: LPCWSTR) -> HRESULT;
+            fn SetDefaultDigestMethod(&self, digestMethod: PCWSTR) -> HRESULT;
             fn GetCertificateEmbeddingOption(&self, #[retval] embeddingOption: *mut OPC_CERTIFICATE_EMBEDDING_OPTION) -> HRESULT;
             fn SetCertificateEmbeddingOption(&self, embeddingOption: OPC_CERTIFICATE_EMBEDDING_OPTION) -> HRESULT;
             fn GetTimeFormat(&self, #[retval] timeFormat: *mut OPC_SIGNATURE_TIME_FORMAT) -> HRESULT;

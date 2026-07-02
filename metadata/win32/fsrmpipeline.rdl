@@ -28,7 +28,7 @@ mod Windows {
             #[special]
             fn get_ClassificationReportFormats(&self, #[retval] formats: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_ClassificationReportFormats(&self, #[in] formats: *mut SAFEARRAY) -> HRESULT;
+            fn put_ClassificationReportFormats(&self, formats: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_Logging(&self, #[retval] logging: *mut i32) -> HRESULT;
             #[special]
@@ -36,7 +36,7 @@ mod Windows {
             #[special]
             fn get_ClassificationReportMailTo(&self, #[retval] mailTo: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ClassificationReportMailTo(&self, mailTo: BSTR) -> HRESULT;
+            fn put_ClassificationReportMailTo(&self, mailTo: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ClassificationReportEnabled(&self, #[retval] reportEnabled: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -49,24 +49,24 @@ mod Windows {
             fn get_ClassificationRunningStatus(&self, #[retval] runningStatus: *mut FsrmReportRunningStatus) -> HRESULT;
             fn EnumPropertyDefinitions(&self, options: FsrmEnumOptions, #[retval] propertyDefinitions: *mut IFsrmCollection) -> HRESULT;
             fn CreatePropertyDefinition(&self, #[retval] propertyDefinition: *mut IFsrmPropertyDefinition) -> HRESULT;
-            fn GetPropertyDefinition(&self, propertyName: BSTR, #[retval] propertyDefinition: *mut IFsrmPropertyDefinition) -> HRESULT;
+            fn GetPropertyDefinition(&self, propertyName: *const OLECHAR, #[retval] propertyDefinition: *mut IFsrmPropertyDefinition) -> HRESULT;
             fn EnumRules(&self, ruleType: FsrmRuleType, options: FsrmEnumOptions, #[retval] Rules: *mut IFsrmCollection) -> HRESULT;
             fn CreateRule(&self, ruleType: FsrmRuleType, #[retval] Rule: *mut IFsrmRule) -> HRESULT;
-            fn GetRule(&self, ruleName: BSTR, ruleType: FsrmRuleType, #[retval] Rule: *mut IFsrmRule) -> HRESULT;
+            fn GetRule(&self, ruleName: *const OLECHAR, ruleType: FsrmRuleType, #[retval] Rule: *mut IFsrmRule) -> HRESULT;
             fn EnumModuleDefinitions(&self, moduleType: FsrmPipelineModuleType, options: FsrmEnumOptions, #[retval] moduleDefinitions: *mut IFsrmCollection) -> HRESULT;
             fn CreateModuleDefinition(&self, moduleType: FsrmPipelineModuleType, #[retval] moduleDefinition: *mut IFsrmPipelineModuleDefinition) -> HRESULT;
-            fn GetModuleDefinition(&self, moduleName: BSTR, moduleType: FsrmPipelineModuleType, #[retval] moduleDefinition: *mut IFsrmPipelineModuleDefinition) -> HRESULT;
-            fn RunClassification(&self, context: FsrmReportGenerationContext, reserved: BSTR) -> HRESULT;
+            fn GetModuleDefinition(&self, moduleName: *const OLECHAR, moduleType: FsrmPipelineModuleType, #[retval] moduleDefinition: *mut IFsrmPipelineModuleDefinition) -> HRESULT;
+            fn RunClassification(&self, context: FsrmReportGenerationContext, reserved: *const OLECHAR) -> HRESULT;
             fn WaitForClassificationCompletion(&self, waitSeconds: i32, #[retval] completed: *mut VARIANT_BOOL) -> HRESULT;
             fn CancelClassification(&self) -> HRESULT;
-            fn EnumFileProperties(&self, filePath: BSTR, options: FsrmGetFilePropertyOptions, #[retval] fileProperties: *mut IFsrmCollection) -> HRESULT;
-            fn GetFileProperty(&self, filePath: BSTR, propertyName: BSTR, options: FsrmGetFilePropertyOptions, #[retval] property: *mut IFsrmProperty) -> HRESULT;
-            fn SetFileProperty(&self, filePath: BSTR, propertyName: BSTR, propertyValue: BSTR) -> HRESULT;
-            fn ClearFileProperty(&self, filePath: BSTR, property: BSTR) -> HRESULT;
+            fn EnumFileProperties(&self, filePath: *const OLECHAR, options: FsrmGetFilePropertyOptions, #[retval] fileProperties: *mut IFsrmCollection) -> HRESULT;
+            fn GetFileProperty(&self, filePath: *const OLECHAR, propertyName: *const OLECHAR, options: FsrmGetFilePropertyOptions, #[retval] property: *mut IFsrmProperty) -> HRESULT;
+            fn SetFileProperty(&self, filePath: *const OLECHAR, propertyName: *const OLECHAR, propertyValue: *const OLECHAR) -> HRESULT;
+            fn ClearFileProperty(&self, filePath: *const OLECHAR, property: *const OLECHAR) -> HRESULT;
         }
         #[guid(0x0004c1c9_127e_4765_ba07_6a3147bca112)]
         interface IFsrmClassificationManager2: IFsrmClassificationManager {
-            fn ClassifyFiles(&self, #[in] filePaths: *mut SAFEARRAY, #[in] propertyNames: *mut SAFEARRAY, #[in] propertyValues: *mut SAFEARRAY, options: FsrmGetFilePropertyOptions) -> HRESULT;
+            fn ClassifyFiles(&self, filePaths: *const SAFEARRAY, propertyNames: *const SAFEARRAY, propertyValues: *const SAFEARRAY, options: FsrmGetFilePropertyOptions) -> HRESULT;
         }
         #[guid(0xafc052c2_5315_45ab_841b_c6db0e120148)]
         interface IFsrmClassificationRule: IFsrmRule {
@@ -77,22 +77,22 @@ mod Windows {
             #[special]
             fn get_PropertyAffected(&self, #[retval] property: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PropertyAffected(&self, property: BSTR) -> HRESULT;
+            fn put_PropertyAffected(&self, property: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Value(&self, #[retval] value: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Value(&self, value: BSTR) -> HRESULT;
+            fn put_Value(&self, value: *const OLECHAR) -> HRESULT;
         }
         #[guid(0xbb36ea26_6318_4b8c_8592_f72dd602e7a5)]
         interface IFsrmClassifierModuleDefinition: IFsrmPipelineModuleDefinition {
             #[special]
             fn get_PropertiesAffected(&self, #[retval] propertiesAffected: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_PropertiesAffected(&self, #[in] propertiesAffected: *mut SAFEARRAY) -> HRESULT;
+            fn put_PropertiesAffected(&self, propertiesAffected: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_PropertiesUsed(&self, #[retval] propertiesUsed: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_PropertiesUsed(&self, #[in] propertiesUsed: *mut SAFEARRAY) -> HRESULT;
+            fn put_PropertiesUsed(&self, propertiesUsed: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_NeedsExplicitValue(&self, #[retval] needsExplicitValue: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -103,9 +103,9 @@ mod Windows {
             #[special]
             fn get_LastModified(&self, #[retval] lastModified: *mut VARIANT) -> HRESULT;
             fn UseRulesAndDefinitions(&self, rules: IFsrmCollection, propertyDefinitions: IFsrmCollection) -> HRESULT;
-            fn OnBeginFile(&self, propertyBag: IFsrmPropertyBag, #[in] arrayRuleIds: *mut SAFEARRAY) -> HRESULT;
-            fn DoesPropertyValueApply(&self, property: BSTR, value: BSTR, applyValue: *mut VARIANT_BOOL, idRule: FSRM_OBJECT_ID, idPropDef: FSRM_OBJECT_ID) -> HRESULT;
-            fn GetPropertyValueToApply(&self, property: BSTR, value: *mut BSTR, idRule: FSRM_OBJECT_ID, idPropDef: FSRM_OBJECT_ID) -> HRESULT;
+            fn OnBeginFile(&self, propertyBag: IFsrmPropertyBag, arrayRuleIds: *const SAFEARRAY) -> HRESULT;
+            fn DoesPropertyValueApply(&self, property: *const OLECHAR, value: *const OLECHAR, applyValue: *mut VARIANT_BOOL, idRule: FSRM_OBJECT_ID, idPropDef: FSRM_OBJECT_ID) -> HRESULT;
+            fn GetPropertyValueToApply(&self, property: *const OLECHAR, value: *mut BSTR, idRule: FSRM_OBJECT_ID, idPropDef: FSRM_OBJECT_ID) -> HRESULT;
             fn OnEndFile(&self) -> HRESULT;
         }
         #[guid(0xc16014f3_9aa1_46b3_b0a7_ab146eb205f2)]
@@ -125,19 +125,19 @@ mod Windows {
             #[special]
             fn get_ModuleClsid(&self, #[retval] moduleClsid: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ModuleClsid(&self, moduleClsid: BSTR) -> HRESULT;
+            fn put_ModuleClsid(&self, moduleClsid: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Name(&self, #[retval] name: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Name(&self, name: BSTR) -> HRESULT;
+            fn put_Name(&self, name: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Company(&self, #[retval] company: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Company(&self, company: BSTR) -> HRESULT;
+            fn put_Company(&self, company: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Version(&self, #[retval] version: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Version(&self, version: BSTR) -> HRESULT;
+            fn put_Version(&self, version: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_ModuleType(&self, #[retval] moduleType: *mut FsrmPipelineModuleType) -> HRESULT;
             #[special]
@@ -155,11 +155,11 @@ mod Windows {
             #[special]
             fn get_SupportedExtensions(&self, #[retval] supportedExtensions: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_SupportedExtensions(&self, #[in] supportedExtensions: *mut SAFEARRAY) -> HRESULT;
+            fn put_SupportedExtensions(&self, supportedExtensions: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_Parameters(&self, #[retval] parameters: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_Parameters(&self, #[in] parameters: *mut SAFEARRAY) -> HRESULT;
+            fn put_Parameters(&self, parameters: *const SAFEARRAY) -> HRESULT;
         }
         #[guid(0xb7907906_2b02_4cb5_84a9_fdf54613d6cd)]
         interface IFsrmPipelineModuleImplementation: IDispatch {
@@ -213,9 +213,9 @@ mod Windows {
             fn get_Messages(&self, #[retval] messages: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
             fn get_PropertyBagFlags(&self, #[retval] flags: *mut u32) -> HRESULT;
-            fn GetFileProperty(&self, name: BSTR, #[retval] fileProperty: *mut IFsrmProperty) -> HRESULT;
-            fn SetFileProperty(&self, name: BSTR, value: BSTR) -> HRESULT;
-            fn AddMessage(&self, message: BSTR) -> HRESULT;
+            fn GetFileProperty(&self, name: *const OLECHAR, #[retval] fileProperty: *mut IFsrmProperty) -> HRESULT;
+            fn SetFileProperty(&self, name: *const OLECHAR, value: *const OLECHAR) -> HRESULT;
+            fn AddMessage(&self, message: *const OLECHAR) -> HRESULT;
             fn GetFileStreamInterface(&self, accessMode: FsrmFileStreamingMode, interfaceType: FsrmFileStreamingInterfaceType, #[retval] pStreamInterface: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x0e46bdbd_2402_4fed_9c30_9266e6eb2cc9)]
@@ -228,7 +228,7 @@ mod Windows {
             #[special]
             fn get_Name(&self, #[retval] name: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Name(&self, name: BSTR) -> HRESULT;
+            fn put_Name(&self, name: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_Type(&self, #[retval] r#type: *mut FsrmPropertyDefinitionType) -> HRESULT;
             #[special]
@@ -236,15 +236,15 @@ mod Windows {
             #[special]
             fn get_PossibleValues(&self, #[retval] possibleValues: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_PossibleValues(&self, #[in] possibleValues: *mut SAFEARRAY) -> HRESULT;
+            fn put_PossibleValues(&self, possibleValues: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_ValueDescriptions(&self, #[retval] valueDescriptions: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_ValueDescriptions(&self, #[in] valueDescriptions: *mut SAFEARRAY) -> HRESULT;
+            fn put_ValueDescriptions(&self, valueDescriptions: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_Parameters(&self, #[retval] parameters: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_Parameters(&self, #[in] parameters: *mut SAFEARRAY) -> HRESULT;
+            fn put_Parameters(&self, parameters: *const SAFEARRAY) -> HRESULT;
         }
         #[guid(0x47782152_d16c_4229_b4e1_0ddfe308b9f6)]
         interface IFsrmPropertyDefinition2: IFsrmPropertyDefinition {
@@ -253,7 +253,7 @@ mod Windows {
             #[special]
             fn get_DisplayName(&self, #[retval] name: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DisplayName(&self, name: BSTR) -> HRESULT;
+            fn put_DisplayName(&self, name: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_AppliesTo(&self, #[retval] appliesTo: *mut i32) -> HRESULT;
             #[special]
@@ -275,17 +275,17 @@ mod Windows {
             #[special]
             fn get_Name(&self, #[retval] name: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Name(&self, name: BSTR) -> HRESULT;
+            fn put_Name(&self, name: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_RuleType(&self, #[retval] ruleType: *mut FsrmRuleType) -> HRESULT;
             #[special]
             fn get_ModuleDefinitionName(&self, #[retval] moduleDefinitionName: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ModuleDefinitionName(&self, moduleDefinitionName: BSTR) -> HRESULT;
+            fn put_ModuleDefinitionName(&self, moduleDefinitionName: *const OLECHAR) -> HRESULT;
             #[special]
             fn get_NamespaceRoots(&self, #[retval] namespaceRoots: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_NamespaceRoots(&self, #[in] namespaceRoots: *mut SAFEARRAY) -> HRESULT;
+            fn put_NamespaceRoots(&self, namespaceRoots: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_RuleFlags(&self, #[retval] ruleFlags: *mut i32) -> HRESULT;
             #[special]
@@ -293,7 +293,7 @@ mod Windows {
             #[special]
             fn get_Parameters(&self, #[retval] parameters: *mut *mut SAFEARRAY) -> HRESULT;
             #[special]
-            fn put_Parameters(&self, #[in] parameters: *mut SAFEARRAY) -> HRESULT;
+            fn put_Parameters(&self, parameters: *const SAFEARRAY) -> HRESULT;
             #[special]
             fn get_LastModified(&self, #[retval] lastModified: *mut VARIANT) -> HRESULT;
         }

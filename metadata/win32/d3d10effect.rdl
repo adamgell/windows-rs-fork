@@ -2,17 +2,17 @@
 mod Windows {
     mod Win32 {
         #[library("d3d10.dll")]
-        extern fn D3D10CompileEffectFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] pData: *mut void, DataLength: SIZE_T, pSrcFileName: LPCSTR, #[opt] pDefines: *const D3D10_SHADER_MACRO, #[opt] pInclude: ID3D10Include, HLSLFlags: UINT, FXFlags: UINT, ppCompiledEffect: *mut ID3D10Blob, #[opt] ppErrors: *mut ID3D10Blob) -> HRESULT;
+        extern fn D3D10CompileEffectFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void, DataLength: SIZE_T, pSrcFileName: PCSTR, #[opt] pDefines: *const D3D10_SHADER_MACRO, #[opt] pInclude: ID3D10Include, HLSLFlags: UINT, FXFlags: UINT, ppCompiledEffect: *mut ID3D10Blob, #[opt] ppErrors: *mut ID3D10Blob) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10CreateEffectFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] pData: *mut void, DataLength: SIZE_T, FXFlags: UINT, pDevice: ID3D10Device, #[opt] pEffectPool: ID3D10EffectPool, ppEffect: *mut ID3D10Effect) -> HRESULT;
+        extern fn D3D10CreateEffectFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void, DataLength: SIZE_T, FXFlags: UINT, pDevice: ID3D10Device, #[opt] pEffectPool: ID3D10EffectPool, ppEffect: *mut ID3D10Effect) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10CreateEffectPoolFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] pData: *mut void, DataLength: SIZE_T, FXFlags: UINT, pDevice: ID3D10Device, ppEffectPool: *mut ID3D10EffectPool) -> HRESULT;
+        extern fn D3D10CreateEffectPoolFromMemory(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void, DataLength: SIZE_T, FXFlags: UINT, pDevice: ID3D10Device, ppEffectPool: *mut ID3D10EffectPool) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10CreateStateBlock(pDevice: ID3D10Device, #[in] pStateBlockMask: *mut D3D10_STATE_BLOCK_MASK, ppStateBlock: *mut ID3D10StateBlock) -> HRESULT;
+        extern fn D3D10CreateStateBlock(pDevice: ID3D10Device, pStateBlockMask: *const D3D10_STATE_BLOCK_MASK, ppStateBlock: *mut ID3D10StateBlock) -> HRESULT;
         #[library("d3d10.dll")]
         extern fn D3D10DisassembleEffect(pEffect: ID3D10Effect, EnableColorCode: BOOL, ppDisassembly: *mut ID3D10Blob) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10StateBlockMaskDifference(#[in] pA: *mut D3D10_STATE_BLOCK_MASK, #[in] pB: *mut D3D10_STATE_BLOCK_MASK, pResult: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
+        extern fn D3D10StateBlockMaskDifference(pA: *const D3D10_STATE_BLOCK_MASK, pB: *const D3D10_STATE_BLOCK_MASK, pResult: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
         #[library("d3d10.dll")]
         extern fn D3D10StateBlockMaskDisableAll(pMask: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
         #[library("d3d10.dll")]
@@ -22,11 +22,11 @@ mod Windows {
         #[library("d3d10.dll")]
         extern fn D3D10StateBlockMaskEnableCapture(#[in] #[out] pMask: *mut D3D10_STATE_BLOCK_MASK, StateType: D3D10_DEVICE_STATE_TYPES, RangeStart: UINT, RangeLength: UINT) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10StateBlockMaskGetSetting(#[in] pMask: *mut D3D10_STATE_BLOCK_MASK, StateType: D3D10_DEVICE_STATE_TYPES, Entry: UINT) -> BOOL;
+        extern fn D3D10StateBlockMaskGetSetting(pMask: *const D3D10_STATE_BLOCK_MASK, StateType: D3D10_DEVICE_STATE_TYPES, Entry: UINT) -> BOOL;
         #[library("d3d10.dll")]
-        extern fn D3D10StateBlockMaskIntersect(#[in] pA: *mut D3D10_STATE_BLOCK_MASK, #[in] pB: *mut D3D10_STATE_BLOCK_MASK, pResult: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
+        extern fn D3D10StateBlockMaskIntersect(pA: *const D3D10_STATE_BLOCK_MASK, pB: *const D3D10_STATE_BLOCK_MASK, pResult: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
         #[library("d3d10.dll")]
-        extern fn D3D10StateBlockMaskUnion(#[in] pA: *mut D3D10_STATE_BLOCK_MASK, #[in] pB: *mut D3D10_STATE_BLOCK_MASK, pResult: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
+        extern fn D3D10StateBlockMaskUnion(pA: *const D3D10_STATE_BLOCK_MASK, pB: *const D3D10_STATE_BLOCK_MASK, pResult: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
         #[repr(i32)]
         enum D3D10_DEVICE_STATE_TYPES {
             D3D10_DST_SO_BUFFERS = 1,
@@ -151,12 +151,12 @@ mod Windows {
             fn GetDevice(&self, ppDevice: *mut ID3D10Device) -> HRESULT;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_DESC) -> HRESULT;
             fn GetConstantBufferByIndex(&self, Index: UINT) -> ID3D10EffectConstantBuffer;
-            fn GetConstantBufferByName(&self, Name: LPCSTR) -> ID3D10EffectConstantBuffer;
+            fn GetConstantBufferByName(&self, Name: PCSTR) -> ID3D10EffectConstantBuffer;
             fn GetVariableByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetVariableByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetVariableBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetVariableByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetVariableBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetTechniqueByIndex(&self, Index: UINT) -> ID3D10EffectTechnique;
-            fn GetTechniqueByName(&self, Name: LPCSTR) -> ID3D10EffectTechnique;
+            fn GetTechniqueByName(&self, Name: PCSTR) -> ID3D10EffectTechnique;
             fn Optimize(&self) -> HRESULT;
             fn IsOptimized(&self) -> BOOL;
         }
@@ -165,10 +165,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -184,7 +184,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetBlendState(&self, Index: UINT, ppBlendState: *mut ID3D10BlendState) -> HRESULT;
             fn GetBackingStore(&self, Index: UINT, pBlendDesc: *mut D3D10_BLEND_DESC) -> HRESULT;
@@ -194,10 +194,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -213,7 +213,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetConstantBuffer(&self, #[opt] pConstantBuffer: ID3D10Buffer) -> HRESULT;
             fn GetConstantBuffer(&self, ppConstantBuffer: *mut ID3D10Buffer) -> HRESULT;
@@ -225,10 +225,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -244,7 +244,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetDepthStencilState(&self, Index: UINT, ppDepthStencilState: *mut ID3D10DepthStencilState) -> HRESULT;
             fn GetBackingStore(&self, Index: UINT, pDepthStencilDesc: *mut D3D10_DEPTH_STENCIL_DESC) -> HRESULT;
@@ -255,10 +255,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -274,11 +274,11 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetDepthStencil(&self, #[opt] pResource: ID3D10DepthStencilView) -> HRESULT;
             fn GetDepthStencil(&self, ppResource: *mut ID3D10DepthStencilView) -> HRESULT;
-            fn SetDepthStencilArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] ppResources: *mut ID3D10DepthStencilView, Offset: UINT, Count: UINT) -> HRESULT;
+            fn SetDepthStencilArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *const ID3D10DepthStencilView, Offset: UINT, Count: UINT) -> HRESULT;
             fn GetDepthStencilArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *mut ID3D10DepthStencilView, Offset: UINT, Count: UINT) -> HRESULT;
         }
         #[guid(0x50666c24_b82f_4eed_a172_5b6e7e8522e0)]
@@ -287,10 +287,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -306,7 +306,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetMatrix(&self, pData: *mut f32) -> HRESULT;
             fn GetMatrix(&self, pData: *mut f32) -> HRESULT;
@@ -325,7 +325,7 @@ mod Windows {
             fn GetGeometryShaderDesc(&self, pDesc: *mut D3D10_PASS_SHADER_DESC) -> HRESULT;
             fn GetPixelShaderDesc(&self, pDesc: *mut D3D10_PASS_SHADER_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn Apply(&self, Flags: UINT) -> HRESULT;
             fn ComputeStateBlockMask(&self, pStateBlockMask: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
         }
@@ -341,10 +341,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -360,7 +360,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRasterizerState(&self, Index: UINT, ppRasterizerState: *mut ID3D10RasterizerState) -> HRESULT;
             fn GetBackingStore(&self, Index: UINT, pRasterizerDesc: *mut D3D10_RASTERIZER_DESC) -> HRESULT;
@@ -371,10 +371,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -390,11 +390,11 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetRenderTarget(&self, #[opt] pResource: ID3D10RenderTargetView) -> HRESULT;
             fn GetRenderTarget(&self, ppResource: *mut ID3D10RenderTargetView) -> HRESULT;
-            fn SetRenderTargetArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] ppResources: *mut ID3D10RenderTargetView, Offset: UINT, Count: UINT) -> HRESULT;
+            fn SetRenderTargetArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *const ID3D10RenderTargetView, Offset: UINT, Count: UINT) -> HRESULT;
             fn GetRenderTargetArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *mut ID3D10RenderTargetView, Offset: UINT, Count: UINT) -> HRESULT;
         }
         #[guid(0x6530d5c7_07e9_4271_a418_e7ce4bd1e480)]
@@ -402,10 +402,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -421,7 +421,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetSampler(&self, Index: UINT, ppSampler: *mut ID3D10SamplerState) -> HRESULT;
             fn GetBackingStore(&self, Index: UINT, pSamplerDesc: *mut D3D10_SAMPLER_DESC) -> HRESULT;
@@ -432,10 +432,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -451,19 +451,19 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetFloat(&self, Value: f32) -> HRESULT;
             fn GetFloat(&self, pValue: *mut f32) -> HRESULT;
-            fn SetFloatArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] pData: *mut f32, Offset: UINT, Count: UINT) -> HRESULT;
+            fn SetFloatArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pData: *const f32, Offset: UINT, Count: UINT) -> HRESULT;
             fn GetFloatArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pData: *mut f32, Offset: UINT, Count: UINT) -> HRESULT;
             fn SetInt(&self, Value: i32) -> HRESULT;
             fn GetInt(&self, pValue: *mut i32) -> HRESULT;
-            fn SetIntArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] pData: *mut i32, Offset: UINT, Count: UINT) -> HRESULT;
+            fn SetIntArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pData: *const i32, Offset: UINT, Count: UINT) -> HRESULT;
             fn GetIntArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pData: *mut i32, Offset: UINT, Count: UINT) -> HRESULT;
             fn SetBool(&self, Value: BOOL) -> HRESULT;
             fn GetBool(&self, pValue: *mut BOOL) -> HRESULT;
-            fn SetBoolArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] pData: *mut BOOL, Offset: UINT, Count: UINT) -> HRESULT;
+            fn SetBoolArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pData: *const BOOL, Offset: UINT, Count: UINT) -> HRESULT;
             fn GetBoolArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pData: *mut BOOL, Offset: UINT, Count: UINT) -> HRESULT;
         }
         #[guid(0xc0a7157b_d872_4b1d_8073_efc2acd4b1fc)]
@@ -472,10 +472,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -491,11 +491,11 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetResource(&self, #[opt] pResource: ID3D10ShaderResourceView) -> HRESULT;
             fn GetResource(&self, ppResource: *mut ID3D10ShaderResourceView) -> HRESULT;
-            fn SetResourceArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] ppResources: *mut ID3D10ShaderResourceView, Offset: UINT, Count: UINT) -> HRESULT;
+            fn SetResourceArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *const ID3D10ShaderResourceView, Offset: UINT, Count: UINT) -> HRESULT;
             fn GetResourceArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *mut ID3D10ShaderResourceView, Offset: UINT, Count: UINT) -> HRESULT;
         }
         #[guid(0x80849279_c799_4797_8c33_0407a07d9e06)]
@@ -503,10 +503,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -522,7 +522,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetShaderDesc(&self, ShaderIndex: UINT, pDesc: *mut D3D10_EFFECT_SHADER_DESC) -> HRESULT;
             fn GetVertexShader(&self, ShaderIndex: UINT, ppVS: *mut *mut ID3D10VertexShader) -> HRESULT;
@@ -537,10 +537,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -556,7 +556,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetString(&self, ppString: *mut LPCSTR) -> HRESULT;
             fn GetStringArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppStrings: *mut LPCSTR, Offset: UINT, Count: UINT) -> HRESULT;
@@ -566,9 +566,9 @@ mod Windows {
             fn IsValid(&self) -> BOOL;
             fn GetDesc(&self, pDesc: *mut D3D10_TECHNIQUE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetPassByIndex(&self, Index: UINT) -> ID3D10EffectPass;
-            fn GetPassByName(&self, Name: LPCSTR) -> ID3D10EffectPass;
+            fn GetPassByName(&self, Name: PCSTR) -> ID3D10EffectPass;
             fn ComputeStateBlockMask(&self, pStateBlockMask: *mut D3D10_STATE_BLOCK_MASK) -> HRESULT;
         }
         #[guid(0x4e9e1ddc_cd9d_4772_a837_00180b9b88fd)]
@@ -576,8 +576,8 @@ mod Windows {
             fn IsValid(&self) -> BOOL;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_TYPE_DESC) -> HRESULT;
             fn GetMemberTypeByIndex(&self, Index: UINT) -> ID3D10EffectType;
-            fn GetMemberTypeByName(&self, Name: LPCSTR) -> ID3D10EffectType;
-            fn GetMemberTypeBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectType;
+            fn GetMemberTypeByName(&self, Name: PCSTR) -> ID3D10EffectType;
+            fn GetMemberTypeBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectType;
             fn GetMemberName(&self, Index: UINT) -> LPCSTR;
             fn GetMemberSemantic(&self, Index: UINT) -> LPCSTR;
         }
@@ -587,10 +587,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -606,7 +606,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, Offset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, Offset: UINT, ByteCount: UINT) -> HRESULT;
         }
         #[guid(0x62b98c44_1f82_4c67_bcd0_72cf8f217e81)]
@@ -615,10 +615,10 @@ mod Windows {
             fn GetType(&self) -> ID3D10EffectType;
             fn GetDesc(&self, pDesc: *mut D3D10_EFFECT_VARIABLE_DESC) -> HRESULT;
             fn GetAnnotationByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetAnnotationByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
+            fn GetAnnotationByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
             fn GetMemberByIndex(&self, Index: UINT) -> ID3D10EffectVariable;
-            fn GetMemberByName(&self, Name: LPCSTR) -> ID3D10EffectVariable;
-            fn GetMemberBySemantic(&self, Semantic: LPCSTR) -> ID3D10EffectVariable;
+            fn GetMemberByName(&self, Name: PCSTR) -> ID3D10EffectVariable;
+            fn GetMemberBySemantic(&self, Semantic: PCSTR) -> ID3D10EffectVariable;
             fn GetElement(&self, Index: UINT) -> ID3D10EffectVariable;
             fn GetParentConstantBuffer(&self) -> ID3D10EffectConstantBuffer;
             fn AsScalar(&self) -> ID3D10EffectScalarVariable;
@@ -634,7 +634,7 @@ mod Windows {
             fn AsDepthStencil(&self) -> ID3D10EffectDepthStencilVariable;
             fn AsRasterizer(&self) -> ID3D10EffectRasterizerVariable;
             fn AsSampler(&self) -> ID3D10EffectSamplerVariable;
-            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] pData: *mut void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
+            fn SetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *const void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
             fn GetRawValue(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pData: *mut void, ByteOffset: UINT, ByteCount: UINT) -> HRESULT;
             fn SetBoolVector(&self, pData: *mut BOOL) -> HRESULT;
             fn SetIntVector(&self, pData: *mut i32) -> HRESULT;
