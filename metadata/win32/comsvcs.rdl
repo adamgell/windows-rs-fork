@@ -318,7 +318,7 @@ mod Windows {
         }
         #[guid(0x391ffbb9_a8ee_432a_abc8_baa238dab90f)]
         interface IAssemblyLocator: IDispatch {
-            fn GetModules(&self, applicationDir: *const OLECHAR, applicationName: *const OLECHAR, assemblyName: *const OLECHAR, #[retval] pModules: *mut *mut SAFEARRAY) -> HRESULT;
+            fn GetModules(&self, applicationDir: BSTR, applicationName: BSTR, assemblyName: BSTR, #[retval] pModules: *mut *mut SAFEARRAY) -> HRESULT;
         }
         #[guid(0xfe6777fb_a674_4177_8f32_6d707e113484)]
         interface IAsyncErrorNotify: IUnknown {
@@ -565,10 +565,10 @@ mod Windows {
         #[guid(0xd396da85_bf8f_11d1_bbae_00c04fc2fa5f)]
         interface IContextProperties: IUnknown {
             fn Count(&self, #[retval] plCount: *mut i32) -> HRESULT;
-            fn GetProperty(&self, name: *const OLECHAR, #[retval] pProperty: *mut VARIANT) -> HRESULT;
+            fn GetProperty(&self, name: BSTR, #[retval] pProperty: *mut VARIANT) -> HRESULT;
             fn EnumNames(&self, #[retval] ppenum: *mut IEnumNames) -> HRESULT;
-            fn SetProperty(&self, name: *const OLECHAR, property: VARIANT) -> HRESULT;
-            fn RemoveProperty(&self, name: *const OLECHAR) -> HRESULT;
+            fn SetProperty(&self, name: BSTR, property: VARIANT) -> HRESULT;
+            fn RemoveProperty(&self, name: BSTR) -> HRESULT;
         }
         #[guid(0xa7549a29_a7c4_42e1_8dc1_7e3d748dc24a)]
         interface IContextSecurityPerimeter: IUnknown {
@@ -588,7 +588,7 @@ mod Windows {
         }
         #[guid(0x455acf59_5345_11d2_99cf_00c04f797bc9)]
         interface ICreateWithTipTransactionEx: IUnknown {
-            fn CreateInstance(&self, bstrTipUrl: *const OLECHAR, rclsid: *const IID, riid: *const IID, #[retval] pObject: *mut *mut void) -> HRESULT;
+            fn CreateInstance(&self, bstrTipUrl: BSTR, rclsid: *const IID, riid: *const IID, #[retval] pObject: *mut *mut void) -> HRESULT;
         }
         #[guid(0x455acf57_5345_11d2_99cf_00c04f797bc9)]
         interface ICreateWithTransactionEx: IUnknown {
@@ -689,8 +689,8 @@ mod Windows {
         }
         #[guid(0x9a9f12b8_80af_47ab_a579_35ea57725370)]
         interface IEventServerTrace: IDispatch {
-            fn StartTraceGuid(&self, bstrguidEvent: *const OLECHAR, bstrguidFilter: *const OLECHAR, lPidFilter: LONG) -> HRESULT;
-            fn StopTraceGuid(&self, bstrguidEvent: *const OLECHAR, bstrguidFilter: *const OLECHAR, lPidFilter: LONG) -> HRESULT;
+            fn StartTraceGuid(&self, bstrguidEvent: BSTR, bstrguidFilter: BSTR, lPidFilter: LONG) -> HRESULT;
+            fn StopTraceGuid(&self, bstrguidEvent: BSTR, bstrguidFilter: BSTR, lPidFilter: LONG) -> HRESULT;
             fn EnumTraceGuid(&self, plCntGuids: *mut LONG, pbstrGuidList: *mut BSTR) -> HRESULT;
         }
         #[guid(0x507c3ac8_3e12_4cb0_9366_653d3e050638)]
@@ -706,7 +706,7 @@ mod Windows {
         #[guid(0x51372af4_cae7_11cf_be81_00aa00a2fa25)]
         interface IGetContextProperties: IUnknown {
             fn Count(&self, #[retval] plCount: *mut i32) -> HRESULT;
-            fn GetProperty(&self, name: *const OLECHAR, #[retval] pProperty: *mut VARIANT) -> HRESULT;
+            fn GetProperty(&self, name: BSTR, #[retval] pProperty: *mut VARIANT) -> HRESULT;
             fn EnumNames(&self, #[retval] ppenum: *mut IEnumNames) -> HRESULT;
         }
         #[guid(0xcafc823f_b441_11d1_b82b_0000f8757e2a)]
@@ -726,9 +726,9 @@ mod Windows {
         }
         #[guid(0x683130b4_2e50_11d2_98a5_00c04f8ee1c4)]
         interface ILBEvents: IUnknown {
-            fn TargetUp(&self, bstrServerName: *mut OLECHAR, bstrClsidEng: *mut OLECHAR) -> HRESULT;
-            fn TargetDown(&self, bstrServerName: *mut OLECHAR, bstrClsidEng: *mut OLECHAR) -> HRESULT;
-            fn EngineDefined(&self, bstrPropName: *mut OLECHAR, varPropValue: *mut VARIANT, bstrClsidEng: *mut OLECHAR) -> HRESULT;
+            fn TargetUp(&self, bstrServerName: BSTR, bstrClsidEng: BSTR) -> HRESULT;
+            fn TargetDown(&self, bstrServerName: BSTR, bstrClsidEng: BSTR) -> HRESULT;
+            fn EngineDefined(&self, bstrPropName: BSTR, varPropValue: *mut VARIANT, bstrClsidEng: BSTR) -> HRESULT;
         }
         #[guid(0x51372af0_cae7_11cf_be81_00aa00a2fa25)]
         interface IMTSActivity: IUnknown {
@@ -771,11 +771,11 @@ mod Windows {
             #[special]
             fn get_SourcePath(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SourcePath(&self, newVal: *const OLECHAR) -> HRESULT;
+            fn put_SourcePath(&self, newVal: BSTR) -> HRESULT;
             #[special]
             fn get_DestPath(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DestPath(&self, newVal: *const OLECHAR) -> HRESULT;
+            fn put_DestPath(&self, newVal: BSTR) -> HRESULT;
             #[special]
             fn get_CommitBatchSize(&self, #[retval] pVal: *mut i32) -> HRESULT;
             #[special]
@@ -793,7 +793,7 @@ mod Windows {
             #[special]
             fn get_Count(&self, #[retval] lCount: *mut i32) -> HRESULT;
             #[special]
-            fn get_Value(&self, sKey: *const OLECHAR, #[retval] pVal: *mut VARIANT) -> HRESULT;
+            fn get_Value(&self, sKey: BSTR, #[retval] pVal: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xbacedf4d_74ab_11d0_b162_00aa00ba3258)]
         interface IMtsEvents: IDispatch {
@@ -842,7 +842,7 @@ mod Windows {
             fn DisableCommit(&self) -> HRESULT;
             fn IsInTransaction(&self) -> BOOL;
             fn IsSecurityEnabled(&self) -> BOOL;
-            fn IsCallerInRole(&self, bstrRole: *const OLECHAR, #[retval] pfIsInRole: *mut BOOL) -> HRESULT;
+            fn IsCallerInRole(&self, bstrRole: BSTR, #[retval] pfIsInRole: *mut BOOL) -> HRESULT;
         }
         #[guid(0x51372afc_cae7_11cf_be81_00aa00a2fa25)]
         interface IObjectContextActivity: IUnknown {
@@ -879,7 +879,7 @@ mod Windows {
         }
         #[guid(0x0a469861_5a91_43a0_99b6_d5e179bb0631)]
         interface IPoolManager: IDispatch {
-            fn ShutdownPool(&self, CLSIDOrProgID: *const OLECHAR) -> HRESULT;
+            fn ShutdownPool(&self, CLSIDOrProgID: BSTR) -> HRESULT;
         }
         #[guid(0x1113f52d_dc7f_4943_aed6_88d04027e32a)]
         interface IProcessInitializer: IUnknown {
@@ -891,12 +891,12 @@ mod Windows {
             #[special]
             fn get_Count(&self, #[retval] plCount: *mut i32) -> HRESULT;
             #[special]
-            fn get_Item(&self, name: *const OLECHAR, #[retval] pItem: *mut VARIANT) -> HRESULT;
+            fn get_Item(&self, name: BSTR, #[retval] pItem: *mut VARIANT) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] ppEnum: *mut IUnknown) -> HRESULT;
-            fn IsCallerInRole(&self, bstrRole: *mut OLECHAR, #[retval] pfInRole: *mut VARIANT_BOOL) -> HRESULT;
+            fn IsCallerInRole(&self, bstrRole: BSTR, #[retval] pfInRole: *mut VARIANT_BOOL) -> HRESULT;
             fn IsSecurityEnabled(&self, #[retval] pfIsEnabled: *mut VARIANT_BOOL) -> HRESULT;
-            fn IsUserInRole(&self, pUser: *const VARIANT, bstrRole: *const OLECHAR, #[retval] pfInRole: *mut VARIANT_BOOL) -> HRESULT;
+            fn IsUserInRole(&self, pUser: *const VARIANT, bstrRole: BSTR, #[retval] pfInRole: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0xcafc823d_b441_11d1_b82b_0000f8757e2a)]
         interface ISecurityCallersColl: IDispatch {
@@ -912,7 +912,7 @@ mod Windows {
             #[special]
             fn get_Count(&self, #[retval] plCount: *mut i32) -> HRESULT;
             #[special]
-            fn get_Item(&self, name: *const OLECHAR, #[retval] pItem: *mut VARIANT) -> HRESULT;
+            fn get_Item(&self, name: BSTR, #[retval] pItem: *mut VARIANT) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] ppEnum: *mut IUnknown) -> HRESULT;
         }
@@ -1038,22 +1038,22 @@ mod Windows {
             fn CreatePropertyByPosition(&self, Index: i32, fExists: *mut VARIANT_BOOL, #[retval] ppProp: *mut ISharedProperty) -> HRESULT;
             #[special]
             fn get_PropertyByPosition(&self, Index: i32, #[retval] ppProperty: *mut ISharedProperty) -> HRESULT;
-            fn CreateProperty(&self, Name: *const OLECHAR, fExists: *mut VARIANT_BOOL, #[retval] ppProp: *mut ISharedProperty) -> HRESULT;
+            fn CreateProperty(&self, Name: BSTR, fExists: *mut VARIANT_BOOL, #[retval] ppProp: *mut ISharedProperty) -> HRESULT;
             #[special]
-            fn get_Property(&self, Name: *const OLECHAR, #[retval] ppProperty: *mut ISharedProperty) -> HRESULT;
+            fn get_Property(&self, Name: BSTR, #[retval] ppProperty: *mut ISharedProperty) -> HRESULT;
         }
         #[guid(0x2a005c0d_a5de_11cf_9e66_00aa00a3f464)]
         interface ISharedPropertyGroupManager: IDispatch {
-            fn CreatePropertyGroup(&self, Name: *const OLECHAR, #[in] #[out] dwIsoMode: *mut LONG, #[in] #[out] dwRelMode: *mut LONG, fExists: *mut VARIANT_BOOL, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
+            fn CreatePropertyGroup(&self, Name: BSTR, #[in] #[out] dwIsoMode: *mut LONG, #[in] #[out] dwRelMode: *mut LONG, fExists: *mut VARIANT_BOOL, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
             #[special]
-            fn get_Group(&self, Name: *const OLECHAR, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
+            fn get_Group(&self, Name: BSTR, #[retval] ppGroup: *mut ISharedPropertyGroup) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] retval: *mut IUnknown) -> HRESULT;
         }
         #[guid(0xd6d48a3c_d5c5_49e7_8c74_99e4889ed52f)]
         interface ISystemAppEventData: IUnknown {
             fn Startup(&self) -> HRESULT;
-            fn OnDataChanged(&self, dwPID: DWORD, dwMask: DWORD, dwNumberSinks: DWORD, bstrDwMethodMask: *const OLECHAR, dwReason: DWORD, u64TraceHandle: ULONG64) -> HRESULT;
+            fn OnDataChanged(&self, dwPID: DWORD, dwMask: DWORD, dwNumberSinks: DWORD, bstrDwMethodMask: BSTR, dwReason: DWORD, u64TraceHandle: ULONG64) -> HRESULT;
         }
         #[guid(0x51372af7_cae7_11cf_be81_00aa00a2fa25)]
         interface IThreadPoolKnobs: IUnknown {
@@ -1070,7 +1070,7 @@ mod Windows {
         }
         #[guid(0x7999fc21_d3c6_11cf_acab_00a024a55aef)]
         interface ITransactionContext: IDispatch {
-            fn CreateInstance(&self, pszProgId: *const OLECHAR, #[retval] pObject: *mut VARIANT) -> HRESULT;
+            fn CreateInstance(&self, pszProgId: BSTR, #[retval] pObject: *mut VARIANT) -> HRESULT;
             fn Commit(&self) -> HRESULT;
             fn Abort(&self) -> HRESULT;
         }
@@ -1140,18 +1140,18 @@ mod Windows {
         const MtsGrp: GUID = 0x4b2e958d_0393_11d1_b1ab_00aa00ba3258;
         #[guid(0x74c08646_cedb_11cf_8b49_00aa00b8a790)]
         interface ObjectContext: IDispatch {
-            fn CreateInstance(&self, bstrProgID: *const OLECHAR, #[retval] pObject: *mut VARIANT) -> HRESULT;
+            fn CreateInstance(&self, bstrProgID: BSTR, #[retval] pObject: *mut VARIANT) -> HRESULT;
             fn SetComplete(&self) -> HRESULT;
             fn SetAbort(&self) -> HRESULT;
             fn EnableCommit(&self) -> HRESULT;
             fn DisableCommit(&self) -> HRESULT;
             fn IsInTransaction(&self, #[retval] pbIsInTx: *mut VARIANT_BOOL) -> HRESULT;
             fn IsSecurityEnabled(&self, #[retval] pbIsEnabled: *mut VARIANT_BOOL) -> HRESULT;
-            fn IsCallerInRole(&self, bstrRole: *mut OLECHAR, #[retval] pbInRole: *mut VARIANT_BOOL) -> HRESULT;
+            fn IsCallerInRole(&self, bstrRole: BSTR, #[retval] pbInRole: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] plCount: *mut i32) -> HRESULT;
             #[special]
-            fn get_Item(&self, name: *const OLECHAR, #[retval] pItem: *mut VARIANT) -> HRESULT;
+            fn get_Item(&self, name: BSTR, #[retval] pItem: *mut VARIANT) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] ppEnum: *mut IUnknown) -> HRESULT;
             #[special]

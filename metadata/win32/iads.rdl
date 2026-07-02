@@ -556,10 +556,10 @@ mod Windows {
             fn get_Schema(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             fn GetInfo(&self) -> HRESULT;
             fn SetInfo(&self) -> HRESULT;
-            fn Get(&self, bstrName: *const OLECHAR, #[retval] pvProp: *mut VARIANT) -> HRESULT;
-            fn Put(&self, bstrName: *const OLECHAR, vProp: VARIANT) -> HRESULT;
-            fn GetEx(&self, bstrName: *const OLECHAR, #[retval] pvProp: *mut VARIANT) -> HRESULT;
-            fn PutEx(&self, lnControlCode: i32, bstrName: *const OLECHAR, vProp: VARIANT) -> HRESULT;
+            fn Get(&self, bstrName: BSTR, #[retval] pvProp: *mut VARIANT) -> HRESULT;
+            fn Put(&self, bstrName: BSTR, vProp: VARIANT) -> HRESULT;
+            fn GetEx(&self, bstrName: BSTR, #[retval] pvProp: *mut VARIANT) -> HRESULT;
+            fn PutEx(&self, lnControlCode: i32, bstrName: BSTR, vProp: VARIANT) -> HRESULT;
             fn GetInfoEx(&self, vProperties: VARIANT, lnReserved: i32) -> HRESULT;
         }
         #[guid(0x5bb11929_afd1_11d2_9cb9_0000f87a369e)]
@@ -583,7 +583,7 @@ mod Windows {
             #[special]
             fn get_IsNativeMode(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             fn GetAnyDCName(&self, #[retval] pszDCName: *mut BSTR) -> HRESULT;
-            fn GetDCSiteName(&self, szServer: *const OLECHAR, #[retval] pszSiteName: *mut BSTR) -> HRESULT;
+            fn GetDCSiteName(&self, szServer: BSTR, #[retval] pszSiteName: *mut BSTR) -> HRESULT;
             fn RefreshSchemaCache(&self) -> HRESULT;
             fn GetTrees(&self, #[retval] pvTrees: *mut VARIANT) -> HRESULT;
         }
@@ -608,15 +608,15 @@ mod Windows {
             #[special]
             fn get_ObjectType(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ObjectType(&self, bstrObjectType: *const OLECHAR) -> HRESULT;
+            fn put_ObjectType(&self, bstrObjectType: BSTR) -> HRESULT;
             #[special]
             fn get_InheritedObjectType(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_InheritedObjectType(&self, bstrInheritedObjectType: *const OLECHAR) -> HRESULT;
+            fn put_InheritedObjectType(&self, bstrInheritedObjectType: BSTR) -> HRESULT;
             #[special]
             fn get_Trustee(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Trustee(&self, bstrTrustee: *const OLECHAR) -> HRESULT;
+            fn put_Trustee(&self, bstrTrustee: BSTR) -> HRESULT;
         }
         #[guid(0xb7ee91cc_9bdd_11d0_852c_00c04fd8d503)]
         interface IADsAccessControlList: IDispatch {
@@ -639,11 +639,11 @@ mod Windows {
             #[special]
             fn get_ProtectedAttrName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ProtectedAttrName(&self, bstrProtectedAttrName: *const OLECHAR) -> HRESULT;
+            fn put_ProtectedAttrName(&self, bstrProtectedAttrName: BSTR) -> HRESULT;
             #[special]
             fn get_SubjectName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SubjectName(&self, bstrSubjectName: *const OLECHAR) -> HRESULT;
+            fn put_SubjectName(&self, bstrSubjectName: BSTR) -> HRESULT;
             #[special]
             fn get_Privileges(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -671,7 +671,7 @@ mod Windows {
             #[special]
             fn get_ObjectName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ObjectName(&self, bstrObjectName: *const OLECHAR) -> HRESULT;
+            fn put_ObjectName(&self, bstrObjectName: BSTR) -> HRESULT;
         }
         #[guid(0x7b66b533_4680_11d1_a3b4_00c04fb950dc)]
         interface IADsCaseIgnoreList: IDispatch {
@@ -687,11 +687,11 @@ mod Windows {
             #[special]
             fn get_CLSID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CLSID(&self, bstrCLSID: *const OLECHAR) -> HRESULT;
+            fn put_CLSID(&self, bstrCLSID: BSTR) -> HRESULT;
             #[special]
             fn get_OID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_OID(&self, bstrOID: *const OLECHAR) -> HRESULT;
+            fn put_OID(&self, bstrOID: BSTR) -> HRESULT;
             #[special]
             fn get_Abstract(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -735,7 +735,7 @@ mod Windows {
             #[special]
             fn get_HelpFileName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_HelpFileName(&self, bstrHelpFileName: *const OLECHAR) -> HRESULT;
+            fn put_HelpFileName(&self, bstrHelpFileName: BSTR) -> HRESULT;
             #[special]
             fn get_HelpFileContext(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -746,9 +746,9 @@ mod Windows {
         interface IADsCollection: IDispatch {
             #[special]
             fn get__NewEnum(&self, #[retval] ppEnumerator: *mut IUnknown) -> HRESULT;
-            fn Add(&self, bstrName: *const OLECHAR, vItem: VARIANT) -> HRESULT;
-            fn Remove(&self, bstrItemToBeRemoved: *const OLECHAR) -> HRESULT;
-            fn GetObject(&self, bstrName: *const OLECHAR, #[retval] pvItem: *mut VARIANT) -> HRESULT;
+            fn Add(&self, bstrName: BSTR, vItem: VARIANT) -> HRESULT;
+            fn Remove(&self, bstrItemToBeRemoved: BSTR) -> HRESULT;
+            fn GetObject(&self, bstrName: BSTR, #[retval] pvItem: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xefe3cc70_1d9f_11cf_b1f3_02608c9e7553)]
         interface IADsComputer: IADs {
@@ -759,59 +759,59 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_Location(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Location(&self, bstrLocation: *const OLECHAR) -> HRESULT;
+            fn put_Location(&self, bstrLocation: BSTR) -> HRESULT;
             #[special]
             fn get_PrimaryUser(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PrimaryUser(&self, bstrPrimaryUser: *const OLECHAR) -> HRESULT;
+            fn put_PrimaryUser(&self, bstrPrimaryUser: BSTR) -> HRESULT;
             #[special]
             fn get_Owner(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Owner(&self, bstrOwner: *const OLECHAR) -> HRESULT;
+            fn put_Owner(&self, bstrOwner: BSTR) -> HRESULT;
             #[special]
             fn get_Division(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Division(&self, bstrDivision: *const OLECHAR) -> HRESULT;
+            fn put_Division(&self, bstrDivision: BSTR) -> HRESULT;
             #[special]
             fn get_Department(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Department(&self, bstrDepartment: *const OLECHAR) -> HRESULT;
+            fn put_Department(&self, bstrDepartment: BSTR) -> HRESULT;
             #[special]
             fn get_Role(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Role(&self, bstrRole: *const OLECHAR) -> HRESULT;
+            fn put_Role(&self, bstrRole: BSTR) -> HRESULT;
             #[special]
             fn get_OperatingSystem(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_OperatingSystem(&self, bstrOperatingSystem: *const OLECHAR) -> HRESULT;
+            fn put_OperatingSystem(&self, bstrOperatingSystem: BSTR) -> HRESULT;
             #[special]
             fn get_OperatingSystemVersion(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_OperatingSystemVersion(&self, bstrOperatingSystemVersion: *const OLECHAR) -> HRESULT;
+            fn put_OperatingSystemVersion(&self, bstrOperatingSystemVersion: BSTR) -> HRESULT;
             #[special]
             fn get_Model(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Model(&self, bstrModel: *const OLECHAR) -> HRESULT;
+            fn put_Model(&self, bstrModel: BSTR) -> HRESULT;
             #[special]
             fn get_Processor(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Processor(&self, bstrProcessor: *const OLECHAR) -> HRESULT;
+            fn put_Processor(&self, bstrProcessor: BSTR) -> HRESULT;
             #[special]
             fn get_ProcessorCount(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ProcessorCount(&self, bstrProcessorCount: *const OLECHAR) -> HRESULT;
+            fn put_ProcessorCount(&self, bstrProcessorCount: BSTR) -> HRESULT;
             #[special]
             fn get_MemorySize(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_MemorySize(&self, bstrMemorySize: *const OLECHAR) -> HRESULT;
+            fn put_MemorySize(&self, bstrMemorySize: BSTR) -> HRESULT;
             #[special]
             fn get_StorageCapacity(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_StorageCapacity(&self, bstrStorageCapacity: *const OLECHAR) -> HRESULT;
+            fn put_StorageCapacity(&self, bstrStorageCapacity: BSTR) -> HRESULT;
             #[special]
             fn get_NetAddresses(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -836,11 +836,11 @@ mod Windows {
             fn get_Hints(&self, #[retval] pvFilter: *mut VARIANT) -> HRESULT;
             #[special]
             fn put_Hints(&self, vHints: VARIANT) -> HRESULT;
-            fn GetObject(&self, ClassName: *const OLECHAR, RelativeName: *const OLECHAR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
-            fn Create(&self, ClassName: *const OLECHAR, RelativeName: *const OLECHAR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
-            fn Delete(&self, bstrClassName: *const OLECHAR, bstrRelativeName: *const OLECHAR) -> HRESULT;
-            fn CopyHere(&self, SourceName: *const OLECHAR, NewName: *const OLECHAR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
-            fn MoveHere(&self, SourceName: *const OLECHAR, NewName: *const OLECHAR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
+            fn GetObject(&self, ClassName: BSTR, RelativeName: BSTR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
+            fn Create(&self, ClassName: BSTR, RelativeName: BSTR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
+            fn Delete(&self, bstrClassName: BSTR, bstrRelativeName: BSTR) -> HRESULT;
+            fn CopyHere(&self, SourceName: BSTR, NewName: BSTR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
+            fn MoveHere(&self, SourceName: BSTR, NewName: BSTR, #[retval] ppObject: *mut IDispatch) -> HRESULT;
         }
         #[guid(0x7e99c0a2_f935_11d2_ba96_00c04fb6d0d1)]
         interface IADsDNWithBinary: IDispatch {
@@ -851,18 +851,18 @@ mod Windows {
             #[special]
             fn get_DNString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DNString(&self, bstrDNString: *const OLECHAR) -> HRESULT;
+            fn put_DNString(&self, bstrDNString: BSTR) -> HRESULT;
         }
         #[guid(0x370df02e_f934_11d2_ba96_00c04fb6d0d1)]
         interface IADsDNWithString: IDispatch {
             #[special]
             fn get_StringValue(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_StringValue(&self, bstrStringValue: *const OLECHAR) -> HRESULT;
+            fn put_StringValue(&self, bstrStringValue: BSTR) -> HRESULT;
             #[special]
             fn get_DNString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DNString(&self, bstrDNString: *const OLECHAR) -> HRESULT;
+            fn put_DNString(&self, bstrDNString: BSTR) -> HRESULT;
         }
         #[guid(0xb2bd0902_8878_11d1_8c21_00c04fd8d503)]
         interface IADsDeleteOps: IDispatch {
@@ -914,7 +914,7 @@ mod Windows {
             #[special]
             fn get_Address(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Address(&self, bstrAddress: *const OLECHAR) -> HRESULT;
+            fn put_Address(&self, bstrAddress: BSTR) -> HRESULT;
         }
         #[guid(0x3d35553c_d2b0_11d1_b17b_0000f87593a0)]
         interface IADsExtension: IUnknown {
@@ -927,7 +927,7 @@ mod Windows {
             #[special]
             fn get_TelephoneNumber(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_TelephoneNumber(&self, bstrTelephoneNumber: *const OLECHAR) -> HRESULT;
+            fn put_TelephoneNumber(&self, bstrTelephoneNumber: BSTR) -> HRESULT;
             #[special]
             fn get_Parameters(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -938,7 +938,7 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_MaxUserCount(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -956,15 +956,15 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_HostComputer(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_HostComputer(&self, bstrHostComputer: *const OLECHAR) -> HRESULT;
+            fn put_HostComputer(&self, bstrHostComputer: BSTR) -> HRESULT;
             #[special]
             fn get_Path(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Path(&self, bstrPath: *const OLECHAR) -> HRESULT;
+            fn put_Path(&self, bstrPath: BSTR) -> HRESULT;
             #[special]
             fn get_MaxUserCount(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -975,18 +975,18 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             fn Members(&self, #[retval] ppMembers: *mut IADsMembers) -> HRESULT;
-            fn IsMember(&self, bstrMember: *const OLECHAR, #[retval] bMember: *mut VARIANT_BOOL) -> HRESULT;
-            fn Add(&self, bstrNewItem: *const OLECHAR) -> HRESULT;
-            fn Remove(&self, bstrItemToBeRemoved: *const OLECHAR) -> HRESULT;
+            fn IsMember(&self, bstrMember: BSTR, #[retval] bMember: *mut VARIANT_BOOL) -> HRESULT;
+            fn Add(&self, bstrNewItem: BSTR) -> HRESULT;
+            fn Remove(&self, bstrItemToBeRemoved: BSTR) -> HRESULT;
         }
         #[guid(0xb3eb3b37_4080_11d1_a3ac_00c04fb950dc)]
         interface IADsHold: IDispatch {
             #[special]
             fn get_ObjectName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ObjectName(&self, bstrObjectName: *const OLECHAR) -> HRESULT;
+            fn put_ObjectName(&self, bstrObjectName: BSTR) -> HRESULT;
             #[special]
             fn get_Amount(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1008,15 +1008,15 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_LocalityName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_LocalityName(&self, bstrLocalityName: *const OLECHAR) -> HRESULT;
+            fn put_LocalityName(&self, bstrLocalityName: BSTR) -> HRESULT;
             #[special]
             fn get_PostalAddress(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PostalAddress(&self, bstrPostalAddress: *const OLECHAR) -> HRESULT;
+            fn put_PostalAddress(&self, bstrPostalAddress: BSTR) -> HRESULT;
             #[special]
             fn get_SeeAlso(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1037,9 +1037,9 @@ mod Windows {
         interface IADsNameTranslate: IDispatch {
             #[special]
             fn put_ChaseReferral(&self, lnChaseReferral: i32) -> HRESULT;
-            fn Init(&self, lnSetType: i32, bstrADsPath: *const OLECHAR) -> HRESULT;
-            fn InitEx(&self, lnSetType: i32, bstrADsPath: *const OLECHAR, bstrUserID: *const OLECHAR, bstrDomain: *const OLECHAR, bstrPassword: *const OLECHAR) -> HRESULT;
-            fn Set(&self, lnSetType: i32, bstrADsPath: *const OLECHAR) -> HRESULT;
+            fn Init(&self, lnSetType: i32, bstrADsPath: BSTR) -> HRESULT;
+            fn InitEx(&self, lnSetType: i32, bstrADsPath: BSTR, bstrUserID: BSTR, bstrDomain: BSTR, bstrPassword: BSTR) -> HRESULT;
+            fn Set(&self, lnSetType: i32, bstrADsPath: BSTR) -> HRESULT;
             fn Get(&self, lnFormatType: i32, #[retval] pbstrADsPath: *mut BSTR) -> HRESULT;
             fn SetEx(&self, lnFormatType: i32, pvar: VARIANT) -> HRESULT;
             fn GetEx(&self, lnFormatType: i32, #[retval] pvar: *mut VARIANT) -> HRESULT;
@@ -1049,7 +1049,7 @@ mod Windows {
             #[special]
             fn get_DefaultContainer(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DefaultContainer(&self, bstrDefaultContainer: *const OLECHAR) -> HRESULT;
+            fn put_DefaultContainer(&self, bstrDefaultContainer: BSTR) -> HRESULT;
         }
         #[guid(0xb21a50a9_4080_11d1_a3ac_00c04fb950dc)]
         interface IADsNetAddress: IDispatch {
@@ -1067,23 +1067,23 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_LocalityName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_LocalityName(&self, bstrLocalityName: *const OLECHAR) -> HRESULT;
+            fn put_LocalityName(&self, bstrLocalityName: BSTR) -> HRESULT;
             #[special]
             fn get_PostalAddress(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PostalAddress(&self, bstrPostalAddress: *const OLECHAR) -> HRESULT;
+            fn put_PostalAddress(&self, bstrPostalAddress: BSTR) -> HRESULT;
             #[special]
             fn get_TelephoneNumber(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_TelephoneNumber(&self, bstrTelephoneNumber: *const OLECHAR) -> HRESULT;
+            fn put_TelephoneNumber(&self, bstrTelephoneNumber: BSTR) -> HRESULT;
             #[special]
             fn get_FaxNumber(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FaxNumber(&self, bstrFaxNumber: *const OLECHAR) -> HRESULT;
+            fn put_FaxNumber(&self, bstrFaxNumber: BSTR) -> HRESULT;
             #[special]
             fn get_SeeAlso(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1094,23 +1094,23 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_LocalityName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_LocalityName(&self, bstrLocalityName: *const OLECHAR) -> HRESULT;
+            fn put_LocalityName(&self, bstrLocalityName: BSTR) -> HRESULT;
             #[special]
             fn get_PostalAddress(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PostalAddress(&self, bstrPostalAddress: *const OLECHAR) -> HRESULT;
+            fn put_PostalAddress(&self, bstrPostalAddress: BSTR) -> HRESULT;
             #[special]
             fn get_TelephoneNumber(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_TelephoneNumber(&self, bstrTelephoneNumber: *const OLECHAR) -> HRESULT;
+            fn put_TelephoneNumber(&self, bstrTelephoneNumber: BSTR) -> HRESULT;
             #[special]
             fn get_FaxNumber(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FaxNumber(&self, bstrFaxNumber: *const OLECHAR) -> HRESULT;
+            fn put_FaxNumber(&self, bstrFaxNumber: BSTR) -> HRESULT;
             #[special]
             fn get_SeeAlso(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1118,7 +1118,7 @@ mod Windows {
             #[special]
             fn get_BusinessCategory(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_BusinessCategory(&self, bstrBusinessCategory: *const OLECHAR) -> HRESULT;
+            fn put_BusinessCategory(&self, bstrBusinessCategory: BSTR) -> HRESULT;
         }
         #[guid(0x46f14fda_232b_11d1_a808_00c04fd8d5a8)]
         interface IADsObjectOptions: IDispatch {
@@ -1134,7 +1134,7 @@ mod Windows {
         }
         #[guid(0xddf2891e_0f9c_11d0_8ad4_00c04fd8d503)]
         interface IADsOpenDSObject: IDispatch {
-            fn OpenDSObject(&self, lpszDNName: *const OLECHAR, lpszUserName: *const OLECHAR, lpszPassword: *const OLECHAR, lnReserved: i32, #[retval] ppOleDsObj: *mut IDispatch) -> HRESULT;
+            fn OpenDSObject(&self, lpszDNName: BSTR, lpszUserName: BSTR, lpszPassword: BSTR, lnReserved: i32, #[retval] ppOleDsObj: *mut IDispatch) -> HRESULT;
         }
         #[guid(0xb287fcd5_4080_11d1_a3ac_00c04fb950dc)]
         interface IADsPath: IDispatch {
@@ -1145,23 +1145,23 @@ mod Windows {
             #[special]
             fn get_VolumeName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_VolumeName(&self, bstrVolumeName: *const OLECHAR) -> HRESULT;
+            fn put_VolumeName(&self, bstrVolumeName: BSTR) -> HRESULT;
             #[special]
             fn get_Path(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Path(&self, bstrPath: *const OLECHAR) -> HRESULT;
+            fn put_Path(&self, bstrPath: BSTR) -> HRESULT;
         }
         #[guid(0xd592aed4_f420_11d0_a36e_00c04fb950dc)]
         interface IADsPathname: IDispatch {
-            fn Set(&self, bstrADsPath: *const OLECHAR, lnSetType: i32) -> HRESULT;
+            fn Set(&self, bstrADsPath: BSTR, lnSetType: i32) -> HRESULT;
             fn SetDisplayType(&self, lnDisplayType: i32) -> HRESULT;
             fn Retrieve(&self, lnFormatType: i32, #[retval] pbstrADsPath: *mut BSTR) -> HRESULT;
             fn GetNumElements(&self, #[retval] plnNumPathElements: *mut i32) -> HRESULT;
             fn GetElement(&self, lnElementIndex: i32, #[retval] pbstrElement: *mut BSTR) -> HRESULT;
-            fn AddLeafElement(&self, bstrLeafElement: *const OLECHAR) -> HRESULT;
+            fn AddLeafElement(&self, bstrLeafElement: BSTR) -> HRESULT;
             fn RemoveLeafElement(&self) -> HRESULT;
             fn CopyPath(&self, #[retval] ppAdsPath: *mut IDispatch) -> HRESULT;
-            fn GetEscapedElement(&self, lnReserved: i32, bstrInStr: *const OLECHAR, #[retval] pbstrOutStr: *mut BSTR) -> HRESULT;
+            fn GetEscapedElement(&self, lnReserved: i32, bstrInStr: BSTR, #[retval] pbstrOutStr: *mut BSTR) -> HRESULT;
             #[special]
             fn get_EscapedMode(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1191,7 +1191,7 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_Priority(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1207,11 +1207,11 @@ mod Windows {
             #[special]
             fn get_Notify(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Notify(&self, bstrNotify: *const OLECHAR) -> HRESULT;
+            fn put_Notify(&self, bstrNotify: BSTR) -> HRESULT;
             #[special]
             fn get_NotifyPath(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_NotifyPath(&self, bstrNotifyPath: *const OLECHAR) -> HRESULT;
+            fn put_NotifyPath(&self, bstrNotifyPath: BSTR) -> HRESULT;
         }
         #[guid(0x9a52db30_1ecf_11cf_a988_00aa006bc149)]
         interface IADsPrintJobOperations: IADs {
@@ -1233,27 +1233,27 @@ mod Windows {
             #[special]
             fn get_PrinterPath(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PrinterPath(&self, bstrPrinterPath: *const OLECHAR) -> HRESULT;
+            fn put_PrinterPath(&self, bstrPrinterPath: BSTR) -> HRESULT;
             #[special]
             fn get_Model(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Model(&self, bstrModel: *const OLECHAR) -> HRESULT;
+            fn put_Model(&self, bstrModel: BSTR) -> HRESULT;
             #[special]
             fn get_Datatype(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Datatype(&self, bstrDatatype: *const OLECHAR) -> HRESULT;
+            fn put_Datatype(&self, bstrDatatype: BSTR) -> HRESULT;
             #[special]
             fn get_PrintProcessor(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PrintProcessor(&self, bstrPrintProcessor: *const OLECHAR) -> HRESULT;
+            fn put_PrintProcessor(&self, bstrPrintProcessor: BSTR) -> HRESULT;
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_Location(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Location(&self, bstrLocation: *const OLECHAR) -> HRESULT;
+            fn put_Location(&self, bstrLocation: BSTR) -> HRESULT;
             #[special]
             fn get_StartTime(&self, #[retval] retval: *mut DATE) -> HRESULT;
             #[special]
@@ -1273,7 +1273,7 @@ mod Windows {
             #[special]
             fn get_BannerPage(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_BannerPage(&self, bstrBannerPage: *const OLECHAR) -> HRESULT;
+            fn put_BannerPage(&self, bstrBannerPage: BSTR) -> HRESULT;
             #[special]
             fn get_PrintDevices(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1297,11 +1297,11 @@ mod Windows {
             #[special]
             fn get_OID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_OID(&self, bstrOID: *const OLECHAR) -> HRESULT;
+            fn put_OID(&self, bstrOID: BSTR) -> HRESULT;
             #[special]
             fn get_Syntax(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Syntax(&self, bstrSyntax: *const OLECHAR) -> HRESULT;
+            fn put_Syntax(&self, bstrSyntax: BSTR) -> HRESULT;
             #[special]
             fn get_MaxRange(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1322,7 +1322,7 @@ mod Windows {
             #[special]
             fn get_Name(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Name(&self, bstrName: *const OLECHAR) -> HRESULT;
+            fn put_Name(&self, bstrName: BSTR) -> HRESULT;
             #[special]
             fn get_ADsType(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1344,7 +1344,7 @@ mod Windows {
             fn Skip(&self, cElements: i32) -> HRESULT;
             fn Reset(&self) -> HRESULT;
             fn Item(&self, varIndex: VARIANT, #[retval] pVariant: *mut VARIANT) -> HRESULT;
-            fn GetPropertyItem(&self, bstrName: *const OLECHAR, lnADsType: LONG, #[retval] pVariant: *mut VARIANT) -> HRESULT;
+            fn GetPropertyItem(&self, bstrName: BSTR, lnADsType: LONG, #[retval] pVariant: *mut VARIANT) -> HRESULT;
             fn PutPropertyItem(&self, varData: VARIANT) -> HRESULT;
             fn ResetPropertyItem(&self, varEntry: VARIANT) -> HRESULT;
             fn PurgePropertyList(&self) -> HRESULT;
@@ -1359,23 +1359,23 @@ mod Windows {
             #[special]
             fn get_DNString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DNString(&self, bstrDNString: *const OLECHAR) -> HRESULT;
+            fn put_DNString(&self, bstrDNString: BSTR) -> HRESULT;
             #[special]
             fn get_CaseExactString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CaseExactString(&self, bstrCaseExactString: *const OLECHAR) -> HRESULT;
+            fn put_CaseExactString(&self, bstrCaseExactString: BSTR) -> HRESULT;
             #[special]
             fn get_CaseIgnoreString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CaseIgnoreString(&self, bstrCaseIgnoreString: *const OLECHAR) -> HRESULT;
+            fn put_CaseIgnoreString(&self, bstrCaseIgnoreString: BSTR) -> HRESULT;
             #[special]
             fn get_PrintableString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PrintableString(&self, bstrPrintableString: *const OLECHAR) -> HRESULT;
+            fn put_PrintableString(&self, bstrPrintableString: BSTR) -> HRESULT;
             #[special]
             fn get_NumericString(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_NumericString(&self, bstrNumericString: *const OLECHAR) -> HRESULT;
+            fn put_NumericString(&self, bstrNumericString: BSTR) -> HRESULT;
             #[special]
             fn get_Boolean(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1411,7 +1411,7 @@ mod Windows {
             #[special]
             fn get_ServerName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ServerName(&self, bstrServerName: *const OLECHAR) -> HRESULT;
+            fn put_ServerName(&self, bstrServerName: BSTR) -> HRESULT;
             #[special]
             fn get_ReplicaType(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1453,7 +1453,7 @@ mod Windows {
             #[special]
             fn get_Owner(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Owner(&self, bstrOwner: *const OLECHAR) -> HRESULT;
+            fn put_Owner(&self, bstrOwner: BSTR) -> HRESULT;
             #[special]
             fn get_OwnerDefaulted(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -1461,7 +1461,7 @@ mod Windows {
             #[special]
             fn get_Group(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Group(&self, bstrGroup: *const OLECHAR) -> HRESULT;
+            fn put_Group(&self, bstrGroup: BSTR) -> HRESULT;
             #[special]
             fn get_GroupDefaulted(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -1499,15 +1499,15 @@ mod Windows {
             #[special]
             fn get_HostComputer(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_HostComputer(&self, bstrHostComputer: *const OLECHAR) -> HRESULT;
+            fn put_HostComputer(&self, bstrHostComputer: BSTR) -> HRESULT;
             #[special]
             fn get_DisplayName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_DisplayName(&self, bstrDisplayName: *const OLECHAR) -> HRESULT;
+            fn put_DisplayName(&self, bstrDisplayName: BSTR) -> HRESULT;
             #[special]
             fn get_Version(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Version(&self, bstrVersion: *const OLECHAR) -> HRESULT;
+            fn put_Version(&self, bstrVersion: BSTR) -> HRESULT;
             #[special]
             fn get_ServiceType(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1519,11 +1519,11 @@ mod Windows {
             #[special]
             fn get_Path(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Path(&self, bstrPath: *const OLECHAR) -> HRESULT;
+            fn put_Path(&self, bstrPath: BSTR) -> HRESULT;
             #[special]
             fn get_StartupParameters(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_StartupParameters(&self, bstrStartupParameters: *const OLECHAR) -> HRESULT;
+            fn put_StartupParameters(&self, bstrStartupParameters: BSTR) -> HRESULT;
             #[special]
             fn get_ErrorControl(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1531,15 +1531,15 @@ mod Windows {
             #[special]
             fn get_LoadOrderGroup(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_LoadOrderGroup(&self, bstrLoadOrderGroup: *const OLECHAR) -> HRESULT;
+            fn put_LoadOrderGroup(&self, bstrLoadOrderGroup: BSTR) -> HRESULT;
             #[special]
             fn get_ServiceAccountName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ServiceAccountName(&self, bstrServiceAccountName: *const OLECHAR) -> HRESULT;
+            fn put_ServiceAccountName(&self, bstrServiceAccountName: BSTR) -> HRESULT;
             #[special]
             fn get_ServiceAccountPath(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ServiceAccountPath(&self, bstrServiceAccountPath: *const OLECHAR) -> HRESULT;
+            fn put_ServiceAccountPath(&self, bstrServiceAccountPath: BSTR) -> HRESULT;
             #[special]
             fn get_Dependencies(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1553,7 +1553,7 @@ mod Windows {
             fn Stop(&self) -> HRESULT;
             fn Pause(&self) -> HRESULT;
             fn Continue(&self) -> HRESULT;
-            fn SetPassword(&self, bstrNewPassword: *const OLECHAR) -> HRESULT;
+            fn SetPassword(&self, bstrNewPassword: BSTR) -> HRESULT;
         }
         #[guid(0x398b7da0_4aab_11cf_ae2c_00aa006ebfb9)]
         interface IADsSession: IADs {
@@ -1593,7 +1593,7 @@ mod Windows {
             #[special]
             fn get_ObjectName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ObjectName(&self, bstrObjectName: *const OLECHAR) -> HRESULT;
+            fn put_ObjectName(&self, bstrObjectName: BSTR) -> HRESULT;
             #[special]
             fn get_Level(&self, #[retval] retval: *mut i32) -> HRESULT;
             #[special]
@@ -1620,51 +1620,51 @@ mod Windows {
             #[special]
             fn get_Description(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Description(&self, bstrDescription: *const OLECHAR) -> HRESULT;
+            fn put_Description(&self, bstrDescription: BSTR) -> HRESULT;
             #[special]
             fn get_Division(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Division(&self, bstrDivision: *const OLECHAR) -> HRESULT;
+            fn put_Division(&self, bstrDivision: BSTR) -> HRESULT;
             #[special]
             fn get_Department(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Department(&self, bstrDepartment: *const OLECHAR) -> HRESULT;
+            fn put_Department(&self, bstrDepartment: BSTR) -> HRESULT;
             #[special]
             fn get_EmployeeID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_EmployeeID(&self, bstrEmployeeID: *const OLECHAR) -> HRESULT;
+            fn put_EmployeeID(&self, bstrEmployeeID: BSTR) -> HRESULT;
             #[special]
             fn get_FullName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FullName(&self, bstrFullName: *const OLECHAR) -> HRESULT;
+            fn put_FullName(&self, bstrFullName: BSTR) -> HRESULT;
             #[special]
             fn get_FirstName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FirstName(&self, bstrFirstName: *const OLECHAR) -> HRESULT;
+            fn put_FirstName(&self, bstrFirstName: BSTR) -> HRESULT;
             #[special]
             fn get_LastName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_LastName(&self, bstrLastName: *const OLECHAR) -> HRESULT;
+            fn put_LastName(&self, bstrLastName: BSTR) -> HRESULT;
             #[special]
             fn get_OtherName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_OtherName(&self, bstrOtherName: *const OLECHAR) -> HRESULT;
+            fn put_OtherName(&self, bstrOtherName: BSTR) -> HRESULT;
             #[special]
             fn get_NamePrefix(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_NamePrefix(&self, bstrNamePrefix: *const OLECHAR) -> HRESULT;
+            fn put_NamePrefix(&self, bstrNamePrefix: BSTR) -> HRESULT;
             #[special]
             fn get_NameSuffix(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_NameSuffix(&self, bstrNameSuffix: *const OLECHAR) -> HRESULT;
+            fn put_NameSuffix(&self, bstrNameSuffix: BSTR) -> HRESULT;
             #[special]
             fn get_Title(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Title(&self, bstrTitle: *const OLECHAR) -> HRESULT;
+            fn put_Title(&self, bstrTitle: BSTR) -> HRESULT;
             #[special]
             fn get_Manager(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Manager(&self, bstrManager: *const OLECHAR) -> HRESULT;
+            fn put_Manager(&self, bstrManager: BSTR) -> HRESULT;
             #[special]
             fn get_TelephoneHome(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1756,11 +1756,11 @@ mod Windows {
             #[special]
             fn get_EmailAddress(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_EmailAddress(&self, bstrEmailAddress: *const OLECHAR) -> HRESULT;
+            fn put_EmailAddress(&self, bstrEmailAddress: BSTR) -> HRESULT;
             #[special]
             fn get_HomeDirectory(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_HomeDirectory(&self, bstrHomeDirectory: *const OLECHAR) -> HRESULT;
+            fn put_HomeDirectory(&self, bstrHomeDirectory: BSTR) -> HRESULT;
             #[special]
             fn get_Languages(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1768,11 +1768,11 @@ mod Windows {
             #[special]
             fn get_Profile(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Profile(&self, bstrProfile: *const OLECHAR) -> HRESULT;
+            fn put_Profile(&self, bstrProfile: BSTR) -> HRESULT;
             #[special]
             fn get_LoginScript(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_LoginScript(&self, bstrLoginScript: *const OLECHAR) -> HRESULT;
+            fn put_LoginScript(&self, bstrLoginScript: BSTR) -> HRESULT;
             #[special]
             fn get_Picture(&self, #[retval] retval: *mut VARIANT) -> HRESULT;
             #[special]
@@ -1780,10 +1780,10 @@ mod Windows {
             #[special]
             fn get_HomePage(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_HomePage(&self, bstrHomePage: *const OLECHAR) -> HRESULT;
+            fn put_HomePage(&self, bstrHomePage: BSTR) -> HRESULT;
             fn Groups(&self, #[retval] ppGroups: *mut IADsMembers) -> HRESULT;
-            fn SetPassword(&self, NewPassword: *const OLECHAR) -> HRESULT;
-            fn ChangePassword(&self, bstrOldPassword: *const OLECHAR, bstrNewPassword: *const OLECHAR) -> HRESULT;
+            fn SetPassword(&self, NewPassword: BSTR) -> HRESULT;
+            fn ChangePassword(&self, bstrOldPassword: BSTR, bstrNewPassword: BSTR) -> HRESULT;
         }
         #[guid(0x6c6d65dc_afd1_11d2_9cb9_0000f87a369e)]
         interface IADsWinNTSystemInfo: IDispatch {
@@ -1838,7 +1838,7 @@ mod Windows {
         }
         #[guid(0x89126bab_6ead_11d1_8c18_00c04fd8d503)]
         interface IPrivateUnknown: IUnknown {
-            fn ADSIInitializeObject(&self, lpszUserName: *const OLECHAR, lpszPassword: *const OLECHAR, lnReserved: i32) -> HRESULT;
+            fn ADSIInitializeObject(&self, lpszUserName: BSTR, lpszPassword: BSTR, lnReserved: i32) -> HRESULT;
             fn ADSIReleaseObject(&self) -> HRESULT;
         }
         type LPADSVALUE = *mut ADSVALUE;

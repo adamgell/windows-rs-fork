@@ -630,7 +630,7 @@ mod Windows {
             #[special]
             fn get__NewEnum(&self, #[retval] _NewEnum: *mut IUnknown) -> HRESULT;
             fn Item(&self, Identifier: VARIANT, #[retval] Strokes: *mut IInkStrokes) -> HRESULT;
-            fn Add(&self, Name: *const OLECHAR, Strokes: IInkStrokes) -> HRESULT;
+            fn Add(&self, Name: BSTR, Strokes: IInkStrokes) -> HRESULT;
             fn Remove(&self, Identifier: VARIANT) -> HRESULT;
             fn Clear(&self) -> HRESULT;
         }
@@ -716,10 +716,10 @@ mod Windows {
             #[special]
             fn get__NewEnum(&self, #[retval] _NewEnum: *mut IUnknown) -> HRESULT;
             fn Item(&self, Identifier: VARIANT, #[retval] Item: *mut IInkExtendedProperty) -> HRESULT;
-            fn Add(&self, Guid: *const OLECHAR, Data: VARIANT, #[retval] InkExtendedProperty: *mut IInkExtendedProperty) -> HRESULT;
+            fn Add(&self, Guid: BSTR, Data: VARIANT, #[retval] InkExtendedProperty: *mut IInkExtendedProperty) -> HRESULT;
             fn Remove(&self, Identifier: VARIANT) -> HRESULT;
             fn Clear(&self) -> HRESULT;
-            fn DoesPropertyExist(&self, Guid: *const OLECHAR, #[retval] DoesPropertyExist: *mut VARIANT_BOOL) -> HRESULT;
+            fn DoesPropertyExist(&self, Guid: BSTR, #[retval] DoesPropertyExist: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0xdb489209_b7c3_411d_90f6_1548cfff271e)]
         interface IInkExtendedProperty: IDispatch {
@@ -976,8 +976,8 @@ mod Windows {
             fn GetStrokesFromStrokeRanges(&self, Strokes: IInkStrokes, #[retval] GetStrokesFromStrokeRanges: *mut IInkStrokes) -> HRESULT;
             fn GetStrokesFromTextRange(&self, #[in] #[out] selectionStart: *mut i32, #[in] #[out] selectionLength: *mut i32, #[retval] GetStrokesFromTextRange: *mut IInkStrokes) -> HRESULT;
             fn GetTextRangeFromStrokes(&self, Strokes: IInkStrokes, #[in] #[out] selectionStart: *mut i32, #[in] #[out] selectionLength: *mut i32) -> HRESULT;
-            fn AlternatesWithConstantPropertyValues(&self, PropertyType: *const OLECHAR, #[retval] AlternatesWithConstantPropertyValues: *mut IInkRecognitionAlternates) -> HRESULT;
-            fn GetPropertyValue(&self, PropertyType: *const OLECHAR, #[retval] PropertyValue: *mut VARIANT) -> HRESULT;
+            fn AlternatesWithConstantPropertyValues(&self, PropertyType: BSTR, #[retval] AlternatesWithConstantPropertyValues: *mut IInkRecognitionAlternates) -> HRESULT;
+            fn GetPropertyValue(&self, PropertyType: BSTR, #[retval] PropertyValue: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x286a167f_9f19_4c61_9d53_4f07be622b84)]
         interface IInkRecognitionAlternates: IDispatch {
@@ -1038,18 +1038,18 @@ mod Windows {
             #[special]
             fn get_Factoid(&self, #[retval] Factoid: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Factoid(&self, factoid: *const OLECHAR) -> HRESULT;
+            fn put_Factoid(&self, factoid: BSTR) -> HRESULT;
             #[special]
             fn get_Guide(&self, #[retval] RecognizerGuide: *mut IInkRecognizerGuide) -> HRESULT;
             fn putref_Guide(&self, RecognizerGuide: IInkRecognizerGuide) -> HRESULT;
             #[special]
             fn get_PrefixText(&self, #[retval] Prefix: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_PrefixText(&self, Prefix: *const OLECHAR) -> HRESULT;
+            fn put_PrefixText(&self, Prefix: BSTR) -> HRESULT;
             #[special]
             fn get_SuffixText(&self, #[retval] Suffix: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_SuffixText(&self, Suffix: *const OLECHAR) -> HRESULT;
+            fn put_SuffixText(&self, Suffix: BSTR) -> HRESULT;
             #[special]
             fn get_RecognitionFlags(&self, #[retval] Modes: *mut InkRecognitionModes) -> HRESULT;
             #[special]
@@ -1065,7 +1065,7 @@ mod Windows {
             fn BackgroundRecognize(&self, #[opt] CustomData: VARIANT) -> HRESULT;
             fn BackgroundRecognizeWithAlternates(&self, #[opt] CustomData: VARIANT) -> HRESULT;
             fn Clone(&self, #[retval] RecoContext: *mut IInkRecognizerContext) -> HRESULT;
-            fn IsStringSupported(&self, String: *const OLECHAR, #[retval] Supported: *mut VARIANT_BOOL) -> HRESULT;
+            fn IsStringSupported(&self, String: BSTR, #[retval] Supported: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0xd6f0e32f_73d8_408e_8e9f_5fea592c363f)]
         interface IInkRecognizerContext2: IDispatch {
@@ -1187,12 +1187,12 @@ mod Windows {
             fn HitTestCircle(&self, X: i32, Y: i32, Radius: f32, #[retval] Intersects: *mut VARIANT_BOOL) -> HRESULT;
             fn NearestPoint(&self, X: i32, Y: i32, #[in] #[out] Distance: *mut f32, #[retval] Point: *mut f32) -> HRESULT;
             fn Split(&self, SplitAt: f32, #[retval] NewStroke: *mut IInkStrokeDisp) -> HRESULT;
-            fn GetPacketDescriptionPropertyMetrics(&self, PropertyName: *const OLECHAR, Minimum: *mut i32, Maximum: *mut i32, Units: *mut TabletPropertyMetricUnit, Resolution: *mut f32) -> HRESULT;
+            fn GetPacketDescriptionPropertyMetrics(&self, PropertyName: BSTR, Minimum: *mut i32, Maximum: *mut i32, Units: *mut TabletPropertyMetricUnit, Resolution: *mut f32) -> HRESULT;
             fn GetPoints(&self, Index: i32, Count: i32, #[retval] Points: *mut VARIANT) -> HRESULT;
             fn SetPoints(&self, Points: VARIANT, Index: i32, Count: i32, #[retval] NumberOfPointsSet: *mut i32) -> HRESULT;
             fn GetPacketData(&self, Index: i32, Count: i32, #[retval] PacketData: *mut VARIANT) -> HRESULT;
-            fn GetPacketValuesByProperty(&self, PropertyName: *const OLECHAR, Index: i32, Count: i32, #[retval] PacketValues: *mut VARIANT) -> HRESULT;
-            fn SetPacketValuesByProperty(&self, bstrPropertyName: *const OLECHAR, PacketValues: VARIANT, Index: i32, Count: i32, #[retval] NumberOfPacketsSet: *mut i32) -> HRESULT;
+            fn GetPacketValuesByProperty(&self, PropertyName: BSTR, Index: i32, Count: i32, #[retval] PacketValues: *mut VARIANT) -> HRESULT;
+            fn SetPacketValuesByProperty(&self, bstrPropertyName: BSTR, PacketValues: VARIANT, Index: i32, Count: i32, #[retval] NumberOfPacketsSet: *mut i32) -> HRESULT;
             fn GetFlattenedBezierPoints(&self, FittingError: i32, #[retval] FlattenedBezierPoints: *mut VARIANT) -> HRESULT;
             fn Transform(&self, Transform: IInkTransform, ApplyOnPenWidth: VARIANT_BOOL) -> HRESULT;
             fn ScaleToRectangle(&self, Rectangle: IInkRectangle) -> HRESULT;
@@ -1238,8 +1238,8 @@ mod Windows {
             fn get_MaximumInputRectangle(&self, #[retval] Rectangle: *mut IInkRectangle) -> HRESULT;
             #[special]
             fn get_HardwareCapabilities(&self, #[retval] Capabilities: *mut TabletHardwareCapabilities) -> HRESULT;
-            fn IsPacketPropertySupported(&self, packetPropertyName: *const OLECHAR, #[retval] Supported: *mut VARIANT_BOOL) -> HRESULT;
-            fn GetPropertyMetrics(&self, propertyName: *const OLECHAR, Minimum: *mut i32, Maximum: *mut i32, Units: *mut TabletPropertyMetricUnit, Resolution: *mut f32) -> HRESULT;
+            fn IsPacketPropertySupported(&self, packetPropertyName: BSTR, #[retval] Supported: *mut VARIANT_BOOL) -> HRESULT;
+            fn GetPropertyMetrics(&self, propertyName: BSTR, Minimum: *mut i32, Maximum: *mut i32, Units: *mut TabletPropertyMetricUnit, Resolution: *mut f32) -> HRESULT;
         }
         #[guid(0x90c91ad2_fa36_49d6_9516_ce8d570f6f85)]
         interface IInkTablet2: IDispatch {
@@ -1262,7 +1262,7 @@ mod Windows {
             #[special]
             fn get_DefaultTablet(&self, #[retval] DefaultTablet: *mut IInkTablet) -> HRESULT;
             fn Item(&self, Index: i32, #[retval] Tablet: *mut IInkTablet) -> HRESULT;
-            fn IsPacketPropertySupported(&self, packetPropertyName: *const OLECHAR, #[retval] Supported: *mut VARIANT_BOOL) -> HRESULT;
+            fn IsPacketPropertySupported(&self, packetPropertyName: BSTR, #[retval] Supported: *mut VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0x615f1d43_8703_4565_88e2_8201d2ecd7b7)]
         interface IInkTransform: IDispatch {
@@ -1305,13 +1305,13 @@ mod Windows {
         }
         #[guid(0x76ba3491_cb2f_406b_9961_0e0c4cdaaef2)]
         interface IInkWordList: IDispatch {
-            fn AddWord(&self, NewWord: *const OLECHAR) -> HRESULT;
-            fn RemoveWord(&self, RemoveWord: *const OLECHAR) -> HRESULT;
+            fn AddWord(&self, NewWord: BSTR) -> HRESULT;
+            fn RemoveWord(&self, RemoveWord: BSTR) -> HRESULT;
             fn Merge(&self, MergeWordList: IInkWordList) -> HRESULT;
         }
         #[guid(0x14542586_11bf_4f5f_b6e7_49d0744aab6e)]
         interface IInkWordList2: IDispatch {
-            fn AddWords(&self, NewWords: *const OLECHAR) -> HRESULT;
+            fn AddWords(&self, NewWords: BSTR) -> HRESULT;
         }
         struct INKMETRIC {
             iHeight: INT,

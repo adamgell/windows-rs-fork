@@ -331,7 +331,7 @@ mod Windows {
         }
         #[guid(0x925cbc18_a2ea_4648_bf1c_ec8badcfe20a)]
         interface IInstallationAgent: IDispatch {
-            fn RecordInstallationResult(&self, installationResultCookie: *const OLECHAR, hresult: LONG, extendedReportingData: IStringCollection) -> HRESULT;
+            fn RecordInstallationResult(&self, installationResultCookie: BSTR, hresult: LONG, extendedReportingData: IStringCollection) -> HRESULT;
         }
         #[guid(0xd9a59339_e245_4dbd_9686_4d5763e39624)]
         interface IInstallationBehavior: IDispatch {
@@ -427,17 +427,17 @@ mod Windows {
             #[special]
             fn get_Item(&self, index: LONG, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Item(&self, index: LONG, value: *const OLECHAR) -> HRESULT;
+            fn put_Item(&self, index: LONG, value: BSTR) -> HRESULT;
             #[special]
             fn get__NewEnum(&self, #[retval] retval: *mut IUnknown) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] retval: *mut LONG) -> HRESULT;
             #[special]
             fn get_ReadOnly(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
-            fn Add(&self, value: *const OLECHAR, #[retval] retval: *mut LONG) -> HRESULT;
+            fn Add(&self, value: BSTR, #[retval] retval: *mut LONG) -> HRESULT;
             fn Clear(&self) -> HRESULT;
             fn Copy(&self, #[retval] retval: *mut IStringCollection) -> HRESULT;
-            fn Insert(&self, index: LONG, value: *const OLECHAR) -> HRESULT;
+            fn Insert(&self, index: LONG, value: BSTR) -> HRESULT;
             fn RemoveAt(&self, index: LONG) -> HRESULT;
         }
         #[guid(0xade87bf7_7b56_4275_8fab_b9b0e591844b)]
@@ -532,7 +532,7 @@ mod Windows {
             fn AcceptEula(&self) -> HRESULT;
             #[special]
             fn get_DeploymentAction(&self, #[retval] retval: *mut DeploymentAction) -> HRESULT;
-            fn CopyFromCache(&self, path: *const OLECHAR, toExtractCabFiles: VARIANT_BOOL) -> HRESULT;
+            fn CopyFromCache(&self, path: BSTR, toExtractCabFiles: VARIANT_BOOL) -> HRESULT;
             #[special]
             fn get_DownloadPriority(&self, #[retval] retval: *mut DownloadPriority) -> HRESULT;
             #[special]
@@ -614,7 +614,7 @@ mod Windows {
             #[special]
             fn get_ClientApplicationID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ClientApplicationID(&self, value: *const OLECHAR) -> HRESULT;
+            fn put_ClientApplicationID(&self, value: BSTR) -> HRESULT;
             #[special]
             fn get_IsForced(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -639,8 +639,8 @@ mod Windows {
         #[guid(0x769355a3_c5a0_497c_a606_560a36d2121c)]
         interface IUpdateEx: IUpdate5 {
             #[special]
-            fn get_ExtendedStaticProperty(&self, propertyName: *const OLECHAR, #[retval] retval: *mut VARIANT) -> HRESULT;
-            fn EvaluateExtendedDynamicProperty(&self, propertyName: *const OLECHAR, #[retval] retval: *mut VARIANT) -> HRESULT;
+            fn get_ExtendedStaticProperty(&self, propertyName: BSTR, #[retval] retval: *mut VARIANT) -> HRESULT;
+            fn EvaluateExtendedDynamicProperty(&self, propertyName: BSTR, #[retval] retval: *mut VARIANT) -> HRESULT;
         }
         #[guid(0xa376dd5e_09d4_427f_af7c_fed5b6e1c1d6)]
         interface IUpdateException: IDispatch {
@@ -726,7 +726,7 @@ mod Windows {
             #[special]
             fn get_ClientApplicationID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ClientApplicationID(&self, value: *const OLECHAR) -> HRESULT;
+            fn put_ClientApplicationID(&self, value: BSTR) -> HRESULT;
             #[special]
             fn get_IsForced(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -748,7 +748,7 @@ mod Windows {
             fn EndInstall(&self, value: IInstallationJob, #[retval] retval: *mut IInstallationResult) -> HRESULT;
             fn EndUninstall(&self, value: IInstallationJob, #[retval] retval: *mut IInstallationResult) -> HRESULT;
             fn Install(&self, #[retval] retval: *mut IInstallationResult) -> HRESULT;
-            fn RunWizard(&self, dialogTitle: *const OLECHAR, #[retval] retval: *mut IInstallationResult) -> HRESULT;
+            fn RunWizard(&self, dialogTitle: BSTR, #[retval] retval: *mut IInstallationResult) -> HRESULT;
             #[special]
             fn get_IsBusy(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             fn Uninstall(&self, #[retval] retval: *mut IInstallationResult) -> HRESULT;
@@ -790,7 +790,7 @@ mod Windows {
             #[special]
             fn get_ClientApplicationID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ClientApplicationID(&self, value: *const OLECHAR) -> HRESULT;
+            fn put_ClientApplicationID(&self, value: BSTR) -> HRESULT;
             #[special]
             fn get_IncludePotentiallySupersededUpdates(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -799,11 +799,11 @@ mod Windows {
             fn get_ServerSelection(&self, #[retval] retval: *mut ServerSelection) -> HRESULT;
             #[special]
             fn put_ServerSelection(&self, value: ServerSelection) -> HRESULT;
-            fn BeginSearch(&self, criteria: *const OLECHAR, onCompleted: IUnknown, state: VARIANT, #[retval] retval: *mut ISearchJob) -> HRESULT;
+            fn BeginSearch(&self, criteria: BSTR, onCompleted: IUnknown, state: VARIANT, #[retval] retval: *mut ISearchJob) -> HRESULT;
             fn EndSearch(&self, searchJob: ISearchJob, #[retval] retval: *mut ISearchResult) -> HRESULT;
-            fn EscapeString(&self, unescaped: *const OLECHAR, #[retval] retval: *mut BSTR) -> HRESULT;
+            fn EscapeString(&self, unescaped: BSTR, #[retval] retval: *mut BSTR) -> HRESULT;
             fn QueryHistory(&self, startIndex: LONG, count: LONG, #[retval] retval: *mut IUpdateHistoryEntryCollection) -> HRESULT;
-            fn Search(&self, criteria: *const OLECHAR, #[retval] retval: *mut ISearchResult) -> HRESULT;
+            fn Search(&self, criteria: BSTR, #[retval] retval: *mut ISearchResult) -> HRESULT;
             #[special]
             fn get_Online(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -812,7 +812,7 @@ mod Windows {
             #[special]
             fn get_ServiceID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ServiceID(&self, value: *const OLECHAR) -> HRESULT;
+            fn put_ServiceID(&self, value: BSTR) -> HRESULT;
         }
         #[guid(0x4cbdcb2d_1589_4beb_bd1c_3e582ff0add0)]
         interface IUpdateSearcher2: IUpdateSearcher {
@@ -875,21 +875,21 @@ mod Windows {
         interface IUpdateServiceManager: IDispatch {
             #[special]
             fn get_Services(&self, #[retval] retval: *mut IUpdateServiceCollection) -> HRESULT;
-            fn AddService(&self, serviceID: *const OLECHAR, authorizationCabPath: *const OLECHAR, #[retval] retval: *mut IUpdateService) -> HRESULT;
-            fn RegisterServiceWithAU(&self, serviceID: *const OLECHAR) -> HRESULT;
-            fn RemoveService(&self, serviceID: *const OLECHAR) -> HRESULT;
-            fn UnregisterServiceWithAU(&self, serviceID: *const OLECHAR) -> HRESULT;
-            fn AddScanPackageService(&self, serviceName: *const OLECHAR, scanFileLocation: *const OLECHAR, flags: LONG, #[retval] ppService: *mut IUpdateService) -> HRESULT;
-            fn SetOption(&self, optionName: *const OLECHAR, optionValue: VARIANT) -> HRESULT;
+            fn AddService(&self, serviceID: BSTR, authorizationCabPath: BSTR, #[retval] retval: *mut IUpdateService) -> HRESULT;
+            fn RegisterServiceWithAU(&self, serviceID: BSTR) -> HRESULT;
+            fn RemoveService(&self, serviceID: BSTR) -> HRESULT;
+            fn UnregisterServiceWithAU(&self, serviceID: BSTR) -> HRESULT;
+            fn AddScanPackageService(&self, serviceName: BSTR, scanFileLocation: BSTR, flags: LONG, #[retval] ppService: *mut IUpdateService) -> HRESULT;
+            fn SetOption(&self, optionName: BSTR, optionValue: VARIANT) -> HRESULT;
         }
         #[guid(0x0bb8531d_7e8d_424f_986c_a0b8f60a3e7b)]
         interface IUpdateServiceManager2: IUpdateServiceManager {
             #[special]
             fn get_ClientApplicationID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ClientApplicationID(&self, value: *const OLECHAR) -> HRESULT;
-            fn QueryServiceRegistration(&self, serviceID: *const OLECHAR, #[retval] retval: *mut IUpdateServiceRegistration) -> HRESULT;
-            fn AddService2(&self, serviceID: *const OLECHAR, flags: LONG, authorizationCabPath: *const OLECHAR, #[retval] retval: *mut IUpdateServiceRegistration) -> HRESULT;
+            fn put_ClientApplicationID(&self, value: BSTR) -> HRESULT;
+            fn QueryServiceRegistration(&self, serviceID: BSTR, #[retval] retval: *mut IUpdateServiceRegistration) -> HRESULT;
+            fn AddService2(&self, serviceID: BSTR, flags: LONG, authorizationCabPath: BSTR, #[retval] retval: *mut IUpdateServiceRegistration) -> HRESULT;
         }
         #[guid(0xdde02280_12b3_4e0b_937b_6747f6acb286)]
         interface IUpdateServiceRegistration: IDispatch {
@@ -907,7 +907,7 @@ mod Windows {
             #[special]
             fn get_ClientApplicationID(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_ClientApplicationID(&self, value: *const OLECHAR) -> HRESULT;
+            fn put_ClientApplicationID(&self, value: BSTR) -> HRESULT;
             #[special]
             fn get_ReadOnly(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -928,14 +928,14 @@ mod Windows {
         #[guid(0x918efd1e_b5d8_4c90_8540_aeb9bdc56f9d)]
         interface IUpdateSession3: IUpdateSession2 {
             fn CreateUpdateServiceManager(&self, #[retval] retval: *mut IUpdateServiceManager2) -> HRESULT;
-            fn QueryHistory(&self, criteria: *const OLECHAR, startIndex: LONG, count: LONG, #[retval] retval: *mut IUpdateHistoryEntryCollection) -> HRESULT;
+            fn QueryHistory(&self, criteria: BSTR, startIndex: LONG, count: LONG, #[retval] retval: *mut IUpdateHistoryEntryCollection) -> HRESULT;
         }
         #[guid(0x174c81fe_aecd_4dae_b8a0_2c6318dd86a8)]
         interface IWebProxy: IDispatch {
             #[special]
             fn get_Address(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Address(&self, value: *const OLECHAR) -> HRESULT;
+            fn put_Address(&self, value: BSTR) -> HRESULT;
             #[special]
             fn get_BypassList(&self, #[retval] retval: *mut IStringCollection) -> HRESULT;
             #[special]
@@ -949,10 +949,10 @@ mod Windows {
             #[special]
             fn get_UserName(&self, #[retval] retval: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_UserName(&self, value: *const OLECHAR) -> HRESULT;
-            fn SetPassword(&self, value: *const OLECHAR) -> HRESULT;
-            fn PromptForCredentials(&self, parentWindow: IUnknown, title: *const OLECHAR) -> HRESULT;
-            fn PromptForCredentialsFromHwnd(&self, parentWindow: HWND, title: *const OLECHAR) -> HRESULT;
+            fn put_UserName(&self, value: BSTR) -> HRESULT;
+            fn SetPassword(&self, value: BSTR) -> HRESULT;
+            fn PromptForCredentials(&self, parentWindow: IUnknown, title: BSTR) -> HRESULT;
+            fn PromptForCredentialsFromHwnd(&self, parentWindow: HWND, title: BSTR) -> HRESULT;
             #[special]
             fn get_AutoDetect(&self, #[retval] retval: *mut VARIANT_BOOL) -> HRESULT;
             #[special]

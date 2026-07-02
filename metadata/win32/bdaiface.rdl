@@ -61,15 +61,15 @@ mod Windows {
         }
         #[guid(0x497c3418_23cb_44ba_bb62_769f506fcea7)]
         interface IBDA_ConditionalAccessEx: IUnknown {
-            fn CheckEntitlementToken(&self, ulDialogRequest: ULONG, bstrLanguage: *const OLECHAR, RequestType: BDA_CONDITIONALACCESS_REQUESTTYPE, ulcbEntitlementTokenLen: ULONG, pbEntitlementToken: *const BYTE, pulDescrambleStatus: *mut ULONG) -> HRESULT;
+            fn CheckEntitlementToken(&self, ulDialogRequest: ULONG, bstrLanguage: BSTR, RequestType: BDA_CONDITIONALACCESS_REQUESTTYPE, ulcbEntitlementTokenLen: ULONG, pbEntitlementToken: *const BYTE, pulDescrambleStatus: *mut ULONG) -> HRESULT;
             fn SetCaptureToken(&self, ulcbCaptureTokenLen: ULONG, pbCaptureToken: *const BYTE) -> HRESULT;
-            fn OpenBroadcastMmi(&self, ulDialogRequest: ULONG, bstrLanguage: *const OLECHAR, EventId: ULONG) -> HRESULT;
-            fn CloseMmiDialog(&self, ulDialogRequest: ULONG, bstrLanguage: *const OLECHAR, ulDialogNumber: ULONG, ReasonCode: BDA_CONDITIONALACCESS_MMICLOSEREASON, pulSessionResult: *mut ULONG) -> HRESULT;
+            fn OpenBroadcastMmi(&self, ulDialogRequest: ULONG, bstrLanguage: BSTR, EventId: ULONG) -> HRESULT;
+            fn CloseMmiDialog(&self, ulDialogRequest: ULONG, bstrLanguage: BSTR, ulDialogNumber: ULONG, ReasonCode: BDA_CONDITIONALACCESS_MMICLOSEREASON, pulSessionResult: *mut ULONG) -> HRESULT;
             fn CreateDialogRequestNumber(&self, pulDialogRequestNumber: *mut ULONG) -> HRESULT;
         }
         #[guid(0x1f9bc2a5_44a3_4c52_aab1_0bbce5a1381d)]
         interface IBDA_DRIDRMService: IUnknown {
-            fn SetDRM(&self, bstrNewDrm: *const OLECHAR) -> HRESULT;
+            fn SetDRM(&self, bstrNewDrm: BSTR) -> HRESULT;
             fn GetDRMStatus(&self, pbstrDrmUuidList: *mut BSTR, DrmUuid: *mut GUID) -> HRESULT;
             fn GetPairingStatus(&self, #[in] #[out] penumPairingStatus: *mut BDA_DrmPairingError) -> HRESULT;
         }
@@ -173,11 +173,11 @@ mod Windows {
         #[guid(0x138adc7e_58ae_437f_b0b4_c9fe19d5b4ac)]
         interface IBDA_FDC: IUnknown {
             fn GetStatus(&self, CurrentBitrate: *mut DWORD, CarrierLock: *mut BOOL, CurrentFrequency: *mut DWORD, CurrentSpectrumInversion: *mut BOOL, CurrentPIDList: *mut BSTR, CurrentTIDList: *mut BSTR, Overflow: *mut BOOL) -> HRESULT;
-            fn RequestTables(&self, TableIDs: *const OLECHAR) -> HRESULT;
-            fn AddPid(&self, PidsToAdd: *const OLECHAR, RemainingFilterEntries: *mut DWORD) -> HRESULT;
-            fn RemovePid(&self, PidsToRemove: *const OLECHAR) -> HRESULT;
-            fn AddTid(&self, TidsToAdd: *const OLECHAR, CurrentTidList: *mut BSTR) -> HRESULT;
-            fn RemoveTid(&self, TidsToRemove: *const OLECHAR) -> HRESULT;
+            fn RequestTables(&self, TableIDs: BSTR) -> HRESULT;
+            fn AddPid(&self, PidsToAdd: BSTR, RemainingFilterEntries: *mut DWORD) -> HRESULT;
+            fn RemovePid(&self, PidsToRemove: BSTR) -> HRESULT;
+            fn AddTid(&self, TidsToAdd: BSTR, CurrentTidList: *mut BSTR) -> HRESULT;
+            fn RemoveTid(&self, TidsToRemove: BSTR) -> HRESULT;
             fn GetTableSection(&self, Pid: *mut DWORD, MaxBufferSize: DWORD, ActualSize: *mut DWORD, SecBuffer: *mut BYTE) -> HRESULT;
         }
         #[guid(0x71985f47_1ca1_11d3_9cc8_00c04f7971e0)]
@@ -202,7 +202,7 @@ mod Windows {
             fn RequestGuideDataUpdate(&self) -> HRESULT;
             fn GetTuneXmlFromServiceIdx(&self, ul64ServiceIdx: ULONG64, pbstrTuneXml: *mut BSTR) -> HRESULT;
             fn GetServices(&self, #[in] #[out] pulcbBufferLen: *mut ULONG, pbBuffer: *mut BYTE) -> HRESULT;
-            fn GetServiceInfoFromTuneXml(&self, bstrTuneXml: *const OLECHAR, pbstrServiceDescription: *mut BSTR) -> HRESULT;
+            fn GetServiceInfoFromTuneXml(&self, bstrTuneXml: BSTR, pbstrServiceDescription: *mut BSTR) -> HRESULT;
         }
         #[guid(0x3f4dc8e2_4050_11d3_8f4b_00c04f7971e2)]
         interface IBDA_IPSinkControl: IUnknown {
@@ -252,8 +252,8 @@ mod Windows {
         #[guid(0x7f0b3150_7b81_4ad4_98e3_7e9097094301)]
         interface IBDA_NameValueService: IUnknown {
             fn GetValueNameByIndex(&self, ulIndex: ULONG, pbstrName: *mut BSTR) -> HRESULT;
-            fn GetValue(&self, bstrName: *const OLECHAR, bstrLanguage: *const OLECHAR, pbstrValue: *mut BSTR) -> HRESULT;
-            fn SetValue(&self, ulDialogRequest: ULONG, bstrLanguage: *const OLECHAR, bstrName: *const OLECHAR, bstrValue: *const OLECHAR, ulReserved: ULONG) -> HRESULT;
+            fn GetValue(&self, bstrName: BSTR, bstrLanguage: BSTR, pbstrValue: *mut BSTR) -> HRESULT;
+            fn SetValue(&self, ulDialogRequest: ULONG, bstrLanguage: BSTR, bstrName: BSTR, bstrValue: BSTR, ulReserved: ULONG) -> HRESULT;
         }
         #[guid(0xfd501041_8ebe_11ce_8183_00aa00577da2)]
         interface IBDA_NetworkProvider: IUnknown {
@@ -345,7 +345,7 @@ mod Windows {
         }
         #[guid(0x86d979cf_a8a7_4f94_b5fb_14c0aca68fe6)]
         interface IBDA_WMDRMTuner: IUnknown {
-            fn PurchaseEntitlement(&self, ulDialogRequest: ULONG, bstrLanguage: *const OLECHAR, ulPurchaseTokenLen: ULONG, pbPurchaseToken: *const BYTE, pulDescrambleStatus: *mut ULONG, #[in] #[out] pulCaptureTokenLen: *mut ULONG, #[in] #[out] pbCaptureToken: *mut BYTE) -> HRESULT;
+            fn PurchaseEntitlement(&self, ulDialogRequest: ULONG, bstrLanguage: BSTR, ulPurchaseTokenLen: ULONG, pbPurchaseToken: *const BYTE, pulDescrambleStatus: *mut ULONG, #[in] #[out] pulCaptureTokenLen: *mut ULONG, #[in] #[out] pbCaptureToken: *mut BYTE) -> HRESULT;
             fn CancelCaptureToken(&self, ulCaptureTokenLen: ULONG, pbCaptureToken: *const BYTE) -> HRESULT;
             fn SetPidProtection(&self, ulPid: ULONG, uuidKey: *const GUID) -> HRESULT;
             fn GetPidProtection(&self, pulPid: ULONG, uuidKey: *mut GUID) -> HRESULT;

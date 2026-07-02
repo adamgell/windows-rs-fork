@@ -1200,6 +1200,12 @@ fn collapse_pointer_alias_param(
     if let Some(normalized) = normalize_string_alias(&name) {
         return metadata::Type::value_named(&type_name.namespace, normalized);
     }
+    // `BSTR` is a distinct COM string type — a length-prefixed, `SysAllocString`-owned
+    // buffer, not a plain `OLECHAR*`. Keep it named (like the string wrappers, but with
+    // no const-variant) rather than collapsing it to a raw `*const OLECHAR`. See ledger #5.
+    if name == "BSTR" {
+        return base;
+    }
     // Resolve one typedef level; a pointer alias's underlying type is the pointer.
     let mut underlying = cursor_ty.ty().typedef_underlying_type();
     if underlying.kind() == CXType_Elaborated {

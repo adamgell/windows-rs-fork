@@ -3,7 +3,7 @@ mod Windows {
     mod Win32 {
         #[guid(0x190d8637_5cd3_496d_ad24_69636bb5a3b5)]
         interface IWSMan: IDispatch {
-            fn CreateSession(&self, connection: *const OLECHAR, flags: i32, connectionOptions: IDispatch, #[retval] session: *mut IDispatch) -> HRESULT;
+            fn CreateSession(&self, connection: BSTR, flags: i32, connectionOptions: IDispatch, #[retval] session: *mut IDispatch) -> HRESULT;
             fn CreateConnectionOptions(&self, #[retval] connectionOptions: *mut IDispatch) -> HRESULT;
             #[special]
             fn get_CommandLine(&self, #[retval] value: *mut BSTR) -> HRESULT;
@@ -15,20 +15,20 @@ mod Windows {
             #[special]
             fn get_UserName(&self, #[retval] name: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_UserName(&self, name: *const OLECHAR) -> HRESULT;
+            fn put_UserName(&self, name: BSTR) -> HRESULT;
             #[special]
-            fn put_Password(&self, password: *const OLECHAR) -> HRESULT;
+            fn put_Password(&self, password: BSTR) -> HRESULT;
         }
         #[guid(0xef43edf7_2a48_4d93_9526_8bd6ab6d4a6b)]
         interface IWSManConnectionOptionsEx: IWSManConnectionOptions {
             #[special]
             fn get_CertificateThumbprint(&self, #[retval] thumbprint: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_CertificateThumbprint(&self, thumbprint: *const OLECHAR) -> HRESULT;
+            fn put_CertificateThumbprint(&self, thumbprint: BSTR) -> HRESULT;
         }
         #[guid(0xf500c9ec_24ee_48ab_b38d_fc9a164c658e)]
         interface IWSManConnectionOptionsEx2: IWSManConnectionOptionsEx {
-            fn SetProxy(&self, accessType: i32, authenticationMechanism: i32, userName: *const OLECHAR, password: *const OLECHAR) -> HRESULT;
+            fn SetProxy(&self, accessType: i32, authenticationMechanism: i32, userName: BSTR, password: BSTR) -> HRESULT;
             fn ProxyIEConfig(&self, #[retval] value: *mut i32) -> HRESULT;
             fn ProxyWinHttpConfig(&self, #[retval] value: *mut i32) -> HRESULT;
             fn ProxyAutoDetect(&self, #[retval] value: *mut i32) -> HRESULT;
@@ -47,7 +47,7 @@ mod Windows {
         }
         #[guid(0x2d53bdaa_798e_49e6_a1aa_74d01256f411)]
         interface IWSManEx: IWSMan {
-            fn CreateResourceLocator(&self, strResourceLocator: *const OLECHAR, #[retval] newResourceLocator: *mut IDispatch) -> HRESULT;
+            fn CreateResourceLocator(&self, strResourceLocator: BSTR, #[retval] newResourceLocator: *mut IDispatch) -> HRESULT;
             fn SessionFlagUTF8(&self, #[retval] flags: *mut i32) -> HRESULT;
             fn SessionFlagCredUsernamePassword(&self, #[retval] flags: *mut i32) -> HRESULT;
             fn SessionFlagSkipCACheck(&self, #[retval] flags: *mut i32) -> HRESULT;
@@ -89,20 +89,20 @@ mod Windows {
         #[guid(0xa7a1ba28_de41_466a_ad0a_c4059ead7428)]
         interface IWSManResourceLocator: IDispatch {
             #[special]
-            fn put_ResourceURI(&self, uri: *const OLECHAR) -> HRESULT;
+            fn put_ResourceURI(&self, uri: BSTR) -> HRESULT;
             #[special]
             fn get_ResourceURI(&self, #[retval] uri: *mut BSTR) -> HRESULT;
-            fn AddSelector(&self, resourceSelName: *const OLECHAR, selValue: VARIANT) -> HRESULT;
+            fn AddSelector(&self, resourceSelName: BSTR, selValue: VARIANT) -> HRESULT;
             fn ClearSelectors(&self) -> HRESULT;
             #[special]
             fn get_FragmentPath(&self, #[retval] text: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FragmentPath(&self, text: *const OLECHAR) -> HRESULT;
+            fn put_FragmentPath(&self, text: BSTR) -> HRESULT;
             #[special]
             fn get_FragmentDialect(&self, #[retval] text: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_FragmentDialect(&self, text: *const OLECHAR) -> HRESULT;
-            fn AddOption(&self, OptionName: *const OLECHAR, OptionValue: VARIANT, mustComply: BOOL) -> HRESULT;
+            fn put_FragmentDialect(&self, text: BSTR) -> HRESULT;
+            fn AddOption(&self, OptionName: BSTR, OptionValue: VARIANT, mustComply: BOOL) -> HRESULT;
             #[special]
             fn put_MustUnderstandOptions(&self, mustUnderstand: BOOL) -> HRESULT;
             #[special]
@@ -116,11 +116,11 @@ mod Windows {
         #[guid(0xfc84fc58_1286_40c4_9da0_c8ef6ec241e0)]
         interface IWSManSession: IDispatch {
             fn Get(&self, resourceUri: VARIANT, flags: i32, #[retval] resource: *mut BSTR) -> HRESULT;
-            fn Put(&self, resourceUri: VARIANT, resource: *const OLECHAR, flags: i32, #[retval] resultResource: *mut BSTR) -> HRESULT;
-            fn Create(&self, resourceUri: VARIANT, resource: *const OLECHAR, flags: i32, #[retval] newUri: *mut BSTR) -> HRESULT;
+            fn Put(&self, resourceUri: VARIANT, resource: BSTR, flags: i32, #[retval] resultResource: *mut BSTR) -> HRESULT;
+            fn Create(&self, resourceUri: VARIANT, resource: BSTR, flags: i32, #[retval] newUri: *mut BSTR) -> HRESULT;
             fn Delete(&self, resourceUri: VARIANT, flags: i32) -> HRESULT;
-            fn Invoke(&self, actionUri: *const OLECHAR, resourceUri: VARIANT, parameters: *const OLECHAR, flags: i32, #[retval] result: *mut BSTR) -> HRESULT;
-            fn Enumerate(&self, resourceUri: VARIANT, filter: *const OLECHAR, dialect: *const OLECHAR, flags: i32, #[retval] resultSet: *mut IDispatch) -> HRESULT;
+            fn Invoke(&self, actionUri: BSTR, resourceUri: VARIANT, parameters: BSTR, flags: i32, #[retval] result: *mut BSTR) -> HRESULT;
+            fn Enumerate(&self, resourceUri: VARIANT, filter: BSTR, dialect: BSTR, flags: i32, #[retval] resultSet: *mut IDispatch) -> HRESULT;
             fn Identify(&self, flags: i32, #[retval] result: *mut BSTR) -> HRESULT;
             #[special]
             fn get_Error(&self, #[retval] value: *mut BSTR) -> HRESULT;

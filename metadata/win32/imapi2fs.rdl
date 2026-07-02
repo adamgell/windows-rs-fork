@@ -6,11 +6,11 @@ mod Windows {
         const BootOptions: GUID = 0x2c941fce_975b_59be_a960_9a2a262853a5;
         #[guid(0x2c941fdf_975b_59be_a960_9a2a262853a5)]
         interface DFileSystemImageEvents: IDispatch {
-            fn Update(&self, object: IDispatch, currentFile: *const OLECHAR, copiedSectors: LONG, totalSectors: LONG) -> HRESULT;
+            fn Update(&self, object: IDispatch, currentFile: BSTR, copiedSectors: LONG, totalSectors: LONG) -> HRESULT;
         }
         #[guid(0xd25c30f9_4087_4366_9e24_e55be286424b)]
         interface DFileSystemImageImportEvents: IDispatch {
-            fn UpdateImport(&self, object: IDispatch, fileSystem: FsiFileSystems, currentItem: *const OLECHAR, importedDirectoryItems: LONG, totalDirectoryItems: LONG, importedFileItems: LONG, totalFileItems: LONG) -> HRESULT;
+            fn UpdateImport(&self, object: IDispatch, fileSystem: FsiFileSystems, currentItem: BSTR, importedDirectoryItems: LONG, totalDirectoryItems: LONG, importedFileItems: LONG, totalFileItems: LONG) -> HRESULT;
         }
         const DISPID_DFILESYSTEMIMAGEEVENTS_UPDATE: u32 = 256;
         const DISPID_DFILESYSTEMIMAGEIMPORTEVENTS_UPDATEIMPORT: u32 = 257;
@@ -50,7 +50,7 @@ mod Windows {
             #[special]
             fn get_Manufacturer(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_Manufacturer(&self, newVal: *const OLECHAR) -> HRESULT;
+            fn put_Manufacturer(&self, newVal: BSTR) -> HRESULT;
             #[special]
             fn get_PlatformId(&self, #[retval] pVal: *mut PlatformId) -> HRESULT;
             #[special]
@@ -95,7 +95,7 @@ mod Windows {
             #[special]
             fn get_VolumeName(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_VolumeName(&self, newVal: *const OLECHAR) -> HRESULT;
+            fn put_VolumeName(&self, newVal: BSTR) -> HRESULT;
             #[special]
             fn get_ImportedVolumeName(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
@@ -109,7 +109,7 @@ mod Windows {
             #[special]
             fn get_WorkingDirectory(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
-            fn put_WorkingDirectory(&self, newVal: *const OLECHAR) -> HRESULT;
+            fn put_WorkingDirectory(&self, newVal: BSTR) -> HRESULT;
             #[special]
             fn get_ChangePoint(&self, #[retval] pVal: *mut LONG) -> HRESULT;
             #[special]
@@ -141,7 +141,7 @@ mod Windows {
             #[special]
             fn get_ISO9660InterchangeLevelsSupported(&self, #[retval] pVal: *mut *mut SAFEARRAY) -> HRESULT;
             fn CreateResultImage(&self, #[retval] resultStream: *mut IFileSystemImageResult) -> HRESULT;
-            fn Exists(&self, fullPath: *const OLECHAR, #[retval] itemType: *mut FsiItemType) -> HRESULT;
+            fn Exists(&self, fullPath: BSTR, #[retval] itemType: *mut FsiItemType) -> HRESULT;
             fn CalculateDiscIdentifier(&self, #[retval] discIdentifier: *mut BSTR) -> HRESULT;
             fn IdentifyFileSystemsOnDisc(&self, discRecorder: IDiscRecorder2, #[retval] fileSystems: *mut FsiFileSystems) -> HRESULT;
             fn GetDefaultFileSystemForImport(&self, fileSystems: FsiFileSystems, #[retval] importDefault: *mut FsiFileSystems) -> HRESULT;
@@ -149,8 +149,8 @@ mod Windows {
             fn ImportSpecificFileSystem(&self, fileSystemToUse: FsiFileSystems) -> HRESULT;
             fn RollbackToChangePoint(&self, changePoint: LONG) -> HRESULT;
             fn LockInChangePoint(&self) -> HRESULT;
-            fn CreateDirectoryItem(&self, name: *const OLECHAR, #[retval] newItem: *mut IFsiDirectoryItem) -> HRESULT;
-            fn CreateFileItem(&self, name: *const OLECHAR, #[retval] newItem: *mut IFsiFileItem) -> HRESULT;
+            fn CreateDirectoryItem(&self, name: BSTR, #[retval] newItem: *mut IFsiDirectoryItem) -> HRESULT;
+            fn CreateFileItem(&self, name: BSTR, #[retval] newItem: *mut IFsiFileItem) -> HRESULT;
             #[special]
             fn get_VolumeNameUDF(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
@@ -204,21 +204,21 @@ mod Windows {
             #[special]
             fn get__NewEnum(&self, #[retval] NewEnum: *mut IEnumVARIANT) -> HRESULT;
             #[special]
-            fn get_Item(&self, path: *const OLECHAR, #[retval] item: *mut IFsiItem) -> HRESULT;
+            fn get_Item(&self, path: BSTR, #[retval] item: *mut IFsiItem) -> HRESULT;
             #[special]
             fn get_Count(&self, #[retval] Count: *mut LONG) -> HRESULT;
             #[special]
             fn get_EnumFsiItems(&self, #[retval] NewEnum: *mut IEnumFsiItems) -> HRESULT;
-            fn AddDirectory(&self, path: *const OLECHAR) -> HRESULT;
-            fn AddFile(&self, path: *const OLECHAR, fileData: IStream) -> HRESULT;
-            fn AddTree(&self, sourceDirectory: *const OLECHAR, includeBaseDirectory: VARIANT_BOOL) -> HRESULT;
+            fn AddDirectory(&self, path: BSTR) -> HRESULT;
+            fn AddFile(&self, path: BSTR, fileData: IStream) -> HRESULT;
+            fn AddTree(&self, sourceDirectory: BSTR, includeBaseDirectory: VARIANT_BOOL) -> HRESULT;
             fn Add(&self, item: IFsiItem) -> HRESULT;
-            fn Remove(&self, path: *const OLECHAR) -> HRESULT;
-            fn RemoveTree(&self, path: *const OLECHAR) -> HRESULT;
+            fn Remove(&self, path: BSTR) -> HRESULT;
+            fn RemoveTree(&self, path: BSTR) -> HRESULT;
         }
         #[guid(0xf7fb4b9b_6d96_4d7b_9115_201b144811ef)]
         interface IFsiDirectoryItem2: IFsiDirectoryItem {
-            fn AddTreeWithNamedStreams(&self, sourceDirectory: *const OLECHAR, includeBaseDirectory: VARIANT_BOOL) -> HRESULT;
+            fn AddTreeWithNamedStreams(&self, sourceDirectory: BSTR, includeBaseDirectory: VARIANT_BOOL) -> HRESULT;
         }
         #[guid(0x2c941fdb_975b_59be_a960_9a2a262853a5)]
         interface IFsiFileItem: IFsiItem {
@@ -239,8 +239,8 @@ mod Windows {
             fn get_FsiNamedStreams(&self, #[retval] streams: *mut IFsiNamedStreams) -> HRESULT;
             #[special]
             fn get_IsNamedStream(&self, #[retval] pVal: *mut VARIANT_BOOL) -> HRESULT;
-            fn AddStream(&self, name: *const OLECHAR, streamData: IStream) -> HRESULT;
-            fn RemoveStream(&self, name: *const OLECHAR) -> HRESULT;
+            fn AddStream(&self, name: BSTR, streamData: IStream) -> HRESULT;
+            fn RemoveStream(&self, name: BSTR) -> HRESULT;
             #[special]
             fn get_IsRealTime(&self, #[retval] pVal: *mut VARIANT_BOOL) -> HRESULT;
             #[special]
@@ -288,7 +288,7 @@ mod Windows {
             fn get_Path(&self, #[retval] pVal: *mut BSTR) -> HRESULT;
             #[special]
             fn get_Stream(&self, #[retval] data: *mut IStream) -> HRESULT;
-            fn SetPath(&self, Val: *const OLECHAR) -> HRESULT;
+            fn SetPath(&self, Val: BSTR) -> HRESULT;
             fn SetStream(&self, data: IStream) -> HRESULT;
             fn Validate(&self) -> HRESULT;
         }
@@ -319,7 +319,7 @@ mod Windows {
             #[special]
             fn get_Count(&self, #[retval] Count: *mut i32) -> HRESULT;
             fn ProgressItemFromBlock(&self, block: ULONG, #[retval] item: *mut IProgressItem) -> HRESULT;
-            fn ProgressItemFromDescription(&self, description: *const OLECHAR, #[retval] item: *mut IProgressItem) -> HRESULT;
+            fn ProgressItemFromDescription(&self, description: BSTR, #[retval] item: *mut IProgressItem) -> HRESULT;
             #[special]
             fn get_EnumProgressItems(&self, #[retval] NewEnum: *mut IEnumProgressItems) -> HRESULT;
         }

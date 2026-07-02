@@ -17,7 +17,7 @@ mod Windows {
         }
         #[guid(0x332ec562_3758_468d_a784_e38f23552128)]
         interface IMFExtendedDRMTypeSupport: IUnknown {
-            fn IsTypeSupportedEx(&self, #[opt] r#type: *const OLECHAR, keySystem: *const OLECHAR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
+            fn IsTypeSupportedEx(&self, #[opt] r#type: BSTR, keySystem: BSTR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
         }
         #[guid(0xde400f54_5bf1_40cf_8964_0bea136b1e3d)]
         interface IMFHDCPStatus: IUnknown {
@@ -29,14 +29,14 @@ mod Windows {
             fn GetError(&self, ppError: *mut IMFMediaError) -> HRESULT;
             fn SetErrorCode(&self, error: MF_MEDIA_ENGINE_ERR) -> HRESULT;
             fn SetSourceElements(&self, pSrcElements: IMFMediaEngineSrcElements) -> HRESULT;
-            fn SetSource(&self, pUrl: *const OLECHAR) -> HRESULT;
+            fn SetSource(&self, pUrl: BSTR) -> HRESULT;
             fn GetCurrentSource(&self, ppUrl: *mut BSTR) -> HRESULT;
             fn GetNetworkState(&self) -> USHORT;
             fn GetPreload(&self) -> MF_MEDIA_ENGINE_PRELOAD;
             fn SetPreload(&self, Preload: MF_MEDIA_ENGINE_PRELOAD) -> HRESULT;
             fn GetBuffered(&self, ppBuffered: *mut IMFMediaTimeRange) -> HRESULT;
             fn Load(&self) -> HRESULT;
-            fn CanPlayType(&self, r#type: *const OLECHAR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
+            fn CanPlayType(&self, r#type: BSTR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
             fn GetReadyState(&self) -> USHORT;
             fn IsSeeking(&self) -> BOOL;
             fn GetCurrentTime(&self) -> f64;
@@ -82,11 +82,11 @@ mod Windows {
         }
         #[guid(0x09083cef_867f_4bf6_8776_dee3a7b42fca)]
         interface IMFMediaEngineClassFactory2: IUnknown {
-            fn CreateMediaKeys2(&self, keySystem: *const OLECHAR, defaultCdmStorePath: *const OLECHAR, #[opt] inprivateCdmStorePath: *const OLECHAR, ppKeys: *mut IMFMediaKeys) -> HRESULT;
+            fn CreateMediaKeys2(&self, keySystem: BSTR, defaultCdmStorePath: BSTR, #[opt] inprivateCdmStorePath: BSTR, ppKeys: *mut IMFMediaKeys) -> HRESULT;
         }
         #[guid(0x3787614f_65f7_4003_b673_ead8293a0e60)]
         interface IMFMediaEngineClassFactory3: IUnknown {
-            fn CreateMediaKeySystemAccess(&self, keySystem: *const OLECHAR, ppSupportedConfigurationsArray: *mut IPropertyStore, uSize: UINT, ppKeyAccess: *mut IMFMediaKeySystemAccess) -> HRESULT;
+            fn CreateMediaKeySystemAccess(&self, keySystem: BSTR, ppSupportedConfigurationsArray: *mut IPropertyStore, uSize: UINT, ppKeyAccess: *mut IMFMediaKeySystemAccess) -> HRESULT;
         }
         #[guid(0xfbe256c1_43cf_4a9b_8cb8_ce8632a34186)]
         interface IMFMediaEngineClassFactory4: IUnknown {
@@ -95,8 +95,8 @@ mod Windows {
         #[guid(0xc56156c6_ea5b_48a5_9df8_fbe035d0929e)]
         interface IMFMediaEngineClassFactoryEx: IMFMediaEngineClassFactory {
             fn CreateMediaSourceExtension(&self, dwFlags: DWORD, pAttr: IMFAttributes, ppMSE: *mut IMFMediaSourceExtension) -> HRESULT;
-            fn CreateMediaKeys(&self, keySystem: *const OLECHAR, #[opt] cdmStorePath: *const OLECHAR, ppKeys: *mut IMFMediaKeys) -> HRESULT;
-            fn IsTypeSupported(&self, #[opt] r#type: *const OLECHAR, keySystem: *const OLECHAR, isSupported: *mut BOOL) -> HRESULT;
+            fn CreateMediaKeys(&self, keySystem: BSTR, #[opt] cdmStorePath: BSTR, ppKeys: *mut IMFMediaKeys) -> HRESULT;
+            fn IsTypeSupported(&self, #[opt] r#type: BSTR, keySystem: BSTR, isSupported: *mut BOOL) -> HRESULT;
         }
         #[guid(0x50dc93e4_ba4f_4275_ae66_83e836e57469)]
         interface IMFMediaEngineEME: IUnknown {
@@ -105,12 +105,12 @@ mod Windows {
         }
         #[guid(0x9e184d15_cdb7_4f86_b49e_566689f4a601)]
         interface IMFMediaEngineEMENotify: IUnknown {
-            fn Encrypted(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbInitData: *const BYTE, cb: DWORD, bstrInitDataType: *const OLECHAR);
+            fn Encrypted(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbInitData: *const BYTE, cb: DWORD, bstrInitDataType: BSTR);
             fn WaitingForKey(&self);
         }
         #[guid(0x83015ead_b1e6_40d0_a98a_37145ffe1ad1)]
         interface IMFMediaEngineEx: IMFMediaEngine {
-            fn SetSourceFromByteStream(&self, pByteStream: IMFByteStream, pURL: *const OLECHAR) -> HRESULT;
+            fn SetSourceFromByteStream(&self, pByteStream: IMFByteStream, pURL: BSTR) -> HRESULT;
             fn GetStatistics(&self, StatisticID: MF_MEDIA_ENGINE_STATISTIC, pStatistic: *mut PROPVARIANT) -> HRESULT;
             fn UpdateVideoStream(&self, #[opt] pSrc: *const MFVideoNormalizedRect, #[opt] pDst: *const RECT, #[opt] pBorderClr: *const MFARGB) -> HRESULT;
             fn GetBalance(&self) -> f64;
@@ -150,8 +150,8 @@ mod Windows {
         }
         #[guid(0x2f69d622_20b5_41e9_afdf_89ced1dda04e)]
         interface IMFMediaEngineExtension: IUnknown {
-            fn CanPlayType(&self, AudioOnly: BOOL, MimeType: *const OLECHAR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
-            fn BeginCreateObject(&self, bstrURL: *const OLECHAR, #[opt] pByteStream: IMFByteStream, r#type: MF_OBJECT_TYPE, ppIUnknownCancelCookie: *mut IUnknown, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
+            fn CanPlayType(&self, AudioOnly: BOOL, MimeType: BSTR, pAnswer: *mut MF_MEDIA_ENGINE_CANPLAY) -> HRESULT;
+            fn BeginCreateObject(&self, bstrURL: BSTR, #[opt] pByteStream: IMFByteStream, r#type: MF_OBJECT_TYPE, ppIUnknownCancelCookie: *mut IUnknown, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
             fn CancelObjectCreation(&self, pIUnknownCancelCookie: IUnknown) -> HRESULT;
             fn EndCreateObject(&self, pResult: IMFAsyncResult, ppObject: *mut IUnknown) -> HRESULT;
         }
@@ -182,12 +182,12 @@ mod Windows {
             fn GetURL(&self, index: DWORD, pURL: *mut BSTR) -> HRESULT;
             fn GetType(&self, index: DWORD, pType: *mut BSTR) -> HRESULT;
             fn GetMedia(&self, index: DWORD, pMedia: *mut BSTR) -> HRESULT;
-            fn AddElement(&self, #[opt] pURL: *const OLECHAR, #[opt] pType: *const OLECHAR, #[opt] pMedia: *const OLECHAR) -> HRESULT;
+            fn AddElement(&self, #[opt] pURL: BSTR, #[opt] pType: BSTR, #[opt] pMedia: BSTR) -> HRESULT;
             fn RemoveAllElements(&self) -> HRESULT;
         }
         #[guid(0x654a6bb3_e1a3_424a_9908_53a43a0dfda0)]
         interface IMFMediaEngineSrcElementsEx: IMFMediaEngineSrcElements {
-            fn AddElementEx(&self, #[opt] pURL: *const OLECHAR, #[opt] pType: *const OLECHAR, #[opt] pMedia: *const OLECHAR, #[opt] keySystem: *const OLECHAR) -> HRESULT;
+            fn AddElementEx(&self, #[opt] pURL: BSTR, #[opt] pType: BSTR, #[opt] pMedia: BSTR, #[opt] keySystem: BSTR) -> HRESULT;
             fn GetKeySystem(&self, index: DWORD, pType: *mut BSTR) -> HRESULT;
         }
         #[guid(0xa724b056_1b2e_4642_a6f3_db9420c52908)]
@@ -224,21 +224,21 @@ mod Windows {
         #[guid(0xe9707e05_6d55_4636_b185_3de21210bd75)]
         interface IMFMediaKeySession2: IMFMediaKeySession {
             fn get_KeyStatuses(&self, pKeyStatusesArray: *mut *mut MFMediaKeyStatus, puSize: *mut UINT) -> HRESULT;
-            fn Load(&self, bstrSessionId: *const OLECHAR, pfLoaded: *mut BOOL) -> HRESULT;
-            fn GenerateRequest(&self, initDataType: *const OLECHAR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbInitData: *const BYTE, cb: DWORD) -> HRESULT;
+            fn Load(&self, bstrSessionId: BSTR, pfLoaded: *mut BOOL) -> HRESULT;
+            fn GenerateRequest(&self, initDataType: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbInitData: *const BYTE, cb: DWORD) -> HRESULT;
             fn get_Expiration(&self, dblExpiration: *mut f64) -> HRESULT;
             fn Remove(&self) -> HRESULT;
             fn Shutdown(&self) -> HRESULT;
         }
         #[guid(0x6a0083f9_8947_4c1d_9ce0_cdee22b23135)]
         interface IMFMediaKeySessionNotify: IUnknown {
-            fn KeyMessage(&self, #[opt] destinationURL: *const OLECHAR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] message: *const BYTE, cb: DWORD);
+            fn KeyMessage(&self, #[opt] destinationURL: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] message: *const BYTE, cb: DWORD);
             fn KeyAdded(&self);
             fn KeyError(&self, code: USHORT, systemCode: DWORD);
         }
         #[guid(0xc3a9e92a_da88_46b0_a110_6cf953026cb9)]
         interface IMFMediaKeySessionNotify2: IMFMediaKeySessionNotify {
-            fn KeyMessage2(&self, eMessageType: MF_MEDIAKEYSESSION_MESSAGETYPE, #[opt] destinationURL: *const OLECHAR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbMessage: *const BYTE, cbMessage: DWORD);
+            fn KeyMessage2(&self, eMessageType: MF_MEDIAKEYSESSION_MESSAGETYPE, #[opt] destinationURL: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbMessage: *const BYTE, cbMessage: DWORD);
             fn KeyStatusChange(&self);
         }
         #[guid(0xaec63fda_7a97_4944_b35c_6c6df8085cc3)]
@@ -249,7 +249,7 @@ mod Windows {
         }
         #[guid(0x5cb31c05_61ff_418f_afda_caaf41421a38)]
         interface IMFMediaKeys: IUnknown {
-            fn CreateSession(&self, #[opt] mimeType: *const OLECHAR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] initData: *const BYTE, #[opt] cb: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] customData: *const BYTE, cbCustomData: DWORD, notify: IMFMediaKeySessionNotify, ppSession: *mut IMFMediaKeySession) -> HRESULT;
+            fn CreateSession(&self, #[opt] mimeType: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] initData: *const BYTE, #[opt] cb: DWORD, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] customData: *const BYTE, cbCustomData: DWORD, notify: IMFMediaKeySessionNotify, ppSession: *mut IMFMediaKeySession) -> HRESULT;
             fn get_KeySystem(&self, keySystem: *mut BSTR) -> HRESULT;
             fn Shutdown(&self) -> HRESULT;
             fn GetSuspendNotify(&self, notify: *mut IMFCdmSuspendNotify) -> HRESULT;
@@ -267,10 +267,10 @@ mod Windows {
             fn GetReadyState(&self) -> MF_MSE_READY;
             fn GetDuration(&self) -> f64;
             fn SetDuration(&self, duration: f64) -> HRESULT;
-            fn AddSourceBuffer(&self, r#type: *const OLECHAR, pNotify: IMFSourceBufferNotify, ppSourceBuffer: *mut IMFSourceBuffer) -> HRESULT;
+            fn AddSourceBuffer(&self, r#type: BSTR, pNotify: IMFSourceBufferNotify, ppSourceBuffer: *mut IMFSourceBuffer) -> HRESULT;
             fn RemoveSourceBuffer(&self, pSourceBuffer: IMFSourceBuffer) -> HRESULT;
             fn SetEndOfStream(&self, error: MF_MSE_ERROR) -> HRESULT;
-            fn IsTypeSupported(&self, r#type: *const OLECHAR) -> BOOL;
+            fn IsTypeSupported(&self, r#type: BSTR) -> BOOL;
             fn GetSourceBuffer(&self, dwStreamIndex: DWORD) -> IMFSourceBuffer;
         }
         #[guid(0x5d1abfd6_450a_4d92_9efc_d6b6cbc1f4da)]
