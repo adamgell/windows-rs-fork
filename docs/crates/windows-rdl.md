@@ -2662,6 +2662,35 @@ Adding a future opinionated alias (e.g. `VARIANT_BOOL`, `SAFEARRAY`) is now a si
 in `alias_policy`, and the audit of "where are we tipping the scales by name?" is that one
 function — not a hunt across the file.
 
+#### Future study: unwrap `LPVOID`/`PVOID` everywhere, like `DWORD` *(soon)*
+
+The `CollapseVoid` policy already recognises the generic void-pointer spellings
+(`PVOID`/`LPVOID`/`LPCVOID`/`PCVOID`/…), but it is consulted **only** by
+`collapse_pointer_alias_param` — i.e. at *parameter* sites. So a `PVOID` parameter collapses to
+`*mut void`, but a `PVOID`/`LPVOID` **return type** or **struct field** does not, and the
+`type LPVOID = *mut c_void` / `type PVOID = *mut c_void` **definitions** are still emitted. This
+is exactly the residue the `windows-core` cutover diff shows — `CoTaskMemAlloc(...) -> LPVOID`,
+`EncodePointer(...) -> PVOID`, and two dangling alias definitions — where the reference has a bare
+`*mut c_void` everywhere and no alias types.
+
+Collapsing them everywhere is a **natural extension of the existing philosophy**: `PVOID`/`LPVOID`
+are the pointer-world analog of `DWORD` (deviation #6) — pure portability spellings of `void*` with
+no domain meaning, exactly the way `DWORD` is a spelling of `unsigned long`. The crucial
+distinction the current design already draws — a `void*` *handle* (`HANDLE`) is **semantic** and
+stays named, while a `void*` *data pointer* (`PVOID`) is noise — is precisely the `HFILE`-vs-`DWORD`
+judgement `fundamental_scalar` makes, so the collapse stays name-keyed and auditable (only the
+generic-void spellings are listed; handles are excluded structurally).
+
+Implementation sketch: promote the `CollapseVoid` decision out of the param-only path into the
+general `CXType_Typedef` branch of `Type::to_type` (alongside `fundamental_scalar` / `guid_alias`),
+and suppress the `type LPVOID/PVOID = …` definition in `clang/typedef.rs` — the same two-site shape
+every other everywhere-collapse uses. The one nuance vs. `DWORD` is const-ness: the alias name
+carries it (there is no pointee to hold SAL const), so the collapse must resolve to the underlying
+pointer — `PVOID`/`LPVOID` → `*mut void`, `LPCVOID`/`PCVOID` → `*const void` — which the param path
+already does today via `underlying.to_type`. This would add (or broaden #5/#6 into) a ledger row:
+*generic void-pointer aliases collapse to `*mut`/`*const void` at every site, matching the
+reference*.
+
 #### Future study: move the collapse into `windows-bindgen` (keep RDL maximally faithful)
 
 The parameter-alias collapse (#5) and the string-wrapper projection currently happen **in the
@@ -2688,6 +2717,32 @@ clashing with the `windows_core` newtype), which is a symptom of string normalis
 into flat mode. The plan is to keep the collapse in the scrape for now (one consolidated
 table gives us the insight into exactly which transformations bindgen would have to absorb),
 then port that table to bindgen behind full gen-matrix + bootstrap-compile validation.
+
+#### Future study: carry IDL/SAL attribute *names* in RDL, map to metadata later *(soon)*
+
+Today the scrape translates a source annotation **straight to its `windows-metadata` attribute**:
+`[iid_is]` on a COM out-param becomes `Windows.Win32.Foundation.Metadata.ComOutPtr`, buffer sizing
+(`[size_is]`/`_reads_`/`_writes_`) becomes `NativeArrayInfo`/`MemorySize`, `_Reserved_` becomes
+`Reserved`, and so on (`clang/annotation.rs`). The committed `metadata/win32/*.rdl` therefore
+already speaks the *metadata* vocabulary, not the header's — a reader cannot tell that `#[ComOutPtr]`
+came from `[iid_is]`.
+
+A more faithful shape is to have RDL carry attributes named after the **IDL/SAL source spelling** —
+`#[iid_is]`, `#[size_is(...)]`, `#[length_is(...)]`, `#[unique]`, `#[retval]`, favouring the IDL/SAL
+name over the metadata name — and to move the "which `windows-metadata` attribute does this become?"
+mapping down to the **RDL → winmd (reader) layer**. Then the committed corpus reads like a *literal
+translation* of the header/IDL (`[iid_is]` → `#[iid_is]`), and the metadata-vocabulary policy lives
+in exactly one place, consistent with the "keep RDL maximally faithful, move editorial mapping
+downstream" direction above and the IDL-as-COM-source-of-truth study (§6).
+
+Scope: `in`/`out`/`retval` already exist as RDL attributes, so this is extending the *same* treatment
+to the custom `Foundation.Metadata` markers the scrape currently emits pre-mapped — start with
+`#[iid_is]` → `ComOutPtr` (the marker this session added), then fold in `Reserved` (← `_Reserved_`)
+and the array/size family (← `size_is`/`_reads_`/`_writes_`). The pointer-shape IDL attributes the
+headers do *not* express as SAL (`[unique]`/`[length_is]`) are the ones that also motivate parsing
+`.idl` directly (§6), so the two studies converge. Net effect: RDL becomes a recognisable mirror of
+the original IDL/SAL for anyone auditing fidelity, and the attribute-name→metadata mapping is a single
+reviewable table in the reader rather than scattered through the clang scrape.
 
 ### Future study: direct-to-winmd scrape (fewer files, mostly in-memory)
 
