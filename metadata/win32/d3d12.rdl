@@ -513,7 +513,7 @@ mod Windows {
             D3D12_COMPARISON_FUNC_ALWAYS = 8,
         }
         struct D3D12_COMPUTE_PIPELINE_STATE_DESC {
-            pRootSignature: *mut ID3D12RootSignature,
+            pRootSignature: ID3D12RootSignature,
             CS: D3D12_SHADER_BYTECODE,
             NodeMask: UINT,
             CachedPSO: D3D12_CACHED_PIPELINE_STATE,
@@ -1039,7 +1039,7 @@ mod Windows {
             D3D12_EXECUTE_INDIRECT_TIER_1_1 = 11,
         }
         struct D3D12_EXISTING_COLLECTION_DESC {
-            pExistingCollection: *mut ID3D12StateObject,
+            pExistingCollection: ID3D12StateObject,
             NumExports: UINT,
             pExports: *const D3D12_EXPORT_DESC,
         }
@@ -1482,7 +1482,7 @@ mod Windows {
             AccessAfter: D3D12_BARRIER_ACCESS,
         }
         struct D3D12_GLOBAL_ROOT_SIGNATURE {
-            pGlobalRootSignature: *mut ID3D12RootSignature,
+            pGlobalRootSignature: ID3D12RootSignature,
         }
         struct D3D12_GPU_DESCRIPTOR_HANDLE {
             ptr: UINT64,
@@ -1502,7 +1502,7 @@ mod Windows {
             StrideInBytes: UINT64,
         }
         struct D3D12_GRAPHICS_PIPELINE_STATE_DESC {
-            pRootSignature: *mut ID3D12RootSignature,
+            pRootSignature: ID3D12RootSignature,
             VS: D3D12_SHADER_BYTECODE,
             PS: D3D12_SHADER_BYTECODE,
             DS: D3D12_SHADER_BYTECODE,
@@ -1769,7 +1769,7 @@ mod Windows {
             D3D12_LINE_RASTERIZATION_MODE_QUADRILATERAL_NARROW = 3,
         }
         struct D3D12_LOCAL_ROOT_SIGNATURE {
-            pLocalRootSignature: *mut ID3D12RootSignature,
+            pLocalRootSignature: ID3D12RootSignature,
         }
         #[repr(i32)]
         enum D3D12_LOGIC_OP {
@@ -3801,14 +3801,14 @@ mod Windows {
             fn CreateSharedHandle(&self, pObject: ID3D12DeviceChild, #[opt] pAttributes: *const SECURITY_ATTRIBUTES, Access: DWORD, #[opt] Name: PCWSTR, pHandle: *mut HANDLE) -> HRESULT;
             fn OpenSharedHandle(&self, NTHandle: HANDLE, riid: *const IID, ppvObj: *mut *mut void) -> HRESULT;
             fn OpenSharedHandleByName(&self, Name: PCWSTR, Access: DWORD, pNTHandle: *mut HANDLE) -> HRESULT;
-            fn MakeResident(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut ID3D12Pageable) -> HRESULT;
-            fn Evict(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut ID3D12Pageable) -> HRESULT;
+            fn MakeResident(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable) -> HRESULT;
+            fn Evict(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable) -> HRESULT;
             fn CreateFence(&self, InitialValue: UINT64, Flags: D3D12_FENCE_FLAGS, riid: *const IID, ppFence: *mut *mut void) -> HRESULT;
             fn GetDeviceRemovedReason(&self) -> HRESULT;
             fn GetCopyableFootprints(&self, pResourceDesc: *const D3D12_RESOURCE_DESC, FirstSubresource: UINT, NumSubresources: UINT, BaseOffset: UINT64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pLayouts: *mut D3D12_PLACED_SUBRESOURCE_FOOTPRINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pNumRows: *mut UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] pRowSizeInBytes: *mut UINT64, #[opt] pTotalBytes: *mut UINT64);
             fn CreateQueryHeap(&self, pDesc: *const D3D12_QUERY_HEAP_DESC, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn SetStablePowerState(&self, Enable: BOOL) -> HRESULT;
-            fn CreateCommandSignature(&self, pDesc: *const D3D12_COMMAND_SIGNATURE_DESC, #[opt] pRootSignature: *const ID3D12RootSignature, riid: *const IID, ppvCommandSignature: *mut *mut void) -> HRESULT;
+            fn CreateCommandSignature(&self, pDesc: *const D3D12_COMMAND_SIGNATURE_DESC, #[opt] pRootSignature: ID3D12RootSignature, riid: *const IID, ppvCommandSignature: *mut *mut void) -> HRESULT;
             fn GetResourceTiling(&self, pTiledResource: ID3D12Resource, #[opt] pNumTilesForEntireResource: *mut UINT, #[opt] pPackedMipDesc: *mut D3D12_PACKED_MIP_INFO, #[opt] pStandardTileShapeForNonPackedMips: *mut D3D12_TILE_SHAPE, #[in] #[out] #[opt] pNumSubresourceTilings: *mut UINT, FirstSubresourceTilingToGet: UINT, pSubresourceTilingsForNonPackedMips: *mut D3D12_SUBRESOURCE_TILING);
             fn GetAdapterLuid(&self) -> LUID;
         }
@@ -3816,7 +3816,7 @@ mod Windows {
         interface ID3D12Device1: ID3D12Device {
             fn CreatePipelineLibrary(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pLibraryBlob: *const void, BlobLength: SIZE_T, riid: *const IID, ppPipelineLibrary: *mut *mut void) -> HRESULT;
             fn SetEventOnMultipleFenceCompletion(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppFences: *const ID3D12Fence, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pFenceValues: *const UINT64, NumFences: UINT, Flags: D3D12_MULTIPLE_FENCE_WAIT_FLAGS, hEvent: HANDLE) -> HRESULT;
-            fn SetResidencyPriority(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut ID3D12Pageable, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPriorities: *const D3D12_RESIDENCY_PRIORITY) -> HRESULT;
+            fn SetResidencyPriority(&self, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const ID3D12Pageable, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPriorities: *const D3D12_RESIDENCY_PRIORITY) -> HRESULT;
         }
         #[guid(0x517f8718_aa66_49f9_b02b_a7ab89c06031)]
         interface ID3D12Device10: ID3D12Device9 {
@@ -3848,7 +3848,7 @@ mod Windows {
         interface ID3D12Device3: ID3D12Device2 {
             fn OpenExistingHeapFromAddress(&self, pAddress: *const void, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
             fn OpenExistingHeapFromFileMapping(&self, hFileMapping: HANDLE, riid: *const IID, ppvHeap: *mut *mut void) -> HRESULT;
-            fn EnqueueMakeResident(&self, Flags: D3D12_RESIDENCY_FLAGS, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppObjects: *mut *mut ID3D12Pageable, pFenceToSignal: ID3D12Fence, FenceValueToSignal: UINT64) -> HRESULT;
+            fn EnqueueMakeResident(&self, Flags: D3D12_RESIDENCY_FLAGS, NumObjects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppObjects: *const ID3D12Pageable, pFenceToSignal: ID3D12Fence, FenceValueToSignal: UINT64) -> HRESULT;
         }
         #[guid(0xe865df17_a9ee_46f9_a463_3098315aa2e5)]
         interface ID3D12Device4: ID3D12Device3 {
@@ -3876,7 +3876,7 @@ mod Windows {
         }
         #[guid(0x5c014b53_68a1_4b9b_8bd1_dd6046b9358b)]
         interface ID3D12Device7: ID3D12Device6 {
-            fn AddToStateObject(&self, pAddition: *const D3D12_STATE_OBJECT_DESC, pStateObjectToGrowFrom: *mut ID3D12StateObject, riid: *const IID, ppNewStateObject: *mut *mut void) -> HRESULT;
+            fn AddToStateObject(&self, pAddition: *const D3D12_STATE_OBJECT_DESC, pStateObjectToGrowFrom: ID3D12StateObject, riid: *const IID, ppNewStateObject: *mut *mut void) -> HRESULT;
             fn CreateProtectedResourceSession1(&self, pDesc: *const D3D12_PROTECTED_RESOURCE_SESSION_DESC1, riid: *const IID, ppSession: *mut *mut void) -> HRESULT;
         }
         #[guid(0x9218e6bb_f944_4f7e_a75c_b1b2c7b701f3)]
@@ -3997,8 +3997,8 @@ mod Windows {
             fn ResourceBarrier(&self, NumBarriers: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pBarriers: *const D3D12_RESOURCE_BARRIER);
             fn ExecuteBundle(&self, pCommandList: ID3D12GraphicsCommandList);
             fn SetDescriptorHeaps(&self, NumDescriptorHeaps: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppDescriptorHeaps: *const ID3D12DescriptorHeap);
-            fn SetComputeRootSignature(&self, #[opt] pRootSignature: *const ID3D12RootSignature);
-            fn SetGraphicsRootSignature(&self, #[opt] pRootSignature: *const ID3D12RootSignature);
+            fn SetComputeRootSignature(&self, #[opt] pRootSignature: ID3D12RootSignature);
+            fn SetGraphicsRootSignature(&self, #[opt] pRootSignature: ID3D12RootSignature);
             fn SetComputeRootDescriptorTable(&self, RootParameterIndex: UINT, BaseDescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
             fn SetGraphicsRootDescriptorTable(&self, RootParameterIndex: UINT, BaseDescriptor: D3D12_GPU_DESCRIPTOR_HANDLE);
             fn SetComputeRoot32BitConstant(&self, RootParameterIndex: UINT, SrcData: UINT, DestOffsetIn32BitValues: UINT);
@@ -4020,14 +4020,14 @@ mod Windows {
             fn ClearUnorderedAccessViewUint(&self, ViewGPUHandleInCurrentHeap: D3D12_GPU_DESCRIPTOR_HANDLE, ViewCPUHandle: D3D12_CPU_DESCRIPTOR_HANDLE, pResource: ID3D12Resource, Values: [UINT; 4], NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
             fn ClearUnorderedAccessViewFloat(&self, ViewGPUHandleInCurrentHeap: D3D12_GPU_DESCRIPTOR_HANDLE, ViewCPUHandle: D3D12_CPU_DESCRIPTOR_HANDLE, pResource: ID3D12Resource, Values: [FLOAT; 4], NumRects: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] pRects: *const D3D12_RECT);
             fn DiscardResource(&self, pResource: ID3D12Resource, #[opt] pRegion: *const D3D12_DISCARD_REGION);
-            fn BeginQuery(&self, pQueryHeap: *const ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: UINT);
-            fn EndQuery(&self, pQueryHeap: *const ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: UINT);
-            fn ResolveQueryData(&self, pQueryHeap: *const ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, StartIndex: UINT, NumQueries: UINT, pDestinationBuffer: ID3D12Resource, AlignedDestinationBufferOffset: UINT64);
+            fn BeginQuery(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: UINT);
+            fn EndQuery(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, Index: UINT);
+            fn ResolveQueryData(&self, pQueryHeap: ID3D12QueryHeap, Type: D3D12_QUERY_TYPE, StartIndex: UINT, NumQueries: UINT, pDestinationBuffer: ID3D12Resource, AlignedDestinationBufferOffset: UINT64);
             fn SetPredication(&self, #[opt] pBuffer: ID3D12Resource, AlignedBufferOffset: UINT64, Operation: D3D12_PREDICATION_OP);
             fn SetMarker(&self, Metadata: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: UINT);
             fn BeginEvent(&self, Metadata: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] pData: *const void, Size: UINT);
             fn EndEvent(&self);
-            fn ExecuteIndirect(&self, pCommandSignature: *const ID3D12CommandSignature, MaxCommandCount: UINT, pArgumentBuffer: ID3D12Resource, ArgumentBufferOffset: UINT64, #[opt] pCountBuffer: ID3D12Resource, CountBufferOffset: UINT64);
+            fn ExecuteIndirect(&self, pCommandSignature: ID3D12CommandSignature, MaxCommandCount: UINT, pArgumentBuffer: ID3D12Resource, ArgumentBufferOffset: UINT64, #[opt] pCountBuffer: ID3D12Resource, CountBufferOffset: UINT64);
         }
         #[guid(0x553103fb_1fe7_4557_bb38_946d7d0e7ca7)]
         interface ID3D12GraphicsCommandList1: ID3D12GraphicsCommandList {
@@ -4060,7 +4060,7 @@ mod Windows {
             fn BuildRaytracingAccelerationStructure(&self, pDesc: *const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC, NumPostbuildInfoDescs: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pPostbuildInfoDescs: *const D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC);
             fn EmitRaytracingAccelerationStructurePostbuildInfo(&self, pDesc: *const D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC, NumSourceAccelerationStructures: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSourceAccelerationStructureData: *const D3D12_GPU_VIRTUAL_ADDRESS);
             fn CopyRaytracingAccelerationStructure(&self, DestAccelerationStructureData: D3D12_GPU_VIRTUAL_ADDRESS, SourceAccelerationStructureData: D3D12_GPU_VIRTUAL_ADDRESS, Mode: D3D12_RAYTRACING_ACCELERATION_STRUCTURE_COPY_MODE);
-            fn SetPipelineState1(&self, pStateObject: *const ID3D12StateObject);
+            fn SetPipelineState1(&self, pStateObject: ID3D12StateObject);
             fn DispatchRays(&self, pDesc: *const D3D12_DISPATCH_RAYS_DESC);
         }
         #[guid(0x55050859_4024_474c_87f5_6472eaee44ea)]

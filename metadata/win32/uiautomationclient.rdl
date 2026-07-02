@@ -34,7 +34,7 @@ mod Windows {
             fn ElementFromHandleBuildCache(&self, hwnd: UIA_HWND, cacheRequest: IUIAutomationCacheRequest, #[retval] element: *mut IUIAutomationElement) -> HRESULT;
             fn ElementFromPointBuildCache(&self, pt: POINT, cacheRequest: IUIAutomationCacheRequest, #[retval] element: *mut IUIAutomationElement) -> HRESULT;
             fn GetFocusedElementBuildCache(&self, cacheRequest: IUIAutomationCacheRequest, #[retval] element: *mut IUIAutomationElement) -> HRESULT;
-            fn CreateTreeWalker(&self, pCondition: *const IUIAutomationCondition, #[retval] walker: *mut IUIAutomationTreeWalker) -> HRESULT;
+            fn CreateTreeWalker(&self, pCondition: IUIAutomationCondition, #[retval] walker: *mut IUIAutomationTreeWalker) -> HRESULT;
             #[special]
             fn get_ControlViewWalker(&self, #[retval] walker: *mut IUIAutomationTreeWalker) -> HRESULT;
             #[special]
@@ -42,23 +42,23 @@ mod Windows {
             #[special]
             fn get_RawViewWalker(&self, #[retval] walker: *mut IUIAutomationTreeWalker) -> HRESULT;
             #[special]
-            fn get_RawViewCondition(&self, #[retval] condition: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn get_RawViewCondition(&self, #[retval] condition: *mut IUIAutomationCondition) -> HRESULT;
             #[special]
-            fn get_ControlViewCondition(&self, #[retval] condition: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn get_ControlViewCondition(&self, #[retval] condition: *mut IUIAutomationCondition) -> HRESULT;
             #[special]
-            fn get_ContentViewCondition(&self, #[retval] condition: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn get_ContentViewCondition(&self, #[retval] condition: *mut IUIAutomationCondition) -> HRESULT;
             fn CreateCacheRequest(&self, #[retval] cacheRequest: *mut IUIAutomationCacheRequest) -> HRESULT;
-            fn CreateTrueCondition(&self, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateFalseCondition(&self, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreatePropertyCondition(&self, propertyId: PROPERTYID, value: VARIANT, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreatePropertyConditionEx(&self, propertyId: PROPERTYID, value: VARIANT, flags: PropertyConditionFlags, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateAndCondition(&self, condition1: *const IUIAutomationCondition, condition2: *const IUIAutomationCondition, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateAndConditionFromArray(&self, conditions: *const SAFEARRAY, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateAndConditionFromNativeArray(&self, conditions: *const *const IUIAutomationCondition, conditionCount: i32, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateOrCondition(&self, condition1: *const IUIAutomationCondition, condition2: *const IUIAutomationCondition, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateOrConditionFromArray(&self, conditions: *const SAFEARRAY, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateOrConditionFromNativeArray(&self, conditions: *const *const IUIAutomationCondition, conditionCount: i32, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
-            fn CreateNotCondition(&self, condition: *const IUIAutomationCondition, #[retval] newCondition: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateTrueCondition(&self, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateFalseCondition(&self, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreatePropertyCondition(&self, propertyId: PROPERTYID, value: VARIANT, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreatePropertyConditionEx(&self, propertyId: PROPERTYID, value: VARIANT, flags: PropertyConditionFlags, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateAndCondition(&self, condition1: IUIAutomationCondition, condition2: IUIAutomationCondition, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateAndConditionFromArray(&self, conditions: *const SAFEARRAY, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateAndConditionFromNativeArray(&self, conditions: *const IUIAutomationCondition, conditionCount: i32, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateOrCondition(&self, condition1: IUIAutomationCondition, condition2: IUIAutomationCondition, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateOrConditionFromArray(&self, conditions: *const SAFEARRAY, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateOrConditionFromNativeArray(&self, conditions: *const IUIAutomationCondition, conditionCount: i32, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
+            fn CreateNotCondition(&self, condition: IUIAutomationCondition, #[retval] newCondition: *mut IUIAutomationCondition) -> HRESULT;
             fn AddAutomationEventHandler(&self, eventId: EVENTID, element: IUIAutomationElement, scope: TreeScope, cacheRequest: IUIAutomationCacheRequest, handler: IUIAutomationEventHandler) -> HRESULT;
             fn RemoveAutomationEventHandler(&self, eventId: EVENTID, element: IUIAutomationElement, handler: IUIAutomationEventHandler) -> HRESULT;
             fn AddPropertyChangedEventHandlerNativeArray(&self, element: IUIAutomationElement, scope: TreeScope, cacheRequest: IUIAutomationCacheRequest, handler: IUIAutomationPropertyChangedEventHandler, propertyArray: *const PROPERTYID, propertyCount: i32) -> HRESULT;
@@ -143,7 +143,7 @@ mod Windows {
         interface IUIAutomationAndCondition: IUIAutomationCondition {
             #[special]
             fn get_ChildCount(&self, #[retval] childCount: *mut i32) -> HRESULT;
-            fn GetChildrenAsNativeArray(&self, childArray: *mut *mut *mut IUIAutomationCondition, childArrayCount: *mut i32) -> HRESULT;
+            fn GetChildrenAsNativeArray(&self, childArray: *mut *mut IUIAutomationCondition, childArrayCount: *mut i32) -> HRESULT;
             fn GetChildren(&self, #[retval] childArray: *mut *mut SAFEARRAY) -> HRESULT;
         }
         #[guid(0x9a175b21_339e_41b1_8e8b_623f6b681098)]
@@ -184,9 +184,9 @@ mod Windows {
             #[special]
             fn put_TreeScope(&self, scope: TreeScope) -> HRESULT;
             #[special]
-            fn get_TreeFilter(&self, #[retval] filter: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn get_TreeFilter(&self, #[retval] filter: *mut IUIAutomationCondition) -> HRESULT;
             #[special]
-            fn put_TreeFilter(&self, filter: *const IUIAutomationCondition) -> HRESULT;
+            fn put_TreeFilter(&self, filter: IUIAutomationCondition) -> HRESULT;
             #[special]
             fn get_AutomationElementMode(&self, #[retval] mode: *mut AutomationElementMode) -> HRESULT;
             #[special]
@@ -242,10 +242,10 @@ mod Windows {
         interface IUIAutomationElement: IUnknown {
             fn SetFocus(&self) -> HRESULT;
             fn GetRuntimeId(&self, #[retval] runtimeId: *mut *mut SAFEARRAY) -> HRESULT;
-            fn FindFirst(&self, scope: TreeScope, condition: *const IUIAutomationCondition, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
-            fn FindAll(&self, scope: TreeScope, condition: *const IUIAutomationCondition, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
-            fn FindFirstBuildCache(&self, scope: TreeScope, condition: *const IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
-            fn FindAllBuildCache(&self, scope: TreeScope, condition: *const IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
+            fn FindFirst(&self, scope: TreeScope, condition: IUIAutomationCondition, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
+            fn FindAll(&self, scope: TreeScope, condition: IUIAutomationCondition, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
+            fn FindFirstBuildCache(&self, scope: TreeScope, condition: IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
+            fn FindAllBuildCache(&self, scope: TreeScope, condition: IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
             fn BuildUpdatedCache(&self, cacheRequest: IUIAutomationCacheRequest, #[retval] updatedElement: *mut IUIAutomationElement) -> HRESULT;
             fn GetCurrentPropertyValue(&self, propertyId: PROPERTYID, #[retval] retVal: *mut VARIANT) -> HRESULT;
             fn GetCurrentPropertyValueEx(&self, propertyId: PROPERTYID, ignoreDefaultValue: BOOL, #[retval] retVal: *mut VARIANT) -> HRESULT;
@@ -453,10 +453,10 @@ mod Windows {
         }
         #[guid(0x204e8572_cfc3_4c11_b0c8_7da7420750b7)]
         interface IUIAutomationElement7: IUIAutomationElement6 {
-            fn FindFirstWithOptions(&self, scope: TreeScope, condition: *const IUIAutomationCondition, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
-            fn FindAllWithOptions(&self, scope: TreeScope, condition: *const IUIAutomationCondition, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
-            fn FindFirstWithOptionsBuildCache(&self, scope: TreeScope, condition: *const IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
-            fn FindAllWithOptionsBuildCache(&self, scope: TreeScope, condition: *const IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
+            fn FindFirstWithOptions(&self, scope: TreeScope, condition: IUIAutomationCondition, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
+            fn FindAllWithOptions(&self, scope: TreeScope, condition: IUIAutomationCondition, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
+            fn FindFirstWithOptionsBuildCache(&self, scope: TreeScope, condition: IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElement) -> HRESULT;
+            fn FindAllWithOptionsBuildCache(&self, scope: TreeScope, condition: IUIAutomationCondition, cacheRequest: IUIAutomationCacheRequest, traversalOptions: TreeTraversalOptions, root: IUIAutomationElement, #[retval] found: *mut IUIAutomationElementArray) -> HRESULT;
             fn GetCurrentMetadataValue(&self, targetId: i32, metadataId: METADATAID, #[retval] returnVal: *mut VARIANT) -> HRESULT;
         }
         #[guid(0x8c60217d_5411_4cde_bcc0_1ceda223830c)]
@@ -607,7 +607,7 @@ mod Windows {
         }
         #[guid(0xf528b657_847b_498c_8896_d52b565407a1)]
         interface IUIAutomationNotCondition: IUIAutomationCondition {
-            fn GetChild(&self, #[retval] condition: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn GetChild(&self, #[retval] condition: *mut IUIAutomationCondition) -> HRESULT;
         }
         #[guid(0xc7cb2637_e6c2_4d0c_85de_4948c02175c7)]
         interface IUIAutomationNotificationEventHandler: IUnknown {
@@ -621,7 +621,7 @@ mod Windows {
         interface IUIAutomationOrCondition: IUIAutomationCondition {
             #[special]
             fn get_ChildCount(&self, #[retval] childCount: *mut i32) -> HRESULT;
-            fn GetChildrenAsNativeArray(&self, childArray: *mut *mut *mut IUIAutomationCondition, childArrayCount: *mut i32) -> HRESULT;
+            fn GetChildrenAsNativeArray(&self, childArray: *mut *mut IUIAutomationCondition, childArrayCount: *mut i32) -> HRESULT;
             fn GetChildren(&self, #[retval] childArray: *mut *mut SAFEARRAY) -> HRESULT;
         }
         #[guid(0x40cd37d4_c756_4b0c_8c6f_bddfeeb13b50)]
@@ -996,7 +996,7 @@ mod Windows {
             fn GetPreviousSiblingElementBuildCache(&self, element: IUIAutomationElement, cacheRequest: IUIAutomationCacheRequest, #[retval] previous: *mut IUIAutomationElement) -> HRESULT;
             fn NormalizeElementBuildCache(&self, element: IUIAutomationElement, cacheRequest: IUIAutomationCacheRequest, #[retval] normalized: *mut IUIAutomationElement) -> HRESULT;
             #[special]
-            fn get_Condition(&self, #[retval] condition: *mut *mut IUIAutomationCondition) -> HRESULT;
+            fn get_Condition(&self, #[retval] condition: *mut IUIAutomationCondition) -> HRESULT;
         }
         #[guid(0xa94cd8b1_0844_4cd6_9d2d_640537ab39e9)]
         interface IUIAutomationValuePattern: IUnknown {

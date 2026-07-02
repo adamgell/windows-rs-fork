@@ -996,7 +996,7 @@ mod Windows {
             Desc: *const void,
         }
         struct DML_OPERATOR_GRAPH_NODE_DESC {
-            Operator: *mut IDMLOperator,
+            Operator: IDMLOperator,
             Name: *const i8,
         }
         #[repr(i32)]
@@ -1526,12 +1526,12 @@ mod Windows {
         interface IDMLDevice: IDMLObject {
             fn CheckFeatureSupport(&self, feature: DML_FEATURE, featureQueryDataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] featureQueryData: *const void, featureSupportDataSize: UINT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] featureSupportData: *mut void) -> HRESULT;
             fn CreateOperator(&self, desc: *const DML_OPERATOR_DESC, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
-            fn CompileOperator(&self, op: *mut IDMLOperator, flags: DML_EXECUTION_FLAGS, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
-            fn CreateOperatorInitializer(&self, operatorCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] operators: *mut *mut IDMLCompiledOperator, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CompileOperator(&self, op: IDMLOperator, flags: DML_EXECUTION_FLAGS, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
+            fn CreateOperatorInitializer(&self, operatorCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] operators: *const IDMLCompiledOperator, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn CreateCommandRecorder(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
             fn CreateBindingTable(&self, #[opt] desc: *const DML_BINDING_TABLE_DESC, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
-            fn Evict(&self, count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut IDMLPageable) -> HRESULT;
-            fn MakeResident(&self, count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *mut *mut IDMLPageable) -> HRESULT;
+            fn Evict(&self, count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const IDMLPageable) -> HRESULT;
+            fn MakeResident(&self, count: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] ppObjects: *const IDMLPageable) -> HRESULT;
             fn GetDeviceRemovedReason(&self) -> HRESULT;
             fn GetParentDevice(&self, riid: *const IID, ppv: *mut *mut void) -> HRESULT;
         }
@@ -1558,7 +1558,7 @@ mod Windows {
         interface IDMLOperator: IDMLDeviceChild {}
         #[guid(0x427c1113_435c_469c_8676_4d5dd072f813)]
         interface IDMLOperatorInitializer: IDMLDispatchable {
-            fn Reset(&self, operatorCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] operators: *mut *mut IDMLCompiledOperator) -> HRESULT;
+            fn Reset(&self, operatorCount: UINT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] operators: *const IDMLCompiledOperator) -> HRESULT;
         }
         #[guid(0xb1ab0825_4542_4a4b_8617_6dde6e8f6201)]
         interface IDMLPageable: IDMLDeviceChild {}

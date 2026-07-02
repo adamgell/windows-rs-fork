@@ -550,6 +550,28 @@ impl Cursor {
             .any(|c| c.kind() == CXCursor_CXXMethod && c.is_pure_virtual())
     }
 
+    /// Whether this record derives from a base that is itself a COM interface.
+    ///
+    /// A *marker* interface such as `ID2D1Image` (`interface ID2D1Image :
+    /// ID2D1Resource {}`) declares no methods of its own, so
+    /// [`has_pure_virtual_methods`](Self::has_pure_virtual_methods) alone
+    /// misclassifies it as a plain record — and its `IFoo*` parameters then fail
+    /// to collapse to the bare interface. Walking the single-inheritance base
+    /// chain fixes this; it terminates at `IUnknown`, whose
+    /// `QueryInterface`/`AddRef`/`Release` are pure virtual.
+    pub fn has_interface_base(&self) -> bool {
+        let defn = unsafe { clang_getCursorDefinition(self.0) };
+        let cursor = if unsafe { clang_Cursor_isNull(defn) } == 0 {
+            Self(defn)
+        } else {
+            Self(self.0)
+        };
+        cursor
+            .children()
+            .iter()
+            .any(|c| c.kind() == CXCursor_CXXBaseSpecifier && c.ty().is_interface())
+    }
+
     /// Searches the cursor's attribute children for a UUID string.
     ///
     /// Handles `CXCursor_UnexposedAttr`, produced by `__declspec(uuid("..."))` when compiled with
@@ -805,7 +827,10 @@ impl Type {
     /// falsely suppresses interface detection.
     pub fn is_interface(&self) -> bool {
         match self.kind() {
-            CXType_Record => self.ty().has_pure_virtual_methods(),
+            CXType_Record => {
+                let decl = self.ty();
+                decl.has_pure_virtual_methods() || decl.has_interface_base()
+            }
             CXType_Elaborated => self.underlying_type().is_interface(),
             CXType_Typedef => self.ty().typedef_underlying_type().is_interface(),
             _ => false,
