@@ -80,7 +80,7 @@ mod Windows {
         type LPHWAVEIN = *mut HWAVEIN;
         type LPHWAVEOUT = *mut HWAVEOUT;
         type LPKEYARRAY = *mut u16;
-        extern fn LPMIDICALLBACK(param_0: HDRVR, param_1: u32, param_2: DWORD_PTR, param_3: DWORD_PTR, param_4: DWORD_PTR);
+        extern fn LPMIDICALLBACK(param_0: HDRVR, param_1: u32, param_2: usize, param_3: usize, param_4: usize);
         type LPMIDIHDR = *mut MIDIHDR;
         type LPMIDIINCAPS = LPMIDIINCAPSA;
         type LPMIDIINCAPS2 = LPMIDIINCAPS2A;
@@ -120,7 +120,7 @@ mod Windows {
         type LPMIXERLINEW = *mut MIXERLINEW;
         type LPPATCHARRAY = *mut u16;
         type LPPCMWAVEFORMAT = *mut PCMWAVEFORMAT;
-        extern fn LPWAVECALLBACK(param_0: HDRVR, param_1: u32, param_2: DWORD_PTR, param_3: DWORD_PTR, param_4: DWORD_PTR);
+        extern fn LPWAVECALLBACK(param_0: HDRVR, param_1: u32, param_2: usize, param_3: usize, param_4: usize);
         type LPWAVEFORMAT = *mut WAVEFORMAT;
         type LPWAVEFORMATEX = *mut WAVEFORMATEX;
         type LPWAVEHDR = *mut WAVEHDR;
@@ -149,7 +149,7 @@ mod Windows {
         const MHDR_INQUEUE: u32 = 4;
         const MHDR_ISSTRM: u32 = 8;
         const MHDR_PREPARED: u32 = 2;
-        extern fn MIDICALLBACK(hdrvr: HDRVR, uMsg: u32, dwUser: DWORD_PTR, dw1: DWORD_PTR, dw2: DWORD_PTR);
+        extern fn MIDICALLBACK(hdrvr: HDRVR, uMsg: u32, dwUser: usize, dw1: usize, dw2: usize);
         const MIDICAPS_CACHE: u32 = 4;
         const MIDICAPS_LRVOLUME: u32 = 2;
         const MIDICAPS_STREAM: u32 = 8;
@@ -175,12 +175,12 @@ mod Windows {
             lpData: LPSTR,
             dwBufferLength: u32,
             dwBytesRecorded: u32,
-            dwUser: DWORD_PTR,
+            dwUser: usize,
             dwFlags: u32,
             lpNext: *mut MIDIHDR,
-            reserved: DWORD_PTR,
+            reserved: usize,
             dwOffset: u32,
-            dwReserved: [DWORD_PTR; 8],
+            dwReserved: [usize; 8],
         }
         type MIDIINCAPS = MIDIINCAPSA;
         type MIDIINCAPS2 = MIDIINCAPS2A;
@@ -514,7 +514,7 @@ mod Windows {
             dwSource: u32,
             dwLineID: u32,
             fdwLine: u32,
-            dwUser: DWORD_PTR,
+            dwUser: usize,
             dwComponentType: u32,
             cChannels: u32,
             cConnections: u32,
@@ -562,7 +562,7 @@ mod Windows {
             dwSource: u32,
             dwLineID: u32,
             fdwLine: u32,
-            dwUser: DWORD_PTR,
+            dwUser: usize,
             dwComponentType: u32,
             cChannels: u32,
             cConnections: u32,
@@ -754,7 +754,7 @@ mod Windows {
         type PWAVEOUTCAPS2W = *mut WAVEOUTCAPS2W;
         type PWAVEOUTCAPSA = *mut WAVEOUTCAPSA;
         type PWAVEOUTCAPSW = *mut WAVEOUTCAPSW;
-        extern fn WAVECALLBACK(hdrvr: HDRVR, uMsg: u32, dwUser: DWORD_PTR, dw1: DWORD_PTR, dw2: DWORD_PTR);
+        extern fn WAVECALLBACK(hdrvr: HDRVR, uMsg: u32, dwUser: usize, dw1: usize, dw2: usize);
         const WAVECAPS_LRVOLUME: u32 = 8;
         const WAVECAPS_PITCH: u32 = 1;
         const WAVECAPS_PLAYBACKRATE: u32 = 2;
@@ -784,11 +784,11 @@ mod Windows {
             lpData: LPSTR,
             dwBufferLength: u32,
             dwBytesRecorded: u32,
-            dwUser: DWORD_PTR,
+            dwUser: usize,
             dwFlags: u32,
             dwLoops: u32,
             lpNext: *mut WAVEHDR,
-            reserved: DWORD_PTR,
+            reserved: usize,
         }
         type WAVEINCAPS = WAVEINCAPSA;
         type WAVEINCAPS2 = WAVEINCAPS2A;
@@ -940,15 +940,15 @@ mod Windows {
         const WOM_DONE: u32 = 957;
         const WOM_OPEN: u32 = 955;
         #[library("WINMM.dll")]
-        extern fn auxGetDevCapsA(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pac: *mut AUXCAPSA, cbac: u32) -> MMRESULT;
+        extern fn auxGetDevCapsA(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pac: *mut AUXCAPSA, cbac: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn auxGetDevCapsW(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pac: *mut AUXCAPSW, cbac: u32) -> MMRESULT;
+        extern fn auxGetDevCapsW(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pac: *mut AUXCAPSW, cbac: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn auxGetNumDevs() -> u32;
         #[library("WINMM.dll")]
         extern fn auxGetVolume(uDeviceID: u32, pdwVolume: *mut u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn auxOutMessage(uDeviceID: u32, uMsg: u32, #[opt] dw1: DWORD_PTR, #[opt] dw2: DWORD_PTR) -> MMRESULT;
+        extern fn auxOutMessage(uDeviceID: u32, uMsg: u32, #[opt] dw1: usize, #[opt] dw2: usize) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn auxSetVolume(uDeviceID: u32, dwVolume: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -960,9 +960,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn midiInClose(hmi: HMIDIIN) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiInGetDevCapsA(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmic: *mut MIDIINCAPSA, cbmic: u32) -> MMRESULT;
+        extern fn midiInGetDevCapsA(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmic: *mut MIDIINCAPSA, cbmic: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiInGetDevCapsW(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmic: *mut MIDIINCAPSW, cbmic: u32) -> MMRESULT;
+        extern fn midiInGetDevCapsW(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmic: *mut MIDIINCAPSW, cbmic: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn midiInGetErrorTextA(mmrError: MMRESULT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PSTR, cchText: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -972,9 +972,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn midiInGetNumDevs() -> u32;
         #[library("WINMM.dll")]
-        extern fn midiInMessage(#[opt] hmi: HMIDIIN, uMsg: u32, #[opt] dw1: DWORD_PTR, #[opt] dw2: DWORD_PTR) -> MMRESULT;
+        extern fn midiInMessage(#[opt] hmi: HMIDIIN, uMsg: u32, #[opt] dw1: usize, #[opt] dw2: usize) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiInOpen(phmi: *mut HMIDIIN, uDeviceID: u32, #[opt] dwCallback: DWORD_PTR, #[opt] dwInstance: DWORD_PTR, fdwOpen: u32) -> MMRESULT;
+        extern fn midiInOpen(phmi: *mut HMIDIIN, uDeviceID: u32, #[opt] dwCallback: usize, #[opt] dwInstance: usize, fdwOpen: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn midiInPrepareHeader(hmi: HMIDIIN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pmh: *mut MIDIHDR, cbmh: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -992,9 +992,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn midiOutClose(hmo: HMIDIOUT) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiOutGetDevCapsA(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmoc: *mut MIDIOUTCAPSA, cbmoc: u32) -> MMRESULT;
+        extern fn midiOutGetDevCapsA(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmoc: *mut MIDIOUTCAPSA, cbmoc: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiOutGetDevCapsW(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmoc: *mut MIDIOUTCAPSW, cbmoc: u32) -> MMRESULT;
+        extern fn midiOutGetDevCapsW(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmoc: *mut MIDIOUTCAPSW, cbmoc: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn midiOutGetErrorTextA(mmrError: MMRESULT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PSTR, cchText: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1008,9 +1008,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn midiOutLongMsg(hmo: HMIDIOUT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmh: *const MIDIHDR, cbmh: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiOutMessage(#[opt] hmo: HMIDIOUT, uMsg: u32, #[opt] dw1: DWORD_PTR, #[opt] dw2: DWORD_PTR) -> MMRESULT;
+        extern fn midiOutMessage(#[opt] hmo: HMIDIOUT, uMsg: u32, #[opt] dw1: usize, #[opt] dw2: usize) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiOutOpen(phmo: *mut HMIDIOUT, uDeviceID: u32, #[opt] dwCallback: DWORD_PTR, #[opt] dwInstance: DWORD_PTR, fdwOpen: u32) -> MMRESULT;
+        extern fn midiOutOpen(phmo: *mut HMIDIOUT, uDeviceID: u32, #[opt] dwCallback: usize, #[opt] dwInstance: usize, fdwOpen: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn midiOutPrepareHeader(hmo: HMIDIOUT, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pmh: *mut MIDIHDR, cbmh: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1024,7 +1024,7 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn midiStreamClose(hms: HMIDISTRM) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn midiStreamOpen(phms: *mut HMIDISTRM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] puDeviceID: *mut u32, cMidi: u32, #[opt] dwCallback: DWORD_PTR, #[opt] dwInstance: DWORD_PTR, fdwOpen: u32) -> MMRESULT;
+        extern fn midiStreamOpen(phms: *mut HMIDISTRM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] puDeviceID: *mut u32, cMidi: u32, #[opt] dwCallback: usize, #[opt] dwInstance: usize, fdwOpen: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn midiStreamOut(hms: HMIDISTRM, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmh: *mut MIDIHDR, cbmh: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1044,9 +1044,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn mixerGetControlDetailsW(#[opt] hmxobj: HMIXEROBJ, #[in] #[out] pmxcd: *mut MIXERCONTROLDETAILS, fdwDetails: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn mixerGetDevCapsA(uMxId: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmxcaps: *mut MIXERCAPSA, cbmxcaps: u32) -> MMRESULT;
+        extern fn mixerGetDevCapsA(uMxId: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmxcaps: *mut MIXERCAPSA, cbmxcaps: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn mixerGetDevCapsW(uMxId: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmxcaps: *mut MIXERCAPSW, cbmxcaps: u32) -> MMRESULT;
+        extern fn mixerGetDevCapsW(uMxId: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pmxcaps: *mut MIXERCAPSW, cbmxcaps: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn mixerGetID(#[opt] hmxobj: HMIXEROBJ, puMxId: *mut u32, fdwId: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1060,9 +1060,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn mixerGetNumDevs() -> u32;
         #[library("WINMM.dll")]
-        extern fn mixerMessage(#[opt] hmx: HMIXER, uMsg: u32, #[opt] dwParam1: DWORD_PTR, #[opt] dwParam2: DWORD_PTR) -> u32;
+        extern fn mixerMessage(#[opt] hmx: HMIXER, uMsg: u32, #[opt] dwParam1: usize, #[opt] dwParam2: usize) -> u32;
         #[library("WINMM.dll")]
-        extern fn mixerOpen(#[opt] phmx: *mut HMIXER, uMxId: u32, #[opt] dwCallback: DWORD_PTR, #[opt] dwInstance: DWORD_PTR, fdwOpen: u32) -> MMRESULT;
+        extern fn mixerOpen(#[opt] phmx: *mut HMIXER, uMxId: u32, #[opt] dwCallback: usize, #[opt] dwInstance: usize, fdwOpen: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn mixerSetControlDetails(#[opt] hmxobj: HMIXEROBJ, pmxcd: *const MIXERCONTROLDETAILS, fdwDetails: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1070,9 +1070,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn waveInClose(hwi: HWAVEIN) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveInGetDevCapsA(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pwic: *mut WAVEINCAPSA, cbwic: u32) -> MMRESULT;
+        extern fn waveInGetDevCapsA(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pwic: *mut WAVEINCAPSA, cbwic: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveInGetDevCapsW(uDeviceID: UINT_PTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pwic: *mut WAVEINCAPSW, cbwic: u32) -> MMRESULT;
+        extern fn waveInGetDevCapsW(uDeviceID: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pwic: *mut WAVEINCAPSW, cbwic: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn waveInGetErrorTextA(mmrError: MMRESULT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PSTR, cchText: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1084,9 +1084,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn waveInGetPosition(hwi: HWAVEIN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pmmt: *mut MMTIME, cbmmt: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveInMessage(#[opt] hwi: HWAVEIN, uMsg: u32, #[opt] dw1: DWORD_PTR, #[opt] dw2: DWORD_PTR) -> MMRESULT;
+        extern fn waveInMessage(#[opt] hwi: HWAVEIN, uMsg: u32, #[opt] dw1: usize, #[opt] dw2: usize) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveInOpen(#[opt] phwi: *mut HWAVEIN, uDeviceID: u32, pwfx: *const WAVEFORMATEX, #[opt] dwCallback: DWORD_PTR, #[opt] dwInstance: DWORD_PTR, fdwOpen: u32) -> MMRESULT;
+        extern fn waveInOpen(#[opt] phwi: *mut HWAVEIN, uDeviceID: u32, pwfx: *const WAVEFORMATEX, #[opt] dwCallback: usize, #[opt] dwInstance: usize, fdwOpen: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn waveInPrepareHeader(hwi: HWAVEIN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[in] #[out] pwh: *mut WAVEHDR, cbwh: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1102,9 +1102,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn waveOutClose(hwo: HWAVEOUT) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveOutGetDevCapsA(uDeviceID: UINT_PTR, pwoc: *mut WAVEOUTCAPSA, cbwoc: u32) -> MMRESULT;
+        extern fn waveOutGetDevCapsA(uDeviceID: usize, pwoc: *mut WAVEOUTCAPSA, cbwoc: u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveOutGetDevCapsW(uDeviceID: UINT_PTR, pwoc: *mut WAVEOUTCAPSW, cbwoc: u32) -> MMRESULT;
+        extern fn waveOutGetDevCapsW(uDeviceID: usize, pwoc: *mut WAVEOUTCAPSW, cbwoc: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn waveOutGetErrorTextA(mmrError: MMRESULT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] pszText: PSTR, cchText: u32) -> MMRESULT;
         #[library("WINMM.dll")]
@@ -1122,9 +1122,9 @@ mod Windows {
         #[library("WINMM.dll")]
         extern fn waveOutGetVolume(#[opt] hwo: HWAVEOUT, pdwVolume: *mut u32) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveOutMessage(#[opt] hwo: HWAVEOUT, uMsg: u32, dw1: DWORD_PTR, dw2: DWORD_PTR) -> MMRESULT;
+        extern fn waveOutMessage(#[opt] hwo: HWAVEOUT, uMsg: u32, dw1: usize, dw2: usize) -> MMRESULT;
         #[library("WINMM.dll")]
-        extern fn waveOutOpen(#[opt] phwo: *mut HWAVEOUT, uDeviceID: u32, pwfx: *const WAVEFORMATEX, #[opt] dwCallback: DWORD_PTR, #[opt] dwInstance: DWORD_PTR, fdwOpen: u32) -> MMRESULT;
+        extern fn waveOutOpen(#[opt] phwo: *mut HWAVEOUT, uDeviceID: u32, pwfx: *const WAVEFORMATEX, #[opt] dwCallback: usize, #[opt] dwInstance: usize, fdwOpen: u32) -> MMRESULT;
         #[library("WINMM.dll")]
         extern fn waveOutPause(hwo: HWAVEOUT) -> MMRESULT;
         #[library("WINMM.dll")]

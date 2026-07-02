@@ -11,7 +11,7 @@ mod Windows {
         }
         union CLIENT_CALL_RETURN {
             Pointer: *mut void,
-            Simple: LONG_PTR,
+            Simple: isize,
         }
         struct COMM_FAULT_OFFSETS {
             CommOffset: i16,
@@ -48,7 +48,7 @@ mod Windows {
             IDL_CS_NEW_BUFFER_CONVERT = 2,
         }
         #[library("")]
-        extern fn I_RpcDefaultAllocate(bh: handle_t, size: size_t, RealAlloc: *mut u8) -> *mut void;
+        extern fn I_RpcDefaultAllocate(bh: handle_t, size: usize, RealAlloc: *mut u8) -> *mut void;
         #[library("")]
         extern fn I_RpcDefaultFree(bh: handle_t, param1: *mut void, RealFree: *mut u8);
         struct MALLOC_FREE_STRUCT {
@@ -72,7 +72,7 @@ mod Windows {
         }
         struct MIDL_METHOD_PROPERTY {
             Id: u32,
-            Value: ULONG_PTR,
+            Value: usize,
         }
         struct MIDL_METHOD_PROPERTY_MAP {
             Count: u32,
@@ -85,7 +85,7 @@ mod Windows {
             FmtStringOffset: *const u16,
             ThunkTable: *const STUB_THUNK,
             pTransferSyntax: PRPC_SYNTAX_IDENTIFIER,
-            nCount: ULONG_PTR,
+            nCount: usize,
             pSyntaxInfo: PMIDL_SYNTAX_INFO,
         }
         struct MIDL_STUBLESS_PROXY_INFO {
@@ -93,7 +93,7 @@ mod Windows {
             ProcFormatString: PFORMAT_STRING,
             FormatStringOffset: *const u16,
             pTransferSyntax: PRPC_SYNTAX_IDENTIFIER,
-            nCount: ULONG_PTR,
+            nCount: usize,
             pSyntaxInfo: PMIDL_SYNTAX_INFO,
         }
         struct MIDL_STUB_DESC {
@@ -117,7 +117,7 @@ mod Windows {
             CommFaultOffsets: *const COMM_FAULT_OFFSETS,
             aUserMarshalQuadruple: *const USER_MARSHAL_ROUTINE_QUADRUPLE,
             NotifyRoutineTable: *const NDR_NOTIFY_ROUTINE,
-            mFlags: ULONG_PTR,
+            mFlags: usize,
             CsRoutineTables: *const NDR_CS_ROUTINES,
             ProxyServerInfo: *mut void,
             pExprInfo: *const NDR_EXPR_DESC,
@@ -142,7 +142,7 @@ mod Windows {
             CorrDespIncrement: u8,
             uFlags: u8,
             UniquePtrCount: u16,
-            MaxCount: ULONG_PTR,
+            MaxCount: usize,
             Offset: u32,
             ActualCount: u32,
             pfnAllocate: *mut u8,
@@ -172,16 +172,16 @@ mod Windows {
             pCorrInfo: PNDR_CORRELATION_INFO,
             pCorrMemory: *mut u8,
             pMemoryList: *mut void,
-            pCSInfo: INT_PTR,
+            pCSInfo: isize,
             ConformanceMark: *mut u8,
             VarianceMark: *mut u8,
-            Unused: INT_PTR,
+            Unused: isize,
             pContext: *mut _NDR_PROC_CONTEXT,
             ContextHandleHash: *mut void,
             pUserMarshalList: *mut void,
             pFullPtrFormat: *mut u8,
-            Reserved51_4: INT_PTR,
-            Reserved51_5: INT_PTR,
+            Reserved51_4: isize,
+            Reserved51_5: isize,
         }
         struct MIDL_SYNTAX_INFO {
             TransferSyntax: RPC_SYNTAX_IDENTIFIER,
@@ -191,7 +191,7 @@ mod Windows {
             TypeString: PFORMAT_STRING,
             aUserMarshalQuadruple: *const void,
             pMethodProperties: *const MIDL_INTERFACE_METHOD_PROPERTIES,
-            pReserved2: ULONG_PTR,
+            pReserved2: usize,
         }
         struct MIDL_WINRT_TYPE_SERIALIZATION_INFO {
             Version: u32,
@@ -202,7 +202,7 @@ mod Windows {
         }
         const MIDL_WINRT_TYPE_SERIALIZATION_INFO_CURRENT_VERSION: u32 = 1;
         #[library("")]
-        extern fn MIDL_user_allocate(size: size_t) -> *mut void;
+        extern fn MIDL_user_allocate(size: usize) -> *mut void;
         #[library("")]
         extern fn MIDL_user_free(param0: *mut void);
         const MidlInterceptionInfoVersionOne: i32 = 1;
@@ -271,7 +271,7 @@ mod Windows {
             pfnAllocate: *mut u8,
             pfnFree: *mut u8,
             pRpcChannelBuffer: IRpcChannelBuffer,
-            Reserved: [ULONG_PTR; 5],
+            Reserved: [usize; 5],
         }
         const NDR_VAX_FLOAT: u32 = 256;
         #[library("RPCRT4.dll")]
@@ -289,7 +289,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn Ndr64DcomAsyncStubCall(pThis: IRpcStubBuffer, pChannel: IRpcChannelBuffer, pRpcMsg: *mut RPC_MESSAGE, pdwStubPhase: *mut u32) -> i32;
         #[library("RPCRT4.dll")]
-        extern fn NdrAllocate(pStubMsg: *mut MIDL_STUB_MESSAGE, Len: size_t) -> *mut void;
+        extern fn NdrAllocate(pStubMsg: *mut MIDL_STUB_MESSAGE, Len: usize) -> *mut void;
         #[library("RPCRT4.dll")]
         extern "C" fn NdrAsyncClientCall(pStubDescriptor: *const MIDL_STUB_DESC, pFormat: *const u8, ...) -> CLIENT_CALL_RETURN;
         #[arch(X86)]
@@ -509,7 +509,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn NdrNsSendReceive(pStubMsg: *mut MIDL_STUB_MESSAGE, pBufferEnd: *mut u8, pAutoHandle: *mut RPC_BINDING_HANDLE) -> *mut u8;
         #[library("RPCRT4.dll")]
-        extern fn NdrOleAllocate(Size: size_t) -> *mut void;
+        extern fn NdrOleAllocate(Size: usize) -> *mut void;
         #[library("RPCRT4.dll")]
         extern fn NdrOleFree(NodeToFree: *const void);
         #[library("RPCRT4.dll")]
@@ -533,13 +533,13 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn NdrRangeUnmarshall(pStubMsg: *mut MIDL_STUB_MESSAGE, ppMemory: *mut *mut u8, pFormat: *const u8, fMustAlloc: u8) -> *mut u8;
         #[library("RPCRT4.dll")]
-        extern fn NdrRpcSmClientAllocate(Size: size_t) -> *mut void;
+        extern fn NdrRpcSmClientAllocate(Size: usize) -> *mut void;
         #[library("RPCRT4.dll")]
         extern fn NdrRpcSmClientFree(NodeToFree: *const void);
         #[library("RPCRT4.dll")]
         extern fn NdrRpcSmSetClientToOsf(pMessage: *mut MIDL_STUB_MESSAGE);
         #[library("RPCRT4.dll")]
-        extern fn NdrRpcSsDefaultAllocate(Size: size_t) -> *mut void;
+        extern fn NdrRpcSsDefaultAllocate(Size: usize) -> *mut void;
         #[library("RPCRT4.dll")]
         extern fn NdrRpcSsDefaultFree(NodeToFree: *const void);
         #[library("RPCRT4.dll")]
@@ -664,14 +664,14 @@ mod Windows {
         type PSCONTEXT_QUEUE = *mut SCONTEXT_QUEUE;
         type PXMIT_ROUTINE_QUINTUPLE = *mut XMIT_ROUTINE_QUINTUPLE;
         type RPC_BUFPTR = *mut u8;
-        extern fn RPC_CLIENT_ALLOC(Size: size_t) -> *mut void;
+        extern fn RPC_CLIENT_ALLOC(Size: usize) -> *mut void;
         extern fn RPC_CLIENT_FREE(Ptr: *mut void);
         type RPC_LENGTH = u32;
         type RPC_SS_THREAD_HANDLE = *mut void;
         #[library("")]
         extern fn RpcCsGetTags(hBinding: RPC_BINDING_HANDLE, fServerSide: i32, pulSendingTag: *mut u32, pulDesiredReceivingTag: *mut u32, pulReceivingTag: *mut u32, pStatus: *mut error_status_t);
         #[library("RPCRT4.dll")]
-        extern fn RpcSmAllocate(Size: size_t, pStatus: *mut RPC_STATUS) -> *mut void;
+        extern fn RpcSmAllocate(Size: usize, pStatus: *mut RPC_STATUS) -> *mut void;
         #[library("RPCRT4.dll")]
         extern fn RpcSmClientFree(pNodeToFree: *const void) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
@@ -691,7 +691,7 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn RpcSmSwapClientAllocFree(ClientAlloc: *const u8, ClientFree: *const u8, OldClientAlloc: *mut *mut u8, OldClientFree: *mut *mut u8) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcSsAllocate(Size: size_t) -> *mut void;
+        extern fn RpcSsAllocate(Size: usize) -> *mut void;
         #[library("RPCRT4.dll")]
         extern fn RpcSsDestroyClientContext(ContextHandle: *const *const void);
         #[library("RPCRT4.dll")]

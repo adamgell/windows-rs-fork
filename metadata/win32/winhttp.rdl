@@ -209,7 +209,7 @@ mod Windows {
         const WINHTTP_ADDREQ_FLAG_REPLACE: u32 = 2147483648;
         const WINHTTP_ADDREQ_INDEX_MASK: u32 = 65535;
         struct WINHTTP_ASYNC_RESULT {
-            dwResult: DWORD_PTR,
+            dwResult: usize,
             dwError: u32,
         }
         const WINHTTP_AUTH_SCHEME_BASIC: u32 = 1;
@@ -1037,7 +1037,7 @@ mod Windows {
         const WINHTTP_SERVER_CERT_CHAIN_CACHE_ONLY_URL_RETRIEVAL: u32 = 4;
         const WINHTTP_SERVER_CERT_CHAIN_DISABLE_AIA: u32 = 8192;
         const WINHTTP_SERVER_CERT_CHAIN_REVOCATION_CHECK_CACHE_ONLY: u32 = 2147483648;
-        extern fn WINHTTP_STATUS_CALLBACK(hInternet: HINTERNET, dwContext: DWORD_PTR, dwInternetStatus: u32, lpvStatusInformation: LPVOID, dwStatusInformationLength: u32);
+        extern fn WINHTTP_STATUS_CALLBACK(hInternet: HINTERNET, dwContext: usize, dwInternetStatus: u32, lpvStatusInformation: LPVOID, dwStatusInformationLength: u32);
         const WINHTTP_TIME_FORMAT_BUFSIZE: u32 = 62;
         struct WINHTTP_WEB_SOCKET_ASYNC_RESULT {
             AsyncResult: WINHTTP_ASYNC_RESULT,
@@ -1114,15 +1114,15 @@ mod Windows {
         #[library("WINHTTP.dll")]
         extern fn WinHttpGetProxyForUrl(hSession: HINTERNET, lpcwszUrl: PCWSTR, pAutoProxyOptions: *mut WINHTTP_AUTOPROXY_OPTIONS, pProxyInfo: *mut WINHTTP_PROXY_INFO) -> BOOL;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpGetProxyForUrlEx(hResolver: HINTERNET, pcwszUrl: PCWSTR, pAutoProxyOptions: *const WINHTTP_AUTOPROXY_OPTIONS, #[opt] pContext: DWORD_PTR) -> u32;
+        extern fn WinHttpGetProxyForUrlEx(hResolver: HINTERNET, pcwszUrl: PCWSTR, pAutoProxyOptions: *const WINHTTP_AUTOPROXY_OPTIONS, #[opt] pContext: usize) -> u32;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpGetProxyForUrlEx2(hResolver: HINTERNET, pcwszUrl: PCWSTR, pAutoProxyOptions: *const WINHTTP_AUTOPROXY_OPTIONS, cbInterfaceSelectionContext: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pInterfaceSelectionContext: *const u8, #[opt] pContext: DWORD_PTR) -> u32;
+        extern fn WinHttpGetProxyForUrlEx2(hResolver: HINTERNET, pcwszUrl: PCWSTR, pAutoProxyOptions: *const WINHTTP_AUTOPROXY_OPTIONS, cbInterfaceSelectionContext: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pInterfaceSelectionContext: *const u8, #[opt] pContext: usize) -> u32;
         #[library("WINHTTP.dll")]
         extern fn WinHttpGetProxyResult(hResolver: HINTERNET, pProxyResult: *mut WINHTTP_PROXY_RESULT) -> u32;
         #[library("WINHTTP.dll")]
         extern fn WinHttpGetProxyResultEx(hResolver: HINTERNET, pProxyResultEx: *mut WINHTTP_PROXY_RESULT_EX) -> u32;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpGetProxySettingsEx(hResolver: HINTERNET, ProxySettingsType: WINHTTP_PROXY_SETTINGS_TYPE, #[opt] pProxySettingsParam: *const WINHTTP_PROXY_SETTINGS_PARAM, #[opt] pContext: DWORD_PTR) -> u32;
+        extern fn WinHttpGetProxySettingsEx(hResolver: HINTERNET, ProxySettingsType: WINHTTP_PROXY_SETTINGS_TYPE, #[opt] pProxySettingsParam: *const WINHTTP_PROXY_SETTINGS_PARAM, #[opt] pContext: usize) -> u32;
         #[library("WINHTTP.dll")]
         extern fn WinHttpGetProxySettingsResultEx(hResolver: HINTERNET, pProxySettingsEx: *mut void) -> u32;
         #[library("WINHTTP.dll")]
@@ -1134,7 +1134,7 @@ mod Windows {
         #[library("WINHTTP.dll")]
         extern fn WinHttpOpenRequest(hConnect: HINTERNET, pwszVerb: PCWSTR, pwszObjectName: PCWSTR, pwszVersion: PCWSTR, pwszReferrer: PCWSTR, ppwszAcceptTypes: *mut LPCWSTR, dwFlags: u32) -> HINTERNET;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpProtocolCompleteUpgrade(hRequest: HINTERNET, #[opt] dwContext: DWORD_PTR) -> HINTERNET;
+        extern fn WinHttpProtocolCompleteUpgrade(hRequest: HINTERNET, #[opt] dwContext: usize) -> HINTERNET;
         #[library("WINHTTP.dll")]
         extern fn WinHttpProtocolReceive(ProtocolHandle: HINTERNET, Flags: u64, pvBuffer: *mut void, dwBufferLength: u32, pdwBytesRead: *mut u32) -> u32;
         #[library("WINHTTP.dll")]
@@ -1166,7 +1166,7 @@ mod Windows {
         #[library("WINHTTP.dll")]
         extern fn WinHttpResetAutoProxy(hSession: HINTERNET, dwFlags: u32) -> u32;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpSendRequest(hRequest: HINTERNET, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] lpszHeaders: PCWSTR, dwHeadersLength: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpOptional: *const void, dwOptionalLength: u32, dwTotalLength: u32, dwContext: DWORD_PTR) -> BOOL;
+        extern fn WinHttpSendRequest(hRequest: HINTERNET, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] lpszHeaders: PCWSTR, dwHeadersLength: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpOptional: *const void, dwOptionalLength: u32, dwTotalLength: u32, dwContext: usize) -> BOOL;
         #[library("WINHTTP.dll")]
         extern fn WinHttpSetCredentials(hRequest: HINTERNET, AuthTargets: u32, AuthScheme: u32, pwszUserName: PCWSTR, pwszPassword: PCWSTR, pAuthParams: *mut void) -> BOOL;
         #[library("WINHTTP.dll")]
@@ -1176,7 +1176,7 @@ mod Windows {
         #[library("WINHTTP.dll")]
         extern fn WinHttpSetProxySettingsPerUser(fProxySettingsPerUser: BOOL) -> u32;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpSetStatusCallback(hInternet: HINTERNET, lpfnInternetCallback: WINHTTP_STATUS_CALLBACK, dwNotificationFlags: u32, dwReserved: DWORD_PTR) -> WINHTTP_STATUS_CALLBACK;
+        extern fn WinHttpSetStatusCallback(hInternet: HINTERNET, lpfnInternetCallback: WINHTTP_STATUS_CALLBACK, dwNotificationFlags: u32, dwReserved: usize) -> WINHTTP_STATUS_CALLBACK;
         #[library("WINHTTP.dll")]
         extern fn WinHttpSetTimeouts(hInternet: HINTERNET, nResolveTimeout: i32, nConnectTimeout: i32, nSendTimeout: i32, nReceiveTimeout: i32) -> BOOL;
         #[library("WINHTTP.dll")]
@@ -1188,7 +1188,7 @@ mod Windows {
         #[library("WINHTTP.dll")]
         extern fn WinHttpWebSocketClose(hWebSocket: HINTERNET, usStatus: u16, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pvReason: *const void, dwReasonLength: u32) -> u32;
         #[library("WINHTTP.dll")]
-        extern fn WinHttpWebSocketCompleteUpgrade(hRequest: HINTERNET, #[opt] pContext: DWORD_PTR) -> HINTERNET;
+        extern fn WinHttpWebSocketCompleteUpgrade(hRequest: HINTERNET, #[opt] pContext: usize) -> HINTERNET;
         #[library("WINHTTP.dll")]
         extern fn WinHttpWebSocketQueryCloseStatus(hWebSocket: HINTERNET, pusStatus: *mut u16, pvReason: *mut void, dwReasonLength: u32, pdwReasonLengthConsumed: *mut u32) -> u32;
         #[library("WINHTTP.dll")]

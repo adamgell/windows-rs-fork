@@ -945,6 +945,15 @@ impl Type {
                         // other scalar typedef (`HFILE`, `ATOM`, `COLORREF`, `LRESULT`, …)
                         // is preserved by name; see [`fundamental_scalar`].
                         scalar
+                    } else if let Some(scalar) = pointer_sized_abi(&name) {
+                        // A pointer-sized ABI alias (`ULONG_PTR`, `SIZE_T`, `LONG_PTR`, …)
+                        // collapses to `usize`/`isize` just like the fixed-width aliases:
+                        // it carries no semantics beyond being pointer-sized, and the
+                        // reference metadata has no such `type` item. Collapsing here (vs.
+                        // emitting a named alias whose canonical width resolves per-arch)
+                        // also keeps it architecture-neutral — no spurious x86-vs-64-bit
+                        // `#[arch]` split. See [`pointer_sized_abi`].
+                        scalar
                     } else {
                         metadata::Type::value_named(parser.namespace, &name)
                     }
@@ -1150,6 +1159,13 @@ pub(crate) fn fundamental_scalar(name: &str) -> Option<metadata::Type> {
 /// type is an indistinguishable 64-bit integer, so the name is the only signal that
 /// they are pointer-sized — recognising it keeps them architecture-neutral (matching
 /// the canonical Win32 metadata) instead of being frozen to `u64`/`i64`.
+///
+/// In flat/per-header mode these names **collapse** exactly like [`fundamental_scalar`]:
+/// every reference resolves to `usize`/`isize` and no `type ULONG_PTR = …` item is
+/// emitted (matching the reference metadata, which has no such types). Collapsing is
+/// what makes them architecture-neutral in a multi-arch scrape — emitting a named alias
+/// instead would freeze the width per-arch (`u32` on x86, `usize` on 64-bit) and
+/// arch-merge would then split it under a spurious `#[arch]` gate.
 pub(crate) fn pointer_sized_abi(name: &str) -> Option<metadata::Type> {
     match name {
         "UINT_PTR" | "ULONG_PTR" | "DWORD_PTR" | "SIZE_T" | "size_t" | "rsize_t" | "uintptr_t" => {

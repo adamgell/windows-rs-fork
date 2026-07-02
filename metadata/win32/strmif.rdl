@@ -682,8 +682,8 @@ mod Windows {
             State_Running = 2,
         }
         type GPRMARRAY = [DVD_REGISTER; 16];
-        type HEVENT = DWORD_PTR;
-        type HSEMAPHORE = DWORD_PTR;
+        type HEVENT = usize;
+        type HSEMAPHORE = usize;
         #[guid(0xc6e13350_30ac_11d0_a18c_00a0c9118956)]
         interface IAMAnalogVideoDecoder: IUnknown {
             fn get_AvailableTVFormats(&self, lAnalogVideoStandard: *mut i32) -> HRESULT;
@@ -1054,8 +1054,8 @@ mod Windows {
         #[guid(0x56a868aa_0ad4_11ce_b03a_0020af0ba770)]
         interface IAsyncReader: IUnknown {
             fn RequestAllocator(&self, pPreferred: IMemAllocator, pProps: *const ALLOCATOR_PROPERTIES, ppActual: *mut IMemAllocator) -> HRESULT;
-            fn Request(&self, pSample: IMediaSample, dwUser: DWORD_PTR) -> HRESULT;
-            fn WaitForNext(&self, dwTimeout: u32, #[opt] ppSample: *mut IMediaSample, pdwUser: *mut DWORD_PTR) -> HRESULT;
+            fn Request(&self, pSample: IMediaSample, dwUser: usize) -> HRESULT;
+            fn WaitForNext(&self, dwTimeout: u32, #[opt] ppSample: *mut IMediaSample, pdwUser: *mut usize) -> HRESULT;
             fn SyncReadAligned(&self, pSample: IMediaSample) -> HRESULT;
             fn SyncRead(&self, llPosition: i64, lLength: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pBuffer: *mut u8) -> HRESULT;
             fn Length(&self, pTotal: *mut i64, pAvailable: *mut i64) -> HRESULT;
@@ -1108,7 +1108,7 @@ mod Windows {
             fn GetDefaultValue(&self, Api: *const GUID, Value: *mut VARIANT) -> HRESULT;
             fn GetValue(&self, Api: *const GUID, Value: *mut VARIANT) -> HRESULT;
             fn SetValue(&self, Api: *const GUID, Value: *const VARIANT) -> HRESULT;
-            fn RegisterForEvent(&self, Api: *const GUID, userData: LONG_PTR) -> HRESULT;
+            fn RegisterForEvent(&self, Api: *const GUID, userData: isize) -> HRESULT;
             fn UnregisterForEvent(&self, Api: *const GUID) -> HRESULT;
             fn SetAllDefaults(&self) -> HRESULT;
             fn SetValueWithNotify(&self, Api: *const GUID, Value: *const VARIANT, ChangedParam: *mut *mut GUID, ChangedParamCount: *mut u32) -> HRESULT;
@@ -1335,7 +1335,7 @@ mod Windows {
             fn GetState(&self, pStateData: *mut IDvdState) -> HRESULT;
             fn GetMenuLanguages(&self, pLanguages: *mut LCID, ulMaxLanguages: u32, pulActualLanguages: *mut u32) -> HRESULT;
             fn GetButtonAtPosition(&self, point: POINT, pulButtonIndex: *mut u32) -> HRESULT;
-            fn GetCmdFromEvent(&self, lParam1: LONG_PTR, pCmdObj: *mut IDvdCmd) -> HRESULT;
+            fn GetCmdFromEvent(&self, lParam1: isize, pCmdObj: *mut IDvdCmd) -> HRESULT;
             fn GetDefaultMenuLanguage(&self, pLanguage: *mut LCID) -> HRESULT;
             fn GetDefaultAudioLanguage(&self, pLanguage: *mut LCID, pAudioExtension: *mut DVD_AUDIO_LANG_EXT) -> HRESULT;
             fn GetDefaultSubpictureLanguage(&self, pLanguage: *mut LCID, pSubpictureExtension: *mut DVD_SUBPICTURE_LANG_EXT) -> HRESULT;
@@ -1468,7 +1468,7 @@ mod Windows {
             fn Render(&self, ppinOut: IPin) -> HRESULT;
             fn RenderFile(&self, lpcwstrFile: PCWSTR, #[opt] lpcwstrPlayList: PCWSTR) -> HRESULT;
             fn AddSourceFilter(&self, lpcwstrFileName: PCWSTR, #[opt] lpcwstrFilterName: PCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
-            fn SetLogFile(&self, hFile: DWORD_PTR) -> HRESULT;
+            fn SetLogFile(&self, hFile: usize) -> HRESULT;
             fn Abort(&self) -> HRESULT;
             fn ShouldOperationContinue(&self) -> HRESULT;
         }
@@ -1506,7 +1506,7 @@ mod Windows {
         }
         #[guid(0x56a868a2_0ad4_11ce_b03a_0020af0ba770)]
         interface IMediaEventSink: IUnknown {
-            fn Notify(&self, EventCode: i32, EventParam1: LONG_PTR, EventParam2: LONG_PTR) -> HRESULT;
+            fn Notify(&self, EventCode: i32, EventParam1: isize, EventParam2: isize) -> HRESULT;
         }
         #[guid(0x56a86899_0ad4_11ce_b03a_0020af0ba770)]
         interface IMediaFilter: IPersist {
@@ -1736,9 +1736,9 @@ mod Windows {
         }
         #[guid(0xce704fe7_e71e_41fb_baa2_c4403e1182f5)]
         interface IVMRImagePresenter: IUnknown {
-            fn StartPresenting(&self, dwUserID: DWORD_PTR) -> HRESULT;
-            fn StopPresenting(&self, dwUserID: DWORD_PTR) -> HRESULT;
-            fn PresentImage(&self, dwUserID: DWORD_PTR, lpPresInfo: *const VMRPRESENTATIONINFO) -> HRESULT;
+            fn StartPresenting(&self, dwUserID: usize) -> HRESULT;
+            fn StopPresenting(&self, dwUserID: usize) -> HRESULT;
+            fn PresentImage(&self, dwUserID: usize, lpPresInfo: *const VMRPRESENTATIONINFO) -> HRESULT;
         }
         #[guid(0x9f3a1c85_8555_49ba_935f_be5b5b29d178)]
         interface IVMRImagePresenterConfig: IUnknown {
@@ -1786,18 +1786,18 @@ mod Windows {
         }
         #[guid(0x31ce832e_4484_458b_8cca_f4d7e3db0b52)]
         interface IVMRSurfaceAllocator: IUnknown {
-            fn AllocateSurface(&self, dwUserID: DWORD_PTR, lpAllocInfo: *const VMRALLOCATIONINFO, #[in] #[out] lpdwActualBuffers: *mut u32, lplpSurface: *mut LPDIRECTDRAWSURFACE7) -> HRESULT;
-            fn FreeSurface(&self, dwID: DWORD_PTR) -> HRESULT;
-            fn PrepareSurface(&self, dwUserID: DWORD_PTR, lpSurface: IDirectDrawSurface7, dwSurfaceFlags: u32) -> HRESULT;
+            fn AllocateSurface(&self, dwUserID: usize, lpAllocInfo: *const VMRALLOCATIONINFO, #[in] #[out] lpdwActualBuffers: *mut u32, lplpSurface: *mut LPDIRECTDRAWSURFACE7) -> HRESULT;
+            fn FreeSurface(&self, dwID: usize) -> HRESULT;
+            fn PrepareSurface(&self, dwUserID: usize, lpSurface: IDirectDrawSurface7, dwSurfaceFlags: u32) -> HRESULT;
             fn AdviseNotify(&self, lpIVMRSurfAllocNotify: IVMRSurfaceAllocatorNotify) -> HRESULT;
         }
         #[guid(0xaada05a8_5a4e_4729_af0b_cea27aed51e2)]
         interface IVMRSurfaceAllocatorNotify: IUnknown {
-            fn AdviseSurfaceAllocator(&self, dwUserID: DWORD_PTR, lpIVRMSurfaceAllocator: IVMRSurfaceAllocator) -> HRESULT;
+            fn AdviseSurfaceAllocator(&self, dwUserID: usize, lpIVRMSurfaceAllocator: IVMRSurfaceAllocator) -> HRESULT;
             fn SetDDrawDevice(&self, lpDDrawDevice: IDirectDraw7, hMonitor: HMONITOR) -> HRESULT;
             fn ChangeDDrawDevice(&self, lpDDrawDevice: IDirectDraw7, hMonitor: HMONITOR) -> HRESULT;
             fn RestoreDDrawSurfaces(&self) -> HRESULT;
-            fn NotifyEvent(&self, EventCode: i32, Param1: LONG_PTR, Param2: LONG_PTR) -> HRESULT;
+            fn NotifyEvent(&self, EventCode: i32, Param1: isize, Param2: isize) -> HRESULT;
             fn SetBorderColor(&self, clrBorder: COLORREF) -> HRESULT;
         }
         #[guid(0x058d1f11_2a54_4bef_bd54_df706626b727)]

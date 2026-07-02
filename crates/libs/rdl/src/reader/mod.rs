@@ -622,8 +622,8 @@ impl Encoder<'_> {
             metadata::Type::F32 => metadata::Value::F32(self.encode_neg_lit_float::<f32>(value)?),
             metadata::Type::F64 => metadata::Value::F64(self.encode_neg_lit_float::<f64>(value)?),
             metadata::Type::String => metadata::Value::Utf16(self.encode_lit_string(value)?),
-            metadata::Type::ISize => metadata::Value::I64(self.encode_neg_lit_int::<i64>(value)?),
-            metadata::Type::USize => metadata::Value::I64(self.encode_neg_lit_int::<i64>(value)?),
+            metadata::Type::ISize => metadata::Value::ISize(self.encode_lit_sint(value, 64)?),
+            metadata::Type::USize => metadata::Value::USize(self.encode_lit_uint(value, 64)?),
             metadata::Type::PtrMut(_, _) | metadata::Type::PtrConst(_, _) => {
                 let v = self.encode_neg_lit_int::<i64>(value)?;
                 if let Ok(v) = i32::try_from(v) {

@@ -195,8 +195,8 @@ mod Windows {
             ReqKinds: *mut IMAGEHLP_SYMBOL_TYPE_INFO,
             ReqOffsets: PULONG_PTR,
             ReqSizes: PULONG,
-            ReqStride: ULONG_PTR,
-            BufferSize: ULONG_PTR,
+            ReqStride: usize,
+            BufferSize: usize,
             Buffer: PVOID,
             EntriesMatched: u32,
             EntriesFilled: u32,
@@ -610,9 +610,9 @@ mod Windows {
         const MAX_SYM_NAME: u32 = 2000;
         struct MODLOAD_CVMISC {
             oCV: u32,
-            cCV: size_t,
+            cCV: usize,
             oMisc: u32,
-            cMisc: size_t,
+            cMisc: usize,
             dtImage: u32,
             cImage: u32,
         }
@@ -651,7 +651,7 @@ mod Windows {
         extern fn PENUMLOADED_MODULES_CALLBACK(ModuleName: PCSTR, ModuleBase: u32, ModuleSize: u32, UserContext: PVOID) -> BOOL;
         extern fn PENUMLOADED_MODULES_CALLBACK64(ModuleName: PCSTR, ModuleBase: u64, ModuleSize: u32, UserContext: PVOID) -> BOOL;
         extern fn PENUMLOADED_MODULES_CALLBACKW64(ModuleName: PCWSTR, ModuleBase: u64, ModuleSize: u32, UserContext: PVOID) -> BOOL;
-        extern fn PENUMSOURCEFILETOKENSCALLBACK(token: PVOID, size: size_t) -> BOOL;
+        extern fn PENUMSOURCEFILETOKENSCALLBACK(token: PVOID, size: usize) -> BOOL;
         extern fn PFINDFILEINPATHCALLBACK(filename: PCSTR, context: PVOID) -> BOOL;
         extern fn PFINDFILEINPATHCALLBACKW(filename: PCWSTR, context: PVOID) -> BOOL;
         extern fn PFIND_DEBUG_FILE_CALLBACK(FileHandle: HANDLE, FileName: PCSTR, CallerData: PVOID) -> BOOL;
@@ -727,20 +727,20 @@ mod Windows {
         extern fn PSYMBOLSERVERBYINDEXPROC(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR) -> BOOL;
         extern fn PSYMBOLSERVERBYINDEXPROCA(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR) -> BOOL;
         extern fn PSYMBOLSERVERBYINDEXPROCW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR) -> BOOL;
-        extern fn PSYMBOLSERVERCALLBACKPROC(action: UINT_PTR, data: u64, context: u64) -> BOOL;
+        extern fn PSYMBOLSERVERCALLBACKPROC(action: usize, data: u64, context: u64) -> BOOL;
         extern fn PSYMBOLSERVERCLOSEPROC() -> BOOL;
-        extern fn PSYMBOLSERVERDELTANAME(param_0: PCSTR, param_1: PVOID, param_2: u32, param_3: u32, param_4: PVOID, param_5: u32, param_6: u32, param_7: PSTR, param_8: size_t) -> BOOL;
-        extern fn PSYMBOLSERVERDELTANAMEW(param_0: PCWSTR, param_1: PVOID, param_2: u32, param_3: u32, param_4: PVOID, param_5: u32, param_6: u32, param_7: PWSTR, param_8: size_t) -> BOOL;
-        extern fn PSYMBOLSERVERGETINDEXSTRING(param_0: PVOID, param_1: u32, param_2: u32, param_3: PSTR, param_4: size_t) -> BOOL;
-        extern fn PSYMBOLSERVERGETINDEXSTRINGW(param_0: PVOID, param_1: u32, param_2: u32, param_3: PWSTR, param_4: size_t) -> BOOL;
-        extern fn PSYMBOLSERVERGETOPTIONDATAPROC(param_0: UINT_PTR, param_1: PULONG64) -> BOOL;
-        extern fn PSYMBOLSERVERGETOPTIONSPROC() -> UINT_PTR;
-        extern fn PSYMBOLSERVERGETSUPPLEMENT(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR, param_4: size_t) -> BOOL;
-        extern fn PSYMBOLSERVERGETSUPPLEMENTW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR, param_4: size_t) -> BOOL;
+        extern fn PSYMBOLSERVERDELTANAME(param_0: PCSTR, param_1: PVOID, param_2: u32, param_3: u32, param_4: PVOID, param_5: u32, param_6: u32, param_7: PSTR, param_8: usize) -> BOOL;
+        extern fn PSYMBOLSERVERDELTANAMEW(param_0: PCWSTR, param_1: PVOID, param_2: u32, param_3: u32, param_4: PVOID, param_5: u32, param_6: u32, param_7: PWSTR, param_8: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETINDEXSTRING(param_0: PVOID, param_1: u32, param_2: u32, param_3: PSTR, param_4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETINDEXSTRINGW(param_0: PVOID, param_1: u32, param_2: u32, param_3: PWSTR, param_4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETOPTIONDATAPROC(param_0: usize, param_1: PULONG64) -> BOOL;
+        extern fn PSYMBOLSERVERGETOPTIONSPROC() -> usize;
+        extern fn PSYMBOLSERVERGETSUPPLEMENT(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR, param_4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETSUPPLEMENTW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR, param_4: usize) -> BOOL;
         extern fn PSYMBOLSERVERGETVERSION(param_0: LPAPI_VERSION) -> BOOL;
         extern fn PSYMBOLSERVERISSTORE(param_0: PCSTR) -> BOOL;
         extern fn PSYMBOLSERVERISSTOREW(param_0: PCWSTR) -> BOOL;
-        extern fn PSYMBOLSERVERMESSAGEPROC(action: UINT_PTR, data: u64, context: u64) -> BOOL;
+        extern fn PSYMBOLSERVERMESSAGEPROC(action: usize, data: u64, context: u64) -> BOOL;
         extern fn PSYMBOLSERVEROPENPROC() -> BOOL;
         extern fn PSYMBOLSERVERPINGPROC(param_0: PCSTR) -> BOOL;
         extern fn PSYMBOLSERVERPINGPROCA(param_0: PCSTR) -> BOOL;
@@ -750,12 +750,12 @@ mod Windows {
         extern fn PSYMBOLSERVERPROCA(param_0: PCSTR, param_1: PCSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PSTR) -> BOOL;
         extern fn PSYMBOLSERVERPROCW(param_0: PCWSTR, param_1: PCWSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PWSTR) -> BOOL;
         extern fn PSYMBOLSERVERSETHTTPAUTHHEADER(pszAuthHeader: PCWSTR) -> BOOL;
-        extern fn PSYMBOLSERVERSETOPTIONSPROC(param_0: UINT_PTR, param_1: u64) -> BOOL;
-        extern fn PSYMBOLSERVERSETOPTIONSWPROC(param_0: UINT_PTR, param_1: u64) -> BOOL;
-        extern fn PSYMBOLSERVERSTOREFILE(param_0: PCSTR, param_1: PCSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PSTR, param_6: size_t, param_7: u32) -> BOOL;
-        extern fn PSYMBOLSERVERSTOREFILEW(param_0: PCWSTR, param_1: PCWSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PWSTR, param_6: size_t, param_7: u32) -> BOOL;
-        extern fn PSYMBOLSERVERSTORESUPPLEMENT(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR, param_4: size_t, param_5: u32) -> BOOL;
-        extern fn PSYMBOLSERVERSTORESUPPLEMENTW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR, param_4: size_t, param_5: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSETOPTIONSPROC(param_0: usize, param_1: u64) -> BOOL;
+        extern fn PSYMBOLSERVERSETOPTIONSWPROC(param_0: usize, param_1: u64) -> BOOL;
+        extern fn PSYMBOLSERVERSTOREFILE(param_0: PCSTR, param_1: PCSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PSTR, param_6: usize, param_7: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSTOREFILEW(param_0: PCWSTR, param_1: PCWSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PWSTR, param_6: usize, param_7: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSTORESUPPLEMENT(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR, param_4: usize, param_5: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSTORESUPPLEMENTW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR, param_4: usize, param_5: u32) -> BOOL;
         extern fn PSYMBOLSERVERVERSION() -> u32;
         extern fn PSYMBOLSERVERWEXPROC(param_0: PCWSTR, param_1: PCWSTR, param_2: PVOID, param_3: u32, param_4: u32, param_5: PWSTR, param_6: PSYMSRV_EXTENDED_OUTPUT_DATA) -> BOOL;
         extern fn PSYMBOL_FUNCENTRY_CALLBACK(hProcess: HANDLE, AddrBase: u32, UserContext: PVOID) -> PVOID;
@@ -865,10 +865,7 @@ mod Windows {
         const SSRVOPT_PARENTWIN: u32 = 128;
         const SSRVOPT_PROXY: u32 = 4096;
         const SSRVOPT_PROXYW: u32 = 262144;
-        #[arch(X64 | Arm64)]
-        const SSRVOPT_RESET: ULONG_PTR = -1;
-        #[arch(X86)]
-        const SSRVOPT_RESET: ULONG_PTR = 4294967295;
+        const SSRVOPT_RESET: usize = 18446744073709551615;
         const SSRVOPT_RESETTOU: u32 = 32768;
         const SSRVOPT_RETRY_APP_HANG: u32 = 2147483648;
         const SSRVOPT_SECURE: u32 = 512;
@@ -935,8 +932,8 @@ mod Windows {
             StackFrameSize: u32,
             InlineFrameContext: u32,
         }
-        extern fn SYMADDSOURCESTREAM(param_0: HANDLE, param_1: u64, param_2: PCSTR, param_3: PBYTE, param_4: size_t) -> BOOL;
-        extern fn SYMADDSOURCESTREAMA(param_0: HANDLE, param_1: u64, param_2: PCSTR, param_3: PBYTE, param_4: size_t) -> BOOL;
+        extern fn SYMADDSOURCESTREAM(param_0: HANDLE, param_1: u64, param_2: PCSTR, param_3: PBYTE, param_4: usize) -> BOOL;
+        extern fn SYMADDSOURCESTREAMA(param_0: HANDLE, param_1: u64, param_2: PCSTR, param_3: PBYTE, param_4: usize) -> BOOL;
         struct SYMBOL_INFO {
             SizeOfStruct: u32,
             TypeIndex: u32,
@@ -1134,11 +1131,11 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn StackWalkEx(MachineType: u32, hProcess: HANDLE, hThread: HANDLE, #[in] #[out] StackFrame: *mut STACKFRAME_EX, #[in] #[out] ContextRecord: *mut void, #[opt] ReadMemoryRoutine: PREAD_PROCESS_MEMORY_ROUTINE64, #[opt] FunctionTableAccessRoutine: PFUNCTION_TABLE_ACCESS_ROUTINE64, #[opt] GetModuleBaseRoutine: PGET_MODULE_BASE_ROUTINE64, #[opt] TranslateAddress: PTRANSLATE_ADDRESS_ROUTINE64, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymAddSourceStream(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: size_t) -> BOOL;
+        extern fn SymAddSourceStream(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymAddSourceStreamA(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: size_t) -> BOOL;
+        extern fn SymAddSourceStreamA(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymAddSourceStreamW(hProcess: HANDLE, Base: u64, #[opt] FileSpec: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: size_t) -> BOOL;
+        extern fn SymAddSourceStreamW(hProcess: HANDLE, Base: u64, #[opt] FileSpec: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymAddSymbol(hProcess: HANDLE, BaseOfDll: u64, Name: PCSTR, Address: u64, Size: u32, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1252,9 +1249,9 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn SymGetFileLineOffsets64(hProcess: HANDLE, #[opt] ModuleName: PCSTR, FileName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] Buffer: *mut u64, BufferLines: u32) -> u32;
         #[library("dbghelp.dll")]
-        extern fn SymGetHomeDirectory(r#type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PSTR, size: size_t) -> PCHAR;
+        extern fn SymGetHomeDirectory(r#type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PSTR, size: usize) -> PCHAR;
         #[library("dbghelp.dll")]
-        extern fn SymGetHomeDirectoryW(r#type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PWSTR, size: size_t) -> PWSTR;
+        extern fn SymGetHomeDirectoryW(r#type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PWSTR, size: usize) -> PWSTR;
         #[arch(X86)]
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromAddr(hProcess: HANDLE, dwAddr: u32, pdwDisplacement: *mut u32, Line: *mut IMAGEHLP_LINE) -> BOOL;
@@ -1384,9 +1381,9 @@ mod Windows {
         #[library("")]
         extern fn SymGetSymPrevW64(hProcess: HANDLE, #[in] #[out] Symbol: *mut IMAGEHLP_SYMBOLW64) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSymbolFile(#[opt] hProcess: HANDLE, #[opt] SymPath: PCSTR, ImageFile: PCSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] SymbolFile: PSTR, cSymbolFile: size_t, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[out] DbgFile: PSTR, cDbgFile: size_t) -> BOOL;
+        extern fn SymGetSymbolFile(#[opt] hProcess: HANDLE, #[opt] SymPath: PCSTR, ImageFile: PCSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] SymbolFile: PSTR, cSymbolFile: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[out] DbgFile: PSTR, cDbgFile: usize) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSymbolFileW(#[opt] hProcess: HANDLE, #[opt] SymPath: PCWSTR, ImageFile: PCWSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] SymbolFile: PWSTR, cSymbolFile: size_t, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[out] DbgFile: PWSTR, cDbgFile: size_t) -> BOOL;
+        extern fn SymGetSymbolFileW(#[opt] hProcess: HANDLE, #[opt] SymPath: PCWSTR, ImageFile: PCWSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] SymbolFile: PWSTR, cSymbolFile: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[out] DbgFile: PWSTR, cDbgFile: usize) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetTypeFromName(hProcess: HANDLE, BaseOfDll: u64, Name: PCSTR, #[in] #[out] Symbol: *mut SYMBOL_INFO) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1479,9 +1476,9 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn SymSrvGetFileIndexInfoW(File: PCWSTR, Info: *mut SYMSRV_INDEX_INFOW, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymSrvGetFileIndexString(hProcess: HANDLE, #[opt] SrvPath: PCSTR, File: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] Index: PSTR, Size: size_t, Flags: u32) -> BOOL;
+        extern fn SymSrvGetFileIndexString(hProcess: HANDLE, #[opt] SrvPath: PCSTR, File: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] Index: PSTR, Size: usize, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymSrvGetFileIndexStringW(hProcess: HANDLE, #[opt] SrvPath: PCWSTR, File: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] Index: PWSTR, Size: size_t, Flags: u32) -> BOOL;
+        extern fn SymSrvGetFileIndexStringW(hProcess: HANDLE, #[opt] SrvPath: PCWSTR, File: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] Index: PWSTR, Size: usize, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymSrvGetFileIndexes(File: PCSTR, Id: *mut GUID, Val1: *mut u32, #[opt] Val2: *mut u32, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]

@@ -6,8 +6,8 @@ mod Windows {
             fn GetMediaPlayer(&self, ppMediaPlayer: *mut IMFPMediaPlayer) -> HRESULT;
             fn GetURL(&self, ppwszURL: *mut LPWSTR) -> HRESULT;
             fn GetObject(&self, ppIUnknown: *mut IUnknown) -> HRESULT;
-            fn GetUserData(&self, pdwUserData: *mut DWORD_PTR) -> HRESULT;
-            fn SetUserData(&self, dwUserData: DWORD_PTR) -> HRESULT;
+            fn GetUserData(&self, pdwUserData: *mut usize) -> HRESULT;
+            fn SetUserData(&self, dwUserData: usize) -> HRESULT;
             fn GetStartStopPosition(&self, #[opt] pguidStartPositionType: *mut GUID, #[opt] pvStartValue: *mut PROPVARIANT, #[opt] pguidStopPositionType: *mut GUID, #[opt] pvStopValue: *mut PROPVARIANT) -> HRESULT;
             fn SetStartStopPosition(&self, #[opt] pguidStartPositionType: *const GUID, #[opt] pvStartValue: *const PROPVARIANT, #[opt] pguidStopPositionType: *const GUID, #[opt] pvStopValue: *const PROPVARIANT) -> HRESULT;
             fn HasVideo(&self, #[opt] pfHasVideo: *mut BOOL, #[opt] pfSelected: *mut BOOL) -> HRESULT;
@@ -36,8 +36,8 @@ mod Windows {
             fn GetRate(&self, pflRate: *mut f32) -> HRESULT;
             fn GetSupportedRates(&self, fForwardDirection: BOOL, pflSlowestRate: *mut f32, pflFastestRate: *mut f32) -> HRESULT;
             fn GetState(&self, peState: *mut MFP_MEDIAPLAYER_STATE) -> HRESULT;
-            fn CreateMediaItemFromURL(&self, pwszURL: PCWSTR, fSync: BOOL, dwUserData: DWORD_PTR, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
-            fn CreateMediaItemFromObject(&self, pIUnknownObj: IUnknown, fSync: BOOL, dwUserData: DWORD_PTR, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
+            fn CreateMediaItemFromURL(&self, pwszURL: PCWSTR, fSync: BOOL, dwUserData: usize, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
+            fn CreateMediaItemFromObject(&self, pIUnknownObj: IUnknown, fSync: BOOL, dwUserData: usize, #[opt] ppMediaItem: *mut IMFPMediaItem) -> HRESULT;
             fn SetMediaItem(&self, pIMFPMediaItem: IMFPMediaItem) -> HRESULT;
             fn ClearMediaItem(&self) -> HRESULT;
             fn GetMediaItem(&self, ppIMFPMediaItem: *mut IMFPMediaItem) -> HRESULT;
@@ -70,7 +70,7 @@ mod Windows {
         extern fn MFPCreateMediaPlayer(#[opt] pwszURL: PCWSTR, fStartPlayback: BOOL, #[opt] creationOptions: MFP_CREATION_OPTIONS, #[opt] pCallback: IMFPMediaPlayerCallback, #[opt] hWnd: HWND, #[opt] ppMediaPlayer: *mut IMFPMediaPlayer) -> HRESULT;
         struct MFP_ACQUIRE_USER_CREDENTIAL_EVENT {
             header: MFP_EVENT_HEADER,
-            dwUserData: DWORD_PTR,
+            dwUserData: usize,
             fProceedWithAuthentication: BOOL,
             hrAuthenticationStatus: HRESULT,
             pwszURL: LPCWSTR,
@@ -121,7 +121,7 @@ mod Windows {
         struct MFP_MEDIAITEM_CREATED_EVENT {
             header: MFP_EVENT_HEADER,
             pMediaItem: IMFPMediaItem,
-            dwUserData: DWORD_PTR,
+            dwUserData: usize,
         }
         struct MFP_MEDIAITEM_SET_EVENT {
             header: MFP_EVENT_HEADER,

@@ -99,6 +99,8 @@ impl Write for Vec<u8> {
             Value::I32(value) => self.extend_from_slice(&value.to_le_bytes()),
             Value::U64(value) => self.extend_from_slice(&value.to_le_bytes()),
             Value::I64(value) => self.extend_from_slice(&value.to_le_bytes()),
+            Value::USize(value) => self.extend_from_slice(&value.to_le_bytes()),
+            Value::ISize(value) => self.extend_from_slice(&value.to_le_bytes()),
             Value::F32(value) => self.extend_from_slice(&value.to_le_bytes()),
             Value::F64(value) => self.extend_from_slice(&value.to_le_bytes()),
             Value::Utf8(value) => {

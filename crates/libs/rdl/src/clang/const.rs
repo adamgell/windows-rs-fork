@@ -751,6 +751,17 @@ fn parse_named_cast(
         return scalar_value(&ty, raw, negate);
     }
 
+    // A cast to a *pointer-sized* typedef (`ULONG_PTR`/`DWORD_PTR`/`LONG_PTR`/…) is
+    // likewise collapsed to the native-int primitive (`usize`/`isize`) rather than a
+    // dangling named-type reference — matching the flat-mode alias collapse in
+    // `pointer_sized_abi`, which no longer emits a `type ULONG_PTR = …` item. Sentinel
+    // constants such as `#define SSRVOPT_RESET ((ULONG_PTR)-1)` reach us here.
+    if !ref_map.contains_key(type_name)
+        && let Some(ty) = pointer_sized_abi(type_name)
+    {
+        return scalar_value(&ty, raw, negate);
+    }
+
     // Resolve the named type's namespace. In per-header mode the type carries no
     // clang cursor (the cast is token-based), so the global name → defining-header
     // map locates its partition (e.g. `ATOM` → `…Minwindef`); legacy mode uses the
@@ -887,6 +898,8 @@ fn scalar_value(ty: &metadata::Type, raw: u64, negate: bool) -> Option<metadata:
         metadata::Type::I16 => metadata::Value::I16(signed as i16),
         metadata::Type::I32 => metadata::Value::I32(signed as i32),
         metadata::Type::I64 => metadata::Value::I64(signed),
+        metadata::Type::USize => metadata::Value::USize(signed as u64),
+        metadata::Type::ISize => metadata::Value::ISize(signed),
         _ => return None,
     })
 }

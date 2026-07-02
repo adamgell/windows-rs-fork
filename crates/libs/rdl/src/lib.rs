@@ -392,6 +392,14 @@ fn write_value(namespace: &str, value: &metadata::Value) -> TokenStream {
             let literal = Literal::i64_unsuffixed(*value);
             quote! { #literal }
         }
+        metadata::Value::USize(value) => {
+            let literal = Literal::u64_unsuffixed(*value);
+            quote! { #literal }
+        }
+        metadata::Value::ISize(value) => {
+            let literal = Literal::i64_unsuffixed(*value);
+            quote! { #literal }
+        }
         metadata::Value::F32(value) => {
             let literal = Literal::f32_unsuffixed(*value);
             quote! { #literal }

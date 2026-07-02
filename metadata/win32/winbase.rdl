@@ -86,7 +86,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn AccessCheckByTypeResultListAndAuditAlarmByHandleA(SubsystemName: PCSTR, HandleId: *const void, ClientToken: HANDLE, ObjectTypeName: PCSTR, #[opt] ObjectName: PCSTR, SecurityDescriptor: PSECURITY_DESCRIPTOR, #[opt] PrincipalSelfSid: PSID, DesiredAccess: u32, AuditType: AUDIT_EVENT_TYPE, Flags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] #[in] #[out] #[opt] ObjectTypeList: *mut OBJECT_TYPE_LIST, ObjectTypeListLength: u32, GenericMapping: *const GENERIC_MAPPING, ObjectCreation: BOOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] GrantedAccess: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 11)] AccessStatusList: *mut u32, pfGenerateOnClose: *mut BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn ActivateActCtx(#[in] #[out] #[opt] hActCtx: HANDLE, lpCookie: *mut ULONG_PTR) -> BOOL;
+        extern fn ActivateActCtx(#[in] #[out] #[opt] hActCtx: HANDLE, lpCookie: *mut usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn AddAtomA(#[opt] lpString: PCSTR) -> ATOM;
         #[library("KERNEL32.dll")]
@@ -471,9 +471,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn CreateDirectoryTransactedW(#[opt] lpTemplateDirectory: PCWSTR, lpNewDirectory: PCWSTR, #[opt] lpSecurityAttributes: *const SECURITY_ATTRIBUTES, hTransaction: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn CreateFiber(dwStackSize: SIZE_T, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> LPVOID;
+        extern fn CreateFiber(dwStackSize: usize, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> LPVOID;
         #[library("KERNEL32.dll")]
-        extern fn CreateFiberEx(dwStackCommitSize: SIZE_T, dwStackReserveSize: SIZE_T, dwFlags: u32, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> LPVOID;
+        extern fn CreateFiberEx(dwStackCommitSize: usize, dwStackReserveSize: usize, dwFlags: u32, lpStartAddress: LPFIBER_START_ROUTINE, #[opt] lpParameter: *const void) -> LPVOID;
         #[library("KERNEL32.dll")]
         extern fn CreateFileMappingA(hFile: HANDLE, #[opt] lpFileMappingAttributes: *const SECURITY_ATTRIBUTES, flProtect: u32, dwMaximumSizeHigh: u32, dwMaximumSizeLow: u32, #[opt] lpName: PCSTR) -> HANDLE;
         #[library("KERNEL32.dll")]
@@ -584,7 +584,7 @@ mod Windows {
         const DTR_CONTROL_ENABLE: u32 = 1;
         const DTR_CONTROL_HANDSHAKE: u32 = 2;
         #[library("KERNEL32.dll")]
-        extern fn DeactivateActCtx(dwFlags: u32, ulCookie: ULONG_PTR) -> BOOL;
+        extern fn DeactivateActCtx(dwFlags: u32, ulCookie: usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn DebugBreakProcess(Process: HANDLE) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -658,13 +658,13 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn EnterUmsSchedulingMode(SchedulerStartupInfo: *const UMS_SCHEDULER_STARTUP_INFO) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn EnumResourceLanguagesA(#[opt] hModule: HMODULE, lpType: PCSTR, lpName: PCSTR, lpEnumFunc: ENUMRESLANGPROCA, lParam: LONG_PTR) -> BOOL;
+        extern fn EnumResourceLanguagesA(#[opt] hModule: HMODULE, lpType: PCSTR, lpName: PCSTR, lpEnumFunc: ENUMRESLANGPROCA, lParam: isize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn EnumResourceLanguagesW(#[opt] hModule: HMODULE, lpType: PCWSTR, lpName: PCWSTR, lpEnumFunc: ENUMRESLANGPROCW, lParam: LONG_PTR) -> BOOL;
+        extern fn EnumResourceLanguagesW(#[opt] hModule: HMODULE, lpType: PCWSTR, lpName: PCWSTR, lpEnumFunc: ENUMRESLANGPROCW, lParam: isize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn EnumResourceTypesA(#[opt] hModule: HMODULE, lpEnumFunc: ENUMRESTYPEPROCA, lParam: LONG_PTR) -> BOOL;
+        extern fn EnumResourceTypesA(#[opt] hModule: HMODULE, lpEnumFunc: ENUMRESTYPEPROCA, lParam: isize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn EnumResourceTypesW(#[opt] hModule: HMODULE, lpEnumFunc: ENUMRESTYPEPROCW, lParam: LONG_PTR) -> BOOL;
+        extern fn EnumResourceTypesW(#[opt] hModule: HMODULE, lpEnumFunc: ENUMRESTYPEPROCW, lParam: isize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn EraseTape(hDevice: HANDLE, dwEraseType: u32, bImmediate: BOOL) -> u32;
         #[library("KERNEL32.dll")]
@@ -1145,7 +1145,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetPrivateProfileStructW(lpszSection: PCWSTR, lpszKey: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] lpStruct: *mut void, uSizeStruct: u32, #[opt] szFile: PCWSTR) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessAffinityMask(hProcess: HANDLE, lpProcessAffinityMask: *mut ULONG_PTR, lpSystemAffinityMask: *mut ULONG_PTR) -> BOOL;
+        extern fn GetProcessAffinityMask(hProcess: HANDLE, lpProcessAffinityMask: *mut usize, lpSystemAffinityMask: *mut usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetProcessDEPPolicy(hProcess: HANDLE, lpFlags: *mut u32, lpPermanent: *mut BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1211,9 +1211,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalAddAtomW(#[opt] lpString: PCWSTR) -> ATOM;
         #[library("KERNEL32.dll")]
-        extern fn GlobalAlloc(uFlags: u32, dwBytes: SIZE_T) -> HGLOBAL;
+        extern fn GlobalAlloc(uFlags: u32, dwBytes: usize) -> HGLOBAL;
         #[library("KERNEL32.dll")]
-        extern fn GlobalCompact(dwMinFree: u32) -> SIZE_T;
+        extern fn GlobalCompact(dwMinFree: u32) -> usize;
         #[library("KERNEL32.dll")]
         extern fn GlobalDeleteAtom(nAtom: ATOM) -> ATOM;
         #[library("KERNEL32.dll")]
@@ -1237,9 +1237,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GlobalMemoryStatus(lpBuffer: *mut MEMORYSTATUS);
         #[library("KERNEL32.dll")]
-        extern fn GlobalReAlloc(hMem: HGLOBAL, dwBytes: SIZE_T, uFlags: u32) -> HGLOBAL;
+        extern fn GlobalReAlloc(hMem: HGLOBAL, dwBytes: usize, uFlags: u32) -> HGLOBAL;
         #[library("KERNEL32.dll")]
-        extern fn GlobalSize(hMem: HGLOBAL) -> SIZE_T;
+        extern fn GlobalSize(hMem: HGLOBAL) -> usize;
         #[library("KERNEL32.dll")]
         extern fn GlobalUnWire(hMem: HGLOBAL) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1287,17 +1287,17 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn IsBadCodePtr(#[opt] lpfn: FARPROC) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn IsBadHugeReadPtr(#[opt] lp: *const void, ucb: UINT_PTR) -> BOOL;
+        extern fn IsBadHugeReadPtr(#[opt] lp: *const void, ucb: usize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn IsBadHugeWritePtr(#[opt] lp: *const void, ucb: UINT_PTR) -> BOOL;
+        extern fn IsBadHugeWritePtr(#[opt] lp: *const void, ucb: usize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn IsBadReadPtr(#[opt] lp: *const void, ucb: UINT_PTR) -> BOOL;
+        extern fn IsBadReadPtr(#[opt] lp: *const void, ucb: usize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn IsBadStringPtrA(#[opt] lpsz: PCSTR, ucchMax: UINT_PTR) -> BOOL;
+        extern fn IsBadStringPtrA(#[opt] lpsz: PCSTR, ucchMax: usize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn IsBadStringPtrW(#[opt] lpsz: PCWSTR, ucchMax: UINT_PTR) -> BOOL;
+        extern fn IsBadStringPtrW(#[opt] lpsz: PCWSTR, ucchMax: usize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn IsBadWritePtr(#[opt] lp: *const void, ucb: UINT_PTR) -> BOOL;
+        extern fn IsBadWritePtr(#[opt] lp: *const void, ucb: usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn IsNativeVhdBoot(NativeVhdBoot: *mut BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1367,9 +1367,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn LoadPackagedLibrary(lpwLibFileName: PCWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] Reserved: u32) -> HMODULE;
         #[library("KERNEL32.dll")]
-        extern fn LocalAlloc(uFlags: u32, uBytes: SIZE_T) -> HLOCAL;
+        extern fn LocalAlloc(uFlags: u32, uBytes: usize) -> HLOCAL;
         #[library("KERNEL32.dll")]
-        extern fn LocalCompact(uMinFree: u32) -> SIZE_T;
+        extern fn LocalCompact(uMinFree: u32) -> usize;
         #[library("KERNEL32.dll")]
         extern fn LocalFlags(hMem: HLOCAL) -> u32;
         #[library("KERNEL32.dll")]
@@ -1379,11 +1379,11 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn LocalLock(hMem: HLOCAL) -> LPVOID;
         #[library("KERNEL32.dll")]
-        extern fn LocalReAlloc(hMem: HLOCAL, uBytes: SIZE_T, uFlags: u32) -> HLOCAL;
+        extern fn LocalReAlloc(hMem: HLOCAL, uBytes: usize, uFlags: u32) -> HLOCAL;
         #[library("KERNEL32.dll")]
-        extern fn LocalShrink(hMem: HLOCAL, cbNewSize: u32) -> SIZE_T;
+        extern fn LocalShrink(hMem: HLOCAL, cbNewSize: u32) -> usize;
         #[library("KERNEL32.dll")]
-        extern fn LocalSize(hMem: HLOCAL) -> SIZE_T;
+        extern fn LocalSize(hMem: HLOCAL) -> usize;
         #[library("KERNEL32.dll")]
         extern fn LocalUnlock(hMem: HLOCAL) -> BOOL;
         #[arch(Arm64)]
@@ -1435,12 +1435,12 @@ mod Windows {
         struct MEMORYSTATUS {
             dwLength: u32,
             dwMemoryLoad: u32,
-            dwTotalPhys: SIZE_T,
-            dwAvailPhys: SIZE_T,
-            dwTotalPageFile: SIZE_T,
-            dwAvailPageFile: SIZE_T,
-            dwTotalVirtual: SIZE_T,
-            dwAvailVirtual: SIZE_T,
+            dwTotalPhys: usize,
+            dwAvailPhys: usize,
+            dwTotalPageFile: usize,
+            dwAvailPageFile: usize,
+            dwTotalVirtual: usize,
+            dwAvailVirtual: usize,
         }
         const MICROSOFT_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS: u32 = 0;
         const MICROSOFT_WINDOWS_WINBASE_H_DEFINE_INTERLOCKED_CPLUSPLUS_OVERLOADS: u32 = 1;
@@ -1456,12 +1456,12 @@ mod Windows {
         const MS_RLSD_ON: u32 = 128;
         #[arch(X64 | Arm64)]
         #[library("KERNEL32.dll")]
-        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const PVOID, NumberOfPages: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u64) -> BOOL;
+        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const PVOID, NumberOfPages: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u64) -> BOOL;
         #[arch(X86)]
         #[library("KERNEL32.dll")]
-        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const PVOID, NumberOfPages: ULONG_PTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u32) -> BOOL;
+        extern fn MapUserPhysicalPagesScatter(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] VirtualAddresses: *const PVOID, NumberOfPages: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] PageArray: *const u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn MapViewOfFileExNuma(hFileMappingObject: HANDLE, dwDesiredAccess: u32, dwFileOffsetHigh: u32, dwFileOffsetLow: u32, dwNumberOfBytesToMap: SIZE_T, #[opt] lpBaseAddress: *const void, nndPreferred: u32) -> LPVOID;
+        extern fn MapViewOfFileExNuma(hFileMappingObject: HANDLE, dwDesiredAccess: u32, dwFileOffsetHigh: u32, dwFileOffsetLow: u32, dwNumberOfBytesToMap: usize, #[opt] lpBaseAddress: *const void, nndPreferred: u32) -> LPVOID;
         #[library("KERNEL32.dll")]
         extern fn MoveFileA(lpExistingFileName: PCSTR, lpNewFileName: PCSTR) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -1650,7 +1650,7 @@ mod Windows {
         type POWER_REQUEST_CONTEXT = REASON_CONTEXT;
         type PPOWER_REQUEST_CONTEXT = *mut REASON_CONTEXT;
         type PPROCESS_CREATION_SVE_VECTOR_LENGTH = *mut PROCESS_CREATION_SVE_VECTOR_LENGTH;
-        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: PVOID, ulInfoClass: u32, pvBuffer: PVOID, cbBuffer: SIZE_T, pcbWrittenOrRequired: *mut SIZE_T) -> BOOL;
+        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: PVOID, ulInfoClass: u32, pvBuffer: PVOID, cbBuffer: usize, pcbWrittenOrRequired: *mut usize) -> BOOL;
         #[repr(i32)]
         enum PRIORITY_HINT {
             IoPriorityHintVeryLow = 0,
@@ -1950,9 +1950,9 @@ mod Windows {
         const QUERY_ACTCTX_FLAG_NO_ADDREF: u32 = 2147483648;
         const QUERY_ACTCTX_FLAG_USE_ACTIVE_ACTCTX: u32 = 4;
         #[library("KERNEL32.dll")]
-        extern fn QueryActCtxSettingsW(#[opt] dwFlags: u32, #[opt] hActCtx: HANDLE, #[opt] settingsNameSpace: PCWSTR, settingName: PCWSTR, pvBuffer: PWSTR, dwBuffer: SIZE_T, #[opt] pdwWrittenOrRequired: *mut SIZE_T) -> BOOL;
+        extern fn QueryActCtxSettingsW(#[opt] dwFlags: u32, #[opt] hActCtx: HANDLE, #[opt] settingsNameSpace: PCWSTR, settingName: PCWSTR, pvBuffer: PWSTR, dwBuffer: usize, #[opt] pdwWrittenOrRequired: *mut usize) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn QueryActCtxW(dwFlags: u32, hActCtx: HANDLE, #[opt] pvSubInstance: *const void, ulInfoClass: u32, pvBuffer: *mut void, cbBuffer: SIZE_T, #[opt] pcbWrittenOrRequired: *mut SIZE_T) -> BOOL;
+        extern fn QueryActCtxW(dwFlags: u32, hActCtx: HANDLE, #[opt] pvSubInstance: *const void, ulInfoClass: u32, pvBuffer: *mut void, cbBuffer: usize, #[opt] pcbWrittenOrRequired: *mut usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn QueryDosDeviceA(#[opt] lpDeviceName: PCSTR, lpTargetPath: PSTR, ucchMax: u32) -> u32;
         #[library("KERNEL32.dll")]
@@ -2213,7 +2213,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetMessageWaitingIndicator(hMsgIndicator: HANDLE, ulMsgCount: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessAffinityMask(hProcess: HANDLE, dwProcessAffinityMask: DWORD_PTR) -> BOOL;
+        extern fn SetProcessAffinityMask(hProcess: HANDLE, dwProcessAffinityMask: usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetProcessDEPPolicy(dwFlags: u32) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -2225,7 +2225,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetTapePosition(hDevice: HANDLE, dwPositionMethod: u32, dwPartition: u32, dwOffsetLow: u32, dwOffsetHigh: u32, bImmediate: BOOL) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn SetThreadAffinityMask(hThread: HANDLE, dwThreadAffinityMask: DWORD_PTR) -> DWORD_PTR;
+        extern fn SetThreadAffinityMask(hThread: HANDLE, dwThreadAffinityMask: usize) -> usize;
         #[library("KERNEL32.dll")]
         extern fn SetThreadExecutionState(esFlags: EXECUTION_STATE) -> EXECUTION_STATE;
         #[library("KERNEL32.dll")]

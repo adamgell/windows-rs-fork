@@ -21,12 +21,18 @@ impl Typedef {
             }));
         }
 
-        // A pure fixed-width portability alias (`DWORD` -> u32, `WORD` -> u16, ...) is
-        // collapsed to its primitive at every reference (`to_type`), so the redundant
-        // `type DWORD = u32` item is not emitted — matching the reference metadata, which
-        // has no such alias types. Every other scalar typedef (`HFILE`, `ATOM`, `COLORREF`,
-        // ...) is preserved by name; the collapse-list is curated, see [`fundamental_scalar`].
-        if parser.header_root.is_some() && fundamental_scalar(&name).is_some() {
+        // A pure fixed-width portability alias (`DWORD` -> u32, `WORD` -> u16, ...) or a
+        // pointer-sized ABI alias (`ULONG_PTR`/`SIZE_T` -> usize, `LONG_PTR` -> isize, ...)
+        // is collapsed to its primitive at every reference (`to_type`), so the redundant
+        // `type DWORD = u32` / `type ULONG_PTR = usize` item is not emitted — matching the
+        // reference metadata, which has no such alias types. Emitting `ULONG_PTR` as a named
+        // typedef would also freeze its canonical width per-arch (u32 on x86, usize on 64-bit)
+        // and produce a spurious `#[arch]` split. Every other scalar typedef (`HFILE`, `ATOM`,
+        // `COLORREF`, ...) is preserved by name; the collapse-lists are curated, see
+        // [`fundamental_scalar`] and [`pointer_sized_abi`].
+        if parser.header_root.is_some()
+            && (fundamental_scalar(&name).is_some() || pointer_sized_abi(&name).is_some())
+        {
             return Ok(None);
         }
 

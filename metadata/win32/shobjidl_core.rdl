@@ -876,7 +876,7 @@ mod Windows {
         interface IContextMenu: IUnknown {
             fn QueryContextMenu(&self, hmenu: HMENU, indexMenu: u32, idCmdFirst: u32, idCmdLast: u32, uFlags: u32) -> HRESULT;
             fn InvokeCommand(&self, pici: *const CMINVOKECOMMANDINFO) -> HRESULT;
-            fn GetCommandString(&self, idCmd: UINT_PTR, uType: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const u32, pszName: *mut i8, cchMax: u32) -> HRESULT;
+            fn GetCommandString(&self, idCmd: usize, uType: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pReserved: *const u32, pszName: *mut i8, cchMax: u32) -> HRESULT;
         }
         #[guid(0x000214f4_0000_0000_c000_000000000046)]
         interface IContextMenu2: IContextMenu {
@@ -2004,8 +2004,8 @@ mod Windows {
         }
         #[guid(0x6ccb7be0_6807_11d0_b810_00c04fd706ec)]
         interface IShellTaskScheduler: IUnknown {
-            fn AddTask(&self, prt: IRunnableTask, rtoid: *const TASKOWNERID, lParam: DWORD_PTR, dwPriority: u32) -> HRESULT;
-            fn RemoveTasks(&self, rtoid: *const TASKOWNERID, lParam: DWORD_PTR, bWaitIfRunning: BOOL) -> HRESULT;
+            fn AddTask(&self, prt: IRunnableTask, rtoid: *const TASKOWNERID, lParam: usize, dwPriority: u32) -> HRESULT;
+            fn RemoveTasks(&self, rtoid: *const TASKOWNERID, lParam: usize, bWaitIfRunning: BOOL) -> HRESULT;
             fn CountTasks(&self, rtoid: *const TASKOWNERID) -> u32;
             fn Status(&self, dwReleaseStatus: u32, dwThreadTimeout: u32) -> HRESULT;
         }
@@ -2046,10 +2046,7 @@ mod Windows {
             fn GroupChildWithParent(&self, childProcessHandle: HANDLE) -> HRESULT;
             fn UngroupChildFromParent(&self, childProcessHandle: HANDLE) -> HRESULT;
         }
-        #[arch(X64 | Arm64)]
-        const ITSAT_DEFAULT_LPARAM: DWORD_PTR = -1;
-        #[arch(X86)]
-        const ITSAT_DEFAULT_LPARAM: DWORD_PTR = 4294967295;
+        const ITSAT_DEFAULT_LPARAM: usize = 18446744073709551615;
         const ITSAT_DEFAULT_PRIORITY: u32 = 268435456;
         const ITSAT_MAX_PRIORITY: u32 = 2147483647;
         const ITSAT_MIN_PRIORITY: u32 = 0;

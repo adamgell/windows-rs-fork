@@ -363,14 +363,16 @@ illustrates the "faithful, not curated" stance in miniature:
 | Reference (win32metadata) | In-house scrape | Why |
 | --- | --- | --- |
 | `dwflags: HEAP_FLAGS` | `dwflags: u32` | no synthetic `HEAP_FLAGS` flag-enum; faithful `DWORD` |
-| `dwbytes: usize` | `dwbytes: SIZE_T` (`= ULONG_PTR`, arch-`cfg`) | keeps the real `SIZE_T`→`ULONG_PTR` alias chain instead of collapsing to `usize` |
 | `-> *mut c_void` | `-> LPVOID` | preserves the source typedef name |
 | `HeapFree(lpmem: *const c_void)` | `*mut c_void` | source `LPVOID lpMem` is non-`const` — in-house is *more* faithful |
 | `SysAllocStringLen(strin: PCWSTR)` | `*const OLECHAR` | source is `const OLECHAR*`; `OLECHAR = u16` |
 
 None of these change the ABI, and the hand-written `windows-strings` code compiles
-against the more faithful names unchanged. This is the template for porting the
-remaining `tool_bindings` filters one crate at a time.
+against the more faithful names unchanged. (`HeapAlloc`'s `dwbytes: SIZE_T` originally
+stayed a named `SIZE_T`→`ULONG_PTR` arch-`cfg` alias chain here, but the pointer-sized
+collapse described above subsequently aligned it to `usize`, matching the reference —
+and removed the arch-split `ULONG_PTR = u32`/`usize` typedefs from the bindings.) This is
+the template for porting the remaining `tool_bindings` filters one crate at a time.
 
 
 
@@ -1229,11 +1231,26 @@ first orchestration driver that builds an in-house `Windows.Win32.winmd` from SD
   adds a small name→primitive table (`fundamental_scalar`, the same `BYTE`/`WORD`/`DWORD`/… set the
   structural collapse already special-cases) and, when a cast target is a fundamental scalar that the
   reference does not preserve, emits a plain primitive value (`const BLACKNESS: u32 = 66`) instead of
-  a named `EnumValue`. A cast to a *real* named type (e.g. a local `enum`) still keeps that type. Only
-  fixed-width fundamentals collapse — there is no `USize` `Value` variant, so pointer-sized cast names
-  (`ULONG_PTR`, …), which essentially never appear in `#define`s, are left named. Guarded by the
+  a named `EnumValue`. A cast to a *real* named type (e.g. a local `enum`) still keeps that type.
+  Pointer-sized cast names (`ULONG_PTR`/`DWORD_PTR`/`LONG_PTR`, …) collapse the same way through a
+  parallel `pointer_sized_abi` branch, emitting `usize`/`isize` — see the next note. Guarded by the
   `const_cast` fixture (`(DWORD)`/`(LONG)` casts collapse to `u32`/`i32`; `(COLOR_MODE)1` stays
-  `COLOR_MODE`).
+  `COLOR_MODE`) and the `const_ptr_sized_cast` fixture.
+- **Fidelity fix — pointer-sized `#define` sentinels collapse to `usize`/`isize` (needs native-int
+  winmd constants).** Once the pointer-sized typedefs stopped being emitted (collapsed to `usize`/
+  `isize` everywhere, above), the handful of sentinel `#define`s cast to them —
+  `#define SSRVOPT_RESET ((ULONG_PTR)-1)`, `WMDRMDEVICEAPP_USE_WPD_DEVICE_PTR`,
+  `ITSAT_DEFAULT_LPARAM` (all `-1`) — dangled on a `type ULONG_PTR`/`DWORD_PTR` the metadata no longer
+  carries, aborting the merge with `type not found`. `parse_named_cast` now collapses a cast to a
+  `pointer_sized_abi` alias to the native-int primitive directly (`const SSRVOPT_RESET: usize =
+  18446744073709551615`, the faithful two's-complement `-1` bit pattern). This required teaching the
+  **winmd layer** to carry native-int *constants*: `metadata::Value` gained `USize(u64)`/`ISize(i64)`
+  variants, `Type::code()` maps them to `ELEMENT_TYPE_U`/`ELEMENT_TYPE_I` (which the signature reader
+  already understood), and the Constant reader/writer store them as an 8-byte LE blob (arch-neutral).
+  ECMA-335 §II.22.9 does not list native-int in the Constant table, but windows-rs owns both ends of
+  this winmd and the native-int width is the whole point of the pointer-sized collapse, so the model is
+  extended rather than widened-to-`u64` (which would misrender as a fixed 64-bit literal on x86).
+  Guarded by the `const_ptr_sized_cast` fixture.
 - **Fidelity fix — reserved-word identifiers are stored unraw.** Win32 names members after C
   keywords that are also Rust keywords — `Gdi`'s `ExtFloodFill`/`GetCurrentObject` take a parameter
   literally named `type`. The RDL *writer* escapes these to `r#type` so the emitted RDL parses, but
@@ -2611,3 +2628,34 @@ a **performance restructuring of the scrape's internals** that still emits the c
 review surface — not as a decision to make winmd the source of truth. If the two goals genuinely conflict
 (e.g. an in-memory merge that no longer round-trips cleanly through RDL), keeping RDL authoritative wins,
 and the performance work stops at "scrape to in-memory winmd per arch, merge, then serialise RDL once".
+
+### Future study: on-demand toolchain provisioning for `tool_win32`
+
+Running the scrape today requires the developer to manually install **libclang** (the
+scraper loads it via `LIBCLANG_PATH`) plus the matching Windows SDK headers before
+`cargo run -p tool_win32` will work. That manual, environment-specific setup is the main
+friction to reproducing the corpus on a fresh machine or in CI, and getting the libclang
+version wrong silently changes the scrape output.
+
+A worthwhile study is to make `tool_win32` **provision its own dependencies on demand**,
+the way [`windows-reactor-setup`](./windows-reactor-setup.md) already stages the WinUI /
+WebView2 runtimes: it downloads pinned NuGet packages (`dl_nupkg`/`stage_pkg` in
+`crates/libs/reactor-setup/src/lib.rs`) into a cached temp/out directory at build time,
+with no global install required. The scraper could do the same for libclang (and,
+where licensing allows, the SDK header set), pinning an exact version so the toolchain is
+byte-reproducible rather than "whatever clang happens to be on PATH".
+
+Sketch:
+
+- A small `tool_win32` setup step (or a shared `win32-setup` helper crate mirroring
+  `reactor-setup`) that resolves a **pinned libclang** package, caches it under `target/`,
+  and points the scraper at it — removing the manual `LIBCLANG_PATH` dance.
+- Pin the libclang version in one place and record it next to the scrape's other
+  reproducibility knobs, so a version bump is a reviewed, deliberate change (libclang
+  version is an input to determinism — see the reproducibility notes above).
+- Consider the same on-demand model for the SDK headers the scrape reads, so a clean
+  checkout can regenerate `metadata/win32` without a separately-installed Windows SDK.
+
+The goal is purely developer-experience / reproducibility: make `cargo run -p tool_win32`
+self-provisioning and version-pinned, matching the ergonomics `reactor-setup` already gives
+the UI crates.

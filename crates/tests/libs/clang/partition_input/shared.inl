@@ -10,9 +10,10 @@ typedef void *PSHARED;
 // `type LRESULT = i32` in its defining header and resolves by name.
 typedef long LRESULT;
 
-// Pointer-sized ABI typedefs. The base `ULONG_PTR` (canonical 64-bit integer on this
-// target) is recognised by name and emitted as `usize` — architecture-neutral, not
-// frozen to `u64`. The chained alias `SIZE_T` keeps its faithful `= ULONG_PTR` and
-// inherits the size through it.
+// Pointer-sized ABI typedefs. Both the base `ULONG_PTR` (canonical 64-bit integer on
+// this target) and the chained alias `SIZE_T` collapse to `usize` at every reference and
+// are never emitted as named `type` items — exactly like the fixed-width portability
+// aliases (`DWORD` -> u32). They carry no meaning beyond being pointer-sized, so this
+// keeps them architecture-neutral (no per-arch `u32`-vs-`usize` split).
 typedef unsigned __int64 ULONG_PTR;
 typedef ULONG_PTR SIZE_T;

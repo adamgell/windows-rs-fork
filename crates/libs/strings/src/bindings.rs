@@ -1,5 +1,5 @@
 windows_link::link!("kernel32.dll" "system" fn GetProcessHeap() -> HANDLE);
-windows_link::link!("kernel32.dll" "system" fn HeapAlloc(hheap : HANDLE, dwflags : u32, dwbytes : SIZE_T) -> LPVOID);
+windows_link::link!("kernel32.dll" "system" fn HeapAlloc(hheap : HANDLE, dwflags : u32, dwbytes : usize) -> LPVOID);
 windows_link::link!("kernel32.dll" "system" fn HeapFree(hheap : HANDLE, dwflags : u32, lpmem : *mut core::ffi::c_void) -> BOOL);
 windows_link::link!("oleaut32.dll" "system" fn SysAllocStringLen(strin : *const OLECHAR, ui : u32) -> BSTR);
 windows_link::link!("oleaut32.dll" "system" fn SysFreeString(bstrstring : BSTR));
@@ -9,12 +9,3 @@ pub type BSTR = *const u16;
 pub type HANDLE = *mut core::ffi::c_void;
 pub type LPVOID = *mut core::ffi::c_void;
 pub type OLECHAR = u16;
-pub type SIZE_T = ULONG_PTR;
-#[cfg(target_arch = "x86")]
-pub type ULONG_PTR = u32;
-#[cfg(any(
-    target_arch = "aarch64",
-    target_arch = "arm64ec",
-    target_arch = "x86_64"
-))]
-pub type ULONG_PTR = usize;

@@ -50,7 +50,7 @@ mod Windows {
             IOC: struct {
                 hIOPort: HANDLE,
                 dwNumberOfBytesTransferred: u32,
-                dwCompletionKey: DWORD_PTR,
+                dwCompletionKey: usize,
                 lpOverlapped: LPOVERLAPPED,
             },
             HWND: struct {
@@ -71,7 +71,7 @@ mod Windows {
             Event: RPC_ASYNC_EVENT,
             NotificationType: RPC_NOTIFICATION_TYPES,
             u: RPC_ASYNC_NOTIFICATION_INFO,
-            Reserved: [LONG_PTR; 4],
+            Reserved: [isize; 4],
         }
         type RPC_CALL_ATTRIBUTES = RPC_CALL_ATTRIBUTES_V3_A;
         struct RPC_CALL_ATTRIBUTES_V1_A {
@@ -288,11 +288,11 @@ mod Windows {
         #[library("RPCRT4.dll")]
         extern fn RpcErrorGetNumberOfRecords(EnumHandle: *const RPC_ERROR_ENUM_HANDLE, Records: *mut i32) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorLoadErrorInfo(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] ErrorBlob: *const void, BlobSize: size_t, EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
+        extern fn RpcErrorLoadErrorInfo(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] ErrorBlob: *const void, BlobSize: usize, EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcErrorResetEnumeration(#[in] #[out] EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
-        extern fn RpcErrorSaveErrorInfo(EnumHandle: *const RPC_ERROR_ENUM_HANDLE, ErrorBlob: *mut PVOID, BlobSize: *mut size_t) -> RPC_STATUS;
+        extern fn RpcErrorSaveErrorInfo(EnumHandle: *const RPC_ERROR_ENUM_HANDLE, ErrorBlob: *mut PVOID, BlobSize: *mut usize) -> RPC_STATUS;
         #[library("RPCRT4.dll")]
         extern fn RpcErrorStartEnumeration(EnumHandle: *mut RPC_ERROR_ENUM_HANDLE) -> RPC_STATUS;
         #[library("RPCRT4.dll")]

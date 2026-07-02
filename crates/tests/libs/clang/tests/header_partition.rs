@@ -80,20 +80,17 @@ fn partition_by_defining_header() {
     assert!(b.contains("-> LRESULT"), "b.rdl:\n{b}");
     assert!(!b.contains("type LRESULT"), "b.rdl:\n{b}");
 
-    // Pointer-sized ABI typedefs are emitted architecture-neutral: the base
-    // `ULONG_PTR` becomes `usize` (not the `u64` its canonical 64-bit integer would
-    // suggest), while the chained `SIZE_T` keeps its faithful `= ULONG_PTR` alias and
-    // is referenced by bare name.
-    assert!(
-        shared.contains("type ULONG_PTR = usize"),
-        "shared.rdl:\n{shared}"
-    );
-    assert!(
-        shared.contains("type SIZE_T = ULONG_PTR"),
-        "shared.rdl:\n{shared}"
-    );
-    assert!(b.contains("SIZE_T"), "b.rdl:\n{b}");
-    assert!(!b.contains("type SIZE_T"), "b.rdl:\n{b}");
+    // Pointer-sized ABI typedefs collapse to `usize`/`isize` at every reference and are
+    // never emitted as named `type` items — exactly like the fixed-width portability
+    // aliases (`DWORD` -> u32). `ULONG_PTR`/`SIZE_T` carry no meaning beyond being
+    // pointer-sized, the reference metadata has no such types, and collapsing keeps them
+    // architecture-neutral (no per-arch `u32`-vs-`usize` split). `BSize(SIZE_T) -> SIZE_T`
+    // therefore reads as the bare primitive.
+    assert!(!shared.contains("ULONG_PTR"), "shared.rdl:\n{shared}");
+    assert!(!shared.contains("SIZE_T"), "shared.rdl:\n{shared}");
+    assert!(!b.contains("SIZE_T"), "b.rdl:\n{b}");
+    assert!(b.contains("count: usize"), "b.rdl:\n{b}");
+    assert!(b.contains("-> usize"), "b.rdl:\n{b}");
 }
 
 // Reachability-by-reference scope sweep. `scope_api/api.h` is in scope; it `#include`s
