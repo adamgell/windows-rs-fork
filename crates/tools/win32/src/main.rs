@@ -466,11 +466,28 @@ fn assert_libclang_version() {
         )
     });
     assert!(
-        version.contains(LIBCLANG_VERSION),
+        version_is_pinned(&version, LIBCLANG_VERSION),
         "libclang version mismatch: the corpus is pinned to {LIBCLANG_VERSION} but the loaded \
          libclang reports `{version}`.\nPoint `LIBCLANG_PATH` at the pinned build:\n  \
          pip install libclang=={LIBCLANG_VERSION}"
     );
+}
+
+/// Returns `true` when `reported` (e.g. `"clang version 18.1.1"`) contains `pinned` as a whole
+/// version token — bounded by non-`[0-9.]` on both sides — so a prefix like `18.1.1` does **not**
+/// spuriously match `18.1.10`.
+fn version_is_pinned(reported: &str, pinned: &str) -> bool {
+    reported.match_indices(pinned).any(|(i, _)| {
+        let before_ok = reported[..i]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_ascii_digit() && c != '.');
+        let after_ok = reported[i + pinned.len()..]
+            .chars()
+            .next()
+            .is_none_or(|c| !c.is_ascii_digit() && c != '.');
+        before_ok && after_ok
+    })
 }
 
 /// The NuGet global-packages folder: `NUGET_PACKAGES` if set, else
