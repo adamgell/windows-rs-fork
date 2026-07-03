@@ -167,23 +167,6 @@ impl Type {
             ("System", "Type") => return Remap::Type(Self::Type),
             ("Windows.Foundation", "HResult") => return Remap::Type(Self::HRESULT),
             ("Windows.Foundation", "EventRegistrationToken") => return Remap::Type(Self::I64),
-
-            // Numerics aliases are namespace-specific (the same C struct shape is
-            // reused under many names) so they must stay fully qualified.
-            ("Windows.Win32.Graphics.Direct2D.Common", "D2D_MATRIX_3X2_F") => {
-                return Remap::Name(TypeName("Windows.Foundation.Numerics", "Matrix3x2"));
-            }
-            ("Windows.Win32.Graphics.Direct3D", "D3DMATRIX")
-            | ("Windows.Win32.Graphics.Direct2D.Common", "D2D_MATRIX_4X4_F") => {
-                return Remap::Name(TypeName("Windows.Foundation.Numerics", "Matrix4x4"));
-            }
-            ("Windows.Win32.Graphics.Direct2D.Common", "D2D_POINT_2F")
-            | ("Windows.Win32.Graphics.Direct2D.Common", "D2D_VECTOR_2F") => {
-                return Remap::Name(TypeName("Windows.Foundation.Numerics", "Vector2"));
-            }
-            ("Windows.Win32.Graphics.Direct2D.Common", "D2D_VECTOR_4F") => {
-                return Remap::Name(TypeName("Windows.Foundation.Numerics", "Vector4"));
-            }
             _ => {}
         }
 
@@ -208,6 +191,26 @@ impl Type {
                 "BOOLEAN" => return Remap::Type(Self::Bool),
                 "BOOL" => return Remap::Type(Self::BOOL),
                 "EventRegistrationToken" => return Remap::Type(Self::I64),
+
+                // Numerics substitutions swap a faithful Win32 struct for its
+                // layout-identical `Windows.Foundation.Numerics` projection (an
+                // ergonomic gen-time choice — the winmd keeps the D2D/D3D struct).
+                // These must be matched by name, not shape: the same `{ f32; f32 }`
+                // layout is reused under many names that map to *different* Numerics
+                // types. Matched across any `Windows.Win32*` namespace so both the
+                // sub-namespaced reference winmd and the flat in-house metadata hit.
+                "D2D_MATRIX_3X2_F" => {
+                    return Remap::Name(TypeName("Windows.Foundation.Numerics", "Matrix3x2"));
+                }
+                "D3DMATRIX" | "D2D_MATRIX_4X4_F" => {
+                    return Remap::Name(TypeName("Windows.Foundation.Numerics", "Matrix4x4"));
+                }
+                "D2D_POINT_2F" | "D2D_VECTOR_2F" => {
+                    return Remap::Name(TypeName("Windows.Foundation.Numerics", "Vector2"));
+                }
+                "D2D_VECTOR_4F" => {
+                    return Remap::Name(TypeName("Windows.Foundation.Numerics", "Vector4"));
+                }
                 _ => {}
             }
         }

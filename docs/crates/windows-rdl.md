@@ -450,15 +450,36 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
 6. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
    design — `windows-metadata` reads its own winmd and these are CLR internals, so this filter is
    expected to stay on the reference winmd indefinitely.
-7. **D2D/DXGI math types → `windows-numerics` (blocks `windows-canvas`).** win32metadata editorially
-   retypes the D2D geometric primitives to `Windows.Foundation.Numerics`: `D2D_POINT_2F`→`Vector2`,
-   `D2D_MATRIX_3X2_F`→`Matrix3x2`, `D2D_MATRIX_4X4_F`→`Matrix4x4`, etc., so `D2D1_BEZIER_SEGMENT.point1`
+7. **D2D/DXGI math types → `windows-numerics`.** win32metadata editorially retypes the D2D geometric
+   primitives to `Windows.Foundation.Numerics`: `D2D_POINT_2F`→`Vector2`, `D2D_MATRIX_3X2_F`→`Matrix3x2`,
+   `D2D_MATRIX_4X4_F`/`D3DMATRIX`→`Matrix4x4`, `D2D_VECTOR_4F`→`Vector4`, so `D2D1_BEZIER_SEGMENT.point1`
    projects as `Vector2` and canvas's hand-written wrappers (`self.center: Vector2`, `SetTransform`) key
-   off those types. Our faithful scrape emits the real C structs (`D2D_POINT_2F { x: f32, y: f32 }`) and
-   keeps fields typed as them, so the cutover produced ~29 type mismatches in `windows-canvas`. This is a
-   broad ergonomic remap (an editorial layer, not a bug); reproducing it needs a name-keyed
-   struct→numerics substitution and maintainer sign-off. **Deferred.** (Now canvas's *only* remaining
-   blocker — the `CLSCTX`/`D3D11_CREATE_DEVICE_FLAG` flag-enum sign issue was resolved by #3.)
+   off those types. **Resolved in `windows-bindgen`, not rdl.** This substitution already lived in
+   `Type::remap()` (`crates/libs/bindgen/src/types/mod.rs`) and was already exercised by the published
+   `windows` crate against the *reference* winmd — the winmd (reference **and** in-house) faithfully keeps
+   the real C struct; the swap to `Vector2` is an **ergonomic gen-time projection**, not a metadata fact.
+   The only reason it did not fire for the in-house metadata was that the 6 entries were keyed on the
+   sub-namespace (`Windows.Win32.Graphics.Direct2D.Common`) while the in-house metadata is flat
+   `Windows.Win32`; they were generalised to the same `Windows.Win32*` name-match block that already
+   handles `GUID`/`HRESULT`/`BOOL`, so both inputs now hit with **one** shared list (verified zero-diff on
+   the reference-generated `windows-canvas`). Doing it here rather than collapsing in rdl avoids a **second
+   source of truth** (rdl would duplicate a list bindgen must keep anyway for the `windows` crate).
+
+   > **Revisit — is the numerics/floats/scalars split really principled?** The current articulation is
+   > "faithfulness fixes (DWORD/FLOAT/LPVOID) live in rdl because the reference already stripped them, so
+   > rdl is sole owner; ergonomic projections (D2D→Vector2) live in bindgen because the reference keeps the
+   > struct and the `windows` crate already remaps it." That draws the line by *who else owns the rule*,
+   > not by a deep semantic difference — and DWORD→`u32`, FLOAT→`f64`, and D2D_POINT_2F→`Vector2` are all,
+   > at bottom, "swap a faithful spelling for a nicer one." The layering (rdl = faithful metadata, bindgen =
+   > projection) is a useful default but may not be the final word. A more holistic, better-articulated
+   > model (e.g. a single declared remap surface, or explicit "faithfulness vs projection" tiers spanning
+   > both layers) is worth designing before the list of special cases grows further. Captured here so the
+   > distinction is challenged, not assumed.
+
+   The remaining `windows-canvas` cutover blockers are **not** numerics: the hand-written wrappers hit ~11
+   compile errors from other faithful-vs-curated gaps (SAL-`const` `_Out_` string buffers surfacing as
+   `*const u16` where a `PCWSTR`/`PWSTR` is expected, COM method arg-count differences, and a
+   `NonNull<c_void>` Send/Sync loss). Those are the same systemic issues tracked below, tackled separately.
 
 **Systemic note — SAL `const` on `_Out_` string buffers.** Several ported functions show an output
 buffer typed `PCWSTR`/`*const` where the header's `_Out_ LPWSTR` is mutable (`FormatMessageW`'s
