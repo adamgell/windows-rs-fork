@@ -587,6 +587,25 @@ fn parse_body(
                 true,
             )
         }
+        // MAKEINTRESOURCE(ORDINAL) — a resource named by integer ordinal, e.g.
+        // `#define IDC_ARROW MAKEINTRESOURCE(32512)`. Same token shape as the
+        // WRAPPER(VALUE) arms above, disjoint by macro name. Emitted as a
+        // `PWSTR`/`PSTR` constant carrying the ordinal (see
+        // [`makeintresource_macro`]); the batch evaluator would otherwise drop
+        // it as pointer-valued.
+        [
+            (CXToken_Identifier, w),
+            (CXToken_Punctuation, lp),
+            (CXToken_Literal, lit),
+            (CXToken_Punctuation, rp),
+        ] if lp == "(" && rp == ")" && makeintresource_macro(w).is_some() => {
+            let (digits, _suffix) = split_int_suffix(lit);
+            let raw: u64 = parse_int_digits(digits)?;
+            Some(metadata::Value::EnumValue(
+                metadata::TypeName::named(namespace, makeintresource_macro(w)?),
+                Box::new(metadata::Value::I32(raw as i32)),
+            ))
+        }
         _ => parse_nested_cast(body, namespace, ref_map, header_names),
     }
 }
@@ -712,6 +731,27 @@ fn cast_wrapper_macro(name: &str) -> Option<&'static str> {
     Some(match name {
         "_HRESULT_TYPEDEF_" | "_ASF_HRESULT_TYPEDEF_" => "HRESULT",
         "_NDIS_ERROR_TYPEDEF_" => "DWORD",
+        _ => return None,
+    })
+}
+
+/// Maps a `MAKEINTRESOURCE`-family macro to the string-pointer type its integer
+/// argument is cast to.
+///
+/// A resource named by *ordinal* — `#define IDC_ARROW MAKEINTRESOURCE(32512)` —
+/// expands to `((LPWSTR)((ULONG_PTR)((WORD)(i))))`: a wide string pointer that
+/// *holds the integer id* rather than pointing at a character buffer. The batch
+/// evaluator rejects it as a pointer-valued (non-integer) macro, so it would
+/// otherwise be dropped. It is recognised here by name from the raw `#define`
+/// body and emitted as a `PWSTR`/`PSTR` constant carrying the ordinal; bindgen
+/// projects the const spelling (`IDC_ARROW: PCWSTR = PCWSTR(32512 as _)`). The
+/// scrape runs without `UNICODE`, so the *raw* body token is matched directly
+/// (bare `MAKEINTRESOURCE` is treated as wide, matching the reference metadata)
+/// rather than relying on the `…A`/`…W` expansion.
+fn makeintresource_macro(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "MAKEINTRESOURCE" | "MAKEINTRESOURCEW" => "PWSTR",
+        "MAKEINTRESOURCEA" => "PSTR",
         _ => return None,
     })
 }
