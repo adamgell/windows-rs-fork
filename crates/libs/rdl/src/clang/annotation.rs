@@ -501,8 +501,13 @@ pub fn param_attrs_for_annotation(
         attrs.push(metadata_marker_attr("Reserved"));
     }
 
+    // A COM out-pointer originates from an `[iid_is]` MIDL annotation (or the
+    // `_COM_Outptr_` SAL that yields the same shape). Emit it under the IDL/SAL
+    // source spelling `#[iid_is]`; the RDL reader maps it to the metadata
+    // `ComOutPtrAttribute`, keeping the committed corpus a literal mirror of the
+    // header while the metadata-vocabulary mapping lives in one place downstream.
     if annotation.com_out_ptr {
-        attrs.push(metadata_marker_attr("ComOutPtr"));
+        attrs.push(quote! { #[iid_is] });
     }
 
     // Emit #[r#in] only when it is needed to override the default direction:

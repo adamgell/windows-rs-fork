@@ -496,6 +496,23 @@ impl Encoder<'_> {
         self.encode_named_attribute(target, &attr_ref);
     }
 
+    /// Emits the `Windows.Win32.Foundation.Metadata.ComOutPtrAttribute` on `target`.
+    ///
+    /// This is the metadata representation of the `#[iid_is]` pseudo-attribute, which
+    /// originates from MIDL `[iid_is]` (and equivalently `_COM_Outptr_` SAL) annotations
+    /// on a COM out-pointer whose interface IID is supplied by a sibling parameter.
+    /// Downstream consumers such as bindgen look for it via `has_attribute("ComOutPtrAttribute")`.
+    pub fn emit_com_out_ptr_attribute(&mut self, target: metadata::writer::HasAttribute) {
+        let attr_ref = AttributeRef {
+            type_name: metadata::TypeName::named(
+                "Windows.Win32.Foundation.Metadata",
+                "ComOutPtrAttribute",
+            ),
+            args: vec![],
+        };
+        self.encode_named_attribute(target, &attr_ref);
+    }
+
     /// Emits a `Windows.Win32.Foundation.Metadata.SupportedArchitectureAttribute` on `target`
     /// with the given architecture bitmask value (1=X86, 2=X64, 4=Arm64, combinable with `|`).
     pub fn emit_arch_attribute(&mut self, target: metadata::writer::HasAttribute, arch_bits: i32) {

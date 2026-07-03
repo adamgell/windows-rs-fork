@@ -531,15 +531,24 @@ fn write_params(
             } else {
                 quote! {}
             };
+            // `ComOutPtrAttribute` is emitted as the `#[iid_is]` pseudo-attribute (the
+            // IDL/SAL source spelling), mirroring the scrape. Exclude it from the generic
+            // custom-attributes path so it renders as `#[iid_is]` rather than the
+            // fully-qualified metadata name on round-trip.
+            let iid_is_attr = if param.find_attribute("ComOutPtrAttribute").is_some() {
+                quote! { #[iid_is] }
+            } else {
+                quote! {}
+            };
             let name = write_ident(param.name());
             let param_attrs = write_custom_attributes_except(
                 param.attributes(),
                 namespace,
                 method.index(),
-                &["RetValAttribute"],
+                &["RetValAttribute", "ComOutPtrAttribute"],
             )?;
             let ty = write_type(namespace, &ty);
-            Ok(quote! { #(#param_attrs)* #in_attr #out_attr #opt_attr #retval_attr #name: #ty })
+            Ok(quote! { #(#param_attrs)* #iid_is_attr #in_attr #out_attr #opt_attr #retval_attr #name: #ty })
         })
         .collect()
 }

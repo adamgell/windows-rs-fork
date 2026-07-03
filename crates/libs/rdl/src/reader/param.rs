@@ -101,18 +101,26 @@ impl Encoder<'_> {
                 (sequence + 1).try_into().unwrap(),
                 param.attributes,
             );
-            // Handle #[retval] as a pseudo-attribute: store it as RetValAttribute in
-            // the Windows.Win32.Foundation.Metadata namespace so that downstream
-            // consumers (e.g. bindgen) can detect it via has_attribute("RetValAttribute").
-            for attr in &param.attrs {
-                if attr.path().is_ident("retval") {
-                    self.emit_retval_attribute(metadata::writer::HasAttribute::Param(param_id));
-                }
+            // Handle #[retval] and #[iid_is] as pseudo-attributes: store them as the
+            // corresponding `Windows.Win32.Foundation.Metadata` attributes (RetValAttribute /
+            // ComOutPtrAttribute) so that downstream consumers (e.g. bindgen) can detect them
+            // via has_attribute(...). The RDL carries the IDL/SAL source spelling; the
+            // metadata-vocabulary mapping happens here in the reader.
+            //
+            // Emit in the order the previous encoding produced (retval, then ComOutPtr) — the
+            // former was a pseudo-attribute emitted before the general `encode_attrs` pass that
+            // carried `ComOutPtr` — so the winmd attribute rows are byte-identical regardless of
+            // the two markers' source ordering on the parameter.
+            if param.attrs.iter().any(|a| a.path().is_ident("retval")) {
+                self.emit_retval_attribute(metadata::writer::HasAttribute::Param(param_id));
+            }
+            if param.attrs.iter().any(|a| a.path().is_ident("iid_is")) {
+                self.emit_com_out_ptr_attribute(metadata::writer::HasAttribute::Param(param_id));
             }
             self.encode_attrs(
                 metadata::writer::HasAttribute::Param(param_id),
                 &param.attrs,
-                &["r#in", "out", "opt", "retval"],
+                &["r#in", "out", "opt", "retval", "iid_is"],
             )?;
         }
         Ok(())

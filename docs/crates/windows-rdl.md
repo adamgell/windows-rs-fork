@@ -2701,58 +2701,59 @@ precisely the `HFILE`-vs-`DWORD` judgement `fundamental_scalar` makes: only the 
 spellings are listed; handles are excluded structurally. Guarded by `test_clang void_alias`
 (param/return/field/nested `LPVOID*` → `*mut *mut void`, plus the `HANDLE` stays-named case).
 
-#### Future study: move the collapse into `windows-bindgen` (keep RDL maximally faithful)
+#### Considered and dropped: move the collapse into `windows-bindgen`
 
 The parameter-alias collapse (#5) and the string-wrapper projection currently happen **in the
 scrape**, so the committed RDL already editorialises (`LPDWORD` becomes `*mut DWORD`, the
-string wrappers are normalised). The collapse only exists because `windows-bindgen` cannot
-apply SAL const-ness to an opaque alias, which blocked the bootstrap consumer
-(`windows-registry`) from compiling. A cleaner long-term shape is:
+string wrappers are normalised). It was tempting to argue this "belongs" in `windows-bindgen`
+so the RDL stays a byte-for-byte header mirror, with the single `alias_policy` table moving to
+the projection layer. **We are not pursuing this** — it buys nothing concrete:
 
-- **RDL stays a faithful mirror of the headers** — it preserves the exact typedef spelling
-  (`LPCWSTR`, `LPDWORD`, `BSTR`), with SAL captured as metadata but *no* pointer collapse or
-  string normalisation applied.
-- **`windows-bindgen` owns the projection** — the single `alias_policy` table (and the
-  pointer collapse) moves to the projection layer, where bindgen already performs many
-  header→Rust transformations and already knows the ergonomic `PCWSTR`/`PWSTR` newtypes. All
-  name-based editorialising is then confined to one place in the *generator*, and the
-  `metadata/win32/*.rdl` corpus becomes purely descriptive.
+- The winmd is identical either way (the collapse produces the same metadata regardless of
+  which layer applies it), so no downstream consumer changes.
+- The editorial decisions are already confined to **one reviewable place** — the name-keyed
+  `alias_policy` table plus the `fundamental_scalar`/`void_pointer_alias`/`guid_alias` helpers
+  in `clang/cx.rs` — and are exhaustively documented in the deviation ledger below. Moving them
+  does not make them fewer or clearer.
+- It would be a **large, high-risk change to `windows-bindgen`**, whose output also feeds the
+  published `windows`/`windows-sys` crates and every downstream generator (`tool_bindings`,
+  `tool_package`, `tool_reactor`, `tool_webview`) — a lot of validation surface for a purely
+  cosmetic relocation of logic.
 
-This is the right direction — bindgen is where the other opinionated transformations already
-live — but it is a **large, carefully-validated change to `windows-bindgen`**, whose output
-also feeds the published `windows`/`windows-sys` crates and every downstream generator
-(`tool_bindings`, `tool_package`, `tool_reactor`, `tool_webview`). It would also resolve the
-`--minimal --flat` `PCWSTR` collision seen in webview (a raw `type PCWSTR = *const u16`
-clashing with the `windows_core` newtype), which is a symptom of string normalisation leaking
-into flat mode. The plan is to keep the collapse in the scrape for now (one consolidated
-table gives us the insight into exactly which transformations bindgen would have to absorb),
-then port that table to bindgen behind full gen-matrix + bootstrap-compile validation.
+The `--minimal --flat` `PCWSTR` collision seen in webview (a raw `type PCWSTR = *const u16`
+clashing with the `windows_core` newtype) is a *separate*, concrete bug to fix on its own terms
+where it surfaces, not a reason to re-home the whole collapse.
 
-#### Future study: carry IDL/SAL attribute *names* in RDL, map to metadata later *(soon)*
+#### Future study: carry IDL/SAL attribute *names* in RDL, map to metadata later — `#[iid_is]` landed
 
 Today the scrape translates a source annotation **straight to its `windows-metadata` attribute**:
-`[iid_is]` on a COM out-param becomes `Windows.Win32.Foundation.Metadata.ComOutPtr`, buffer sizing
-(`[size_is]`/`_reads_`/`_writes_`) becomes `NativeArrayInfo`/`MemorySize`, `_Reserved_` becomes
-`Reserved`, and so on (`clang/annotation.rs`). The committed `metadata/win32/*.rdl` therefore
-already speaks the *metadata* vocabulary, not the header's — a reader cannot tell that `#[ComOutPtr]`
-came from `[iid_is]`.
+buffer sizing (`[size_is]`/`_reads_`/`_writes_`) becomes `NativeArrayInfo`/`MemorySize`, `_Reserved_`
+becomes `Reserved`, and so on (`clang/annotation.rs`). The committed `metadata/win32/*.rdl` therefore
+still speaks the *metadata* vocabulary for those, not the header's.
 
-A more faithful shape is to have RDL carry attributes named after the **IDL/SAL source spelling** —
+The faithful shape is to have RDL carry attributes named after the **IDL/SAL source spelling** —
 `#[iid_is]`, `#[size_is(...)]`, `#[length_is(...)]`, `#[unique]`, `#[retval]`, favouring the IDL/SAL
 name over the metadata name — and to move the "which `windows-metadata` attribute does this become?"
 mapping down to the **RDL → winmd (reader) layer**. Then the committed corpus reads like a *literal
-translation* of the header/IDL (`[iid_is]` → `#[iid_is]`), and the metadata-vocabulary policy lives
-in exactly one place, consistent with the "keep RDL maximally faithful, move editorial mapping
-downstream" direction above and the IDL-as-COM-source-of-truth study (§6).
+translation* of the header/IDL, and the metadata-vocabulary policy lives in exactly one place,
+consistent with the IDL-as-COM-source-of-truth study (§6).
 
-Scope: `in`/`out`/`retval` already exist as RDL attributes, so this is extending the *same* treatment
-to the custom `Foundation.Metadata` markers the scrape currently emits pre-mapped — start with
-`#[iid_is]` → `ComOutPtr` (the marker this session added), then fold in `Reserved` (← `_Reserved_`)
-and the array/size family (← `size_is`/`_reads_`/`_writes_`). The pointer-shape IDL attributes the
-headers do *not* express as SAL (`[unique]`/`[length_is]`) are the ones that also motivate parsing
-`.idl` directly (§6), so the two studies converge. Net effect: RDL becomes a recognisable mirror of
-the original IDL/SAL for anyone auditing fidelity, and the attribute-name→metadata mapping is a single
-reviewable table in the reader rather than scattered through the clang scrape.
+**Done — `#[iid_is]`:** the COM out-pointer marker is now carried as the pseudo-attribute
+`#[iid_is]` (the MIDL/`_COM_Outptr_` source spelling) rather than the pre-mapped
+`#[Windows::Win32::Foundation::Metadata::ComOutPtr]`. It rides the *same* rails as the existing
+`#[retval]` pseudo-attribute: the scrape emits `#[iid_is]` (`clang/annotation.rs`); the RDL reader
+maps it to `ComOutPtrAttribute` in winmd (`emit_com_out_ptr_attribute`, wired in `reader/param.rs`
+alongside the `retval`/`iid_is` skip list); and the writer re-emits `#[iid_is]` when it sees
+`ComOutPtrAttribute` (`writer/mod.rs`). The winmd is byte-identical (192 `ComOutPtrAttribute` param
+usages before and after); only the committed RDL spelling changed (191 lines / 192 attributes across
+34 files, e.g. `IShellItemTransferDestination::CreateItem` carries two on one line).
+
+**Next:** fold in `Reserved` (← `_Reserved_`) and the array/size family (← `size_is`/`_reads_`/
+`_writes_`) the same way. The pointer-shape IDL attributes the headers do *not* express as SAL
+(`[unique]`/`[length_is]`) also motivate parsing `.idl` directly (§6), so the two studies converge.
+Net effect: RDL becomes a recognisable mirror of the original IDL/SAL, and the
+attribute-name→metadata mapping is a single reviewable table in the reader rather than scattered
+through the clang scrape.
 
 ### Future study: direct-to-winmd scrape (fewer files, mostly in-memory)
 
