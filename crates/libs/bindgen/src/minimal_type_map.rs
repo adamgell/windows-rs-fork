@@ -213,7 +213,14 @@ impl CombineMinimal for Type {
                         .combine_minimal(types, reader, references);
                 }
             }
-            Self::CppConst(_) => {}
+            Self::CppConst(c) => {
+                // Pull in the constant's declared type. Non-scoped enum variants
+                // are surfaced as standalone constants whose type is the owning
+                // enum; without this the enum's type alias (e.g. `pub type CLSCTX
+                // = u32;`) is never emitted, leaving the constant dangling.
+                let field_ty = c.field.field_type(None, reader);
+                field_ty.combine_minimal(types, reader, references);
+            }
             Self::Class(c) => {
                 // In minimal mode, only pull in the default interface (needed for
                 // Deref and class identity). All other instance/base interfaces are

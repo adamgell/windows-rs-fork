@@ -420,12 +420,28 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    preserving the semantic/noise distinction. Guarded by `test_clang void_alias`. `RPC_STATUS` remains:
    the faithful scrape keeps `type RPC_STATUS = i32` where the reference has a core intrinsic — ABI-identical,
    not byte-identical, and a candidate for a similar remap.
-3. **C-enum vs flag-enum modelling (blocks `windows-animation`, `windows-canvas`).** A real C `enum`
-   like `CLSCTX`/`D3D11_CREATE_DEVICE_FLAG` is scraped as a named enum type, but a filter that pulls in
-   only one *member constant* (`CLSCTX_INPROC_SERVER`) emits `pub const … : CLSCTX = 1` without the
-   `CLSCTX` type, so the reference (which flattens the enum to `pub type CLSCTX = u32`) resolves where
-   the scrape dangles. Needs either enum-member constants to carry their primitive backing type, or the
-   filter to name the enum.
+3. **Flag-enum sign — LANDED; unblocked `windows-animation`.**
+   *Bindgen half — FIXED.* A filter pulling in one *member constant* (`CLSCTX_INPROC_SERVER`) used to emit
+   `pub const … : CLSCTX = 1` **without** the `CLSCTX` type in `--minimal` mode: non-scoped enum variants
+   surface as standalone `CppConst`s, and `CombineMinimal for CppConst` pulled *nothing*, so the enum's
+   `pub type CLSCTX = …` alias was never dragged in and the const dangled. The reference only resolved
+   *by luck* — its editorial `CoCreateInstance(dwClsContext: CLSCTX)` param pulled the enum in incidentally;
+   our faithful `u32` (`DWORD`) param removes that accident. Fixed in `minimal_type_map.rs` by having
+   `CppConst` pull its declared field type into the closure (regenerating every committed binding produced
+   a **zero diff**; 30 bindgen tests green).
+   *Editorial sign decision — LANDED (maintainer-approved).* With the alias emitted, animation still hit
+   **one** mismatch: our scrape faithfully typed `CLSCTX` as `#[repr(i32)]` (MSVC keeps the enum `int`-backed
+   and wraps `CLSCTX_PS_DLL = 0x80000000` to `-2147483648`), while the hand-written crate passes
+   `CLSCTX_INPROC_SERVER` into a faithful `u32` (`DWORD`) param → `i32` vs `u32`. Flag enums are *logically*
+   unsigned — their members are bit masks (`0x8000_0000`-style values) combined with bitwise operators; C's
+   default `int` backing only signs them by accident of its heritage. So we now editorially type **flag
+   enums as unsigned** (matching win32metadata): `enum.rs::write()` promotes a `#[flags]` enum's signed
+   backing to the same-width unsigned type (`i8`→`u8` … `i32`→`u32`), re-encoding a high-bit member's stored
+   `-2147483648` to `2147483648`. This is an editorial bias (LSTATUS-class) that flipped **47 `metadata/win32`
+   files** (pure `#[repr(i32)]`→`#[repr(u32)]` on `#[flags]` enums) and **cut `windows-animation` over** (it
+   compiles, tests, clippy clean; regenerating the 5 already-cut-over crates produced a **zero diff**).
+   Regression guard: `crates/tests/libs/clang/{input,expected}/enum_flags.{h,rdl}` now includes a
+   `HighBitFlags` enum with a `0x80000000` member (`#[repr(u32)]`, `HighBitFlags_High = 2147483648`).
 4. **WDK surface (blocks `windows-version`).** `RtlGetVersion` lives in the WDK headers, which the
    Win32 scrape does not read — this is the thin `tool_wdk` slice called out below.
 5. **`MAKEINTRESOURCE` ordinal string constants (blocks `windows-window`).** `IDC_ARROW` &co. are
@@ -434,6 +450,15 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
 6. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
    design — `windows-metadata` reads its own winmd and these are CLR internals, so this filter is
    expected to stay on the reference winmd indefinitely.
+7. **D2D/DXGI math types → `windows-numerics` (blocks `windows-canvas`).** win32metadata editorially
+   retypes the D2D geometric primitives to `Windows.Foundation.Numerics`: `D2D_POINT_2F`→`Vector2`,
+   `D2D_MATRIX_3X2_F`→`Matrix3x2`, `D2D_MATRIX_4X4_F`→`Matrix4x4`, etc., so `D2D1_BEZIER_SEGMENT.point1`
+   projects as `Vector2` and canvas's hand-written wrappers (`self.center: Vector2`, `SetTransform`) key
+   off those types. Our faithful scrape emits the real C structs (`D2D_POINT_2F { x: f32, y: f32 }`) and
+   keeps fields typed as them, so the cutover produced ~29 type mismatches in `windows-canvas`. This is a
+   broad ergonomic remap (an editorial layer, not a bug); reproducing it needs a name-keyed
+   struct→numerics substitution and maintainer sign-off. **Deferred.** (Now canvas's *only* remaining
+   blocker — the `CLSCTX`/`D3D11_CREATE_DEVICE_FLAG` flag-enum sign issue was resolved by #3.)
 
 **Systemic note — SAL `const` on `_Out_` string buffers.** Several ported functions show an output
 buffer typed `PCWSTR`/`*const` where the header's `_Out_ LPWSTR` is mutable (`FormatMessageW`'s
@@ -1458,10 +1483,12 @@ multi-namespace partition engine retired*, above).
 
 #### Correctness / fidelity
 
-- **[verified] `apply_sal_constness` over-applies `const` to `_Out_` pointer params.** Const should
-  track SAL *direction* (`_In_` → `const`), not mere annotation presence; `_Out_ LPWSTR` buffers
-  (e.g. `FormatMessageW`'s `lpBuffer`, `RegEnumKeyExW`'s `lpName`) surface as `*const`/`PCWSTR`.
-  ABI-identical (callers `as _`-cast) but a fidelity defect. (`clang/cx.rs`, `apply_sal_constness`.)
+- **[verified — not a bug] `apply_sal_constness` tracks SAL *direction* correctly.** An earlier review
+  pass claimed it over-applied `const` to `_Out_` pointer params (e.g. `FormatMessageW`'s `lpBuffer`
+  surfacing as `PCWSTR`). Re-verified against the corpus: `apply_sal_constness` (`clang/cx.rs`) already
+  branches on direction — `out_param` → `*mut`/`PWSTR`, `in_param`/`reserved` → `*const`/`PCWSTR`, no
+  direction → C const-ness intact — and both `FormatMessageW` (`lpBuffer: PWSTR`) and `RegEnumKeyExW`
+  (`lpName: PWSTR`) emit the mutable form. No fix needed; the ledger entry was out of date.
 - **[verified — fixed] bindgen native/void-typedef alias branches omitted the package `#cfg`.**
   `cpp_struct.rs` write() branches for void/native typedef emitted `#arches` but not
   `self.write_cfg(config)` (only the fallthrough struct path did). Both branches now emit
@@ -1533,6 +1560,21 @@ multi-namespace partition engine retired*, above).
   `reader/param.rs`, `reader/attribute_ref.rs`, `writer/mod.rs` (+ emission in `clang/annotation.rs`);
   collapsing it into one table remains open and unblocks the planned
   `Reserved`/`size_is`/`_reads_`/`_writes_` attribute family.
+- **[investigated — deferred] why not sort winmd `CustomAttribute` rows?** Idea: every pseudo-attribute
+  refactor (retval/iid_is, the size family) coordinates the *emission order* of a param's custom-attribute
+  rows between `clang/annotation.rs`, `reader/param.rs`, `writer/mod.rs` — the recurring "emit X before Y"
+  fragility. Sorting the winmd `CustomAttribute` table by `Parent` would be *more* ECMA-335 compliant
+  (II.24.2.6 lists it as a required-sorted table; `rec.rs` currently sorts only `MethodSemantics`), and
+  bindgen reads attributes by name (order-independent), so **parsers would not notice**. But two things
+  sink it: (1) the winmd→RDL decompiler emits attributes straight from `param.attributes()` /
+  `attr.attributes()` in winmd **row order** (`writer/mod.rs:591`, `:544`), so reordering the rows *would*
+  reorder attributes across the committed `metadata/win32/*.rdl` corpus — a one-time visible RDL diff, not
+  invisible; (2) there is **no actual reproducibility bug** — the scrape is deterministic and the winmd is
+  already byte-stable run-to-run. The "fragility" is purely code-coordination when adding a pseudo-attribute,
+  already handled cleanly by the exclude-list pattern. Net: touches the shared `windows-metadata` writer,
+  regenerates the committed 12 MB winmd + reorders the whole RDL corpus, buys only marginal future
+  maintainability. **Not worth the blast radius — skip unless a concrete repro bug or strict-reader
+  rejection appears.**
 - **[reported] duct-tape string surgery.** Whole-file `#[in]`↔`#[r#in]` and `//!`→`//` replacements
   (`reader/mod.rs`, `writer/mod.rs`) can corrupt string literals/comments; the proxy/stub drop is a
   brittle suffix + first-param-name + missing-DLL heuristic (`clang/mod.rs`). Prefer structural
@@ -2047,19 +2089,57 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    `WCHAR`. Guarded by `test_clang char16_field`. Unblocked the ICU header.
 10. **WDK winmd** — untouched. struct-field SAL + IDL pointer-shape (iid_is/length_is).
 
-**WDK / `Windows.Wdk.winmd` — auto-restorable, pin like the SDK.** A handful of valuable user-mode
-symbols (`RtlGetVersion`, the `Rtl*` helpers, `NtQuerySystemInformation`, …) are declared only in WDK
-headers (`wdm.h`/`ntddk.h`, under `km\`) and are not in any `um` SDK header, so they cannot be captured
-from the current closure. The WDK ships as NuGet packages — `Microsoft.Windows.WDK.x64` (+`.arm64`/
-`.x86`), versioned in **lockstep with the SDK** (`10.0.26100.x`), with the km headers under `c\km\`.
-They restore identically to the pinned SDK packages (`packages.config` + a `WDK_VERSION` const resolved
-against the NuGet global cache), so **no manual install is required** and the build stays hermetic and
-reproducible. Two faithful options, both deferred until breadth/validation stabilizes: (a) a tightly
-**scoped WDK scrape** (a curated `km` header list, or `scope = ["km"]`) producing a separate
-`Windows.Wdk.winmd`; (b) a tiny **hand-authored supplemental** partition for just the few user-mode
-`Rtl*`/`Nt*` gems that user-mode crates actually need. (a) is the long-term parity path; (b) unblocks
-the `version` crate immediately. Re-homing these into `Windows.Win32` (what win32metadata does) is the
-curation we reject — they belong in the WDK namespace they are declared in.
+**WDK / `Windows.Wdk.winmd` — SHELVED (low value); resurrect via a symbol-allowlist.** A handful
+of valuable user-mode symbols (`RtlGetVersion`, the `Rtl*` helpers, `NtReadFile`/`NtWriteFile`/
+`NtQueryInformationFile`/`NtQueryDirectoryFileEx`, …) are declared only in WDK headers (`wdm.h`/
+`ntifs.h`, under `km\`) and are in no `um` SDK header, so they cannot be captured from the current
+closure. The WDK ships as NuGet packages — `Microsoft.Windows.WDK.x64` (+`.arm64`/`.x86`), versioned
+in **lockstep with the SDK marketing version** (`10.0.26100.x`, though the *servicing* build differs —
+SDK was `.8249`, WDK `.6584`), km headers under `c\Include\<sdk>\km\`. They restore like the pinned SDK
+packages, so the build stays hermetic. A prototype `tool_wdk` was built and studied, then **removed**;
+the findings below are what to reuse if it is resurrected.
+
+*What was proven (reusable):*
+- **km headers parse under the pinned libclang** (target `x86_64-pc-windows-msvc`, `-x c++`) with the
+  arch macros the kernel headers don't set themselves: `-D_AMD64_ -DAMD64 -D_WIN64
+  -DNTDDI_VERSION=0x0A000010` (they never pull `windows.h`, so `ntdef.h` errors "No Target
+  Architecture" without these). Include order: WDK `km`+`shared`, then SDK `shared`/`um`/`ucrt`.
+- **Header include order matters:** `#include <ntifs.h>` **before** `<wdm.h>`. `ntifs.h` defines
+  `_NTIFS_INCLUDED_` before pulling `wdm.h`, and `wdm.h` keys opaque typedefs (`PEPROCESS`/`PETHREAD`
+  → `_KPROCESS*` vs `_EPROCESS*`) off it; including `wdm.h` first binds the non-ntifs variant and then
+  collides with `ntifs.h`'s redefinition.
+- **Cross-winmd references work.** The correct model is the scraper's `write` mode + the Win32 winmd
+  as a reference input, so `Windows.Wdk` **references** Win32 foundation types (`UNICODE_STRING`,
+  `IO_STATUS_BLOCK`, `NTSTATUS`, …) rather than duplicating the copies the km headers redeclare — exactly
+  as the upstream `Windows.Wdk.winmd` references `Windows.Win32.winmd`. A prototype `exclude_reference_types`
+  flag on the `Clang` builder made this clean: after `write`-mode pass 2, prune any emitted type whose
+  name the reference already owns (`collector.retain(|n| !build_ref_map(reference, spec.namespace).contains_key(n))`);
+  references to those names already qualify via `ref_map`, so pruning the *definition* is safe. ~15 lines
+  (builder field + setter + the prune); reintroduce it there. Functions/consts are never pruned
+  (`build_ref_map` carries type names only). Verified output was faithful, e.g.
+  `RtlGetVersion(*mut super::Win32::OSVERSIONINFOW) -> super::Win32::NTSTATUS` and the four `Nt*` file APIs
+  with every param qualified to `super::Win32::…`.
+- **Zero cutover divergence for `version`:** `RtlGetVersion`'s param already resolves to Win32's
+  `OSVERSIONINFOW` (the km `RTL_OSVERSIONINFOW` shares that struct's layout+public name), so no
+  `RTL_OSVERSIONINFOW`↔`OSVERSIONINFOW` remap is even needed.
+
+*Why it was shelved (the blocker):* a **whole-header** scrape of `wdm.h`+`ntifs.h` (the only
+header-granular selection the scraper offers) is a huge waste — `Windows.Wdk` ends up **owning ~1992
+functions + ~1760 types + ~4320 consts** (~983 KB RDL) to deliver ~6 gems, the rest being driver-internal
+noise (`IRP` plumbing, hotswap worker routines) nothing user-mode consumes. It doesn't even compile: deep
+driver-internal type refs dangle. The gems' own closures are **entirely Win32**, so the genuinely-WDK
+surface should be ~6 functions and ~0 types.
+
+*What resurrection needs (the missing feature):* a **symbol-allowlist selector** — seed the scrape from
+the named gem symbols and emit only their transitive closure. Mechanically: thread a `symbols` set into
+`Parser`/`NamespaceSpec`; in `process_cursor`, emit a `CXCursor_FunctionDecl` only when its name is in the
+set, and when the set is active suppress all type/const/macro **roots** (types then arrive solely via the
+existing `pending_typedefs` closure + the reference dedup above). Watch the `extern "C"` `CXCursor_LinkageSpec`
+recursion (gate the inner functions, not the empty-named block) and nested-type lifting. **Known gap:** the
+`pending_typedefs` closure pulls *typedef'd* dependencies but **not** bare `struct`/`enum` *tag* references,
+so a fully general selector must also schedule those (for the 6 gems the closure is empty, so a minimal
+version needs neither). Re-homing these symbols into `Windows.Win32` (what win32metadata does) is the
+curation we reject — they belong in the `Windows.Wdk` namespace they are declared in.
 
 #### Go / no-go: when to retire win32metadata
 

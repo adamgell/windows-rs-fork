@@ -48,9 +48,26 @@ impl Enum {
 
     pub fn write(&self) -> Result<TokenStream, Error> {
         let name = write_ident(&self.name);
-        let repr = write_ident(self.repr);
+        // Flag enums (`DEFINE_ENUM_FLAG_OPERATORS`) are logically unsigned — their
+        // members are bit masks (`0x8000_0000`-style values) combined with bitwise
+        // operators. C's default `int` backing only signs them by accident of its
+        // heritage (MSVC keeps the enum `int` and wraps a high-bit member such as
+        // `0x80000000` to a negative value). Promote the signed backing to the
+        // same-width unsigned type so the metadata reflects the flag semantics
+        // (matching win32metadata and enabling the bitwise-operator projection).
+        let repr_str = if self.flags {
+            match self.repr {
+                "i8" => "u8",
+                "i16" => "u16",
+                "i32" => "u32",
+                "i64" => "u64",
+                other => other,
+            }
+        } else {
+            self.repr
+        };
+        let repr = write_ident(repr_str);
 
-        let repr_str = self.repr;
         let variants = self.variants.iter().map(|(name, value)| {
             let name = write_ident(name);
             // clang_getEnumConstantDeclValue returns a signed i64 bit pattern. Re-interpret
