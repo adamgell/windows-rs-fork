@@ -935,7 +935,19 @@ impl Type {
                 // raw `*const u16`, unlike an `LPCWSTR` parameter). SAL later re-selects the
                 // const variant for parameters. Universal like `guid_alias`/`void_pointer_alias`
                 // below, so it is resolved once here ahead of the mode split. See ledger #5.
-                if let Some(normalized) = normalize_string_alias(parser.namespace, &name) {
+                //
+                // Gated to the flat per-header scrape: there the four canonical wrappers are
+                // defined locally (`winnt.rdl`) in the single root namespace and resolve by
+                // name. A *namespaced* scrape (WebView2) instead references an external
+                // reference winmd whose const variants (`PCWSTR`/`PCSTR`) are not distinct
+                // types (win32metadata models them as `const PWSTR`); there the existing
+                // mode-split resolution — `ref_map` for the mutable base, `pending_typedefs`
+                // for the local const wrapper, plus the parameter-level `apply_sal_constness`
+                // — already yields the canonical spellings, so forcing it here would drop the
+                // local definition and leave the reference dangling ("type not found").
+                if parser.header_root.is_some()
+                    && let Some(normalized) = normalize_string_alias(parser.namespace, &name)
+                {
                     return normalized;
                 }
                 if parser.header_root.is_some() {

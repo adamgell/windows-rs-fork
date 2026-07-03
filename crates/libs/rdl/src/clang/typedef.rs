@@ -46,7 +46,14 @@ impl Typedef {
         // reference metadata, which carries only the four canonical wrappers and no `LP*`
         // spellings. The canonical `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` themselves (where
         // `canonical == name`) are the projection targets bindgen recognises and are kept.
-        if let Some(canonical) = string_alias_canonical(&name)
+        //
+        // Gated to the flat per-header scrape, mirroring the reference-site normalization in
+        // `to_type`: a *namespaced* scrape (WebView2) does not normalise `LP*` references
+        // (its reference winmd lacks the const wrappers), so it still emits and references
+        // the local `LP*` typedef verbatim — suppressing the definition here would leave
+        // those references dangling ("type not found").
+        if parser.header_root.is_some()
+            && let Some(canonical) = string_alias_canonical(&name)
             && canonical != name
         {
             return Ok(None);
