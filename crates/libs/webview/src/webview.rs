@@ -455,7 +455,7 @@ impl WebView {
             Ok(token) => token,
             Err(err) => {
                 unsafe {
-                    protocol::remove_requested_filter(&self.0, PCWSTR::from_raw(filter.as_ptr()))
+                    protocol::remove_requested_filter(&self.0, PCWSTR::from_raw(filter.as_ptr()));
                 };
                 return Err(err);
             }
@@ -464,7 +464,7 @@ impl WebView {
         Ok(EventRegistration::new(move || {
             let _ = unsafe { source.remove_WebResourceRequested(token) };
             unsafe {
-                protocol::remove_requested_filter(&source, PCWSTR::from_raw(filter.as_ptr()))
+                protocol::remove_requested_filter(&source, PCWSTR::from_raw(filter.as_ptr()));
             };
         }))
     }
