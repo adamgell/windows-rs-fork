@@ -92,7 +92,8 @@ pub fn read(bytes: &[u8]) -> Result<Vec<Import>, Error> {
 /// is an `IMPORT_OBJECT_HEADER` followed by the two null-terminated names.
 fn parse_short_import(data: &[u8]) -> Result<Import, Error> {
     let size_of_data = u32::from_le_bytes(
-        data[SIZE_OF_DATA_OFFSET..SIZE_OF_DATA_OFFSET + 4]
+        data.get(SIZE_OF_DATA_OFFSET..SIZE_OF_DATA_OFFSET + 4)
+            .ok_or_else(|| err("short import member is shorter than its header"))?
             .try_into()
             .unwrap(),
     ) as usize;

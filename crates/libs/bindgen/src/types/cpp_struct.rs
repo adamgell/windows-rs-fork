@@ -122,8 +122,10 @@ impl CppStruct {
                 ty => ty.write_name(config),
             };
             let arches = write_arches(self.def);
+            let cfg = self.write_cfg(config);
             return quote! {
                 #arches
+                #cfg
                 pub type #name = #ty;
             };
         }
@@ -135,8 +137,10 @@ impl CppStruct {
                 .field_type(Some(self), config.reader)
                 .write_name(config);
             let arches = write_arches(self.def);
+            let cfg = self.write_cfg(config);
             return quote! {
                 #arches
+                #cfg
                 pub type #name = #ty;
             };
         }

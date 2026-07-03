@@ -86,50 +86,7 @@ impl Interface {
             let midl_param_annotations = scan_method_param_annotations(&tokens, &method_name);
             let return_type = child.result_type().to_type(parser);
 
-            let mut params = vec![];
-            let mut param_idx = 0usize;
-            for param in child.children() {
-                if param.kind() != CXCursor_ParmDecl {
-                    continue;
-                }
-                let mut param_name = param.name();
-                if param_name.is_empty() {
-                    param_name = format!("param{param_idx}");
-                }
-                let sal_annotation = extract_param_annotation(&param, parser.tu);
-                let annotation = if sal_annotation.is_annotated() {
-                    sal_annotation
-                } else {
-                    midl_param_annotations
-                        .get(param_idx)
-                        .cloned()
-                        .unwrap_or_default()
-                };
-                // Pointer const-ness follows the SAL direction — see ledger #4 in
-                // `docs/crates/windows-rdl.md`.
-                let mut param_ty = param_metadata_type(&param.ty(), &annotation, parser);
-                // A `[iid_is]`/`_COM_Outptr_` output (`ComOutPtr`) is always modelled as
-                // `void**` in the canonical Win32 metadata: the concrete pointee type
-                // (`IInspectable**`, `IFoo**`, …) is redundant because the caller selects
-                // it via the sibling `REFIID`, and bindgen's ergonomic `QueryInterface<T>()`
-                // / `Resolve<T>() -> Result<T>` projection keys off the generic `*mut *mut
-                // c_void` slot. `void**` already-typed outputs (e.g. `IAgileReference::
-                // Resolve`) are unchanged; typed interface outputs are erased to match.
-                if annotation.com_out_ptr {
-                    param_ty = metadata::Type::PtrMut(
-                        Box::new(metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1)),
-                        1,
-                    );
-                }
-                param_idx += 1;
-                params.push(Param {
-                    name: param_name,
-                    ty: param_ty,
-                    annotation,
-                });
-            }
-
-            resolve_param_array_info(&mut params);
+            let params = parse_params(&child, &midl_param_annotations, parser);
 
             methods.push(InterfaceMethod {
                 name: method_name,

@@ -55,7 +55,7 @@ pub struct Parser<'a> {
     /// clang cursor to route via [`header_root`](Self::header_root). `None` in
     /// legacy mode (const casts then resolve via [`ref_map`](Self::ref_map)).
     pub header_names: Option<&'a HashMap<String, String>>,
-    pub tag_rename: HashMap<String, String>,
+    pub tag_rename: &'a HashMap<String, String>,
     pub tu: &'a TranslationUnit,
     pub pending_typedefs: Vec<Cursor>,
     pub pending_macros: Vec<String>,
@@ -73,7 +73,7 @@ pub struct Parser<'a> {
     /// its replacement-list tokens.  Used to resolve calling-convention macros
     /// (e.g. `WINAPI` → `__stdcall`) back to the underlying compiler keyword,
     /// transitively, regardless of which header defined them.
-    pub macro_defs: HashMap<String, Vec<String>>,
+    pub macro_defs: &'a HashMap<String, Vec<String>>,
 }
 
 /// Per-namespace parameters for a single emission pass over a parsed translation
@@ -93,7 +93,8 @@ impl<'a> Parser<'a> {
         library: &'a str,
         libraries: &'a HashMap<String, String>,
         ref_map: &'a HashMap<String, String>,
-        tag_rename: HashMap<String, String>,
+        tag_rename: &'a HashMap<String, String>,
+        macro_defs: &'a HashMap<String, Vec<String>>,
         tu: &'a TranslationUnit,
     ) -> Self {
         Self {
@@ -110,7 +111,7 @@ impl<'a> Parser<'a> {
             pending_opaque: vec![],
             flag_enums: HashSet::new(),
             iid_vars: HashMap::new(),
-            macro_defs: collect_macro_defs(tu),
+            macro_defs,
         }
     }
 
@@ -837,6 +838,10 @@ impl Clang {
 
         let mut tag_rename = build_tag_rename_map(tu);
         assign_nested_names(tu, &mut tag_rename);
+        // `macro_defs` depends only on the TU, so compute it once and share it across every
+        // per-header bucket below (each `Parser` borrows it) instead of re-scanning the whole
+        // TU per bucket.
+        let macro_defs = collect_macro_defs(tu);
 
         // Flat-namespace, canonically deduplicated routing. The SDK repeats the same
         // declaration across many headers (include-guard idioms, MIDL proxy/stub pairs,
@@ -934,7 +939,8 @@ impl Clang {
                 &self.library,
                 &self.libraries,
                 &empty_ref,
-                tag_rename.clone(),
+                &tag_rename,
+                &macro_defs,
                 tu,
             );
             parser.header_root = Some(root);
@@ -1149,13 +1155,15 @@ impl Clang {
         // definition among all struct/union definitions in the parent.  All nested
         // types use synthetic names regardless of their C name to avoid collisions.
         assign_nested_names(tu, &mut tag_rename);
+        let macro_defs = collect_macro_defs(tu);
 
         let mut parser = Parser::new(
             spec.namespace,
             spec.library,
             spec.libraries,
             ref_map,
-            tag_rename,
+            &tag_rename,
+            &macro_defs,
             tu,
         );
 

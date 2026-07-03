@@ -1462,12 +1462,12 @@ multi-namespace partition engine retired*, above).
   track SAL *direction* (`_In_` → `const`), not mere annotation presence; `_Out_ LPWSTR` buffers
   (e.g. `FormatMessageW`'s `lpBuffer`, `RegEnumKeyExW`'s `lpName`) surface as `*const`/`PCWSTR`.
   ABI-identical (callers `as _`-cast) but a fidelity defect. (`clang/cx.rs`, `apply_sal_constness`.)
-- **[verified] bindgen native/void-typedef alias branches omit the package `#cfg`.**
-  `cpp_struct.rs` write() branches at ~117 (void typedef) and ~131 (native typedef) emit `#arches`
-  but not `self.write_cfg(config)` (only the fallthrough struct path at ~150 emits both). Latent
-  `--package` bug: aliases to feature-gated types would reference unavailable modules. Does **not**
-  fire for today's published crates (win32metadata strips `IID`/`LPVOID`/… so the branches are
-  dormant), but bites once the in-house winmd drives `--package`.
+- **[verified — fixed] bindgen native/void-typedef alias branches omitted the package `#cfg`.**
+  `cpp_struct.rs` write() branches for void/native typedef emitted `#arches` but not
+  `self.write_cfg(config)` (only the fallthrough struct path did). Both branches now emit
+  `#arches #cfg`. Latent `--package` bug (aliases to feature-gated types referencing unavailable
+  modules); dormant for today's published crates (win32metadata strips `IID`/`LPVOID`/…) so the
+  committed bindings are unchanged, but correct once the in-house winmd drives `--package`.
 - **[reported] SAL/MIDL size arguments are dropped.** `clang/annotation.rs` applies `_In_reads_`/
   `_Out_writes_`/`[size_is(...)]` as bare identifiers, losing the count expression → `NativeArrayInfo`/
   `MemorySize` under-populated. This is exactly §1/§2's "next source-faithful parsing work."
@@ -1485,8 +1485,8 @@ multi-namespace partition engine retired*, above).
 
 #### Robustness
 
-- **[reported] `implib.rs` panics on malformed short-import members** (<16 bytes): the
-  `SIZE_OF_DATA_OFFSET..+4` slice `.unwrap()` should be a checked `get(..)` with a clean error.
+- **[verified — fixed] `implib.rs` panicked on malformed short-import members** (<16 bytes): the
+  `SIZE_OF_DATA_OFFSET..+4` slice `.unwrap()` is now a checked `get(..)` returning a clean error.
 - **[reported] merge edge cases** (`metadata/src/merge/mod.rs`): subset-present types (on a proper
   arch subset) are emitted from `copies[0]` without a per-signature structural split; `type_sig`
   omits field constants/flags and `AlignmentAttribute`; `FieldLayout` offsets aren't re-emitted for
@@ -1519,13 +1519,20 @@ multi-namespace partition engine retired*, above).
   `cargo check -p tool_win32` under `-D warnings`).
 - **[reported] `foundation_seed.rdl` is dead/misleading** — the tool reads only `metadata.rdl`; the
   scoped seed is never consumed. Wire it in or delete it.
-- **[verified] param-parsing is triplicated** (`clang/fn.rs`, `clang/interface.rs`,
-  `clang/callback.rs`) — **flagged independently by two review passes** — and the pseudo-attribute
-  mapping (`#[retval]`/`#[iid_is]`) is hand-coded across three sites (`reader/param.rs`,
-  `reader/attribute_ref.rs`, `writer/mod.rs`, plus `clang/annotation.rs`). The single highest-value
-  refactor: one shared param-parse helper (token scan + SAL/MIDL merge + name fallback +
-  `param_metadata_type` + array resolution) and one pseudo-attribute table. This also unblocks the
-  planned `Reserved`/`size_is`/`_reads_`/`_writes_` attribute family cleanly.
+- **[verified — fn/interface unified] param-parsing was triplicated** (`clang/fn.rs`,
+  `clang/interface.rs`, `clang/callback.rs`) — flagged independently by two review passes. The
+  free-function and COM-method loops (near-identical: name fallback → SAL/MIDL merge →
+  `param_metadata_type` → array resolution) are now one shared helper `parse_params`
+  (`clang/annotation.rs`); both `Fn::parse` and `Interface::parse` call it. The helper applies the
+  `com_out_ptr` → `void**` erase **universally** (free functions previously did not); this is
+  byte-identical today (the sole free-function `[iid_is]` param, `IUnknown_QueryInterface_Proxy`, is
+  already `void**` in the header) and matches win32metadata's `ComOutPtr` semantics. `Callback::parse`
+  is intentionally left out of the merge — it reads `fn_type.arg_type(i)` (no ParmDecl cursors, no
+  SAL/MIDL, no calling convention) and folding it in would change output; that fidelity gap is tracked
+  separately below. The pseudo-attribute mapping (`#[retval]`/`#[iid_is]`) is still hand-coded across
+  `reader/param.rs`, `reader/attribute_ref.rs`, `writer/mod.rs` (+ emission in `clang/annotation.rs`);
+  collapsing it into one table remains open and unblocks the planned
+  `Reserved`/`size_is`/`_reads_`/`_writes_` attribute family.
 - **[reported] duct-tape string surgery.** Whole-file `#[in]`↔`#[r#in]` and `//!`→`//` replacements
   (`reader/mod.rs`, `writer/mod.rs`) can corrupt string literals/comments; the proxy/stub drop is a
   brittle suffix + first-param-name + missing-DLL heuristic (`clang/mod.rs`). Prefer structural
@@ -1533,10 +1540,11 @@ multi-namespace partition engine retired*, above).
 
 #### Performance
 
-- **[verified] `collect_macro_defs(tu)` re-scans the whole TU per header bucket.** In the flat walk,
-  `Parser::new` (`clang/mod.rs:113`) is constructed once per defining-header bucket (~168/arch) and
-  each rebuilds `macro_defs` by scanning the entire TU, and clones `tag_rename`. Compute `macro_defs`
-  once per TU and share/borrow — a concrete win on the ~300 s/arch scrape.
+- **[verified — fixed] `collect_macro_defs(tu)` re-scanned the whole TU per header bucket.** In the
+  flat walk, `Parser::new` was constructed once per defining-header bucket (~168/arch) and each
+  rebuilt `macro_defs` by scanning the entire TU and cloned `tag_rename`. Both are now computed once
+  per TU and **borrowed** by every `Parser` (`macro_defs`/`tag_rename` fields are `&'a`) — a concrete
+  win on the ~300 s/arch scrape, behavior-preserving (`test_clang` green).
 - **[reported] import libraries are re-resolved/re-parsed every arch** (`tool_win32` `main.rs:417`):
   the x64-identical import-lib set is resolved per-arch; pre-resolve/cache the symbol map once.
 - **[open study] in-memory clang→metadata fast path.** RDL stays as the interchange (cheap,

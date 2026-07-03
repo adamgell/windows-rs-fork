@@ -131,38 +131,7 @@ impl Fn {
         let midl_annotations = scan_method_param_annotations(&fn_tokens, &name);
         let calling_convention = detect_calling_convention(&fn_tokens, &name, &parser.macro_defs);
 
-        let mut params = vec![];
-        let mut param_idx = 0usize;
-
-        for child in cursor.children() {
-            if child.kind() != CXCursor_ParmDecl {
-                continue;
-            }
-
-            let mut name = child.name();
-            if name.is_empty() {
-                name = format!("param{param_idx}");
-            }
-            let sal_annotation = extract_param_annotation(&child, parser.tu);
-            let annotation = if sal_annotation.is_annotated() {
-                sal_annotation
-            } else {
-                midl_annotations.get(param_idx).cloned().unwrap_or_default()
-            };
-            // Pointer const-ness follows the SAL direction (`_In_`/`_Reserved_` →
-            // `*const`, `_Out_`/`_Inout_` → `*mut`), overriding the C typedef's own
-            // mutability; named read-only pointer aliases are unwrapped to the raw
-            // `*const` they spell. See ledger #4 in `docs/crates/windows-rdl.md`.
-            let ty = param_metadata_type(&child.ty(), &annotation, parser);
-            param_idx += 1;
-            params.push(Param {
-                name,
-                ty,
-                annotation,
-            });
-        }
-
-        resolve_param_array_info(&mut params);
+        let params = parse_params(&cursor, &midl_annotations, parser);
 
         // Prefer the DLL recovered from the import libraries for this exact
         // symbol; fall back to the run-wide library when the function is not

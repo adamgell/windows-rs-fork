@@ -238,6 +238,60 @@ fn is_c_identifier(s: &str) -> bool {
     chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
 }
 
+/// Parse the `CXCursor_ParmDecl` children of `cursor` into a `Vec<Param>`.
+///
+/// Shared by free functions ([`Fn::parse`]) and COM interface methods
+/// ([`Interface::parse`]); the two only differ in how they obtain `cursor` and
+/// the MIDL fallback annotations, both computed by the caller.
+///
+/// For each parameter: the name falls back to `paramN` (declaration index) when
+/// anonymous; the direction annotation is taken from the SAL attribute when
+/// present, otherwise from `midl_annotations` (positional MIDL comment fallback);
+/// the type is mapped via [`param_metadata_type`] (SAL-driven pointer const-ness,
+/// alias unwrapping — ledger #4 in `docs/crates/windows-rdl.md`); and a
+/// `_COM_Outptr_`/`[iid_is]` output (`ComOutPtr`) is erased to `void**` because
+/// the concrete pointee is redundant (the caller selects it via the sibling
+/// `REFIID`, and bindgen's `QueryInterface<T>()`/`Resolve<T>()` keys off the
+/// generic `*mut *mut c_void` slot). Array `SalSize`s are then resolved.
+pub(crate) fn parse_params(
+    cursor: &Cursor,
+    midl_annotations: &[ParamAnnotation],
+    parser: &mut Parser<'_>,
+) -> Vec<Param> {
+    let mut params = vec![];
+    let mut param_idx = 0usize;
+    for child in cursor.children() {
+        if child.kind() != CXCursor_ParmDecl {
+            continue;
+        }
+        let mut name = child.name();
+        if name.is_empty() {
+            name = format!("param{param_idx}");
+        }
+        let sal_annotation = extract_param_annotation(&child, parser.tu);
+        let annotation = if sal_annotation.is_annotated() {
+            sal_annotation
+        } else {
+            midl_annotations.get(param_idx).cloned().unwrap_or_default()
+        };
+        let mut ty = param_metadata_type(&child.ty(), &annotation, parser);
+        if annotation.com_out_ptr {
+            ty = metadata::Type::PtrMut(
+                Box::new(metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1)),
+                1,
+            );
+        }
+        param_idx += 1;
+        params.push(Param {
+            name,
+            ty,
+            annotation,
+        });
+    }
+    resolve_param_array_info(&mut params);
+    params
+}
+
 /// Resolve each parameter's captured [`SalSize`] into an emittable [`ArrayInfo`].
 ///
 /// Parameter-name size references are resolved to 0-based parameter indices in
