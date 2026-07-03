@@ -945,6 +945,17 @@ impl Type {
                         // other scalar typedef (`HFILE`, `ATOM`, `COLORREF`, `LRESULT`, …)
                         // is preserved by name; see [`fundamental_scalar`].
                         scalar
+                    } else if let Some(scalar) = floating_typedef(self) {
+                        // A floating-point typedef (`FLOAT`, `DOUBLE`, `DATE`, `D3DVALUE`,
+                        // the OLE/GL/SQL float aliases, chained `UI_ANIMATION_SECONDS` -> …)
+                        // collapses structurally to `f32`/`f64`. Unlike the *integer* side —
+                        // where domain names (`HFILE`/`COLORREF`) are byte-identical to the
+                        // portability spellings and so must be told apart by name (see
+                        // [`fundamental_scalar`]) — the reference metadata drops *every*
+                        // floating typedef (zero `NativeTypedef`s with an `f32`/`f64` value),
+                        // so there is no domain-vs-noise split to preserve and the collapse is
+                        // decided by canonical kind, not a curated list. See [`floating_typedef`].
+                        scalar
                     } else if let Some(scalar) = pointer_sized_abi(&name) {
                         // A pointer-sized ABI alias (`ULONG_PTR`, `SIZE_T`, `LONG_PTR`, …)
                         // collapses to `usize`/`isize` just like the fixed-width aliases:
@@ -1111,6 +1122,29 @@ fn collapse_scalar_typedef(name: &str, ty: &Type) -> Option<metadata::Type> {
 
     let canonical = ty.canonical_type();
     is_fundamental_scalar_kind(canonical.kind()).then(|| scalar_kind_to_type(canonical.kind()))
+}
+
+/// Collapse a typedef whose fully-resolved canonical type is a floating-point primitive
+/// to the bare Rust primitive (`float`/`double`/`long double` -> `f32`/`f64`).
+///
+/// Where the *integer* portability aliases need a curated name list (see
+/// [`fundamental_scalar`]) — because domain typedefs like `HFILE`/`COLORREF` are
+/// byte-for-byte identical to `DWORD`/`WORD` and only their *name* marks them as worth
+/// keeping — the floating side has no such distinction: the reference metadata drops
+/// **every** floating typedef (there are zero `NativeTypedef`s with an `f32`/`f64` value —
+/// `FLOAT`, `DOUBLE`, `DATE`, `REFTIME`, the OLE/GL/SQL float aliases, …). So the collapse
+/// is structural, keyed on clang's canonical kind, which also transparently handles chained
+/// aliases (`UI_ANIMATION_SECONDS` -> `DOUBLE` -> `double`). MSVC `long double` is 64-bit,
+/// matching the direct-`double` mapping in [`Type::to_type`].
+///
+/// The same predicate backs the definition-emission skip in [`Typedef::parse`], so a
+/// floating typedef is never emitted as a redundant `type FLOAT = f32` item.
+pub(crate) fn floating_typedef(ty: &Type) -> Option<metadata::Type> {
+    match ty.canonical_type().kind() {
+        CXType_Float => Some(metadata::Type::F32),
+        CXType_Double | CXType_LongDouble => Some(metadata::Type::F64),
+        _ => None,
+    }
 }
 
 /// The fundamental C builtin scalar kinds (`unsigned long`, `int`, `wchar_t`, `float`, …)

@@ -8,11 +8,11 @@ mod Windows {
         #[library("d2d1.dll")]
         extern fn D2D1CreateDeviceContext(dxgiSurface: IDXGISurface, #[opt] creationProperties: *const D2D1_CREATION_PROPERTIES, d2dDeviceContext: *mut ID2D1DeviceContext) -> HRESULT;
         #[library("d2d1.dll")]
-        extern fn D2D1SinCos(angle: FLOAT, s: *mut FLOAT, c: *mut FLOAT);
+        extern fn D2D1SinCos(angle: f32, s: *mut f32, c: *mut f32);
         #[library("d2d1.dll")]
-        extern fn D2D1Tan(angle: FLOAT) -> FLOAT;
+        extern fn D2D1Tan(angle: f32) -> f32;
         #[library("d2d1.dll")]
-        extern fn D2D1Vec3Length(x: FLOAT, y: FLOAT, z: FLOAT) -> FLOAT;
+        extern fn D2D1Vec3Length(x: f32, y: f32, z: f32) -> f32;
         struct D2D1_BITMAP_BRUSH_PROPERTIES1 {
             extendModeX: D2D1_EXTEND_MODE,
             extendModeY: D2D1_EXTEND_MODE,
@@ -30,8 +30,8 @@ mod Windows {
         }
         struct D2D1_BITMAP_PROPERTIES1 {
             pixelFormat: D2D1_PIXEL_FORMAT,
-            dpiX: FLOAT,
-            dpiY: FLOAT,
+            dpiX: f32,
+            dpiY: f32,
             bitmapOptions: D2D1_BITMAP_OPTIONS,
             colorContext: ID2D1ColorContext,
         }
@@ -131,7 +131,7 @@ mod Windows {
             geometricMask: ID2D1Geometry,
             maskAntialiasMode: D2D1_ANTIALIAS_MODE,
             maskTransform: D2D1_MATRIX_3X2_F,
-            opacity: FLOAT,
+            opacity: f32,
             opacityBrush: ID2D1Brush,
             layerOptions: D2D1_LAYER_OPTIONS1,
         }
@@ -156,7 +156,7 @@ mod Windows {
             unitTangentVector: D2D1_POINT_2F,
             endSegment: u32,
             endFigure: u32,
-            lengthToEndSegment: FLOAT,
+            lengthToEndSegment: f32,
         }
         #[repr(i32)]
         enum D2D1_PRIMITIVE_BLEND {
@@ -169,7 +169,7 @@ mod Windows {
         }
         struct D2D1_PRINT_CONTROL_PROPERTIES {
             fontSubset: D2D1_PRINT_FONT_SUBSET_MODE,
-            rasterDPI: FLOAT,
+            rasterDPI: f32,
             colorSpace: D2D1_COLOR_SPACE,
         }
         #[repr(i32)]
@@ -226,9 +226,9 @@ mod Windows {
             endCap: D2D1_CAP_STYLE,
             dashCap: D2D1_CAP_STYLE,
             lineJoin: D2D1_LINE_JOIN,
-            miterLimit: FLOAT,
+            miterLimit: f32,
             dashStyle: D2D1_DASH_STYLE,
-            dashOffset: FLOAT,
+            dashOffset: f32,
             transformType: D2D1_STROKE_TRANSFORM_TYPE,
         }
         #[repr(i32)]
@@ -301,10 +301,10 @@ mod Windows {
             fn SetUnitMode(&self, unitMode: D2D1_UNIT_MODE) -> HRESULT;
             fn Clear(&self, #[opt] color: *const D2D1_COLOR_F) -> HRESULT;
             fn DrawGlyphRun(&self, baselineOrigin: D2D1_POINT_2F, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] glyphRunDescription: *const DWRITE_GLYPH_RUN_DESCRIPTION, foregroundBrush: ID2D1Brush, measuringMode: DWRITE_MEASURING_MODE) -> HRESULT;
-            fn DrawLine(&self, point0: D2D1_POINT_2F, point1: D2D1_POINT_2F, brush: ID2D1Brush, strokeWidth: FLOAT, #[opt] strokeStyle: ID2D1StrokeStyle) -> HRESULT;
-            fn DrawGeometry(&self, geometry: ID2D1Geometry, brush: ID2D1Brush, strokeWidth: FLOAT, #[opt] strokeStyle: ID2D1StrokeStyle) -> HRESULT;
-            fn DrawRectangle(&self, rect: *const D2D1_RECT_F, brush: ID2D1Brush, strokeWidth: FLOAT, #[opt] strokeStyle: ID2D1StrokeStyle) -> HRESULT;
-            fn DrawBitmap(&self, bitmap: ID2D1Bitmap, #[opt] destinationRectangle: *const D2D1_RECT_F, opacity: FLOAT, interpolationMode: D2D1_INTERPOLATION_MODE, #[opt] sourceRectangle: *const D2D1_RECT_F, #[opt] perspectiveTransform: *const D2D1_MATRIX_4X4_F) -> HRESULT;
+            fn DrawLine(&self, point0: D2D1_POINT_2F, point1: D2D1_POINT_2F, brush: ID2D1Brush, strokeWidth: f32, #[opt] strokeStyle: ID2D1StrokeStyle) -> HRESULT;
+            fn DrawGeometry(&self, geometry: ID2D1Geometry, brush: ID2D1Brush, strokeWidth: f32, #[opt] strokeStyle: ID2D1StrokeStyle) -> HRESULT;
+            fn DrawRectangle(&self, rect: *const D2D1_RECT_F, brush: ID2D1Brush, strokeWidth: f32, #[opt] strokeStyle: ID2D1StrokeStyle) -> HRESULT;
+            fn DrawBitmap(&self, bitmap: ID2D1Bitmap, #[opt] destinationRectangle: *const D2D1_RECT_F, opacity: f32, interpolationMode: D2D1_INTERPOLATION_MODE, #[opt] sourceRectangle: *const D2D1_RECT_F, #[opt] perspectiveTransform: *const D2D1_MATRIX_4X4_F) -> HRESULT;
             fn DrawImage(&self, image: ID2D1Image, #[opt] targetOffset: *const D2D1_POINT_2F, #[opt] imageRectangle: *const D2D1_RECT_F, interpolationMode: D2D1_INTERPOLATION_MODE, compositeMode: D2D1_COMPOSITE_MODE) -> HRESULT;
             fn DrawGdiMetafile(&self, gdiMetafile: ID2D1GdiMetafile, #[opt] targetOffset: *const D2D1_POINT_2F) -> HRESULT;
             fn FillMesh(&self, mesh: ID2D1Mesh, brush: ID2D1Brush) -> HRESULT;
@@ -354,7 +354,7 @@ mod Windows {
             fn DrawGlyphRun(&self, baselineOrigin: D2D1_POINT_2F, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] glyphRunDescription: *const DWRITE_GLYPH_RUN_DESCRIPTION, foregroundBrush: ID2D1Brush, measuringMode: DWRITE_MEASURING_MODE);
             fn DrawImage(&self, image: ID2D1Image, #[opt] targetOffset: *const D2D1_POINT_2F, #[opt] imageRectangle: *const D2D1_RECT_F, interpolationMode: D2D1_INTERPOLATION_MODE, compositeMode: D2D1_COMPOSITE_MODE);
             fn DrawGdiMetafile(&self, gdiMetafile: ID2D1GdiMetafile, #[opt] targetOffset: *const D2D1_POINT_2F);
-            fn DrawBitmap(&self, bitmap: ID2D1Bitmap, #[opt] destinationRectangle: *const D2D1_RECT_F, opacity: FLOAT, interpolationMode: D2D1_INTERPOLATION_MODE, #[opt] sourceRectangle: *const D2D1_RECT_F, #[opt] perspectiveTransform: *const D2D1_MATRIX_4X4_F);
+            fn DrawBitmap(&self, bitmap: ID2D1Bitmap, #[opt] destinationRectangle: *const D2D1_RECT_F, opacity: f32, interpolationMode: D2D1_INTERPOLATION_MODE, #[opt] sourceRectangle: *const D2D1_RECT_F, #[opt] perspectiveTransform: *const D2D1_MATRIX_4X4_F);
             fn PushLayer(&self, layerParameters: *const D2D1_LAYER_PARAMETERS1, #[opt] layer: ID2D1Layer);
             fn InvalidateEffectInputRectangle(&self, effect: ID2D1Effect, input: u32, inputRectangle: *const D2D1_RECT_F) -> HRESULT;
             fn GetEffectInvalidRectangleCount(&self, effect: ID2D1Effect, rectangleCount: *mut u32) -> HRESULT;
@@ -378,7 +378,7 @@ mod Windows {
         #[guid(0xbb12d362_daee_4b9a_aa1d_14ba401cfa1f)]
         interface ID2D1Factory1: ID2D1Factory {
             fn CreateDevice(&self, dxgiDevice: IDXGIDevice, d2dDevice: *mut ID2D1Device) -> HRESULT;
-            fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES1, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] dashes: *const FLOAT, dashesCount: u32, strokeStyle: *mut ID2D1StrokeStyle1) -> HRESULT;
+            fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES1, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] dashes: *const f32, dashesCount: u32, strokeStyle: *mut ID2D1StrokeStyle1) -> HRESULT;
             fn CreatePathGeometry(&self, pathGeometry: *mut ID2D1PathGeometry1) -> HRESULT;
             fn CreateDrawingStateBlock(&self, #[opt] drawingStateDescription: *const D2D1_DRAWING_STATE_DESCRIPTION1, #[opt] textRenderingParams: IDWriteRenderingParams, drawingStateBlock: *mut ID2D1DrawingStateBlock1) -> HRESULT;
             fn CreateGdiMetafile(&self, metafileStream: IStream, metafile: *mut ID2D1GdiMetafile) -> HRESULT;
@@ -426,7 +426,7 @@ mod Windows {
         }
         #[guid(0x62baa2d2_ab54_41b7_b872_787e0106a421)]
         interface ID2D1PathGeometry1: ID2D1PathGeometry {
-            fn ComputePointAndSegmentAtLength(&self, length: FLOAT, startSegment: u32, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, flatteningTolerance: FLOAT, pointDescription: *mut D2D1_POINT_DESCRIPTION) -> HRESULT;
+            fn ComputePointAndSegmentAtLength(&self, length: f32, startSegment: u32, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, flatteningTolerance: f32, pointDescription: *mut D2D1_POINT_DESCRIPTION) -> HRESULT;
         }
         #[guid(0x2c1d867d_c290_41c8_ae7e_34a98702e9a5)]
         interface ID2D1PrintControl: IUnknown {

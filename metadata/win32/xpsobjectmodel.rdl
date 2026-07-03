@@ -3,8 +3,8 @@ mod Windows {
     mod Win32 {
         #[guid(0x56a3f80c_ea4c_4187_a57b_a2a473b2b42b)]
         interface IXpsOMBrush: IXpsOMShareable {
-            fn GetOpacity(&self, #[retval] opacity: *mut FLOAT) -> HRESULT;
-            fn SetOpacity(&self, opacity: FLOAT) -> HRESULT;
+            fn GetOpacity(&self, #[retval] opacity: *mut f32) -> HRESULT;
+            fn SetOpacity(&self, opacity: f32) -> HRESULT;
         }
         #[guid(0x221d1452_331e_47c6_87e9_6ccefb9b5ba3)]
         interface IXpsOMCanvas: IXpsOMVisual {
@@ -160,10 +160,10 @@ mod Windows {
         #[guid(0xd410dc83_908c_443e_8947_b1795d3c165a)]
         interface IXpsOMGeometryFigure: IUnknown {
             fn GetOwner(&self, #[retval] owner: *mut IXpsOMGeometry) -> HRESULT;
-            fn GetSegmentData(&self, #[in] #[out] dataCount: *mut u32, #[in] #[out] segmentData: *mut FLOAT) -> HRESULT;
+            fn GetSegmentData(&self, #[in] #[out] dataCount: *mut u32, #[in] #[out] segmentData: *mut f32) -> HRESULT;
             fn GetSegmentTypes(&self, #[in] #[out] segmentCount: *mut u32, #[in] #[out] segmentTypes: *mut XPS_SEGMENT_TYPE) -> HRESULT;
             fn GetSegmentStrokes(&self, #[in] #[out] segmentCount: *mut u32, #[in] #[out] segmentStrokes: *mut BOOL) -> HRESULT;
-            fn SetSegments(&self, segmentCount: u32, segmentDataCount: u32, segmentTypes: *const XPS_SEGMENT_TYPE, segmentData: *const FLOAT, segmentStrokes: *const BOOL) -> HRESULT;
+            fn SetSegments(&self, segmentCount: u32, segmentDataCount: u32, segmentTypes: *const XPS_SEGMENT_TYPE, segmentData: *const f32, segmentStrokes: *const BOOL) -> HRESULT;
             fn GetStartPoint(&self, #[retval] startPoint: *mut XPS_POINT) -> HRESULT;
             fn SetStartPoint(&self, startPoint: *const XPS_POINT) -> HRESULT;
             fn GetIsClosed(&self, #[retval] isClosed: *mut BOOL) -> HRESULT;
@@ -200,8 +200,8 @@ mod Windows {
             fn SetStyleSimulations(&self, styleSimulations: XPS_STYLE_SIMULATION) -> HRESULT;
             fn GetOrigin(&self, #[retval] origin: *mut XPS_POINT) -> HRESULT;
             fn SetOrigin(&self, origin: *const XPS_POINT) -> HRESULT;
-            fn GetFontRenderingEmSize(&self, #[retval] fontRenderingEmSize: *mut FLOAT) -> HRESULT;
-            fn SetFontRenderingEmSize(&self, fontRenderingEmSize: FLOAT) -> HRESULT;
+            fn GetFontRenderingEmSize(&self, #[retval] fontRenderingEmSize: *mut f32) -> HRESULT;
+            fn SetFontRenderingEmSize(&self, fontRenderingEmSize: f32) -> HRESULT;
             fn GetFontResource(&self, #[retval] fontResource: *mut IXpsOMFontResource) -> HRESULT;
             fn SetFontResource(&self, fontResource: IXpsOMFontResource) -> HRESULT;
             fn GetFontFaceIndex(&self, #[retval] fontFaceIndex: *mut i16) -> HRESULT;
@@ -251,8 +251,8 @@ mod Windows {
         #[guid(0x5cf4f5cc_3969_49b5_a70a_5550b618fe49)]
         interface IXpsOMGradientStop: IUnknown {
             fn GetOwner(&self, #[retval] owner: *mut IXpsOMGradientBrush) -> HRESULT;
-            fn GetOffset(&self, #[retval] offset: *mut FLOAT) -> HRESULT;
-            fn SetOffset(&self, offset: FLOAT) -> HRESULT;
+            fn GetOffset(&self, #[retval] offset: *mut f32) -> HRESULT;
+            fn SetOffset(&self, offset: f32) -> HRESULT;
             fn GetColor(&self, color: *mut XPS_COLOR, #[retval] colorProfile: *mut IXpsOMColorProfileResource) -> HRESULT;
             fn SetColor(&self, color: *const XPS_COLOR, colorProfile: IXpsOMColorProfileResource) -> HRESULT;
             fn Clone(&self, #[retval] gradientStop: *mut IXpsOMGradientStop) -> HRESULT;
@@ -338,7 +338,7 @@ mod Windows {
             fn CreateImageResource(&self, acquiredStream: IStream, contentType: XPS_IMAGE_TYPE, partUri: IOpcPartUri, #[retval] imageResource: *mut IXpsOMImageResource) -> HRESULT;
             fn CreatePrintTicketResource(&self, acquiredStream: IStream, partUri: IOpcPartUri, #[retval] printTicketResource: *mut IXpsOMPrintTicketResource) -> HRESULT;
             fn CreateFontResource(&self, acquiredStream: IStream, fontEmbedding: XPS_FONT_EMBEDDING, partUri: IOpcPartUri, isObfSourceStream: BOOL, #[retval] fontResource: *mut IXpsOMFontResource) -> HRESULT;
-            fn CreateGradientStop(&self, color: *const XPS_COLOR, colorProfile: IXpsOMColorProfileResource, offset: FLOAT, #[retval] gradientStop: *mut IXpsOMGradientStop) -> HRESULT;
+            fn CreateGradientStop(&self, color: *const XPS_COLOR, colorProfile: IXpsOMColorProfileResource, offset: f32, #[retval] gradientStop: *mut IXpsOMGradientStop) -> HRESULT;
             fn CreateLinearGradientBrush(&self, gradStop1: IXpsOMGradientStop, gradStop2: IXpsOMGradientStop, startPoint: *const XPS_POINT, endPoint: *const XPS_POINT, #[retval] linearGradientBrush: *mut IXpsOMLinearGradientBrush) -> HRESULT;
             fn CreateRadialGradientBrush(&self, gradStop1: IXpsOMGradientStop, gradStop2: IXpsOMGradientStop, centerPoint: *const XPS_POINT, gradientOrigin: *const XPS_POINT, radiiSizes: *const XPS_SIZE, #[retval] radialGradientBrush: *mut IXpsOMRadialGradientBrush) -> HRESULT;
             fn CreateCoreProperties(&self, partUri: IOpcPartUri, #[retval] coreProperties: *mut IXpsOMCoreProperties) -> HRESULT;
@@ -470,18 +470,18 @@ mod Windows {
             fn GetStrokeDashes(&self, #[retval] strokeDashes: *mut IXpsOMDashCollection) -> HRESULT;
             fn GetStrokeDashCap(&self, #[retval] strokeDashCap: *mut XPS_DASH_CAP) -> HRESULT;
             fn SetStrokeDashCap(&self, strokeDashCap: XPS_DASH_CAP) -> HRESULT;
-            fn GetStrokeDashOffset(&self, #[retval] strokeDashOffset: *mut FLOAT) -> HRESULT;
-            fn SetStrokeDashOffset(&self, strokeDashOffset: FLOAT) -> HRESULT;
+            fn GetStrokeDashOffset(&self, #[retval] strokeDashOffset: *mut f32) -> HRESULT;
+            fn SetStrokeDashOffset(&self, strokeDashOffset: f32) -> HRESULT;
             fn GetStrokeStartLineCap(&self, #[retval] strokeStartLineCap: *mut XPS_LINE_CAP) -> HRESULT;
             fn SetStrokeStartLineCap(&self, strokeStartLineCap: XPS_LINE_CAP) -> HRESULT;
             fn GetStrokeEndLineCap(&self, #[retval] strokeEndLineCap: *mut XPS_LINE_CAP) -> HRESULT;
             fn SetStrokeEndLineCap(&self, strokeEndLineCap: XPS_LINE_CAP) -> HRESULT;
             fn GetStrokeLineJoin(&self, #[retval] strokeLineJoin: *mut XPS_LINE_JOIN) -> HRESULT;
             fn SetStrokeLineJoin(&self, strokeLineJoin: XPS_LINE_JOIN) -> HRESULT;
-            fn GetStrokeMiterLimit(&self, #[retval] strokeMiterLimit: *mut FLOAT) -> HRESULT;
-            fn SetStrokeMiterLimit(&self, strokeMiterLimit: FLOAT) -> HRESULT;
-            fn GetStrokeThickness(&self, #[retval] strokeThickness: *mut FLOAT) -> HRESULT;
-            fn SetStrokeThickness(&self, strokeThickness: FLOAT) -> HRESULT;
+            fn GetStrokeMiterLimit(&self, #[retval] strokeMiterLimit: *mut f32) -> HRESULT;
+            fn SetStrokeMiterLimit(&self, strokeMiterLimit: f32) -> HRESULT;
+            fn GetStrokeThickness(&self, #[retval] strokeThickness: *mut f32) -> HRESULT;
+            fn SetStrokeThickness(&self, strokeThickness: f32) -> HRESULT;
             fn GetFillBrush(&self, #[retval] brush: *mut IXpsOMBrush) -> HRESULT;
             fn GetFillBrushLocal(&self, #[retval] brush: *mut IXpsOMBrush) -> HRESULT;
             fn SetFillBrushLocal(&self, brush: IXpsOMBrush) -> HRESULT;
@@ -584,8 +584,8 @@ mod Windows {
             fn SetClipGeometryLocal(&self, clipGeometry: IXpsOMGeometry) -> HRESULT;
             fn GetClipGeometryLookup(&self, #[retval] key: *mut LPWSTR) -> HRESULT;
             fn SetClipGeometryLookup(&self, key: PCWSTR) -> HRESULT;
-            fn GetOpacity(&self, #[retval] opacity: *mut FLOAT) -> HRESULT;
-            fn SetOpacity(&self, opacity: FLOAT) -> HRESULT;
+            fn GetOpacity(&self, #[retval] opacity: *mut f32) -> HRESULT;
+            fn SetOpacity(&self, opacity: f32) -> HRESULT;
             fn GetOpacityMaskBrush(&self, #[retval] opacityMaskBrush: *mut IXpsOMBrush) -> HRESULT;
             fn GetOpacityMaskBrushLocal(&self, #[retval] opacityMaskBrush: *mut IXpsOMBrush) -> HRESULT;
             fn SetOpacityMaskBrushLocal(&self, opacityMaskBrush: IXpsOMBrush) -> HRESULT;
@@ -630,14 +630,14 @@ mod Windows {
                 blue: u8,
             },
             scRGB: struct {
-                alpha: FLOAT,
-                red: FLOAT,
-                green: FLOAT,
-                blue: FLOAT,
+                alpha: f32,
+                red: f32,
+                green: f32,
+                blue: f32,
             },
             context: struct {
                 channelCount: u8,
-                channels: [FLOAT; 9],
+                channels: [f32; 9],
             },
         }
         #[repr(i32)]
@@ -652,8 +652,8 @@ mod Windows {
             XPS_COLOR_TYPE_CONTEXT = 3,
         }
         struct XPS_DASH {
-            length: FLOAT,
-            gap: FLOAT,
+            length: f32,
+            gap: f32,
         }
         #[repr(i32)]
         enum XPS_DASH_CAP {
@@ -751,9 +751,9 @@ mod Windows {
         }
         struct XPS_GLYPH_INDEX {
             index: i32,
-            advanceWidth: FLOAT,
-            horizontalOffset: FLOAT,
-            verticalOffset: FLOAT,
+            advanceWidth: f32,
+            horizontalOffset: f32,
+            verticalOffset: f32,
         }
         struct XPS_GLYPH_MAPPING {
             unicodeStringStart: u32,
@@ -788,12 +788,12 @@ mod Windows {
             XPS_LINE_JOIN_ROUND = 3,
         }
         struct XPS_MATRIX {
-            m11: FLOAT,
-            m12: FLOAT,
-            m21: FLOAT,
-            m22: FLOAT,
-            m31: FLOAT,
-            m32: FLOAT,
+            m11: f32,
+            m12: f32,
+            m21: f32,
+            m22: f32,
+            m31: f32,
+            m32: f32,
         }
         #[repr(i32)]
         enum XPS_OBJECT_TYPE {
@@ -809,14 +809,14 @@ mod Windows {
             XPS_OBJECT_TYPE_VISUAL_BRUSH = 10,
         }
         struct XPS_POINT {
-            x: FLOAT,
-            y: FLOAT,
+            x: f32,
+            y: f32,
         }
         struct XPS_RECT {
-            x: FLOAT,
-            y: FLOAT,
-            width: FLOAT,
-            height: FLOAT,
+            x: f32,
+            y: f32,
+            width: f32,
+            height: f32,
         }
         #[repr(i32)]
         enum XPS_SEGMENT_STROKE_PATTERN {
@@ -835,8 +835,8 @@ mod Windows {
             XPS_SEGMENT_TYPE_QUADRATIC_BEZIER = 7,
         }
         struct XPS_SIZE {
-            width: FLOAT,
-            height: FLOAT,
+            width: f32,
+            height: f32,
         }
         #[repr(i32)]
         enum XPS_SPREAD_METHOD {

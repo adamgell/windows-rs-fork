@@ -54,6 +54,17 @@ impl Typedef {
             return Ok(None);
         }
 
+        // Floating-point typedefs (`FLOAT`/`DOUBLE` and every domain alias whose canonical
+        // type is `float`/`double`, e.g. `DATE`, `REFTIME`, `UI_ANIMATION_SECONDS`) collapse
+        // structurally to `f32`/`f64` at every reference (see [`floating_typedef`] in
+        // `to_type`), so the redundant `type FLOAT = f32` item is not emitted — matching the
+        // reference metadata, which carries no floating typedefs at all. Unlike the integer
+        // side there is no domain-vs-portability split to preserve, so this is keyed on the
+        // canonical kind rather than a curated name list.
+        if parser.header_root.is_some() && floating_typedef(&underlying).is_some() {
+            return Ok(None);
+        }
+
         // Skip idiomatic C `typedef struct Foo Foo;` aliases. They share a name with
         // the underlying record and would produce a nonsensical `type Foo = Foo;`.
         //

@@ -129,7 +129,7 @@ impl Fn {
             .tu
             .tokenize(parser.tu.to_expansion_range(cursor.extent()));
         let midl_annotations = scan_method_param_annotations(&fn_tokens, &name);
-        let calling_convention = detect_calling_convention(&fn_tokens, &name, &parser.macro_defs);
+        let calling_convention = detect_calling_convention(&fn_tokens, &name, parser.macro_defs);
 
         let params = parse_params(&cursor, &midl_annotations, parser);
 

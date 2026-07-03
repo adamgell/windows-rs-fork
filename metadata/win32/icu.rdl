@@ -981,7 +981,6 @@ mod Windows {
         const UDAT_YEAR_NUM_MONTH_WEEKDAY_DAY: String = "yMEd";
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
         const UDAT_YEAR_QUARTER: String = "yQQQQ";
-        type UDate = f64;
         type UDateFormat = *mut void;
         #[repr(i32)]
         enum UDateFormatBooleanAttribute {
@@ -3418,9 +3417,9 @@ mod Windows {
         #[library("")]
         extern "C" fn ucal_getDefaultTimeZone(result: *mut UChar, resultCapacity: i32, ec: *mut UErrorCode) -> i32;
         #[library("")]
-        extern "C" fn ucal_getFieldDifference(cal: *mut UCalendar, target: UDate, field: UCalendarDateFields, status: *mut UErrorCode) -> i32;
+        extern "C" fn ucal_getFieldDifference(cal: *mut UCalendar, target: f64, field: UCalendarDateFields, status: *mut UErrorCode) -> i32;
         #[library("")]
-        extern "C" fn ucal_getGregorianChange(cal: *const UCalendar, pErrorCode: *mut UErrorCode) -> UDate;
+        extern "C" fn ucal_getGregorianChange(cal: *const UCalendar, pErrorCode: *mut UErrorCode) -> f64;
         #[library("")]
         extern "C" fn ucal_getHostTimeZone(result: *mut UChar, resultCapacity: i32, ec: *mut UErrorCode) -> i32;
         #[library("")]
@@ -3430,9 +3429,9 @@ mod Windows {
         #[library("")]
         extern "C" fn ucal_getLocaleByType(cal: *const UCalendar, r#type: ULocDataLocaleType, status: *mut UErrorCode) -> *const i8;
         #[library("")]
-        extern "C" fn ucal_getMillis(cal: *const UCalendar, status: *mut UErrorCode) -> UDate;
+        extern "C" fn ucal_getMillis(cal: *const UCalendar, status: *mut UErrorCode) -> f64;
         #[library("")]
-        extern "C" fn ucal_getNow() -> UDate;
+        extern "C" fn ucal_getNow() -> f64;
         #[library("")]
         extern "C" fn ucal_getTZDataVersion(status: *mut UErrorCode) -> *const i8;
         #[library("")]
@@ -3444,7 +3443,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucal_getTimeZoneOffsetFromLocal(cal: *const UCalendar, nonExistingTimeOpt: UTimeZoneLocalOption, duplicatedTimeOpt: UTimeZoneLocalOption, rawOffset: *mut i32, dstOffset: *mut i32, status: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucal_getTimeZoneTransitionDate(cal: *const UCalendar, r#type: UTimeZoneTransitionType, transition: *mut UDate, status: *mut UErrorCode) -> UBool;
+        extern "C" fn ucal_getTimeZoneTransitionDate(cal: *const UCalendar, r#type: UTimeZoneTransitionType, transition: *mut f64, status: *mut UErrorCode) -> UBool;
         #[library("")]
         extern "C" fn ucal_getType(cal: *const UCalendar, status: *mut UErrorCode) -> *const i8;
         #[library("")]
@@ -3456,7 +3455,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucal_isSet(cal: *const UCalendar, field: UCalendarDateFields) -> UBool;
         #[library("")]
-        extern "C" fn ucal_isWeekend(cal: *const UCalendar, date: UDate, status: *mut UErrorCode) -> UBool;
+        extern "C" fn ucal_isWeekend(cal: *const UCalendar, date: f64, status: *mut UErrorCode) -> UBool;
         #[library("")]
         extern "C" fn ucal_open(zoneID: *const UChar, len: i32, locale: *const i8, r#type: UCalendarType, status: *mut UErrorCode) -> *mut UCalendar;
         #[library("")]
@@ -3478,9 +3477,9 @@ mod Windows {
         #[library("")]
         extern "C" fn ucal_setDefaultTimeZone(zoneID: *const UChar, ec: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucal_setGregorianChange(cal: *mut UCalendar, date: UDate, pErrorCode: *mut UErrorCode);
+        extern "C" fn ucal_setGregorianChange(cal: *mut UCalendar, date: f64, pErrorCode: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucal_setMillis(cal: *mut UCalendar, dateTime: UDate, status: *mut UErrorCode);
+        extern "C" fn ucal_setMillis(cal: *mut UCalendar, dateTime: f64, status: *mut UErrorCode);
         #[library("")]
         extern "C" fn ucal_setTimeZone(cal: *mut UCalendar, zoneID: *const UChar, len: i32, status: *mut UErrorCode);
         #[library("")]
@@ -3836,11 +3835,11 @@ mod Windows {
         #[library("")]
         extern "C" fn ucsdet_setText(ucsd: *mut UCharsetDetector, textIn: *const i8, len: i32, status: *mut UErrorCode);
         #[library("")]
-        extern "C" fn ucurr_countCurrencies(locale: *const i8, date: UDate, ec: *mut UErrorCode) -> i32;
+        extern "C" fn ucurr_countCurrencies(locale: *const i8, date: f64, ec: *mut UErrorCode) -> i32;
         #[library("")]
         extern "C" fn ucurr_forLocale(locale: *const i8, buff: *mut UChar, buffCapacity: i32, ec: *mut UErrorCode) -> i32;
         #[library("")]
-        extern "C" fn ucurr_forLocaleAndDate(locale: *const i8, date: UDate, index: i32, buff: *mut UChar, buffCapacity: i32, ec: *mut UErrorCode) -> i32;
+        extern "C" fn ucurr_forLocaleAndDate(locale: *const i8, date: f64, index: i32, buff: *mut UChar, buffCapacity: i32, ec: *mut UErrorCode) -> i32;
         #[library("")]
         extern "C" fn ucurr_getDefaultFractionDigits(currency: *const UChar, ec: *mut UErrorCode) -> i32;
         #[library("")]
@@ -3858,7 +3857,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ucurr_getRoundingIncrementForUsage(currency: *const UChar, usage: UCurrencyUsage, ec: *mut UErrorCode) -> f64;
         #[library("")]
-        extern "C" fn ucurr_isAvailable(isoCode: *const UChar, from: UDate, to: UDate, errorCode: *mut UErrorCode) -> UBool;
+        extern "C" fn ucurr_isAvailable(isoCode: *const UChar, from: f64, to: f64, errorCode: *mut UErrorCode) -> UBool;
         #[library("")]
         extern "C" fn ucurr_openISOCurrencies(currType: u32, pErrorCode: *mut UErrorCode) -> *mut UEnumeration;
         #[library("")]
@@ -3880,15 +3879,15 @@ mod Windows {
         #[library("")]
         extern "C" fn udat_countSymbols(fmt: *const UDateFormat, r#type: UDateFormatSymbolType) -> i32;
         #[library("")]
-        extern "C" fn udat_format(format: *const UDateFormat, dateToFormat: UDate, result: *mut UChar, resultLength: i32, position: *mut UFieldPosition, status: *mut UErrorCode) -> i32;
+        extern "C" fn udat_format(format: *const UDateFormat, dateToFormat: f64, result: *mut UChar, resultLength: i32, position: *mut UFieldPosition, status: *mut UErrorCode) -> i32;
         #[library("")]
         extern "C" fn udat_formatCalendar(format: *const UDateFormat, calendar: *mut UCalendar, result: *mut UChar, capacity: i32, position: *mut UFieldPosition, status: *mut UErrorCode) -> i32;
         #[library("")]
         extern "C" fn udat_formatCalendarForFields(format: *const UDateFormat, calendar: *mut UCalendar, result: *mut UChar, capacity: i32, fpositer: *mut UFieldPositionIterator, status: *mut UErrorCode) -> i32;
         #[library("")]
-        extern "C" fn udat_formatForFields(format: *const UDateFormat, dateToFormat: UDate, result: *mut UChar, resultLength: i32, fpositer: *mut UFieldPositionIterator, status: *mut UErrorCode) -> i32;
+        extern "C" fn udat_formatForFields(format: *const UDateFormat, dateToFormat: f64, result: *mut UChar, resultLength: i32, fpositer: *mut UFieldPositionIterator, status: *mut UErrorCode) -> i32;
         #[library("")]
-        extern "C" fn udat_get2DigitYearStart(fmt: *const UDateFormat, status: *mut UErrorCode) -> UDate;
+        extern "C" fn udat_get2DigitYearStart(fmt: *const UDateFormat, status: *mut UErrorCode) -> f64;
         #[library("")]
         extern "C" fn udat_getAvailable(localeIndex: i32) -> *const i8;
         #[library("")]
@@ -3910,11 +3909,11 @@ mod Windows {
         #[library("")]
         extern "C" fn udat_open(timeStyle: UDateFormatStyle, dateStyle: UDateFormatStyle, locale: *const i8, tzID: *const UChar, tzIDLength: i32, pattern: *const UChar, patternLength: i32, status: *mut UErrorCode) -> *mut UDateFormat;
         #[library("")]
-        extern "C" fn udat_parse(format: *const UDateFormat, text: *const UChar, textLength: i32, parsePos: *mut i32, status: *mut UErrorCode) -> UDate;
+        extern "C" fn udat_parse(format: *const UDateFormat, text: *const UChar, textLength: i32, parsePos: *mut i32, status: *mut UErrorCode) -> f64;
         #[library("")]
         extern "C" fn udat_parseCalendar(format: *const UDateFormat, calendar: *mut UCalendar, text: *const UChar, textLength: i32, parsePos: *mut i32, status: *mut UErrorCode);
         #[library("")]
-        extern "C" fn udat_set2DigitYearStart(fmt: *mut UDateFormat, d: UDate, status: *mut UErrorCode);
+        extern "C" fn udat_set2DigitYearStart(fmt: *mut UDateFormat, d: f64, status: *mut UErrorCode);
         #[library("")]
         extern "C" fn udat_setBooleanAttribute(fmt: *mut UDateFormat, attr: UDateFormatBooleanAttribute, newValue: UBool, status: *mut UErrorCode);
         #[library("")]
@@ -3984,11 +3983,11 @@ mod Windows {
         #[library("")]
         extern "C" fn udtitvfmt_closeResult(uresult: *mut UFormattedDateInterval);
         #[library("")]
-        extern "C" fn udtitvfmt_format(formatter: *const UDateIntervalFormat, fromDate: UDate, toDate: UDate, result: *mut UChar, resultCapacity: i32, position: *mut UFieldPosition, status: *mut UErrorCode) -> i32;
+        extern "C" fn udtitvfmt_format(formatter: *const UDateIntervalFormat, fromDate: f64, toDate: f64, result: *mut UChar, resultCapacity: i32, position: *mut UFieldPosition, status: *mut UErrorCode) -> i32;
         #[library("")]
         extern "C" fn udtitvfmt_formatCalendarToResult(formatter: *const UDateIntervalFormat, fromCalendar: *mut UCalendar, toCalendar: *mut UCalendar, result: *mut UFormattedDateInterval, status: *mut UErrorCode);
         #[library("")]
-        extern "C" fn udtitvfmt_formatToResult(formatter: *const UDateIntervalFormat, fromDate: UDate, toDate: UDate, result: *mut UFormattedDateInterval, status: *mut UErrorCode);
+        extern "C" fn udtitvfmt_formatToResult(formatter: *const UDateIntervalFormat, fromDate: f64, toDate: f64, result: *mut UFormattedDateInterval, status: *mut UErrorCode);
         #[library("")]
         extern "C" fn udtitvfmt_getContext(formatter: *const UDateIntervalFormat, r#type: UDisplayContextType, status: *mut UErrorCode) -> UDisplayContext;
         #[library("")]
@@ -4026,7 +4025,7 @@ mod Windows {
         #[library("")]
         extern "C" fn ufmt_getArrayLength(fmt: *const UFormattable, status: *mut UErrorCode) -> i32;
         #[library("")]
-        extern "C" fn ufmt_getDate(fmt: *const UFormattable, status: *mut UErrorCode) -> UDate;
+        extern "C" fn ufmt_getDate(fmt: *const UFormattable, status: *mut UErrorCode) -> f64;
         #[library("")]
         extern "C" fn ufmt_getDecNumChars(fmt: *mut UFormattable, len: *mut i32, status: *mut UErrorCode) -> *const i8;
         #[library("")]

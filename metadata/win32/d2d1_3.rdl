@@ -76,9 +76,9 @@ mod Windows {
             D2D1_INK_NIB_SHAPE_FORCE_DWORD = -1,
         }
         struct D2D1_INK_POINT {
-            x: FLOAT,
-            y: FLOAT,
-            radius: FLOAT,
+            x: f32,
+            y: f32,
+            radius: f32,
         }
         struct D2D1_INK_STYLE_PROPERTIES {
             nibShape: D2D1_INK_NIB_SHAPE,
@@ -126,8 +126,8 @@ mod Windows {
         }
         struct D2D1_TRANSFORMED_IMAGE_SOURCE_PROPERTIES {
             orientation: D2D1_ORIENTATION,
-            scaleX: FLOAT,
-            scaleY: FLOAT,
+            scaleX: f32,
+            scaleY: f32,
             interpolationMode: D2D1_INTERPOLATION_MODE,
             options: D2D1_TRANSFORMED_IMAGE_SOURCE_OPTIONS,
         }
@@ -209,8 +209,8 @@ mod Windows {
             fn DrawTextLayout(&self, origin: D2D1_POINT_2F, textLayout: IDWriteTextLayout, #[opt] defaultFillBrush: ID2D1Brush, #[opt] svgGlyphStyle: ID2D1SvgGlyphStyle, colorPaletteIndex: u32, options: D2D1_DRAW_TEXT_OPTIONS);
             fn DrawColorBitmapGlyphRun(&self, glyphImageFormat: DWRITE_GLYPH_IMAGE_FORMATS, baselineOrigin: D2D1_POINT_2F, glyphRun: *const DWRITE_GLYPH_RUN, measuringMode: DWRITE_MEASURING_MODE, bitmapSnapOption: D2D1_COLOR_BITMAP_GLYPH_SNAP_OPTION);
             fn DrawSvgGlyphRun(&self, baselineOrigin: D2D1_POINT_2F, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] defaultFillBrush: ID2D1Brush, #[opt] svgGlyphStyle: ID2D1SvgGlyphStyle, colorPaletteIndex: u32, measuringMode: DWRITE_MEASURING_MODE);
-            fn GetColorBitmapGlyphImage(&self, glyphImageFormat: DWRITE_GLYPH_IMAGE_FORMATS, glyphOrigin: D2D1_POINT_2F, fontFace: IDWriteFontFace, fontEmSize: FLOAT, glyphIndex: u16, isSideways: BOOL, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, dpiX: FLOAT, dpiY: FLOAT, glyphTransform: *mut D2D1_MATRIX_3X2_F, glyphImage: *mut ID2D1Image) -> HRESULT;
-            fn GetSvgGlyphImage(&self, glyphOrigin: D2D1_POINT_2F, fontFace: IDWriteFontFace, fontEmSize: FLOAT, glyphIndex: u16, isSideways: BOOL, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, #[opt] defaultFillBrush: ID2D1Brush, #[opt] svgGlyphStyle: ID2D1SvgGlyphStyle, colorPaletteIndex: u32, glyphTransform: *mut D2D1_MATRIX_3X2_F, glyphImage: *mut ID2D1CommandList) -> HRESULT;
+            fn GetColorBitmapGlyphImage(&self, glyphImageFormat: DWRITE_GLYPH_IMAGE_FORMATS, glyphOrigin: D2D1_POINT_2F, fontFace: IDWriteFontFace, fontEmSize: f32, glyphIndex: u16, isSideways: BOOL, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, dpiX: f32, dpiY: f32, glyphTransform: *mut D2D1_MATRIX_3X2_F, glyphImage: *mut ID2D1Image) -> HRESULT;
+            fn GetSvgGlyphImage(&self, glyphOrigin: D2D1_POINT_2F, fontFace: IDWriteFontFace, fontEmSize: f32, glyphIndex: u16, isSideways: BOOL, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, #[opt] defaultFillBrush: ID2D1Brush, #[opt] svgGlyphStyle: ID2D1SvgGlyphStyle, colorPaletteIndex: u32, glyphTransform: *mut D2D1_MATRIX_3X2_F, glyphImage: *mut ID2D1CommandList) -> HRESULT;
         }
         #[guid(0x7836d248_68cc_4df6_b9e8_de991bf62eb7)]
         interface ID2D1DeviceContext5: ID2D1DeviceContext4 {
@@ -255,7 +255,7 @@ mod Windows {
         }
         #[guid(0x2e69f9e8_dd3f_4bf9_95ba_c04f49d788df)]
         interface ID2D1GdiMetafile1: ID2D1GdiMetafile {
-            fn GetDpi(&self, dpiX: *mut FLOAT, dpiY: *mut FLOAT) -> HRESULT;
+            fn GetDpi(&self, dpiX: *mut f32, dpiY: *mut f32) -> HRESULT;
             fn GetSourceBounds(&self, bounds: *mut D2D1_RECT_F) -> HRESULT;
         }
         #[guid(0xfd0ecb6b_91e6_411e_8655_395e760f91b4)]
@@ -288,7 +288,7 @@ mod Windows {
             fn SetSegmentAtEnd(&self, segment: *const D2D1_INK_BEZIER_SEGMENT) -> HRESULT;
             fn GetSegmentCount(&self) -> u32;
             fn GetSegments(&self, startSegment: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] segments: *mut D2D1_INK_BEZIER_SEGMENT, segmentsCount: u32) -> HRESULT;
-            fn StreamAsGeometry(&self, #[opt] inkStyle: ID2D1InkStyle, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, flatteningTolerance: FLOAT, geometrySink: ID2D1SimplifiedGeometrySink) -> HRESULT;
+            fn StreamAsGeometry(&self, #[opt] inkStyle: ID2D1InkStyle, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, flatteningTolerance: f32, geometrySink: ID2D1SimplifiedGeometrySink) -> HRESULT;
             fn GetBounds(&self, #[opt] inkStyle: ID2D1InkStyle, #[opt] worldTransform: *const D2D1_MATRIX_3X2_F, bounds: *mut D2D1_RECT_F) -> HRESULT;
         }
         #[guid(0xbae8b344_23fc_4071_8cb5_d05d6f073848)]
@@ -312,9 +312,9 @@ mod Windows {
         interface ID2D1SvgGlyphStyle: ID2D1Resource {
             fn SetFill(&self, #[opt] brush: ID2D1Brush) -> HRESULT;
             fn GetFill(&self, brush: *mut ID2D1Brush);
-            fn SetStroke(&self, #[opt] brush: ID2D1Brush, strokeWidth: FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] dashes: *const FLOAT, dashesCount: u32, dashOffset: FLOAT) -> HRESULT;
+            fn SetStroke(&self, #[opt] brush: ID2D1Brush, strokeWidth: f32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] dashes: *const f32, dashesCount: u32, dashOffset: f32) -> HRESULT;
             fn GetStrokeDashesCount(&self) -> u32;
-            fn GetStroke(&self, brush: *mut ID2D1Brush, #[opt] strokeWidth: *mut FLOAT, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] dashes: *mut FLOAT, dashesCount: u32, #[opt] dashOffset: *mut FLOAT);
+            fn GetStroke(&self, brush: *mut ID2D1Brush, #[opt] strokeWidth: *mut f32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] dashes: *mut f32, dashesCount: u32, #[opt] dashOffset: *mut f32);
         }
         #[guid(0x7f1f79e5_2796_416c_8f55_700f911445e5)]
         interface ID2D1TransformedImageSource: ID2D1Image {
