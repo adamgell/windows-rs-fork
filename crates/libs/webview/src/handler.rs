@@ -1,5 +1,4 @@
 use super::*;
-use crate::bindings::PCWSTR;
 use std::cell::{Cell, RefCell};
 use windows_core::implement_decl;
 
@@ -83,8 +82,8 @@ impl ExecuteScriptCompleted {
 }
 
 impl ICoreWebView2ExecuteScriptCompletedHandler_Impl for ExecuteScriptCompleted_Impl {
-    fn Invoke(&self, errorcode: HRESULT, result: PCWSTR) -> Result<()> {
-        let outcome = errorcode.ok().map(|()| unsafe { string::decode(result) });
+    fn Invoke(&self, errorcode: HRESULT, result: &PCWSTR) -> Result<()> {
+        let outcome = errorcode.ok().map(|()| unsafe { string::decode(*result) });
 
         if let Some(handler) = self.0.take() {
             handler(outcome);
@@ -115,8 +114,8 @@ impl AddScriptCompleted {
 impl ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Impl
     for AddScriptCompleted_Impl
 {
-    fn Invoke(&self, errorcode: HRESULT, id: PCWSTR) -> Result<()> {
-        let outcome = errorcode.ok().map(|()| unsafe { string::decode(id) });
+    fn Invoke(&self, errorcode: HRESULT, id: &PCWSTR) -> Result<()> {
+        let outcome = errorcode.ok().map(|()| unsafe { string::decode(*id) });
 
         if let Some(handler) = self.0.take() {
             handler(outcome);

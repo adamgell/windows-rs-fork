@@ -1,5 +1,4 @@
 use super::*;
-use crate::bindings::PCWSTR;
 use std::cell::RefCell;
 use windows_core::implement_decl;
 
@@ -67,8 +66,8 @@ impl WebResourceRequest {
         let mut headers = Vec::new();
 
         while unsafe { iterator.HasCurrentHeader()? }.as_bool() {
-            let mut name = std::ptr::null_mut();
-            let mut value = std::ptr::null_mut();
+            let mut name: LPWSTR = std::ptr::null_mut();
+            let mut value: LPWSTR = std::ptr::null_mut();
             unsafe { iterator.GetCurrentHeader(&mut name, &mut value)? };
             headers.push((unsafe { string::take(name) }, unsafe {
                 string::take(value)
@@ -146,8 +145,8 @@ impl WebResourceResponse {
             environment.CreateWebResourceResponse(
                 stream.as_ref(),
                 self.status_code,
-                reason.as_ptr(),
-                headers.as_ptr(),
+                PCWSTR::from_raw(reason.as_ptr()),
+                PCWSTR::from_raw(headers.as_ptr()),
             )
         }
     }

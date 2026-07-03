@@ -89,7 +89,7 @@ impl ControllerOptions {
 
         if let Some(profile_name) = &self.profile_name {
             let profile_name = string::encode(profile_name);
-            unsafe { options.SetProfileName(profile_name.as_ptr())? };
+            unsafe { options.SetProfileName(PCWSTR::from_raw(profile_name.as_ptr()))? };
         }
         unsafe { options.SetIsInPrivateModeEnabled(self.is_in_private_mode)? };
         if let Some(color) = self.default_background_color {

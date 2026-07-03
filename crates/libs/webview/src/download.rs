@@ -226,7 +226,7 @@ impl DownloadStartingArgs {
     /// destination instead of the default.
     pub fn set_result_file_path(&self, path: &str) -> Result<()> {
         let path = string::encode(path);
-        unsafe { self.0.SetResultFilePath(path.as_ptr()) }
+        unsafe { self.0.SetResultFilePath(PCWSTR::from_raw(path.as_ptr())) }
     }
 
     /// Returns `true` if the host has marked the download as handled,

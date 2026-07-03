@@ -108,13 +108,13 @@ impl WebView {
     /// Navigates the browser to the given URI.
     pub fn navigate(&self, uri: &str) -> Result<()> {
         let uri = string::encode(uri);
-        unsafe { self.0.Navigate(uri.as_ptr()) }
+        unsafe { self.0.Navigate(PCWSTR::from_raw(uri.as_ptr())) }
     }
 
     /// Navigates the browser to the given HTML content as the document.
     pub fn navigate_to_string(&self, html: &str) -> Result<()> {
         let html = string::encode(html);
-        unsafe { self.0.NavigateToString(html.as_ptr()) }
+        unsafe { self.0.NavigateToString(PCWSTR::from_raw(html.as_ptr())) }
     }
 
     /// Navigates the browser using a [`NavigationRequest`], allowing a custom
@@ -143,10 +143,10 @@ impl WebView {
 
         unsafe {
             let request = environment.CreateWebResourceRequest(
-                uri.as_ptr(),
-                method.as_ptr(),
+                PCWSTR::from_raw(uri.as_ptr()),
+                PCWSTR::from_raw(method.as_ptr()),
                 stream.as_ref(),
-                headers.as_ptr(),
+                PCWSTR::from_raw(headers.as_ptr()),
             )?;
             source.NavigateWithWebResourceRequest(&request)
         }
@@ -202,8 +202,8 @@ impl WebView {
         let folder_path = string::encode(folder_path);
         unsafe {
             source.SetVirtualHostNameToFolderMapping(
-                host_name.as_ptr(),
-                folder_path.as_ptr(),
+                PCWSTR::from_raw(host_name.as_ptr()),
+                PCWSTR::from_raw(folder_path.as_ptr()),
                 access_kind.to_raw(),
             )
         }
@@ -214,7 +214,7 @@ impl WebView {
     pub fn clear_virtual_host_name_to_folder_mapping(&self, host_name: &str) -> Result<()> {
         let source: ICoreWebView2_3 = self.0.cast()?;
         let host_name = string::encode(host_name);
-        unsafe { source.ClearVirtualHostNameToFolderMapping(host_name.as_ptr()) }
+        unsafe { source.ClearVirtualHostNameToFolderMapping(PCWSTR::from_raw(host_name.as_ptr())) }
     }
 
     /// Returns the [`CookieManager`] for reading, writing, and deleting the
@@ -268,7 +268,10 @@ impl WebView {
     ) -> Result<()> {
         let javascript = string::encode(javascript);
         let handler = handler::ExecuteScriptCompleted::create(handler);
-        unsafe { self.0.ExecuteScript(javascript.as_ptr(), &handler) }
+        unsafe {
+            self.0
+                .ExecuteScript(PCWSTR::from_raw(javascript.as_ptr()), &handler)
+        }
     }
 
     /// Registers JavaScript to run before any other script each time a document
@@ -282,8 +285,10 @@ impl WebView {
         let slot = pump::slot();
         let handler = handler::AddScriptCompleted::create(pump::slot_handler(&slot));
         unsafe {
-            self.0
-                .AddScriptToExecuteOnDocumentCreated(javascript.as_ptr(), &handler)?;
+            self.0.AddScriptToExecuteOnDocumentCreated(
+                PCWSTR::from_raw(javascript.as_ptr()),
+                &handler,
+            )?;
         }
         Ok(ScriptId(pump::wait(&slot)?))
     }
@@ -292,7 +297,10 @@ impl WebView {
     /// [`add_script_to_execute_on_document_created`](Self::add_script_to_execute_on_document_created).
     pub fn remove_script_to_execute_on_document_created(&self, id: &ScriptId) -> Result<()> {
         let id = string::encode(&id.0);
-        unsafe { self.0.RemoveScriptToExecuteOnDocumentCreated(id.as_ptr()) }
+        unsafe {
+            self.0
+                .RemoveScriptToExecuteOnDocumentCreated(PCWSTR::from_raw(id.as_ptr()))
+        }
     }
 
     subscription! {
@@ -341,7 +349,7 @@ impl WebView {
     /// with `event.data` set to the parsed JSON.
     pub fn post_web_message_as_json(&self, json: &str) -> Result<()> {
         let json = string::encode(json);
-        unsafe { self.0.PostWebMessageAsJson(json.as_ptr()) }
+        unsafe { self.0.PostWebMessageAsJson(PCWSTR::from_raw(json.as_ptr())) }
     }
 
     /// Posts a message to the hosted page as a string. The page receives it via
@@ -349,7 +357,10 @@ impl WebView {
     /// `event.data` set to the string.
     pub fn post_web_message_as_string(&self, message: &str) -> Result<()> {
         let message = string::encode(message);
-        unsafe { self.0.PostWebMessageAsString(message.as_ptr()) }
+        unsafe {
+            self.0
+                .PostWebMessageAsString(PCWSTR::from_raw(message.as_ptr()))
+        }
     }
 
     subscription! {
@@ -438,19 +449,23 @@ impl WebView {
     {
         let environment = unsafe { self.0.cast::<ICoreWebView2_2>()?.Environment()? };
         let filter = string::encode(uri_filter);
-        unsafe { protocol::add_requested_filter(&self.0, filter.as_ptr())? };
+        unsafe { protocol::add_requested_filter(&self.0, PCWSTR::from_raw(filter.as_ptr()))? };
         let handler = protocol::WebResourceRequested::create(environment, handler);
         let token = match unsafe { self.0.add_WebResourceRequested(&handler) } {
             Ok(token) => token,
             Err(err) => {
-                unsafe { protocol::remove_requested_filter(&self.0, filter.as_ptr()) };
+                unsafe {
+                    protocol::remove_requested_filter(&self.0, PCWSTR::from_raw(filter.as_ptr()))
+                };
                 return Err(err);
             }
         };
         let source = self.0.clone();
         Ok(EventRegistration::new(move || {
             let _ = unsafe { source.remove_WebResourceRequested(token) };
-            unsafe { protocol::remove_requested_filter(&source, filter.as_ptr()) };
+            unsafe {
+                protocol::remove_requested_filter(&source, PCWSTR::from_raw(filter.as_ptr()))
+            };
         }))
     }
 }

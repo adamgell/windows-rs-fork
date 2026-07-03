@@ -1,9 +1,10 @@
-// String-pointer aliases (`LPCWSTR`, `LPWSTR`, `LPOLESTR`, the `P*`/`PC*` spellings)
-// normalise to their canonical `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` at *every* reference —
-// struct field, return type, and parameter alike — so bindgen's core string projection
-// applies uniformly. Const-ness follows the alias spelling (`LPCWSTR` -> `PCWSTR`,
-// `LPWSTR` -> `PWSTR`); parameters additionally get SAL-driven const flips. The redundant
-// `LP*`/`*OLESTR` typedef *definitions* are suppressed; the canonical four are kept.
+// Namespaced scrape (`tool_webview` mode, `header_root.is_none()`): here the universal
+// string normalization is NOT applied — only *parameters* normalise to the canonical
+// `PWSTR`/`PCWSTR` (via the SAL const path), while struct fields and return types keep
+// their verbatim `LP*` spelling and the `LP*` typedef *definitions* are emitted and
+// referenced locally (the reference winmd lacks the const wrappers, so the scrape must
+// carry its own). Contrast `flat_string_alias.h`, the flat (`tool_win32`) counterpart,
+// where every reference normalises and the `LP*` definitions are suppressed. See ledger #9.
 typedef char *LPSTR;
 typedef const char *LPCSTR;
 typedef unsigned short *LPWSTR;

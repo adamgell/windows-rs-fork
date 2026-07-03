@@ -1533,7 +1533,29 @@ pub(crate) fn param_metadata_type(
 ) -> metadata::Type {
     let base = cursor_ty.to_type(parser);
     let base = collapse_pointer_alias_param(cursor_ty, base, parser);
-    apply_sal_constness(base, annotation)
+    let ty = apply_sal_constness(base, annotation);
+    requalify_string_alias(ty, parser)
+}
+
+/// Re-qualify a canonical string alias (`PWSTR`/`PCWSTR`/`PSTR`/`PCSTR`) to the
+/// namespace the reference metadata defines it in.
+///
+/// A *namespaced* scrape (e.g. WebView2) resolves a local `LPCWSTR` typedef to its
+/// own namespace, and [`apply_sal_constness`] flips it to the canonical `PCWSTR`
+/// keeping that (local) namespace — but the canonical wrapper is not defined locally.
+/// When the reference winmd defines it (the in-house `Windows.Win32.{PWSTR,PCWSTR,
+/// PSTR,PCSTR}`), point at that definition so it resolves instead of dangling as an
+/// undefined local type. In the flat scrape the canonical is absent from `ref_map`
+/// (it lives in the single root namespace and already resolves by name), so this is a
+/// no-op there.
+fn requalify_string_alias(ty: metadata::Type, parser: &Parser<'_>) -> metadata::Type {
+    if let metadata::Type::ValueName(ref type_name) = ty
+        && string_alias_canonical(&type_name.name).is_some()
+        && let Some(ns) = parser.ref_map.get(&type_name.name)
+    {
+        return metadata::Type::value_named(ns, &type_name.name);
+    }
+    ty
 }
 
 /// Map a builtin scalar [`CXTypeKind`] to its [`metadata::Type`] (LLP64 widths).

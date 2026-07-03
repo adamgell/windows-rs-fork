@@ -1,5 +1,4 @@
 use super::*;
-use crate::bindings::PCWSTR;
 use windows_core::implement_decl;
 
 /// The scrollbar appearance WebView2 uses for pages, set with
@@ -119,10 +118,10 @@ impl EnvironmentOptions {
         let user_data = self.user_data_folder.as_deref().map(string::encode);
         let browser = browser
             .as_ref()
-            .map_or(std::ptr::null(), |value| value.as_ptr());
+            .map_or(PCWSTR::null(), |value| PCWSTR::from_raw(value.as_ptr()));
         let user_data = user_data
             .as_ref()
-            .map_or(std::ptr::null(), |value| value.as_ptr());
+            .map_or(PCWSTR::null(), |value| PCWSTR::from_raw(value.as_ptr()));
 
         unsafe {
             CreateCoreWebView2EnvironmentWithOptions(
@@ -186,7 +185,7 @@ impl ICoreWebView2EnvironmentOptions_Impl for OptionsObject_Impl {
         unsafe { string::allocate(&self.additional_browser_arguments) }
     }
 
-    fn SetAdditionalBrowserArguments(&self, _value: PCWSTR) -> Result<()> {
+    fn SetAdditionalBrowserArguments(&self, _value: &PCWSTR) -> Result<()> {
         Ok(())
     }
 
@@ -194,7 +193,7 @@ impl ICoreWebView2EnvironmentOptions_Impl for OptionsObject_Impl {
         unsafe { string::allocate(&self.language) }
     }
 
-    fn SetLanguage(&self, _value: PCWSTR) -> Result<()> {
+    fn SetLanguage(&self, _value: &PCWSTR) -> Result<()> {
         Ok(())
     }
 
@@ -202,7 +201,7 @@ impl ICoreWebView2EnvironmentOptions_Impl for OptionsObject_Impl {
         unsafe { string::allocate(&self.target_compatible_browser_version) }
     }
 
-    fn SetTargetCompatibleBrowserVersion(&self, _value: PCWSTR) -> Result<()> {
+    fn SetTargetCompatibleBrowserVersion(&self, _value: &PCWSTR) -> Result<()> {
         Ok(())
     }
 

@@ -2903,14 +2903,47 @@ apply it, for a concrete reason:
 - So the namespaced scrape resolves `PWSTR`/`PSTR` externally (via `ref_map`) but emits the const/`LP*` wrappers (`LPWSTR`, `PCWSTR`, …) as **local** `WebView2` typedefs (the `pending_typedefs` path), and the parameter-level `apply_sal_constness` (#4) still yields the ergonomic `PCWSTR`/`PSTR` for in-params.
 - Forcing the flat normalization here would rewrite those references to a bare/qualified canonical while *suppressing* the local definition, leaving the reference dangling — the reader fails with **"type not found"** (observed at `WebView2.rdl` `PWSTR`/`PCWSTR` sites).
 
-**Convergence direction (future).** The clean long-term fix is to retire the win32metadata reference
+**Convergence direction.** The clean long-term fix is to retire the win32metadata reference
 winmd entirely and have the namespaced scrapes resolve their Win32 types against the **in-house**
 `metadata/windows.win32.winmd` (which defines all four canonical wrappers locally, `winnt.rdl`), so
-`PCWSTR`/`PCSTR` resolve naturally and the mode split disappears. That is a larger change —
-`tool_webview`/reactor also need WinRT types (`Microsoft.UI.Xaml`, `Windows.Foundation.IAsyncAction`)
-that the Win32-only in-house winmd does not carry, so it needs a combined in-house-Win32 +
-reference-WinRT input — and is tracked alongside purging `crates/libs/bindgen/default/Windows.Win32.winmd`
-as the canon moves fully to `metadata/win32`.
+`PCWSTR`/`PCSTR` resolve naturally and the mode split disappears. `tool_webview`/reactor also need
+WinRT types (`Microsoft.UI.Xaml`, `Windows.Foundation.IAsyncAction`/`EventRegistrationToken`) that
+the Win32-only in-house winmd does not carry, so the endgame input is a **combined pair**: the
+in-house `metadata/windows.win32.winmd` (Win32) **+** the reference `crates/libs/bindgen/default/Windows.winmd`
+(WinRT). Those two winmds become the *sole* bindgen `default` once every crate has migrated;
+win32metadata's `crates/libs/bindgen/default/Windows.Win32.winmd` is then purged.
+
+**Done — `tool_webview` cut over (first realized step).** `tool_webview` now feeds both
+`metadata/windows.win32.winmd` and `Windows.winmd` to the clang scrape, the RDL reader, and bindgen
+`--in` (`crates/tools/webview/src/main.rs`, `webview.txt`; the Win32 filter names are de-qualified to
+bare identifiers). Because the in-house winmd *does* define `Windows.Win32.PCWSTR`, no local `PCWSTR`
+def is emitted — which surfaced a latent namespace bug: the namespaced scrape resolves a local
+`typedef … LPCWSTR` to the `WebView2` namespace, and `apply_sal_constness` (#4) flips it to `PCWSTR`
+while **keeping** the `WebView2` namespace, so a bare `WebView2.PCWSTR` dangled (the reader does no
+cross-namespace by-name search). Fixed by **`requalify_string_alias`** (`clang/cx.rs`, called in
+`param_metadata_type`): after `apply_sal_constness`, if the param type is a canonical string alias
+(`string_alias_canonical(name).is_some()`) that is present in `parser.ref_map`, re-qualify it to the
+`ref_map` namespace (`Windows.Win32`), so it resolves to `windows_core::PCWSTR`. Flat mode is
+unaffected (the canonical is absent from `ref_map` → no-op). Net effect on the faithful webview
+bindings: string **parameters** are the `windows_core::PCWSTR`/`PWSTR` **newtypes** (via the in-house
+winmd), while string **returns / out-params** stay the local raw `LPWSTR` (`*mut u16`) alias (the
+universal return-position normalization #9 is still flat-only). The hand-written glue was modernized
+to match — `crates/libs/webview/src/*.rs` wrap `string::encode(x).as_ptr()` in `PCWSTR::from_raw(…)`
+at call sites, `string::{take,take_result,allocate}` operate on raw `*mut u16`, and `mod bindings`
+gains `clippy::missing_transmute_annotations` to its `#[expect]` (the newtype `PCWSTR` is
+*non-primitive*, so bindgen's impl-thunk emits `transmute(&value)` where the old raw-pointer alias
+used `transmute_copy` — the `windows` crate suppresses this wholesale via `#![allow(clippy::all)]`).
+`reactor.txt`/`reactor_bindings.rs` are untouched (pure WinRT, still `--in winmd default`).
+
+**Dual-mode test coverage.** `test_clang` now exercises **both** scraper modes so the carve-out
+gating cannot silently regress: `input/string_alias_normalize.h` is the *namespaced* fixture (only
+params normalize, `LP*` locals kept) and `input/flat_string_alias.h` (`//! flat`) is the *flat*
+fixture (fields/returns/params all normalize, `LP*` defs suppressed).
+
+**Future — simplify `windows-bindgen`'s `PWSTR`→`PCWSTR` workarounds.** Now that windows-rdl/metadata
+carry the const-ness faithfully (distinct `PCWSTR`/`PCSTR` types selected by SAL, #4/#9), the
+historical bindgen logic that reconstructs the `PC*` spelling from `PWSTR` + a `Const` attribute is
+redundant for the in-house metadata and can be removed/simplified once the reference winmd is retired.
 
 #### Future study: carry IDL/SAL attribute *names* in RDL, map to metadata later — `#[iid_is]` landed
 

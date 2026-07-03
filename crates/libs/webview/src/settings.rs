@@ -98,7 +98,7 @@ impl Settings {
     pub fn set_user_agent(&self, user_agent: &str) -> Result<()> {
         let source: ICoreWebView2Settings2 = self.0.cast()?;
         let user_agent = string::encode(user_agent);
-        unsafe { source.SetUserAgent(user_agent.as_ptr()) }
+        unsafe { source.SetUserAgent(PCWSTR::from_raw(user_agent.as_ptr())) }
     }
 
     settings_versioned_bool! {

@@ -1,8 +1,8 @@
 windows_core::link!("ole32.dll" "system" fn CoInitializeEx(pvreserved : *const core::ffi::c_void, dwcoinit : u32) -> windows_core::HRESULT);
 windows_core::link!("combase.dll" "system" fn CoTaskMemAlloc(cb : usize) -> *mut core::ffi::c_void);
-windows_core::link!("combase.dll" "system" fn CoTaskMemFree(pv : *const core::ffi::c_void));
+windows_core::link!("combase.dll" "system" fn CoTaskMemFree(pv : *mut core::ffi::c_void));
 windows_core::link!("webview2loader.dll" "system" fn CreateCoreWebView2Environment(environmentcreatedhandler : *mut core::ffi::c_void) -> windows_core::HRESULT);
-windows_core::link!("webview2loader.dll" "system" fn CreateCoreWebView2EnvironmentWithOptions(browserexecutablefolder : PCWSTR, userdatafolder : PCWSTR, environmentoptions : *mut core::ffi::c_void, environmentcreatedhandler : *mut core::ffi::c_void) -> windows_core::HRESULT);
+windows_core::link!("webview2loader.dll" "system" fn CreateCoreWebView2EnvironmentWithOptions(browserexecutablefolder : windows_core::PCWSTR, userdatafolder : windows_core::PCWSTR, environmentoptions : *mut core::ffi::c_void, environmentcreatedhandler : *mut core::ffi::c_void) -> windows_core::HRESULT);
 windows_core::link!("user32.dll" "system" fn DispatchMessageW(lpmsg : *const MSG) -> LRESULT);
 windows_core::link!("user32.dll" "system" fn GetMessageW(lpmsg : *mut MSG, hwnd : HWND, wmsgfiltermin : u32, wmsgfiltermax : u32) -> windows_core::BOOL);
 windows_core::link!("shlwapi.dll" "system" fn SHCreateMemStream(pinit : *const u8, cbinit : u32) -> Option < IStream >);
@@ -60,20 +60,26 @@ impl ICoreWebView2 {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn Navigate(&self, uri: PCWSTR) -> windows_core::Result<()> {
+    pub(crate) unsafe fn Navigate<P0>(&self, uri: P0) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).Navigate)(
                 windows_core::Interface::as_raw(self),
-                uri,
+                uri.param().abi(),
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn NavigateToString(&self, htmlcontent: PCWSTR) -> windows_core::Result<()> {
+    pub(crate) unsafe fn NavigateToString<P0>(&self, htmlcontent: P0) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).NavigateToString)(
                 windows_core::Interface::as_raw(self),
-                htmlcontent,
+                htmlcontent.param().abi(),
             )
             .ok()
         }
@@ -205,47 +211,52 @@ impl ICoreWebView2 {
             .ok()
         }
     }
-    pub(crate) unsafe fn AddScriptToExecuteOnDocumentCreated<P1>(
+    pub(crate) unsafe fn AddScriptToExecuteOnDocumentCreated<P0, P1>(
         &self,
-        javascript: PCWSTR,
+        javascript: P0,
         handler: P1,
     ) -> windows_core::Result<()>
     where
+        P0: windows_core::Param<windows_core::PCWSTR>,
         P1: windows_core::Param<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>,
     {
         unsafe {
             (windows_core::Interface::vtable(self).AddScriptToExecuteOnDocumentCreated)(
                 windows_core::Interface::as_raw(self),
-                javascript,
+                javascript.param().abi(),
                 handler.param().abi(),
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn RemoveScriptToExecuteOnDocumentCreated(
+    pub(crate) unsafe fn RemoveScriptToExecuteOnDocumentCreated<P0>(
         &self,
-        id: PCWSTR,
-    ) -> windows_core::Result<()> {
+        id: P0,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).RemoveScriptToExecuteOnDocumentCreated)(
                 windows_core::Interface::as_raw(self),
-                id,
+                id.param().abi(),
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn ExecuteScript<P1>(
+    pub(crate) unsafe fn ExecuteScript<P0, P1>(
         &self,
-        javascript: PCWSTR,
+        javascript: P0,
         handler: P1,
     ) -> windows_core::Result<()>
     where
+        P0: windows_core::Param<windows_core::PCWSTR>,
         P1: windows_core::Param<ICoreWebView2ExecuteScriptCompletedHandler>,
     {
         unsafe {
             (windows_core::Interface::vtable(self).ExecuteScript)(
                 windows_core::Interface::as_raw(self),
-                javascript,
+                javascript.param().abi(),
                 handler.param().abi(),
             )
             .ok()
@@ -257,26 +268,32 @@ impl ICoreWebView2 {
                 .ok()
         }
     }
-    pub(crate) unsafe fn PostWebMessageAsJson(
+    pub(crate) unsafe fn PostWebMessageAsJson<P0>(
         &self,
-        webmessageasjson: PCWSTR,
-    ) -> windows_core::Result<()> {
+        webmessageasjson: P0,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).PostWebMessageAsJson)(
                 windows_core::Interface::as_raw(self),
-                webmessageasjson,
+                webmessageasjson.param().abi(),
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn PostWebMessageAsString(
+    pub(crate) unsafe fn PostWebMessageAsString<P0>(
         &self,
-        webmessageasstring: PCWSTR,
-    ) -> windows_core::Result<()> {
+        webmessageasstring: P0,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).PostWebMessageAsString)(
                 windows_core::Interface::as_raw(self),
-                webmessageasstring,
+                webmessageasstring.param().abi(),
             )
             .ok()
         }
@@ -464,29 +481,35 @@ impl ICoreWebView2 {
             .ok()
         }
     }
-    pub(crate) unsafe fn AddWebResourceRequestedFilter(
+    pub(crate) unsafe fn AddWebResourceRequestedFilter<P0>(
         &self,
-        uri: PCWSTR,
+        uri: P0,
         resourcecontext: COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
-    ) -> windows_core::Result<()> {
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).AddWebResourceRequestedFilter)(
                 windows_core::Interface::as_raw(self),
-                uri,
+                uri.param().abi(),
                 resourcecontext,
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn RemoveWebResourceRequestedFilter(
+    pub(crate) unsafe fn RemoveWebResourceRequestedFilter<P0>(
         &self,
-        uri: PCWSTR,
+        uri: P0,
         resourcecontext: COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
-    ) -> windows_core::Result<()> {
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).RemoveWebResourceRequestedFilter)(
                 windows_core::Interface::as_raw(self),
-                uri,
+                uri.param().abi(),
                 resourcecontext,
             )
             .ok()
@@ -531,10 +554,14 @@ pub struct ICoreWebView2_Vtbl {
     ) -> windows_core::HRESULT,
     pub Source:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub Navigate:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
-    pub NavigateToString:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub Navigate: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
+    pub NavigateToString: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub add_NavigationStarting: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
@@ -582,23 +609,30 @@ pub struct ICoreWebView2_Vtbl {
         unsafe extern "system" fn(*mut core::ffi::c_void, i64) -> windows_core::HRESULT,
     pub AddScriptToExecuteOnDocumentCreated: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
+        windows_core::PCWSTR,
         *mut core::ffi::c_void,
     )
         -> windows_core::HRESULT,
-    pub RemoveScriptToExecuteOnDocumentCreated:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub RemoveScriptToExecuteOnDocumentCreated: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    )
+        -> windows_core::HRESULT,
     pub ExecuteScript: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
+        windows_core::PCWSTR,
         *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
     CapturePreview: usize,
     pub Reload: unsafe extern "system" fn(*mut core::ffi::c_void) -> windows_core::HRESULT,
-    pub PostWebMessageAsJson:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
-    pub PostWebMessageAsString:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub PostWebMessageAsJson: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
+    pub PostWebMessageAsString: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub add_WebMessageReceived: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
@@ -655,12 +689,12 @@ pub struct ICoreWebView2_Vtbl {
         unsafe extern "system" fn(*mut core::ffi::c_void, i64) -> windows_core::HRESULT,
     pub AddWebResourceRequestedFilter: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
+        windows_core::PCWSTR,
         COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
     ) -> windows_core::HRESULT,
     pub RemoveWebResourceRequestedFilter: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
+        windows_core::PCWSTR,
         COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
     ) -> windows_core::HRESULT,
     pub add_WindowCloseRequested: unsafe extern "system" fn(
@@ -815,13 +849,17 @@ pub struct ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Vtbl
     pub Invoke: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         windows_core::HRESULT,
-        PCWSTR,
+        windows_core::PCWSTR,
     ) -> windows_core::HRESULT,
 }
 pub trait ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Impl:
     windows_core::IUnknownImpl
 {
-    fn Invoke(&self, errorcode: windows_core::HRESULT, result: PCWSTR) -> windows_core::Result<()>;
+    fn Invoke(
+        &self,
+        errorcode: windows_core::HRESULT,
+        result: &windows_core::PCWSTR,
+    ) -> windows_core::Result<()>;
 }
 impl ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Vtbl {
     pub const fn new<
@@ -834,7 +872,7 @@ impl ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Vtbl {
         >(
             this: *mut core::ffi::c_void,
             errorcode: windows_core::HRESULT,
-            result: PCWSTR,
+            result: windows_core::PCWSTR,
         ) -> windows_core::HRESULT {
             unsafe {
                 let this: &Identity =
@@ -842,7 +880,7 @@ impl ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Vtbl {
                 ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler_Impl::Invoke(
                     this,
                     core::mem::transmute_copy(&errorcode),
-                    core::mem::transmute_copy(&result),
+                    core::mem::transmute(&result),
                 )
                 .into()
             }
@@ -1565,11 +1603,14 @@ windows_core::imp::define_interface!(
 );
 windows_core::imp::interface_hierarchy!(ICoreWebView2ControllerOptions, windows_core::IUnknown);
 impl ICoreWebView2ControllerOptions {
-    pub(crate) unsafe fn SetProfileName(&self, value: PCWSTR) -> windows_core::Result<()> {
+    pub(crate) unsafe fn SetProfileName<P0>(&self, value: P0) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).SetProfileName)(
                 windows_core::Interface::as_raw(self),
-                value,
+                value.param().abi(),
             )
             .ok()
         }
@@ -1588,8 +1629,10 @@ impl ICoreWebView2ControllerOptions {
 pub struct ICoreWebView2ControllerOptions_Vtbl {
     pub base__: windows_core::IUnknown_Vtbl,
     ProfileName: usize,
-    pub SetProfileName:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetProfileName: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     IsInPrivateModeEnabled: usize,
     pub SetIsInPrivateModeEnabled: unsafe extern "system" fn(
         *mut core::ffi::c_void,
@@ -1890,34 +1933,41 @@ windows_core::imp::define_interface!(
 );
 windows_core::imp::interface_hierarchy!(ICoreWebView2CookieManager, windows_core::IUnknown);
 impl ICoreWebView2CookieManager {
-    pub(crate) unsafe fn CreateCookie(
+    pub(crate) unsafe fn CreateCookie<P0, P1, P2, P3>(
         &self,
-        name: PCWSTR,
-        value: PCWSTR,
-        domain: PCWSTR,
-        path: PCWSTR,
-    ) -> windows_core::Result<ICoreWebView2Cookie> {
+        name: P0,
+        value: P1,
+        domain: P2,
+        path: P3,
+    ) -> windows_core::Result<ICoreWebView2Cookie>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+        P1: windows_core::Param<windows_core::PCWSTR>,
+        P2: windows_core::Param<windows_core::PCWSTR>,
+        P3: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).CreateCookie)(
                 windows_core::Interface::as_raw(self),
-                name,
-                value,
-                domain,
-                path,
+                name.param().abi(),
+                value.param().abi(),
+                domain.param().abi(),
+                path.param().abi(),
                 &mut result__,
             )
             .and_then(|| windows_core::Type::from_abi(result__))
         }
     }
-    pub(crate) unsafe fn GetCookies<P1>(&self, uri: PCWSTR, handler: P1) -> windows_core::Result<()>
+    pub(crate) unsafe fn GetCookies<P0, P1>(&self, uri: P0, handler: P1) -> windows_core::Result<()>
     where
+        P0: windows_core::Param<windows_core::PCWSTR>,
         P1: windows_core::Param<ICoreWebView2GetCookiesCompletedHandler>,
     {
         unsafe {
             (windows_core::Interface::vtable(self).GetCookies)(
                 windows_core::Interface::as_raw(self),
-                uri,
+                uri.param().abi(),
                 handler.param().abi(),
             )
             .ok()
@@ -1935,32 +1985,37 @@ impl ICoreWebView2CookieManager {
             .ok()
         }
     }
-    pub(crate) unsafe fn DeleteCookies(
-        &self,
-        name: PCWSTR,
-        uri: PCWSTR,
-    ) -> windows_core::Result<()> {
+    pub(crate) unsafe fn DeleteCookies<P0, P1>(&self, name: P0, uri: P1) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+        P1: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).DeleteCookies)(
                 windows_core::Interface::as_raw(self),
-                name,
-                uri,
+                name.param().abi(),
+                uri.param().abi(),
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn DeleteCookiesWithDomainAndPath(
+    pub(crate) unsafe fn DeleteCookiesWithDomainAndPath<P0, P1, P2>(
         &self,
-        name: PCWSTR,
-        domain: PCWSTR,
-        path: PCWSTR,
-    ) -> windows_core::Result<()> {
+        name: P0,
+        domain: P1,
+        path: P2,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+        P1: windows_core::Param<windows_core::PCWSTR>,
+        P2: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).DeleteCookiesWithDomainAndPath)(
                 windows_core::Interface::as_raw(self),
-                name,
-                domain,
-                path,
+                name.param().abi(),
+                domain.param().abi(),
+                path.param().abi(),
             )
             .ok()
         }
@@ -1979,16 +2034,16 @@ pub struct ICoreWebView2CookieManager_Vtbl {
     pub base__: windows_core::IUnknown_Vtbl,
     pub CreateCookie: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
-        PCWSTR,
-        PCWSTR,
-        PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
         *mut *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
     CopyCookie: usize,
     pub GetCookies: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
+        windows_core::PCWSTR,
         *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
     pub AddOrUpdateCookie: unsafe extern "system" fn(
@@ -1996,13 +2051,16 @@ pub struct ICoreWebView2CookieManager_Vtbl {
         *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
     DeleteCookie: usize,
-    pub DeleteCookies:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR, PCWSTR) -> windows_core::HRESULT,
+    pub DeleteCookies: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub DeleteCookiesWithDomainAndPath: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
-        PCWSTR,
-        PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
     ) -> windows_core::HRESULT,
     pub DeleteAllCookies:
         unsafe extern "system" fn(*mut core::ffi::c_void) -> windows_core::HRESULT,
@@ -2476,14 +2534,17 @@ impl ICoreWebView2DownloadStartingEventArgs {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn SetResultFilePath(
+    pub(crate) unsafe fn SetResultFilePath<P0>(
         &self,
-        resultfilepath: PCWSTR,
-    ) -> windows_core::Result<()> {
+        resultfilepath: P0,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).SetResultFilePath)(
                 windows_core::Interface::as_raw(self),
-                resultfilepath,
+                resultfilepath.param().abi(),
             )
             .ok()
         }
@@ -2535,8 +2596,10 @@ pub struct ICoreWebView2DownloadStartingEventArgs_Vtbl {
     ) -> windows_core::HRESULT,
     pub ResultFilePath:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub SetResultFilePath:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetResultFilePath: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub Handled: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut windows_core::BOOL,
@@ -2633,15 +2696,17 @@ impl ICoreWebView2Environment {
             .ok()
         }
     }
-    pub(crate) unsafe fn CreateWebResourceResponse<P0>(
+    pub(crate) unsafe fn CreateWebResourceResponse<P0, P2, P3>(
         &self,
         content: P0,
         statuscode: i32,
-        reasonphrase: PCWSTR,
-        headers: PCWSTR,
+        reasonphrase: P2,
+        headers: P3,
     ) -> windows_core::Result<ICoreWebView2WebResourceResponse>
     where
         P0: windows_core::Param<IStream>,
+        P2: windows_core::Param<windows_core::PCWSTR>,
+        P3: windows_core::Param<windows_core::PCWSTR>,
     {
         unsafe {
             let mut result__ = core::mem::zeroed();
@@ -2649,8 +2714,8 @@ impl ICoreWebView2Environment {
                 windows_core::Interface::as_raw(self),
                 content.param().abi(),
                 statuscode,
-                reasonphrase,
-                headers,
+                reasonphrase.param().abi(),
+                headers.param().abi(),
                 &mut result__,
             )
             .and_then(|| windows_core::Type::from_abi(result__))
@@ -2669,8 +2734,8 @@ pub struct ICoreWebView2Environment_Vtbl {
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
         i32,
-        PCWSTR,
-        PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
         *mut *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
     BrowserVersionString: usize,
@@ -2769,24 +2834,27 @@ windows_core::imp::interface_hierarchy!(
     ICoreWebView2Environment
 );
 impl ICoreWebView2Environment2 {
-    pub(crate) unsafe fn CreateWebResourceRequest<P2>(
+    pub(crate) unsafe fn CreateWebResourceRequest<P0, P1, P2, P3>(
         &self,
-        uri: PCWSTR,
-        method: PCWSTR,
+        uri: P0,
+        method: P1,
         postdata: P2,
-        headers: PCWSTR,
+        headers: P3,
     ) -> windows_core::Result<ICoreWebView2WebResourceRequest>
     where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+        P1: windows_core::Param<windows_core::PCWSTR>,
         P2: windows_core::Param<IStream>,
+        P3: windows_core::Param<windows_core::PCWSTR>,
     {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).CreateWebResourceRequest)(
                 windows_core::Interface::as_raw(self),
-                uri,
-                method,
+                uri.param().abi(),
+                method.param().abi(),
                 postdata.param().abi(),
-                headers,
+                headers.param().abi(),
                 &mut result__,
             )
             .and_then(|| windows_core::Type::from_abi(result__))
@@ -2798,10 +2866,10 @@ pub struct ICoreWebView2Environment2_Vtbl {
     pub base__: ICoreWebView2Environment_Vtbl,
     pub CreateWebResourceRequest: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
-        PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
         *mut core::ffi::c_void,
-        PCWSTR,
+        windows_core::PCWSTR,
         *mut *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
 }
@@ -2995,16 +3063,22 @@ pub struct ICoreWebView2EnvironmentOptions_Vtbl {
     pub base__: windows_core::IUnknown_Vtbl,
     pub AdditionalBrowserArguments:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub SetAdditionalBrowserArguments:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetAdditionalBrowserArguments: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub Language:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub SetLanguage:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetLanguage: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub TargetCompatibleBrowserVersion:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub SetTargetCompatibleBrowserVersion:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetTargetCompatibleBrowserVersion: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub AllowSingleSignOnUsingOSPrimaryAccount: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut windows_core::BOOL,
@@ -3018,11 +3092,17 @@ pub struct ICoreWebView2EnvironmentOptions_Vtbl {
 }
 pub trait ICoreWebView2EnvironmentOptions_Impl: windows_core::IUnknownImpl {
     fn AdditionalBrowserArguments(&self) -> windows_core::Result<LPWSTR>;
-    fn SetAdditionalBrowserArguments(&self, value: PCWSTR) -> windows_core::Result<()>;
+    fn SetAdditionalBrowserArguments(
+        &self,
+        value: &windows_core::PCWSTR,
+    ) -> windows_core::Result<()>;
     fn Language(&self) -> windows_core::Result<LPWSTR>;
-    fn SetLanguage(&self, value: PCWSTR) -> windows_core::Result<()>;
+    fn SetLanguage(&self, value: &windows_core::PCWSTR) -> windows_core::Result<()>;
     fn TargetCompatibleBrowserVersion(&self) -> windows_core::Result<LPWSTR>;
-    fn SetTargetCompatibleBrowserVersion(&self, value: PCWSTR) -> windows_core::Result<()>;
+    fn SetTargetCompatibleBrowserVersion(
+        &self,
+        value: &windows_core::PCWSTR,
+    ) -> windows_core::Result<()>;
     fn AllowSingleSignOnUsingOSPrimaryAccount(&self) -> windows_core::Result<windows_core::BOOL>;
     fn SetAllowSingleSignOnUsingOSPrimaryAccount(
         &self,
@@ -3056,14 +3136,14 @@ impl ICoreWebView2EnvironmentOptions_Vtbl {
             const OFFSET: isize,
         >(
             this: *mut core::ffi::c_void,
-            value: PCWSTR,
+            value: windows_core::PCWSTR,
         ) -> windows_core::HRESULT {
             unsafe {
                 let this: &Identity =
                     &*((this as *const *const ()).offset(OFFSET) as *const Identity);
                 ICoreWebView2EnvironmentOptions_Impl::SetAdditionalBrowserArguments(
                     this,
-                    core::mem::transmute_copy(&value),
+                    core::mem::transmute(&value),
                 )
                 .into()
             }
@@ -3092,14 +3172,14 @@ impl ICoreWebView2EnvironmentOptions_Vtbl {
             const OFFSET: isize,
         >(
             this: *mut core::ffi::c_void,
-            value: PCWSTR,
+            value: windows_core::PCWSTR,
         ) -> windows_core::HRESULT {
             unsafe {
                 let this: &Identity =
                     &*((this as *const *const ()).offset(OFFSET) as *const Identity);
                 ICoreWebView2EnvironmentOptions_Impl::SetLanguage(
                     this,
-                    core::mem::transmute_copy(&value),
+                    core::mem::transmute(&value),
                 )
                 .into()
             }
@@ -3128,14 +3208,14 @@ impl ICoreWebView2EnvironmentOptions_Vtbl {
             const OFFSET: isize,
         >(
             this: *mut core::ffi::c_void,
-            value: PCWSTR,
+            value: windows_core::PCWSTR,
         ) -> windows_core::HRESULT {
             unsafe {
                 let this: &Identity =
                     &*((this as *const *const ()).offset(OFFSET) as *const Identity);
                 ICoreWebView2EnvironmentOptions_Impl::SetTargetCompatibleBrowserVersion(
                     this,
-                    core::mem::transmute_copy(&value),
+                    core::mem::transmute(&value),
                 )
                 .into()
             }
@@ -3361,11 +3441,15 @@ pub struct ICoreWebView2ExecuteScriptCompletedHandler_Vtbl {
     pub Invoke: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         windows_core::HRESULT,
-        PCWSTR,
+        windows_core::PCWSTR,
     ) -> windows_core::HRESULT,
 }
 pub trait ICoreWebView2ExecuteScriptCompletedHandler_Impl: windows_core::IUnknownImpl {
-    fn Invoke(&self, errorcode: windows_core::HRESULT, result: PCWSTR) -> windows_core::Result<()>;
+    fn Invoke(
+        &self,
+        errorcode: windows_core::HRESULT,
+        result: &windows_core::PCWSTR,
+    ) -> windows_core::Result<()>;
 }
 impl ICoreWebView2ExecuteScriptCompletedHandler_Vtbl {
     pub const fn new<
@@ -3378,7 +3462,7 @@ impl ICoreWebView2ExecuteScriptCompletedHandler_Vtbl {
         >(
             this: *mut core::ffi::c_void,
             errorcode: windows_core::HRESULT,
-            result: PCWSTR,
+            result: windows_core::PCWSTR,
         ) -> windows_core::HRESULT {
             unsafe {
                 let this: &Identity =
@@ -3386,7 +3470,7 @@ impl ICoreWebView2ExecuteScriptCompletedHandler_Vtbl {
                 ICoreWebView2ExecuteScriptCompletedHandler_Impl::Invoke(
                     this,
                     core::mem::transmute_copy(&errorcode),
-                    core::mem::transmute_copy(&result),
+                    core::mem::transmute(&result),
                 )
                 .into()
             }
@@ -4462,14 +4546,17 @@ impl ICoreWebView2Profile {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn SetDefaultDownloadFolderPath(
+    pub(crate) unsafe fn SetDefaultDownloadFolderPath<P0>(
         &self,
-        value: PCWSTR,
-    ) -> windows_core::Result<()> {
+        value: P0,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).SetDefaultDownloadFolderPath)(
                 windows_core::Interface::as_raw(self),
-                value,
+                value.param().abi(),
             )
             .ok()
         }
@@ -4512,8 +4599,10 @@ pub struct ICoreWebView2Profile_Vtbl {
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
     pub DefaultDownloadFolderPath:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub SetDefaultDownloadFolderPath:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetDefaultDownloadFolderPath: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
     pub PreferredColorScheme: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut COREWEBVIEW2_PREFERRED_COLOR_SCHEME,
@@ -4875,11 +4964,14 @@ impl ICoreWebView2Settings2 {
             .map(|| result__)
         }
     }
-    pub(crate) unsafe fn SetUserAgent(&self, value: PCWSTR) -> windows_core::Result<()> {
+    pub(crate) unsafe fn SetUserAgent<P0>(&self, value: P0) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).SetUserAgent)(
                 windows_core::Interface::as_raw(self),
-                value,
+                value.param().abi(),
             )
             .ok()
         }
@@ -4890,8 +4982,10 @@ pub struct ICoreWebView2Settings2_Vtbl {
     pub base__: ICoreWebView2Settings_Vtbl,
     pub UserAgent:
         unsafe extern "system" fn(*mut core::ffi::c_void, *mut LPWSTR) -> windows_core::HRESULT,
-    pub SetUserAgent:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub SetUserAgent: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    ) -> windows_core::HRESULT,
 }
 windows_core::imp::define_interface!(
     ICoreWebView2Settings3,
@@ -6248,34 +6342,40 @@ windows_core::imp::interface_hierarchy!(
     ICoreWebView2_21
 );
 impl ICoreWebView2_22 {
-    pub(crate) unsafe fn AddWebResourceRequestedFilterWithRequestSourceKinds(
+    pub(crate) unsafe fn AddWebResourceRequestedFilterWithRequestSourceKinds<P0>(
         &self,
-        uri: PCWSTR,
+        uri: P0,
         resourcecontext: COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
         requestsourcekinds: COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS,
-    ) -> windows_core::Result<()> {
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self)
                 .AddWebResourceRequestedFilterWithRequestSourceKinds)(
                 windows_core::Interface::as_raw(self),
-                uri,
+                uri.param().abi(),
                 resourcecontext,
                 requestsourcekinds,
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn RemoveWebResourceRequestedFilterWithRequestSourceKinds(
+    pub(crate) unsafe fn RemoveWebResourceRequestedFilterWithRequestSourceKinds<P0>(
         &self,
-        uri: PCWSTR,
+        uri: P0,
         resourcecontext: COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
         requestsourcekinds: COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS,
-    ) -> windows_core::Result<()> {
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self)
                 .RemoveWebResourceRequestedFilterWithRequestSourceKinds)(
                 windows_core::Interface::as_raw(self),
-                uri,
+                uri.param().abi(),
                 resourcecontext,
                 requestsourcekinds,
             )
@@ -6289,14 +6389,14 @@ pub struct ICoreWebView2_22_Vtbl {
     pub AddWebResourceRequestedFilterWithRequestSourceKinds:
         unsafe extern "system" fn(
             *mut core::ffi::c_void,
-            PCWSTR,
+            windows_core::PCWSTR,
             COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
             COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS,
         ) -> windows_core::HRESULT,
     pub RemoveWebResourceRequestedFilterWithRequestSourceKinds:
         unsafe extern "system" fn(
             *mut core::ffi::c_void,
-            PCWSTR,
+            windows_core::PCWSTR,
             COREWEBVIEW2_WEB_RESOURCE_CONTEXT,
             COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS,
         ) -> windows_core::HRESULT,
@@ -6319,30 +6419,37 @@ windows_core::imp::interface_hierarchy!(
     ICoreWebView2_2
 );
 impl ICoreWebView2_3 {
-    pub(crate) unsafe fn SetVirtualHostNameToFolderMapping(
+    pub(crate) unsafe fn SetVirtualHostNameToFolderMapping<P0, P1>(
         &self,
-        hostname: PCWSTR,
-        folderpath: PCWSTR,
+        hostname: P0,
+        folderpath: P1,
         accesskind: COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND,
-    ) -> windows_core::Result<()> {
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+        P1: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).SetVirtualHostNameToFolderMapping)(
                 windows_core::Interface::as_raw(self),
-                hostname,
-                folderpath,
+                hostname.param().abi(),
+                folderpath.param().abi(),
                 accesskind,
             )
             .ok()
         }
     }
-    pub(crate) unsafe fn ClearVirtualHostNameToFolderMapping(
+    pub(crate) unsafe fn ClearVirtualHostNameToFolderMapping<P0>(
         &self,
-        hostname: PCWSTR,
-    ) -> windows_core::Result<()> {
+        hostname: P0,
+    ) -> windows_core::Result<()>
+    where
+        P0: windows_core::Param<windows_core::PCWSTR>,
+    {
         unsafe {
             (windows_core::Interface::vtable(self).ClearVirtualHostNameToFolderMapping)(
                 windows_core::Interface::as_raw(self),
-                hostname,
+                hostname.param().abi(),
             )
             .ok()
         }
@@ -6356,12 +6463,15 @@ pub struct ICoreWebView2_3_Vtbl {
     IsSuspended: usize,
     pub SetVirtualHostNameToFolderMapping: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        PCWSTR,
-        PCWSTR,
+        windows_core::PCWSTR,
+        windows_core::PCWSTR,
         COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND,
     ) -> windows_core::HRESULT,
-    pub ClearVirtualHostNameToFolderMapping:
-        unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR) -> windows_core::HRESULT,
+    pub ClearVirtualHostNameToFolderMapping: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_core::PCWSTR,
+    )
+        -> windows_core::HRESULT,
 }
 windows_core::imp::define_interface!(
     ICoreWebView2_4,
@@ -6617,7 +6727,6 @@ pub struct MSG {
     pub time: u32,
     pub pt: POINT,
 }
-pub type PCWSTR = *const u16;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct POINT {

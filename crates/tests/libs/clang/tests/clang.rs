@@ -19,6 +19,12 @@ fn run(name: &str) {
     //   //! reference <file>       — compiles `input/<file>.rdl` to a winmd and
     //                               feeds it as a reference (cross-namespace
     //                               resolution; the target namespace is excluded)
+    //   //! flat                    — use the faithful per-header (flat) scrape
+    //                               (`write_by_header`, as `tool_win32`) instead of
+    //                               the namespaced scrape (`write`, as `tool_webview`).
+    //                               Enables the flat-mode collapses/normalizations
+    //                               (`header_root.is_some()`); references/filters/library
+    //                               do not apply.
     let contents = std::fs::read_to_string(&input_path).unwrap();
     let mut namespace = "Test".to_string();
     let mut library = String::new();
@@ -26,6 +32,7 @@ fn run(name: &str) {
     let mut extra_args: Vec<String> = vec![];
     let mut map: Vec<(String, String)> = vec![];
     let mut references: Vec<String> = vec![];
+    let mut flat = false;
 
     for line in contents.lines() {
         let Some(rest) = line.strip_prefix("//!") else {
@@ -49,6 +56,8 @@ fn run(name: &str) {
             extra_args.push(inc.trim().to_string());
         } else if let Some(r) = rest.strip_prefix("reference ") {
             references.push(r.trim().to_string());
+        } else if rest == "flat" {
+            flat = true;
         }
     }
 
@@ -97,7 +106,17 @@ fn run(name: &str) {
         clang.filter(f);
     }
 
-    clang.write().unwrap();
+    if flat {
+        // Faithful per-header (flat) scrape, as `tool_win32`: one flat root namespace,
+        // `header_root.is_some()`. Emits every defining header in the parse (empty
+        // partition allowlist) into `scratch`; a self-contained fixture yields a single
+        // `<stem>.rdl` (the lowercased header stem, which matches `rdl_out`).
+        clang.write_by_header(&namespace, &[], &scratch).unwrap();
+    } else {
+        // Namespaced scrape, as `tool_webview`: `header_root.is_none()`, resolves external
+        // types via the reference winmds.
+        clang.write().unwrap();
+    }
 
     let actual = std::fs::read_to_string(&rdl_out).unwrap();
     std::fs::write(&expected_path, &actual).unwrap();

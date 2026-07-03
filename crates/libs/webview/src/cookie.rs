@@ -103,7 +103,7 @@ impl CookieManager {
     ) -> Result<()> {
         let uri = string::encode(uri);
         let handler = handler::GetCookiesCompleted::create(handler);
-        unsafe { self.0.GetCookies(uri.as_ptr(), &handler) }
+        unsafe { self.0.GetCookies(PCWSTR::from_raw(uri.as_ptr()), &handler) }
     }
 
     /// Adds the cookie, or updates the existing cookie with the same name,
@@ -115,10 +115,10 @@ impl CookieManager {
         let path = string::encode(&cookie.path);
         unsafe {
             let raw = self.0.CreateCookie(
-                name.as_ptr(),
-                value.as_ptr(),
-                domain.as_ptr(),
-                path.as_ptr(),
+                PCWSTR::from_raw(name.as_ptr()),
+                PCWSTR::from_raw(value.as_ptr()),
+                PCWSTR::from_raw(domain.as_ptr()),
+                PCWSTR::from_raw(path.as_ptr()),
             )?;
             raw.SetIsSecure(cookie.is_secure)?;
             raw.SetIsHttpOnly(cookie.is_http_only)?;
@@ -134,7 +134,12 @@ impl CookieManager {
     pub fn delete_cookies(&self, name: &str, uri: &str) -> Result<()> {
         let name = string::encode(name);
         let uri = string::encode(uri);
-        unsafe { self.0.DeleteCookies(name.as_ptr(), uri.as_ptr()) }
+        unsafe {
+            self.0.DeleteCookies(
+                PCWSTR::from_raw(name.as_ptr()),
+                PCWSTR::from_raw(uri.as_ptr()),
+            )
+        }
     }
 
     /// Deletes cookies with the matching `name`, `domain`, and `path`.
@@ -148,8 +153,11 @@ impl CookieManager {
         let domain = string::encode(domain);
         let path = string::encode(path);
         unsafe {
-            self.0
-                .DeleteCookiesWithDomainAndPath(name.as_ptr(), domain.as_ptr(), path.as_ptr())
+            self.0.DeleteCookiesWithDomainAndPath(
+                PCWSTR::from_raw(name.as_ptr()),
+                PCWSTR::from_raw(domain.as_ptr()),
+                PCWSTR::from_raw(path.as_ptr()),
+            )
         }
     }
 
