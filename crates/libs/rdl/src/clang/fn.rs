@@ -71,10 +71,11 @@ fn resolve_convention<'a>(
 
 /// Recover the explicitly-written calling convention from a function declaration.
 ///
-/// The convention token, when present, sits immediately before the function name
+/// The convention token, when present, precedes the function name
 /// (`<ret> WINAPI Name(...)`); a calling convention on a function-pointer
 /// *parameter* appears later, inside the parameter list, so anchoring on the name
-/// token avoids mistaking a callback parameter's convention for the function's.
+/// token avoids mistaking a callback parameter's convention for the function's. The
+/// convention is not always *adjacent* to the name — see the backward scan below.
 fn detect_calling_convention(
     tokens: &[(CXTokenKind, String)],
     name: &str,
@@ -111,7 +112,30 @@ fn detect_calling_convention(
         return resolve_convention(macro_name, macro_defs, &mut HashSet::new());
     }
 
-    resolve_convention(candidate, macro_defs, &mut HashSet::new())
+    // Walk backward across the declaration's return-type / specifier tokens to the
+    // first identifier that names a calling convention. Inspecting only the token
+    // adjacent to the name is not enough when the convention hides behind
+    // preprocessor noise: `clang_tokenize` is purely lexical, so a declaration
+    // whose `WINAPI` is written inside a `#ifndef _MAC` / `#else` / `#endif` block
+    // (e.g. `DefWindowProc` in `winuser.h`) tokenises as
+    // `... WINAPI #else <ret> CALLBACK #endif Name (` — the directive tokens and the
+    // inactive branch sit between the convention and the name, so the adjacent token
+    // is `endif` and detection would wrongly fall back to the `extern "C"` linkage.
+    // Scanning back to the nearest statement boundary recovers it (both `_MAC`
+    // branches spell the same platform convention: `CALLBACK` = `WINAPI` =
+    // `__stdcall`). The `;`/`{`/`}` boundary stops the scan from borrowing a
+    // neighbouring declaration's convention.
+    let mut i = name_idx.checked_sub(1)?;
+    loop {
+        let token = tokens[i].1.as_str();
+        if matches!(token, ";" | "{" | "}") {
+            return None;
+        }
+        if let Some(convention) = resolve_convention(token, macro_defs, &mut HashSet::new()) {
+            return Some(convention);
+        }
+        i = i.checked_sub(1)?;
+    }
 }
 
 impl Fn {

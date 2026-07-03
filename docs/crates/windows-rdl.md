@@ -488,6 +488,18 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    > and the numerics substitution alike — with `windows-bindgen` reduced to a faithful projector of an
    > already-canonical metadata. Track this so each new special case is added with the eventual
    > consolidation in mind, not as permanent scattered logic.
+   >
+   > **Concrete follow-up — retire the bindgen `PWSTR`↔`PCWSTR` projection.** `windows-bindgen`
+   > still flips `PWSTR`→`PCWSTR` (and `*mut`→`*const`) from the `ConstAttribute` / `In` param
+   > direction: `Type::to_const_type()` / `to_const_ptr()`, called from
+   > `tables/method_def.rs` (params + return) and `tables/field.rs`. That predates the rdl doing
+   > SAL-driven const at the *source* (ledger #4) and normalising the string wrappers universally
+   > (ledger #9) — so for the in-house winmd the const variant is already baked into the metadata
+   > type and the bindgen flip is a redundant no-op. It **cannot be removed yet** because the same
+   > code path still projects the *reference* winmd (whose params are `PWSTR` + `ConstAttribute`,
+   > relying on the flip). Once the in-house winmd is the sole input, delete the `to_const_type`/
+   > `to_const_ptr` param/field passes and let the metadata's own `PCWSTR`/`*const` stand — the
+   > canonical example of "bindgen reduced to a faithful projector."
 
    The remaining `windows-canvas` cutover blockers are **not** numerics: the hand-written wrappers hit ~11
    compile errors from other faithful-vs-curated gaps (SAL-`const` `_Out_` string buffers surfacing as
