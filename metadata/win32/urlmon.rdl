@@ -92,11 +92,11 @@ mod Windows {
         }
         struct BINDINFO {
             cbSize: u32,
-            szExtraInfo: LPWSTR,
+            szExtraInfo: PWSTR,
             stgmedData: STGMEDIUM,
             grfBindInfoF: u32,
             dwBindVerb: u32,
-            szCustomVerb: LPWSTR,
+            szCustomVerb: PWSTR,
             cbstgmedData: u32,
             dwOptions: u32,
             dwOptionsFlags: u32,
@@ -275,8 +275,8 @@ mod Windows {
         }
         struct CODEBASEHOLD {
             cbSize: u32,
-            szDistUnit: LPWSTR,
-            szCodeBase: LPWSTR,
+            szDistUnit: PWSTR,
+            szCodeBase: PWSTR,
             dwVersionMS: u32,
             dwVersionLS: u32,
             dwStyle: u32,
@@ -304,7 +304,7 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn CoInternetGetProtocolFlags(pwzUrl: PCWSTR, pdwFlags: *mut u32, dwReserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn CoInternetGetSecurityUrl(pwszUrl: PCWSTR, ppwszSecUrl: *mut LPWSTR, psuAction: PSUACTION, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32) -> HRESULT;
+        extern fn CoInternetGetSecurityUrl(pwszUrl: PCWSTR, ppwszSecUrl: *mut PWSTR, psuAction: PSUACTION, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn CoInternetGetSecurityUrlEx(pUri: IUri, ppSecUri: *mut IUri, psuAction: PSUACTION, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: usize) -> HRESULT;
         #[library("urlmon.dll")]
@@ -381,7 +381,7 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn FindMediaTypeClass(pBC: IBindCtx, szType: PCSTR, pclsID: *mut GUID, reserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn FindMimeFromData(#[opt] pBC: IBindCtx, #[opt] pwzUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pBuffer: *const void, cbSize: u32, #[opt] pwzMimeProposed: PCWSTR, dwMimeFlags: u32, ppwzMimeOut: *mut LPWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32) -> HRESULT;
+        extern fn FindMimeFromData(#[opt] pBC: IBindCtx, #[opt] pwzUrl: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] pBuffer: *const void, cbSize: u32, #[opt] pwzMimeProposed: PCWSTR, dwMimeFlags: u32, ppwzMimeOut: *mut PWSTR, #[Windows::Win32::Foundation::Metadata::Reserved] dwReserved: u32) -> HRESULT;
         const GET_FEATURE_FROM_PROCESS: u32 = 2;
         const GET_FEATURE_FROM_REGISTRY: u32 = 4;
         const GET_FEATURE_FROM_THREAD: u32 = 1;
@@ -395,15 +395,15 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn GetClassURL(szURL: PCWSTR, pClsID: *mut GUID) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn GetComponentIDFromCLSSPEC(pClassspec: *const uCLSSPEC, ppszComponentID: *mut LPSTR) -> HRESULT;
+        extern fn GetComponentIDFromCLSSPEC(pClassspec: *const uCLSSPEC, ppszComponentID: *mut PSTR) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn GetSoftwareUpdateInfo(szDistUnit: PCWSTR, psdi: *mut SOFTDISTINFO) -> HRESULT;
         struct HIT_LOGGING_INFO {
             dwStructSize: u32,
-            lpszLoggedUrlName: LPSTR,
+            lpszLoggedUrlName: PSTR,
             StartTime: SYSTEMTIME,
             EndTime: SYSTEMTIME,
-            lpszExtendedInfo: LPSTR,
+            lpszExtendedInfo: PSTR,
         }
         #[library("urlmon.dll")]
         extern fn HlinkGoBack(pUnk: IUnknown) -> HRESULT;
@@ -419,11 +419,11 @@ mod Windows {
         extern fn HlinkSimpleNavigateToString(#[opt] szTarget: PCWSTR, #[opt] szLocation: PCWSTR, #[opt] szTargetFrameName: PCWSTR, pUnk: IUnknown, #[opt] pbc: IBindCtx, #[opt] param5: IBindStatusCallback, grfHLNF: u32, dwReserved: u32) -> HRESULT;
         #[guid(0x79eac9d0_baf9_11ce_8c82_00aa004ba90b)]
         interface IAuthenticate: IUnknown {
-            fn Authenticate(&self, phwnd: *mut HWND, pszUsername: *mut LPWSTR, pszPassword: *mut LPWSTR) -> HRESULT;
+            fn Authenticate(&self, phwnd: *mut HWND, pszUsername: *mut PWSTR, pszPassword: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x2ad1edaf_d83d_48b5_9adf_03dbe19f53bd)]
         interface IAuthenticateEx: IAuthenticate {
-            fn AuthenticateEx(&self, phwnd: *mut HWND, pszUsername: *mut LPWSTR, pszPassword: *mut LPWSTR, pauthinfo: *const AUTHENTICATEINFO) -> HRESULT;
+            fn AuthenticateEx(&self, phwnd: *mut HWND, pszUsername: *mut PWSTR, pszPassword: *mut PWSTR, pauthinfo: *const AUTHENTICATEINFO) -> HRESULT;
         }
         #[guid(0x11c81bc2_121e_4ed5_b9c4_b430bd54f2c0)]
         interface IBindCallbackRedirect: IUnknown {
@@ -465,11 +465,11 @@ mod Windows {
             fn Resume(&self) -> HRESULT;
             fn SetPriority(&self, nPriority: i32) -> HRESULT;
             fn GetPriority(&self, pnPriority: *mut i32) -> HRESULT;
-            fn GetBindResult(&self, pclsidProtocol: *mut GUID, pdwResult: *mut u32, pszResult: *mut LPOLESTR, #[in] #[out] pdwReserved: *mut u32) -> HRESULT;
+            fn GetBindResult(&self, pclsidProtocol: *mut GUID, pdwResult: *mut u32, pszResult: *mut PWSTR, #[in] #[out] pdwReserved: *mut u32) -> HRESULT;
         }
         #[guid(0x711c7600_6b48_11d1_b403_00aa00b92af1)]
         interface ICatalogFileInfo: IUnknown {
-            fn GetCatalogFile(&self, ppszCatalogFile: *mut LPSTR) -> HRESULT;
+            fn GetCatalogFile(&self, ppszCatalogFile: *mut PSTR) -> HRESULT;
             fn GetJavaTrust(&self, ppJavaTrust: *mut *mut void) -> HRESULT;
         }
         #[guid(0x79eac9d1_baf9_11ce_8c82_00aa004ba90b)]
@@ -508,8 +508,8 @@ mod Windows {
         }
         #[guid(0x79eac9d2_baf9_11ce_8c82_00aa004ba90b)]
         interface IHttpNegotiate: IUnknown {
-            fn BeginningTransaction(&self, szURL: PCWSTR, szHeaders: PCWSTR, dwReserved: u32, pszAdditionalHeaders: *mut LPWSTR) -> HRESULT;
-            fn OnResponse(&self, dwResponseCode: u32, szResponseHeaders: PCWSTR, szRequestHeaders: PCWSTR, pszAdditionalRequestHeaders: *mut LPWSTR) -> HRESULT;
+            fn BeginningTransaction(&self, szURL: PCWSTR, szHeaders: PCWSTR, dwReserved: u32, pszAdditionalHeaders: *mut PWSTR) -> HRESULT;
+            fn OnResponse(&self, dwResponseCode: u32, szResponseHeaders: PCWSTR, szRequestHeaders: PCWSTR, pszAdditionalRequestHeaders: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x4f9f9fcb_e0f4_48eb_b7ab_fa2ea9365cb4)]
         interface IHttpNegotiate2: IHttpNegotiate {
@@ -528,7 +528,7 @@ mod Windows {
         #[guid(0x79eac9e1_baf9_11ce_8c82_00aa004ba90b)]
         interface IInternetBindInfo: IUnknown {
             fn GetBindInfo(&self, grfBINDF: *mut u32, #[in] #[out] pbindinfo: *mut BINDINFO) -> HRESULT;
-            fn GetBindString(&self, ulStringType: u32, #[in] #[out] ppwzStr: *mut LPOLESTR, cEl: u32, #[in] #[out] pcElFetched: *mut u32) -> HRESULT;
+            fn GetBindString(&self, ulStringType: u32, #[in] #[out] ppwzStr: *mut PWSTR, cEl: u32, #[in] #[out] pcElFetched: *mut u32) -> HRESULT;
         }
         #[guid(0xa3e015b7_a82c_4dcd_a150_569aeeed36ab)]
         interface IInternetBindInfoEx: IInternetBindInfo {
@@ -602,7 +602,7 @@ mod Windows {
         }
         #[guid(0xf1e50292_a795_4117_8e09_2b560a72ac60)]
         interface IInternetSecurityManagerEx2: IInternetSecurityManagerEx {
-            fn MapUrlToZoneEx2(&self, pUri: IUri, pdwZone: *mut u32, dwFlags: u32, ppwszMappedUrl: *mut LPWSTR, #[opt] pdwOutFlags: *mut u32) -> HRESULT;
+            fn MapUrlToZoneEx2(&self, pUri: IUri, pdwZone: *mut u32, dwFlags: u32, ppwszMappedUrl: *mut PWSTR, #[opt] pdwOutFlags: *mut u32) -> HRESULT;
             fn ProcessUrlActionEx2(&self, pUri: IUri, dwAction: u32, pPolicy: *mut u8, cbPolicy: u32, pContext: *const u8, cbContext: u32, dwFlags: u32, dwReserved: usize, pdwOutFlags: *mut u32) -> HRESULT;
             fn GetSecurityIdEx2(&self, pUri: IUri, pbSecurityId: *mut u8, #[in] #[out] pcbSecurityId: *mut u32, dwReserved: usize) -> HRESULT;
             fn QueryCustomPolicyEx2(&self, pUri: IUri, guidKey: *const GUID, ppPolicy: *mut *mut u8, pcbPolicy: *mut u32, pContext: *const u8, cbContext: u32, dwReserved: usize) -> HRESULT;
@@ -614,7 +614,7 @@ mod Windows {
         }
         #[guid(0x79eac9e7_baf9_11ce_8c82_00aa004ba90b)]
         interface IInternetSession: IUnknown {
-            fn RegisterNameSpace(&self, pCF: IClassFactory, rclsid: *const GUID, pwzProtocol: PCWSTR, cPatterns: u32, ppwzPatterns: *const LPCWSTR, dwReserved: u32) -> HRESULT;
+            fn RegisterNameSpace(&self, pCF: IClassFactory, rclsid: *const GUID, pwzProtocol: PCWSTR, cPatterns: u32, ppwzPatterns: *const PCWSTR, dwReserved: u32) -> HRESULT;
             fn UnregisterNameSpace(&self, pCF: IClassFactory, pszProtocol: PCWSTR) -> HRESULT;
             fn RegisterMimeFilter(&self, pCF: IClassFactory, rclsid: *const GUID, pwzType: PCWSTR) -> HRESULT;
             fn UnregisterMimeFilter(&self, pCF: IClassFactory, pwzType: PCWSTR) -> HRESULT;
@@ -734,8 +734,8 @@ mod Windows {
         #[guid(0xb15b8dc1_c7e1_11d0_8680_00aa00bdcb71)]
         interface ISoftDistExt: IUnknown {
             fn ProcessSoftDist(&self, szCDFURL: PCWSTR, pSoftDistElement: IXMLElement, #[in] #[out] lpsdi: *mut SOFTDISTINFO) -> HRESULT;
-            fn GetFirstCodeBase(&self, szCodeBase: *const LPWSTR, dwMaxSize: *const u32) -> HRESULT;
-            fn GetNextCodeBase(&self, szCodeBase: *const LPWSTR, dwMaxSize: *const u32) -> HRESULT;
+            fn GetFirstCodeBase(&self, szCodeBase: *const PWSTR, dwMaxSize: *const u32) -> HRESULT;
+            fn GetNextCodeBase(&self, szCodeBase: *const PWSTR, dwMaxSize: *const u32) -> HRESULT;
             fn AsyncInstallDistributionUnit(&self, pbc: IBindCtx, pvReserved: *const void, flags: u32, lpcbh: *const CODEBASEHOLD) -> HRESULT;
         }
         #[guid(0xa39ee748_6a27_4817_a6f2_13914bef5890)]
@@ -773,14 +773,14 @@ mod Windows {
             fn CreateUriWithFlags(&self, dwCreateFlags: u32, dwUriBuilderFlags: u32, dwAllowEncodingPropertyMask: u32, dwReserved: usize, ppIUri: *mut IUri) -> HRESULT;
             fn GetIUri(&self, ppIUri: *mut IUri) -> HRESULT;
             fn SetIUri(&self, #[opt] pIUri: IUri) -> HRESULT;
-            fn GetFragment(&self, pcchFragment: *mut u32, ppwzFragment: *mut LPCWSTR) -> HRESULT;
-            fn GetHost(&self, pcchHost: *mut u32, ppwzHost: *mut LPCWSTR) -> HRESULT;
-            fn GetPassword(&self, pcchPassword: *mut u32, ppwzPassword: *mut LPCWSTR) -> HRESULT;
-            fn GetPath(&self, pcchPath: *mut u32, ppwzPath: *mut LPCWSTR) -> HRESULT;
+            fn GetFragment(&self, pcchFragment: *mut u32, ppwzFragment: *mut PCWSTR) -> HRESULT;
+            fn GetHost(&self, pcchHost: *mut u32, ppwzHost: *mut PCWSTR) -> HRESULT;
+            fn GetPassword(&self, pcchPassword: *mut u32, ppwzPassword: *mut PCWSTR) -> HRESULT;
+            fn GetPath(&self, pcchPath: *mut u32, ppwzPath: *mut PCWSTR) -> HRESULT;
             fn GetPort(&self, pfHasPort: *mut BOOL, pdwPort: *mut u32) -> HRESULT;
-            fn GetQuery(&self, pcchQuery: *mut u32, ppwzQuery: *mut LPCWSTR) -> HRESULT;
-            fn GetSchemeName(&self, pcchSchemeName: *mut u32, ppwzSchemeName: *mut LPCWSTR) -> HRESULT;
-            fn GetUserName(&self, pcchUserName: *mut u32, ppwzUserName: *mut LPCWSTR) -> HRESULT;
+            fn GetQuery(&self, pcchQuery: *mut u32, ppwzQuery: *mut PCWSTR) -> HRESULT;
+            fn GetSchemeName(&self, pcchSchemeName: *mut u32, ppwzSchemeName: *mut PCWSTR) -> HRESULT;
+            fn GetUserName(&self, pcchUserName: *mut u32, ppwzUserName: *mut PCWSTR) -> HRESULT;
             fn SetFragment(&self, #[opt] pwzNewValue: PCWSTR) -> HRESULT;
             fn SetHost(&self, pwzNewValue: PCWSTR) -> HRESULT;
             fn SetPassword(&self, #[opt] pwzNewValue: PCWSTR) -> HRESULT;
@@ -842,7 +842,7 @@ mod Windows {
         }
         #[guid(0xeb5e760c_09ef_45c0_b510_70830ce31e6a)]
         interface IZoneIdentifier2: IZoneIdentifier {
-            fn GetLastWriterPackageFamilyName(&self, packageFamilyName: *mut LPWSTR) -> HRESULT;
+            fn GetLastWriterPackageFamilyName(&self, packageFamilyName: *mut PWSTR) -> HRESULT;
             fn SetLastWriterPackageFamilyName(&self, packageFamilyName: PCWSTR) -> HRESULT;
             fn RemoveLastWriterPackageFamilyName(&self) -> HRESULT;
             fn GetAppZoneId(&self, zone: *mut u32) -> HRESULT;
@@ -993,8 +993,8 @@ mod Windows {
         }
         const PROTOCOLFLAG_NO_PICS_CHECK: u32 = 1;
         struct PROTOCOL_ARGUMENT {
-            szMethod: LPCWSTR,
-            szTargetUrl: LPCWSTR,
+            szMethod: PCWSTR,
+            szTargetUrl: PCWSTR,
         }
         #[repr(i32)]
         enum PSUACTION {
@@ -1059,17 +1059,17 @@ mod Windows {
         #[library("urlmon.dll")]
         extern fn RegisterFormatEnumerator(pBC: IBindCtx, pEFetc: IEnumFORMATETC, reserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn RegisterMediaTypeClass(pBC: IBindCtx, ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgszTypes: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgclsID: *const GUID, reserved: u32) -> HRESULT;
+        extern fn RegisterMediaTypeClass(pBC: IBindCtx, ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgszTypes: *const PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] rgclsID: *const GUID, reserved: u32) -> HRESULT;
         #[library("urlmon.dll")]
-        extern fn RegisterMediaTypes(ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgszTypes: *const LPCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgcfTypes: *mut CLIPFORMAT) -> HRESULT;
+        extern fn RegisterMediaTypes(ctypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgszTypes: *const PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgcfTypes: *mut CLIPFORMAT) -> HRESULT;
         #[library("urlmon.dll")]
         extern fn ReleaseBindInfo(#[in] #[out] pbindinfo: *mut BINDINFO);
         struct RemBINDINFO {
             cbSize: u32,
-            szExtraInfo: LPWSTR,
+            szExtraInfo: PWSTR,
             grfBindInfoF: u32,
             dwBindVerb: u32,
-            szCustomVerb: LPWSTR,
+            szCustomVerb: PWSTR,
             cbstgmedData: u32,
             dwOptions: u32,
             dwOptionsFlags: u32,
@@ -1104,9 +1104,9 @@ mod Windows {
             cbSize: u32,
             dwFlags: u32,
             dwAdState: u32,
-            szTitle: LPWSTR,
-            szAbstract: LPWSTR,
-            szHREF: LPWSTR,
+            szTitle: PWSTR,
+            szAbstract: PWSTR,
+            szHREF: PWSTR,
             dwInstalledVersionMS: u32,
             dwInstalledVersionLS: u32,
             dwUpdateVersionMS: u32,

@@ -229,7 +229,7 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         struct DBCOLUMNDESC {
-            pwszTypeName: LPOLESTR,
+            pwszTypeName: PWSTR,
             pTypeInfo: ITypeInfo,
             rgPropertySets: *mut DBPROPSET,
             pclsid: *mut GUID,
@@ -243,7 +243,7 @@ mod Windows {
         #[packed(2)]
         #[arch(X86)]
         struct DBCOLUMNDESC {
-            pwszTypeName: LPOLESTR,
+            pwszTypeName: PWSTR,
             pTypeInfo: ITypeInfo,
             rgPropertySets: *mut DBPROPSET,
             pclsid: *mut GUID,
@@ -306,7 +306,7 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         struct DBCOLUMNINFO {
-            pwszName: LPOLESTR,
+            pwszName: PWSTR,
             pTypeInfo: ITypeInfo,
             iOrdinal: DBORDINAL,
             dwFlags: DBCOLUMNFLAGS,
@@ -319,7 +319,7 @@ mod Windows {
         #[packed(2)]
         #[arch(X86)]
         struct DBCOLUMNINFO {
-            pwszName: LPOLESTR,
+            pwszName: PWSTR,
             pTypeInfo: ITypeInfo,
             iOrdinal: DBORDINAL,
             dwFlags: DBCOLUMNFLAGS,
@@ -491,7 +491,7 @@ mod Windows {
             },
             eKind: DBKIND,
             uName: union {
-                pwszName: LPOLESTR,
+                pwszName: PWSTR,
                 ulPropid: u32,
             },
         }
@@ -504,7 +504,7 @@ mod Windows {
             },
             eKind: DBKIND,
             uName: #[packed(2)] union {
-                pwszName: LPOLESTR,
+                pwszName: PWSTR,
                 ulPropid: u32,
             },
         }
@@ -596,9 +596,9 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         struct DBLITERALINFO {
-            pwszLiteralValue: LPOLESTR,
-            pwszInvalidChars: LPOLESTR,
-            pwszInvalidStartingChars: LPOLESTR,
+            pwszLiteralValue: PWSTR,
+            pwszInvalidChars: PWSTR,
+            pwszInvalidStartingChars: PWSTR,
             lt: DBLITERAL,
             fSupported: BOOL,
             cchMaxLen: u32,
@@ -606,9 +606,9 @@ mod Windows {
         #[packed(2)]
         #[arch(X86)]
         struct DBLITERALINFO {
-            pwszLiteralValue: LPOLESTR,
-            pwszInvalidChars: LPOLESTR,
-            pwszInvalidStartingChars: LPOLESTR,
+            pwszLiteralValue: PWSTR,
+            pwszInvalidChars: PWSTR,
+            pwszInvalidStartingChars: PWSTR,
             lt: DBLITERAL,
             fSupported: BOOL,
             cchMaxLen: u32,
@@ -655,8 +655,8 @@ mod Windows {
         type DBORDINAL = u32;
         #[arch(X64 | Arm64)]
         struct DBPARAMBINDINFO {
-            pwszDataSourceType: LPOLESTR,
-            pwszName: LPOLESTR,
+            pwszDataSourceType: PWSTR,
+            pwszName: PWSTR,
             ulParamSize: DBLENGTH,
             dwFlags: DBPARAMFLAGS,
             bPrecision: u8,
@@ -665,8 +665,8 @@ mod Windows {
         #[packed(2)]
         #[arch(X86)]
         struct DBPARAMBINDINFO {
-            pwszDataSourceType: LPOLESTR,
-            pwszName: LPOLESTR,
+            pwszDataSourceType: PWSTR,
+            pwszName: PWSTR,
             ulParamSize: DBLENGTH,
             dwFlags: DBPARAMFLAGS,
             bPrecision: u8,
@@ -689,7 +689,7 @@ mod Windows {
         struct DBPARAMINFO {
             dwFlags: DBPARAMFLAGS,
             iOrdinal: DBORDINAL,
-            pwszName: LPOLESTR,
+            pwszName: PWSTR,
             pTypeInfo: ITypeInfo,
             ulParamSize: DBLENGTH,
             wType: DBTYPE,
@@ -701,7 +701,7 @@ mod Windows {
         struct DBPARAMINFO {
             dwFlags: DBPARAMFLAGS,
             iOrdinal: DBORDINAL,
-            pwszName: LPOLESTR,
+            pwszName: PWSTR,
             pTypeInfo: ITypeInfo,
             ulParamSize: DBLENGTH,
             wType: DBTYPE,
@@ -1092,7 +1092,7 @@ mod Windows {
         }
         #[arch(X64 | Arm64)]
         struct DBPROPINFO {
-            pwszDescription: LPOLESTR,
+            pwszDescription: PWSTR,
             dwPropertyID: DBPROPID,
             dwFlags: DBPROPFLAGS,
             vtType: VARTYPE,
@@ -1101,7 +1101,7 @@ mod Windows {
         #[packed(2)]
         #[arch(X86)]
         struct DBPROPINFO {
-            pwszDescription: LPOLESTR,
+            pwszDescription: PWSTR,
             dwPropertyID: DBPROPID,
             dwFlags: DBPROPFLAGS,
             vtType: VARTYPE,
@@ -1798,13 +1798,13 @@ mod Windows {
         }
         #[guid(0x0c733a27_2a1c_11ce_ade5_00aa0044773d)]
         interface ICommandText: ICommand {
-            fn GetCommandText(&self, #[in] #[out] #[opt] pguidDialect: *mut GUID, ppwszCommand: *mut LPOLESTR) -> HRESULT;
+            fn GetCommandText(&self, #[in] #[out] #[opt] pguidDialect: *mut GUID, ppwszCommand: *mut PWSTR) -> HRESULT;
             fn SetCommandText(&self, rguidDialect: *const GUID, #[opt] pwszCommand: PCWSTR) -> HRESULT;
         }
         #[guid(0x0c733a64_2a1c_11ce_ade5_00aa0044773d)]
         interface ICommandWithParameters: IUnknown {
             fn GetParameterInfo(&self, pcParams: *mut DB_UPARAMS, prgParamInfo: *mut *mut DBPARAMINFO, ppNamesBuffer: *mut *mut OLECHAR) -> HRESULT;
-            fn MapParameterNames(&self, cParamNames: DB_UPARAMS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgParamNames: [LPCWSTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgParamOrdinals: [DB_LPARAMS; 0]) -> HRESULT;
+            fn MapParameterNames(&self, cParamNames: DB_UPARAMS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgParamNames: [PCWSTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgParamOrdinals: [DB_LPARAMS; 0]) -> HRESULT;
             fn SetParameterInfo(&self, cParams: DB_UPARAMS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgParamOrdinals: [DB_UPARAMS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgParamBindInfo: [DBPARAMBINDINFO; 0]) -> HRESULT;
         }
         #[guid(0x0c733a88_2a1c_11ce_ade5_00aa0044773d)]
@@ -1813,7 +1813,7 @@ mod Windows {
         }
         #[guid(0x0c733ab2_2a1c_11ce_ade5_00aa0044773d)]
         interface ICreateRow: IUnknown {
-            fn CreateRow(&self, #[opt] pUnkOuter: IUnknown, pwszURL: PCWSTR, dwBindURLFlags: DBBINDURLFLAG, rguid: *const GUID, riid: *const GUID, #[opt] pAuthenticate: IAuthenticate, #[in] #[out] #[opt] pImplSession: *mut DBIMPLICITSESSION, pdwBindStatus: *mut DBBINDURLSTATUS, ppwszNewURL: *mut LPOLESTR, #[iid_is] ppUnk: *mut *mut void) -> HRESULT;
+            fn CreateRow(&self, #[opt] pUnkOuter: IUnknown, pwszURL: PCWSTR, dwBindURLFlags: DBBINDURLFLAG, rguid: *const GUID, riid: *const GUID, #[opt] pAuthenticate: IAuthenticate, #[in] #[out] #[opt] pImplSession: *mut DBIMPLICITSESSION, pdwBindStatus: *mut DBBINDURLSTATUS, ppwszNewURL: *mut PWSTR, #[iid_is] ppUnk: *mut *mut void) -> HRESULT;
         }
         #[guid(0x0c733a96_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBAsynchNotify: IUnknown {
@@ -1824,7 +1824,7 @@ mod Windows {
         #[guid(0x0c733a95_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBAsynchStatus: IUnknown {
             fn Abort(&self, hChapter: HCHAPTER, eOperation: DBASYNCHOP) -> HRESULT;
-            fn GetStatus(&self, hChapter: HCHAPTER, eOperation: DBASYNCHOP, #[opt] pulProgress: *mut DBCOUNTITEM, #[opt] pulProgressMax: *mut DBCOUNTITEM, peAsynchPhase: *mut DBASYNCHPHASE, #[in] #[out] #[opt] ppwszStatusText: *mut LPOLESTR) -> HRESULT;
+            fn GetStatus(&self, hChapter: HCHAPTER, eOperation: DBASYNCHOP, #[opt] pulProgress: *mut DBCOUNTITEM, #[opt] pulProgressMax: *mut DBCOUNTITEM, peAsynchPhase: *mut DBASYNCHPHASE, #[in] #[out] #[opt] ppwszStatusText: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x0c733ab3_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBBinderProperties: IDBProperties {
@@ -1847,7 +1847,7 @@ mod Windows {
         }
         #[guid(0x0c733a89_2a1c_11ce_ade5_00aa0044773d)]
         interface IDBInfo: IUnknown {
-            fn GetKeywords(&self, ppwszKeywords: *mut LPOLESTR) -> HRESULT;
+            fn GetKeywords(&self, ppwszKeywords: *mut PWSTR) -> HRESULT;
             fn GetLiteralInfo(&self, cLiterals: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgLiterals: [DBLITERAL; 0], pcLiteralInfo: *mut u32, prgLiteralInfo: *mut *mut DBLITERALINFO, ppCharBuffer: *mut *mut OLECHAR) -> HRESULT;
         }
         #[guid(0x0c733a8b_2a1c_11ce_ade5_00aa0044773d)]
@@ -1890,7 +1890,7 @@ mod Windows {
         #[guid(0x0c733aaf_2a1c_11ce_ade5_00aa0044773d)]
         interface IGetRow: IUnknown {
             fn GetRowFromHROW(&self, pUnkOuter: IUnknown, hRow: HROW, riid: *const GUID, #[iid_is] ppUnk: *mut *mut void) -> HRESULT;
-            fn GetURLFromHROW(&self, hRow: HROW, ppwszURL: *mut LPOLESTR) -> HRESULT;
+            fn GetURLFromHROW(&self, hRow: HROW, ppwszURL: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x0c733aba_2a1c_11ce_ade5_00aa0044773d)]
         interface IGetSession: IUnknown {
@@ -1915,8 +1915,8 @@ mod Windows {
         }
         #[guid(0xa07cccd2_8148_11d0_87bb_00c04fc33942)]
         interface IMDFind: IUnknown {
-            fn FindCell(&self, ulStartingOrdinal: DBORDINAL, cMembers: DBCOUNTITEM, rgpwszMember: *const LPCOLESTR, pulCellOrdinal: *mut DBORDINAL) -> HRESULT;
-            fn FindTuple(&self, ulAxisIdentifier: u32, ulStartingOrdinal: DBORDINAL, cMembers: DBCOUNTITEM, rgpwszMember: *const LPCOLESTR, pulTupleOrdinal: *mut u32) -> HRESULT;
+            fn FindCell(&self, ulStartingOrdinal: DBORDINAL, cMembers: DBCOUNTITEM, rgpwszMember: *const PCWSTR, pulCellOrdinal: *mut DBORDINAL) -> HRESULT;
+            fn FindTuple(&self, ulAxisIdentifier: u32, ulStartingOrdinal: DBORDINAL, cMembers: DBCOUNTITEM, rgpwszMember: *const PCWSTR, pulTupleOrdinal: *mut u32) -> HRESULT;
         }
         #[guid(0x0c733aa0_2a1c_11ce_ade5_00aa0044773d)]
         interface IMDRangeRowset: IUnknown {
@@ -2070,9 +2070,9 @@ mod Windows {
         }
         #[guid(0x0c733ab0_2a1c_11ce_ade5_00aa0044773d)]
         interface IScopedOperations: IBindResource {
-            fn Copy(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgpwszSourceURLs: [LPCOLESTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszDestURLs: [LPCOLESTR; 0], dwCopyFlags: u32, #[opt] pAuthenticate: IAuthenticate, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] #[opt] rgpwszNewURLs: [LPOLESTR; 0], ppStringsBuffer: *mut *mut OLECHAR) -> HRESULT;
-            fn Move(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgpwszSourceURLs: [LPCOLESTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszDestURLs: [LPCOLESTR; 0], dwMoveFlags: u32, #[opt] pAuthenticate: IAuthenticate, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] #[opt] rgpwszNewURLs: [LPOLESTR; 0], ppStringsBuffer: *mut *mut OLECHAR) -> HRESULT;
-            fn Delete(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszURLs: [LPCOLESTR; 0], dwDeleteFlags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0]) -> HRESULT;
+            fn Copy(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgpwszSourceURLs: [PCWSTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszDestURLs: [PCWSTR; 0], dwCopyFlags: u32, #[opt] pAuthenticate: IAuthenticate, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] #[opt] rgpwszNewURLs: [PWSTR; 0], ppStringsBuffer: *mut *mut OLECHAR) -> HRESULT;
+            fn Move(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgpwszSourceURLs: [PCWSTR; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszDestURLs: [PCWSTR; 0], dwMoveFlags: u32, #[opt] pAuthenticate: IAuthenticate, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0], #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] #[opt] rgpwszNewURLs: [PWSTR; 0], ppStringsBuffer: *mut *mut OLECHAR) -> HRESULT;
+            fn Delete(&self, cRows: DBCOUNTITEM, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] rgpwszURLs: [PCWSTR; 0], dwDeleteFlags: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[out] rgdwStatus: [DBSTATUS; 0]) -> HRESULT;
             fn OpenRowset(&self, #[opt] pUnkOuter: IUnknown, #[opt] pTableID: *const DBID, #[opt] pIndexID: *const DBID, riid: *const GUID, cPropertySets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[in] #[out] rgPropertySets: [DBPROPSET; 0], #[opt] ppRowset: *mut IUnknown) -> HRESULT;
         }
         #[guid(0x0c733aa4_2a1c_11ce_ade5_00aa0044773d)]
@@ -2165,7 +2165,7 @@ mod Windows {
             cDimensions: DBCOUNTITEM,
             cCoordinates: DBCOUNTITEM,
             rgcColumns: *mut DBORDINAL,
-            rgpwszDimensionNames: *mut LPOLESTR,
+            rgpwszDimensionNames: *mut PWSTR,
         }
         #[packed(2)]
         #[arch(X86)]
@@ -2175,7 +2175,7 @@ mod Windows {
             cDimensions: DBCOUNTITEM,
             cCoordinates: DBCOUNTITEM,
             rgcColumns: *mut DBORDINAL,
-            rgpwszDimensionNames: *mut LPOLESTR,
+            rgpwszDimensionNames: *mut PWSTR,
         }
         const MDAXIS_CHAPTERS: u32 = 4;
         const MDAXIS_COLUMNS: u32 = 0;

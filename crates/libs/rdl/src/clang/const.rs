@@ -802,6 +802,13 @@ fn parse_named_cast(
         return scalar_value(&ty, raw, negate);
     }
 
+    // A cast to a string-pointer alias — `#define CAT_MEMBERINFO_STRUCT ((LPCSTR)2222)`,
+    // a resource named by ordinal — normalises to the canonical `PWSTR`/`PCWSTR`/`PSTR`/
+    // `PCSTR` spelling, matching the field/parameter normalization in `to_type` and the
+    // reference metadata. The redundant `LP*` alias definition is suppressed, so keeping
+    // the raw cast name here would leave the constant's type dangling.
+    let type_name = string_alias_canonical(type_name).unwrap_or(type_name);
+
     // Resolve the named type's namespace. In per-header mode the type carries no
     // clang cursor (the cast is token-based), so the global name → defining-header
     // map locates its partition (e.g. `ATOM` → `…Minwindef`); legacy mode uses the
@@ -886,6 +893,9 @@ fn parse_nested_cast(
     if fundamental_scalar(outer).is_some() {
         return None;
     }
+    // A string-pointer alias outer cast normalises to its canonical spelling, as in
+    // [`parse_named_cast`] — the `LP*` alias definition is suppressed.
+    let outer = string_alias_canonical(outer).unwrap_or(outer);
 
     let (digits, _suffix) = split_int_suffix(lit);
     let raw: u64 = parse_int_digits(digits)?;
@@ -900,7 +910,6 @@ fn parse_nested_cast(
         Box::new(inner_value),
     ))
 }
-
 /// Reads the innermost scalar cast of a nested handle constant into a faithful
 /// fixed-width [`metadata::Value`]. A fundamental scalar (`LONG`, `INT`, …)
 /// honours that type's width and signedness; a pointer-sized cast

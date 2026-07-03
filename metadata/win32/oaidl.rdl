@@ -197,7 +197,7 @@ mod Windows {
             fn SetAlignment(&self, cbAlignment: u16) -> HRESULT;
             fn SetSchema(&self, pStrSchema: PCWSTR) -> HRESULT;
             fn AddVarDesc(&self, index: u32, pVarDesc: *const VARDESC) -> HRESULT;
-            fn SetFuncAndParamNames(&self, index: u32, rgszNames: *const LPOLESTR, cNames: u32) -> HRESULT;
+            fn SetFuncAndParamNames(&self, index: u32, rgszNames: *const PWSTR, cNames: u32) -> HRESULT;
             fn SetVarName(&self, index: u32, szName: PCWSTR) -> HRESULT;
             fn SetTypeDescAlias(&self, pTDescAlias: *const TYPEDESC) -> HRESULT;
             fn DefineFuncAsDllEntry(&self, index: u32, szDllName: PCWSTR, szProcName: PCWSTR) -> HRESULT;
@@ -260,7 +260,7 @@ mod Windows {
         interface IDispatch: IUnknown {
             fn GetTypeInfoCount(&self, pctinfo: *mut u32) -> HRESULT;
             fn GetTypeInfo(&self, iTInfo: u32, lcid: LCID, ppTInfo: *mut ITypeInfo) -> HRESULT;
-            fn GetIDsOfNames(&self, riid: *const GUID, rgszNames: *const LPOLESTR, cNames: u32, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
+            fn GetIDsOfNames(&self, riid: *const GUID, rgszNames: *const PWSTR, cNames: u32, lcid: LCID, rgDispId: *mut DISPID) -> HRESULT;
             fn Invoke(&self, dispIdMember: DISPID, riid: *const GUID, lcid: LCID, wFlags: u16, pDispParams: *const DISPPARAMS, #[opt] pVarResult: *mut VARIANT, #[opt] pExcepInfo: *mut EXCEPINFO, #[opt] puArgErr: *mut u32) -> HRESULT;
         }
         #[guid(0x00020404_0000_0000_c000_000000000046)]
@@ -344,7 +344,7 @@ mod Windows {
             fn GetNames(&self, memid: MEMBERID, rgBstrNames: *mut BSTR, cMaxNames: u32, pcNames: *mut u32) -> HRESULT;
             fn GetRefTypeOfImplType(&self, index: u32, pRefType: *mut HREFTYPE) -> HRESULT;
             fn GetImplTypeFlags(&self, index: u32, pImplTypeFlags: *mut i32) -> HRESULT;
-            fn GetIDsOfNames(&self, rgszNames: *const LPOLESTR, cNames: u32, pMemId: *mut MEMBERID) -> HRESULT;
+            fn GetIDsOfNames(&self, rgszNames: *const PWSTR, cNames: u32, pMemId: *mut MEMBERID) -> HRESULT;
             fn Invoke(&self, pvInstance: *const void, memid: MEMBERID, wFlags: u16, #[in] #[out] pDispParams: *mut DISPPARAMS, pVarResult: *mut VARIANT, pExcepInfo: *mut EXCEPINFO, puArgErr: *mut u32) -> HRESULT;
             fn GetDocumentation(&self, memid: MEMBERID, pBstrName: *mut BSTR, pBstrDocString: *mut BSTR, pdwHelpContext: *mut u32, pBstrHelpFile: *mut BSTR) -> HRESULT;
             fn GetDllEntry(&self, memid: MEMBERID, invKind: INVOKEKIND, pBstrDllName: *mut BSTR, pBstrName: *mut BSTR, pwOrdinal: *mut u16) -> HRESULT;
@@ -563,7 +563,7 @@ mod Windows {
             dwReserved: u32,
             memidConstructor: MEMBERID,
             memidDestructor: MEMBERID,
-            lpstrSchema: LPOLESTR,
+            lpstrSchema: PWSTR,
             cbSizeInstance: u32,
             typekind: TYPEKIND,
             cFuncs: u16,
@@ -617,7 +617,7 @@ mod Windows {
         }
         struct VARDESC {
             memid: MEMBERID,
-            lpstrSchema: LPOLESTR,
+            lpstrSchema: PWSTR,
             Anonymous: union {
                 oInst: u32,
                 lpvarValue: *mut VARIANT,

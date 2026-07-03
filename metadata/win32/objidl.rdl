@@ -361,7 +361,7 @@ mod Windows {
             fn Inverse(&self, ppmk: *mut IMoniker) -> HRESULT;
             fn CommonPrefixWith(&self, pmkOther: IMoniker, ppmkPrefix: *mut IMoniker) -> HRESULT;
             fn RelativePathTo(&self, pmkOther: IMoniker, ppmkRelPath: *mut IMoniker) -> HRESULT;
-            fn GetDisplayName(&self, pbc: IBindCtx, pmkToLeft: IMoniker, ppszDisplayName: *mut LPOLESTR) -> HRESULT;
+            fn GetDisplayName(&self, pbc: IBindCtx, pmkToLeft: IMoniker, ppszDisplayName: *mut PWSTR) -> HRESULT;
             fn ParseDisplayName(&self, pbc: IBindCtx, pmkToLeft: IMoniker, pszDisplayName: PCWSTR, pchEaten: *mut u32, ppmkOut: *mut IMoniker) -> HRESULT;
             fn IsSystemMoniker(&self, pdwMksys: *mut u32) -> HRESULT;
         }
@@ -385,7 +385,7 @@ mod Windows {
             fn Load(&self, pszFileName: PCWSTR, dwMode: u32) -> HRESULT;
             fn Save(&self, pszFileName: PCWSTR, fRemember: BOOL) -> HRESULT;
             fn SaveCompleted(&self, pszFileName: PCWSTR) -> HRESULT;
-            fn GetCurFile(&self, ppszFileName: *mut LPOLESTR) -> HRESULT;
+            fn GetCurFile(&self, ppszFileName: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x0000010a_0000_0000_c000_000000000046)]
         interface IPersistStorage: IPersist {
@@ -443,8 +443,8 @@ mod Windows {
             fn CreateStream(&self, pwcsName: *const OLECHAR, grfMode: u32, reserved1: u32, reserved2: u32, ppstm: *mut IStream) -> HRESULT;
             fn OpenStream(&self, pwcsName: *const OLECHAR, #[Windows::Win32::Foundation::Metadata::Reserved] reserved1: *const void, grfMode: u32, reserved2: u32, ppstm: *mut IStream) -> HRESULT;
             fn CreateStorage(&self, pwcsName: *const OLECHAR, grfMode: u32, reserved1: u32, reserved2: u32, ppstg: *mut IStorage) -> HRESULT;
-            fn OpenStorage(&self, pwcsName: *const OLECHAR, pstgPriority: IStorage, grfMode: u32, snbExclude: *const LPOLESTR, reserved: u32, ppstg: *mut IStorage) -> HRESULT;
-            fn CopyTo(&self, ciidExclude: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgiidExclude: *const GUID, #[opt] snbExclude: *const LPOLESTR, pstgDest: IStorage) -> HRESULT;
+            fn OpenStorage(&self, pwcsName: *const OLECHAR, pstgPriority: IStorage, grfMode: u32, snbExclude: *const PWSTR, reserved: u32, ppstg: *mut IStorage) -> HRESULT;
+            fn CopyTo(&self, ciidExclude: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] rgiidExclude: *const GUID, #[opt] snbExclude: *const PWSTR, pstgDest: IStorage) -> HRESULT;
             fn MoveElementTo(&self, pwcsName: *const OLECHAR, pstgDest: IStorage, pwcsNewName: *const OLECHAR, grfFlags: u32) -> HRESULT;
             fn Commit(&self, grfCommitFlags: u32) -> HRESULT;
             fn Revert(&self) -> HRESULT;
@@ -558,7 +558,7 @@ mod Windows {
             SERVERCALL_REJECTED = 1,
             SERVERCALL_RETRYLATER = 2,
         }
-        type SNB = *mut LPOLESTR;
+        type SNB = *mut PWSTR;
         #[library("ole32.dll")]
         extern fn SNB_UserFree(param0: *mut u32, param1: *mut SNB);
         #[library("ole32.dll")]
@@ -627,7 +627,7 @@ mod Windows {
                 hMetaFilePict: HMETAFILEPICT,
                 hEnhMetaFile: HENHMETAFILE,
                 hGlobal: HGLOBAL,
-                lpszFileName: LPOLESTR,
+                lpszFileName: PWSTR,
                 pstm: IStream,
                 pstg: IStorage,
             },
@@ -650,7 +650,7 @@ mod Windows {
             hHEnhMetaFile: wireHENHMETAFILE,
             hGdiHandle: *mut GDI_OBJECT,
             hGlobal: wireHGLOBAL,
-            lpszFileName: LPOLESTR,
+            lpszFileName: PWSTR,
             pstm: *mut BYTE_BLOB,
             pstg: *mut BYTE_BLOB,
         }

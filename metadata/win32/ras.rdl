@@ -22,7 +22,7 @@ mod Windows {
             IKEV2_ID_PAYLOAD_TYPE_KEY_ID = 11,
             IKEV2_ID_PAYLOAD_TYPE_MAX = 12,
         }
-        extern fn ORASADFUNC(param_0: HWND, param_1: LPSTR, param_2: u32, param_3: LPDWORD) -> BOOL;
+        extern fn ORASADFUNC(param_0: HWND, param_1: PSTR, param_2: u32, param_3: LPDWORD) -> BOOL;
         extern fn PFNRASFREEBUFFER(pBufer: PBYTE) -> u32;
         extern fn PFNRASGETBUFFER(ppBuffer: *mut PBYTE, pdwSize: PDWORD) -> u32;
         extern fn PFNRASRECEIVEBUFFER(hPort: HANDLE, pBuffer: PBYTE, pdwSize: PDWORD, dwTimeOut: u32, hEvent: HANDLE) -> u32;
@@ -35,8 +35,8 @@ mod Windows {
         type PRAS_PROJECTION_INFO = *mut RAS_PROJECTION_INFO;
         type PRAS_STATS = *mut RAS_STATS;
         const RASADFLG_PositionDlg: u32 = 1;
-        extern fn RASADFUNCA(param_0: LPSTR, param_1: LPSTR, param_2: *mut tagRASADPARAMS, param_3: LPDWORD) -> BOOL;
-        extern fn RASADFUNCW(param_0: LPWSTR, param_1: LPWSTR, param_2: *mut tagRASADPARAMS, param_3: LPDWORD) -> BOOL;
+        extern fn RASADFUNCA(param_0: PSTR, param_1: PSTR, param_2: *mut tagRASADPARAMS, param_3: LPDWORD) -> BOOL;
+        extern fn RASADFUNCW(param_0: PWSTR, param_1: PWSTR, param_2: *mut tagRASADPARAMS, param_3: LPDWORD) -> BOOL;
         const RASADP_ConnectionQueryTimeout: u32 = 4;
         const RASADP_DisableConnectionQuery: u32 = 0;
         const RASADP_FailedConnectionTimeout: u32 = 3;
@@ -359,10 +359,10 @@ mod Windows {
         extern fn RasCreatePhonebookEntryA(param0: HWND, #[opt] param1: PCSTR) -> u32;
         #[library("RASAPI32.dll")]
         extern fn RasCreatePhonebookEntryW(param0: HWND, #[opt] param1: PCWSTR) -> u32;
-        extern fn RasCustomDeleteEntryNotifyFn(lpszPhonebook: LPCWSTR, lpszEntry: LPCWSTR, dwFlags: u32) -> u32;
-        extern fn RasCustomDialFn(hInstDll: HINSTANCE, lpRasDialExtensions: *mut tagRASDIALEXTENSIONS, lpszPhonebook: LPCWSTR, lpRasDialParams: *mut tagRASDIALPARAMSA, dwNotifierType: u32, lpvNotifier: *mut void, lphRasConn: *mut HRASCONN, dwFlags: u32) -> u32;
+        extern fn RasCustomDeleteEntryNotifyFn(lpszPhonebook: PCWSTR, lpszEntry: PCWSTR, dwFlags: u32) -> u32;
+        extern fn RasCustomDialFn(hInstDll: HINSTANCE, lpRasDialExtensions: *mut tagRASDIALEXTENSIONS, lpszPhonebook: PCWSTR, lpRasDialParams: *mut tagRASDIALPARAMSA, dwNotifierType: u32, lpvNotifier: *mut void, lphRasConn: *mut HRASCONN, dwFlags: u32) -> u32;
         extern fn RasCustomHangUpFn(hRasConn: HRASCONN) -> u32;
-        extern fn RasCustomScriptExecuteFn(hPort: HANDLE, lpszPhonebook: LPCWSTR, lpszEntryName: LPCWSTR, pfnRasGetBuffer: PFNRASGETBUFFER, pfnRasFreeBuffer: PFNRASFREEBUFFER, pfnRasSendBuffer: PFNRASSENDBUFFER, pfnRasReceiveBuffer: PFNRASRECEIVEBUFFER, pfnRasRetrieveBuffer: PFNRASRETRIEVEBUFFER, hWnd: HWND, pRasDialParams: *mut tagRASDIALPARAMSA, pvReserved: *mut void) -> u32;
+        extern fn RasCustomScriptExecuteFn(hPort: HANDLE, lpszPhonebook: PCWSTR, lpszEntryName: PCWSTR, pfnRasGetBuffer: PFNRASGETBUFFER, pfnRasFreeBuffer: PFNRASFREEBUFFER, pfnRasSendBuffer: PFNRASSENDBUFFER, pfnRasReceiveBuffer: PFNRASRECEIVEBUFFER, pfnRasRetrieveBuffer: PFNRASRETRIEVEBUFFER, hWnd: HWND, pRasDialParams: *mut tagRASDIALPARAMSA, pvReserved: *mut void) -> u32;
         #[library("RASAPI32.dll")]
         extern fn RasDeleteEntryA(#[opt] param0: PCSTR, param1: PCSTR) -> u32;
         #[library("RASAPI32.dll")]
@@ -380,9 +380,9 @@ mod Windows {
         #[library("RASAPI32.dll")]
         extern fn RasEditPhonebookEntryW(param0: HWND, #[opt] param1: PCWSTR, param2: PCWSTR) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasEnumAutodialAddressesA(lppRasAutodialAddresses: *mut LPSTR, #[in] #[out] lpdwcbRasAutodialAddresses: *mut u32, lpdwcRasAutodialAddresses: *mut u32) -> u32;
+        extern fn RasEnumAutodialAddressesA(lppRasAutodialAddresses: *mut PSTR, #[in] #[out] lpdwcbRasAutodialAddresses: *mut u32, lpdwcRasAutodialAddresses: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
-        extern fn RasEnumAutodialAddressesW(lppRasAutodialAddresses: *mut LPWSTR, #[in] #[out] lpdwcbRasAutodialAddresses: *mut u32, lpdwcRasAutodialAddresses: *mut u32) -> u32;
+        extern fn RasEnumAutodialAddressesW(lppRasAutodialAddresses: *mut PWSTR, #[in] #[out] lpdwcbRasAutodialAddresses: *mut u32, lpdwcRasAutodialAddresses: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
         extern fn RasEnumConnectionsA(#[in] #[out] #[opt] param0: *mut tagRASCONNA, #[in] #[out] param1: *mut u32, param2: *mut u32) -> u32;
         #[library("RASAPI32.dll")]
@@ -774,7 +774,7 @@ mod Windows {
             dwSubEntry: u32,
             dwCallbackId: usize,
             dwIfIndex: u32,
-            szEncPassword: LPSTR,
+            szEncPassword: PSTR,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
@@ -789,7 +789,7 @@ mod Windows {
             dwSubEntry: u32,
             dwCallbackId: usize,
             dwIfIndex: u32,
-            szEncPassword: LPSTR,
+            szEncPassword: PSTR,
         }
         #[arch(X86)]
         struct tagRASDIALPARAMSW {
@@ -803,7 +803,7 @@ mod Windows {
             dwSubEntry: u32,
             dwCallbackId: usize,
             dwIfIndex: u32,
-            szEncPassword: LPWSTR,
+            szEncPassword: PWSTR,
         }
         #[packed(4)]
         #[arch(X64 | Arm64)]
@@ -818,7 +818,7 @@ mod Windows {
             dwSubEntry: u32,
             dwCallbackId: usize,
             dwIfIndex: u32,
-            szEncPassword: LPWSTR,
+            szEncPassword: PWSTR,
         }
         #[arch(X86)]
         struct tagRASEAPINFO {

@@ -39,6 +39,19 @@ impl Typedef {
             return Ok(None);
         }
 
+        // A redundant string-pointer alias (`LPCWSTR`→`PCWSTR`, `LPWSTR`→`PWSTR`,
+        // `LPOLESTR`/`POLESTR`→`PWSTR`, ...) normalises to its canonical spelling at every
+        // reference (see [`string_alias_canonical`] / [`normalize_string_alias`] in
+        // `to_type`), so its `type LPCWSTR = *const u16` item is not emitted — matching the
+        // reference metadata, which carries only the four canonical wrappers and no `LP*`
+        // spellings. The canonical `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` themselves (where
+        // `canonical == name`) are the projection targets bindgen recognises and are kept.
+        if let Some(canonical) = string_alias_canonical(&name)
+            && canonical != name
+        {
+            return Ok(None);
+        }
+
         // A pure fixed-width portability alias (`DWORD` -> u32, `WORD` -> u16, ...) or a
         // pointer-sized ABI alias (`ULONG_PTR`/`SIZE_T` -> usize, `LONG_PTR` -> isize, ...)
         // is collapsed to its primitive at every reference (`to_type`), so the redundant

@@ -17,7 +17,7 @@ mod Windows {
         const AUTO_PROXY_FLAG_USER_SET: u32 = 1;
         struct AUTO_PROXY_SCRIPT_BUFFER {
             dwStructSize: u32,
-            lpszScriptBuffer: LPSTR,
+            lpszScriptBuffer: PSTR,
             dwScriptBufferSize: u32,
         }
         struct AutoProxyHelperFunctions {
@@ -604,9 +604,9 @@ mod Windows {
         #[library("WININET.dll")]
         extern fn HttpIsHostHstsEnabled(pcwszUrl: PCWSTR, pfIsHsts: *mut BOOL) -> u32;
         #[library("WININET.dll")]
-        extern fn HttpOpenRequestA(hConnect: HINTERNET, #[opt] lpszVerb: PCSTR, #[opt] lpszObjectName: PCSTR, #[opt] lpszVersion: PCSTR, #[opt] lpszReferrer: PCSTR, #[opt] lplpszAcceptTypes: *const LPCSTR, dwFlags: u32, #[opt] dwContext: usize) -> HINTERNET;
+        extern fn HttpOpenRequestA(hConnect: HINTERNET, #[opt] lpszVerb: PCSTR, #[opt] lpszObjectName: PCSTR, #[opt] lpszVersion: PCSTR, #[opt] lpszReferrer: PCSTR, #[opt] lplpszAcceptTypes: *const PCSTR, dwFlags: u32, #[opt] dwContext: usize) -> HINTERNET;
         #[library("WININET.dll")]
-        extern fn HttpOpenRequestW(hConnect: HINTERNET, #[opt] lpszVerb: PCWSTR, #[opt] lpszObjectName: PCWSTR, #[opt] lpszVersion: PCWSTR, #[opt] lpszReferrer: PCWSTR, #[opt] lplpszAcceptTypes: *const LPCWSTR, dwFlags: u32, #[opt] dwContext: usize) -> HINTERNET;
+        extern fn HttpOpenRequestW(hConnect: HINTERNET, #[opt] lpszVerb: PCWSTR, #[opt] lpszObjectName: PCWSTR, #[opt] lpszVersion: PCWSTR, #[opt] lpszReferrer: PCWSTR, #[opt] lplpszAcceptTypes: *const PCWSTR, dwFlags: u32, #[opt] dwContext: usize) -> HINTERNET;
         #[library("WININET.dll")]
         extern fn HttpQueryInfoA(hRequest: HINTERNET, dwInfoLevel: u32, lpBuffer: *mut void, #[in] #[out] lpdwBufferLength: *mut u32, #[in] #[out] #[opt] lpdwIndex: *mut u32) -> BOOL;
         #[library("WININET.dll")]
@@ -646,7 +646,7 @@ mod Windows {
         struct INTERNET_BUFFERSA {
             dwStructSize: u32,
             Next: *mut INTERNET_BUFFERSA,
-            lpcszHeader: LPCSTR,
+            lpcszHeader: PCSTR,
             dwHeadersLength: u32,
             dwHeadersTotal: u32,
             lpvBuffer: *mut void,
@@ -658,7 +658,7 @@ mod Windows {
         struct INTERNET_BUFFERSW {
             dwStructSize: u32,
             Next: *mut INTERNET_BUFFERSW,
-            lpcszHeader: LPCWSTR,
+            lpcszHeader: PCWSTR,
             dwHeadersLength: u32,
             dwHeadersTotal: u32,
             lpvBuffer: *mut void,
@@ -670,8 +670,8 @@ mod Windows {
         type INTERNET_CACHE_ENTRY_INFO = INTERNET_CACHE_ENTRY_INFOA;
         struct INTERNET_CACHE_ENTRY_INFOA {
             dwStructSize: u32,
-            lpszSourceUrlName: LPSTR,
-            lpszLocalFileName: LPSTR,
+            lpszSourceUrlName: PSTR,
+            lpszLocalFileName: PSTR,
             CacheEntryType: u32,
             dwUseCount: u32,
             dwHitRate: u32,
@@ -681,9 +681,9 @@ mod Windows {
             ExpireTime: FILETIME,
             LastAccessTime: FILETIME,
             LastSyncTime: FILETIME,
-            lpHeaderInfo: LPSTR,
+            lpHeaderInfo: PSTR,
             dwHeaderInfoSize: u32,
-            lpszFileExtension: LPSTR,
+            lpszFileExtension: PSTR,
             Anonymous: union {
                 dwReserved: u32,
                 dwExemptDelta: u32,
@@ -691,8 +691,8 @@ mod Windows {
         }
         struct INTERNET_CACHE_ENTRY_INFOW {
             dwStructSize: u32,
-            lpszSourceUrlName: LPWSTR,
-            lpszLocalFileName: LPWSTR,
+            lpszSourceUrlName: PWSTR,
+            lpszLocalFileName: PWSTR,
             CacheEntryType: u32,
             dwUseCount: u32,
             dwHitRate: u32,
@@ -702,9 +702,9 @@ mod Windows {
             ExpireTime: FILETIME,
             LastAccessTime: FILETIME,
             LastSyncTime: FILETIME,
-            lpHeaderInfo: LPWSTR,
+            lpHeaderInfo: PWSTR,
             dwHeaderInfoSize: u32,
-            lpszFileExtension: LPWSTR,
+            lpszFileExtension: PWSTR,
             Anonymous: union {
                 dwReserved: u32,
                 dwExemptDelta: u32,
@@ -1000,7 +1000,7 @@ mod Windows {
             dwOption: u32,
             Value: union {
                 dwValue: u32,
-                pszValue: LPSTR,
+                pszValue: PSTR,
                 ftValue: FILETIME,
             },
         }
@@ -1008,21 +1008,21 @@ mod Windows {
             dwOption: u32,
             Value: union {
                 dwValue: u32,
-                pszValue: LPWSTR,
+                pszValue: PWSTR,
                 ftValue: FILETIME,
             },
         }
         type INTERNET_PER_CONN_OPTION_LIST = INTERNET_PER_CONN_OPTION_LISTA;
         struct INTERNET_PER_CONN_OPTION_LISTA {
             dwSize: u32,
-            pszConnection: LPSTR,
+            pszConnection: PSTR,
             dwOptionCount: u32,
             dwOptionError: u32,
             pOptions: LPINTERNET_PER_CONN_OPTIONA,
         }
         struct INTERNET_PER_CONN_OPTION_LISTW {
             dwSize: u32,
-            pszConnection: LPWSTR,
+            pszConnection: PWSTR,
             dwOptionCount: u32,
             dwOptionError: u32,
             pOptions: LPINTERNET_PER_CONN_OPTIONW,
@@ -1351,7 +1351,7 @@ mod Windows {
             pszLocation: *const i8,
         }
         extern fn PFN_AUTH_NOTIFY(param_0: usize, param_1: u32, param_2: *mut void) -> u32;
-        extern fn PFN_DIAL_HANDLER(param_0: HWND, param_1: LPCSTR, param_2: u32, param_3: LPDWORD) -> u32;
+        extern fn PFN_DIAL_HANDLER(param_0: HWND, param_1: PCSTR, param_2: u32, param_3: LPDWORD) -> u32;
         const PRE_CONFIG_INTERNET_ACCESS: u32 = 0;
         const PRIVACY_TEMPLATE_ADVANCED: u32 = 101;
         const PRIVACY_TEMPLATE_CUSTOM: u32 = 100;
@@ -1430,19 +1430,19 @@ mod Windows {
         const URLHISTORY_CACHE_ENTRY: u32 = 2097152;
         struct URL_COMPONENTSA {
             dwStructSize: u32,
-            lpszScheme: LPSTR,
+            lpszScheme: PSTR,
             dwSchemeLength: u32,
             nScheme: INTERNET_SCHEME,
-            lpszHostName: LPSTR,
+            lpszHostName: PSTR,
             dwHostNameLength: u32,
             nPort: INTERNET_PORT,
-            lpszUserName: LPSTR,
+            lpszUserName: PSTR,
             dwUserNameLength: u32,
-            lpszPassword: LPSTR,
+            lpszPassword: PSTR,
             dwPasswordLength: u32,
-            lpszUrlPath: LPSTR,
+            lpszUrlPath: PSTR,
             dwUrlPathLength: u32,
-            lpszExtraInfo: LPSTR,
+            lpszExtraInfo: PSTR,
             dwExtraInfoLength: u32,
         }
         #[library("WININET.dll")]
@@ -1461,8 +1461,8 @@ mod Windows {
             WPAD_CACHE_DELETE_CURRENT = 0,
             WPAD_CACHE_DELETE_ALL = 1,
         }
-        extern fn pfnInternetDeInitializeAutoProxyDll(lpszMime: LPSTR, dwReserved: u32) -> BOOL;
-        extern fn pfnInternetGetProxyInfo(lpszUrl: LPCSTR, dwUrlLength: u32, lpszUrlHostName: LPSTR, dwUrlHostNameLength: u32, lplpszProxyHostName: *mut LPSTR, lpdwProxyHostNameLength: LPDWORD) -> BOOL;
-        extern fn pfnInternetInitializeAutoProxyDll(dwVersion: u32, lpszDownloadedTempFile: LPSTR, lpszMime: LPSTR, lpAutoProxyCallbacks: *mut AutoProxyHelperFunctions, lpAutoProxyScriptBuffer: LPAUTO_PROXY_SCRIPT_BUFFER) -> BOOL;
+        extern fn pfnInternetDeInitializeAutoProxyDll(lpszMime: PSTR, dwReserved: u32) -> BOOL;
+        extern fn pfnInternetGetProxyInfo(lpszUrl: PCSTR, dwUrlLength: u32, lpszUrlHostName: PSTR, dwUrlHostNameLength: u32, lplpszProxyHostName: *mut PSTR, lpdwProxyHostNameLength: LPDWORD) -> BOOL;
+        extern fn pfnInternetInitializeAutoProxyDll(dwVersion: u32, lpszDownloadedTempFile: PSTR, lpszMime: PSTR, lpAutoProxyCallbacks: *mut AutoProxyHelperFunctions, lpAutoProxyScriptBuffer: LPAUTO_PROXY_SCRIPT_BUFFER) -> BOOL;
     }
 }

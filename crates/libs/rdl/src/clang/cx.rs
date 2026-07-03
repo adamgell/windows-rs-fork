@@ -928,6 +928,16 @@ impl Type {
             CXType_Typedef => {
                 let decl = self.ty();
                 let name = decl.name();
+                // A string-pointer alias (`LPCWSTR`, `LPWSTR`, `LPOLESTR`, the `P*`/`PC*`
+                // spellings) normalises to its canonical `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR`
+                // at *every* site — field, return, or parameter — so bindgen's core string
+                // projection applies uniformly (an `LPCWSTR` field would otherwise become a
+                // raw `*const u16`, unlike an `LPCWSTR` parameter). SAL later re-selects the
+                // const variant for parameters. Universal like `guid_alias`/`void_pointer_alias`
+                // below, so it is resolved once here ahead of the mode split. See ledger #5.
+                if let Some(normalized) = normalize_string_alias(parser.namespace, &name) {
+                    return normalized;
+                }
                 if parser.header_root.is_some() {
                     // Flat namespace, fully faithful: a named typedef is *not*
                     // collapsed to its primitive but resolves to the single root
@@ -1361,6 +1371,35 @@ fn alias_policy(name: &str) -> Option<AliasPolicy> {
         "BSTR" => AliasPolicy::KeepNamed,
         _ => return None,
     })
+}
+
+/// The canonical `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` spelling a string-pointer *alias*
+/// normalises to, or `None` for anything that is not a collapsible string wrapper
+/// (`BSTR`, being [`AliasPolicy::KeepNamed`], and every non-string alias return `None`).
+///
+/// Const-ness follows the alias's own spelling — `LPCWSTR`/`PCWSTR`/`LPCOLESTR`
+/// denote the read-only `PCWSTR`; `LPWSTR`/`PWSTR`/`LPOLESTR` the writable `PWSTR`.
+/// A name that already *is* its canonical spelling (`PCWSTR`) maps to itself; callers
+/// use `canonical != name` to tell a redundant alias (`LPCWSTR`) apart from the four
+/// canonical wrappers that must be preserved. See ledger #5.
+pub(crate) fn string_alias_canonical(name: &str) -> Option<&'static str> {
+    match alias_policy(name) {
+        Some(AliasPolicy::String { canonical, .. }) => Some(canonical),
+        _ => None,
+    }
+}
+
+/// Normalise a string-pointer alias *reference* to its canonical `PWSTR`/`PCWSTR`/
+/// `PSTR`/`PCSTR` value type, or `None` to leave the type unchanged.
+///
+/// Applied at **every** reference site — parameter, struct field, or return — from
+/// [`Type::to_type`], so the whole corpus speaks the four canonical spellings that
+/// bindgen's core string projection recognises (`LPCWSTR` fields would otherwise
+/// degrade to a raw `*const u16`, unlike `LPCWSTR` parameters). SAL const-ness is
+/// re-applied for parameters afterwards ([`apply_sal_constness`]); the redundant
+/// alias *definitions* are suppressed in `typedef.rs` via [`string_alias_canonical`].
+fn normalize_string_alias(namespace: &str, name: &str) -> Option<metadata::Type> {
+    string_alias_canonical(name).map(|canonical| metadata::Type::value_named(namespace, canonical))
 }
 
 /// Collapse an `LP*`/`P*` *pointer* typedef parameter (`LPDWORD`, `PHKEY`,

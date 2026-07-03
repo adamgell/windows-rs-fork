@@ -31,9 +31,9 @@ mod Windows {
             fn SetGroupingParam(&self, rguidClass: *const GUID) -> HRESULT;
             fn GetGroupingParam(&self, pguidClass: *mut GUID) -> HRESULT;
             fn SetDisplayName(&self, pszName: PCWSTR) -> HRESULT;
-            fn GetDisplayName(&self, pszName: *mut LPWSTR) -> HRESULT;
+            fn GetDisplayName(&self, pszName: *mut PWSTR) -> HRESULT;
             fn SetIconPath(&self, pszPath: PCWSTR) -> HRESULT;
-            fn GetIconPath(&self, pszPath: *mut LPWSTR) -> HRESULT;
+            fn GetIconPath(&self, pszPath: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x76b1bbdb_4ec8_4f36_b106_70a9316df593)]
         interface IMFAudioStreamVolume: IUnknown {
@@ -155,7 +155,7 @@ mod Windows {
         #[guid(0xd3c4ef59_49ce_4381_9071_d5bcd044c770)]
         interface IMFContentEnabler: IUnknown {
             fn GetEnableType(&self, pType: *mut GUID) -> HRESULT;
-            fn GetEnableURL(&self, ppwszURL: *mut LPWSTR, pcchURL: *mut u32, #[in] #[out] pTrustStatus: *mut MF_URL_TRUST_STATUS) -> HRESULT;
+            fn GetEnableURL(&self, ppwszURL: *mut PWSTR, pcchURL: *mut u32, #[in] #[out] pTrustStatus: *mut MF_URL_TRUST_STATUS) -> HRESULT;
             fn GetEnableData(&self, ppbData: *mut *mut u8, pcbData: *mut u32) -> HRESULT;
             fn IsAutomaticSupported(&self, pfAutomatic: *mut BOOL) -> HRESULT;
             fn AutomaticEnable(&self) -> HRESULT;
@@ -245,8 +245,8 @@ mod Windows {
             fn EndReceiveResponse(&self, pResult: IMFAsyncResult) -> HRESULT;
             fn BeginReadPayload(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pb: *mut u8, cb: u32, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
             fn EndReadPayload(&self, pResult: IMFAsyncResult, pqwOffset: *mut u64, pcbRead: *mut u32) -> HRESULT;
-            fn QueryHeader(&self, szHeaderName: PCWSTR, dwIndex: u32, ppszHeaderValue: *mut LPWSTR) -> HRESULT;
-            fn GetURL(&self, ppszURL: *mut LPWSTR) -> HRESULT;
+            fn QueryHeader(&self, szHeaderName: PCWSTR, dwIndex: u32, ppszHeaderValue: *mut PWSTR) -> HRESULT;
+            fn GetURL(&self, ppszURL: *mut PWSTR) -> HRESULT;
             fn HasNullSourceOrigin(&self, pfNullSourceOrigin: *mut BOOL) -> HRESULT;
             fn GetTimeSeekResult(&self, pqwStartTime: *mut u64, pqwStopTime: *mut u64, pqwDuration: *mut u64) -> HRESULT;
             fn GetHttpStatus(&self, pdwHttpStatus: *mut u32) -> HRESULT;
@@ -361,7 +361,7 @@ mod Windows {
         #[guid(0xf88cfb8c_ef16_4991_b450_cb8c69e51704)]
         interface IMFMetadata: IUnknown {
             fn SetLanguage(&self, pwszRFC1766: PCWSTR) -> HRESULT;
-            fn GetLanguage(&self, ppwszRFC1766: *mut LPWSTR) -> HRESULT;
+            fn GetLanguage(&self, ppwszRFC1766: *mut PWSTR) -> HRESULT;
             fn GetAllLanguages(&self, ppvLanguages: *mut PROPVARIANT) -> HRESULT;
             fn SetProperty(&self, pwszName: PCWSTR, ppvValue: *const PROPVARIANT) -> HRESULT;
             fn GetProperty(&self, pwszName: PCWSTR, ppvValue: *mut PROPVARIANT) -> HRESULT;
@@ -395,7 +395,7 @@ mod Windows {
         #[guid(0xbc2b7d44_a72d_49d5_8376_1480dee58b22)]
         interface IMFNetCrossOriginSupport: IUnknown {
             fn GetCrossOriginPolicy(&self, pPolicy: *mut MF_CROSS_ORIGIN_POLICY) -> HRESULT;
-            fn GetSourceOrigin(&self, wszSourceOrigin: *mut LPWSTR) -> HRESULT;
+            fn GetSourceOrigin(&self, wszSourceOrigin: *mut PWSTR) -> HRESULT;
             fn IsSameOrigin(&self, wszURL: PCWSTR, pfIsSameOrigin: *mut BOOL) -> HRESULT;
         }
         #[guid(0xe9cd0383_a268_4bb4_82de_658d53574d41)]
@@ -570,7 +570,7 @@ mod Windows {
             fn GetStyleCount(&self, pdwCount: *mut u32) -> HRESULT;
             fn GetStyles(&self, pPropVarStyleArray: *mut PROPVARIANT) -> HRESULT;
             fn SetSelectedStyle(&self, pwszStyle: PCWSTR) -> HRESULT;
-            fn GetSelectedStyle(&self, ppwszStyle: *mut LPWSTR) -> HRESULT;
+            fn GetSelectedStyle(&self, ppwszStyle: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x61f7d887_1230_4a8b_aeba_8ad434d1a64d)]
         interface IMFSSLCertificateManager: IUnknown {
@@ -1168,7 +1168,7 @@ mod Windows {
             CameraModel: MFCameraIntrinsic_CameraModel,
         }
         #[library("MF.dll")]
-        extern fn MFGetLocalId(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] verifier: *const u8, size: u32, id: *mut LPWSTR) -> HRESULT;
+        extern fn MFGetLocalId(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] verifier: *const u8, size: u32, id: *mut PWSTR) -> HRESULT;
         #[library("MF.dll")]
         extern fn MFGetService(punkObject: IUnknown, guidService: *const GUID, riid: *const GUID, ppvObject: *mut *mut void) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -1285,10 +1285,10 @@ mod Windows {
             hrOp: HRESULT,
             fAllowLoggedOnUser: BOOL,
             fClearTextPackage: BOOL,
-            pszUrl: LPCWSTR,
-            pszSite: LPCWSTR,
-            pszRealm: LPCWSTR,
-            pszPackage: LPCWSTR,
+            pszUrl: PCWSTR,
+            pszSite: PCWSTR,
+            pszRealm: PCWSTR,
+            pszPackage: PCWSTR,
             nRetries: i32,
         }
         #[repr(i32)]
@@ -1435,7 +1435,7 @@ mod Windows {
             clsid: GUID,
             guidCategory: GUID,
             uiFlags: u32,
-            pszName: LPCWSTR,
+            pszName: PCWSTR,
             cInTypes: u32,
             pInTypes: *mut MFT_REGISTER_TYPE_INFO,
             cOutTypes: u32,

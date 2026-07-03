@@ -2,26 +2,26 @@
 mod Windows {
     mod Win32 {
         struct DOMAIN_CONTROLLER_INFOA {
-            DomainControllerName: LPSTR,
-            DomainControllerAddress: LPSTR,
+            DomainControllerName: PSTR,
+            DomainControllerAddress: PSTR,
             DomainControllerAddressType: u32,
             DomainGuid: GUID,
-            DomainName: LPSTR,
-            DnsForestName: LPSTR,
+            DomainName: PSTR,
+            DnsForestName: PSTR,
             Flags: u32,
-            DcSiteName: LPSTR,
-            ClientSiteName: LPSTR,
+            DcSiteName: PSTR,
+            ClientSiteName: PSTR,
         }
         struct DOMAIN_CONTROLLER_INFOW {
-            DomainControllerName: LPWSTR,
-            DomainControllerAddress: LPWSTR,
+            DomainControllerName: PWSTR,
+            DomainControllerAddress: PWSTR,
             DomainControllerAddressType: u32,
             DomainGuid: GUID,
-            DomainName: LPWSTR,
-            DnsForestName: LPWSTR,
+            DomainName: PWSTR,
+            DnsForestName: PWSTR,
             Flags: u32,
-            DcSiteName: LPWSTR,
-            ClientSiteName: LPWSTR,
+            DcSiteName: PWSTR,
+            ClientSiteName: PWSTR,
         }
         const DSGETDC_VALID_FLAGS: i32 = -1006632975;
         const DS_AVOID_SELF: u32 = 16384;
@@ -45,8 +45,8 @@ mod Windows {
         const DS_DOMAIN_PRIMARY: u32 = 8;
         const DS_DOMAIN_TREE_ROOT: u32 = 4;
         struct DS_DOMAIN_TRUSTSA {
-            NetbiosDomainName: LPSTR,
-            DnsDomainName: LPSTR,
+            NetbiosDomainName: PSTR,
+            DnsDomainName: PSTR,
             Flags: u32,
             ParentIndex: u32,
             TrustType: u32,
@@ -55,8 +55,8 @@ mod Windows {
             DomainGuid: GUID,
         }
         struct DS_DOMAIN_TRUSTSW {
-            NetbiosDomainName: LPWSTR,
-            DnsDomainName: LPWSTR,
+            NetbiosDomainName: PWSTR,
+            DnsDomainName: PWSTR,
             Flags: u32,
             ParentIndex: u32,
             TrustType: u32,
@@ -108,13 +108,13 @@ mod Windows {
         const DS_WRITABLE_REQUIRED: u32 = 4096;
         const DS_WS_FLAG: u32 = 8192;
         #[library("NETAPI32.dll")]
-        extern fn DsAddressToSiteNamesA(#[opt] ComputerName: PCSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut LPSTR) -> u32;
+        extern fn DsAddressToSiteNamesA(#[opt] ComputerName: PCSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut PSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsAddressToSiteNamesExA(#[opt] ComputerName: PCSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut LPSTR, SubnetNames: *mut *mut LPSTR) -> u32;
+        extern fn DsAddressToSiteNamesExA(#[opt] ComputerName: PCSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut PSTR, SubnetNames: *mut *mut PSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsAddressToSiteNamesExW(#[opt] ComputerName: PCWSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut LPWSTR, SubnetNames: *mut *mut LPWSTR) -> u32;
+        extern fn DsAddressToSiteNamesExW(#[opt] ComputerName: PCWSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut PWSTR, SubnetNames: *mut *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsAddressToSiteNamesW(#[opt] ComputerName: PCWSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut LPWSTR) -> u32;
+        extern fn DsAddressToSiteNamesW(#[opt] ComputerName: PCWSTR, EntryCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] SocketAddresses: *const SOCKET_ADDRESS, SiteNames: *mut *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn DsDeregisterDnsHostRecordsA(#[opt] ServerName: PCSTR, #[opt] DnsDomainName: PCSTR, #[opt] DomainGuid: *const GUID, #[opt] DsaGuid: *const GUID, DnsHostName: PCSTR) -> u32;
         #[library("NETAPI32.dll")]
@@ -130,23 +130,23 @@ mod Windows {
         #[library("NETAPI32.dll")]
         extern fn DsGetDcNameW(#[opt] ComputerName: PCWSTR, #[opt] DomainName: PCWSTR, #[opt] DomainGuid: *const GUID, #[opt] SiteName: PCWSTR, Flags: u32, DomainControllerInfo: *mut PDOMAIN_CONTROLLER_INFOW) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsGetDcNextA(GetDcContextHandle: HANDLE, #[opt] SockAddressCount: *mut u32, SockAddresses: *mut LPSOCKET_ADDRESS, DnsHostName: *mut LPSTR) -> u32;
+        extern fn DsGetDcNextA(GetDcContextHandle: HANDLE, #[opt] SockAddressCount: *mut u32, SockAddresses: *mut LPSOCKET_ADDRESS, DnsHostName: *mut PSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsGetDcNextW(GetDcContextHandle: HANDLE, #[opt] SockAddressCount: *mut u32, SockAddresses: *mut LPSOCKET_ADDRESS, DnsHostName: *mut LPWSTR) -> u32;
+        extern fn DsGetDcNextW(GetDcContextHandle: HANDLE, #[opt] SockAddressCount: *mut u32, SockAddresses: *mut LPSOCKET_ADDRESS, DnsHostName: *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn DsGetDcOpenA(DnsName: PCSTR, OptionFlags: u32, #[opt] SiteName: PCSTR, #[opt] DomainGuid: *const GUID, #[opt] DnsForestName: PCSTR, DcFlags: u32, RetGetDcContext: *mut HANDLE) -> u32;
         #[library("NETAPI32.dll")]
         extern fn DsGetDcOpenW(DnsName: PCWSTR, OptionFlags: u32, #[opt] SiteName: PCWSTR, #[opt] DomainGuid: *const GUID, #[opt] DnsForestName: PCWSTR, DcFlags: u32, RetGetDcContext: *mut HANDLE) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsGetDcSiteCoverageA(#[opt] ServerName: PCSTR, EntryCount: *mut u32, SiteNames: *mut *mut LPSTR) -> u32;
+        extern fn DsGetDcSiteCoverageA(#[opt] ServerName: PCSTR, EntryCount: *mut u32, SiteNames: *mut *mut PSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsGetDcSiteCoverageW(#[opt] ServerName: PCWSTR, EntryCount: *mut u32, SiteNames: *mut *mut LPWSTR) -> u32;
+        extern fn DsGetDcSiteCoverageW(#[opt] ServerName: PCWSTR, EntryCount: *mut u32, SiteNames: *mut *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn DsGetForestTrustInformationW(#[opt] ServerName: PCWSTR, #[opt] TrustedDomainName: PCWSTR, Flags: u32, ForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsGetSiteNameA(#[opt] ComputerName: PCSTR, SiteName: *mut LPSTR) -> u32;
+        extern fn DsGetSiteNameA(#[opt] ComputerName: PCSTR, SiteName: *mut PSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn DsGetSiteNameW(#[opt] ComputerName: PCWSTR, SiteName: *mut LPWSTR) -> u32;
+        extern fn DsGetSiteNameW(#[opt] ComputerName: PCWSTR, SiteName: *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn DsMergeForestTrustInformationW(DomainName: PCWSTR, NewForestTrustInfo: *const LSA_FOREST_TRUST_INFORMATION, #[opt] OldForestTrustInfo: *const LSA_FOREST_TRUST_INFORMATION, MergedForestTrustInfo: *mut PLSA_FOREST_TRUST_INFORMATION) -> u32;
         #[library("NETAPI32.dll")]

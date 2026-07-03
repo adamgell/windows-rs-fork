@@ -47,18 +47,18 @@ mod Windows {
             fn Initialize(&self, pSchemaProvider: ISchemaProvider) -> HRESULT;
             fn RecognizeNamedEntities(&self, pszInputString: PCWSTR, lcidUserLocale: LCID, pTokenCollection: ITokenCollection, #[in] #[out] pNamedEntities: INamedEntityCollector) -> HRESULT;
             fn GenerateForLeaf(&self, pConditionFactory: IConditionFactory, pszPropertyName: PCWSTR, cop: CONDITION_OPERATION, pszValueType: PCWSTR, pszValue: PCWSTR, pszValue2: PCWSTR, pPropertyNameTerm: IRichChunk, pOperationTerm: IRichChunk, pValueTerm: IRichChunk, automaticWildcard: BOOL, pNoStringQuery: *mut BOOL, #[retval] ppQueryExpression: *mut ICondition) -> HRESULT;
-            fn DefaultPhrase(&self, pszValueType: PCWSTR, ppropvar: *const PROPVARIANT, fUseEnglish: BOOL, #[retval] ppszPhrase: *mut LPWSTR) -> HRESULT;
+            fn DefaultPhrase(&self, pszValueType: PCWSTR, ppropvar: *const PROPVARIANT, fUseEnglish: BOOL, #[retval] ppszPhrase: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x24264891_e80b_4fd3_b7ce_4ff2fae8931f)]
         interface IEntity: IUnknown {
-            fn Name(&self, #[retval] ppszName: *mut LPWSTR) -> HRESULT;
+            fn Name(&self, #[retval] ppszName: *mut PWSTR) -> HRESULT;
             fn Base(&self, #[retval] pBaseEntity: *mut IEntity) -> HRESULT;
             fn Relationships(&self, riid: *const GUID, #[iid_is] #[retval] pRelationships: *mut *mut void) -> HRESULT;
             fn GetRelationship(&self, pszRelationName: PCWSTR, #[retval] pRelationship: *mut IRelationship) -> HRESULT;
             fn MetaData(&self, riid: *const GUID, #[iid_is] #[retval] pMetaData: *mut *mut void) -> HRESULT;
             fn NamedEntities(&self, riid: *const GUID, #[iid_is] #[retval] pNamedEntities: *mut *mut void) -> HRESULT;
             fn GetNamedEntity(&self, pszValue: PCWSTR, #[retval] ppNamedEntity: *mut INamedEntity) -> HRESULT;
-            fn DefaultPhrase(&self, #[retval] ppszPhrase: *mut LPWSTR) -> HRESULT;
+            fn DefaultPhrase(&self, #[retval] ppszPhrase: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x6bf0a714_3c18_430b_8b5d_83b1c234d3db)]
         interface IInterval: IUnknown {
@@ -66,7 +66,7 @@ mod Windows {
         }
         #[guid(0x780102b0_c43b_4876_bc7b_5e9ba5c88794)]
         interface IMetaData: IUnknown {
-            fn GetData(&self, ppszKey: *mut LPWSTR, ppszValue: *mut LPWSTR) -> HRESULT;
+            fn GetData(&self, ppszKey: *mut PWSTR, ppszValue: *mut PWSTR) -> HRESULT;
         }
         #[repr(i32)]
         enum INTERVAL_LIMIT_KIND {
@@ -77,8 +77,8 @@ mod Windows {
         }
         #[guid(0xabdbd0b1_7d54_49fb_ab5c_bff4130004cd)]
         interface INamedEntity: IUnknown {
-            fn GetValue(&self, #[retval] ppszValue: *mut LPWSTR) -> HRESULT;
-            fn DefaultPhrase(&self, #[retval] ppszPhrase: *mut LPWSTR) -> HRESULT;
+            fn GetValue(&self, #[retval] ppszValue: *mut PWSTR) -> HRESULT;
+            fn DefaultPhrase(&self, #[retval] ppszPhrase: *mut PWSTR) -> HRESULT;
         }
         #[guid(0xaf2440f6_8afc_47d0_9a7f_396a0acfb43d)]
         interface INamedEntityCollector: IUnknown {
@@ -91,9 +91,9 @@ mod Windows {
             fn GetOption(&self, option: STRUCTURED_QUERY_SINGLE_OPTION, #[retval] pOptionValue: *mut PROPVARIANT) -> HRESULT;
             fn SetMultiOption(&self, option: STRUCTURED_QUERY_MULTIOPTION, pszOptionKey: PCWSTR, pOptionValue: *const PROPVARIANT) -> HRESULT;
             fn GetSchemaProvider(&self, #[retval] ppSchemaProvider: *mut ISchemaProvider) -> HRESULT;
-            fn RestateToString(&self, pCondition: ICondition, fUseEnglish: BOOL, ppszQueryString: *mut LPWSTR) -> HRESULT;
+            fn RestateToString(&self, pCondition: ICondition, fUseEnglish: BOOL, ppszQueryString: *mut PWSTR) -> HRESULT;
             fn ParsePropertyValue(&self, pszPropertyName: PCWSTR, pszInputString: PCWSTR, #[retval] ppSolution: *mut IQuerySolution) -> HRESULT;
-            fn RestatePropertyValueToString(&self, pCondition: ICondition, fUseEnglish: BOOL, ppszPropertyName: *mut LPWSTR, ppszQueryString: *mut LPWSTR) -> HRESULT;
+            fn RestatePropertyValueToString(&self, pCondition: ICondition, fUseEnglish: BOOL, ppszPropertyName: *mut PWSTR, ppszQueryString: *mut PWSTR) -> HRESULT;
         }
         #[guid(0xa879e3c4_af77_44fb_8f37_ebd1487cf920)]
         interface IQueryParserManager: IUnknown {
@@ -105,19 +105,19 @@ mod Windows {
         interface IQuerySolution: IConditionFactory {
             fn GetQuery(&self, #[opt] ppQueryNode: *mut ICondition, #[opt] ppMainType: *mut IEntity) -> HRESULT;
             fn GetErrors(&self, riid: *const GUID, #[iid_is] #[retval] ppParseErrors: *mut *mut void) -> HRESULT;
-            fn GetLexicalData(&self, ppszInputString: *mut LPWSTR, #[opt] ppTokens: *mut ITokenCollection, #[opt] plcid: *mut LCID, #[opt] ppWordBreaker: *mut IUnknown) -> HRESULT;
+            fn GetLexicalData(&self, ppszInputString: *mut PWSTR, #[opt] ppTokens: *mut ITokenCollection, #[opt] plcid: *mut LCID, #[opt] ppWordBreaker: *mut IUnknown) -> HRESULT;
         }
         #[guid(0x2769280b_5108_498c_9c7f_a51239b63147)]
         interface IRelationship: IUnknown {
-            fn Name(&self, #[retval] ppszName: *mut LPWSTR) -> HRESULT;
+            fn Name(&self, #[retval] ppszName: *mut PWSTR) -> HRESULT;
             fn IsReal(&self, #[retval] pIsReal: *mut BOOL) -> HRESULT;
             fn Destination(&self, #[retval] pDestinationEntity: *mut IEntity) -> HRESULT;
             fn MetaData(&self, riid: *const GUID, #[iid_is] #[retval] pMetaData: *mut *mut void) -> HRESULT;
-            fn DefaultPhrase(&self, #[retval] ppszPhrase: *mut LPWSTR) -> HRESULT;
+            fn DefaultPhrase(&self, #[retval] ppszPhrase: *mut PWSTR) -> HRESULT;
         }
         #[guid(0xca3fdca2_bfbe_4eed_90d7_0caef0a1bda1)]
         interface ISchemaLocalizerSupport: IUnknown {
-            fn Localize(&self, pszGlobalString: PCWSTR, #[retval] ppszLocalString: *mut LPWSTR) -> HRESULT;
+            fn Localize(&self, pszGlobalString: PCWSTR, #[retval] ppszLocalString: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x8cf89bcb_394c_49b2_ae28_a59dd4ed7f68)]
         interface ISchemaProvider: IUnknown {
@@ -127,12 +127,12 @@ mod Windows {
             fn MetaData(&self, riid: *const GUID, #[iid_is] #[retval] pMetaData: *mut *mut void) -> HRESULT;
             fn Localize(&self, lcid: LCID, pSchemaLocalizerSupport: ISchemaLocalizerSupport) -> HRESULT;
             fn SaveBinary(&self, pszSchemaBinaryPath: PCWSTR) -> HRESULT;
-            fn LookupAuthoredNamedEntity(&self, pEntity: IEntity, pszInputString: PCWSTR, pTokenCollection: ITokenCollection, cTokensBegin: u32, pcTokensLength: *mut u32, ppszValue: *mut LPWSTR) -> HRESULT;
+            fn LookupAuthoredNamedEntity(&self, pEntity: IEntity, pszInputString: PCWSTR, pTokenCollection: ITokenCollection, cTokensBegin: u32, pcTokensLength: *mut u32, ppszValue: *mut PWSTR) -> HRESULT;
         }
         #[guid(0x22d8b4f2_f577_4adb_a335_c2ae88416fab)]
         interface ITokenCollection: IUnknown {
             fn NumberOfTokens(&self, pCount: *mut u32) -> HRESULT;
-            fn GetToken(&self, i: u32, #[opt] pBegin: *mut u32, #[opt] pLength: *mut u32, ppsz: *mut LPWSTR) -> HRESULT;
+            fn GetToken(&self, i: u32, #[opt] pBegin: *mut u32, #[opt] pLength: *mut u32, ppsz: *mut PWSTR) -> HRESULT;
         }
         const Interval: GUID = 0xd957171f_4bf9_4de2_bcd5_c70a7ca55836;
         const LeafCondition: GUID = 0x52f15c89_5a17_48e1_bbcd_46a3f89c7cc2;

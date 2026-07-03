@@ -11,10 +11,10 @@ pub type LPHANDLER_FUNCTION_EX = Option<
     ) -> u32,
 >;
 pub type LPSERVICE_MAIN_FUNCTIONW =
-    Option<unsafe extern "system" fn(dwnumservicesargs: u32, lpserviceargvectors: *mut LPWSTR)>;
-pub type LPWSTR = *mut u16;
+    Option<unsafe extern "system" fn(dwnumservicesargs: u32, lpserviceargvectors: *mut PWSTR)>;
 pub const NO_ERROR: u32 = 0;
 pub type PCWSTR = *const u16;
+pub type PWSTR = *mut u16;
 pub const SERVICE_ACCEPT_PAUSE_CONTINUE: u32 = 2;
 pub const SERVICE_ACCEPT_SHUTDOWN: u32 = 4;
 pub const SERVICE_ACCEPT_STOP: u32 = 1;
@@ -44,7 +44,7 @@ pub const SERVICE_STOP_PENDING: u32 = 3;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct SERVICE_TABLE_ENTRYW {
-    pub lpServiceName: LPWSTR,
+    pub lpServiceName: PWSTR,
     pub lpServiceProc: LPSERVICE_MAIN_FUNCTIONW,
 }
 impl Default for SERVICE_TABLE_ENTRYW {

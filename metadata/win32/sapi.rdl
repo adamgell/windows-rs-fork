@@ -527,15 +527,15 @@ mod Windows {
             fn SetData(&self, pszValueName: PCWSTR, cbData: u32, pData: *const u8) -> HRESULT;
             fn GetData(&self, pszValueName: PCWSTR, pcbData: *const u32, pData: *mut u8) -> HRESULT;
             fn SetStringValue(&self, #[opt] pszValueName: PCWSTR, pszValue: PCWSTR) -> HRESULT;
-            fn GetStringValue(&self, #[opt] pszValueName: PCWSTR, ppszValue: *mut LPWSTR) -> HRESULT;
+            fn GetStringValue(&self, #[opt] pszValueName: PCWSTR, ppszValue: *mut PWSTR) -> HRESULT;
             fn SetDWORD(&self, pszValueName: PCWSTR, dwValue: u32) -> HRESULT;
             fn GetDWORD(&self, pszValueName: PCWSTR, pdwValue: *mut u32) -> HRESULT;
             fn OpenKey(&self, pszSubKeyName: PCWSTR, ppSubKey: *mut ISpDataKey) -> HRESULT;
             fn CreateKey(&self, pszSubKey: PCWSTR, ppSubKey: *mut ISpDataKey) -> HRESULT;
             fn DeleteKey(&self, pszSubKey: PCWSTR) -> HRESULT;
             fn DeleteValue(&self, pszValueName: PCWSTR) -> HRESULT;
-            fn EnumKeys(&self, Index: u32, ppszSubKeyName: *mut LPWSTR) -> HRESULT;
-            fn EnumValues(&self, Index: u32, ppszValueName: *mut LPWSTR) -> HRESULT;
+            fn EnumKeys(&self, Index: u32, ppszSubKeyName: *mut PWSTR) -> HRESULT;
+            fn EnumValues(&self, Index: u32, ppszValueName: *mut PWSTR) -> HRESULT;
         }
         #[guid(0xc8d7c7e2_0dde_44b7_afe3_b0c991fbeb5e)]
         interface ISpDisplayAlternates: IUnknown {
@@ -625,10 +625,10 @@ mod Windows {
         #[guid(0x14056589_e16c_11d2_bb90_00c04f8ee6c0)]
         interface ISpObjectToken: ISpDataKey {
             fn SetId(&self, #[opt] pszCategoryId: PCWSTR, pszTokenId: PCWSTR, fCreateIfNotExist: BOOL) -> HRESULT;
-            fn GetId(&self, ppszCoMemTokenId: *mut LPWSTR) -> HRESULT;
+            fn GetId(&self, ppszCoMemTokenId: *mut PWSTR) -> HRESULT;
             fn GetCategory(&self, ppTokenCategory: *mut ISpObjectTokenCategory) -> HRESULT;
             fn CreateInstance(&self, pUnkOuter: IUnknown, dwClsContext: u32, riid: *const GUID, #[iid_is] ppvObject: *mut *mut void) -> HRESULT;
-            fn GetStorageFileName(&self, clsidCaller: *const GUID, pszValueName: PCWSTR, #[opt] pszFileNameSpecifier: PCWSTR, nFolder: u32, ppszFilePath: *mut LPWSTR) -> HRESULT;
+            fn GetStorageFileName(&self, clsidCaller: *const GUID, pszValueName: PCWSTR, #[opt] pszFileNameSpecifier: PCWSTR, nFolder: u32, ppszFilePath: *mut PWSTR) -> HRESULT;
             fn RemoveStorageFileName(&self, clsidCaller: *const GUID, pszKeyName: PCWSTR, fDeleteFile: BOOL) -> HRESULT;
             fn Remove(&self, #[opt] pclsidCaller: *const GUID) -> HRESULT;
             fn IsUISupported(&self, pszTypeOfUI: PCWSTR, pvExtraData: *const void, cbExtraData: u32, punkObject: IUnknown, pfSupported: *mut BOOL) -> HRESULT;
@@ -638,11 +638,11 @@ mod Windows {
         #[guid(0x2d3d3845_39af_4850_bbf9_40b49780011d)]
         interface ISpObjectTokenCategory: ISpDataKey {
             fn SetId(&self, pszCategoryId: PCWSTR, fCreateIfNotExist: BOOL) -> HRESULT;
-            fn GetId(&self, ppszCoMemCategoryId: *mut LPWSTR) -> HRESULT;
+            fn GetId(&self, ppszCoMemCategoryId: *mut PWSTR) -> HRESULT;
             fn GetDataKey(&self, spdkl: SPDATAKEYLOCATION, ppDataKey: *mut ISpDataKey) -> HRESULT;
             fn EnumTokens(&self, #[opt] pzsReqAttribs: PCWSTR, #[opt] pszOptAttribs: PCWSTR, ppEnum: *mut IEnumSpObjectTokens) -> HRESULT;
             fn SetDefaultTokenId(&self, pszTokenId: PCWSTR) -> HRESULT;
-            fn GetDefaultTokenId(&self, ppszCoMemTokenId: *mut LPWSTR) -> HRESULT;
+            fn GetDefaultTokenId(&self, ppszCoMemTokenId: *mut PWSTR) -> HRESULT;
         }
         #[guid(0xb8aab0cf_346f_49d8_9499_c8b03f161d51)]
         interface ISpObjectTokenInit: ISpObjectToken {
@@ -675,12 +675,12 @@ mod Windows {
         interface ISpPhrase: IUnknown {
             fn GetPhrase(&self, ppCoMemPhrase: *mut *mut SPPHRASE) -> HRESULT;
             fn GetSerializedPhrase(&self, ppCoMemPhrase: *mut *mut SPSERIALIZEDPHRASE) -> HRESULT;
-            fn GetText(&self, ulStart: u32, ulCount: u32, fUseTextReplacements: BOOL, ppszCoMemText: *mut LPWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] #[opt] pbDisplayAttributes: *mut u8) -> HRESULT;
+            fn GetText(&self, ulStart: u32, ulCount: u32, fUseTextReplacements: BOOL, ppszCoMemText: *mut PWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountConst = 1)] #[opt] pbDisplayAttributes: *mut u8) -> HRESULT;
             fn Discard(&self, dwValueTypes: u32) -> HRESULT;
         }
         #[guid(0xf264da52_e457_4696_b856_a737b717af79)]
         interface ISpPhrase2: ISpPhrase {
-            fn GetXMLResult(&self, ppszCoMemXMLResult: *mut LPWSTR, Options: SPXMLRESULTOPTIONS) -> HRESULT;
+            fn GetXMLResult(&self, ppszCoMemXMLResult: *mut PWSTR, Options: SPXMLRESULTOPTIONS) -> HRESULT;
             fn GetXMLErrorInfo(&self, pSemanticErrorInfo: *mut SPSEMANTICERRORINFO) -> HRESULT;
             fn GetAudio(&self, ulStartElement: u32, cElements: u32, ppStream: *mut ISpStreamFormat) -> HRESULT;
         }
@@ -694,7 +694,7 @@ mod Windows {
             fn SetPropertyNum(&self, pName: PCWSTR, lValue: i32) -> HRESULT;
             fn GetPropertyNum(&self, pName: PCWSTR, plValue: *mut i32) -> HRESULT;
             fn SetPropertyString(&self, pName: PCWSTR, pValue: PCWSTR) -> HRESULT;
-            fn GetPropertyString(&self, pName: PCWSTR, ppCoMemValue: *mut LPWSTR) -> HRESULT;
+            fn GetPropertyString(&self, pName: PCWSTR, ppCoMemValue: *mut PWSTR) -> HRESULT;
         }
         #[guid(0xda0cd0f9_14a2_4f09_8c2a_85cc48979345)]
         interface ISpRecoCategory: IUnknown {
@@ -745,7 +745,7 @@ mod Windows {
             fn SetTextSelection(&self, pInfo: *const SPTEXTSELECTIONINFO) -> HRESULT;
             fn IsPronounceable(&self, pszWord: PCWSTR, pWordPronounceable: *mut SPWORDPRONOUNCEABLE) -> HRESULT;
             fn SetGrammarState(&self, eGrammarState: SPGRAMMARSTATE) -> HRESULT;
-            fn SaveCmd(&self, pStream: IStream, #[opt] ppszCoMemErrorText: *mut LPWSTR) -> HRESULT;
+            fn SaveCmd(&self, pStream: IStream, #[opt] ppszCoMemErrorText: *mut PWSTR) -> HRESULT;
             fn GetGrammarState(&self, peGrammarState: *mut SPGRAMMARSTATE) -> HRESULT;
         }
         #[guid(0x4b37bc9e_9ed6_44a3_93d3_18f022b79ec3)]
@@ -853,7 +853,7 @@ mod Windows {
         }
         #[guid(0x10f63bce_201a_11d3_ac70_00c04f8ee6c0)]
         interface ISpTranscript: IUnknown {
-            fn GetTranscript(&self, ppszTranscript: *mut LPWSTR) -> HRESULT;
+            fn GetTranscript(&self, ppszTranscript: *mut PWSTR) -> HRESULT;
             fn AppendTranscript(&self, pszTranscript: PCWSTR) -> HRESULT;
         }
         #[guid(0x6c44df74_72b9_4992_a1ec_ef996e0422d4)]
@@ -867,7 +867,7 @@ mod Windows {
             fn GetVoice(&self, ppToken: *mut ISpObjectToken) -> HRESULT;
             fn Speak(&self, #[opt] pwcs: PCWSTR, dwFlags: u32, #[opt] pulStreamNumber: *mut u32) -> HRESULT;
             fn SpeakStream(&self, pStream: IStream, dwFlags: u32, #[opt] pulStreamNumber: *mut u32) -> HRESULT;
-            fn GetStatus(&self, pStatus: *mut SPVOICESTATUS, ppszLastBookmark: *mut LPWSTR) -> HRESULT;
+            fn GetStatus(&self, pStatus: *mut SPVOICESTATUS, ppszLastBookmark: *mut PWSTR) -> HRESULT;
             fn Skip(&self, pItemType: PCWSTR, lNumItems: i32, pulNumSkipped: *mut u32) -> HRESULT;
             fn SetPriority(&self, ePriority: SPVPRIORITY) -> HRESULT;
             fn GetPriority(&self, pePriority: *mut SPVPRIORITY) -> HRESULT;
@@ -886,7 +886,7 @@ mod Windows {
         }
         #[guid(0xae39362b_45a8_4074_9b9e_ccf49aa2d0b6)]
         interface ISpXMLRecoResult: ISpRecoResult {
-            fn GetXMLResult(&self, ppszCoMemXMLResult: *mut LPWSTR, Options: SPXMLRESULTOPTIONS) -> HRESULT;
+            fn GetXMLResult(&self, ppszCoMemXMLResult: *mut PWSTR, Options: SPXMLRESULTOPTIONS) -> HRESULT;
             fn GetXMLErrorInfo(&self, pSemanticErrorInfo: *mut SPSEMANTICERRORINFO) -> HRESULT;
         }
         #[guid(0xcff8e175_019e_11d3_a08e_00c04f8ef9b5)]
@@ -1655,14 +1655,14 @@ mod Windows {
             fn GetXMLResult(&self, Options: SPXMLRESULTOPTIONS, #[retval] pResult: *mut BSTR) -> HRESULT;
             fn GetXMLErrorInfo(&self, LineNumber: *mut i32, ScriptLine: *mut BSTR, Source: *mut BSTR, Description: *mut BSTR, ResultCode: *mut i32, #[retval] IsError: *mut VARIANT_BOOL) -> HRESULT;
         }
-        type PCSPPHONEID = LPCWSTR;
+        type PCSPPHONEID = PCWSTR;
         #[repr(i32)]
         enum PHONETICALPHABET {
             PA_Ipa = 0,
             PA_Ups = 1,
             PA_Sapi = 2,
         }
-        type PSPPHONEID = LPWSTR;
+        type PSPPHONEID = PWSTR;
         #[repr(i32)]
         enum SPADAPTATIONRELEVANCE {
             SPAR_Unknown = 0,
@@ -2046,8 +2046,8 @@ mod Windows {
             ulAudioSizeBytes: u32,
             ulRetainedStreamOffset: u32,
             ulRetainedSizeBytes: u32,
-            pszDisplayText: LPCWSTR,
-            pszLexicalForm: LPCWSTR,
+            pszDisplayText: PCWSTR,
+            pszLexicalForm: PCWSTR,
             pszPronunciation: *const SPPHONEID,
             bDisplayAttributes: u8,
             RequiredConfidence: i8,
@@ -2056,7 +2056,7 @@ mod Windows {
             SREngineConfidence: f32,
         }
         struct SPPHRASEPROPERTY {
-            pszName: LPCWSTR,
+            pszName: PCWSTR,
             Anonymous: union {
                 ulId: u32,
                 Anonymous: struct {
@@ -2065,7 +2065,7 @@ mod Windows {
                     usArrayIndex: u16,
                 },
             },
-            pszValue: LPCWSTR,
+            pszValue: PCWSTR,
             vValue: VARIANT,
             ulFirstElement: u32,
             ulCountOfElements: u32,
@@ -2081,7 +2081,7 @@ mod Windows {
         }
         struct SPPHRASEREPLACEMENT {
             bDisplayAttributes: u8,
-            pszReplacementText: LPCWSTR,
+            pszReplacementText: PCWSTR,
             ulFirstElement: u32,
             ulCountOfElements: u32,
         }
@@ -2090,7 +2090,7 @@ mod Windows {
             SPPR_ALL_ELEMENTS = -1,
         }
         struct SPPHRASERULE {
-            pszName: LPCWSTR,
+            pszName: PCWSTR,
             ulId: u32,
             ulFirstElement: u32,
             ulCountOfElements: u32,
@@ -2120,7 +2120,7 @@ mod Windows {
         }
         struct SPPHRASE_53 {
             Base: SPPHRASE_50,
-            pSML: LPWSTR,
+            pSML: PWSTR,
             pSemanticErrorInfo: *mut SPSEMANTICERRORINFO,
         }
         #[repr(i32)]
@@ -2128,9 +2128,9 @@ mod Windows {
             ePRONFLAG_USED = 1,
         }
         struct SPPROPERTYINFO {
-            pszName: LPCWSTR,
+            pszName: PCWSTR,
             ulId: u32,
-            pszValue: LPCWSTR,
+            pszValue: PCWSTR,
             vValue: VARIANT,
         }
         #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
@@ -2202,7 +2202,7 @@ mod Windows {
         const SPRP_NORMAL: u32 = 0;
         const SPRR_ALL_ELEMENTS: i32 = -1;
         struct SPRULE {
-            pszRuleName: LPCWSTR,
+            pszRuleName: PCWSTR,
             ulRuleId: u32,
             dwAttributes: u32,
         }
@@ -2220,9 +2220,9 @@ mod Windows {
         }
         struct SPSEMANTICERRORINFO {
             ulLineNumber: u32,
-            pszScriptLine: LPWSTR,
-            pszSource: LPWSTR,
-            pszDescription: LPWSTR,
+            pszScriptLine: PWSTR,
+            pszSource: PWSTR,
+            pszDescription: PWSTR,
             hrResultCode: HRESULT,
         }
         #[repr(i32)]
@@ -2257,8 +2257,8 @@ mod Windows {
             pNextSHORTCUTPAIR: *mut SPSHORTCUTPAIR,
             LangID: u16,
             shType: SPSHORTCUTTYPE,
-            pszDisplay: LPWSTR,
-            pszSpoken: LPWSTR,
+            pszDisplay: PWSTR,
+            pszSpoken: PWSTR,
         }
         struct SPSHORTCUTPAIRLIST {
             ulSize: u32,
@@ -2403,9 +2403,9 @@ mod Windows {
             SPDF_ALL = 255,
         }
         struct SPVCONTEXT {
-            pCategory: LPCWSTR,
-            pBefore: LPCWSTR,
-            pAfter: LPCWSTR,
+            pCategory: PCWSTR,
+            pBefore: PCWSTR,
+            pAfter: PCWSTR,
         }
         #[repr(i32)]
         enum SPVFEATURE {
@@ -2491,7 +2491,7 @@ mod Windows {
             LangID: u16,
             wReserved: u16,
             eWordType: SPWORDTYPE,
-            pszWord: LPWSTR,
+            pszWord: PWSTR,
             pFirstWordPronunciation: *mut SPWORDPRONUNCIATION,
         }
         struct SPWORDLIST {

@@ -4,15 +4,15 @@ mod Windows {
         struct DSREG_JOIN_INFO {
             joinType: DSREG_JOIN_TYPE,
             pJoinCertificate: PCCERT_CONTEXT,
-            pszDeviceId: LPWSTR,
-            pszIdpDomain: LPWSTR,
-            pszTenantId: LPWSTR,
-            pszJoinUserEmail: LPWSTR,
-            pszTenantDisplayName: LPWSTR,
-            pszMdmEnrollmentUrl: LPWSTR,
-            pszMdmTermsOfUseUrl: LPWSTR,
-            pszMdmComplianceUrl: LPWSTR,
-            pszUserSettingSyncUrl: LPWSTR,
+            pszDeviceId: PWSTR,
+            pszIdpDomain: PWSTR,
+            pszTenantId: PWSTR,
+            pszJoinUserEmail: PWSTR,
+            pszTenantDisplayName: PWSTR,
+            pszMdmEnrollmentUrl: PWSTR,
+            pszMdmTermsOfUseUrl: PWSTR,
+            pszMdmComplianceUrl: PWSTR,
+            pszUserSettingSyncUrl: PWSTR,
             pUserInfo: *mut DSREG_USER_INFO,
         }
         #[repr(i32)]
@@ -22,9 +22,9 @@ mod Windows {
             DSREG_WORKPLACE_JOIN = 2,
         }
         struct DSREG_USER_INFO {
-            pszUserEmail: LPWSTR,
-            pszUserKeyId: LPWSTR,
-            pszUserKeyName: LPWSTR,
+            pszUserEmail: PWSTR,
+            pszUserKeyId: PWSTR,
+            pszUserKeyName: PWSTR,
         }
         const NETSETUP_ACCT_CREATE: u32 = 2;
         const NETSETUP_ACCT_DELETE: u32 = 4;
@@ -64,20 +64,20 @@ mod Windows {
         const NETSETUP_PROCESS_OFFLINE_FLAGS: u32 = 17569;
         struct NETSETUP_PROVISIONING_PARAMS {
             dwVersion: u32,
-            lpDomain: LPCWSTR,
-            lpHostName: LPCWSTR,
-            lpMachineAccountOU: LPCWSTR,
-            lpDcName: LPCWSTR,
+            lpDomain: PCWSTR,
+            lpHostName: PCWSTR,
+            lpMachineAccountOU: PCWSTR,
+            lpDcName: PCWSTR,
             dwProvisionOptions: u32,
-            aCertTemplateNames: *mut LPCWSTR,
+            aCertTemplateNames: *mut PCWSTR,
             cCertTemplateNames: u32,
-            aMachinePolicyNames: *mut LPCWSTR,
+            aMachinePolicyNames: *mut PCWSTR,
             cMachinePolicyNames: u32,
-            aMachinePolicyPaths: *mut LPCWSTR,
+            aMachinePolicyPaths: *mut PCWSTR,
             cMachinePolicyPaths: u32,
-            lpNetbiosName: LPWSTR,
-            lpSiteName: LPWSTR,
-            lpPrimaryDNSDomain: LPWSTR,
+            lpNetbiosName: PWSTR,
+            lpSiteName: PWSTR,
+            lpPrimaryDNSDomain: PWSTR,
         }
         const NETSETUP_PROVISIONING_PARAMS_CURRENT_VERSION: u32 = 2;
         const NETSETUP_PROVISIONING_PARAMS_WIN8_VERSION: u32 = 1;
@@ -103,21 +103,21 @@ mod Windows {
         #[library("NETAPI32.dll")]
         extern fn NetAddAlternateComputerName(#[opt] Server: PCWSTR, AlternateName: PCWSTR, #[opt] DomainAccount: PCWSTR, #[opt] DomainAccountPassword: PCWSTR, Reserved: u32) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn NetCreateProvisioningPackage(pProvisioningParams: *const NETSETUP_PROVISIONING_PARAMS, ppPackageBinData: *mut PBYTE, #[opt] pdwPackageBinDataSize: *mut u32, ppPackageTextData: *mut LPWSTR) -> u32;
+        extern fn NetCreateProvisioningPackage(pProvisioningParams: *const NETSETUP_PROVISIONING_PARAMS, ppPackageBinData: *mut PBYTE, #[opt] pdwPackageBinDataSize: *mut u32, ppPackageTextData: *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn NetEnumerateComputerNames(#[opt] Server: PCWSTR, NameType: NET_COMPUTER_NAME_TYPE, Reserved: u32, EntryCount: *mut u32, ComputerNames: *mut *mut LPWSTR) -> u32;
+        extern fn NetEnumerateComputerNames(#[opt] Server: PCWSTR, NameType: NET_COMPUTER_NAME_TYPE, Reserved: u32, EntryCount: *mut u32, ComputerNames: *mut *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn NetFreeAadJoinInformation(#[opt] pJoinInfo: *const DSREG_JOIN_INFO);
         #[library("NETAPI32.dll")]
         extern fn NetGetAadJoinInformation(#[opt] pcszTenantId: PCWSTR, ppJoinInfo: *mut PDSREG_JOIN_INFO) -> HRESULT;
         #[library("NETAPI32.dll")]
-        extern fn NetGetJoinInformation(#[opt] lpServer: PCWSTR, lpNameBuffer: *mut LPWSTR, BufferType: *mut NETSETUP_JOIN_STATUS) -> u32;
+        extern fn NetGetJoinInformation(#[opt] lpServer: PCWSTR, lpNameBuffer: *mut PWSTR, BufferType: *mut NETSETUP_JOIN_STATUS) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn NetGetJoinableOUs(lpServer: PCWSTR, lpDomain: PCWSTR, #[opt] lpAccount: PCWSTR, #[opt] lpPassword: PCWSTR, OUCount: *mut u32, OUs: *mut *mut LPWSTR) -> u32;
+        extern fn NetGetJoinableOUs(lpServer: PCWSTR, lpDomain: PCWSTR, #[opt] lpAccount: PCWSTR, #[opt] lpPassword: PCWSTR, OUCount: *mut u32, OUs: *mut *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn NetJoinDomain(#[opt] lpServer: PCWSTR, lpDomain: PCWSTR, #[opt] lpMachineAccountOU: PCWSTR, #[opt] lpAccount: PCWSTR, #[opt] lpPassword: PCWSTR, fJoinOptions: u32) -> u32;
         #[library("NETAPI32.dll")]
-        extern fn NetProvisionComputerAccount(lpDomain: PCWSTR, lpMachineName: PCWSTR, #[opt] lpMachineAccountOU: PCWSTR, #[opt] lpDcName: PCWSTR, dwOptions: u32, pProvisionBinData: *mut PBYTE, #[opt] pdwProvisionBinDataSize: *mut u32, pProvisionTextData: *mut LPWSTR) -> u32;
+        extern fn NetProvisionComputerAccount(lpDomain: PCWSTR, lpMachineName: PCWSTR, #[opt] lpMachineAccountOU: PCWSTR, #[opt] lpDcName: PCWSTR, dwOptions: u32, pProvisionBinData: *mut PBYTE, #[opt] pdwProvisionBinDataSize: *mut u32, pProvisionTextData: *mut PWSTR) -> u32;
         #[library("NETAPI32.dll")]
         extern fn NetRemoveAlternateComputerName(#[opt] Server: PCWSTR, AlternateName: PCWSTR, #[opt] DomainAccount: PCWSTR, #[opt] DomainAccountPassword: PCWSTR, Reserved: u32) -> u32;
         #[library("NETAPI32.dll")]
