@@ -748,14 +748,6 @@ impl Type {
         }
     }
 
-    pub fn num_arg_types(&self) -> i32 {
-        unsafe { clang_getNumArgTypes(self.0) }
-    }
-
-    pub fn arg_type(&self, index: u32) -> Self {
-        Self(unsafe { clang_getArgType(self.0, index) })
-    }
-
     pub fn fn_result_type(&self) -> Self {
         Self(unsafe { clang_getResultType(self.0) })
     }

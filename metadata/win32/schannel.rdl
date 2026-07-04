@@ -271,7 +271,7 @@ mod Windows {
         const SSL3SP_NAME_A: String = "Microsoft SSL 3.0";
         #[encoding("utf-16")]
         const SSL3SP_NAME_W: String = "Microsoft SSL 3.0";
-        extern fn SSL_CRACK_CERTIFICATE_FN(pbCertificate: PUCHAR, cbCertificate: u32, VerifySignature: BOOL, ppCertificate: *mut PX509Certificate) -> BOOL;
+        extern fn SSL_CRACK_CERTIFICATE_FN(pbCertificate: *mut u8, cbCertificate: u32, VerifySignature: BOOL, ppCertificate: *mut PX509Certificate) -> BOOL;
         struct SSL_CREDENTIAL_CERTIFICATE {
             cbPrivateKey: u32,
             pPrivateKey: PBYTE,
@@ -281,7 +281,7 @@ mod Windows {
         }
         extern fn SSL_EMPTY_CACHE_FN_A(pszTargetName: PSTR, dwFlags: u32) -> BOOL;
         extern fn SSL_EMPTY_CACHE_FN_W(pszTargetName: PWSTR, dwFlags: u32) -> BOOL;
-        extern fn SSL_FREE_CERTIFICATE_FN(pCertificate: PX509Certificate);
+        extern fn SSL_FREE_CERTIFICATE_FN(pCertificate: *mut X509Certificate);
         const SSL_SESSION_DISABLE_RECONNECTS: u32 = 2;
         const SSL_SESSION_ENABLE_RECONNECTS: u32 = 1;
         const SSL_SESSION_RECONNECT: u32 = 1;
@@ -444,7 +444,7 @@ mod Windows {
         }
         #[library("")]
         extern fn SslCopyTlsExtensions(#[size_param(1)] inputBuffer: *const u8, inputBufferSize: u32, #[len_param(3)] #[in] #[out] extensions: *mut SCH_COPY_EXTS_DATA, extensionsCount: u8, bytesToRead: *mut u32, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
-        extern fn SslCopyTlsExtensionsFn(inputBuffer: *const u8, inputBufferSize: u32, extensions: PSCH_COPY_EXTS_DATA, extensionsCount: u8, bytesToRead: PDWORD, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
+        extern fn SslCopyTlsExtensionsFn(#[size_param(1)] inputBuffer: *const u8, inputBufferSize: u32, #[len_param(3)] #[in] #[out] extensions: *mut SCH_COPY_EXTS_DATA, extensionsCount: u8, bytesToRead: *mut u32, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
         #[library("")]
         extern fn SslCrackCertificate(pbCertificate: *mut u8, cbCertificate: u32, dwFlags: u32, ppCertificate: *mut PX509Certificate) -> BOOL;
         #[library("")]
@@ -464,12 +464,12 @@ mod Windows {
         extern fn SslGetDefaultIssuers(pbIssuers: *mut u8, pcbIssuers: *mut u32) -> BOOL;
         #[library("")]
         extern fn SslGetExtensions(#[len_param(1)] clientHello: *const u8, clientHelloByteSize: u32, #[len_param(3)] #[in] #[out] genericExtensions: *mut SCH_EXTENSION_DATA, genericExtensionsCount: u8, bytesToRead: *mut u32, flags: SchGetExtensionsOptions) -> SECURITY_STATUS;
-        extern fn SslGetExtensionsFn(clientHello: *const u8, clientHelloByteSize: u32, genericExtensions: *mut SCH_EXTENSION_DATA, genericExtensionsCount: u8, bytesToRead: *mut u32, flags: SchGetExtensionsOptions) -> SECURITY_STATUS;
+        extern fn SslGetExtensionsFn(#[len_param(1)] clientHello: *const u8, clientHelloByteSize: u32, #[len_param(3)] #[in] #[out] genericExtensions: *mut SCH_EXTENSION_DATA, genericExtensionsCount: u8, bytesToRead: *mut u32, flags: SchGetExtensionsOptions) -> SECURITY_STATUS;
         #[library("")]
         extern fn SslGetMaximumKeySize(Reserved: u32) -> u32;
         #[library("")]
         extern fn SslGetServerIdentity(#[size_param(1)] ClientHello: *const u8, ClientHelloSize: u32, ServerIdentity: *mut PBYTE, ServerIdentitySize: *mut u32, Flags: u32) -> SECURITY_STATUS;
-        extern fn SslGetServerIdentityFn(ClientHello: PBYTE, ClientHelloSize: u32, ServerIdentity: *mut PBYTE, ServerIdentitySize: PDWORD, Flags: u32) -> SECURITY_STATUS;
+        extern fn SslGetServerIdentityFn(#[size_param(1)] ClientHello: *const u8, ClientHelloSize: u32, ServerIdentity: *mut PBYTE, ServerIdentitySize: *mut u32, Flags: u32) -> SECURITY_STATUS;
         #[encoding("ansi")]
         const TLS1SP_NAME_A: String = "Microsoft TLS 1.0";
         #[encoding("utf-16")]

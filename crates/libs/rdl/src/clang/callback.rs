@@ -53,84 +53,47 @@ impl Callback {
 
         let return_type = fn_type.fn_result_type().to_type(parser);
 
-        // Get parameter names from the TypedefDecl cursor's ParmDecl children.
-        let mut param_names: Vec<String> = cursor
+        // The parameter declarations — names, SAL annotations, and (for two-level
+        // typedefs) the calling convention — live on the cursor's `ParmDecl` children.
+        // Single-level pointer/function typedefs carry them directly; a two-level typedef
+        // (`typedef RET (CONV *NAME)(ARGS); typedef NAME PNAME;`, as with winnt.h's
+        // `TP_SIMPLE_CALLBACK` / `PTP_SIMPLE_CALLBACK`) carries them on the base
+        // function-type declaration reached via the `TypeRef` child.
+        let param_source = if cursor
             .children()
-            .into_iter()
-            .filter(|c| c.kind() == CXCursor_ParmDecl)
-            .map(|c| c.name())
-            .collect();
-
-        // Two-level typedefs (`typedef RET NAME(ARGS); typedef NAME *PNAME;`, as with
-        // winnt.h's `TP_SIMPLE_CALLBACK` / `PTP_SIMPLE_CALLBACK`) carry the parameter
-        // names on the base function-type declaration, not on the pointer typedef we
-        // are visiting.  When the visited cursor has no named parameters, follow its
-        // `TypeRef` child to the base declaration and read the names from there.
-        if param_names.iter().all(|n| n.is_empty())
-            && let Some(referenced) = cursor
+            .iter()
+            .any(|c| c.kind() == CXCursor_ParmDecl)
+        {
+            cursor
+        } else {
+            cursor
                 .children()
                 .into_iter()
                 .find(|c| c.kind() == CXCursor_TypeRef)
                 .map(|c| c.referenced())
-        {
-            let inherited: Vec<String> = referenced
-                .children()
-                .into_iter()
-                .filter(|c| c.kind() == CXCursor_ParmDecl)
-                .map(|c| c.name())
-                .collect();
-            if inherited.iter().any(|n| !n.is_empty()) {
-                param_names = inherited;
-            }
-        }
+                .filter(|r| r.children().iter().any(|c| c.kind() == CXCursor_ParmDecl))
+                .unwrap_or(cursor)
+        };
 
-        let num_args = fn_type.num_arg_types();
-        let mut params = vec![];
-        for i in 0..num_args {
-            let ty = fn_type.arg_type(i as u32).to_type(parser);
-            let pname = param_names
-                .get(i as usize)
-                .cloned()
-                .filter(|n| !n.is_empty())
-                .unwrap_or_else(|| format!("param_{i}"));
-            params.push(Param {
-                name: pname,
-                ty,
-                annotation: ParamAnnotation::default(),
-            });
-        }
-
-        // Recover an explicitly-stated `__cdecl` / `__fastcall` convention from the
-        // declaration's source tokens (clang erases it from the type on 64-bit
-        // targets). The platform default (`CALLBACK` / `WINAPI` / `__stdcall`) is
-        // left as `None`: the reader encodes it as `CallingConvention.Winapi`, which
-        // is faithful on every architecture.
+        let source_name = param_source.name();
         let tokens = parser
             .tu
-            .tokenize(parser.tu.to_expansion_range(cursor.extent()));
-        let mut calling_convention =
-            detect_callback_calling_convention(&tokens, &name, parser.macro_defs);
+            .tokenize(parser.tu.to_expansion_range(param_source.extent()));
 
-        // Two-level typedefs (`typedef RET (CALLBACK *NAME)(ARGS); typedef NAME PNAME;`)
-        // carry the convention on the base function-type declaration, not on the
-        // pointer typedef we are visiting. When the visited cursor states none,
-        // follow its `TypeRef` child to the base declaration and read it there.
-        if calling_convention.is_none()
-            && let Some(referenced) = cursor
-                .children()
-                .into_iter()
-                .find(|c| c.kind() == CXCursor_TypeRef)
-                .map(|c| c.referenced())
-        {
-            let referenced_tokens = parser
-                .tu
-                .tokenize(parser.tu.to_expansion_range(referenced.extent()));
-            calling_convention = detect_callback_calling_convention(
-                &referenced_tokens,
-                &referenced.name(),
-                parser.macro_defs,
-            );
-        }
+        // Route callback params through the shared SAL/MIDL machinery so callbacks match
+        // functions and COM methods: `In`/`Out`/array-size annotations, string const-ness
+        // and `ComOutPtr` promotion, and consistent `param{idx}` naming for unnamed params.
+        let midl_annotations = scan_method_param_annotations(&tokens, &source_name);
+        let params = parse_params(&param_source, &midl_annotations, parser);
+
+        // Recover an explicitly-stated `__cdecl` / `__fastcall` convention from the
+        // declaration's source tokens (clang erases it from the type on 64-bit targets).
+        // The platform default (`CALLBACK` / `WINAPI` / `__stdcall`) is left as `None`: the
+        // reader encodes it as `CallingConvention.Winapi`, which is faithful on every
+        // architecture. The `param_source` tokens carry the convention in both the
+        // single-level and two-level cases.
+        let calling_convention =
+            detect_callback_calling_convention(&tokens, &source_name, parser.macro_defs);
 
         Ok(Some(Self {
             name,
@@ -146,7 +109,8 @@ impl Callback {
         let params = self.params.iter().map(|param| {
             let name = write_ident(&param.name);
             let ty = write_type(namespace, &param.ty);
-            quote! { #name: #ty }
+            let attrs = param_attrs_for_annotation(&param.annotation, &param.ty);
+            quote! { #(#attrs)* #name: #ty }
         });
 
         let return_type = match &self.return_type {

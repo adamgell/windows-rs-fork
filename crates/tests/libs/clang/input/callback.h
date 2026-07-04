@@ -10,7 +10,7 @@ typedef unsigned long (*DbgPrint)(const char* format, ...);
 // Two-level typedef (as in winnt.h's TP_SIMPLE_CALLBACK / PTP_SIMPLE_CALLBACK):
 // the base is a bare function TYPE that carries the parameter names, and a
 // second typedef forms the pointer. The pointer typedef must inherit the names
-// rather than emitting param_0/param_1.
+// from the base declaration rather than emitting param0/param1.
 typedef void __stdcall CallbackType(int code, const char* message);
 typedef CallbackType* PCallbackType;
 
@@ -25,4 +25,16 @@ typedef int (__fastcall *FastcallCallback)(int value);
 // pointer typedef must follow its TypeRef child to recover extern "C".
 typedef int __cdecl CdeclBase(int value);
 typedef CdeclBase* PCdeclBase;
+
+// SAL annotations on callback params flow through the shared parse_params, exactly
+// like functions and COM methods: direction (_In_/_Out_) and element-count buffer
+// sizing (_In_reads_) are captured and emitted.
+#define _In_ __attribute__((annotate("_In_")))
+#define _Out_ __attribute__((annotate("_Out_")))
+#define _In_reads_(c) __attribute__((annotate("_In_reads_(" #c ")")))
+
+typedef void (*BufferCallback)(_In_reads_(count) const int* data, int count, _Out_ int* result);
+
+// Unnamed callback params are named param{idx}, matching the function path.
+typedef int (*UnnamedCallback)(int, const int*);
 

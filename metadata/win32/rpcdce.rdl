@@ -37,7 +37,7 @@ mod Windows {
         type PSEC_WINNT_AUTH_IDENTITY_W = *mut SEC_WINNT_AUTH_IDENTITY_W;
         type RPC_AUTHZ_HANDLE = *mut void;
         type RPC_AUTH_IDENTITY_HANDLE = *mut void;
-        extern fn RPC_AUTH_KEY_RETRIEVAL_FN(Arg: *mut void, ServerPrincName: RPC_WSTR, KeyVer: u32, Key: *mut *mut void, Status: *mut RPC_STATUS);
+        extern fn RPC_AUTH_KEY_RETRIEVAL_FN(Arg: *const void, ServerPrincName: *const u16, KeyVer: u32, Key: *mut *mut void, Status: *mut RPC_STATUS);
         const RPC_BHO_DONTLINGER: u32 = 2;
         const RPC_BHO_EXCLUSIVE_AND_GUARANTEED: u32 = 4;
         const RPC_BHO_NONCAUSAL: u32 = 1;
@@ -230,7 +230,7 @@ mod Windows {
         }
         type RPC_EP_INQ_HANDLE = *mut I_RPC_HANDLE;
         const RPC_FW_IF_FLAG_DCOM: u32 = 1;
-        extern fn RPC_HTTP_PROXY_FREE_STRING(String: RPC_WSTR);
+        extern fn RPC_HTTP_PROXY_FREE_STRING(String: *const u16);
         #[repr(i32)]
         enum RPC_HTTP_REDIRECTOR_STAGE {
             RPCHTTP_RS_REDIRECT = 1,
@@ -305,7 +305,7 @@ mod Windows {
         const RPC_IF_ALLOW_UNKNOWN_AUTHORITY: u32 = 4;
         const RPC_IF_ASYNC_CALLBACK: u32 = 256;
         const RPC_IF_AUTOLISTEN: u32 = 1;
-        extern fn RPC_IF_CALLBACK_FN(InterfaceUuid: RPC_IF_HANDLE, Context: *mut void) -> RPC_STATUS;
+        extern fn RPC_IF_CALLBACK_FN(InterfaceUuid: RPC_IF_HANDLE, Context: *const void) -> RPC_STATUS;
         type RPC_IF_HANDLE = *mut void;
         struct RPC_IF_ID {
             Uuid: GUID,
@@ -320,7 +320,7 @@ mod Windows {
         const RPC_IF_SEC_CACHE_PER_PROC: u32 = 128;
         const RPC_IF_SEC_NO_CACHE: u32 = 64;
         type RPC_INTERFACE_GROUP = *mut void;
-        extern fn RPC_INTERFACE_GROUP_IDLE_CALLBACK_FN(IfGroup: RPC_INTERFACE_GROUP, IdleCallbackContext: *mut void, IsGroupIdle: u32);
+        extern fn RPC_INTERFACE_GROUP_IDLE_CALLBACK_FN(IfGroup: RPC_INTERFACE_GROUP, IdleCallbackContext: *const void, IsGroupIdle: u32);
         struct RPC_INTERFACE_TEMPLATEA {
             Version: u32,
             IfSpec: RPC_IF_HANDLE,
@@ -348,8 +348,8 @@ mod Windows {
             SecurityDescriptor: *mut void,
         }
         extern fn RPC_MGMT_AUTHORIZATION_FN(ClientBinding: RPC_BINDING_HANDLE, RequestedMgmtOperation: u32, Status: *mut RPC_STATUS) -> i32;
-        extern fn RPC_NEW_HTTP_PROXY_CHANNEL(RedirectorStage: RPC_HTTP_REDIRECTOR_STAGE, ServerName: RPC_WSTR, ServerPort: RPC_WSTR, RemoteUser: RPC_WSTR, AuthType: RPC_WSTR, ResourceUuid: *mut void, SessionId: *mut void, Interface: *mut void, Reserved: *mut void, Flags: u32, NewServerName: *mut RPC_WSTR, NewServerPort: *mut RPC_WSTR) -> RPC_STATUS;
-        extern fn RPC_OBJECT_INQ_FN(ObjectUuid: *mut GUID, TypeUuid: *mut GUID, Status: *mut RPC_STATUS);
+        extern fn RPC_NEW_HTTP_PROXY_CHANNEL(RedirectorStage: RPC_HTTP_REDIRECTOR_STAGE, ServerName: *const u16, ServerPort: *const u16, #[opt] RemoteUser: *const u16, #[opt] AuthType: *const u16, #[in] #[out] ResourceUuid: *mut void, #[in] #[out] SessionId: *mut void, #[opt] Interface: *const void, #[opt] Reserved: *const void, Flags: u32, NewServerName: *mut RPC_WSTR, NewServerPort: *mut RPC_WSTR) -> RPC_STATUS;
+        extern fn RPC_OBJECT_INQ_FN(ObjectUuid: *const GUID, TypeUuid: *mut GUID, Status: *mut RPC_STATUS);
         struct RPC_POLICY {
             Length: u32,
             EndpointFlags: u32,
@@ -367,7 +367,7 @@ mod Windows {
             Count: u32,
             Protseq: [*mut u16; 1],
         }
-        extern fn RPC_SECURITY_CALLBACK_FN(Context: *mut void);
+        extern fn RPC_SECURITY_CALLBACK_FN(Context: *const void);
         struct RPC_SECURITY_QOS {
             Version: u32,
             Capabilities: u32,

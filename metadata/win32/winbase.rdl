@@ -1355,7 +1355,7 @@ mod Windows {
         type LPMEMORYSTATUS = *mut MEMORYSTATUS;
         type LPOFSTRUCT = *mut OFSTRUCT;
         type LPPOWER_REQUEST_CONTEXT = *mut REASON_CONTEXT;
-        extern fn LPPROGRESS_ROUTINE(TotalFileSize: LARGE_INTEGER, TotalBytesTransferred: LARGE_INTEGER, StreamSize: LARGE_INTEGER, StreamBytesTransferred: LARGE_INTEGER, dwStreamNumber: u32, dwCallbackReason: u32, hSourceFile: HANDLE, hDestinationFile: HANDLE, lpData: *mut void) -> u32;
+        extern fn LPPROGRESS_ROUTINE(TotalFileSize: LARGE_INTEGER, TotalBytesTransferred: LARGE_INTEGER, StreamSize: LARGE_INTEGER, StreamBytesTransferred: LARGE_INTEGER, dwStreamNumber: u32, dwCallbackReason: u32, hSourceFile: HANDLE, hDestinationFile: HANDLE, #[opt] lpData: *const void) -> u32;
         type LPSTARTUPINFOEX = LPSTARTUPINFOEXA;
         type LPSTARTUPINFOEXA = *mut STARTUPINFOEXA;
         type LPSTARTUPINFOEXW = *mut STARTUPINFOEXW;
@@ -1602,9 +1602,9 @@ mod Windows {
         const PCF_TOTALTIMEOUTS: u32 = 64;
         const PCF_XONXOFF: u32 = 16;
         type PCOPYFILE2_CREATE_OPLOCK_KEYS = *mut COPYFILE2_CREATE_OPLOCK_KEYS;
-        extern fn PCOPYFILE2_PROGRESS_ROUTINE(pMessage: *const COPYFILE2_MESSAGE, pvCallbackContext: *mut void) -> COPYFILE2_MESSAGE_ACTION;
-        extern fn PFE_EXPORT_FUNC(pbData: PBYTE, pvCallbackContext: *mut void, ulLength: u32) -> u32;
-        extern fn PFE_IMPORT_FUNC(pbData: PBYTE, pvCallbackContext: *mut void, ulLength: PULONG) -> u32;
+        extern fn PCOPYFILE2_PROGRESS_ROUTINE(pMessage: *const COPYFILE2_MESSAGE, #[opt] pvCallbackContext: *const void) -> COPYFILE2_MESSAGE_ACTION;
+        extern fn PFE_EXPORT_FUNC(#[size_param(2)] pbData: *const u8, #[opt] pvCallbackContext: *const void, ulLength: u32) -> u32;
+        extern fn PFE_IMPORT_FUNC(pbData: *mut u8, #[opt] pvCallbackContext: *const void, #[in] #[out] ulLength: *mut u32) -> u32;
         extern fn PFIBER_CALLOUT_ROUTINE(lpParameter: *mut void) -> *mut void;
         extern fn PFIBER_START_ROUTINE(lpFiberParameter: *mut void);
         type PFILE_ALIGNMENT_INFO = *mut FILE_ALIGNMENT_INFO;
@@ -1650,7 +1650,7 @@ mod Windows {
         type POWER_REQUEST_CONTEXT = REASON_CONTEXT;
         type PPOWER_REQUEST_CONTEXT = *mut REASON_CONTEXT;
         type PPROCESS_CREATION_SVE_VECTOR_LENGTH = *mut PROCESS_CREATION_SVE_VECTOR_LENGTH;
-        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, pvSubInstance: *mut void, ulInfoClass: u32, pvBuffer: *mut void, cbBuffer: usize, pcbWrittenOrRequired: *mut usize) -> BOOL;
+        extern fn PQUERYACTCTXW_FUNC(dwFlags: u32, hActCtx: HANDLE, #[opt] pvSubInstance: *const void, ulInfoClass: u32, pvBuffer: *mut void, cbBuffer: usize, #[opt] pcbWrittenOrRequired: *mut usize) -> BOOL;
         #[repr(i32)]
         enum PRIORITY_HINT {
             IoPriorityHintVeryLow = 0,

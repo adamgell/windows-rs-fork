@@ -74,7 +74,7 @@ fn check_ptr<T>(result: *mut T) -> *mut T {
 // whether the `environment` pointer is valid.
 unsafe fn try_submit<F: FnOnce() + Send>(environment: *const TP_CALLBACK_ENVIRON_V3, f: F) {
     unsafe extern "system" fn callback<F: FnOnce() + Send>(
-        _: PTP_CALLBACK_INSTANCE,
+        _: *mut TP_CALLBACK_INSTANCE,
         callback: *mut c_void,
     ) {
         unsafe {

@@ -91,12 +91,7 @@ pub struct WNDCLASSW {
     pub lpszClassName: windows_core::PCWSTR,
 }
 pub type WNDPROC = Option<
-    unsafe extern "system" fn(
-        param_0: HWND,
-        param_1: u32,
-        param_2: WPARAM,
-        param_3: LPARAM,
-    ) -> LRESULT,
+    unsafe extern "system" fn(param0: HWND, param1: u32, param2: WPARAM, param3: LPARAM) -> LRESULT,
 >;
 pub type WPARAM = usize;
 pub const WS_OVERLAPPEDWINDOW: u32 = 13565952;

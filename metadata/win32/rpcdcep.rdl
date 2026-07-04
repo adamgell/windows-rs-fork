@@ -109,14 +109,14 @@ mod Windows {
             RpcProxyUpdatePerfCounterFn: I_RpcProxyUpdatePerfCounterFn,
             RpcProxyUpdatePerfCounterBackendServerFn: I_RpcProxyUpdatePerfCounterBackendServerFn,
         }
-        extern fn I_RpcProxyFilterIfFn(Context: *mut void, IfUuid: *mut GUID, IfMajorVersion: u16, fAllow: *mut i32) -> RPC_STATUS;
+        extern fn I_RpcProxyFilterIfFn(Context: *const void, IfUuid: *const GUID, IfMajorVersion: u16, fAllow: *mut i32) -> RPC_STATUS;
         extern fn I_RpcProxyGetClientAddressFn(Context: *mut void, Buffer: *mut i8, BufferLength: *mut u32) -> RPC_STATUS;
-        extern fn I_RpcProxyGetClientSessionAndResourceUUID(Context: *mut void, SessionIdPresent: *mut i32, SessionId: *mut GUID, ResourceIdPresent: *mut i32, ResourceId: *mut GUID) -> RPC_STATUS;
+        extern fn I_RpcProxyGetClientSessionAndResourceUUID(Context: *const void, #[opt] SessionIdPresent: *mut i32, #[opt] SessionId: *mut GUID, ResourceIdPresent: *mut i32, ResourceId: *mut GUID) -> RPC_STATUS;
         extern fn I_RpcProxyGetConnectionTimeoutFn(ConnectionTimeout: *mut u32) -> RPC_STATUS;
-        extern fn I_RpcProxyIsValidMachineFn(Machine: RPC_WSTR, DotMachine: RPC_WSTR, PortNumber: u32) -> RPC_STATUS;
+        extern fn I_RpcProxyIsValidMachineFn(Machine: *const u16, DotMachine: *const u16, PortNumber: u32) -> RPC_STATUS;
         #[library("")]
         extern fn I_RpcProxyNewConnection(ConnectionType: u32, ServerAddress: *mut u16, ServerPort: *mut u16, MinConnTimeout: *mut u16, ConnectionParameter: *mut void, CallOutState: *mut RDR_CALLOUT_STATE, ProxyCallbackInterface: *mut I_RpcProxyCallbackInterface) -> RPC_STATUS;
-        extern fn I_RpcProxyUpdatePerfCounterBackendServerFn(MachineName: *mut u16, IsConnectEvent: i32);
+        extern fn I_RpcProxyUpdatePerfCounterBackendServerFn(MachineName: *const u16, IsConnectEvent: i32);
         extern fn I_RpcProxyUpdatePerfCounterFn(Counter: RpcPerfCounters, ModifyTrend: i32, Size: u32);
         #[library("RPCRT4.dll")]
         extern fn I_RpcReallocPipeBuffer(Message: *const RPC_MESSAGE, NewSize: u32) -> RPC_STATUS;
@@ -282,7 +282,7 @@ mod Windows {
         const RPC_C_OPT_PRIVATE_SUPPRESS_WAKE: u32 = 1;
         const RPC_C_OPT_RESOURCE_TYPE_UUID: u32 = 8;
         const RPC_C_OPT_SESSION_ID: u32 = 6;
-        extern fn RPC_DISPATCH_FUNCTION(Message: PRPC_MESSAGE);
+        extern fn RPC_DISPATCH_FUNCTION(Message: *mut RPC_MESSAGE);
         struct RPC_DISPATCH_TABLE {
             DispatchTableCount: u32,
             DispatchTable: *mut RPC_DISPATCH_FUNCTION,

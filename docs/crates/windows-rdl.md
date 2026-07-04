@@ -458,33 +458,28 @@ Consolidated forward-looking list. Everything above this point is settled and
 landed.
 
 ### Parsing fidelity
-- **Struct-field SAL sizing** (`_Field_size_`/`_Field_size_bytes_`) is not yet wired
-  to `NativeArrayInfo` (function / COM-method params are covered via the SAL shim).
-  Metadata-parity only — bindgen consumes `NativeArrayInfo`/`MemorySize` on params,
-  never struct fields, so this has no bindings impact today.
-- **Callback SAL/MIDL annotations** (`clang/callback.rs`) — still skipped, and this is a
-  genuine fidelity gap, *not* parity-only. The scraper builds callback params from
-  `fn_type.arg_type(i).to_type()` with `ParamAnnotation::default()`, so they carry no
-  `In`/`Out`/`NativeArrayInfo`/`MemorySize`, skip the `param_metadata_type` overlay (string
-  const-ness / `ComOutPtr` promotion), and unnamed params are named `param_{i}` (functions
-  use `param{idx}`). The reader/writer already support callback param SAL — `encode_params`
-  is shared with functions — so the gap is scraper-side only. Fixing it means routing callback
-  params through the shared `parse_params` (passing the base function-type decl for two-level
-  typedefs, as the name/convention paths already do). **This changes delegate bindings, not
-  just the winmd:** `cpp_delegate.rs::write_param` consumes `param.is_input()` /
-  `param.deref()` / const-ness, so added `Out` flags flip params to `OutRef`/`Ref` and string
-  promotion flips `PWSTR`→`PCWSTR`. Deferred pending a churn assessment (param-name renames +
-  the delegate binding changes across the corpus).
-- **Universal SAL/MIDL — gap audit.** `parse_params` (full SAL + MIDL fallback via
-  `scan_method_param_annotations`) is wired into `fn.rs` (functions) and `interface.rs` (COM
-  methods) only. Remaining bypasses: (1) **callback params** — see above, the highest-value
-  gap since it reaches delegate bindings; (2) **struct fields** — `_Field_size_` /
-  `_Field_size_bytes_` are not mapped to `NativeArrayInfo`/`MemorySize` (parity-only: bindgen
-  never consumes field array-sizing); (3) **callback return attributes** — the reader calls
-  `encode_return_attrs` for callbacks but the scraper never populates them (no `retval`
-  detection on callbacks). Routing callbacks through `parse_params` closes the largest gap;
-  the other two are lower priority. Worth doing as one "universal SAL" pass so every
-  param-bearing surface shares one code path.
+- ~~**Callback SAL/MIDL annotations**~~ — *done.* `clang/callback.rs` now routes callback
+  params through the shared `parse_params`, so callbacks are treated identically to functions
+  and COM methods: `In`/`Out`/`opt` direction, `NativeArrayInfo`/`MemorySize` sizing, the
+  `param_metadata_type` overlay (pointer-alias collapse per ledger #5, string const-ness,
+  `ComOutPtr` promotion), and `param{idx}` naming for unnamed params. It resolves the
+  ParmDecl-bearing cursor once (the typedef for single-level, the `TypeRef` base decl for
+  two-level typedefs) and reuses it for the MIDL scan, `parse_params`, *and* the calling-
+  convention detection — collapsing the previous duplicate `TypeRef` walks. `write` emits the
+  param attrs via `param_attrs_for_annotation` (same as `fn.rs`). Re-scrape touched **109 files**:
+  415 `param_0`→`param0` renames plus 539 callback params gaining SAL attrs / const-ness.
+  **Downstream:** only two minimal-binding crates changed — `windows-window`'s `WNDPROC`
+  (`param_0`→`param0`) and `windows-threading`'s `PTP_SIMPLE_CALLBACK` (`instance` collapsed
+  `PTP_CALLBACK_INSTANCE`→`*mut TP_CALLBACK_INSTANCE`, matching the *already-collapsed*
+  function param `CallbackMayRunLong(pci: *mut TP_CALLBACK_INSTANCE)`; the now-unused
+  `PTP_CALLBACK_INSTANCE` alias was dropped). One hand-written site updated to match
+  (`threading/src/lib.rs`). All downstream crates build.
+- **Remaining SAL bypasses (lower priority).** After the callback pass, two surfaces still
+  bypass `parse_params`: (1) **struct fields** — `_Field_size_`/`_Field_size_bytes_` are not
+  mapped to `NativeArrayInfo`/`MemorySize` (parity-only: bindgen never consumes field
+  array-sizing); (2) **callback return attributes** — the reader calls `encode_return_attrs`
+  for callbacks but the scraper never populates them (no `retval` detection on callbacks,
+  which is moot since a callback's caller, not the callback, owns any return-value contract).
 - ~~**Callback calling convention**~~ — *done.* `clang/callback.rs` now recovers an
   explicit `__cdecl`/`__fastcall` convention from the declaration's source tokens
   (`detect_callback_calling_convention` in `fn.rs`, mirroring the function path; clang

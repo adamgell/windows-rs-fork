@@ -643,21 +643,21 @@ mod Windows {
             rva: u32,
             rvaTo: u32,
         }
-        extern fn PDBGHELP_CREATE_USER_DUMP_CALLBACK(DataType: u32, Data: *mut *mut void, DataLength: LPDWORD, UserData: *mut void) -> BOOL;
+        extern fn PDBGHELP_CREATE_USER_DUMP_CALLBACK(DataType: u32, Data: *const *const void, DataLength: *mut u32, #[opt] UserData: *const void) -> BOOL;
         type PDBGHELP_DATA_REPORT_STRUCT = *mut DBGHELP_DATA_REPORT_STRUCT;
-        extern fn PENUMDIRTREE_CALLBACK(FilePath: PCSTR, CallerData: *mut void) -> BOOL;
-        extern fn PENUMDIRTREE_CALLBACKW(FilePath: PCWSTR, CallerData: *mut void) -> BOOL;
+        extern fn PENUMDIRTREE_CALLBACK(FilePath: PCSTR, #[opt] CallerData: *const void) -> BOOL;
+        extern fn PENUMDIRTREE_CALLBACKW(FilePath: PCWSTR, #[opt] CallerData: *const void) -> BOOL;
         #[arch(X86)]
-        extern fn PENUMLOADED_MODULES_CALLBACK(ModuleName: PCSTR, ModuleBase: u32, ModuleSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PENUMLOADED_MODULES_CALLBACK64(ModuleName: PCSTR, ModuleBase: u64, ModuleSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PENUMLOADED_MODULES_CALLBACKW64(ModuleName: PCWSTR, ModuleBase: u64, ModuleSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PENUMSOURCEFILETOKENSCALLBACK(token: *mut void, size: usize) -> BOOL;
-        extern fn PFINDFILEINPATHCALLBACK(filename: PCSTR, context: *mut void) -> BOOL;
-        extern fn PFINDFILEINPATHCALLBACKW(filename: PCWSTR, context: *mut void) -> BOOL;
-        extern fn PFIND_DEBUG_FILE_CALLBACK(FileHandle: HANDLE, FileName: PCSTR, CallerData: *mut void) -> BOOL;
-        extern fn PFIND_DEBUG_FILE_CALLBACKW(FileHandle: HANDLE, FileName: PCWSTR, CallerData: *mut void) -> BOOL;
-        extern fn PFIND_EXE_FILE_CALLBACK(FileHandle: HANDLE, FileName: PCSTR, CallerData: *mut void) -> BOOL;
-        extern fn PFIND_EXE_FILE_CALLBACKW(FileHandle: HANDLE, FileName: PCWSTR, CallerData: *mut void) -> BOOL;
+        extern fn PENUMLOADED_MODULES_CALLBACK(ModuleName: PCSTR, ModuleBase: u32, ModuleSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PENUMLOADED_MODULES_CALLBACK64(ModuleName: PCSTR, ModuleBase: u64, ModuleSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PENUMLOADED_MODULES_CALLBACKW64(ModuleName: PCWSTR, ModuleBase: u64, ModuleSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PENUMSOURCEFILETOKENSCALLBACK(token: *const void, size: usize) -> BOOL;
+        extern fn PFINDFILEINPATHCALLBACK(filename: PCSTR, context: *const void) -> BOOL;
+        extern fn PFINDFILEINPATHCALLBACKW(filename: PCWSTR, context: *const void) -> BOOL;
+        extern fn PFIND_DEBUG_FILE_CALLBACK(FileHandle: HANDLE, FileName: PCSTR, CallerData: *const void) -> BOOL;
+        extern fn PFIND_DEBUG_FILE_CALLBACKW(FileHandle: HANDLE, FileName: PCWSTR, CallerData: *const void) -> BOOL;
+        extern fn PFIND_EXE_FILE_CALLBACK(FileHandle: HANDLE, FileName: PCSTR, #[opt] CallerData: *const void) -> BOOL;
+        extern fn PFIND_EXE_FILE_CALLBACKW(FileHandle: HANDLE, FileName: PCWSTR, #[opt] CallerData: *const void) -> BOOL;
         #[arch(X86)]
         extern fn PFUNCTION_TABLE_ACCESS_ROUTINE(hProcess: HANDLE, AddrBase: u32) -> *mut void;
         extern fn PFUNCTION_TABLE_ACCESS_ROUTINE64(ahProcess: HANDLE, AddrBase: u64) -> *mut void;
@@ -718,78 +718,78 @@ mod Windows {
         type PMODULE_TYPE_INFO = *mut MODULE_TYPE_INFO;
         type POMAP = *mut OMAP;
         #[arch(X86)]
-        extern fn PREAD_PROCESS_MEMORY_ROUTINE(hProcess: HANDLE, lpBaseAddress: u32, lpBuffer: *mut void, nSize: u32, lpNumberOfBytesRead: PDWORD) -> BOOL;
-        extern fn PREAD_PROCESS_MEMORY_ROUTINE64(hProcess: HANDLE, qwBaseAddress: u64, lpBuffer: *mut void, nSize: u32, lpNumberOfBytesRead: LPDWORD) -> BOOL;
+        extern fn PREAD_PROCESS_MEMORY_ROUTINE(hProcess: HANDLE, lpBaseAddress: u32, #[size_param(3)] lpBuffer: *mut void, nSize: u32, lpNumberOfBytesRead: *mut u32) -> BOOL;
+        extern fn PREAD_PROCESS_MEMORY_ROUTINE64(hProcess: HANDLE, qwBaseAddress: u64, #[size_param(3)] lpBuffer: *mut void, nSize: u32, lpNumberOfBytesRead: *mut u32) -> BOOL;
         type PSOURCEFILE = *mut SOURCEFILE;
         type PSOURCEFILEW = *mut SOURCEFILEW;
         type PSRCCODEINFO = *mut SRCCODEINFO;
         type PSRCCODEINFOW = *mut SRCCODEINFOW;
-        extern fn PSYMBOLSERVERBYINDEXPROC(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR) -> BOOL;
-        extern fn PSYMBOLSERVERBYINDEXPROCA(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR) -> BOOL;
-        extern fn PSYMBOLSERVERBYINDEXPROCW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR) -> BOOL;
+        extern fn PSYMBOLSERVERBYINDEXPROC(param0: PCSTR, param1: PCSTR, param2: PCSTR, param3: PSTR) -> BOOL;
+        extern fn PSYMBOLSERVERBYINDEXPROCA(param0: PCSTR, param1: PCSTR, param2: PCSTR, param3: PSTR) -> BOOL;
+        extern fn PSYMBOLSERVERBYINDEXPROCW(param0: PCWSTR, param1: PCWSTR, param2: PCWSTR, param3: PWSTR) -> BOOL;
         extern fn PSYMBOLSERVERCALLBACKPROC(action: usize, data: u64, context: u64) -> BOOL;
         extern fn PSYMBOLSERVERCLOSEPROC() -> BOOL;
-        extern fn PSYMBOLSERVERDELTANAME(param_0: PCSTR, param_1: *mut void, param_2: u32, param_3: u32, param_4: *mut void, param_5: u32, param_6: u32, param_7: PSTR, param_8: usize) -> BOOL;
-        extern fn PSYMBOLSERVERDELTANAMEW(param_0: PCWSTR, param_1: *mut void, param_2: u32, param_3: u32, param_4: *mut void, param_5: u32, param_6: u32, param_7: PWSTR, param_8: usize) -> BOOL;
-        extern fn PSYMBOLSERVERGETINDEXSTRING(param_0: *mut void, param_1: u32, param_2: u32, param_3: PSTR, param_4: usize) -> BOOL;
-        extern fn PSYMBOLSERVERGETINDEXSTRINGW(param_0: *mut void, param_1: u32, param_2: u32, param_3: PWSTR, param_4: usize) -> BOOL;
-        extern fn PSYMBOLSERVERGETOPTIONDATAPROC(param_0: usize, param_1: PULONG64) -> BOOL;
+        extern fn PSYMBOLSERVERDELTANAME(param0: PCSTR, param1: *mut void, param2: u32, param3: u32, param4: *mut void, param5: u32, param6: u32, param7: PSTR, param8: usize) -> BOOL;
+        extern fn PSYMBOLSERVERDELTANAMEW(param0: PCWSTR, param1: *mut void, param2: u32, param3: u32, param4: *mut void, param5: u32, param6: u32, param7: PWSTR, param8: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETINDEXSTRING(param0: *mut void, param1: u32, param2: u32, param3: PSTR, param4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETINDEXSTRINGW(param0: *mut void, param1: u32, param2: u32, param3: PWSTR, param4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETOPTIONDATAPROC(param0: usize, param1: *mut u64) -> BOOL;
         extern fn PSYMBOLSERVERGETOPTIONSPROC() -> usize;
-        extern fn PSYMBOLSERVERGETSUPPLEMENT(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR, param_4: usize) -> BOOL;
-        extern fn PSYMBOLSERVERGETSUPPLEMENTW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR, param_4: usize) -> BOOL;
-        extern fn PSYMBOLSERVERGETVERSION(param_0: LPAPI_VERSION) -> BOOL;
-        extern fn PSYMBOLSERVERISSTORE(param_0: PCSTR) -> BOOL;
-        extern fn PSYMBOLSERVERISSTOREW(param_0: PCWSTR) -> BOOL;
+        extern fn PSYMBOLSERVERGETSUPPLEMENT(param0: PCSTR, param1: PCSTR, param2: PCSTR, param3: PSTR, param4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETSUPPLEMENTW(param0: PCWSTR, param1: PCWSTR, param2: PCWSTR, param3: PWSTR, param4: usize) -> BOOL;
+        extern fn PSYMBOLSERVERGETVERSION(param0: *mut API_VERSION) -> BOOL;
+        extern fn PSYMBOLSERVERISSTORE(param0: PCSTR) -> BOOL;
+        extern fn PSYMBOLSERVERISSTOREW(param0: PCWSTR) -> BOOL;
         extern fn PSYMBOLSERVERMESSAGEPROC(action: usize, data: u64, context: u64) -> BOOL;
         extern fn PSYMBOLSERVEROPENPROC() -> BOOL;
-        extern fn PSYMBOLSERVERPINGPROC(param_0: PCSTR) -> BOOL;
-        extern fn PSYMBOLSERVERPINGPROCA(param_0: PCSTR) -> BOOL;
-        extern fn PSYMBOLSERVERPINGPROCW(param_0: PCWSTR) -> BOOL;
-        extern fn PSYMBOLSERVERPINGPROCWEX(param_0: PCWSTR) -> BOOL;
-        extern fn PSYMBOLSERVERPROC(param_0: PCSTR, param_1: PCSTR, param_2: *mut void, param_3: u32, param_4: u32, param_5: PSTR) -> BOOL;
-        extern fn PSYMBOLSERVERPROCA(param_0: PCSTR, param_1: PCSTR, param_2: *mut void, param_3: u32, param_4: u32, param_5: PSTR) -> BOOL;
-        extern fn PSYMBOLSERVERPROCW(param_0: PCWSTR, param_1: PCWSTR, param_2: *mut void, param_3: u32, param_4: u32, param_5: PWSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPINGPROC(param0: PCSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPINGPROCA(param0: PCSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPINGPROCW(param0: PCWSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPINGPROCWEX(param0: PCWSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPROC(param0: PCSTR, param1: PCSTR, param2: *mut void, param3: u32, param4: u32, param5: PSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPROCA(param0: PCSTR, param1: PCSTR, param2: *mut void, param3: u32, param4: u32, param5: PSTR) -> BOOL;
+        extern fn PSYMBOLSERVERPROCW(param0: PCWSTR, param1: PCWSTR, param2: *mut void, param3: u32, param4: u32, param5: PWSTR) -> BOOL;
         extern fn PSYMBOLSERVERSETHTTPAUTHHEADER(pszAuthHeader: PCWSTR) -> BOOL;
-        extern fn PSYMBOLSERVERSETOPTIONSPROC(param_0: usize, param_1: u64) -> BOOL;
-        extern fn PSYMBOLSERVERSETOPTIONSWPROC(param_0: usize, param_1: u64) -> BOOL;
-        extern fn PSYMBOLSERVERSTOREFILE(param_0: PCSTR, param_1: PCSTR, param_2: *mut void, param_3: u32, param_4: u32, param_5: PSTR, param_6: usize, param_7: u32) -> BOOL;
-        extern fn PSYMBOLSERVERSTOREFILEW(param_0: PCWSTR, param_1: PCWSTR, param_2: *mut void, param_3: u32, param_4: u32, param_5: PWSTR, param_6: usize, param_7: u32) -> BOOL;
-        extern fn PSYMBOLSERVERSTORESUPPLEMENT(param_0: PCSTR, param_1: PCSTR, param_2: PCSTR, param_3: PSTR, param_4: usize, param_5: u32) -> BOOL;
-        extern fn PSYMBOLSERVERSTORESUPPLEMENTW(param_0: PCWSTR, param_1: PCWSTR, param_2: PCWSTR, param_3: PWSTR, param_4: usize, param_5: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSETOPTIONSPROC(param0: usize, param1: u64) -> BOOL;
+        extern fn PSYMBOLSERVERSETOPTIONSWPROC(param0: usize, param1: u64) -> BOOL;
+        extern fn PSYMBOLSERVERSTOREFILE(param0: PCSTR, param1: PCSTR, param2: *mut void, param3: u32, param4: u32, param5: PSTR, param6: usize, param7: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSTOREFILEW(param0: PCWSTR, param1: PCWSTR, param2: *mut void, param3: u32, param4: u32, param5: PWSTR, param6: usize, param7: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSTORESUPPLEMENT(param0: PCSTR, param1: PCSTR, param2: PCSTR, param3: PSTR, param4: usize, param5: u32) -> BOOL;
+        extern fn PSYMBOLSERVERSTORESUPPLEMENTW(param0: PCWSTR, param1: PCWSTR, param2: PCWSTR, param3: PWSTR, param4: usize, param5: u32) -> BOOL;
         extern fn PSYMBOLSERVERVERSION() -> u32;
-        extern fn PSYMBOLSERVERWEXPROC(param_0: PCWSTR, param_1: PCWSTR, param_2: *mut void, param_3: u32, param_4: u32, param_5: PWSTR, param_6: PSYMSRV_EXTENDED_OUTPUT_DATA) -> BOOL;
-        extern fn PSYMBOL_FUNCENTRY_CALLBACK(hProcess: HANDLE, AddrBase: u32, UserContext: *mut void) -> *mut void;
+        extern fn PSYMBOLSERVERWEXPROC(param0: PCWSTR, param1: PCWSTR, param2: *mut void, param3: u32, param4: u32, param5: PWSTR, param6: *mut SYMSRV_EXTENDED_OUTPUT_DATA) -> BOOL;
+        extern fn PSYMBOL_FUNCENTRY_CALLBACK(hProcess: HANDLE, AddrBase: u32, #[opt] UserContext: *const void) -> *mut void;
         extern fn PSYMBOL_FUNCENTRY_CALLBACK64(hProcess: HANDLE, AddrBase: u64, UserContext: u64) -> *mut void;
         type PSYMBOL_INFO = *mut SYMBOL_INFO;
         type PSYMBOL_INFOW = *mut SYMBOL_INFOW;
         type PSYMBOL_INFO_PACKAGE = *mut SYMBOL_INFO_PACKAGE;
         type PSYMBOL_INFO_PACKAGEW = *mut SYMBOL_INFO_PACKAGEW;
         #[arch(X86)]
-        extern fn PSYMBOL_REGISTERED_CALLBACK(hProcess: HANDLE, ActionCode: u32, CallbackData: *mut void, UserContext: *mut void) -> BOOL;
-        extern fn PSYMBOL_REGISTERED_CALLBACK64(hProcess: HANDLE, ActionCode: u32, CallbackData: u64, UserContext: u64) -> BOOL;
+        extern fn PSYMBOL_REGISTERED_CALLBACK(hProcess: HANDLE, ActionCode: u32, #[opt] CallbackData: *const void, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYMBOL_REGISTERED_CALLBACK64(hProcess: HANDLE, ActionCode: u32, #[opt] CallbackData: u64, #[opt] UserContext: u64) -> BOOL;
         type PSYMSRV_EXTENDED_OUTPUT_DATA = *mut SYMSRV_EXTENDED_OUTPUT_DATA;
         type PSYMSRV_INDEX_INFO = *mut SYMSRV_INDEX_INFO;
         type PSYMSRV_INDEX_INFOW = *mut SYMSRV_INDEX_INFOW;
-        extern fn PSYM_ENUMERATESYMBOLS_CALLBACK(pSymInfo: PSYMBOL_INFO, SymbolSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMERATESYMBOLS_CALLBACKW(pSymInfo: PSYMBOL_INFOW, SymbolSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMLINES_CALLBACK(LineInfo: PSRCCODEINFO, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMLINES_CALLBACKW(LineInfo: PSRCCODEINFOW, UserContext: *mut void) -> BOOL;
+        extern fn PSYM_ENUMERATESYMBOLS_CALLBACK(pSymInfo: *const SYMBOL_INFO, SymbolSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMERATESYMBOLS_CALLBACKW(pSymInfo: *const SYMBOL_INFOW, SymbolSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMLINES_CALLBACK(LineInfo: *const SRCCODEINFO, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMLINES_CALLBACKW(LineInfo: *const SRCCODEINFOW, #[opt] UserContext: *const void) -> BOOL;
         #[arch(X86)]
-        extern fn PSYM_ENUMMODULES_CALLBACK(ModuleName: PCSTR, BaseOfDll: u32, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMMODULES_CALLBACK64(ModuleName: PCSTR, BaseOfDll: u64, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMMODULES_CALLBACKW64(ModuleName: PCWSTR, BaseOfDll: u64, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMPROCESSES_CALLBACK(hProcess: HANDLE, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMSOURCEFILES_CALLBACK(pSourceFile: PSOURCEFILE, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMSOURCEFILES_CALLBACKW(pSourceFile: PSOURCEFILEW, UserContext: *mut void) -> BOOL;
+        extern fn PSYM_ENUMMODULES_CALLBACK(ModuleName: PCSTR, BaseOfDll: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMMODULES_CALLBACK64(ModuleName: PCSTR, BaseOfDll: u64, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMMODULES_CALLBACKW64(ModuleName: PCWSTR, BaseOfDll: u64, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMPROCESSES_CALLBACK(hProcess: HANDLE, UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMSOURCEFILES_CALLBACK(pSourceFile: *const SOURCEFILE, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMSOURCEFILES_CALLBACKW(pSourceFile: *const SOURCEFILEW, #[opt] UserContext: *const void) -> BOOL;
         #[arch(X86)]
-        extern fn PSYM_ENUMSYMBOLS_CALLBACK(SymbolName: PCSTR, SymbolAddress: u32, SymbolSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMSYMBOLS_CALLBACK64(SymbolName: PCSTR, SymbolAddress: u64, SymbolSize: u32, UserContext: *mut void) -> BOOL;
-        extern fn PSYM_ENUMSYMBOLS_CALLBACK64W(SymbolName: PCWSTR, SymbolAddress: u64, SymbolSize: u32, UserContext: *mut void) -> BOOL;
+        extern fn PSYM_ENUMSYMBOLS_CALLBACK(SymbolName: PCSTR, SymbolAddress: u32, SymbolSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMSYMBOLS_CALLBACK64(SymbolName: PCSTR, SymbolAddress: u64, SymbolSize: u32, #[opt] UserContext: *const void) -> BOOL;
+        extern fn PSYM_ENUMSYMBOLS_CALLBACK64W(SymbolName: PCWSTR, SymbolAddress: u64, SymbolSize: u32, #[opt] UserContext: *const void) -> BOOL;
         #[arch(X86)]
-        extern fn PSYM_ENUMSYMBOLS_CALLBACKW(SymbolName: PCWSTR, SymbolAddress: u32, SymbolSize: u32, UserContext: *mut void) -> BOOL;
+        extern fn PSYM_ENUMSYMBOLS_CALLBACKW(SymbolName: PCWSTR, SymbolAddress: u32, SymbolSize: u32, #[opt] UserContext: *const void) -> BOOL;
         #[arch(X86)]
-        extern fn PTRANSLATE_ADDRESS_ROUTINE(hProcess: HANDLE, hThread: HANDLE, lpaddr: LPADDRESS) -> u32;
-        extern fn PTRANSLATE_ADDRESS_ROUTINE64(hProcess: HANDLE, hThread: HANDLE, lpaddr: LPADDRESS64) -> u64;
+        extern fn PTRANSLATE_ADDRESS_ROUTINE(hProcess: HANDLE, hThread: HANDLE, lpaddr: *mut ADDRESS) -> u32;
+        extern fn PTRANSLATE_ADDRESS_ROUTINE64(hProcess: HANDLE, hThread: HANDLE, lpaddr: *const ADDRESS64) -> u64;
         #[library("dbghelp.dll")]
         extern fn RangeMapAddPeImageSections(RmapHandle: *const void, #[opt] ImageName: PCWSTR, #[size_param(3)] MappedImage: *const void, MappingBytes: u32, ImageBase: u64, UserTag: u64, MappingFlags: u32) -> BOOL;
         #[library("dbghelp.dll")]
@@ -932,8 +932,8 @@ mod Windows {
             StackFrameSize: u32,
             InlineFrameContext: u32,
         }
-        extern fn SYMADDSOURCESTREAM(param_0: HANDLE, param_1: u64, param_2: PCSTR, param_3: PBYTE, param_4: usize) -> BOOL;
-        extern fn SYMADDSOURCESTREAMA(param_0: HANDLE, param_1: u64, param_2: PCSTR, param_3: PBYTE, param_4: usize) -> BOOL;
+        extern fn SYMADDSOURCESTREAM(param0: HANDLE, param1: u64, param2: PCSTR, param3: *mut u8, param4: usize) -> BOOL;
+        extern fn SYMADDSOURCESTREAMA(param0: HANDLE, param1: u64, param2: PCSTR, param3: *mut u8, param4: usize) -> BOOL;
         struct SYMBOL_INFO {
             SizeOfStruct: u32,
             TypeIndex: u32,

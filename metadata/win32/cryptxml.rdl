@@ -299,14 +299,14 @@ mod Windows {
         extern fn CryptXmlDllCloseDigest(hDigest: CRYPT_XML_DIGEST) -> HRESULT;
         extern fn CryptXmlDllCreateDigest(pDigestMethod: *const CRYPT_XML_ALGORITHM, pcbSize: *mut u32, phDigest: *mut CRYPT_XML_DIGEST) -> HRESULT;
         extern fn CryptXmlDllCreateKey(pEncoded: *const CRYPT_XML_BLOB, phKey: *mut BCRYPT_KEY_HANDLE) -> HRESULT;
-        extern fn CryptXmlDllDigestData(hDigest: CRYPT_XML_DIGEST, pbData: *const u8, cbData: u32) -> HRESULT;
-        extern fn CryptXmlDllEncodeAlgorithm(pAlgInfo: *const CRYPT_XML_ALGORITHM_INFO, dwCharset: CRYPT_XML_CHARSET, pvCallbackState: *mut void, pfnWrite: PFN_CRYPT_XML_WRITE_CALLBACK) -> HRESULT;
-        extern fn CryptXmlDllEncodeKeyValue(hKey: NCRYPT_KEY_HANDLE, dwCharset: CRYPT_XML_CHARSET, pvCallbackState: *mut void, pfnWrite: PFN_CRYPT_XML_WRITE_CALLBACK) -> HRESULT;
-        extern fn CryptXmlDllFinalizeDigest(hDigest: CRYPT_XML_DIGEST, pbDigest: *mut u8, cbDigest: u32) -> HRESULT;
+        extern fn CryptXmlDllDigestData(hDigest: CRYPT_XML_DIGEST, #[size_param(2)] pbData: *const u8, cbData: u32) -> HRESULT;
+        extern fn CryptXmlDllEncodeAlgorithm(pAlgInfo: *const CRYPT_XML_ALGORITHM_INFO, dwCharset: CRYPT_XML_CHARSET, #[in] #[out] pvCallbackState: *mut void, pfnWrite: PFN_CRYPT_XML_WRITE_CALLBACK) -> HRESULT;
+        extern fn CryptXmlDllEncodeKeyValue(hKey: NCRYPT_KEY_HANDLE, dwCharset: CRYPT_XML_CHARSET, #[in] #[out] pvCallbackState: *mut void, pfnWrite: PFN_CRYPT_XML_WRITE_CALLBACK) -> HRESULT;
+        extern fn CryptXmlDllFinalizeDigest(hDigest: CRYPT_XML_DIGEST, #[size_param(2)] pbDigest: *mut u8, cbDigest: u32) -> HRESULT;
         extern fn CryptXmlDllGetAlgorithmInfo(pXmlAlgorithm: *const CRYPT_XML_ALGORITHM, ppAlgInfo: *mut *mut CRYPT_XML_ALGORITHM_INFO) -> HRESULT;
         extern fn CryptXmlDllGetInterface(dwFlags: u32, pMethod: *const CRYPT_XML_ALGORITHM_INFO, pInterface: *mut CRYPT_XML_CRYPTOGRAPHIC_INTERFACE) -> HRESULT;
-        extern fn CryptXmlDllSignData(pSignatureMethod: *const CRYPT_XML_ALGORITHM, hCryptProvOrNCryptKey: HCRYPTPROV_OR_NCRYPT_KEY_HANDLE, dwKeySpec: u32, pbInput: *const u8, cbInput: u32, pbOutput: *mut u8, cbOutput: u32, pcbResult: *mut u32) -> HRESULT;
-        extern fn CryptXmlDllVerifySignature(pSignatureMethod: *const CRYPT_XML_ALGORITHM, hKey: BCRYPT_KEY_HANDLE, pbInput: *const u8, cbInput: u32, pbSignature: *const u8, cbSignature: u32) -> HRESULT;
+        extern fn CryptXmlDllSignData(pSignatureMethod: *const CRYPT_XML_ALGORITHM, hCryptProvOrNCryptKey: HCRYPTPROV_OR_NCRYPT_KEY_HANDLE, dwKeySpec: u32, #[size_param(4)] pbInput: *const u8, cbInput: u32, pbOutput: *mut u8, cbOutput: u32, pcbResult: *mut u32) -> HRESULT;
+        extern fn CryptXmlDllVerifySignature(pSignatureMethod: *const CRYPT_XML_ALGORITHM, hKey: BCRYPT_KEY_HANDLE, #[size_param(3)] pbInput: *const u8, cbInput: u32, #[size_param(5)] pbSignature: *const u8, cbSignature: u32) -> HRESULT;
         #[library("CRYPTXML.dll")]
         extern fn CryptXmlEncode(hCryptXml: HCRYPTXML, dwCharset: CRYPT_XML_CHARSET, #[len_param(3)] #[opt] rgProperty: *const CRYPT_XML_PROPERTY, cProperty: u32, #[in] #[out] pvCallbackState: *mut void, pfnWrite: PFN_CRYPT_XML_WRITE_CALLBACK) -> HRESULT;
         #[library("CRYPTXML.dll")]
@@ -356,11 +356,11 @@ mod Windows {
         type PCRYPT_XML_STATUS = *mut CRYPT_XML_STATUS;
         type PCRYPT_XML_TRANSFORM_CHAIN_CONFIG = *mut CRYPT_XML_TRANSFORM_CHAIN_CONFIG;
         type PCRYPT_XML_TRANSFORM_INFO = *mut CRYPT_XML_TRANSFORM_INFO;
-        extern fn PFN_CRYPT_XML_CREATE_TRANSFORM(pTransform: *const CRYPT_XML_ALGORITHM, pProviderIn: *mut CRYPT_XML_DATA_PROVIDER, pProviderOut: *mut CRYPT_XML_DATA_PROVIDER) -> HRESULT;
-        extern fn PFN_CRYPT_XML_DATA_PROVIDER_CLOSE(pvCallbackState: *mut void) -> HRESULT;
-        extern fn PFN_CRYPT_XML_DATA_PROVIDER_READ(pvCallbackState: *mut void, pbData: *mut u8, cbData: u32, pcbRead: *mut u32) -> HRESULT;
-        extern fn PFN_CRYPT_XML_ENUM_ALG_INFO(pInfo: *const CRYPT_XML_ALGORITHM_INFO, pvArg: *mut void) -> BOOL;
-        extern fn PFN_CRYPT_XML_WRITE_CALLBACK(pvCallbackState: *mut void, pbData: *const u8, cbData: u32) -> HRESULT;
+        extern fn PFN_CRYPT_XML_CREATE_TRANSFORM(pTransform: *const CRYPT_XML_ALGORITHM, pProviderIn: *const CRYPT_XML_DATA_PROVIDER, pProviderOut: *mut CRYPT_XML_DATA_PROVIDER) -> HRESULT;
+        extern fn PFN_CRYPT_XML_DATA_PROVIDER_CLOSE(#[in] #[out] pvCallbackState: *mut void) -> HRESULT;
+        extern fn PFN_CRYPT_XML_DATA_PROVIDER_READ(#[in] #[out] pvCallbackState: *mut void, pbData: *mut u8, cbData: u32, pcbRead: *mut u32) -> HRESULT;
+        extern fn PFN_CRYPT_XML_ENUM_ALG_INFO(pInfo: *const CRYPT_XML_ALGORITHM_INFO, #[in] #[out] #[opt] pvArg: *mut void) -> BOOL;
+        extern fn PFN_CRYPT_XML_WRITE_CALLBACK(#[in] #[out] pvCallbackState: *mut void, #[size_param(2)] pbData: *const u8, cbData: u32) -> HRESULT;
         #[encoding("utf-16")]
         const wszURI_CANONICALIZATION_C14N: String = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
         #[encoding("utf-16")]

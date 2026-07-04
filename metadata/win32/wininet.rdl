@@ -281,7 +281,7 @@ mod Windows {
             QuestionType: LPCTSTR,
             QuestionText: LPCTSTR,
         }
-        extern fn GOPHER_ATTRIBUTE_ENUMERATOR(lpAttributeInfo: LPGOPHER_ATTRIBUTE_TYPE, dwError: u32) -> BOOL;
+        extern fn GOPHER_ATTRIBUTE_ENUMERATOR(lpAttributeInfo: *const GOPHER_ATTRIBUTE_TYPE, dwError: u32) -> BOOL;
         const GOPHER_ATTRIBUTE_ID_ABSTRACT: i32 = -1412641770;
         const GOPHER_ATTRIBUTE_ID_ADMIN: i32 = -1412641782;
         const GOPHER_ATTRIBUTE_ID_ALL: i32 = -1412641783;
@@ -1053,7 +1053,7 @@ mod Windows {
         const INTERNET_STATE_DISCONNECTED: u32 = 2;
         const INTERNET_STATE_DISCONNECTED_BY_USER: u32 = 16;
         const INTERNET_STATE_IDLE: u32 = 256;
-        extern fn INTERNET_STATUS_CALLBACK(hInternet: HINTERNET, dwContext: usize, dwInternetStatus: u32, lpvStatusInformation: *mut void, dwStatusInformationLength: u32);
+        extern fn INTERNET_STATUS_CALLBACK(hInternet: HINTERNET, #[opt] dwContext: usize, dwInternetStatus: u32, #[opt] lpvStatusInformation: *const void, dwStatusInformationLength: u32);
         const INTERNET_STATUS_CLOSING_CONNECTION: u32 = 50;
         const INTERNET_STATUS_CONNECTED_TO_SERVER: u32 = 21;
         const INTERNET_STATUS_CONNECTING_TO_SERVER: u32 = 20;
@@ -1350,8 +1350,8 @@ mod Windows {
             cSuppressed: i32,
             pszLocation: *const i8,
         }
-        extern fn PFN_AUTH_NOTIFY(param_0: usize, param_1: u32, param_2: *mut void) -> u32;
-        extern fn PFN_DIAL_HANDLER(param_0: HWND, param_1: PCSTR, param_2: u32, param_3: LPDWORD) -> u32;
+        extern fn PFN_AUTH_NOTIFY(param0: usize, param1: u32, param2: *mut void) -> u32;
+        extern fn PFN_DIAL_HANDLER(param0: HWND, param1: PCSTR, param2: u32, param3: *mut u32) -> u32;
         const PRE_CONFIG_INTERNET_ACCESS: u32 = 0;
         const PRIVACY_TEMPLATE_ADVANCED: u32 = 101;
         const PRIVACY_TEMPLATE_CUSTOM: u32 = 100;
@@ -1462,7 +1462,7 @@ mod Windows {
             WPAD_CACHE_DELETE_ALL = 1,
         }
         extern fn pfnInternetDeInitializeAutoProxyDll(lpszMime: PSTR, dwReserved: u32) -> BOOL;
-        extern fn pfnInternetGetProxyInfo(lpszUrl: PCSTR, dwUrlLength: u32, lpszUrlHostName: PSTR, dwUrlHostNameLength: u32, lplpszProxyHostName: *mut PSTR, lpdwProxyHostNameLength: LPDWORD) -> BOOL;
-        extern fn pfnInternetInitializeAutoProxyDll(dwVersion: u32, lpszDownloadedTempFile: PSTR, lpszMime: PSTR, lpAutoProxyCallbacks: *mut AutoProxyHelperFunctions, lpAutoProxyScriptBuffer: LPAUTO_PROXY_SCRIPT_BUFFER) -> BOOL;
+        extern fn pfnInternetGetProxyInfo(lpszUrl: PCSTR, dwUrlLength: u32, lpszUrlHostName: PSTR, dwUrlHostNameLength: u32, lplpszProxyHostName: *mut PSTR, lpdwProxyHostNameLength: *mut u32) -> BOOL;
+        extern fn pfnInternetInitializeAutoProxyDll(dwVersion: u32, lpszDownloadedTempFile: PSTR, lpszMime: PSTR, lpAutoProxyCallbacks: *mut AutoProxyHelperFunctions, lpAutoProxyScriptBuffer: *mut AUTO_PROXY_SCRIPT_BUFFER) -> BOOL;
     }
 }

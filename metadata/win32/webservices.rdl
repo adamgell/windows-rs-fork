@@ -1,10 +1,10 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        extern fn WS_ABANDON_MESSAGE_CALLBACK(channelInstance: *mut void, message: *mut WS_MESSAGE, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_ABORT_CHANNEL_CALLBACK(channelInstance: *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_ABORT_LISTENER_CALLBACK(listenerInstance: *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_ACCEPT_CHANNEL_CALLBACK(listenerInstance: *mut void, channelInstance: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_ABANDON_MESSAGE_CALLBACK(channelInstance: *const void, message: *const WS_MESSAGE, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_ABORT_CHANNEL_CALLBACK(channelInstance: *const void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_ABORT_LISTENER_CALLBACK(listenerInstance: *const void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_ACCEPT_CHANNEL_CALLBACK(listenerInstance: *const void, channelInstance: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_ADDRESSING_VERSION {
             WS_ADDRESSING_VERSION_0_9 = 1,
@@ -20,12 +20,12 @@ mod Windows {
             attributes: *mut WS_ANY_ATTRIBUTE,
             attributeCount: u32,
         }
-        extern fn WS_ASYNC_CALLBACK(errorCode: HRESULT, callbackModel: WS_CALLBACK_MODEL, callbackState: *mut void);
+        extern fn WS_ASYNC_CALLBACK(errorCode: HRESULT, callbackModel: WS_CALLBACK_MODEL, #[opt] callbackState: *const void);
         struct WS_ASYNC_CONTEXT {
             callback: WS_ASYNC_CALLBACK,
             callbackState: *mut void,
         }
-        extern fn WS_ASYNC_FUNCTION(hr: HRESULT, callbackModel: WS_CALLBACK_MODEL, callbackState: *mut void, next: *mut WS_ASYNC_OPERATION, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_ASYNC_FUNCTION(hr: HRESULT, callbackModel: WS_CALLBACK_MODEL, #[opt] callbackState: *const void, #[in] #[out] next: *mut WS_ASYNC_OPERATION, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_ASYNC_OPERATION {
             function: WS_ASYNC_FUNCTION,
         }
@@ -100,7 +100,7 @@ mod Windows {
             provider: HCRYPTPROV,
             keySpec: u32,
         }
-        extern fn WS_CERTIFICATE_VALIDATION_CALLBACK(certContext: PCCERT_CONTEXT, state: *mut void) -> HRESULT;
+        extern fn WS_CERTIFICATE_VALIDATION_CALLBACK(certContext: *const CERT_CONTEXT, #[opt] state: *const void) -> HRESULT;
         struct WS_CERTIFICATE_VALIDATION_CALLBACK_CONTEXT {
             callback: WS_CERTIFICATE_VALIDATION_CALLBACK,
             state: *mut void,
@@ -123,7 +123,7 @@ mod Windows {
         const WS_CERT_FAILURE_REVOCATION_OFFLINE: i32 = 16;
         const WS_CERT_FAILURE_UNTRUSTED_ROOT: i32 = 4;
         const WS_CERT_FAILURE_WRONG_USAGE: i32 = 8;
-        extern fn WS_CERT_ISSUER_LIST_NOTIFICATION_CALLBACK(certIssuerListNotificationCallbackState: *mut void, issuerList: *const SecPkgContext_IssuerListInfoEx, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_CERT_ISSUER_LIST_NOTIFICATION_CALLBACK(#[opt] certIssuerListNotificationCallbackState: *const void, issuerList: *const SecPkgContext_IssuerListInfoEx, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_CERT_MESSAGE_SECURITY_BINDING_CONSTRAINT {
             bindingConstraint: WS_SECURITY_BINDING_CONSTRAINT,
             bindingUsage: WS_MESSAGE_SECURITY_USAGE,
@@ -266,8 +266,8 @@ mod Windows {
             minCharCount: u32,
             maxCharCount: u32,
         }
-        extern fn WS_CLOSE_CHANNEL_CALLBACK(channelInstance: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_CLOSE_LISTENER_CALLBACK(listenerInstance: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_CLOSE_CHANNEL_CALLBACK(channelInstance: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_CLOSE_LISTENER_CALLBACK(listenerInstance: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_CONTRACT_DESCRIPTION {
             operationCount: u32,
             operations: *mut *mut WS_OPERATION_DESCRIPTION,
@@ -277,11 +277,11 @@ mod Windows {
             WS_MANUAL_COOKIE_MODE = 1,
             WS_AUTO_COOKIE_MODE = 2,
         }
-        extern fn WS_CREATE_CHANNEL_CALLBACK(channelType: WS_CHANNEL_TYPE, channelParameters: *const void, channelParametersSize: u32, channelInstance: *mut *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_CREATE_CHANNEL_FOR_LISTENER_CALLBACK(listenerInstance: *mut void, channelParameters: *const void, channelParametersSize: u32, channelInstance: *mut *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_CREATE_DECODER_CALLBACK(createContext: *mut void, readCallback: WS_READ_CALLBACK, readContext: *mut void, decoderContext: *mut *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_CREATE_ENCODER_CALLBACK(createContext: *mut void, writeCallback: WS_WRITE_CALLBACK, writeContext: *mut void, encoderContext: *mut *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_CREATE_LISTENER_CALLBACK(channelType: WS_CHANNEL_TYPE, listenerParameters: *const void, listenerParametersSize: u32, listenerInstance: *mut *mut void, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_CREATE_CHANNEL_CALLBACK(channelType: WS_CHANNEL_TYPE, #[size_param(2)] channelParameters: *const void, channelParametersSize: u32, channelInstance: *mut *mut void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_CREATE_CHANNEL_FOR_LISTENER_CALLBACK(listenerInstance: *const void, #[size_param(2)] channelParameters: *const void, channelParametersSize: u32, channelInstance: *mut *mut void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_CREATE_DECODER_CALLBACK(createContext: *const void, readCallback: WS_READ_CALLBACK, readContext: *const void, decoderContext: *mut *mut void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_CREATE_ENCODER_CALLBACK(createContext: *const void, writeCallback: WS_WRITE_CALLBACK, writeContext: *const void, encoderContext: *mut *mut void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_CREATE_LISTENER_CALLBACK(channelType: WS_CHANNEL_TYPE, #[size_param(2)] listenerParameters: *const void, listenerParametersSize: u32, listenerInstance: *mut *mut void, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_CUSTOM_CERT_CREDENTIAL {
             credential: WS_CERT_CREDENTIAL,
             getCertCallback: WS_GET_CERT_CALLBACK,
@@ -347,10 +347,10 @@ mod Windows {
             minValue: DECIMAL,
             maxValue: DECIMAL,
         }
-        extern fn WS_DECODER_DECODE_CALLBACK(encoderContext: *mut void, buffer: *mut void, maxLength: u32, length: *mut u32, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_DECODER_END_CALLBACK(encoderContext: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_DECODER_GET_CONTENT_TYPE_CALLBACK(decoderContext: *mut void, contentType: *const WS_STRING, contentEncoding: *const WS_STRING, newContentType: *mut WS_STRING, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_DECODER_START_CALLBACK(encoderContext: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_DECODER_DECODE_CALLBACK(encoderContext: *const void, buffer: *mut void, maxLength: u32, length: *mut u32, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_DECODER_END_CALLBACK(encoderContext: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_DECODER_GET_CONTENT_TYPE_CALLBACK(decoderContext: *const void, contentType: *const WS_STRING, #[opt] contentEncoding: *const WS_STRING, newContentType: *mut WS_STRING, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_DECODER_START_CALLBACK(encoderContext: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_DEFAULT_VALUE {
             value: *mut void,
             valueSize: u32,
@@ -381,23 +381,23 @@ mod Windows {
             milliseconds: u32,
             ticks: u32,
         }
-        extern fn WS_DURATION_COMPARISON_CALLBACK(duration1: *const WS_DURATION, duration2: *const WS_DURATION, result: *mut i32, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_DURATION_COMPARISON_CALLBACK(duration1: *const WS_DURATION, duration2: *const WS_DURATION, result: *mut i32, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_DURATION_DESCRIPTION {
             minValue: WS_DURATION,
             maxValue: WS_DURATION,
             comparer: WS_DURATION_COMPARISON_CALLBACK,
         }
-        extern fn WS_DYNAMIC_STRING_CALLBACK(callbackState: *mut void, string: *const WS_XML_STRING, found: *mut BOOL, id: *mut u32, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_DYNAMIC_STRING_CALLBACK(#[opt] callbackState: *const void, string: *const WS_XML_STRING, found: *mut BOOL, id: *mut u32, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_ELEMENT_DESCRIPTION {
             elementLocalName: *mut WS_XML_STRING,
             elementNs: *mut WS_XML_STRING,
             r#type: WS_TYPE,
             typeDescription: *mut void,
         }
-        extern fn WS_ENCODER_ENCODE_CALLBACK(encoderContext: *mut void, buffers: *const WS_BYTES, count: u32, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_ENCODER_END_CALLBACK(encoderContext: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_ENCODER_GET_CONTENT_TYPE_CALLBACK(encoderContext: *mut void, contentType: *const WS_STRING, newContentType: *mut WS_STRING, contentEncoding: *mut WS_STRING, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_ENCODER_START_CALLBACK(encoderContext: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_ENCODER_ENCODE_CALLBACK(encoderContext: *const void, #[len_param(2)] buffers: *const WS_BYTES, count: u32, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_ENCODER_END_CALLBACK(encoderContext: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_ENCODER_GET_CONTENT_TYPE_CALLBACK(encoderContext: *const void, contentType: *const WS_STRING, newContentType: *mut WS_STRING, contentEncoding: *mut WS_STRING, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_ENCODER_START_CALLBACK(encoderContext: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_ENCODING {
             WS_ENCODING_XML_BINARY_1 = 0,
@@ -560,13 +560,13 @@ mod Windows {
             minValue: f32,
             maxValue: f32,
         }
-        extern fn WS_FREE_CHANNEL_CALLBACK(channelInstance: *mut void);
-        extern fn WS_FREE_DECODER_CALLBACK(decoderContext: *mut void);
-        extern fn WS_FREE_ENCODER_CALLBACK(encoderContext: *mut void);
-        extern fn WS_FREE_LISTENER_CALLBACK(listenerInstance: *mut void);
-        extern fn WS_GET_CERT_CALLBACK(getCertCallbackState: *mut void, targetAddress: *const WS_ENDPOINT_ADDRESS, viaUri: *const WS_STRING, cert: *const *const CERT_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_GET_CHANNEL_PROPERTY_CALLBACK(channelInstance: *mut void, id: WS_CHANNEL_PROPERTY_ID, value: *mut void, valueSize: u32, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_GET_LISTENER_PROPERTY_CALLBACK(listenerInstance: *mut void, id: WS_LISTENER_PROPERTY_ID, value: *mut void, valueSize: u32, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_FREE_CHANNEL_CALLBACK(channelInstance: *const void);
+        extern fn WS_FREE_DECODER_CALLBACK(decoderContext: *const void);
+        extern fn WS_FREE_ENCODER_CALLBACK(encoderContext: *const void);
+        extern fn WS_FREE_LISTENER_CALLBACK(listenerInstance: *const void);
+        extern fn WS_GET_CERT_CALLBACK(#[opt] getCertCallbackState: *const void, #[opt] targetAddress: *const WS_ENDPOINT_ADDRESS, #[opt] viaUri: *const WS_STRING, cert: *const *const CERT_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_GET_CHANNEL_PROPERTY_CALLBACK(channelInstance: *const void, id: WS_CHANNEL_PROPERTY_ID, #[size_param(3)] value: *mut void, valueSize: u32, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_GET_LISTENER_PROPERTY_CALLBACK(listenerInstance: *const void, id: WS_LISTENER_PROPERTY_ID, #[size_param(3)] value: *mut void, valueSize: u32, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_GUID_DESCRIPTION {
             value: GUID,
         }
@@ -672,7 +672,7 @@ mod Windows {
             WS_HTTP_PROXY_SETTING_MODE_NONE = 2,
             WS_HTTP_PROXY_SETTING_MODE_CUSTOM = 3,
         }
-        extern fn WS_HTTP_REDIRECT_CALLBACK(state: *mut void, originalUrl: *const WS_STRING, newUrl: *const WS_STRING) -> HRESULT;
+        extern fn WS_HTTP_REDIRECT_CALLBACK(#[opt] state: *const void, originalUrl: *const WS_STRING, newUrl: *const WS_STRING) -> HRESULT;
         struct WS_HTTP_REDIRECT_CALLBACK_CONTEXT {
             callback: WS_HTTP_REDIRECT_CALLBACK,
             state: *mut void,
@@ -797,7 +797,7 @@ mod Windows {
                 requestSecurityTokenTemplate: *mut WS_XML_BUFFER,
             },
         }
-        extern fn WS_IS_DEFAULT_VALUE_CALLBACK(descriptionData: *const void, value: *const void, defaultValue: *const void, valueSize: u32, isDefault: *mut BOOL, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_IS_DEFAULT_VALUE_CALLBACK(descriptionData: *const void, #[size_param(3)] value: *const void, #[size_param(3)] #[opt] defaultValue: *const void, valueSize: u32, isDefault: *mut BOOL, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_ITEM_RANGE {
             minItemCount: u32,
             maxItemCount: u32,
@@ -873,7 +873,7 @@ mod Windows {
             action: *mut WS_XML_STRING,
             bodyElementDescription: *mut WS_ELEMENT_DESCRIPTION,
         }
-        extern fn WS_MESSAGE_DONE_CALLBACK(doneCallbackState: *mut void);
+        extern fn WS_MESSAGE_DONE_CALLBACK(#[opt] doneCallbackState: *const void);
         #[repr(i32)]
         enum WS_MESSAGE_INITIALIZATION {
             WS_BLANK_MESSAGE = 0,
@@ -1017,9 +1017,9 @@ mod Windows {
             credential: WS_WINDOWS_INTEGRATED_AUTH_CREDENTIAL,
             opaqueAuthIdentity: *mut void,
         }
-        extern fn WS_OPEN_CHANNEL_CALLBACK(channelInstance: *mut void, endpointAddress: *const WS_ENDPOINT_ADDRESS, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_OPEN_LISTENER_CALLBACK(listenerInstance: *mut void, url: *const WS_STRING, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_OPERATION_CANCEL_CALLBACK(reason: WS_SERVICE_CANCEL_REASON, state: *mut void);
+        extern fn WS_OPEN_CHANNEL_CALLBACK(channelInstance: *const void, endpointAddress: *const WS_ENDPOINT_ADDRESS, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_OPEN_LISTENER_CALLBACK(listenerInstance: *const void, url: *const WS_STRING, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_OPERATION_CANCEL_CALLBACK(reason: WS_SERVICE_CANCEL_REASON, #[opt] state: *const void);
         struct WS_OPERATION_CONTEXT {}
         #[repr(i32)]
         enum WS_OPERATION_CONTEXT_PROPERTY_ID {
@@ -1044,7 +1044,7 @@ mod Windows {
             stubCallback: WS_SERVICE_STUB_CALLBACK,
             style: WS_OPERATION_STYLE,
         }
-        extern fn WS_OPERATION_FREE_STATE_CALLBACK(state: *mut void);
+        extern fn WS_OPERATION_FREE_STATE_CALLBACK(#[opt] state: *const void);
         #[repr(i32)]
         enum WS_OPERATION_STYLE {
             WS_NON_RPC_LITERAL_OPERATION = 0,
@@ -1105,7 +1105,7 @@ mod Windows {
             WS_PROTECTION_LEVEL_SIGN = 2,
             WS_PROTECTION_LEVEL_SIGN_AND_ENCRYPT = 3,
         }
-        extern fn WS_PROXY_MESSAGE_CALLBACK(message: *mut WS_MESSAGE, heap: *mut WS_HEAP, state: *mut void, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_PROXY_MESSAGE_CALLBACK(message: *const WS_MESSAGE, heap: *const WS_HEAP, state: *const void, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_PROXY_MESSAGE_CALLBACK_CONTEXT {
             callback: WS_PROXY_MESSAGE_CALLBACK,
             state: *mut void,
@@ -1125,15 +1125,15 @@ mod Windows {
             WS_PROXY_PROPERTY_MAX_CLOSE_TIMEOUT = 5,
             WS_PROXY_FAULT_LANG_ID = 6,
         }
-        extern fn WS_PULL_BYTES_CALLBACK(callbackState: *mut void, bytes: *mut void, maxSize: u32, actualSize: *mut u32, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_PUSH_BYTES_CALLBACK(callbackState: *mut void, writeCallback: WS_WRITE_CALLBACK, writeCallbackState: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_PULL_BYTES_CALLBACK(#[opt] callbackState: *const void, bytes: *mut void, maxSize: u32, actualSize: *mut u32, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_PUSH_BYTES_CALLBACK(#[opt] callbackState: *const void, writeCallback: WS_WRITE_CALLBACK, #[opt] writeCallbackState: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_RAW_SYMMETRIC_SECURITY_KEY_HANDLE {
             keyHandle: WS_SECURITY_KEY_HANDLE,
             rawKeyBytes: WS_BYTES,
         }
-        extern fn WS_READ_CALLBACK(callbackState: *mut void, bytes: *mut void, maxSize: u32, actualSize: *mut u32, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_READ_MESSAGE_END_CALLBACK(channelInstance: *mut void, message: *mut WS_MESSAGE, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_READ_MESSAGE_START_CALLBACK(channelInstance: *mut void, message: *mut WS_MESSAGE, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_READ_CALLBACK(#[opt] callbackState: *const void, bytes: *mut void, maxSize: u32, actualSize: *mut u32, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_READ_MESSAGE_END_CALLBACK(channelInstance: *const void, message: *const WS_MESSAGE, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_READ_MESSAGE_START_CALLBACK(channelInstance: *const void, message: *const WS_MESSAGE, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_READ_OPTION {
             WS_READ_REQUIRED_VALUE = 1,
@@ -1142,7 +1142,7 @@ mod Windows {
             WS_READ_NILLABLE_POINTER = 4,
             WS_READ_NILLABLE_VALUE = 5,
         }
-        extern fn WS_READ_TYPE_CALLBACK(reader: *mut WS_XML_READER, typeMapping: WS_TYPE_MAPPING, descriptionData: *const void, heap: *mut WS_HEAP, value: *mut void, valueSize: u32, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_READ_TYPE_CALLBACK(reader: *const WS_XML_READER, typeMapping: WS_TYPE_MAPPING, descriptionData: *const void, #[opt] heap: *const WS_HEAP, #[size_param(5)] value: *mut void, valueSize: u32, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_RECEIVE_OPTION {
             WS_RECEIVE_REQUIRED_MESSAGE = 1,
@@ -1189,8 +1189,8 @@ mod Windows {
             WS_REQUEST_SECURITY_TOKEN_PROPERTY_MESSAGE_PROPERTIES = 12,
             WS_REQUEST_SECURITY_TOKEN_PROPERTY_BEARER_KEY_TYPE_VERSION = 13,
         }
-        extern fn WS_RESET_CHANNEL_CALLBACK(channelInstance: *mut void, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_RESET_LISTENER_CALLBACK(listenerInstance: *mut void, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_RESET_CHANNEL_CALLBACK(channelInstance: *const void, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_RESET_LISTENER_CALLBACK(listenerInstance: *const void, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_RSA_ENDPOINT_IDENTITY {
             identity: WS_ENDPOINT_IDENTITY,
             modulus: WS_BYTES,
@@ -1503,13 +1503,13 @@ mod Windows {
             WS_SECURITY_TOKEN_REFERENCE_MODE_SECURITY_CONTEXT_ID = 4,
             WS_SECURITY_TOKEN_REFERENCE_MODE_SAML_ASSERTION_ID = 5,
         }
-        extern fn WS_SERVICE_ACCEPT_CHANNEL_CALLBACK(context: *const WS_OPERATION_CONTEXT, channelState: *mut *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_SERVICE_ACCEPT_CHANNEL_CALLBACK(context: *const WS_OPERATION_CONTEXT, channelState: *mut *mut void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_SERVICE_CANCEL_REASON {
             WS_SERVICE_HOST_ABORT = 0,
             WS_SERVICE_CHANNEL_FAULTED = 1,
         }
-        extern fn WS_SERVICE_CLOSE_CHANNEL_CALLBACK(context: *const WS_OPERATION_CONTEXT, asyncContext: *const WS_ASYNC_CONTEXT) -> HRESULT;
+        extern fn WS_SERVICE_CLOSE_CHANNEL_CALLBACK(context: *const WS_OPERATION_CONTEXT, #[opt] asyncContext: *const WS_ASYNC_CONTEXT) -> HRESULT;
         struct WS_SERVICE_CONTRACT {
             contractDescription: *const WS_CONTRACT_DESCRIPTION,
             defaultMessageHandlerCallback: WS_SERVICE_MESSAGE_RECEIVE_CALLBACK,
@@ -1565,7 +1565,7 @@ mod Windows {
             WS_SERVICE_HOST_STATE_CLOSED = 4,
             WS_SERVICE_HOST_STATE_FAULTED = 5,
         }
-        extern fn WS_SERVICE_MESSAGE_RECEIVE_CALLBACK(context: *const WS_OPERATION_CONTEXT, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_SERVICE_MESSAGE_RECEIVE_CALLBACK(context: *const WS_OPERATION_CONTEXT, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_SERVICE_METADATA {
             documentCount: u32,
             documents: *mut *mut WS_SERVICE_METADATA_DOCUMENT,
@@ -1607,15 +1607,15 @@ mod Windows {
             WS_SERVICE_PROXY_STATE_CLOSED = 4,
             WS_SERVICE_PROXY_STATE_FAULTED = 5,
         }
-        extern fn WS_SERVICE_SECURITY_CALLBACK(context: *const WS_OPERATION_CONTEXT, authorized: *mut BOOL, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_SERVICE_SECURITY_CALLBACK(context: *const WS_OPERATION_CONTEXT, authorized: *mut BOOL, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_SERVICE_SECURITY_IDENTITIES {
             serviceIdentities: *mut WS_STRING,
             serviceIdentityCount: u32,
         }
-        extern fn WS_SERVICE_STUB_CALLBACK(context: *const WS_OPERATION_CONTEXT, frame: *mut void, callback: *const void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_SET_CHANNEL_PROPERTY_CALLBACK(channelInstance: *mut void, id: WS_CHANNEL_PROPERTY_ID, value: *const void, valueSize: u32, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_SET_LISTENER_PROPERTY_CALLBACK(listenerInstance: *mut void, id: WS_LISTENER_PROPERTY_ID, value: *const void, valueSize: u32, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_SHUTDOWN_SESSION_CHANNEL_CALLBACK(channelInstance: *mut void, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_SERVICE_STUB_CALLBACK(context: *const WS_OPERATION_CONTEXT, frame: *const void, callback: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_SET_CHANNEL_PROPERTY_CALLBACK(channelInstance: *const void, id: WS_CHANNEL_PROPERTY_ID, #[size_param(3)] value: *const void, valueSize: u32, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_SET_LISTENER_PROPERTY_CALLBACK(listenerInstance: *const void, id: WS_LISTENER_PROPERTY_ID, #[size_param(3)] value: *const void, valueSize: u32, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_SHUTDOWN_SESSION_CHANNEL_CALLBACK(channelInstance: *const void, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_SOAPUDP_URL {
             url: WS_URL,
             host: WS_STRING,
@@ -2128,8 +2128,8 @@ mod Windows {
             minByteCount: u32,
             maxByteCount: u32,
         }
-        extern fn WS_VALIDATE_PASSWORD_CALLBACK(passwordValidatorCallbackState: *mut void, username: *const WS_STRING, password: *const WS_STRING, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_VALIDATE_SAML_CALLBACK(samlValidatorCallbackState: *mut void, samlAssertion: *mut WS_XML_BUFFER, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_VALIDATE_PASSWORD_CALLBACK(#[opt] passwordValidatorCallbackState: *const void, username: *const WS_STRING, password: *const WS_STRING, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_VALIDATE_SAML_CALLBACK(#[opt] samlValidatorCallbackState: *const void, samlAssertion: *const WS_XML_BUFFER, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_VALUE_TYPE {
             WS_BOOL_VALUE_TYPE = 0,
@@ -2167,9 +2167,9 @@ mod Windows {
             WS_WINDOWS_INTEGRATED_AUTH_PACKAGE_NTLM = 2,
             WS_WINDOWS_INTEGRATED_AUTH_PACKAGE_SPNEGO = 3,
         }
-        extern fn WS_WRITE_CALLBACK(callbackState: *mut void, buffers: *const WS_BYTES, count: u32, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_WRITE_MESSAGE_END_CALLBACK(channelInstance: *mut void, message: *mut WS_MESSAGE, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
-        extern fn WS_WRITE_MESSAGE_START_CALLBACK(channelInstance: *mut void, message: *mut WS_MESSAGE, asyncContext: *const WS_ASYNC_CONTEXT, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_WRITE_CALLBACK(#[opt] callbackState: *const void, #[len_param(2)] buffers: *const WS_BYTES, count: u32, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_WRITE_MESSAGE_END_CALLBACK(channelInstance: *const void, message: *const WS_MESSAGE, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
+        extern fn WS_WRITE_MESSAGE_START_CALLBACK(channelInstance: *const void, message: *const WS_MESSAGE, #[opt] asyncContext: *const WS_ASYNC_CONTEXT, #[opt] error: *const WS_ERROR) -> HRESULT;
         #[repr(i32)]
         enum WS_WRITE_OPTION {
             WS_WRITE_REQUIRED_VALUE = 1,
@@ -2177,7 +2177,7 @@ mod Windows {
             WS_WRITE_NILLABLE_VALUE = 3,
             WS_WRITE_NILLABLE_POINTER = 4,
         }
-        extern fn WS_WRITE_TYPE_CALLBACK(writer: *mut WS_XML_WRITER, typeMapping: WS_TYPE_MAPPING, descriptionData: *const void, value: *const void, valueSize: u32, error: *mut WS_ERROR) -> HRESULT;
+        extern fn WS_WRITE_TYPE_CALLBACK(writer: *const WS_XML_WRITER, typeMapping: WS_TYPE_MAPPING, descriptionData: *const void, #[size_param(4)] value: *const void, valueSize: u32, #[opt] error: *const WS_ERROR) -> HRESULT;
         struct WS_WSZ_DESCRIPTION {
             minCharCount: u32,
             maxCharCount: u32,

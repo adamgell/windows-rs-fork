@@ -594,22 +594,22 @@ mod Windows {
         type PCLASSIC_EVENT_ID = *mut CLASSIC_EVENT_ID;
         type PENABLE_TRACE_PARAMETERS = *mut ENABLE_TRACE_PARAMETERS;
         type PENABLE_TRACE_PARAMETERS_V1 = *mut ENABLE_TRACE_PARAMETERS_V1;
-        extern fn PETW_BUFFER_CALLBACK(Buffer: *const ETW_BUFFER_HEADER, BufferSize: u32, ConsumerInfo: *const ETW_BUFFER_CALLBACK_INFORMATION, CallbackContext: *mut void) -> BOOL;
-        extern fn PETW_BUFFER_COMPLETION_CALLBACK(Buffer: *const ETW_BUFFER_HEADER, CallbackContext: *mut void);
+        extern fn PETW_BUFFER_CALLBACK(#[size_param(1)] Buffer: *const ETW_BUFFER_HEADER, BufferSize: u32, ConsumerInfo: *const ETW_BUFFER_CALLBACK_INFORMATION, #[opt] CallbackContext: *const void) -> BOOL;
+        extern fn PETW_BUFFER_COMPLETION_CALLBACK(Buffer: *const ETW_BUFFER_HEADER, #[opt] CallbackContext: *const void);
         type PETW_BUFFER_CONTEXT = *mut ETW_BUFFER_CONTEXT;
         type PETW_PMC_COUNTER_OWNER = *mut ETW_PMC_COUNTER_OWNER;
         type PETW_PMC_COUNTER_OWNERSHIP_STATUS = *mut ETW_PMC_COUNTER_OWNERSHIP_STATUS;
         type PETW_TRACE_PARTITION_INFORMATION = *mut ETW_TRACE_PARTITION_INFORMATION;
         type PETW_TRACE_PARTITION_INFORMATION_V2 = *mut ETW_TRACE_PARTITION_INFORMATION_V2;
-        extern fn PEVENT_CALLBACK(pEvent: PEVENT_TRACE);
+        extern fn PEVENT_CALLBACK(pEvent: *mut EVENT_TRACE);
         type PEVENT_FILTER_DESCRIPTOR = *mut EVENT_FILTER_DESCRIPTOR;
         type PEVENT_INSTANCE_HEADER = *mut EVENT_INSTANCE_HEADER;
         type PEVENT_INSTANCE_INFO = *mut EVENT_INSTANCE_INFO;
         type PEVENT_RECORD = *mut EVENT_RECORD;
-        extern fn PEVENT_RECORD_CALLBACK(EventRecord: PEVENT_RECORD);
+        extern fn PEVENT_RECORD_CALLBACK(EventRecord: *mut EVENT_RECORD);
         type PEVENT_TRACE = *mut EVENT_TRACE;
-        extern fn PEVENT_TRACE_BUFFER_CALLBACKA(Logfile: PEVENT_TRACE_LOGFILEA) -> u32;
-        extern fn PEVENT_TRACE_BUFFER_CALLBACKW(Logfile: PEVENT_TRACE_LOGFILEW) -> u32;
+        extern fn PEVENT_TRACE_BUFFER_CALLBACKA(Logfile: *mut EVENT_TRACE_LOGFILEA) -> u32;
+        extern fn PEVENT_TRACE_BUFFER_CALLBACKW(Logfile: *mut EVENT_TRACE_LOGFILEW) -> u32;
         type PEVENT_TRACE_HEADER = *mut EVENT_TRACE_HEADER;
         type PEVENT_TRACE_LOGFILEA = *mut EVENT_TRACE_LOGFILEA;
         type PEVENT_TRACE_LOGFILEW = *mut EVENT_TRACE_LOGFILEW;
@@ -1065,6 +1065,6 @@ mod Windows {
         extern fn UpdateTraceA(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn UpdateTraceW(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCWSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES) -> u32;
-        extern fn WMIDPREQUEST(RequestCode: WMIDPREQUESTCODE, RequestContext: *mut void, BufferSize: *mut u32, Buffer: *mut void) -> u32;
+        extern fn WMIDPREQUEST(RequestCode: WMIDPREQUESTCODE, RequestContext: *const void, #[in] #[out] BufferSize: *mut u32, #[in] #[out] Buffer: *mut void) -> u32;
     }
 }

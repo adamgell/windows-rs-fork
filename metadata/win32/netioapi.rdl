@@ -583,8 +583,8 @@ mod Windows {
         extern fn NotifyTeredoPortChange(Callback: PTEREDO_PORT_CHANGE_CALLBACK, CallerContext: *const void, InitialNotification: BOOLEAN, #[in] #[out] NotificationHandle: *mut HANDLE) -> NTSTATUS;
         #[library("IPHLPAPI.DLL")]
         extern fn NotifyUnicastIpAddressChange(Family: ADDRESS_FAMILY, Callback: PUNICAST_IPADDRESS_CHANGE_CALLBACK, #[opt] CallerContext: *const void, InitialNotification: BOOLEAN, #[in] #[out] NotificationHandle: *mut HANDLE) -> NTSTATUS;
-        extern fn PIPFORWARD_CHANGE_CALLBACK(CallerContext: *mut void, Row: PMIB_IPFORWARD_ROW2, NotificationType: MIB_NOTIFICATION_TYPE);
-        extern fn PIPINTERFACE_CHANGE_CALLBACK(CallerContext: *mut void, Row: PMIB_IPINTERFACE_ROW, NotificationType: MIB_NOTIFICATION_TYPE);
+        extern fn PIPFORWARD_CHANGE_CALLBACK(CallerContext: *const void, #[opt] Row: *const MIB_IPFORWARD_ROW2, NotificationType: MIB_NOTIFICATION_TYPE);
+        extern fn PIPINTERFACE_CHANGE_CALLBACK(CallerContext: *const void, Row: *const MIB_IPINTERFACE_ROW, NotificationType: MIB_NOTIFICATION_TYPE);
         type PIP_ADDRESS_PREFIX = *mut IP_ADDRESS_PREFIX;
         type PMIB_ANYCASTIPADDRESS_ROW = *mut MIB_ANYCASTIPADDRESS_ROW;
         type PMIB_ANYCASTIPADDRESS_TABLE = *mut MIB_ANYCASTIPADDRESS_TABLE;
@@ -612,10 +612,10 @@ mod Windows {
         type PMIB_NOTIFICATION_TYPE = *mut MIB_NOTIFICATION_TYPE;
         type PMIB_UNICASTIPADDRESS_ROW = *mut MIB_UNICASTIPADDRESS_ROW;
         type PMIB_UNICASTIPADDRESS_TABLE = *mut MIB_UNICASTIPADDRESS_TABLE;
-        extern fn PNETWORK_CONNECTIVITY_HINT_CHANGE_CALLBACK(CallerContext: *mut void, ConnectivityHint: NL_NETWORK_CONNECTIVITY_HINT);
-        extern fn PSTABLE_UNICAST_IPADDRESS_TABLE_CALLBACK(CallerContext: *mut void, AddressTable: PMIB_UNICASTIPADDRESS_TABLE);
-        extern fn PTEREDO_PORT_CHANGE_CALLBACK(CallerContext: *mut void, Port: u16, NotificationType: MIB_NOTIFICATION_TYPE);
-        extern fn PUNICAST_IPADDRESS_CHANGE_CALLBACK(CallerContext: *mut void, Row: PMIB_UNICASTIPADDRESS_ROW, NotificationType: MIB_NOTIFICATION_TYPE);
+        extern fn PNETWORK_CONNECTIVITY_HINT_CHANGE_CALLBACK(CallerContext: *const void, ConnectivityHint: NL_NETWORK_CONNECTIVITY_HINT);
+        extern fn PSTABLE_UNICAST_IPADDRESS_TABLE_CALLBACK(CallerContext: *const void, AddressTable: *const MIB_UNICASTIPADDRESS_TABLE);
+        extern fn PTEREDO_PORT_CHANGE_CALLBACK(CallerContext: *const void, Port: u16, #[in] #[out] NotificationType: MIB_NOTIFICATION_TYPE);
+        extern fn PUNICAST_IPADDRESS_CHANGE_CALLBACK(CallerContext: *const void, #[opt] Row: *const MIB_UNICASTIPADDRESS_ROW, NotificationType: MIB_NOTIFICATION_TYPE);
         #[library("IPHLPAPI.DLL")]
         extern fn ResolveIpNetEntry2(#[in] #[out] Row: *mut MIB_IPNET_ROW2, #[opt] SourceAddress: *const SOCKADDR_INET) -> NTSTATUS;
         #[library("IPHLPAPI.DLL")]
