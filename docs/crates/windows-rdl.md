@@ -302,7 +302,7 @@ becomes an optional downstream map over the flat namespace.
    Windows SDK ──► clang / libclang ──► one RDL file per header ──► Reader ──► per-arch winmd
    • headers          (windows-rdl)      (metadata/win32/*.rdl)                      │
    • SAL              parse shared TU once, walk once, USR-dedup, flat namespace     ▼ merge
-   • import libs      (+ hand-authored Foundation seed metadata.rdl)         Windows.Win32.winmd
+   • import libs      (+ hand-authored attribute seed metadata.rdl)         Windows.Win32.winmd
      (symbol → DLL)                                                                  │
                                                                                      ▼ windows-bindgen ──► Rust
 ```
@@ -316,7 +316,9 @@ upstream reference), reads the per-arch RDLs to winmd, and coalesces the arches 
 the multi-arch merge. The RDL snapshot (`metadata/win32/*.rdl`) is committed like
 the generated `windows` crates, so every scrape change is a readable `git diff`; the
 merged binary winmd is git-ignored. The only non-scraped input is the small
-hand-authored Foundation seed (`metadata.rdl`, `BOOL`/`HANDLE`/…). Regenerate after
+hand-authored attribute-vocabulary seed (`metadata.rdl` — the
+`Windows.Win32.Foundation.Metadata` attribute types that no C header declares; *not*
+Foundation scalars like `BOOL`/`HANDLE`, which are header-derived). Regenerate after
 touching the manifest, seed, or scraper, and commit the diff.
 
 ### Editorial deviations from source (the ledger)
@@ -545,14 +547,37 @@ landed.
   too — no `Windows::Win32::Foundation::Metadata::*` spelling remains anywhere in the corpus.
 
 ### Robustness
+
+The scrape's guiding invariant: **every type, constant, and function in the corpus is
+derived from the SDK headers.** The single exception is
+`metadata/win32/metadata.rdl` — the hand-authored attribute vocabulary
+(`NativeTypedefAttribute`, `SupportedArchitectureAttribute`, `NativeEncodingAttribute`,
+`DoesNotReturnAttribute`, `RetValAttribute`, …). Those attribute *types* exist only in
+metadata — no C header declares them — so the scraper cannot derive them; they are
+seeded so the merged winmd is self-contained without an upstream reference winmd. Nothing
+else is hand-authored. Semantic scalars survive not through a hand-listed seed but because
+scalar-collapse is *opt-in*: `fundamental_scalar()` / `pointer_sized_abi()`
+(`crates/libs/rdl/src/clang/canon.rs`) are curated allowlists of names that collapse to a
+Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
+`NativeTypedef`. `BOOL`/`HRESULT`/`NTSTATUS`/`LPARAM`/… are not on those lists, and
+`HANDLE` is recognized structurally (`Cursor::is_handle_tag`), so all come from headers.
+
+- ~~`foundation_seed.rdl` is dead/misleading — wire it in or delete it.~~ — *done: deleted.*
+  It hand-authored `Windows.Win32.Foundation.{BOOL,HANDLE,HRESULT,…}` on the premise that
+  scalar-collapse would erase them. That premise is false under the current opt-in collapse
+  model (above): all eight types are header-derived (`type BOOL = i32;` in `minwindef.rdl`,
+  `HANDLE`/`HRESULT` in `winnt.rdl`, etc.) and the file was referenced by no code. The
+  `crates/tests/libs/clang/*/foundation_seed.*` fixtures are unrelated — they are the
+  scraper regression test proving headers alone produce these types correctly, and stay.
 - SAL shim under-covers some forms (`_Outptr_result_buffer_`, `_Out_writes_z_`,
-  `_Inout_updates_z_`).
-- Arch allowlist is silently permissive (an unknown arch passes through).
-- `item_refs` misses nested-record and typed-constant edges.
+  `_Inout_updates_z_`) — `crates/tools/win32/src/sal.h` maps recognized SAL macros to
+  `annotate(...)` attributes; unmapped forms silently produce no pointer-shape metadata.
+- Arch allowlist is silently permissive (an unknown arch passes through instead of erroring).
+- `item_refs` misses nested-record and typed-constant edges (reachability closure can under-count).
 - Round-trip asymmetries remain (raw-ident, GUID-const, delegate ABI).
-- `foundation_seed.rdl` is dead/misleading — wire it in or delete it.
-- `ntddstor.h` is double-listed across headers; the allowlist is applied before
-  collection.
+- `ntddstor.h` is double-listed in `win32.toml` (lines 149 and 367); harmless only because
+  names dedup globally by clang USR after collection — the list should still be deduplicated,
+  and ideally validated so a future accidental duplicate is caught rather than absorbed.
 
 ### Performance
 - **Direct-to-winmd in-memory scrape** — build the winmd without the intermediate
