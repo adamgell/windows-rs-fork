@@ -3169,3 +3169,112 @@ with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each 
    the item-5 string projection) landed first, so the published `windows` crate does not regress its
    `PCWSTR`/numerics ergonomics. Related cleanup: `bindgen/src/libraries.rs` and the `--in default`
    bundle machinery also read the reference winmd and should be revisited in the same pass.
+
+### Design study — consolidating type remapping into one canon surface
+
+Backlog items 2, 4 and 5 are the same problem seen from three angles: type remapping is
+spread across **two crates** and, within `windows-rdl`, across **~10 helpers** dispatched by a
+long implicit-precedence `if`/`else` chain. This study is the plan of record for making that
+manageable. Nothing here is implemented yet.
+
+#### Inventory — every place a faithful type is rewritten
+
+**Layer A — `windows-rdl` (headers → winmd).** All in `clang/cx.rs`, in the `CXType_Typedef` arm of
+`Type::to_type` (types/fields/returns) and the parameter path `param_metadata_type`. Precedence is
+top-to-bottom:
+
+| # | Rule | Helper (`cx.rs`) | Example | Sites |
+|---|------|------------------|---------|-------|
+| 1 | Win32 error domain | `error_code_typedef` | `LSTATUS` → `WIN32_ERROR` | all |
+| 2 | Fixed-width scalar collapse | `fundamental_scalar` / `collapse_scalar_typedef` | `DWORD` → `u32` | all |
+| 3 | Floating collapse | `floating_typedef` | `FLOAT`/`DATE` → `f32`/`f64` | all |
+| 4 | Pointer-sized collapse | `pointer_sized_abi` | `ULONG_PTR` → `usize` | all |
+| 5 | GUID synonym collapse | `guid_alias` | `IID`/`CLSID` → `GUID` | all |
+| 6 | Void-pointer collapse | `void_pointer_alias` | `PVOID`/`LPVOID` → `*mut/*const c_void` | all |
+| 7 | String-wrapper normalise | `alias_policy` / `normalize_string_alias` | `LPCWSTR` → `PCWSTR` | all |
+| 8 | Pointer-alias collapse | `collapse_pointer_alias_param` | `LPDWORD` → `*mut DWORD` | param |
+| 9 | SAL const flip | `apply_sal_constness` | `_In_ LPWSTR` → `PCWSTR` | param |
+| 10 | Namespace requalify | `requalify_string_alias` | canonical string in namespaced scrapes | param |
+
+Plus `clang/const.rs` (`makeintresource_macro`; string-alias normalise in `parse_named_cast`/
+`parse_nested_cast`) and `clang/typedef.rs` (suppress the redundant alias *definitions* that
+rules 6/7 fold away). Definition suppression must always stay paired with the corresponding
+reference-site collapse, or a use-site dangles.
+
+**Layer B — `windows-bindgen` (winmd → Rust).** In `types/mod.rs`:
+
+- `Type::remap(namespace, name)` (name table): WinRT/.NET projections (`System.Guid` → `GUID`,
+  `Windows.Foundation.HResult` → `HRESULT`, `EventRegistrationToken` → `i64`); Win32 core spellings
+  (`GUID`/`HRESULT`/`PSTR`/`PWSTR`/`PCSTR`/`PCWSTR`/`BSTR`/`HSTRING`/`IInspectable`/`IUnknown`/`CHAR`/
+  `BOOLEAN`/`BOOL`); and the **D2D → `windows-numerics`** swap (`D2D_MATRIX_3X2_F` → `Matrix3x2`,
+  `D2D_POINT_2F`/`D2D_VECTOR_2F` → `Vector2`, `D2D_VECTOR_4F` → `Vector4`, `D3DMATRIX`/
+  `D2D_MATRIX_4X4_F` → `Matrix4x4`).
+- `Type::to_const_type()` / `to_const_ptr()` (applied in `tables/method_def.rs` and `tables/field.rs`
+  from `ConstAttribute` / `ParamAttributes::Out`): re-derives string const-ness (`PSTR` → `PCSTR`,
+  `PWSTR` → `PCWSTR`) and mut→const pointer flips — a **second copy** of what RDL rule 9 already did
+  for the in-house winmd.
+
+#### Classification — what moves, what stays
+
+Split each rule by *who owns the truth*, not by which layer it currently lives in:
+
+- **Faithfulness / canonicalisation (belongs in RDL, the winmd is the truth).** Rules 1–10 above,
+  and bindgen's `to_const_type`/`to_const_ptr`. For the in-house winmd these are already fully
+  decided at scrape time; bindgen's copies exist only because the *reference* winmd still needs them.
+  They become dead once `tool_package` cuts over (item 7) and the reference winmd is retired.
+- **Genuine gen-time projection (stays in bindgen, the winmd deliberately keeps the real type).** The
+  `remap` name table: `D2D → numerics`, `HSTRING → String`, `IInspectable → Object`, the WinRT
+  system-type projections. The winmd faithfully keeps the C struct / ABI type; the swap to the
+  ergonomic Rust type is a projection choice, correct against *both* winmds, and must stay in bindgen.
+  (Item 3 — numerics not firing for canvas — is a bug *within* this layer, a namespace-key miss, not
+  a candidate to move.)
+
+So the target is not "delete Layer B". It is: **Layer A owns every faithfulness rule as one ordered,
+declared pipeline; Layer B keeps only the ergonomic name projections.** The `to_const_*` duplication
+is deleted only in lockstep with item 7 (reference-winmd retirement), never before.
+
+#### Proposed structure — one `canon` module in `windows-rdl`
+
+Fold rules 1–10 out of the `to_type` `if`/`else` chain into a single `clang/canon.rs` with **one
+declared precedence order** and small name-keyed tables (the existing `*_alias`/`*_typedef` helpers
+become private entries of that module). Two entry points, mirroring today's two sites but with the
+ordering made explicit and total:
+
+- `canon_type(name, cursor_ty, parser)` — the universal rules (1–7), applied at every site.
+- `canon_param(ty, cursor_ty, annotation, parser)` — the param-only overlay (8–10), applied after.
+
+Manageability payoff: a new special case is *one table entry at a declared precedence rank* in one
+file, with the definition-suppression counterpart (`typedef.rs`) called out by the same rank — instead
+of "pick one of ten helpers and splice it into the chain at the right spot, then remember to suppress
+the def." The ordering that is currently load-bearing-but-implicit becomes the module's contract, and
+`docs` ledger rows map 1:1 onto precedence ranks.
+
+#### Item 5 slots in here as rule 7b (the one new faithfulness rule)
+
+Today rule 7 normalises only **named** string aliases (`LPCWSTR` → `PCWSTR`). A **raw** `_In_z_
+WCHAR const*` with no alias (e.g. `IDWriteFactory::CreateTextFormat(fontFamilyName …, localeName …)`,
+`dwrite.rdl:461`) stays `*const u16`; the reference winmd promoted it to `PCWSTR` from the `_z_`
+(null-terminated) SAL bit. That bit is currently **parsed but discarded** — `apply_sal_string`
+(`annotation.rs`) folds `_In_z_`/`_Out_z_`/`_Inout_z_`/`_*_reads_z_`/`_*_writes_z_` into plain
+`in_param`/`out_param`. The plan:
+
+1. Add a `null_terminated: bool` to `ParamAnnotation`, set by the `*_z_` SAL variants in
+   `apply_sal_string`.
+2. In `canon_param` (after the SAL const flip), when `null_terminated` is set **and** the base is a
+   raw char pointer, promote by pointee width and direction: `*_ u16` → `PWSTR`/`PCWSTR`,
+   `* i8`/`u8` → `PSTR`/`PCSTR` (const from `_In_`/`_Reserved_`, mut from `_Out_`/`_Inout_`).
+
+**Non-negotiable gate:** promote only on the `_z_` bit, never on pointee width alone.
+`CreateTextLayout(string: *const u16, …)` (`dwrite.rdl:464`) is a **counted** buffer
+(`NativeArrayInfo(CountParamIndex=1)`, non-`z`) and must stay `*const u16`. That contrast is the
+regression fixture this rule needs. Scope note: this fires for parameters only (fields/returns have no
+SAL direction); a raw `WCHAR const*` struct field stays `*const u16`, matching the reference winmd.
+
+#### Sequencing and risk
+
+Item 5 is a self-contained addition and can land first, either into today's `to_type` chain or as the
+first entry of the new `canon` module. The full fold of rules 1–10 into `canon.rs` is a large,
+zero-diff-intended refactor (the winmd bytes must not change except for item 5's new promotions), so it
+wants the round-trip guards (`test_win32_metadata` golden, `test_clang` fixtures, full `tool_win32`
+re-scrape byte-compare) run before and after. The bindgen `to_const_*` deletion is **gated on item 7**
+and must not precede it.
