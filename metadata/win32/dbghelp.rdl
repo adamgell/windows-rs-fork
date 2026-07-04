@@ -791,7 +791,7 @@ mod Windows {
         extern fn PTRANSLATE_ADDRESS_ROUTINE(hProcess: HANDLE, hThread: HANDLE, lpaddr: LPADDRESS) -> u32;
         extern fn PTRANSLATE_ADDRESS_ROUTINE64(hProcess: HANDLE, hThread: HANDLE, lpaddr: LPADDRESS64) -> u64;
         #[library("dbghelp.dll")]
-        extern fn RangeMapAddPeImageSections(RmapHandle: *const void, #[opt] ImageName: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] MappedImage: *const void, MappingBytes: u32, ImageBase: u64, UserTag: u64, MappingFlags: u32) -> BOOL;
+        extern fn RangeMapAddPeImageSections(RmapHandle: *const void, #[opt] ImageName: PCWSTR, #[size_param(3)] MappedImage: *const void, MappingBytes: u32, ImageBase: u64, UserTag: u64, MappingFlags: u32) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn RangeMapCreate() -> *mut void;
         #[library("dbghelp.dll")]
@@ -801,7 +801,7 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn RangeMapRemove(RmapHandle: *const void, UserTag: u64) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn RangeMapWrite(RmapHandle: *const void, Offset: u64, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Buffer: *const void, RequestBytes: u32, Flags: u32, #[opt] DoneBytes: *mut u32) -> BOOL;
+        extern fn RangeMapWrite(RmapHandle: *const void, Offset: u64, #[size_param(3)] Buffer: *const void, RequestBytes: u32, Flags: u32, #[opt] DoneBytes: *mut u32) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn RemoveInvalidModuleList(hProcess: HANDLE);
         #[library("dbghelp.dll")]
@@ -1131,11 +1131,11 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn StackWalkEx(MachineType: u32, hProcess: HANDLE, hThread: HANDLE, #[in] #[out] StackFrame: *mut STACKFRAME_EX, #[in] #[out] ContextRecord: *mut void, #[opt] ReadMemoryRoutine: PREAD_PROCESS_MEMORY_ROUTINE64, #[opt] FunctionTableAccessRoutine: PFUNCTION_TABLE_ACCESS_ROUTINE64, #[opt] GetModuleBaseRoutine: PGET_MODULE_BASE_ROUTINE64, #[opt] TranslateAddress: PTRANSLATE_ADDRESS_ROUTINE64, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymAddSourceStream(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
+        extern fn SymAddSourceStream(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[size_param(4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymAddSourceStreamA(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
+        extern fn SymAddSourceStreamA(hProcess: HANDLE, Base: u64, #[opt] StreamFile: PCSTR, #[size_param(4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymAddSourceStreamW(hProcess: HANDLE, Base: u64, #[opt] FileSpec: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
+        extern fn SymAddSourceStreamW(hProcess: HANDLE, Base: u64, #[opt] FileSpec: PCWSTR, #[size_param(4)] #[opt] Buffer: *const u8, Size: usize) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymAddSymbol(hProcess: HANDLE, BaseOfDll: u64, Name: PCSTR, Address: u64, Size: u32, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1247,11 +1247,11 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn SymGetExtendedOption(option: IMAGEHLP_EXTENDED_OPTIONS) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetFileLineOffsets64(hProcess: HANDLE, #[opt] ModuleName: PCSTR, FileName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] Buffer: *mut u64, BufferLines: u32) -> u32;
+        extern fn SymGetFileLineOffsets64(hProcess: HANDLE, #[opt] ModuleName: PCSTR, FileName: PCSTR, #[len_param(4)] Buffer: *mut u64, BufferLines: u32) -> u32;
         #[library("dbghelp.dll")]
-        extern fn SymGetHomeDirectory(r#type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PSTR, size: usize) -> PCHAR;
+        extern fn SymGetHomeDirectory(r#type: u32, #[len_param(2)] #[out] dir: PSTR, size: usize) -> PCHAR;
         #[library("dbghelp.dll")]
-        extern fn SymGetHomeDirectoryW(r#type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] dir: PWSTR, size: usize) -> PWSTR;
+        extern fn SymGetHomeDirectoryW(r#type: u32, #[len_param(2)] #[out] dir: PWSTR, size: usize) -> PWSTR;
         #[arch(X86)]
         #[library("dbghelp.dll")]
         extern fn SymGetLineFromAddr(hProcess: HANDLE, dwAddr: u32, pdwDisplacement: *mut u32, Line: *mut IMAGEHLP_LINE) -> BOOL;
@@ -1319,23 +1319,23 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn SymGetScopeW(hProcess: HANDLE, BaseOfDll: u64, Index: u32, #[in] #[out] Symbol: *mut SYMBOL_INFOW) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSearchPath(hProcess: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] SearchPathA: PSTR, SearchPathLength: u32) -> BOOL;
+        extern fn SymGetSearchPath(hProcess: HANDLE, #[len_param(2)] #[out] SearchPathA: PSTR, SearchPathLength: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSearchPathW(hProcess: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] SearchPathA: PWSTR, SearchPathLength: u32) -> BOOL;
+        extern fn SymGetSearchPathW(hProcess: HANDLE, #[len_param(2)] #[out] SearchPathA: PWSTR, SearchPathLength: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFile(hProcess: HANDLE, Base: u64, #[opt] Params: PCSTR, FileSpec: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] FilePath: PSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceFile(hProcess: HANDLE, Base: u64, #[opt] Params: PCSTR, FileSpec: PCSTR, #[len_param(5)] #[out] FilePath: PSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileChecksum(hProcess: HANDLE, Base: u64, FileSpec: PCSTR, pCheckSumType: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] pChecksum: *mut u8, checksumSize: u32, pActualBytesWritten: *mut u32) -> BOOL;
+        extern fn SymGetSourceFileChecksum(hProcess: HANDLE, Base: u64, FileSpec: PCSTR, pCheckSumType: *mut u32, #[len_param(5)] pChecksum: *mut u8, checksumSize: u32, pActualBytesWritten: *mut u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileChecksumW(hProcess: HANDLE, Base: u64, FileSpec: PCWSTR, pCheckSumType: *mut u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] pChecksum: *mut u8, checksumSize: u32, pActualBytesWritten: *mut u32) -> BOOL;
+        extern fn SymGetSourceFileChecksumW(hProcess: HANDLE, Base: u64, FileSpec: PCWSTR, pCheckSumType: *mut u32, #[len_param(5)] pChecksum: *mut u8, checksumSize: u32, pActualBytesWritten: *mut u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileFromToken(hProcess: HANDLE, Token: *const void, #[opt] Params: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] FilePath: PSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceFileFromToken(hProcess: HANDLE, Token: *const void, #[opt] Params: PCSTR, #[len_param(4)] #[out] FilePath: PSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileFromTokenByTokenName(hProcess: HANDLE, Token: *const void, #[opt] TokenName: PCSTR, #[opt] Params: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] FilePath: PSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceFileFromTokenByTokenName(hProcess: HANDLE, Token: *const void, #[opt] TokenName: PCSTR, #[opt] Params: PCSTR, #[len_param(5)] #[out] FilePath: PSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileFromTokenByTokenNameW(hProcess: HANDLE, Token: *const void, #[opt] TokenName: PCWSTR, #[opt] Params: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] FilePath: PWSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceFileFromTokenByTokenNameW(hProcess: HANDLE, Token: *const void, #[opt] TokenName: PCWSTR, #[opt] Params: PCWSTR, #[len_param(5)] #[out] FilePath: PWSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileFromTokenW(hProcess: HANDLE, Token: *const void, #[opt] Params: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] FilePath: PWSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceFileFromTokenW(hProcess: HANDLE, Token: *const void, #[opt] Params: PCWSTR, #[len_param(4)] #[out] FilePath: PWSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetSourceFileToken(hProcess: HANDLE, Base: u64, FileSpec: PCSTR, Token: *mut *mut void, Size: *mut u32) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1345,11 +1345,11 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn SymGetSourceFileTokenW(hProcess: HANDLE, Base: u64, FileSpec: PCWSTR, Token: *mut *mut void, Size: *mut u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceFileW(hProcess: HANDLE, Base: u64, #[opt] Params: PCWSTR, FileSpec: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] FilePath: PWSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceFileW(hProcess: HANDLE, Base: u64, #[opt] Params: PCWSTR, FileSpec: PCWSTR, #[len_param(5)] #[out] FilePath: PWSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceVarFromToken(hProcess: HANDLE, Token: *const void, #[opt] Params: PCSTR, VarName: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] Value: PSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceVarFromToken(hProcess: HANDLE, Token: *const void, #[opt] Params: PCSTR, VarName: PCSTR, #[len_param(5)] #[out] Value: PSTR, Size: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSourceVarFromTokenW(hProcess: HANDLE, Token: *const void, #[opt] Params: PCWSTR, VarName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] Value: PWSTR, Size: u32) -> BOOL;
+        extern fn SymGetSourceVarFromTokenW(hProcess: HANDLE, Token: *const void, #[opt] Params: PCWSTR, VarName: PCWSTR, #[len_param(5)] #[out] Value: PWSTR, Size: u32) -> BOOL;
         #[arch(X86)]
         #[library("dbghelp.dll")]
         extern fn SymGetSymFromAddr(hProcess: HANDLE, dwAddr: u32, #[opt] pdwDisplacement: *mut u32, #[in] #[out] Symbol: *mut IMAGEHLP_SYMBOL) -> BOOL;
@@ -1381,9 +1381,9 @@ mod Windows {
         #[library("")]
         extern fn SymGetSymPrevW64(hProcess: HANDLE, #[in] #[out] Symbol: *mut IMAGEHLP_SYMBOLW64) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSymbolFile(#[opt] hProcess: HANDLE, #[opt] SymPath: PCSTR, ImageFile: PCSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] SymbolFile: PSTR, cSymbolFile: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[out] DbgFile: PSTR, cDbgFile: usize) -> BOOL;
+        extern fn SymGetSymbolFile(#[opt] hProcess: HANDLE, #[opt] SymPath: PCSTR, ImageFile: PCSTR, Type: u32, #[len_param(5)] #[out] SymbolFile: PSTR, cSymbolFile: usize, #[len_param(7)] #[out] DbgFile: PSTR, cDbgFile: usize) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymGetSymbolFileW(#[opt] hProcess: HANDLE, #[opt] SymPath: PCWSTR, ImageFile: PCWSTR, Type: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 5)] #[out] SymbolFile: PWSTR, cSymbolFile: usize, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 7)] #[out] DbgFile: PWSTR, cDbgFile: usize) -> BOOL;
+        extern fn SymGetSymbolFileW(#[opt] hProcess: HANDLE, #[opt] SymPath: PCWSTR, ImageFile: PCWSTR, Type: u32, #[len_param(5)] #[out] SymbolFile: PWSTR, cSymbolFile: usize, #[len_param(7)] #[out] DbgFile: PWSTR, cDbgFile: usize) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymGetTypeFromName(hProcess: HANDLE, BaseOfDll: u64, Name: PCSTR, #[in] #[out] Symbol: *mut SYMBOL_INFO) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1476,9 +1476,9 @@ mod Windows {
         #[library("dbghelp.dll")]
         extern fn SymSrvGetFileIndexInfoW(File: PCWSTR, Info: *mut SYMSRV_INDEX_INFOW, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymSrvGetFileIndexString(hProcess: HANDLE, #[opt] SrvPath: PCSTR, File: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] Index: PSTR, Size: usize, Flags: u32) -> BOOL;
+        extern fn SymSrvGetFileIndexString(hProcess: HANDLE, #[opt] SrvPath: PCSTR, File: PCSTR, #[len_param(4)] #[out] Index: PSTR, Size: usize, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymSrvGetFileIndexStringW(hProcess: HANDLE, #[opt] SrvPath: PCWSTR, File: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] Index: PWSTR, Size: usize, Flags: u32) -> BOOL;
+        extern fn SymSrvGetFileIndexStringW(hProcess: HANDLE, #[opt] SrvPath: PCWSTR, File: PCWSTR, #[len_param(4)] #[out] Index: PWSTR, Size: usize, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
         extern fn SymSrvGetFileIndexes(File: PCSTR, Id: *mut GUID, Val1: *mut u32, #[opt] Val2: *mut u32, Flags: u32) -> BOOL;
         #[library("dbghelp.dll")]
@@ -1501,9 +1501,9 @@ mod Windows {
         extern fn SymSrvStoreSupplementW(hProcess: HANDLE, #[opt] SymPath: PCWSTR, Node: PCWSTR, File: PCWSTR, Flags: u32) -> PCWSTR;
         #[arch(X86)]
         #[library("dbghelp.dll")]
-        extern fn SymUnDName(sym: *const IMAGEHLP_SYMBOL, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] UnDecName: PSTR, UnDecNameLength: u32) -> BOOL;
+        extern fn SymUnDName(sym: *const IMAGEHLP_SYMBOL, #[len_param(2)] #[out] UnDecName: PSTR, UnDecNameLength: u32) -> BOOL;
         #[library("dbghelp.dll")]
-        extern fn SymUnDName64(sym: *const IMAGEHLP_SYMBOL64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] UnDecName: PSTR, UnDecNameLength: u32) -> BOOL;
+        extern fn SymUnDName64(sym: *const IMAGEHLP_SYMBOL64, #[len_param(2)] #[out] UnDecName: PSTR, UnDecNameLength: u32) -> BOOL;
         #[arch(X86)]
         #[library("dbghelp.dll")]
         extern fn SymUnloadModule(hProcess: HANDLE, BaseOfDll: u32) -> BOOL;
@@ -1539,9 +1539,9 @@ mod Windows {
         const UNDNAME_NO_THISTYPE: u32 = 96;
         const UNDNAME_NO_THROW_SIGNATURES: u32 = 256;
         #[library("dbghelp.dll")]
-        extern fn UnDecorateSymbolName(name: PCSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] outputString: PSTR, maxStringLength: u32, flags: u32) -> u32;
+        extern fn UnDecorateSymbolName(name: PCSTR, #[len_param(2)] #[out] outputString: PSTR, maxStringLength: u32, flags: u32) -> u32;
         #[library("dbghelp.dll")]
-        extern fn UnDecorateSymbolNameW(name: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] outputString: PWSTR, maxStringLength: u32, flags: u32) -> u32;
+        extern fn UnDecorateSymbolNameW(name: PCWSTR, #[len_param(2)] #[out] outputString: PWSTR, maxStringLength: u32, flags: u32) -> u32;
         #[arch(X86)]
         #[library("")]
         extern fn UnmapDebugInformation(DebugInfo: *mut IMAGE_DEBUG_INFORMATION) -> BOOL;

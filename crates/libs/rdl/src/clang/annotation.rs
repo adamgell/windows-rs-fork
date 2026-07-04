@@ -658,7 +658,7 @@ pub fn param_attrs_for_annotation(
     }
 
     if annotation.reserved {
-        attrs.push(metadata_marker_attr("Reserved"));
+        attrs.push(quote! { #[reserved] });
     }
 
     // A COM out-pointer originates from an `[iid_is]` MIDL annotation (or the
@@ -695,23 +695,6 @@ pub fn param_attrs_for_annotation(
     attrs
 }
 
-/// Build the `Windows::Win32::Foundation::Metadata::` path prefix token stream.
-pub fn metadata_attr_path() -> TokenStream {
-    let mut path = TokenStream::new();
-    for part in "Windows.Win32.Foundation.Metadata".split('.') {
-        let ident = write_ident(part);
-        path = quote! { #path #ident :: };
-    }
-    path
-}
-
-/// Build a no-argument `#[Windows::Win32::Foundation::Metadata::<name>]` marker attribute.
-pub fn metadata_marker_attr(name: &str) -> TokenStream {
-    let path = metadata_attr_path();
-    let name = write_ident(name);
-    quote! { #[#path #name] }
-}
-
 /// Detect whether a function declaration is marked no-return.
 ///
 /// Recognises `__declspec(noreturn)` / `[[noreturn]]` — which fold into the function
@@ -728,29 +711,23 @@ pub fn detect_does_not_return(cursor: &Cursor) -> bool {
         .any(|c| c.kind() == CXCursor_AnnotateAttr && c.name() == "_Analysis_noreturn_")
 }
 
-/// Build the `#[Windows::Win32::Foundation::Metadata::DoesNotReturn]` marker attribute.
+/// Build the `#[noreturn]` pseudo-attribute (the source `[[noreturn]]` / `_Analysis_noreturn_`
+/// spelling); the RDL reader maps it to the metadata `DoesNotReturnAttribute`.
 pub fn does_not_return_attr() -> TokenStream {
-    metadata_marker_attr("DoesNotReturn")
+    quote! { #[noreturn] }
 }
 
-/// Build the `#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(...)]` or
-/// `MemorySize(...)` attribute token stream for a resolved [`ArrayInfo`].
+/// Build the `#[len_param(N)]` / `#[len_const(N)]` / `#[size_param(N)]` pseudo-attribute for a
+/// resolved [`ArrayInfo`]; the RDL reader maps these to the metadata `NativeArrayInfoAttribute`
+/// (`CountParamIndex`/`CountConst`) / `MemorySizeAttribute` (`BytesParamIndex`). The index/const
+/// argument is carried through as a single positional value.
 fn array_info_attr(info: &ArrayInfo) -> TokenStream {
-    let path = metadata_attr_path();
-
-    let (name, field, lit) = match info {
-        ArrayInfo::CountParamIndex(i) => (
-            "NativeArrayInfo",
-            "CountParamIndex",
-            Literal::i16_unsuffixed(*i),
-        ),
-        ArrayInfo::CountConst(n) => ("NativeArrayInfo", "CountConst", Literal::i32_unsuffixed(*n)),
-        ArrayInfo::BytesParamIndex(i) => {
-            ("MemorySize", "BytesParamIndex", Literal::i16_unsuffixed(*i))
-        }
+    let (name, lit) = match info {
+        ArrayInfo::CountParamIndex(i) => ("len_param", Literal::i16_unsuffixed(*i)),
+        ArrayInfo::CountConst(n) => ("len_const", Literal::i32_unsuffixed(*n)),
+        ArrayInfo::BytesParamIndex(i) => ("size_param", Literal::i16_unsuffixed(*i)),
     };
 
     let name = write_ident(name);
-    let field = write_ident(field);
-    quote! { #[#path #name(#field = #lit)] }
+    quote! { #[#name(#lit)] }
 }

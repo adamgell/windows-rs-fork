@@ -109,7 +109,7 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn NtDeviceIoControlFile(FileHandle: HANDLE, Event: HANDLE, ApcRoutine: PIO_APC_ROUTINE, ApcContext: *mut void, IoStatusBlock: *mut IO_STATUS_BLOCK, IoControlCode: u32, InputBuffer: *mut void, InputBufferLength: u32, OutputBuffer: *mut void, OutputBufferLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtNotifyChangeMultipleKeys(MasterKeyHandle: HANDLE, #[opt] Count: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] SubordinateObjects: [OBJECT_ATTRIBUTES; 0], #[opt] Event: HANDLE, #[opt] ApcRoutine: PIO_APC_ROUTINE, #[opt] ApcContext: *const void, IoStatusBlock: *mut IO_STATUS_BLOCK, CompletionFilter: u32, WatchTree: BOOLEAN, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 10)] #[opt] Buffer: *mut void, BufferSize: u32, Asynchronous: BOOLEAN) -> NTSTATUS;
+        extern fn NtNotifyChangeMultipleKeys(MasterKeyHandle: HANDLE, #[opt] Count: u32, #[len_param(1)] #[opt] SubordinateObjects: [OBJECT_ATTRIBUTES; 0], #[opt] Event: HANDLE, #[opt] ApcRoutine: PIO_APC_ROUTINE, #[opt] ApcContext: *const void, IoStatusBlock: *mut IO_STATUS_BLOCK, CompletionFilter: u32, WatchTree: BOOLEAN, #[size_param(10)] #[opt] Buffer: *mut void, BufferSize: u32, Asynchronous: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn NtOpenFile(FileHandle: *mut HANDLE, DesiredAccess: ACCESS_MASK, ObjectAttributes: *mut OBJECT_ATTRIBUTES, IoStatusBlock: *mut IO_STATUS_BLOCK, ShareAccess: u32, OpenOptions: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
@@ -117,9 +117,9 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn NtQueryInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, ThreadInformation: *mut void, ThreadInformationLength: u32, ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryMultipleValueKey(KeyHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[in] #[out] ValueEntries: *mut KEY_VALUE_ENTRY, EntryCount: u32, ValueBuffer: *mut void, #[in] #[out] BufferLength: *mut u32, #[opt] RequiredBufferLength: *mut u32) -> NTSTATUS;
+        extern fn NtQueryMultipleValueKey(KeyHandle: HANDLE, #[len_param(2)] #[in] #[out] ValueEntries: *mut KEY_VALUE_ENTRY, EntryCount: u32, ValueBuffer: *mut void, #[in] #[out] BufferLength: *mut u32, #[opt] RequiredBufferLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtQueryObject(#[opt] Handle: HANDLE, ObjectInformationClass: OBJECT_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[opt] ObjectInformation: *mut void, ObjectInformationLength: u32, #[opt] ReturnLength: *mut u32) -> NTSTATUS;
+        extern fn NtQueryObject(#[opt] Handle: HANDLE, ObjectInformationClass: OBJECT_INFORMATION_CLASS, #[size_param(3)] #[opt] ObjectInformation: *mut void, ObjectInformationLength: u32, #[opt] ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn NtQuerySystemInformation(SystemInformationClass: SYSTEM_INFORMATION_CLASS, SystemInformation: *mut void, SystemInformationLength: u32, ReturnLength: *mut u32) -> NTSTATUS;
         #[library("ntdll.dll")]
@@ -129,9 +129,9 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn NtRenameKey(KeyHandle: HANDLE, NewName: *const UNICODE_STRING) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtSetInformationKey(KeyHandle: HANDLE, KeySetInformationClass: KEY_SET_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] KeySetInformation: *const void, KeySetInformationLength: u32) -> NTSTATUS;
+        extern fn NtSetInformationKey(KeyHandle: HANDLE, KeySetInformationClass: KEY_SET_INFORMATION_CLASS, #[size_param(3)] KeySetInformation: *const void, KeySetInformationLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn NtSetInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: *const void, ThreadInformationLength: u32) -> NTSTATUS;
+        extern fn NtSetInformationThread(ThreadHandle: HANDLE, ThreadInformationClass: THREADINFOCLASS, #[size_param(3)] ThreadInformation: *const void, ThreadInformationLength: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn NtWaitForSingleObject(Handle: HANDLE, Alertable: BOOLEAN, Timeout: *mut LARGE_INTEGER) -> NTSTATUS;
         #[repr(i32)]
@@ -279,7 +279,7 @@ mod Windows {
         #[library("ntdll.dll")]
         extern fn RtlUnicodeStringToOemString(DestinationString: POEM_STRING, SourceString: *const UNICODE_STRING, AllocateDestinationString: BOOLEAN) -> NTSTATUS;
         #[library("ntdll.dll")]
-        extern fn RtlUnicodeToMultiByteSize(BytesInMultiByteString: *mut u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] UnicodeString: *const u16, BytesInUnicodeString: u32) -> NTSTATUS;
+        extern fn RtlUnicodeToMultiByteSize(BytesInMultiByteString: *mut u32, #[size_param(2)] UnicodeString: *const u16, BytesInUnicodeString: u32) -> NTSTATUS;
         #[library("ntdll.dll")]
         extern fn RtlUniform(Seed: *mut u32) -> u32;
         struct SYSTEM_BASICPROCESS_INFORMATION {

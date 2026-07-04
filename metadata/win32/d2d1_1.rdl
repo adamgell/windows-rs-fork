@@ -275,7 +275,7 @@ mod Windows {
         interface ID2D1ColorContext: ID2D1Resource {
             fn GetColorSpace(&self) -> D2D1_COLOR_SPACE;
             fn GetProfileSize(&self) -> u32;
-            fn GetProfile(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] profile: *mut u8, profileSize: u32) -> HRESULT;
+            fn GetProfile(&self, #[len_param(1)] profile: *mut u8, profileSize: u32) -> HRESULT;
         }
         #[guid(0xb4f34a19_2383_4d76_94f6_ec343657c3dc)]
         interface ID2D1CommandList: ID2D1Image {
@@ -322,12 +322,12 @@ mod Windows {
         interface ID2D1DeviceContext: ID2D1RenderTarget {
             fn CreateBitmap(&self, size: D2D_SIZE_U, #[opt] sourceData: *const void, pitch: u32, bitmapProperties: *const D2D1_BITMAP_PROPERTIES1, bitmap: *mut ID2D1Bitmap1) -> HRESULT;
             fn CreateBitmapFromWicBitmap(&self, wicBitmapSource: IWICBitmapSource, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES1, bitmap: *mut ID2D1Bitmap1) -> HRESULT;
-            fn CreateColorContext(&self, space: D2D1_COLOR_SPACE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] profile: *const u8, profileSize: u32, colorContext: *mut ID2D1ColorContext) -> HRESULT;
+            fn CreateColorContext(&self, space: D2D1_COLOR_SPACE, #[len_param(2)] #[opt] profile: *const u8, profileSize: u32, colorContext: *mut ID2D1ColorContext) -> HRESULT;
             fn CreateColorContextFromFilename(&self, filename: PCWSTR, colorContext: *mut ID2D1ColorContext) -> HRESULT;
             fn CreateColorContextFromWicColorContext(&self, wicColorContext: IWICColorContext, colorContext: *mut ID2D1ColorContext) -> HRESULT;
             fn CreateBitmapFromDxgiSurface(&self, surface: IDXGISurface, #[opt] bitmapProperties: *const D2D1_BITMAP_PROPERTIES1, bitmap: *mut ID2D1Bitmap1) -> HRESULT;
             fn CreateEffect(&self, effectId: *const GUID, effect: *mut ID2D1Effect) -> HRESULT;
-            fn CreateGradientStopCollection(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] straightAlphaGradientStops: *const D2D1_GRADIENT_STOP, straightAlphaGradientStopsCount: u32, preInterpolationSpace: D2D1_COLOR_SPACE, postInterpolationSpace: D2D1_COLOR_SPACE, bufferPrecision: D2D1_BUFFER_PRECISION, extendMode: D2D1_EXTEND_MODE, colorInterpolationMode: D2D1_COLOR_INTERPOLATION_MODE, gradientStopCollection1: *mut ID2D1GradientStopCollection1) -> HRESULT;
+            fn CreateGradientStopCollection(&self, #[len_param(1)] straightAlphaGradientStops: *const D2D1_GRADIENT_STOP, straightAlphaGradientStopsCount: u32, preInterpolationSpace: D2D1_COLOR_SPACE, postInterpolationSpace: D2D1_COLOR_SPACE, bufferPrecision: D2D1_BUFFER_PRECISION, extendMode: D2D1_EXTEND_MODE, colorInterpolationMode: D2D1_COLOR_INTERPOLATION_MODE, gradientStopCollection1: *mut ID2D1GradientStopCollection1) -> HRESULT;
             fn CreateImageBrush(&self, #[opt] image: ID2D1Image, imageBrushProperties: *const D2D1_IMAGE_BRUSH_PROPERTIES, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, imageBrush: *mut ID2D1ImageBrush) -> HRESULT;
             fn CreateBitmapBrush(&self, #[opt] bitmap: ID2D1Bitmap, #[opt] bitmapBrushProperties: *const D2D1_BITMAP_BRUSH_PROPERTIES1, #[opt] brushProperties: *const D2D1_BRUSH_PROPERTIES, bitmapBrush: *mut ID2D1BitmapBrush1) -> HRESULT;
             fn CreateCommandList(&self, commandList: *mut ID2D1CommandList) -> HRESULT;
@@ -352,8 +352,8 @@ mod Windows {
             fn PushLayer(&self, layerParameters: *const D2D1_LAYER_PARAMETERS1, #[opt] layer: ID2D1Layer);
             fn InvalidateEffectInputRectangle(&self, effect: ID2D1Effect, input: u32, inputRectangle: *const D2D_RECT_F) -> HRESULT;
             fn GetEffectInvalidRectangleCount(&self, effect: ID2D1Effect, rectangleCount: *mut u32) -> HRESULT;
-            fn GetEffectInvalidRectangles(&self, effect: ID2D1Effect, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] rectangles: *mut D2D_RECT_F, rectanglesCount: u32) -> HRESULT;
-            fn GetEffectRequiredInputRectangles(&self, renderEffect: ID2D1Effect, #[opt] renderImageRectangle: *const D2D_RECT_F, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] inputDescriptions: *const D2D1_EFFECT_INPUT_DESCRIPTION, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] requiredInputRects: *mut D2D_RECT_F, inputCount: u32) -> HRESULT;
+            fn GetEffectInvalidRectangles(&self, effect: ID2D1Effect, #[len_param(2)] rectangles: *mut D2D_RECT_F, rectanglesCount: u32) -> HRESULT;
+            fn GetEffectRequiredInputRectangles(&self, renderEffect: ID2D1Effect, #[opt] renderImageRectangle: *const D2D_RECT_F, #[len_param(4)] inputDescriptions: *const D2D1_EFFECT_INPUT_DESCRIPTION, #[len_param(4)] requiredInputRects: *mut D2D_RECT_F, inputCount: u32) -> HRESULT;
             fn FillOpacityMask(&self, opacityMask: ID2D1Bitmap, brush: ID2D1Brush, #[opt] destinationRectangle: *const D2D_RECT_F, #[opt] sourceRectangle: *const D2D_RECT_F);
         }
         #[guid(0x689f1f85_c72e_4e33_8f19_85754efd5ace)]
@@ -372,12 +372,12 @@ mod Windows {
         #[guid(0xbb12d362_daee_4b9a_aa1d_14ba401cfa1f)]
         interface ID2D1Factory1: ID2D1Factory {
             fn CreateDevice(&self, dxgiDevice: IDXGIDevice, d2dDevice: *mut ID2D1Device) -> HRESULT;
-            fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES1, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] dashes: *const f32, dashesCount: u32, strokeStyle: *mut ID2D1StrokeStyle1) -> HRESULT;
+            fn CreateStrokeStyle(&self, strokeStyleProperties: *const D2D1_STROKE_STYLE_PROPERTIES1, #[len_param(2)] #[opt] dashes: *const f32, dashesCount: u32, strokeStyle: *mut ID2D1StrokeStyle1) -> HRESULT;
             fn CreatePathGeometry(&self, pathGeometry: *mut ID2D1PathGeometry1) -> HRESULT;
             fn CreateDrawingStateBlock(&self, #[opt] drawingStateDescription: *const D2D1_DRAWING_STATE_DESCRIPTION1, #[opt] textRenderingParams: IDWriteRenderingParams, drawingStateBlock: *mut ID2D1DrawingStateBlock1) -> HRESULT;
             fn CreateGdiMetafile(&self, metafileStream: IStream, metafile: *mut ID2D1GdiMetafile) -> HRESULT;
-            fn RegisterEffectFromStream(&self, classId: *const GUID, propertyXml: IStream, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] bindings: *const D2D1_PROPERTY_BINDING, bindingsCount: u32, effectFactory: PD2D1_EFFECT_FACTORY) -> HRESULT;
-            fn RegisterEffectFromString(&self, classId: *const GUID, propertyXml: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] bindings: *const D2D1_PROPERTY_BINDING, bindingsCount: u32, effectFactory: PD2D1_EFFECT_FACTORY) -> HRESULT;
+            fn RegisterEffectFromStream(&self, classId: *const GUID, propertyXml: IStream, #[len_param(3)] #[opt] bindings: *const D2D1_PROPERTY_BINDING, bindingsCount: u32, effectFactory: PD2D1_EFFECT_FACTORY) -> HRESULT;
+            fn RegisterEffectFromString(&self, classId: *const GUID, propertyXml: PCWSTR, #[len_param(3)] #[opt] bindings: *const D2D1_PROPERTY_BINDING, bindingsCount: u32, effectFactory: PD2D1_EFFECT_FACTORY) -> HRESULT;
             fn UnregisterEffect(&self, classId: *const GUID) -> HRESULT;
             fn GetRegisteredEffects(&self, effects: *mut GUID, effectsCount: u32, #[opt] effectsReturned: *mut u32, #[opt] effectsRegistered: *mut u32) -> HRESULT;
             fn GetEffectProperties(&self, effectId: *const GUID, properties: *mut ID2D1Properties) -> HRESULT;
@@ -430,14 +430,14 @@ mod Windows {
         #[guid(0x483473d7_cd46_4f9d_9d3a_3112aa80159d)]
         interface ID2D1Properties: IUnknown {
             fn GetPropertyCount(&self) -> u32;
-            fn GetPropertyName(&self, index: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] name: PWSTR, nameCount: u32) -> HRESULT;
+            fn GetPropertyName(&self, index: u32, #[len_param(2)] #[out] name: PWSTR, nameCount: u32) -> HRESULT;
             fn GetPropertyNameLength(&self, index: u32) -> u32;
             fn GetType(&self, index: u32) -> D2D1_PROPERTY_TYPE;
             fn GetPropertyIndex(&self, name: PCWSTR) -> u32;
-            fn SetValueByName(&self, name: PCWSTR, r#type: D2D1_PROPERTY_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] data: *const u8, dataSize: u32) -> HRESULT;
-            fn SetValue(&self, index: u32, r#type: D2D1_PROPERTY_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] data: *const u8, dataSize: u32) -> HRESULT;
-            fn GetValueByName(&self, name: PCWSTR, r#type: D2D1_PROPERTY_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] data: *mut u8, dataSize: u32) -> HRESULT;
-            fn GetValue(&self, index: u32, r#type: D2D1_PROPERTY_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] data: *mut u8, dataSize: u32) -> HRESULT;
+            fn SetValueByName(&self, name: PCWSTR, r#type: D2D1_PROPERTY_TYPE, #[len_param(3)] data: *const u8, dataSize: u32) -> HRESULT;
+            fn SetValue(&self, index: u32, r#type: D2D1_PROPERTY_TYPE, #[len_param(3)] data: *const u8, dataSize: u32) -> HRESULT;
+            fn GetValueByName(&self, name: PCWSTR, r#type: D2D1_PROPERTY_TYPE, #[len_param(3)] data: *mut u8, dataSize: u32) -> HRESULT;
+            fn GetValue(&self, index: u32, r#type: D2D1_PROPERTY_TYPE, #[len_param(3)] data: *mut u8, dataSize: u32) -> HRESULT;
             fn GetValueSize(&self, index: u32) -> u32;
             fn GetSubProperties(&self, index: u32, subProperties: *mut ID2D1Properties) -> HRESULT;
         }

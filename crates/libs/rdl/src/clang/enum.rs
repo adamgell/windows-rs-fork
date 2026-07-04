@@ -93,7 +93,7 @@ impl Enum {
         };
 
         let scoped_attr = if self.scoped {
-            metadata_marker_attr("ScopedEnum")
+            quote! { #[scoped] }
         } else {
             quote! {}
         };

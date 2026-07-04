@@ -150,7 +150,7 @@ mod Windows {
         }
         #[guid(0x7ec4b1bd_43fb_4763_85d2_64fcb5c5f4cb)]
         interface IMFContentDecryptorContext: IUnknown {
-            fn InitializeHardwareKey(&self, InputPrivateDataByteCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] InputPrivateData: *const void, OutputPrivateData: *mut u64) -> HRESULT;
+            fn InitializeHardwareKey(&self, InputPrivateDataByteCount: u32, #[len_param(0)] #[opt] InputPrivateData: *const void, OutputPrivateData: *mut u64) -> HRESULT;
         }
         #[guid(0xd3c4ef59_49ce_4381_9071_d5bcd044c770)]
         interface IMFContentEnabler: IUnknown {
@@ -164,7 +164,7 @@ mod Windows {
         }
         #[guid(0xe6257174_a060_4c9a_a088_3b1b471cad28)]
         interface IMFContentProtectionDevice: IUnknown {
-            fn InvokeFunction(&self, FunctionId: u32, InputBufferByteCount: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] InputBuffer: *const u8, #[in] #[out] OutputBufferByteCount: *mut u32, OutputBuffer: *mut u8) -> HRESULT;
+            fn InvokeFunction(&self, FunctionId: u32, InputBufferByteCount: u32, #[size_param(1)] InputBuffer: *const u8, #[in] #[out] OutputBufferByteCount: *mut u32, OutputBuffer: *mut u8) -> HRESULT;
             fn GetPrivateDataByteCount(&self, PrivateInputByteCount: *mut u32, PrivateOutputByteCount: *mut u32) -> HRESULT;
         }
         #[guid(0xacf92459_6a61_42bd_b57c_b43e51203cb0)]
@@ -197,7 +197,7 @@ mod Windows {
         }
         #[guid(0x687f6dac_6987_4750_a16a_734d1e7a10fe)]
         interface IMFExtendedCameraIntrinsics: IUnknown {
-            fn InitializeFromBuffer(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbBuffer: *const u8, dwBufferSize: u32) -> HRESULT;
+            fn InitializeFromBuffer(&self, #[size_param(1)] pbBuffer: *const u8, dwBufferSize: u32) -> HRESULT;
             fn GetBufferSize(&self, pdwBufferSize: *mut u32) -> HRESULT;
             fn SerializeToBuffer(&self, pbBuffer: *mut u8, #[in] #[out] pdwBufferSize: *mut u32) -> HRESULT;
             fn GetIntrinsicModelCount(&self, pdwCount: *mut u32) -> HRESULT;
@@ -221,7 +221,7 @@ mod Windows {
         }
         #[guid(0x0bfd1ade_0421_4909_acb7_7a7125416881)]
         interface IMFFaceDetectionTransformCallback: IUnknown {
-            fn OnFaceDetectionResult(&self, countOfBounds: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] detectedFaceBounds: *const DetectedFaceBound);
+            fn OnFaceDetectionResult(&self, countOfBounds: u32, #[len_param(0)] detectedFaceBounds: *const DetectedFaceBound);
         }
         #[guid(0x508e71d3_ec66_4fc3_8775_b4b9ed6ba847)]
         interface IMFFieldOfUseMFTUnlock: IUnknown {
@@ -239,11 +239,11 @@ mod Windows {
         #[guid(0xf779fddf_26e7_4270_8a8b_b983d1859de0)]
         interface IMFHttpDownloadRequest: IUnknown {
             fn AddHeader(&self, szHeader: PCWSTR) -> HRESULT;
-            fn BeginSendRequest(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] pbPayload: *const u8, cbPayload: u32, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
+            fn BeginSendRequest(&self, #[len_param(1)] #[opt] pbPayload: *const u8, cbPayload: u32, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
             fn EndSendRequest(&self, pResult: IMFAsyncResult) -> HRESULT;
             fn BeginReceiveResponse(&self, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
             fn EndReceiveResponse(&self, pResult: IMFAsyncResult) -> HRESULT;
-            fn BeginReadPayload(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pb: *mut u8, cb: u32, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
+            fn BeginReadPayload(&self, #[len_param(1)] pb: *mut u8, cb: u32, pCallback: IMFAsyncCallback, #[opt] punkState: IUnknown) -> HRESULT;
             fn EndReadPayload(&self, pResult: IMFAsyncResult, pqwOffset: *mut u64, pcbRead: *mut u32) -> HRESULT;
             fn QueryHeader(&self, szHeaderName: PCWSTR, dwIndex: u32, ppszHeaderValue: *mut PWSTR) -> HRESULT;
             fn GetURL(&self, ppszURL: *mut PWSTR) -> HRESULT;
@@ -374,8 +374,8 @@ mod Windows {
         }
         #[guid(0x5b87ef6a_7ed8_434f_ba0e_184fac1628d1)]
         interface IMFNetCredential: IUnknown {
-            fn SetUser(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbData: *const u8, cbData: u32, fDataIsEncrypted: BOOL) -> HRESULT;
-            fn SetPassword(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbData: *const u8, cbData: u32, fDataIsEncrypted: BOOL) -> HRESULT;
+            fn SetUser(&self, #[size_param(1)] pbData: *const u8, cbData: u32, fDataIsEncrypted: BOOL) -> HRESULT;
+            fn SetPassword(&self, #[size_param(1)] pbData: *const u8, cbData: u32, fDataIsEncrypted: BOOL) -> HRESULT;
             fn GetUser(&self, pbData: *mut u8, #[in] #[out] pcbData: *mut u32, fEncryptData: BOOL) -> HRESULT;
             fn GetPassword(&self, pbData: *mut u8, #[in] #[out] pcbData: *mut u32, fEncryptData: BOOL) -> HRESULT;
             fn LoggedOnUser(&self, pfLoggedOnUser: *mut BOOL) -> HRESULT;
@@ -441,7 +441,7 @@ mod Windows {
         #[guid(0xd19f8e94_b126_4446_890c_5dcb7ad71453)]
         interface IMFOutputTrustAuthority: IUnknown {
             fn GetAction(&self, pAction: *mut MFPOLICYMANAGER_ACTION) -> HRESULT;
-            fn SetPolicy(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] ppPolicy: *const IMFOutputPolicy, nPolicy: u32, ppbTicket: *mut *mut u8, #[opt] pcbTicket: *mut u32) -> HRESULT;
+            fn SetPolicy(&self, #[len_param(1)] #[opt] ppPolicy: *const IMFOutputPolicy, nPolicy: u32, ppbTicket: *mut *mut u8, #[opt] pcbTicket: *mut u32) -> HRESULT;
         }
         #[guid(0x6c4e655d_ead8_4421_b6b9_54dcdbbdf820)]
         interface IMFPMPClient: IUnknown {
@@ -494,7 +494,7 @@ mod Windows {
         }
         #[guid(0xef5dc845_f0d9_4ec9_b00c_cb5183d38434)]
         interface IMFProtectedEnvironmentAccess: IUnknown {
-            fn Call(&self, inputLength: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] input: *const u8, outputLength: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] output: *mut u8) -> HRESULT;
+            fn Call(&self, inputLength: u32, #[size_param(0)] input: *const u8, outputLength: u32, #[size_param(2)] output: *mut u8) -> HRESULT;
             fn ReadGRL(&self, outputLength: *mut u32, output: *mut *mut u8) -> HRESULT;
         }
         #[guid(0xec15e2e9_e36b_4f7c_8758_77d452ef4ce7)]
@@ -578,7 +578,7 @@ mod Windows {
             fn BeginGetClientCertificate(&self, pszURL: PCWSTR, pCallback: IMFAsyncCallback, pState: IUnknown) -> HRESULT;
             fn EndGetClientCertificate(&self, pResult: IMFAsyncResult, ppbData: *mut *mut u8, pcbData: *mut u32) -> HRESULT;
             fn GetCertificatePolicy(&self, pszURL: PCWSTR, pfOverrideAutomaticCheck: *mut BOOL, pfClientCertificateAvailable: *mut BOOL) -> HRESULT;
-            fn OnServerCertificate(&self, pszURL: PCWSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbData: *const u8, cbData: u32, pfIsGood: *mut BOOL) -> HRESULT;
+            fn OnServerCertificate(&self, pszURL: PCWSTR, #[size_param(2)] pbData: *const u8, cbData: u32, pfIsGood: *mut BOOL) -> HRESULT;
         }
         #[guid(0xda62b958_3a38_4a97_bd27_149c640c0771)]
         interface IMFSampleAllocatorControl: IUnknown {
@@ -588,12 +588,12 @@ mod Windows {
         #[guid(0x8c7b80bf_ee42_4b59_b1df_55668e1bdca8)]
         interface IMFSampleGrabberSinkCallback: IMFClockStateSink {
             fn OnSetPresentationClock(&self, pPresentationClock: IMFPresentationClock) -> HRESULT;
-            fn OnProcessSample(&self, guidMajorMediaType: *const GUID, dwSampleFlags: u32, llSampleTime: i64, llSampleDuration: i64, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pSampleBuffer: *const u8, dwSampleSize: u32) -> HRESULT;
+            fn OnProcessSample(&self, guidMajorMediaType: *const GUID, dwSampleFlags: u32, llSampleTime: i64, llSampleDuration: i64, #[size_param(5)] pSampleBuffer: *const u8, dwSampleSize: u32) -> HRESULT;
             fn OnShutdown(&self) -> HRESULT;
         }
         #[guid(0xca86aa50_c46e_429e_ab27_16d6ac6844cb)]
         interface IMFSampleGrabberSinkCallback2: IMFSampleGrabberSinkCallback {
-            fn OnProcessSampleEx(&self, guidMajorMediaType: *const GUID, dwSampleFlags: u32, llSampleTime: i64, llSampleDuration: i64, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] pSampleBuffer: *const u8, dwSampleSize: u32, pAttributes: IMFAttributes) -> HRESULT;
+            fn OnProcessSampleEx(&self, guidMajorMediaType: *const GUID, dwSampleFlags: u32, llSampleTime: i64, llSampleDuration: i64, #[size_param(5)] pSampleBuffer: *const u8, dwSampleSize: u32, pAttributes: IMFAttributes) -> HRESULT;
         }
         #[guid(0x8e36395f_c7b9_43c4_a54d_512b4af63c95)]
         interface IMFSampleProtection: IUnknown {
@@ -619,7 +619,7 @@ mod Windows {
         #[guid(0xd0ae555d_3b12_4d97_b060_0990bc5aeb67)]
         interface IMFSecureChannel: IUnknown {
             fn GetCertificate(&self, ppCert: *mut *mut u8, pcbCert: *mut u32) -> HRESULT;
-            fn SetupSession(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbEncryptedSessionKey: *const u8, cbSessionKey: u32) -> HRESULT;
+            fn SetupSession(&self, #[size_param(1)] pbEncryptedSessionKey: *const u8, cbSessionKey: u32) -> HRESULT;
         }
         #[guid(0x26afea53_d9ed_42b5_ab80_e64f9ee34779)]
         interface IMFSeekInfo: IUnknown {
@@ -766,7 +766,7 @@ mod Windows {
         #[guid(0xfff4af3a_1fc1_4ef9_a29b_d26c49e2f31a)]
         interface IMFSystemId: IUnknown {
             fn GetData(&self, size: *mut u32, data: *mut *mut u8) -> HRESULT;
-            fn Setup(&self, stage: u32, cbIn: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbIn: *const u8, pcbOut: *mut u32, ppbOut: *mut *mut u8) -> HRESULT;
+            fn Setup(&self, stage: u32, cbIn: u32, #[size_param(1)] pbIn: *const u8, pcbOut: *mut u32, ppbOut: *mut *mut u8) -> HRESULT;
         }
         #[guid(0xab9d8661_f7e8_4ef4_9861_89f334f94e74)]
         interface IMFTimecodeTranslate: IUnknown {
@@ -1094,7 +1094,7 @@ mod Windows {
         #[library("MF.dll")]
         extern fn MFCreatePresentationClock(ppPresentationClock: *mut IMFPresentationClock) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFCreatePresentationDescriptor(cStreamDescriptors: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] #[opt] apStreamDescriptors: *const IMFStreamDescriptor, ppPresentationDescriptor: *mut IMFPresentationDescriptor) -> HRESULT;
+        extern fn MFCreatePresentationDescriptor(cStreamDescriptors: u32, #[len_param(0)] #[opt] apStreamDescriptors: *const IMFStreamDescriptor, ppPresentationDescriptor: *mut IMFPresentationDescriptor) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFCreatePropertiesFromMediaType(pMediaType: IMFMediaType, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("MF.dll")]
@@ -1130,7 +1130,7 @@ mod Windows {
         #[library("MF.dll")]
         extern fn MFCreateStandardQualityManager(ppQualityManager: *mut IMFQualityManager) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFCreateStreamDescriptor(dwStreamIdentifier: u32, cMediaTypes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] apMediaTypes: *const IMFMediaType, ppDescriptor: *mut IMFStreamDescriptor) -> HRESULT;
+        extern fn MFCreateStreamDescriptor(dwStreamIdentifier: u32, cMediaTypes: u32, #[len_param(1)] apMediaTypes: *const IMFMediaType, ppDescriptor: *mut IMFStreamDescriptor) -> HRESULT;
         #[library("MFPlat.DLL")]
         extern fn MFCreateStreamOnMFByteStream(pByteStream: IMFByteStream, ppStream: *mut IStream) -> HRESULT;
         #[library("MFPlat.DLL")]
@@ -1158,7 +1158,7 @@ mod Windows {
         #[library("")]
         extern fn MFCreateWAVEMediaSink(pTargetByteStream: IMFByteStream, pAudioMediaType: IMFMediaType, ppMediaSink: *mut IMFMediaSink) -> HRESULT;
         #[library("MFPlat.DLL")]
-        extern fn MFDeserializePresentationDescriptor(cbData: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pbData: *const u8, ppPD: *mut IMFPresentationDescriptor) -> HRESULT;
+        extern fn MFDeserializePresentationDescriptor(cbData: u32, #[len_param(0)] pbData: *const u8, ppPD: *mut IMFPresentationDescriptor) -> HRESULT;
         #[library("MF.dll")]
         extern fn MFEnumDeviceSources(pAttributes: IMFAttributes, pppSourceActivate: *mut *mut IMFActivate, pcSourceActivate: *mut u32) -> HRESULT;
         struct MFExtendedCameraIntrinsic_IntrinsicModel {
@@ -1168,7 +1168,7 @@ mod Windows {
             CameraModel: MFCameraIntrinsic_CameraModel,
         }
         #[library("MF.dll")]
-        extern fn MFGetLocalId(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] verifier: *const u8, size: u32, id: *mut PWSTR) -> HRESULT;
+        extern fn MFGetLocalId(#[size_param(1)] verifier: *const u8, size: u32, id: *mut PWSTR) -> HRESULT;
         #[library("MF.dll")]
         extern fn MFGetService(punkObject: IUnknown, guidService: *const GUID, riid: *const GUID, ppvObject: *mut *mut void) -> HRESULT;
         #[library("MFPlat.DLL")]

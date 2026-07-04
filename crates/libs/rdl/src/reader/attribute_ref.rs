@@ -480,37 +480,79 @@ impl Encoder<'_> {
         self.encode_named_attribute(target, &attr_ref);
     }
 
-    /// Emits the `Windows.Win32.Foundation.Metadata.RetValAttribute` on `target`.
+    /// Emits the metadata attribute for a naturalized pseudo-attribute (e.g. `#[retval]` →
+    /// `RetValAttribute`, `#[len_param(2)]` → `NativeArrayInfoAttribute(CountParamIndex = 2)`) on
+    /// `target`.
     ///
-    /// This is the metadata representation of the `#[retval]` pseudo-attribute, which
-    /// originates from MIDL `[retval]` parameter annotations.  Downstream consumers such
-    /// as bindgen look for `RetValAttribute` via `has_attribute("RetValAttribute")`.
-    pub fn emit_retval_attribute(&mut self, target: metadata::writer::HasAttribute) {
-        let attr_ref = AttributeRef {
-            type_name: metadata::TypeName::named(
-                "Windows.Win32.Foundation.Metadata",
-                "RetValAttribute",
-            ),
-            args: vec![],
+    /// Marker pseudo-attributes (no arguments) emit a parameterless attribute; argument-carrying
+    /// ones (`len_param`/`len_const`/`size_param`/`encoding`) resolve their arguments against the
+    /// real attribute type so the emitted metadata is identical to the fully-qualified spelling.
+    /// The winmd is therefore unaffected by which spelling the RDL uses.
+    pub fn emit_pseudo_attribute(
+        &mut self,
+        target: metadata::writer::HasAttribute,
+        pseudo: &PseudoAttr,
+        attr: &syn::Attribute,
+    ) -> Result<(), Error> {
+        let attr_ref = if matches!(attr.meta, syn::Meta::Path(_)) {
+            AttributeRef {
+                type_name: metadata::TypeName::named(METADATA_NAMESPACE, pseudo.metadata),
+                args: vec![],
+            }
+        } else {
+            self.resolve_pseudo_attr_ref(attr, pseudo)?
         };
         self.encode_named_attribute(target, &attr_ref);
+        Ok(())
     }
 
-    /// Emits the `Windows.Win32.Foundation.Metadata.ComOutPtrAttribute` on `target`.
-    ///
-    /// This is the metadata representation of the `#[iid_is]` pseudo-attribute, which
-    /// originates from MIDL `[iid_is]` (and equivalently `_COM_Outptr_` SAL) annotations
-    /// on a COM out-pointer whose interface IID is supplied by a sibling parameter.
-    /// Downstream consumers such as bindgen look for it via `has_attribute("ComOutPtrAttribute")`.
-    pub fn emit_com_out_ptr_attribute(&mut self, target: metadata::writer::HasAttribute) {
-        let attr_ref = AttributeRef {
-            type_name: metadata::TypeName::named(
-                "Windows.Win32.Foundation.Metadata",
-                "ComOutPtrAttribute",
-            ),
-            args: vec![],
+    /// Resolves the arguments of an argument-carrying pseudo-attribute against the real metadata
+    /// attribute type, mirroring [`Self::resolve_attribute_ref`] but with the type looked up by
+    /// its metadata name rather than the attribute's (short) path. When the pseudo binds its
+    /// single positional argument to a named metadata property (`pseudo.prop`), that value is
+    /// re-routed to the property so the emitted metadata matches the fully-qualified spelling.
+    fn resolve_pseudo_attr_ref(
+        &self,
+        attr: &syn::Attribute,
+        pseudo: &PseudoAttr,
+    ) -> Result<AttributeRef, Error> {
+        let info = self
+            .find_in_reference(METADATA_NAMESPACE, pseudo.metadata)
+            .or_else(|| self.find_in_index(METADATA_NAMESPACE, pseudo.metadata))
+            .ok_or_else(|| self.error(attr, "pseudo-attribute type not found"))?;
+
+        let raw_args: Vec<syn::Expr> = match &attr.meta {
+            syn::Meta::Path(_) => vec![],
+            syn::Meta::List(_) => attr
+                .parse_args_with(
+                    syn::punctuated::Punctuated::<syn::Expr, syn::Token![,]>::parse_terminated,
+                )
+                .map_err(|e| {
+                    let start = e.span().start();
+                    Error::new(&e.to_string(), &self.file.source, start.line, start.column)
+                })?
+                .into_iter()
+                .collect(),
+            syn::Meta::NameValue(_) => {
+                return self.err(attr, "attribute cannot use top-level `name = value` syntax");
+            }
         };
-        self.encode_named_attribute(target, &attr_ref);
+
+        let split = self.split_args(&raw_args)?;
+        let args = if let Some(prop) = pseudo.prop {
+            if split.positional.len() != 1 || !split.named.is_empty() {
+                return self.err(attr, &format!("`{}` takes a single value", pseudo.short));
+            }
+            let named = [(prop.to_string(), split.positional[0])];
+            self.resolve_attribute_args(attr, &info, &[], &named)?
+        } else {
+            self.resolve_attribute_args(attr, &info, &split.positional, &split.named)?
+        };
+
+        Ok(AttributeRef {
+            type_name: info.type_name,
+            args,
+        })
     }
 
     /// Emits a `Windows.Win32.Foundation.Metadata.SupportedArchitectureAttribute` on `target`
@@ -599,6 +641,17 @@ impl Encoder<'_> {
             }
 
             if skip.iter().any(|s| path.is_ident(s)) {
+                continue;
+            }
+
+            // A naturalized pseudo-attribute (short SAL/IDL spelling) maps to its metadata
+            // attribute via the shared table; the fully-qualified spelling still resolves
+            // generically below.
+            if let Some(pseudo) = path
+                .get_ident()
+                .and_then(|i| pseudo_by_short(&i.to_string()))
+            {
+                self.emit_pseudo_attribute(has_attribute, pseudo, attr)?;
                 continue;
             }
 

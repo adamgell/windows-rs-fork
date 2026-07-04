@@ -153,14 +153,14 @@ mod Windows {
             fn Serialize(&self, outputXmlStream: IStream, #[opt] subtree: ID2D1SvgElement) -> HRESULT;
             fn Deserialize(&self, inputXmlStream: IStream, subtree: *mut ID2D1SvgElement) -> HRESULT;
             fn CreatePaint(&self, paintType: D2D1_SVG_PAINT_TYPE, #[opt] color: *const D2D_COLOR_F, #[opt] id: PCWSTR, paint: *mut ID2D1SvgPaint) -> HRESULT;
-            fn CreateStrokeDashArray(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] dashes: *const D2D1_SVG_LENGTH, dashesCount: u32, strokeDashArray: *mut ID2D1SvgStrokeDashArray) -> HRESULT;
-            fn CreatePointCollection(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] points: *const D2D_POINT_2F, pointsCount: u32, pointCollection: *mut ID2D1SvgPointCollection) -> HRESULT;
-            fn CreatePathData(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] segmentData: *const f32, segmentDataCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] commands: *const D2D1_SVG_PATH_COMMAND, commandsCount: u32, pathData: *mut ID2D1SvgPathData) -> HRESULT;
+            fn CreateStrokeDashArray(&self, #[len_param(1)] #[opt] dashes: *const D2D1_SVG_LENGTH, dashesCount: u32, strokeDashArray: *mut ID2D1SvgStrokeDashArray) -> HRESULT;
+            fn CreatePointCollection(&self, #[len_param(1)] #[opt] points: *const D2D_POINT_2F, pointsCount: u32, pointCollection: *mut ID2D1SvgPointCollection) -> HRESULT;
+            fn CreatePathData(&self, #[len_param(1)] #[opt] segmentData: *const f32, segmentDataCount: u32, #[len_param(3)] #[opt] commands: *const D2D1_SVG_PATH_COMMAND, commandsCount: u32, pathData: *mut ID2D1SvgPathData) -> HRESULT;
         }
         #[guid(0xac7b67a6_183e_49c1_a823_0ebe40b0db29)]
         interface ID2D1SvgElement: ID2D1Resource {
             fn GetDocument(&self, document: *mut ID2D1SvgDocument);
-            fn GetTagName(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] name: PWSTR, nameCount: u32) -> HRESULT;
+            fn GetTagName(&self, #[len_param(1)] #[out] name: PWSTR, nameCount: u32) -> HRESULT;
             fn GetTagNameLength(&self) -> u32;
             fn IsTextContent(&self) -> BOOL;
             fn GetParent(&self, parent: *mut ID2D1SvgElement);
@@ -176,17 +176,17 @@ mod Windows {
             fn CreateChild(&self, tagName: PCWSTR, newChild: *mut ID2D1SvgElement) -> HRESULT;
             fn IsAttributeSpecified(&self, name: PCWSTR, #[opt] inherited: *mut BOOL) -> BOOL;
             fn GetSpecifiedAttributeCount(&self) -> u32;
-            fn GetSpecifiedAttributeName(&self, index: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] name: PWSTR, nameCount: u32, #[opt] inherited: *mut BOOL) -> HRESULT;
+            fn GetSpecifiedAttributeName(&self, index: u32, #[len_param(2)] #[out] name: PWSTR, nameCount: u32, #[opt] inherited: *mut BOOL) -> HRESULT;
             fn GetSpecifiedAttributeNameLength(&self, index: u32, nameLength: *mut u32, #[opt] inherited: *mut BOOL) -> HRESULT;
             fn RemoveAttribute(&self, name: PCWSTR) -> HRESULT;
-            fn SetTextValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] name: *const u16, nameCount: u32) -> HRESULT;
-            fn GetTextValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] name: PWSTR, nameCount: u32) -> HRESULT;
+            fn SetTextValue(&self, #[len_param(1)] name: *const u16, nameCount: u32) -> HRESULT;
+            fn GetTextValue(&self, #[len_param(1)] #[out] name: PWSTR, nameCount: u32) -> HRESULT;
             fn GetTextValueLength(&self) -> u32;
             fn SetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_STRING_TYPE, value: PCWSTR) -> HRESULT;
-            fn GetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_STRING_TYPE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] value: PWSTR, valueCount: u32) -> HRESULT;
+            fn GetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_STRING_TYPE, #[len_param(3)] #[out] value: PWSTR, valueCount: u32) -> HRESULT;
             fn GetAttributeValueLength(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_STRING_TYPE, valueLength: *mut u32) -> HRESULT;
-            fn SetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_POD_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] value: *const void, valueSizeInBytes: u32) -> HRESULT;
-            fn GetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_POD_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] value: *mut void, valueSizeInBytes: u32) -> HRESULT;
+            fn SetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_POD_TYPE, #[size_param(3)] value: *const void, valueSizeInBytes: u32) -> HRESULT;
+            fn GetAttributeValue(&self, name: PCWSTR, r#type: D2D1_SVG_ATTRIBUTE_POD_TYPE, #[size_param(3)] value: *mut void, valueSizeInBytes: u32) -> HRESULT;
             fn SetAttributeValue(&self, name: PCWSTR, value: ID2D1SvgAttribute) -> HRESULT;
             fn GetAttributeValue(&self, name: PCWSTR, riid: *const GUID, #[iid_is] value: *mut *mut void) -> HRESULT;
         }
@@ -197,35 +197,35 @@ mod Windows {
             fn SetColor(&self, color: *const D2D_COLOR_F) -> HRESULT;
             fn GetColor(&self, color: *mut D2D_COLOR_F);
             fn SetId(&self, id: PCWSTR) -> HRESULT;
-            fn GetId(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[out] id: PWSTR, idCount: u32) -> HRESULT;
+            fn GetId(&self, #[len_param(1)] #[out] id: PWSTR, idCount: u32) -> HRESULT;
             fn GetIdLength(&self) -> u32;
         }
         #[guid(0xc095e4f4_bb98_43d6_9745_4d1b84ec9888)]
         interface ID2D1SvgPathData: ID2D1SvgAttribute {
             fn RemoveSegmentDataAtEnd(&self, dataCount: u32) -> HRESULT;
-            fn UpdateSegmentData(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] data: *const f32, dataCount: u32, startIndex: u32) -> HRESULT;
-            fn GetSegmentData(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] data: *mut f32, dataCount: u32, startIndex: u32) -> HRESULT;
+            fn UpdateSegmentData(&self, #[len_param(1)] data: *const f32, dataCount: u32, startIndex: u32) -> HRESULT;
+            fn GetSegmentData(&self, #[len_param(1)] data: *mut f32, dataCount: u32, startIndex: u32) -> HRESULT;
             fn GetSegmentDataCount(&self) -> u32;
             fn RemoveCommandsAtEnd(&self, commandsCount: u32) -> HRESULT;
-            fn UpdateCommands(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] commands: *const D2D1_SVG_PATH_COMMAND, commandsCount: u32, startIndex: u32) -> HRESULT;
-            fn GetCommands(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] commands: *mut D2D1_SVG_PATH_COMMAND, commandsCount: u32, startIndex: u32) -> HRESULT;
+            fn UpdateCommands(&self, #[len_param(1)] commands: *const D2D1_SVG_PATH_COMMAND, commandsCount: u32, startIndex: u32) -> HRESULT;
+            fn GetCommands(&self, #[len_param(1)] commands: *mut D2D1_SVG_PATH_COMMAND, commandsCount: u32, startIndex: u32) -> HRESULT;
             fn GetCommandsCount(&self) -> u32;
             fn CreatePathGeometry(&self, fillMode: D2D1_FILL_MODE, pathGeometry: *mut ID2D1PathGeometry1) -> HRESULT;
         }
         #[guid(0x9dbe4c0d_3572_4dd9_9825_5530813bb712)]
         interface ID2D1SvgPointCollection: ID2D1SvgAttribute {
             fn RemovePointsAtEnd(&self, pointsCount: u32) -> HRESULT;
-            fn UpdatePoints(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] points: *const D2D_POINT_2F, pointsCount: u32, startIndex: u32) -> HRESULT;
-            fn GetPoints(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] points: *mut D2D_POINT_2F, pointsCount: u32, startIndex: u32) -> HRESULT;
+            fn UpdatePoints(&self, #[len_param(1)] points: *const D2D_POINT_2F, pointsCount: u32, startIndex: u32) -> HRESULT;
+            fn GetPoints(&self, #[len_param(1)] points: *mut D2D_POINT_2F, pointsCount: u32, startIndex: u32) -> HRESULT;
             fn GetPointsCount(&self) -> u32;
         }
         #[guid(0xf1c0ca52_92a3_4f00_b4ce_f35691efd9d9)]
         interface ID2D1SvgStrokeDashArray: ID2D1SvgAttribute {
             fn RemoveDashesAtEnd(&self, dashesCount: u32) -> HRESULT;
-            fn UpdateDashes(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] dashes: *const f32, dashesCount: u32, startIndex: u32) -> HRESULT;
-            fn UpdateDashes(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] dashes: *const D2D1_SVG_LENGTH, dashesCount: u32, startIndex: u32) -> HRESULT;
-            fn GetDashes(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] dashes: *mut f32, dashesCount: u32, startIndex: u32) -> HRESULT;
-            fn GetDashes(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] dashes: *mut D2D1_SVG_LENGTH, dashesCount: u32, startIndex: u32) -> HRESULT;
+            fn UpdateDashes(&self, #[len_param(1)] dashes: *const f32, dashesCount: u32, startIndex: u32) -> HRESULT;
+            fn UpdateDashes(&self, #[len_param(1)] dashes: *const D2D1_SVG_LENGTH, dashesCount: u32, startIndex: u32) -> HRESULT;
+            fn GetDashes(&self, #[len_param(1)] dashes: *mut f32, dashesCount: u32, startIndex: u32) -> HRESULT;
+            fn GetDashes(&self, #[len_param(1)] dashes: *mut D2D1_SVG_LENGTH, dashesCount: u32, startIndex: u32) -> HRESULT;
             fn GetDashesCount(&self) -> u32;
         }
     }

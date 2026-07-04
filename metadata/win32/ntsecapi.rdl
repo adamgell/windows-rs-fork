@@ -31,9 +31,9 @@ mod Windows {
         const AUTH_REQ_TRANSITIVE_TRUST: u32 = 1024;
         const AUTH_REQ_VALIDATE_CLIENT: u32 = 128;
         #[library("ADVAPI32.dll")]
-        extern fn AuditComputeEffectivePolicyBySid(pSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
+        extern fn AuditComputeEffectivePolicyBySid(pSid: PSID, #[len_param(2)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditComputeEffectivePolicyByToken(hTokenHandle: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
+        extern fn AuditComputeEffectivePolicyByToken(hTokenHandle: HANDLE, #[len_param(2)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditEnumerateCategories(ppAuditCategoriesArray: *mut *mut GUID, pdwCountReturned: *mut u32) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
@@ -59,21 +59,21 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn AuditQueryGlobalSaclW(ObjectTypeName: PCWSTR, Acl: *mut PACL) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditQueryPerUserPolicy(pSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
+        extern fn AuditQueryPerUserPolicy(pSid: PSID, #[len_param(2)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditQuerySecurity(SecurityInformation: SECURITY_INFORMATION, ppSecurityDescriptor: *mut PSECURITY_DESCRIPTOR) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditQuerySystemPolicy(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
+        extern fn AuditQuerySystemPolicy(#[len_param(1)] pSubCategoryGuids: *const GUID, dwPolicyCount: u32, ppAuditPolicy: *mut PAUDIT_POLICY_INFORMATION) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditSetGlobalSaclA(ObjectTypeName: PCSTR, #[opt] Acl: *const ACL) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditSetGlobalSaclW(ObjectTypeName: PCWSTR, #[opt] Acl: *const ACL) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditSetPerUserPolicy(pSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pAuditPolicy: PCAUDIT_POLICY_INFORMATION, dwPolicyCount: u32) -> BOOLEAN;
+        extern fn AuditSetPerUserPolicy(pSid: PSID, #[len_param(2)] pAuditPolicy: PCAUDIT_POLICY_INFORMATION, dwPolicyCount: u32) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
         extern fn AuditSetSecurity(SecurityInformation: SECURITY_INFORMATION, pSecurityDescriptor: PSECURITY_DESCRIPTOR) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern fn AuditSetSystemPolicy(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pAuditPolicy: PCAUDIT_POLICY_INFORMATION, dwPolicyCount: u32) -> BOOLEAN;
+        extern fn AuditSetSystemPolicy(#[len_param(1)] pAuditPolicy: PCAUDIT_POLICY_INFORMATION, dwPolicyCount: u32) -> BOOLEAN;
         const Audit_AccountLogon: GUID = 0x69979850_797a_11d9_bed3_505054503030;
         const Audit_AccountLogon_CredentialValidation: GUID = 0x0cce923f_69ae_11d9_bed3_505054503030;
         const Audit_AccountLogon_KerbCredentialValidation: GUID = 0x0cce9242_69ae_11d9_bed3_505054503030;
@@ -832,7 +832,7 @@ mod Windows {
         const KERB_TRANSFER_CRED_WITH_TICKETS: u32 = 1;
         const KERB_USE_DEFAULT_TICKET_FLAGS: u32 = 0;
         const KERB_WRAP_NO_ENCRYPT: u32 = 2147483649;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const KRB_ANONYMOUS_STRING: String = "ANONYMOUS";
         const KRB_NT_ENTERPRISE_PRINCIPAL: u32 = 10;
         const KRB_NT_ENT_PRINCIPAL_AND_ID: i32 = -130;
@@ -849,7 +849,7 @@ mod Windows {
         const KRB_NT_UNKNOWN: u32 = 0;
         const KRB_NT_WELLKNOWN: u32 = 11;
         const KRB_NT_X500_PRINCIPAL: u32 = 6;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const KRB_WELLKNOWN_STRING: String = "WELLKNOWN";
         const LOGON_CACHED_ACCOUNT: u32 = 4;
         const LOGON_EXTRA_SIDS: u32 = 32;
@@ -983,9 +983,9 @@ mod Windows {
             DomainIndex: i32,
         }
         #[library("ADVAPI32.dll")]
-        extern fn LsaAddAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] UserRights: *const LSA_UNICODE_STRING, CountOfRights: u32) -> NTSTATUS;
+        extern fn LsaAddAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, #[len_param(3)] UserRights: *const LSA_UNICODE_STRING, CountOfRights: u32) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaCallAuthenticationPackage(LsaHandle: HANDLE, AuthenticationPackage: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProtocolSubmitBuffer: *const void, SubmitBufferLength: u32, ProtocolReturnBuffer: *mut *mut void, #[opt] ReturnBufferLength: *mut u32, #[opt] ProtocolStatus: *mut i32) -> NTSTATUS;
+        extern fn LsaCallAuthenticationPackage(LsaHandle: HANDLE, AuthenticationPackage: u32, #[size_param(3)] ProtocolSubmitBuffer: *const void, SubmitBufferLength: u32, ProtocolReturnBuffer: *mut *mut void, #[opt] ReturnBufferLength: *mut u32, #[opt] ProtocolStatus: *mut i32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaClose(ObjectHandle: LSA_HANDLE) -> NTSTATUS;
         #[library("Secur32.dll")]
@@ -1017,7 +1017,7 @@ mod Windows {
         #[library("")]
         extern "C" fn LsaInsertProtectedProcessAddress(BufferAddress: *mut void, BufferSize: u32) -> NTSTATUS;
         #[library("Secur32.dll")]
-        extern fn LsaLogonUser(LsaHandle: HANDLE, OriginName: *const LSA_STRING, LogonType: SECURITY_LOGON_TYPE, AuthenticationPackage: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 5)] AuthenticationInformation: *const void, AuthenticationInformationLength: u32, #[opt] LocalGroups: *const TOKEN_GROUPS, SourceContext: *const TOKEN_SOURCE, ProfileBuffer: *mut *mut void, ProfileBufferLength: *mut u32, #[in] #[out] LogonId: *mut LUID, Token: *mut HANDLE, Quotas: *mut QUOTA_LIMITS, SubStatus: *mut i32) -> NTSTATUS;
+        extern fn LsaLogonUser(LsaHandle: HANDLE, OriginName: *const LSA_STRING, LogonType: SECURITY_LOGON_TYPE, AuthenticationPackage: u32, #[size_param(5)] AuthenticationInformation: *const void, AuthenticationInformationLength: u32, #[opt] LocalGroups: *const TOKEN_GROUPS, SourceContext: *const TOKEN_SOURCE, ProfileBuffer: *mut *mut void, ProfileBufferLength: *mut u32, #[in] #[out] LogonId: *mut LUID, Token: *mut HANDLE, Quotas: *mut QUOTA_LIMITS, SubStatus: *mut i32) -> NTSTATUS;
         #[library("Secur32.dll")]
         extern fn LsaLookupAuthenticationPackage(LsaHandle: HANDLE, PackageName: *const LSA_STRING, AuthenticationPackage: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
@@ -1035,7 +1035,7 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn LsaOpenTrustedDomainByName(PolicyHandle: LSA_HANDLE, TrustedDomainName: *const LSA_UNICODE_STRING, DesiredAccess: ACCESS_MASK, TrustedDomainHandle: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaQueryCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] CAPIDs: *const PSID, CAPIDCount: u32, CAPs: *mut PCENTRAL_ACCESS_POLICY, CAPCount: *mut u32) -> NTSTATUS;
+        extern fn LsaQueryCAPs(#[len_param(1)] #[opt] CAPIDs: *const PSID, CAPIDCount: u32, CAPs: *mut PCENTRAL_ACCESS_POLICY, CAPCount: *mut u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaQueryDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, Buffer: *mut *mut void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
@@ -1053,13 +1053,13 @@ mod Windows {
         #[library("Secur32.dll")]
         extern fn LsaRegisterPolicyChangeNotification(InformationClass: POLICY_NOTIFICATION_INFORMATION_CLASS, NotificationEventHandle: HANDLE) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaRemoveAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, AllRights: BOOLEAN, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[opt] UserRights: *const LSA_UNICODE_STRING, CountOfRights: u32) -> NTSTATUS;
+        extern fn LsaRemoveAccountRights(PolicyHandle: LSA_HANDLE, AccountSid: PSID, AllRights: BOOLEAN, #[len_param(4)] #[opt] UserRights: *const LSA_UNICODE_STRING, CountOfRights: u32) -> NTSTATUS;
         #[library("")]
         extern "C" fn LsaRemoveProtectedProcessAddress(BufferAddress: *mut void, BufferSize: u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaRetrievePrivateData(PolicyHandle: LSA_HANDLE, KeyName: *const LSA_UNICODE_STRING, PrivateData: *mut PLSA_UNICODE_STRING) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern fn LsaSetCAPs(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] CAPDNs: *const LSA_UNICODE_STRING, CAPDNCount: u32, Flags: u32) -> NTSTATUS;
+        extern fn LsaSetCAPs(#[len_param(1)] #[opt] CAPDNs: *const LSA_UNICODE_STRING, CAPDNCount: u32, Flags: u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
         extern fn LsaSetDomainInformationPolicy(PolicyHandle: LSA_HANDLE, InformationClass: POLICY_DOMAIN_INFORMATION_CLASS, #[opt] Buffer: *const void) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
@@ -1079,9 +1079,9 @@ mod Windows {
         const MAXIMUM_CAPES_PER_CAP: u32 = 127;
         const MAX_FOREST_TRUST_BINARY_DATA_SIZE: u32 = 131072;
         const MAX_RECORDS_IN_FOREST_TRUST_INFO: u32 = 4000;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const MICROSOFT_KERBEROS_NAME_A: String = "Kerberos";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const MICROSOFT_KERBEROS_NAME_W: String = "Kerberos";
         const MSV1_0_ALLOW_FORCE_GUEST: u32 = 8192;
         const MSV1_0_ALLOW_MSVCHAPV2: u32 = 65536;
@@ -1234,9 +1234,9 @@ mod Windows {
         }
         const MSV1_0_NTLM3_RESPONSE_LENGTH: u32 = 16;
         const MSV1_0_OWF_PASSWORD_LENGTH: u32 = 16;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const MSV1_0_PACKAGE_NAME: String = "MICROSOFT_AUTHENTICATION_PACKAGE_V1_0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const MSV1_0_PACKAGE_NAMEW: String = "MICROSOFT_AUTHENTICATION_PACKAGE_V1_0";
         struct MSV1_0_PASSTHROUGH_REQUEST {
             MessageType: MSV1_0_PROTOCOL_MESSAGE_TYPE,
@@ -1313,9 +1313,9 @@ mod Windows {
         const MSV1_0_SUBAUTHENTICATION_DLL_RAS: u32 = 2;
         const MSV1_0_SUBAUTHENTICATION_DLL_SHIFT: u32 = 24;
         const MSV1_0_SUBAUTHENTICATION_FLAGS: u32 = 4278190080;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const MSV1_0_SUBAUTHENTICATION_KEY: String = "SYSTEM\\\\CurrentControlSet\\\\Control\\\\Lsa\\\\MSV1_0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const MSV1_0_SUBAUTHENTICATION_VALUE: String = "Auth";
         struct MSV1_0_SUBAUTH_LOGON {
             MessageType: MSV1_0_LOGON_SUBMIT_TYPE,
@@ -1508,9 +1508,9 @@ mod Windows {
         enum PKU2U_LOGON_SUBMIT_TYPE {
             Pku2uCertificateS4ULogon = 14,
         }
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const PKU2U_PACKAGE_NAME: String = "pku2u";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const PKU2U_PACKAGE_NAME_A: String = "pku2u";
         type PLSA_AUTH_INFORMATION = *mut LSA_AUTH_INFORMATION;
         type PLSA_ENUMERATION_HANDLE = *mut u32;
@@ -1770,11 +1770,11 @@ mod Windows {
         const RTL_ENCRYPT_OPTION_CROSS_PROCESS: u32 = 1;
         const RTL_ENCRYPT_OPTION_FOR_SYSTEM: u32 = 4;
         const RTL_ENCRYPT_OPTION_SAME_LOGON: u32 = 2;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const SAM_INIT_NOTIFICATION_ROUTINE: String = "InitializeChangeNotify";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const SAM_PASSWORD_CHANGE_NOTIFY_ROUTINE: String = "PasswordChangeNotify";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const SAM_PASSWORD_FILTER_ROUTINE: String = "PasswordFilter";
         struct SECURITY_LOGON_SESSION_DATA {
             Size: u32,
@@ -1917,11 +1917,11 @@ mod Windows {
         #[arch(X86 | X64 | Arm64)]
         type STRING = LSA_STRING;
         #[library("ADVAPI32.dll")]
-        extern "C" fn SystemFunction036(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] RandomBuffer: *mut void, RandomBufferLength: u32) -> BOOLEAN;
+        extern "C" fn SystemFunction036(#[size_param(1)] RandomBuffer: *mut void, RandomBufferLength: u32) -> BOOLEAN;
         #[library("ADVAPI32.dll")]
-        extern "C" fn SystemFunction040(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] Memory: *mut void, MemorySize: u32, OptionFlags: u32) -> NTSTATUS;
+        extern "C" fn SystemFunction040(#[size_param(1)] #[in] #[out] Memory: *mut void, MemorySize: u32, OptionFlags: u32) -> NTSTATUS;
         #[library("ADVAPI32.dll")]
-        extern "C" fn SystemFunction041(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[in] #[out] Memory: *mut void, MemorySize: u32, OptionFlags: u32) -> NTSTATUS;
+        extern "C" fn SystemFunction041(#[size_param(1)] #[in] #[out] Memory: *mut void, MemorySize: u32, OptionFlags: u32) -> NTSTATUS;
         struct TRUSTED_CONTROLLERS_INFO {
             Entries: u32,
             Names: PLSA_UNICODE_STRING,

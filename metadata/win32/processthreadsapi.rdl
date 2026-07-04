@@ -29,14 +29,14 @@ mod Windows {
         extern fn CreateThread(#[opt] lpThreadAttributes: *const SECURITY_ATTRIBUTES, dwStackSize: usize, lpStartAddress: LPTHREAD_START_ROUTINE, #[opt] lpParameter: *const void, dwCreationFlags: u32, #[opt] lpThreadId: *mut u32) -> HANDLE;
         #[library("KERNEL32.dll")]
         extern fn DeleteProcThreadAttributeList(#[in] #[out] lpAttributeList: *mut _PROC_THREAD_ATTRIBUTE_LIST);
-        #[Windows::Win32::Foundation::Metadata::DoesNotReturn]
+        #[noreturn]
         #[library("KERNEL32.dll")]
         extern fn ExitProcess(uExitCode: u32);
-        #[Windows::Win32::Foundation::Metadata::DoesNotReturn]
+        #[noreturn]
         #[library("KERNEL32.dll")]
         extern fn ExitThread(dwExitCode: u32);
         #[library("KERNEL32.dll")]
-        extern fn FlushInstructionCache(hProcess: HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] lpBaseAddress: *const void, dwSize: usize) -> BOOL;
+        extern fn FlushInstructionCache(hProcess: HANDLE, #[size_param(2)] #[opt] lpBaseAddress: *const void, dwSize: usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn FlushProcessWriteBuffers();
         #[library("KERNEL32.dll")]
@@ -76,9 +76,9 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetProcessIdOfThread(Thread: HANDLE) -> u32;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessInformation(hProcess: HANDLE, ProcessInformationClass: PROCESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProcessInformation: *mut void, ProcessInformationSize: u32) -> BOOL;
+        extern fn GetProcessInformation(hProcess: HANDLE, ProcessInformationClass: PROCESS_INFORMATION_CLASS, #[size_param(3)] ProcessInformation: *mut void, ProcessInformationSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetProcessMitigationPolicy(hProcess: HANDLE, MitigationPolicy: PROCESS_MITIGATION_POLICY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] lpBuffer: *mut void, dwLength: usize) -> BOOL;
+        extern fn GetProcessMitigationPolicy(hProcess: HANDLE, MitigationPolicy: PROCESS_MITIGATION_POLICY, #[size_param(3)] lpBuffer: *mut void, dwLength: usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetProcessPriorityBoost(hProcess: HANDLE, pDisablePriorityBoost: *mut BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -90,7 +90,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetStartupInfoW(lpStartupInfo: *mut STARTUPINFOW);
         #[library("KERNEL32.dll")]
-        extern fn GetSystemCpuSetInformation(Information: *mut SYSTEM_CPU_SET_INFORMATION, BufferLength: u32, ReturnedLength: *mut u32, #[opt] Process: HANDLE, #[Windows::Win32::Foundation::Metadata::Reserved] Flags: u32) -> BOOL;
+        extern fn GetSystemCpuSetInformation(Information: *mut SYSTEM_CPU_SET_INFORMATION, BufferLength: u32, ReturnedLength: *mut u32, #[opt] Process: HANDLE, #[reserved] Flags: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetSystemTimes(#[opt] lpIdleTime: *mut FILETIME, #[opt] lpKernelTime: *mut FILETIME, #[opt] lpUserTime: *mut FILETIME) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -104,7 +104,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetThreadIdealProcessorEx(hThread: HANDLE, lpIdealProcessor: *mut PROCESSOR_NUMBER) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn GetThreadInformation(hThread: HANDLE, ThreadInformationClass: THREAD_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: *mut void, ThreadInformationSize: u32) -> BOOL;
+        extern fn GetThreadInformation(hThread: HANDLE, ThreadInformationClass: THREAD_INFORMATION_CLASS, #[size_param(3)] ThreadInformation: *mut void, ThreadInformationSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn GetThreadPriority(hThread: HANDLE) -> i32;
         #[library("KERNEL32.dll")]
@@ -116,7 +116,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn GetThreadTimes(hThread: HANDLE, lpCreationTime: *mut FILETIME, lpExitTime: *mut FILETIME, lpKernelTime: *mut FILETIME, lpUserTime: *mut FILETIME) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn InitializeProcThreadAttributeList(lpAttributeList: *mut _PROC_THREAD_ATTRIBUTE_LIST, dwAttributeCount: u32, #[Windows::Win32::Foundation::Metadata::Reserved] dwFlags: u32, lpSize: *mut usize) -> BOOL;
+        extern fn InitializeProcThreadAttributeList(lpAttributeList: *mut _PROC_THREAD_ATTRIBUTE_LIST, dwAttributeCount: u32, #[reserved] dwFlags: u32, lpSize: *mut usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn IsProcessCritical(hProcess: HANDLE, Critical: *mut BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -285,17 +285,17 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetProcessAffinityUpdateMode(hProcess: HANDLE, dwFlags: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessDefaultCpuSetMasks(Process: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] CpuSetMasks: *const GROUP_AFFINITY, CpuSetMaskCount: u16) -> BOOL;
+        extern fn SetProcessDefaultCpuSetMasks(Process: HANDLE, #[len_param(2)] #[opt] CpuSetMasks: *const GROUP_AFFINITY, CpuSetMaskCount: u16) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessDefaultCpuSets(Process: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] CpuSetIds: *const u32, CpuSetIdCount: u32) -> BOOL;
+        extern fn SetProcessDefaultCpuSets(Process: HANDLE, #[len_param(2)] #[opt] CpuSetIds: *const u32, CpuSetIdCount: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessDynamicEHContinuationTargets(Process: HANDLE, NumberOfTargets: u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] Targets: *mut PROCESS_DYNAMIC_EH_CONTINUATION_TARGET) -> BOOL;
+        extern fn SetProcessDynamicEHContinuationTargets(Process: HANDLE, NumberOfTargets: u16, #[len_param(1)] #[in] #[out] Targets: *mut PROCESS_DYNAMIC_EH_CONTINUATION_TARGET) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessDynamicEnforcedCetCompatibleRanges(Process: HANDLE, NumberOfRanges: u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] Ranges: *mut PROCESS_DYNAMIC_ENFORCED_ADDRESS_RANGE) -> BOOL;
+        extern fn SetProcessDynamicEnforcedCetCompatibleRanges(Process: HANDLE, NumberOfRanges: u16, #[len_param(1)] #[in] #[out] Ranges: *mut PROCESS_DYNAMIC_ENFORCED_ADDRESS_RANGE) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessInformation(hProcess: HANDLE, ProcessInformationClass: PROCESS_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ProcessInformation: *const void, ProcessInformationSize: u32) -> BOOL;
+        extern fn SetProcessInformation(hProcess: HANDLE, ProcessInformationClass: PROCESS_INFORMATION_CLASS, #[size_param(3)] ProcessInformation: *const void, ProcessInformationSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetProcessMitigationPolicy(MitigationPolicy: PROCESS_MITIGATION_POLICY, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] lpBuffer: *const void, dwLength: usize) -> BOOL;
+        extern fn SetProcessMitigationPolicy(MitigationPolicy: PROCESS_MITIGATION_POLICY, #[size_param(2)] lpBuffer: *const void, dwLength: usize) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetProcessPriorityBoost(hProcess: HANDLE, bDisablePriorityBoost: BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
@@ -315,15 +315,15 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn SetThreadIdealProcessorEx(hThread: HANDLE, lpIdealProcessor: *const PROCESSOR_NUMBER, #[opt] lpPreviousIdealProcessor: *mut PROCESSOR_NUMBER) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetThreadInformation(hThread: HANDLE, ThreadInformationClass: THREAD_INFORMATION_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] ThreadInformation: *const void, ThreadInformationSize: u32) -> BOOL;
+        extern fn SetThreadInformation(hThread: HANDLE, ThreadInformationClass: THREAD_INFORMATION_CLASS, #[size_param(3)] ThreadInformation: *const void, ThreadInformationSize: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetThreadPriority(hThread: HANDLE, nPriority: i32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetThreadPriorityBoost(hThread: HANDLE, bDisablePriorityBoost: BOOL) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetThreadSelectedCpuSetMasks(Thread: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[opt] CpuSetMasks: *const GROUP_AFFINITY, CpuSetMaskCount: u16) -> BOOL;
+        extern fn SetThreadSelectedCpuSetMasks(Thread: HANDLE, #[len_param(2)] #[opt] CpuSetMasks: *const GROUP_AFFINITY, CpuSetMaskCount: u16) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn SetThreadSelectedCpuSets(Thread: HANDLE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] CpuSetIds: *const u32, CpuSetIdCount: u32) -> BOOL;
+        extern fn SetThreadSelectedCpuSets(Thread: HANDLE, #[len_param(2)] CpuSetIds: *const u32, CpuSetIdCount: u32) -> BOOL;
         #[library("KERNEL32.dll")]
         extern fn SetThreadStackGuarantee(#[in] #[out] StackSizeInBytes: *mut u32) -> BOOL;
         #[library("ADVAPI32.dll")]
@@ -364,7 +364,7 @@ mod Windows {
         #[library("KERNEL32.dll")]
         extern fn TlsSetValue(dwTlsIndex: u32, #[opt] lpTlsValue: *const void) -> BOOL;
         #[library("KERNEL32.dll")]
-        extern fn UpdateProcThreadAttribute(#[in] #[out] lpAttributeList: *mut _PROC_THREAD_ATTRIBUTE_LIST, dwFlags: u32, Attribute: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpValue: *const void, cbSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] lpPreviousValue: *mut void, #[opt] lpReturnSize: *const usize) -> BOOL;
+        extern fn UpdateProcThreadAttribute(#[in] #[out] lpAttributeList: *mut _PROC_THREAD_ATTRIBUTE_LIST, dwFlags: u32, Attribute: usize, #[size_param(4)] #[opt] lpValue: *const void, cbSize: usize, #[size_param(4)] #[opt] lpPreviousValue: *mut void, #[opt] lpReturnSize: *const usize) -> BOOL;
         struct _PROC_THREAD_ATTRIBUTE_LIST {}
     }
 }

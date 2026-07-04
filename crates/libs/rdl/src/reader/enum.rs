@@ -107,6 +107,13 @@ impl Encoder<'_> {
             &["repr", "flags"],
         )?;
 
+        if let Some(arch_bits) = self.read_arch(&item.attrs)? {
+            self.emit_arch_attribute(
+                metadata::writer::HasAttribute::TypeDef(enum_type),
+                arch_bits,
+            );
+        }
+
         self.output.Field(
             "value__",
             &ty,

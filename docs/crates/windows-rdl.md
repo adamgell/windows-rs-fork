@@ -460,15 +460,29 @@ landed.
 ### Parsing fidelity
 - **Struct-field SAL sizing** (`_Field_size_`/`_Field_size_bytes_`) is not yet wired
   to `NativeArrayInfo` (function / COM-method params are covered via the SAL shim).
+  Metadata-parity only — bindgen consumes `NativeArrayInfo`/`MemorySize` on params,
+  never struct fields, so this has no bindings impact today.
 - **Callbacks** (`clang/callback.rs`) skip SAL/MIDL annotations and the calling
   convention — always a bare `extern fn`.
-- **COM-method calling conventions** are not emitted.
-- **Carry more IDL/SAL attribute *names* in RDL** — `#[iid_is]` landed; fold in
-  `Reserved` (← `_Reserved_`) and the array/size family (← `size_is`/`_reads_`/
-  `_writes_`) the same way, so RDL reads as a literal IDL/SAL mirror and the
-  attribute → metadata mapping is a single table in the reader.
-- **Pseudo-attribute mapping** (`retval`/`iid_is`/…) is hand-coded across
-  reader/writer — collapse into one table.
+- **COM-method calling conventions** — *resolved as a non-issue.* No metadata
+  representation exists or is needed: bindgen hard-codes `unsafe extern "system"` for
+  every COM interface method (`cpp_interface.rs`/`interface.rs`), because the COM ABI is
+  always `__stdcall`. There is nothing to emit.
+- ~~**Carry more IDL/SAL attribute *names* in RDL**~~ and ~~**collapse the
+  pseudo-attribute mapping into one table**~~ — *done.* The full-path
+  `Windows::Win32::Foundation::Metadata::*` spellings are now naturalized to short
+  source-style pseudo-attributes — `#[reserved]` (← `_Reserved_`), `#[len_param(N)]` /
+  `#[len_const(N)]` / `#[size_param(N)]` (← `NativeArrayInfo(CountParamIndex/CountConst)` /
+  `MemorySize(BytesParamIndex)`, the index/const carried as a single positional arg),
+  `#[noreturn]` (← `[[noreturn]]`/`_Analysis_noreturn_`), `#[scoped]` (← `enum class`),
+  `#[encoding(...)]` (← narrow/wide string consts) — joining the pre-existing
+  `#[retval]`/`#[iid_is]`. The short ↔ metadata mapping is one table (`PSEUDO_ATTRS` in
+  `lib.rs`, each row optionally naming the metadata property a positional arg binds to)
+  driving both the reader (`emit_pseudo_attribute` in `encode_attrs`/`encode_params`) and the
+  writer (`write_custom_attributes_except`); the winmd is byte-identical. The `#[arch(...)]`
+  short form is now also wired into the enum and interface reader/writer, so the last 56
+  full-path `SupportedArchitecture` occurrences (42 enums, 14 COM interfaces) are naturalized
+  too — no `Windows::Win32::Foundation::Metadata::*` spelling remains anywhere in the corpus.
 
 ### Robustness
 - SAL shim under-covers some forms (`_Outptr_result_buffer_`, `_Out_writes_z_`,
@@ -508,6 +522,17 @@ landed.
   The only shared coupling to untangle is the crate-level `Error` type.
 - **Comment pass.** Prune redundant rationale comments in the scrape while preserving
   the faithfulness-rule "why" the ledger depends on.
+- ~~**Naturalize the `#[arch]` stragglers on enums and interfaces.**~~ — *done.* The 56
+  full-path `SupportedArchitecture` occurrences (42 enums in `winhvplatformdefs`, 14 COM
+  interfaces `IDebugControl*` in `dbgeng`, arch-split as whole TypeDefs) now use the
+  `#[arch(...)]` short form. Root cause was that — unlike the fn / const / delegate /
+  callback / struct / typedef paths — neither the enum nor interface reader called
+  `read_arch` and neither writer emitted `write_arch_attr`, so they fell back to the generic
+  full-path custom-attribute path. Fixed by wiring `read_arch` + `emit_arch_attribute` into
+  `encode_enum`/`encode_interface` (emitted at a fixed position after `encode_attrs` — before
+  the derived guid on interfaces — to preserve the winmd attribute order) and
+  `write_arch_attr` + a `SupportedArchitectureAttribute` exclusion into `write_enum`/
+  `write_interface`. Winmd byte-identical; downstream bindings unchanged.
 - **Reference-winmd retirement follow-ups** (gated on the frozen item below): once
   nothing consumes the reference winmd, bindgen's `to_const_type`/`to_const_ptr` and
   the `PWSTR` → `PCWSTR` reconstruction become dead and can be removed.

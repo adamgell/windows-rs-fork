@@ -101,26 +101,27 @@ impl Encoder<'_> {
                 (sequence + 1).try_into().unwrap(),
                 param.attributes,
             );
-            // Handle #[retval] and #[iid_is] as pseudo-attributes: store them as the
-            // corresponding `Windows.Win32.Foundation.Metadata` attributes (RetValAttribute /
-            // ComOutPtrAttribute) so that downstream consumers (e.g. bindgen) can detect them
-            // via has_attribute(...). The RDL carries the IDL/SAL source spelling; the
-            // metadata-vocabulary mapping happens here in the reader.
-            //
-            // Emit in the order the previous encoding produced (retval, then ComOutPtr) — the
-            // former was a pseudo-attribute emitted before the general `encode_attrs` pass that
-            // carried `ComOutPtr` — so the winmd attribute rows are byte-identical regardless of
-            // the two markers' source ordering on the parameter.
-            if param.attrs.iter().any(|a| a.path().is_ident("retval")) {
-                self.emit_retval_attribute(metadata::writer::HasAttribute::Param(param_id));
+
+            // Emit parameter pseudo-attributes in the fixed table order so the winmd
+            // custom-attribute layout is stable regardless of the source attribute order (the
+            // clang scrape and the winmd → RDL writer place them differently). The generic
+            // `encode_attrs` pass below then skips them.
+            for pseudo in PSEUDO_ATTRS {
+                if let Some(attr) = param.attrs.iter().find(|a| a.path().is_ident(pseudo.short)) {
+                    self.emit_pseudo_attribute(
+                        metadata::writer::HasAttribute::Param(param_id),
+                        pseudo,
+                        attr,
+                    )?;
+                }
             }
-            if param.attrs.iter().any(|a| a.path().is_ident("iid_is")) {
-                self.emit_com_out_ptr_attribute(metadata::writer::HasAttribute::Param(param_id));
-            }
+
+            let mut skip: Vec<&str> = vec!["r#in", "out", "opt"];
+            skip.extend(PSEUDO_ATTRS.iter().map(|p| p.short));
             self.encode_attrs(
                 metadata::writer::HasAttribute::Param(param_id),
                 &param.attrs,
-                &["r#in", "out", "opt", "retval", "iid_is"],
+                &skip,
             )?;
         }
         Ok(())

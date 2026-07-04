@@ -610,13 +610,11 @@ fn parse_body(
     }
 }
 
-/// Build the `#[Windows::Win32::Foundation::Metadata::NativeEncoding("...")]`
-/// attribute token stream used to annotate narrow (`"ansi"`) and wide
-/// (`"utf-16"`) string constants in the generated RDL.
+/// Build the `#[encoding("ansi")]` / `#[encoding("utf-16")]` pseudo-attribute used to annotate
+/// narrow and wide string constants in the generated RDL; the RDL reader maps it to the metadata
+/// `NativeEncodingAttribute`.
 fn native_encoding_attr(encoding: &str) -> TokenStream {
-    let path = metadata_attr_path();
-    let attr_name = write_ident("NativeEncoding");
-    quote! { #[#path #attr_name(#encoding)] }
+    quote! { #[encoding(#encoding)] }
 }
 
 /// Parse a C integer or string literal spelling into a [`metadata::Value`].

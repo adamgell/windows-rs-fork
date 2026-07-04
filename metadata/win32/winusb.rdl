@@ -45,7 +45,7 @@ mod Windows {
         #[library("WINUSB.DLL")]
         extern fn WinUsb_ParseConfigurationDescriptor(ConfigurationDescriptor: *const USB_CONFIGURATION_DESCRIPTOR, StartPosition: *const void, InterfaceNumber: i32, AlternateSetting: i32, InterfaceClass: i32, InterfaceSubClass: i32, InterfaceProtocol: i32) -> PUSB_INTERFACE_DESCRIPTOR;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_ParseDescriptors(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] DescriptorBuffer: *const void, TotalLength: u32, StartPosition: *const void, DescriptorType: i32) -> PUSB_COMMON_DESCRIPTOR;
+        extern fn WinUsb_ParseDescriptors(#[size_param(1)] DescriptorBuffer: *const void, TotalLength: u32, StartPosition: *const void, DescriptorType: i32) -> PUSB_COMMON_DESCRIPTOR;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_QueryDeviceInformation(InterfaceHandle: WINUSB_INTERFACE_HANDLE, InformationType: u32, #[in] #[out] BufferLength: *mut u32, Buffer: *mut void) -> BOOL;
         #[library("WINUSB.DLL")]
@@ -55,21 +55,21 @@ mod Windows {
         #[library("WINUSB.DLL")]
         extern fn WinUsb_QueryPipeEx(InterfaceHandle: WINUSB_INTERFACE_HANDLE, AlternateSettingNumber: u8, PipeIndex: u8, PipeInformationEx: *mut WINUSB_PIPE_INFORMATION_EX) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_ReadIsochPipe(BufferHandle: WINUSB_ISOCH_BUFFER_HANDLE, Offset: u32, Length: u32, #[in] #[out] FrameNumber: *mut u32, NumberOfPackets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] IsoPacketDescriptors: *mut USBD_ISO_PACKET_DESCRIPTOR, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
+        extern fn WinUsb_ReadIsochPipe(BufferHandle: WINUSB_ISOCH_BUFFER_HANDLE, Offset: u32, Length: u32, #[in] #[out] FrameNumber: *mut u32, NumberOfPackets: u32, #[len_param(4)] IsoPacketDescriptors: *mut USBD_ISO_PACKET_DESCRIPTOR, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_ReadIsochPipeAsap(BufferHandle: WINUSB_ISOCH_BUFFER_HANDLE, Offset: u32, Length: u32, ContinueStream: BOOL, NumberOfPackets: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] IsoPacketDescriptors: *mut USBD_ISO_PACKET_DESCRIPTOR, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
+        extern fn WinUsb_ReadIsochPipeAsap(BufferHandle: WINUSB_ISOCH_BUFFER_HANDLE, Offset: u32, Length: u32, ContinueStream: BOOL, NumberOfPackets: u32, #[len_param(4)] IsoPacketDescriptors: *mut USBD_ISO_PACKET_DESCRIPTOR, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_ReadPipe(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, Buffer: *mut u8, BufferLength: u32, #[opt] LengthTransferred: *mut u32, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_RegisterIsochBuffer(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] #[in] #[out] Buffer: *mut u8, BufferLength: u32, IsochBufferHandle: *mut *mut void) -> BOOL;
+        extern fn WinUsb_RegisterIsochBuffer(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, #[size_param(3)] #[in] #[out] Buffer: *mut u8, BufferLength: u32, IsochBufferHandle: *mut *mut void) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_ResetPipe(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_SetCurrentAlternateSetting(InterfaceHandle: WINUSB_INTERFACE_HANDLE, SettingNumber: u8) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_SetPipePolicy(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, PolicyType: u32, ValueLength: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Value: *const void) -> BOOL;
+        extern fn WinUsb_SetPipePolicy(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, PolicyType: u32, ValueLength: u32, #[size_param(3)] Value: *const void) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_SetPowerPolicy(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PolicyType: u32, ValueLength: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Value: *const void) -> BOOL;
+        extern fn WinUsb_SetPowerPolicy(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PolicyType: u32, ValueLength: u32, #[size_param(2)] Value: *const void) -> BOOL;
         #[library("WINUSB.DLL")]
         extern fn WinUsb_StartTrackingForTimeSync(InterfaceHandle: WINUSB_INTERFACE_HANDLE, StartTrackingInfo: *const USB_START_TRACKING_FOR_TIME_SYNC_INFORMATION) -> BOOL;
         #[library("WINUSB.DLL")]
@@ -81,6 +81,6 @@ mod Windows {
         #[library("WINUSB.DLL")]
         extern fn WinUsb_WriteIsochPipeAsap(BufferHandle: WINUSB_ISOCH_BUFFER_HANDLE, Offset: u32, Length: u32, ContinueStream: BOOL, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
         #[library("WINUSB.DLL")]
-        extern fn WinUsb_WritePipe(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] Buffer: *const u8, BufferLength: u32, #[opt] LengthTransferred: *mut u32, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
+        extern fn WinUsb_WritePipe(InterfaceHandle: WINUSB_INTERFACE_HANDLE, PipeID: u8, #[size_param(3)] Buffer: *const u8, BufferLength: u32, #[opt] LengthTransferred: *mut u32, #[opt] Overlapped: *const OVERLAPPED) -> BOOL;
     }
 }

@@ -21,6 +21,99 @@ use quote::{format_ident, quote};
 pub use reader::Reader;
 pub use writer::Writer;
 
+/// The metadata namespace that owns the Win32 attribute vocabulary.
+pub(crate) const METADATA_NAMESPACE: &str = "Windows.Win32.Foundation.Metadata";
+
+/// A naturalized pseudo-attribute: the short SAL/IDL-style RDL spelling paired with the
+/// `Windows.Win32.Foundation.Metadata` attribute it maps to.
+///
+/// The RDL carries the concise source-style spelling (e.g. `#[len_param(2)]`, `#[reserved]`);
+/// the metadata-vocabulary mapping (e.g. `NativeArrayInfoAttribute`, `ReservedAttribute`) lives
+/// here in one place. The reader emits the metadata attribute from the short spelling and the
+/// writer re-emits the short spelling from the metadata attribute, so the winmd is unaffected.
+pub(crate) struct PseudoAttr {
+    /// Short RDL spelling, e.g. `"len_param"`.
+    pub short: &'static str,
+    /// Metadata attribute type name, e.g. `"NativeArrayInfoAttribute"`.
+    pub metadata: &'static str,
+    /// When the short spelling takes a single positional argument that binds to a *named*
+    /// metadata property (the attribute's constructor is parameterless), the property name —
+    /// e.g. `len_param(2)` binds `2` to `NativeArrayInfoAttribute::CountParamIndex`. `None`
+    /// means the pseudo is a bare marker or its argument maps to a positional constructor
+    /// argument that passes through unchanged (e.g. `encoding("ansi")`).
+    pub prop: Option<&'static str>,
+}
+
+/// The pseudo-attribute table. For parameters this is also the winmd custom-attribute emission
+/// order (see `encode_params`), kept stable so the metadata layout is byte-identical.
+pub(crate) const PSEUDO_ATTRS: &[PseudoAttr] = &[
+    PseudoAttr {
+        short: "retval",
+        metadata: "RetValAttribute",
+        prop: None,
+    },
+    PseudoAttr {
+        short: "iid_is",
+        metadata: "ComOutPtrAttribute",
+        prop: None,
+    },
+    PseudoAttr {
+        short: "len_param",
+        metadata: "NativeArrayInfoAttribute",
+        prop: Some("CountParamIndex"),
+    },
+    PseudoAttr {
+        short: "len_const",
+        metadata: "NativeArrayInfoAttribute",
+        prop: Some("CountConst"),
+    },
+    PseudoAttr {
+        short: "size_param",
+        metadata: "MemorySizeAttribute",
+        prop: Some("BytesParamIndex"),
+    },
+    PseudoAttr {
+        short: "reserved",
+        metadata: "ReservedAttribute",
+        prop: None,
+    },
+    PseudoAttr {
+        short: "noreturn",
+        metadata: "DoesNotReturnAttribute",
+        prop: None,
+    },
+    PseudoAttr {
+        short: "scoped",
+        metadata: "ScopedEnumAttribute",
+        prop: None,
+    },
+    PseudoAttr {
+        short: "encoding",
+        metadata: "NativeEncodingAttribute",
+        prop: None,
+    },
+];
+
+pub(crate) fn pseudo_by_short(short: &str) -> Option<&'static PseudoAttr> {
+    PSEUDO_ATTRS.iter().find(|p| p.short == short)
+}
+
+/// Finds the pseudo-attribute that renders the given metadata attribute. When several pseudos
+/// share a metadata type — differing only by which named property they carry (e.g.
+/// `NativeArrayInfoAttribute` → `len_param`/`len_const`) — `arg_names` disambiguates by the
+/// property present on the attribute. Property-less pseudos match by metadata name alone.
+pub(crate) fn pseudo_for_metadata(name: &str, arg_names: &[String]) -> Option<&'static PseudoAttr> {
+    let mut fallback = None;
+    for pseudo in PSEUDO_ATTRS.iter().filter(|p| p.metadata == name) {
+        match pseudo.prop {
+            Some(prop) if arg_names.iter().any(|n| n == prop) => return Some(pseudo),
+            None => fallback = Some(pseudo),
+            _ => {}
+        }
+    }
+    fallback
+}
+
 /// Creates a [`Reader`] that compiles RDL files into `.winmd` metadata.
 pub fn reader() -> Reader {
     Reader::new()

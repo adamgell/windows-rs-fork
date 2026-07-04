@@ -105,7 +105,7 @@ mod Windows {
         }
         #[guid(0x9e184d15_cdb7_4f86_b49e_566689f4a601)]
         interface IMFMediaEngineEMENotify: IUnknown {
-            fn Encrypted(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbInitData: *const u8, cb: u32, bstrInitDataType: BSTR);
+            fn Encrypted(&self, #[size_param(1)] #[opt] pbInitData: *const u8, cb: u32, bstrInitDataType: BSTR);
             fn WaitingForKey(&self);
         }
         #[guid(0x83015ead_b1e6_40d0_a98a_37145ffe1ad1)]
@@ -157,7 +157,7 @@ mod Windows {
         }
         #[guid(0x46a30204_a696_4b18_8804_246b8f031bb1)]
         interface IMFMediaEngineNeedKeyNotify: IUnknown {
-            fn NeedKey(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] initData: *const u8, cb: u32);
+            fn NeedKey(&self, #[size_param(1)] #[opt] initData: *const u8, cb: u32);
         }
         #[guid(0xfee7c112_e776_42b5_9bbf_0048524e2bd5)]
         interface IMFMediaEngineNotify: IUnknown {
@@ -174,7 +174,7 @@ mod Windows {
             fn SetOPMWindow(&self, hwnd: HWND) -> HRESULT;
             fn TransferVideoFrame(&self, pDstSurf: IUnknown, #[opt] pSrc: *const MFVideoNormalizedRect, pDst: *const RECT, #[opt] pBorderClr: *const MFARGB, pFrameProtectionFlags: *mut u32) -> HRESULT;
             fn SetContentProtectionManager(&self, #[opt] pCPM: IMFContentProtectionManager) -> HRESULT;
-            fn SetApplicationCertificate(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbBlob: *const u8, cbBlob: u32) -> HRESULT;
+            fn SetApplicationCertificate(&self, #[size_param(1)] pbBlob: *const u8, cbBlob: u32) -> HRESULT;
         }
         #[guid(0x7a5e5354_b114_4c72_b991_3131d75032ea)]
         interface IMFMediaEngineSrcElements: IUnknown {
@@ -218,27 +218,27 @@ mod Windows {
             fn GetError(&self, code: *mut u16, systemCode: *mut u32) -> HRESULT;
             fn get_KeySystem(&self, keySystem: *mut BSTR) -> HRESULT;
             fn get_SessionId(&self, sessionId: *mut BSTR) -> HRESULT;
-            fn Update(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] key: *const u8, cb: u32) -> HRESULT;
+            fn Update(&self, #[size_param(1)] key: *const u8, cb: u32) -> HRESULT;
             fn Close(&self) -> HRESULT;
         }
         #[guid(0xe9707e05_6d55_4636_b185_3de21210bd75)]
         interface IMFMediaKeySession2: IMFMediaKeySession {
             fn get_KeyStatuses(&self, pKeyStatusesArray: *mut *mut MFMediaKeyStatus, puSize: *mut u32) -> HRESULT;
             fn Load(&self, bstrSessionId: BSTR, pfLoaded: *mut BOOL) -> HRESULT;
-            fn GenerateRequest(&self, initDataType: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] pbInitData: *const u8, cb: u32) -> HRESULT;
+            fn GenerateRequest(&self, initDataType: BSTR, #[size_param(2)] pbInitData: *const u8, cb: u32) -> HRESULT;
             fn get_Expiration(&self, dblExpiration: *mut f64) -> HRESULT;
             fn Remove(&self) -> HRESULT;
             fn Shutdown(&self) -> HRESULT;
         }
         #[guid(0x6a0083f9_8947_4c1d_9ce0_cdee22b23135)]
         interface IMFMediaKeySessionNotify: IUnknown {
-            fn KeyMessage(&self, #[opt] destinationURL: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] message: *const u8, cb: u32);
+            fn KeyMessage(&self, #[opt] destinationURL: BSTR, #[size_param(2)] message: *const u8, cb: u32);
             fn KeyAdded(&self);
             fn KeyError(&self, code: u16, systemCode: u32);
         }
         #[guid(0xc3a9e92a_da88_46b0_a110_6cf953026cb9)]
         interface IMFMediaKeySessionNotify2: IMFMediaKeySessionNotify {
-            fn KeyMessage2(&self, eMessageType: MF_MEDIAKEYSESSION_MESSAGETYPE, #[opt] destinationURL: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] pbMessage: *const u8, cbMessage: u32);
+            fn KeyMessage2(&self, eMessageType: MF_MEDIAKEYSESSION_MESSAGETYPE, #[opt] destinationURL: BSTR, #[size_param(3)] pbMessage: *const u8, cbMessage: u32);
             fn KeyStatusChange(&self);
         }
         #[guid(0xaec63fda_7a97_4944_b35c_6c6df8085cc3)]
@@ -249,7 +249,7 @@ mod Windows {
         }
         #[guid(0x5cb31c05_61ff_418f_afda_caaf41421a38)]
         interface IMFMediaKeys: IUnknown {
-            fn CreateSession(&self, #[opt] mimeType: BSTR, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] initData: *const u8, #[opt] cb: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] customData: *const u8, cbCustomData: u32, notify: IMFMediaKeySessionNotify, ppSession: *mut IMFMediaKeySession) -> HRESULT;
+            fn CreateSession(&self, #[opt] mimeType: BSTR, #[size_param(2)] #[opt] initData: *const u8, #[opt] cb: u32, #[size_param(4)] #[opt] customData: *const u8, cbCustomData: u32, notify: IMFMediaKeySessionNotify, ppSession: *mut IMFMediaKeySession) -> HRESULT;
             fn get_KeySystem(&self, keySystem: *mut BSTR) -> HRESULT;
             fn Shutdown(&self) -> HRESULT;
             fn GetSuspendNotify(&self, notify: *mut IMFCdmSuspendNotify) -> HRESULT;
@@ -257,7 +257,7 @@ mod Windows {
         #[guid(0x45892507_ad66_4de2_83a2_acbb13cd8d43)]
         interface IMFMediaKeys2: IMFMediaKeys {
             fn CreateSession2(&self, eSessionType: MF_MEDIAKEYSESSION_TYPE, pMFMediaKeySessionNotify2: IMFMediaKeySessionNotify2, ppSession: *mut IMFMediaKeySession2) -> HRESULT;
-            fn SetServerCertificate(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] pbServerCertificate: *const u8, cb: u32) -> HRESULT;
+            fn SetServerCertificate(&self, #[size_param(1)] #[opt] pbServerCertificate: *const u8, cb: u32) -> HRESULT;
             fn GetDOMException(&self, systemCode: HRESULT, code: *mut HRESULT) -> HRESULT;
         }
         #[guid(0xe467b94e_a713_4562_a802_816a42e9008a)]
@@ -303,7 +303,7 @@ mod Windows {
             fn SetAppendWindowStart(&self, time: f64) -> HRESULT;
             fn GetAppendWindowEnd(&self) -> f64;
             fn SetAppendWindowEnd(&self, time: f64) -> HRESULT;
-            fn Append(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const u8, len: u32) -> HRESULT;
+            fn Append(&self, #[size_param(1)] pData: *const u8, len: u32) -> HRESULT;
             fn AppendByteStream(&self, pStream: IMFByteStream, #[opt] pMaxLen: *const DWORDLONG) -> HRESULT;
             fn Abort(&self) -> HRESULT;
             fn Remove(&self, start: f64, end: f64) -> HRESULT;
@@ -374,7 +374,7 @@ mod Windows {
             fn GetCueById(&self, id: u32, cue: *mut IMFTimedTextCue) -> HRESULT;
             fn GetCueByOriginalId(&self, originalId: PCWSTR, cue: *mut IMFTimedTextCue) -> HRESULT;
             fn AddTextCue(&self, start: f64, duration: f64, text: PCWSTR, cue: *mut IMFTimedTextCue) -> HRESULT;
-            fn AddDataCue(&self, start: f64, duration: f64, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] data: *const u8, dataSize: u32, cue: *mut IMFTimedTextCue) -> HRESULT;
+            fn AddDataCue(&self, start: f64, duration: f64, #[size_param(3)] data: *const u8, dataSize: u32, cue: *mut IMFTimedTextCue) -> HRESULT;
             fn RemoveCue(&self, cue: IMFTimedTextCue) -> HRESULT;
         }
         #[guid(0xe13af3c1_4d47_4354_b1f5_e83ae0ecae60)]

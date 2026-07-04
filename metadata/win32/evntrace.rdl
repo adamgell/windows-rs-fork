@@ -15,9 +15,9 @@ mod Windows {
         extern fn ControlTraceW(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCWSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES, ControlCode: u32) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn CreateTraceInstanceId(RegHandle: HANDLE, #[in] #[out] InstInfo: *mut EVENT_INSTANCE_INFO) -> u32;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const DIAG_LOGGER_NAMEA: String = "DiagLog";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const DIAG_LOGGER_NAMEW: String = "DiagLog";
         const DefaultTraceSecurityGuid: GUID = 0x0811c1af_7a07_4a06_82ed_869455cdf713;
         struct ENABLE_TRACE_PARAMETERS {
@@ -209,9 +209,9 @@ mod Windows {
             RegHandle: HANDLE,
             InstanceId: u32,
         }
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const EVENT_LOGGER_NAMEA: String = "EventLog";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const EVENT_LOGGER_NAMEW: String = "EventLog";
         struct EVENT_TRACE {
             Header: EVENT_TRACE_HEADER,
@@ -548,18 +548,18 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn EnableTraceEx2(TraceId: CONTROLTRACE_ID, ProviderId: *const GUID, ControlCode: u32, Level: u8, MatchAnyKeyword: u64, MatchAllKeyword: u64, Timeout: u32, #[opt] EnableParameters: *const ENABLE_TRACE_PARAMETERS) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn EnumerateTraceGuids(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[in] #[out] GuidPropertiesArray: *mut PTRACE_GUID_PROPERTIES, PropertyArrayCount: u32, GuidCount: *mut u32) -> u32;
+        extern fn EnumerateTraceGuids(#[len_param(1)] #[in] #[out] GuidPropertiesArray: *mut PTRACE_GUID_PROPERTIES, PropertyArrayCount: u32, GuidCount: *mut u32) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn EnumerateTraceGuidsEx(TraceQueryInfoClass: TRACE_QUERY_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] #[opt] InBuffer: *const void, InBufferSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 4)] #[opt] OutBuffer: *mut void, OutBufferSize: u32, ReturnLength: *mut u32) -> u32;
+        extern fn EnumerateTraceGuidsEx(TraceQueryInfoClass: TRACE_QUERY_INFO_CLASS, #[size_param(2)] #[opt] InBuffer: *const void, InBufferSize: u32, #[size_param(4)] #[opt] OutBuffer: *mut void, OutBufferSize: u32, ReturnLength: *mut u32) -> u32;
         const EventTraceConfigGuid: GUID = 0x01853a65_418f_4f36_aefc_dc0f1d2fd235;
         const EventTraceGuid: GUID = 0x68fdd900_4a3e_11d1_84f4_0000f80464e3;
         #[library("ADVAPI32.dll")]
         extern fn FlushTraceA(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn FlushTraceW(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCWSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES) -> u32;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const GLOBAL_LOGGER_NAMEA: String = "GlobalLogger";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const GLOBAL_LOGGER_NAMEW: String = "GlobalLogger";
         #[library("ADVAPI32.dll")]
         extern fn GetTraceEnableFlags(TraceHandle: TRACELOGGER_HANDLE) -> u32;
@@ -568,9 +568,9 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn GetTraceLoggerHandle(Buffer: *const void) -> TRACELOGGER_HANDLE;
         const INVALID_PROCESSTRACE_HANDLE: i32 = -1;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const KERNEL_LOGGER_NAMEA: String = "NT Kernel Logger";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const KERNEL_LOGGER_NAMEW: String = "NT Kernel Logger";
         const LastBranchRecordProviderGuid: GUID = 0x99134383_5248_43fc_834b_529454e75df3;
         const MAX_MOF_FIELDS: u32 = 16;
@@ -641,17 +641,17 @@ mod Windows {
         type PTRACE_VERSION_INFO = *mut TRACE_VERSION_INFO;
         const PrivateLoggerNotificationGuid: GUID = 0x3595ab5c_042a_4c8e_b942_2d059bfeb1b1;
         #[library("ADVAPI32.dll")]
-        extern fn ProcessTrace(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] HandleArray: *const PROCESSTRACE_HANDLE, HandleCount: u32, #[opt] StartTime: *const FILETIME, #[opt] EndTime: *const FILETIME) -> u32;
+        extern fn ProcessTrace(#[len_param(1)] HandleArray: *const PROCESSTRACE_HANDLE, HandleCount: u32, #[opt] StartTime: *const FILETIME, #[opt] EndTime: *const FILETIME) -> u32;
         #[library("")]
-        extern fn ProcessTraceAddBufferToBufferStream(TraceHandle: PROCESSTRACE_HANDLE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] Buffer: *const ETW_BUFFER_HEADER, BufferSize: u32) -> u32;
+        extern fn ProcessTraceAddBufferToBufferStream(TraceHandle: PROCESSTRACE_HANDLE, #[size_param(2)] Buffer: *const ETW_BUFFER_HEADER, BufferSize: u32) -> u32;
         #[library("")]
         extern fn ProcessTraceBufferDecrementReference(Buffer: *const ETW_BUFFER_HEADER) -> u32;
         #[library("")]
         extern fn ProcessTraceBufferIncrementReference(TraceHandle: PROCESSTRACE_HANDLE, Buffer: *const ETW_BUFFER_HEADER) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn QueryAllTracesA(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] PropertyArray: *mut PEVENT_TRACE_PROPERTIES, PropertyArrayCount: u32, LoggerCount: *mut u32) -> u32;
+        extern fn QueryAllTracesA(#[len_param(1)] PropertyArray: *mut PEVENT_TRACE_PROPERTIES, PropertyArrayCount: u32, LoggerCount: *mut u32) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn QueryAllTracesW(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] PropertyArray: *mut PEVENT_TRACE_PROPERTIES, PropertyArrayCount: u32, LoggerCount: *mut u32) -> u32;
+        extern fn QueryAllTracesW(#[len_param(1)] PropertyArray: *mut PEVENT_TRACE_PROPERTIES, PropertyArrayCount: u32, LoggerCount: *mut u32) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn QueryTraceA(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES) -> u32;
         #[library("ADVAPI32.dll")]
@@ -659,9 +659,9 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern fn QueryTraceW(TraceId: CONTROLTRACE_ID, #[opt] InstanceName: PCWSTR, #[in] #[out] Properties: *mut EVENT_TRACE_PROPERTIES) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn RegisterTraceGuidsA(RequestAddress: WMIDPREQUEST, #[opt] RequestContext: *const void, ControlGuid: *const GUID, GuidCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] TraceGuidReg: *const TRACE_GUID_REGISTRATION, #[opt] MofImagePath: PCSTR, #[opt] MofResourceName: PCSTR, RegistrationHandle: *mut TRACEGUID_HANDLE) -> u32;
+        extern fn RegisterTraceGuidsA(RequestAddress: WMIDPREQUEST, #[opt] RequestContext: *const void, ControlGuid: *const GUID, GuidCount: u32, #[len_param(3)] #[opt] TraceGuidReg: *const TRACE_GUID_REGISTRATION, #[opt] MofImagePath: PCSTR, #[opt] MofResourceName: PCSTR, RegistrationHandle: *mut TRACEGUID_HANDLE) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn RegisterTraceGuidsW(RequestAddress: WMIDPREQUEST, #[opt] RequestContext: *const void, ControlGuid: *const GUID, GuidCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] TraceGuidReg: *const TRACE_GUID_REGISTRATION, #[opt] MofImagePath: PCWSTR, #[opt] MofResourceName: PCWSTR, RegistrationHandle: *mut TRACEGUID_HANDLE) -> u32;
+        extern fn RegisterTraceGuidsW(RequestAddress: WMIDPREQUEST, #[opt] RequestContext: *const void, ControlGuid: *const GUID, GuidCount: u32, #[len_param(3)] #[opt] TraceGuidReg: *const TRACE_GUID_REGISTRATION, #[opt] MofImagePath: PCWSTR, #[opt] MofResourceName: PCWSTR, RegistrationHandle: *mut TRACEGUID_HANDLE) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn RemoveTraceCallback(pGuid: *const GUID) -> u32;
         const SYSTEM_ALPC_KW_GENERAL: u32 = 1;
@@ -1042,7 +1042,7 @@ mod Windows {
             Reserved: u32,
         }
         #[library("")]
-        extern "C" fn TraceConfigureLastBranchRecord(TraceId: CONTROLTRACE_ID, LbrConfiguration: TRACE_LBR_CONFIGURATION, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] Events: *const CLASSIC_EVENT_ID, EventCount: u32) -> u32;
+        extern "C" fn TraceConfigureLastBranchRecord(TraceId: CONTROLTRACE_ID, LbrConfiguration: TRACE_LBR_CONFIGURATION, #[len_param(3)] Events: *const CLASSIC_EVENT_ID, EventCount: u32) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn TraceEvent(TraceHandle: TRACELOGGER_HANDLE, EventTrace: *const EVENT_TRACE_HEADER) -> u32;
         #[library("ADVAPI32.dll")]
@@ -1056,9 +1056,9 @@ mod Windows {
         #[library("ADVAPI32.dll")]
         extern "C" fn TraceMessageVa(LoggerHandle: TRACELOGGER_HANDLE, MessageFlags: u32, MessageGuid: *const GUID, MessageNumber: u16, MessageArgList: va_list) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn TraceQueryInformation(TraceId: CONTROLTRACE_ID, InformationClass: TRACE_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] TraceInformation: *mut void, InformationLength: u32, #[opt] ReturnLength: *mut u32) -> u32;
+        extern fn TraceQueryInformation(TraceId: CONTROLTRACE_ID, InformationClass: TRACE_INFO_CLASS, #[size_param(3)] TraceInformation: *mut void, InformationLength: u32, #[opt] ReturnLength: *mut u32) -> u32;
         #[library("ADVAPI32.dll")]
-        extern fn TraceSetInformation(TraceId: CONTROLTRACE_ID, InformationClass: TRACE_INFO_CLASS, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] TraceInformation: *const void, InformationLength: u32) -> u32;
+        extern fn TraceSetInformation(TraceId: CONTROLTRACE_ID, InformationClass: TRACE_INFO_CLASS, #[size_param(3)] TraceInformation: *const void, InformationLength: u32) -> u32;
         #[library("ADVAPI32.dll")]
         extern fn UnregisterTraceGuids(RegistrationHandle: TRACEGUID_HANDLE) -> u32;
         #[library("ADVAPI32.dll")]

@@ -905,7 +905,7 @@ mod Windows {
         }
         #[guid(0x8389d2d0_77d7_11d1_abe6_00a0c905f375)]
         interface IAMResourceControl: IUnknown {
-            fn Reserve(&self, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvReserved: *const void) -> HRESULT;
+            fn Reserve(&self, dwFlags: u32, #[reserved] pvReserved: *const void) -> HRESULT;
         }
         #[guid(0xc6e13340_30ac_11d0_a18c_00a0c9118956)]
         interface IAMStreamConfig: IUnknown {
@@ -1009,7 +1009,7 @@ mod Windows {
         interface IAMVfwCompressDialogs: IUnknown {
             fn ShowDialog(&self, iDialog: i32, hwnd: HWND) -> HRESULT;
             fn GetState(&self, pState: *mut void, #[in] #[out] pcbState: *mut i32) -> HRESULT;
-            fn SetState(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pState: *const void, cbState: i32) -> HRESULT;
+            fn SetState(&self, #[size_param(1)] pState: *const void, cbState: i32) -> HRESULT;
             fn SendDriverMessage(&self, uMsg: i32, dw1: i32, dw2: i32) -> HRESULT;
         }
         #[guid(0xc6e13343_30ac_11d0_a18c_00a0c9118956)]
@@ -1057,7 +1057,7 @@ mod Windows {
             fn Request(&self, pSample: IMediaSample, dwUser: usize) -> HRESULT;
             fn WaitForNext(&self, dwTimeout: u32, #[opt] ppSample: *mut IMediaSample, pdwUser: *mut usize) -> HRESULT;
             fn SyncReadAligned(&self, pSample: IMediaSample) -> HRESULT;
-            fn SyncRead(&self, llPosition: i64, lLength: i32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pBuffer: *mut u8) -> HRESULT;
+            fn SyncRead(&self, llPosition: i64, lLength: i32, #[size_param(1)] pBuffer: *mut u8) -> HRESULT;
             fn Length(&self, pTotal: *mut i64, pAvailable: *mut i64) -> HRESULT;
             fn BeginFlush(&self) -> HRESULT;
             fn EndFlush(&self) -> HRESULT;
@@ -1430,7 +1430,7 @@ mod Windows {
         interface IFilterGraph2: IGraphBuilder {
             fn AddSourceFilterForMoniker(&self, pMoniker: IMoniker, pCtx: IBindCtx, lpcwstrFilterName: PCWSTR, ppFilter: *mut IBaseFilter) -> HRESULT;
             fn ReconnectEx(&self, ppin: IPin, #[opt] pmt: *const AM_MEDIA_TYPE) -> HRESULT;
-            fn RenderEx(&self, pPinOut: IPin, dwFlags: u32, #[Windows::Win32::Foundation::Metadata::Reserved] pvContext: *const u32) -> HRESULT;
+            fn RenderEx(&self, pPinOut: IPin, dwFlags: u32, #[reserved] pvContext: *const u32) -> HRESULT;
         }
         #[guid(0xaaf38154_b80b_422f_91e6_b66467509a07)]
         interface IFilterGraph3: IFilterGraph2 {
@@ -1501,7 +1501,7 @@ mod Windows {
         #[guid(0xd0e04c47_25b8_4369_925a_362a01d95444)]
         interface IMPEG2StreamIdMap: IUnknown {
             fn MapStreamId(&self, ulStreamId: u32, MediaSampleContent: u32, ulSubstreamFilterValue: u32, iDataOffset: i32) -> HRESULT;
-            fn UnmapStreamId(&self, culStreamId: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pulStreamId: *const u32) -> HRESULT;
+            fn UnmapStreamId(&self, culStreamId: u32, #[len_param(0)] pulStreamId: *const u32) -> HRESULT;
             fn EnumStreamIdMap(&self, ppIEnumStreamIdMap: *mut IEnumStreamIdMap) -> HRESULT;
         }
         #[guid(0x56a868a2_0ad4_11ce_b03a_0020af0ba770)]
@@ -1542,8 +1542,8 @@ mod Windows {
         }
         #[guid(0x36b73884_c2c8_11cf_8b46_00805f6cef60)]
         interface IMediaSample2: IMediaSample {
-            fn GetProperties(&self, cbProperties: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbProperties: *mut u8) -> HRESULT;
-            fn SetProperties(&self, cbProperties: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 0)] pbProperties: *const u8) -> HRESULT;
+            fn GetProperties(&self, cbProperties: u32, #[size_param(0)] pbProperties: *mut u8) -> HRESULT;
+            fn SetProperties(&self, cbProperties: u32, #[size_param(0)] pbProperties: *const u8) -> HRESULT;
         }
         #[guid(0x68961e68_832b_41ea_bc91_63593f3e70e3)]
         interface IMediaSample2Config: IUnknown {
@@ -1593,7 +1593,7 @@ mod Windows {
             fn NotifyAllocator(&self, pAllocator: IMemAllocator, bReadOnly: BOOL) -> HRESULT;
             fn GetAllocatorRequirements(&self, pProps: *mut ALLOCATOR_PROPERTIES) -> HRESULT;
             fn Receive(&self, pSample: IMediaSample) -> HRESULT;
-            fn ReceiveMultiple(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] pSamples: *const IMediaSample, nSamples: i32, nSamplesProcessed: *mut i32) -> HRESULT;
+            fn ReceiveMultiple(&self, #[len_param(1)] pSamples: *const IMediaSample, nSamples: i32, nSamplesProcessed: *mut i32) -> HRESULT;
             fn ReceiveCanBlock(&self) -> HRESULT;
         }
         #[guid(0x436eee9c_264f_4242_90e1_4e330c107512)]
@@ -1605,7 +1605,7 @@ mod Windows {
         #[guid(0x56a868a1_0ad4_11ce_b03a_0020af0ba770)]
         interface IOverlay: IUnknown {
             fn GetPalette(&self, #[in] #[out] pdwColors: *mut u32, ppPalette: *mut *mut PALETTEENTRY) -> HRESULT;
-            fn SetPalette(&self, dwColors: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] pPalette: *const PALETTEENTRY) -> HRESULT;
+            fn SetPalette(&self, dwColors: u32, #[len_param(0)] pPalette: *const PALETTEENTRY) -> HRESULT;
             fn GetDefaultColorKey(&self, pColorKey: *mut COLORKEY) -> HRESULT;
             fn GetColorKey(&self, pColorKey: *mut COLORKEY) -> HRESULT;
             fn SetColorKey(&self, #[in] #[out] pColorKey: *mut COLORKEY) -> HRESULT;
@@ -1685,7 +1685,7 @@ mod Windows {
         #[guid(0x56a868ac_0ad4_11ce_b03a_0020af0ba770)]
         interface IResourceManager: IUnknown {
             fn Register(&self, pName: PCWSTR, cResource: i32, plToken: *mut i32) -> HRESULT;
-            fn RegisterGroup(&self, pName: PCWSTR, cResource: i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] palTokens: *const i32, plToken: *mut i32) -> HRESULT;
+            fn RegisterGroup(&self, pName: PCWSTR, cResource: i32, #[len_param(1)] palTokens: *const i32, plToken: *mut i32) -> HRESULT;
             fn RequestResource(&self, idResource: i32, pFocusObject: IUnknown, pConsumer: IResourceConsumer) -> HRESULT;
             fn NotifyAcquire(&self, idResource: i32, pConsumer: IResourceConsumer, hr: HRESULT) -> HRESULT;
             fn NotifyRelease(&self, idResource: i32, pConsumer: IResourceConsumer, bStillWant: BOOL) -> HRESULT;

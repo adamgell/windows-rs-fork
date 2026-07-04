@@ -8,8 +8,8 @@ mod Windows {
             fn GetScanline0AndPitch(&self, pbScanline0: *mut *mut u8, plPitch: *mut i32) -> HRESULT;
             fn IsContiguousFormat(&self, pfIsContiguous: *mut BOOL) -> HRESULT;
             fn GetContiguousLength(&self, pcbLength: *mut u32) -> HRESULT;
-            fn ContiguousCopyTo(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbDestBuffer: *mut u8, cbDestBuffer: u32) -> HRESULT;
-            fn ContiguousCopyFrom(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pbSrcBuffer: *const u8, cbSrcBuffer: u32) -> HRESULT;
+            fn ContiguousCopyTo(&self, #[size_param(1)] pbDestBuffer: *mut u8, cbDestBuffer: u32) -> HRESULT;
+            fn ContiguousCopyFrom(&self, #[size_param(1)] pbSrcBuffer: *const u8, cbSrcBuffer: u32) -> HRESULT;
         }
         #[guid(0x33ae5ea6_4316_436f_8ddd_d73d22f829ec)]
         interface IMF2DBuffer2: IMF2DBuffer {
@@ -18,7 +18,7 @@ mod Windows {
         }
         #[guid(0x7fee9e9a_4a89_47a6_899c_b6a53a70fb67)]
         interface IMFActivate: IMFAttributes {
-            fn ActivateObject(&self, riid: *const GUID, #[iid_is] #[retval] ppv: *mut *mut void) -> HRESULT;
+            fn ActivateObject(&self, riid: *const GUID, #[retval] #[iid_is] ppv: *mut *mut void) -> HRESULT;
             fn ShutdownObject(&self) -> HRESULT;
             fn DetachObject(&self) -> HRESULT;
         }
@@ -86,10 +86,10 @@ mod Windows {
             fn SetCurrentPosition(&self, qwPosition: u64) -> HRESULT;
             fn IsEndOfStream(&self, pfEndOfStream: *mut BOOL) -> HRESULT;
             fn Read(&self, pb: *mut u8, cb: u32, pcbRead: *mut u32) -> HRESULT;
-            fn BeginRead(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pb: *mut u8, cb: u32, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
+            fn BeginRead(&self, #[size_param(1)] pb: *mut u8, cb: u32, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
             fn EndRead(&self, pResult: IMFAsyncResult, pcbRead: *mut u32) -> HRESULT;
             fn Write(&self, pb: *const u8, cb: u32, pcbWritten: *mut u32) -> HRESULT;
-            fn BeginWrite(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pb: *const u8, cb: u32, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
+            fn BeginWrite(&self, #[size_param(1)] pb: *const u8, cb: u32, pCallback: IMFAsyncCallback, punkState: IUnknown) -> HRESULT;
             fn EndWrite(&self, pResult: IMFAsyncResult, pcbWritten: *mut u32) -> HRESULT;
             fn Seek(&self, SeekOrigin: MFBYTESTREAM_SEEK_ORIGIN, llSeekOffset: i64, dwSeekFlags: u32, pqwCurrentPosition: *mut u64) -> HRESULT;
             fn Flush(&self) -> HRESULT;

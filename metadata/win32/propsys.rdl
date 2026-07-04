@@ -52,7 +52,7 @@ mod Windows {
         #[guid(0xe318ad57_0aa0_450f_aca5_6fab7103d917)]
         interface IPersistSerializedPropStorage: IUnknown {
             fn SetFlags(&self, flags: PERSIST_SPROPSTORE_FLAGS) -> HRESULT;
-            fn SetPropertyStorage(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] psps: *const SERIALIZEDPROPSTORAGE, cb: u32) -> HRESULT;
+            fn SetPropertyStorage(&self, #[size_param(1)] psps: *const SERIALIZEDPROPSTORAGE, cb: u32) -> HRESULT;
             fn GetPropertyStorage(&self, ppsps: *mut *mut SERIALIZEDPROPSTORAGE, pcb: *mut u32) -> HRESULT;
         }
         #[guid(0x77effa68_4f98_4366_ba72_573b3d880571)]
@@ -360,13 +360,13 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSCreateAdapterFromPropertyStore(pps: IPropertyStore, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateDelayedMultiplexPropertyStore(flags: GETPROPERTYSTOREFLAGS, pdpsf: IDelayedPropertyStoreFactory, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] rgStoreIds: *const u32, cStores: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateDelayedMultiplexPropertyStore(flags: GETPROPERTYSTOREFLAGS, pdpsf: IDelayedPropertyStoreFactory, #[len_param(3)] rgStoreIds: *const u32, cStores: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSCreateMemoryPropertyStore(riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreateMultiplexPropertyStore(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] prgpunkStores: *const IUnknown, cStores: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreateMultiplexPropertyStore(#[len_param(1)] prgpunkStores: *const IUnknown, cStores: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSCreatePropertyChangeArray(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgpropkey: *const PROPERTYKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgflags: *const PKA_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[opt] rgpropvar: *const PROPVARIANT, cChanges: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
+        extern fn PSCreatePropertyChangeArray(#[len_param(3)] #[opt] rgpropkey: *const PROPERTYKEY, #[len_param(3)] #[opt] rgflags: *const PKA_FLAGS, #[len_param(3)] #[opt] rgpropvar: *const PROPVARIANT, cChanges: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSCreatePropertyStoreFromObject(punk: IUnknown, grfMode: u32, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -376,7 +376,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSEnumeratePropertyDescriptions(filterOn: PROPDESC_ENUMFILTER, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSFormatForDisplay(propkey: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdfFlags: PROPDESC_FORMAT_FLAGS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] #[out] pwszText: PWSTR, cchText: u32) -> HRESULT;
+        extern fn PSFormatForDisplay(propkey: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdfFlags: PROPDESC_FORMAT_FLAGS, #[len_param(4)] #[out] pwszText: PWSTR, cchText: u32) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSFormatForDisplayAlloc(key: *const PROPERTYKEY, propvar: *const PROPVARIANT, pdff: PROPDESC_FORMAT_FLAGS, ppszDisplay: *mut PWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -390,7 +390,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSGetNameFromPropertyKey(propkey: *const PROPERTYKEY, ppszCanonicalName: *mut PWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetNamedPropertyFromPropertyStorage(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] psps: *const SERIALIZEDPROPSTORAGE, cb: u32, pszName: PCWSTR, ppropvar: *mut PROPVARIANT) -> HRESULT;
+        extern fn PSGetNamedPropertyFromPropertyStorage(#[size_param(1)] psps: *const SERIALIZEDPROPSTORAGE, cb: u32, pszName: PCWSTR, ppropvar: *mut PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSGetPropertyDescription(propkey: *const PROPERTYKEY, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -398,7 +398,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSGetPropertyDescriptionListFromString(pszPropList: PCWSTR, riid: *const GUID, ppv: *mut *mut void) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSGetPropertyFromPropertyStorage(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] psps: *const SERIALIZEDPROPSTORAGE, cb: u32, rpkey: *const PROPERTYKEY, ppropvar: *mut PROPVARIANT) -> HRESULT;
+        extern fn PSGetPropertyFromPropertyStorage(#[size_param(1)] psps: *const SERIALIZEDPROPSTORAGE, cb: u32, rpkey: *const PROPERTYKEY, ppropvar: *mut PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSGetPropertyKeyFromName(pszName: PCWSTR, ppropkey: *mut PROPERTYKEY) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -432,7 +432,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSPropertyBag_ReadSHORT(propBag: IPropertyBag, propName: PCWSTR, value: *mut i16) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSPropertyBag_ReadStr(propBag: IPropertyBag, propName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[out] value: PWSTR, characterCount: i32) -> HRESULT;
+        extern fn PSPropertyBag_ReadStr(propBag: IPropertyBag, propName: PCWSTR, #[len_param(3)] #[out] value: PWSTR, characterCount: i32) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSPropertyBag_ReadStrAlloc(propBag: IPropertyBag, propName: PCWSTR, value: *mut PWSTR) -> HRESULT;
         #[library("PROPSYS.dll")]
@@ -482,7 +482,7 @@ mod Windows {
         #[library("PROPSYS.dll")]
         extern fn PSSetPropertyValue(pps: IPropertyStore, ppd: IPropertyDescription, propvar: *const PROPVARIANT) -> HRESULT;
         #[library("PROPSYS.dll")]
-        extern fn PSStringFromPropertyKey(pkey: *const PROPERTYKEY, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] #[out] psz: PWSTR, cch: u32) -> HRESULT;
+        extern fn PSStringFromPropertyKey(pkey: *const PROPERTYKEY, #[len_param(2)] #[out] psz: PWSTR, cch: u32) -> HRESULT;
         #[library("PROPSYS.dll")]
         extern fn PSUnregisterPropertySchema(pszPath: PCWSTR) -> HRESULT;
         type PUSERIALIZEDPROPSTORAGE = *mut SERIALIZEDPROPSTORAGE;

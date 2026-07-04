@@ -25,7 +25,7 @@ mod Windows {
             segmentGroup: DXCoreSegmentGroup,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreAdapterPreference {
             Hardware = 0,
             MinimumPower = 1,
@@ -40,7 +40,7 @@ mod Windows {
             processesTotal: u32,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreAdapterProperty {
             InstanceLuid = 0,
             DriverVersion = 1,
@@ -62,7 +62,7 @@ mod Windows {
             AdapterEngineName = 17,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreAdapterState {
             IsDriverUpdateInProgress = 0,
             AdapterMemoryBudget = 1,
@@ -112,7 +112,7 @@ mod Windows {
         }
         #[repr(u32)]
         #[flags]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreHardwareTypeFilterFlags {
             None = 0,
             GPU = 1,
@@ -125,7 +125,7 @@ mod Windows {
             memoryType: DXCoreMemoryType,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreMemoryType {
             Dedicated = 0,
             Shared = 1,
@@ -135,7 +135,7 @@ mod Windows {
             resident: u64,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreNotificationType {
             AdapterListStale = 0,
             AdapterNoLongerValid = 1,
@@ -153,20 +153,20 @@ mod Windows {
         }
         #[repr(u32)]
         #[flags]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreRuntimeFilterFlags {
             None = 0,
             D3D11 = 1,
             D3D12 = 2,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreSegmentGroup {
             Local = 0,
             NonLocal = 1,
         }
         #[repr(i32)]
-        #[Windows::Win32::Foundation::Metadata::ScopedEnum]
+        #[scoped]
         enum DXCoreWorkload {
             Graphics = 0,
             Compute = 1,
@@ -178,21 +178,21 @@ mod Windows {
             fn IsValid(&self) -> bool;
             fn IsAttributeSupported(&self, attributeGUID: *const GUID) -> bool;
             fn IsPropertySupported(&self, property: DXCoreAdapterProperty) -> bool;
-            fn GetProperty(&self, property: DXCoreAdapterProperty, bufferSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] propertyData: *mut void) -> HRESULT;
+            fn GetProperty(&self, property: DXCoreAdapterProperty, bufferSize: usize, #[size_param(1)] propertyData: *mut void) -> HRESULT;
             fn GetPropertySize(&self, property: DXCoreAdapterProperty, bufferSize: *mut usize) -> HRESULT;
             fn IsQueryStateSupported(&self, property: DXCoreAdapterState) -> bool;
-            fn QueryState(&self, state: DXCoreAdapterState, inputStateDetailsSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputStateDetails: *const void, outputBufferSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] outputBuffer: *mut void) -> HRESULT;
+            fn QueryState(&self, state: DXCoreAdapterState, inputStateDetailsSize: usize, #[size_param(1)] #[opt] inputStateDetails: *const void, outputBufferSize: usize, #[size_param(3)] outputBuffer: *mut void) -> HRESULT;
             fn IsSetStateSupported(&self, property: DXCoreAdapterState) -> bool;
-            fn SetState(&self, state: DXCoreAdapterState, inputStateDetailsSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputStateDetails: *const void, inputDataSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] inputData: *const void) -> HRESULT;
+            fn SetState(&self, state: DXCoreAdapterState, inputStateDetailsSize: usize, #[size_param(1)] #[opt] inputStateDetails: *const void, inputDataSize: usize, #[size_param(3)] inputData: *const void) -> HRESULT;
             fn GetFactory(&self, riid: *const GUID, #[iid_is] ppvFactory: *mut *mut void) -> HRESULT;
         }
         #[guid(0xa0783366_cfa3_43be_9d79_55b2da97c63c)]
         interface IDXCoreAdapter1: IDXCoreAdapter {
-            fn GetPropertyWithInput(&self, property: DXCoreAdapterProperty, inputPropertyDetailsSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] #[opt] inputPropertyDetails: *const void, outputBufferSize: usize, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 3)] outputBuffer: *mut void) -> HRESULT;
+            fn GetPropertyWithInput(&self, property: DXCoreAdapterProperty, inputPropertyDetailsSize: usize, #[size_param(1)] #[opt] inputPropertyDetails: *const void, outputBufferSize: usize, #[size_param(3)] outputBuffer: *mut void) -> HRESULT;
         }
         #[guid(0x78ee5945_c36e_4b13_a669_005dd11c0f06)]
         interface IDXCoreAdapterFactory: IUnknown {
-            fn CreateAdapterList(&self, numAttributes: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] filterAttributes: *const GUID, riid: *const GUID, #[iid_is] ppvAdapterList: *mut *mut void) -> HRESULT;
+            fn CreateAdapterList(&self, numAttributes: u32, #[len_param(0)] filterAttributes: *const GUID, riid: *const GUID, #[iid_is] ppvAdapterList: *mut *mut void) -> HRESULT;
             fn GetAdapterByLuid(&self, adapterLUID: *const LUID, riid: *const GUID, #[iid_is] ppvAdapter: *mut *mut void) -> HRESULT;
             fn IsNotificationTypeSupported(&self, notificationType: DXCoreNotificationType) -> bool;
             fn RegisterEventNotification(&self, dxCoreObject: IUnknown, notificationType: DXCoreNotificationType, callbackFunction: PFN_DXCORE_NOTIFICATION_CALLBACK, #[opt] callbackContext: *const void, eventCookie: *mut u32) -> HRESULT;
@@ -208,7 +208,7 @@ mod Windows {
             fn GetAdapterCount(&self) -> u32;
             fn IsStale(&self) -> bool;
             fn GetFactory(&self, riid: *const GUID, #[iid_is] ppvFactory: *mut *mut void) -> HRESULT;
-            fn Sort(&self, numPreferences: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 0)] preferences: *const DXCoreAdapterPreference) -> HRESULT;
+            fn Sort(&self, numPreferences: u32, #[len_param(0)] preferences: *const DXCoreAdapterPreference) -> HRESULT;
             fn IsAdapterPreferenceSupported(&self, preference: DXCoreAdapterPreference) -> bool;
         }
         const IID_IDXCoreAdapter: GUID = 0xf0db4c7f_fe5a_42a2_bd62_f2a6cf6fc83e;

@@ -14,12 +14,12 @@ mod Windows {
         #[guid(0xea76aff8_ea22_4a23_a0ef_a6a966703518)]
         interface IUIAnimationInterpolator2: IUnknown {
             fn GetDimension(&self, dimension: *mut u32) -> HRESULT;
-            fn SetInitialValueAndVelocity(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] initialValue: *const f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] initialVelocity: *const f64, cDimension: u32) -> HRESULT;
+            fn SetInitialValueAndVelocity(&self, #[len_param(2)] initialValue: *const f64, #[len_param(2)] initialVelocity: *const f64, cDimension: u32) -> HRESULT;
             fn SetDuration(&self, duration: f64) -> HRESULT;
             fn GetDuration(&self, duration: *mut f64) -> HRESULT;
-            fn GetFinalValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *mut f64, cDimension: u32) -> HRESULT;
-            fn InterpolateValue(&self, offset: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] value: *mut f64, cDimension: u32) -> HRESULT;
-            fn InterpolateVelocity(&self, offset: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] velocity: *mut f64, cDimension: u32) -> HRESULT;
+            fn GetFinalValue(&self, #[len_param(1)] value: *mut f64, cDimension: u32) -> HRESULT;
+            fn InterpolateValue(&self, offset: f64, #[len_param(2)] value: *mut f64, cDimension: u32) -> HRESULT;
+            fn InterpolateVelocity(&self, offset: f64, #[len_param(2)] velocity: *mut f64, cDimension: u32) -> HRESULT;
             fn GetPrimitiveInterpolation(&self, interpolation: IUIAnimationPrimitiveInterpolation, cDimension: u32) -> HRESULT;
             fn GetDependencies(&self, initialValueDependencies: *mut UI_ANIMATION_DEPENDENCIES, initialVelocityDependencies: *mut UI_ANIMATION_DEPENDENCIES, durationDependencies: *mut UI_ANIMATION_DEPENDENCIES) -> HRESULT;
         }
@@ -51,7 +51,7 @@ mod Windows {
         }
         #[guid(0xd8b6f7d4_4109_4d3f_acee_879926968cb1)]
         interface IUIAnimationManager2: IUnknown {
-            fn CreateAnimationVectorVariable(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] initialValue: *const f64, cDimension: u32, #[retval] variable: *mut IUIAnimationVariable2) -> HRESULT;
+            fn CreateAnimationVectorVariable(&self, #[len_param(1)] initialValue: *const f64, cDimension: u32, #[retval] variable: *mut IUIAnimationVariable2) -> HRESULT;
             fn CreateAnimationVariable(&self, initialValue: f64, #[retval] variable: *mut IUIAnimationVariable2) -> HRESULT;
             fn ScheduleTransition(&self, variable: IUIAnimationVariable2, transition: IUIAnimationTransition2, timeNow: f64) -> HRESULT;
             fn CreateStoryboard(&self, #[retval] storyboard: *mut IUIAnimationStoryboard2) -> HRESULT;
@@ -182,9 +182,9 @@ mod Windows {
         interface IUIAnimationTransition2: IUnknown {
             fn GetDimension(&self, dimension: *mut u32) -> HRESULT;
             fn SetInitialValue(&self, value: f64) -> HRESULT;
-            fn SetInitialVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *const f64, cDimension: u32) -> HRESULT;
+            fn SetInitialVectorValue(&self, #[len_param(1)] value: *const f64, cDimension: u32) -> HRESULT;
             fn SetInitialVelocity(&self, velocity: f64) -> HRESULT;
-            fn SetInitialVectorVelocity(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] velocity: *const f64, cDimension: u32) -> HRESULT;
+            fn SetInitialVectorVelocity(&self, #[len_param(1)] velocity: *const f64, cDimension: u32) -> HRESULT;
             fn IsDurationKnown(&self) -> HRESULT;
             fn GetDuration(&self, duration: *mut f64) -> HRESULT;
         }
@@ -214,24 +214,24 @@ mod Windows {
         #[guid(0x03cfae53_9580_4ee3_b363_2ece51b4af6a)]
         interface IUIAnimationTransitionLibrary2: IUnknown {
             fn CreateInstantaneousTransition(&self, finalValue: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
-            fn CreateInstantaneousVectorTransition(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] finalValue: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateInstantaneousVectorTransition(&self, #[len_param(1)] finalValue: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateConstantTransition(&self, duration: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateDiscreteTransition(&self, delay: f64, finalValue: f64, hold: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
-            fn CreateDiscreteVectorTransition(&self, delay: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const f64, cDimension: u32, hold: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateDiscreteVectorTransition(&self, delay: f64, #[len_param(2)] finalValue: *const f64, cDimension: u32, hold: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateLinearTransition(&self, duration: f64, finalValue: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
-            fn CreateLinearVectorTransition(&self, duration: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateLinearVectorTransition(&self, duration: f64, #[len_param(2)] finalValue: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateLinearTransitionFromSpeed(&self, speed: f64, finalValue: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
-            fn CreateLinearVectorTransitionFromSpeed(&self, speed: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateLinearVectorTransitionFromSpeed(&self, speed: f64, #[len_param(2)] finalValue: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateSinusoidalTransitionFromVelocity(&self, duration: f64, period: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateSinusoidalTransitionFromRange(&self, duration: f64, minimumValue: f64, maximumValue: f64, period: f64, slope: UI_ANIMATION_SLOPE, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateAccelerateDecelerateTransition(&self, duration: f64, finalValue: f64, accelerationRatio: f64, decelerationRatio: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateReversalTransition(&self, duration: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateCubicTransition(&self, duration: f64, finalValue: f64, finalVelocity: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
-            fn CreateCubicVectorTransition(&self, duration: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] finalValue: *const f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] finalVelocity: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateCubicVectorTransition(&self, duration: f64, #[len_param(3)] finalValue: *const f64, #[len_param(3)] finalVelocity: *const f64, cDimension: u32, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateSmoothStopTransition(&self, maximumDuration: f64, finalValue: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateParabolicTransitionFromAcceleration(&self, finalValue: f64, finalVelocity: f64, acceleration: f64, #[retval] transition: *mut IUIAnimationTransition2) -> HRESULT;
             fn CreateCubicBezierLinearTransition(&self, duration: f64, finalValue: f64, x1: f64, y1: f64, x2: f64, y2: f64, ppTransition: *mut IUIAnimationTransition2) -> HRESULT;
-            fn CreateCubicBezierLinearVectorTransition(&self, duration: f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] finalValue: *const f64, cDimension: u32, x1: f64, y1: f64, x2: f64, y2: f64, ppTransition: *mut IUIAnimationTransition2) -> HRESULT;
+            fn CreateCubicBezierLinearVectorTransition(&self, duration: f64, #[len_param(2)] finalValue: *const f64, cDimension: u32, x1: f64, y1: f64, x2: f64, y2: f64, ppTransition: *mut IUIAnimationTransition2) -> HRESULT;
         }
         #[guid(0x8ceeb155_2849_4ce5_9448_91ff70e1e4d9)]
         interface IUIAnimationVariable: IUnknown {
@@ -254,24 +254,24 @@ mod Windows {
         interface IUIAnimationVariable2: IUnknown {
             fn GetDimension(&self, dimension: *mut u32) -> HRESULT;
             fn GetValue(&self, value: *mut f64) -> HRESULT;
-            fn GetVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *mut f64, cDimension: u32) -> HRESULT;
+            fn GetVectorValue(&self, #[len_param(1)] value: *mut f64, cDimension: u32) -> HRESULT;
             fn GetCurve(&self, animation: IDCompositionAnimation) -> HRESULT;
-            fn GetVectorCurve(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] animation: *const IDCompositionAnimation, cDimension: u32) -> HRESULT;
+            fn GetVectorCurve(&self, #[len_param(1)] animation: *const IDCompositionAnimation, cDimension: u32) -> HRESULT;
             fn GetFinalValue(&self, finalValue: *mut f64) -> HRESULT;
-            fn GetFinalVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] finalValue: *mut f64, cDimension: u32) -> HRESULT;
+            fn GetFinalVectorValue(&self, #[len_param(1)] finalValue: *mut f64, cDimension: u32) -> HRESULT;
             fn GetPreviousValue(&self, previousValue: *mut f64) -> HRESULT;
-            fn GetPreviousVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] previousValue: *mut f64, cDimension: u32) -> HRESULT;
+            fn GetPreviousVectorValue(&self, #[len_param(1)] previousValue: *mut f64, cDimension: u32) -> HRESULT;
             fn GetIntegerValue(&self, value: *mut i32) -> HRESULT;
-            fn GetIntegerVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] value: *mut i32, cDimension: u32) -> HRESULT;
+            fn GetIntegerVectorValue(&self, #[len_param(1)] value: *mut i32, cDimension: u32) -> HRESULT;
             fn GetFinalIntegerValue(&self, finalValue: *mut i32) -> HRESULT;
-            fn GetFinalIntegerVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] finalValue: *mut i32, cDimension: u32) -> HRESULT;
+            fn GetFinalIntegerVectorValue(&self, #[len_param(1)] finalValue: *mut i32, cDimension: u32) -> HRESULT;
             fn GetPreviousIntegerValue(&self, previousValue: *mut i32) -> HRESULT;
-            fn GetPreviousIntegerVectorValue(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] previousValue: *mut i32, cDimension: u32) -> HRESULT;
+            fn GetPreviousIntegerVectorValue(&self, #[len_param(1)] previousValue: *mut i32, cDimension: u32) -> HRESULT;
             fn GetCurrentStoryboard(&self, #[retval] storyboard: *mut IUIAnimationStoryboard2) -> HRESULT;
             fn SetLowerBound(&self, bound: f64) -> HRESULT;
-            fn SetLowerBoundVector(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] bound: *const f64, cDimension: u32) -> HRESULT;
+            fn SetLowerBoundVector(&self, #[len_param(1)] bound: *const f64, cDimension: u32) -> HRESULT;
             fn SetUpperBound(&self, bound: f64) -> HRESULT;
-            fn SetUpperBoundVector(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] bound: *const f64, cDimension: u32) -> HRESULT;
+            fn SetUpperBoundVector(&self, #[len_param(1)] bound: *const f64, cDimension: u32) -> HRESULT;
             fn SetRoundingMode(&self, mode: UI_ANIMATION_ROUNDING_MODE) -> HRESULT;
             fn SetTag(&self, #[opt] object: IUnknown, id: u32) -> HRESULT;
             fn GetTag(&self, object: *mut IUnknown, #[opt] id: *mut u32) -> HRESULT;
@@ -285,7 +285,7 @@ mod Windows {
         }
         #[guid(0x63acc8d2_6eae_4bb0_b879_586dd8cfbe42)]
         interface IUIAnimationVariableChangeHandler2: IUnknown {
-            fn OnValueChanged(&self, storyboard: IUIAnimationStoryboard2, variable: IUIAnimationVariable2, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] newValue: *const f64, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] previousValue: *const f64, cDimension: u32) -> HRESULT;
+            fn OnValueChanged(&self, storyboard: IUIAnimationStoryboard2, variable: IUIAnimationVariable2, #[len_param(4)] newValue: *const f64, #[len_param(4)] previousValue: *const f64, cDimension: u32) -> HRESULT;
         }
         #[guid(0x72895e91_0145_4c21_9192_5aab40eddf80)]
         interface IUIAnimationVariableCurveChangeHandler2: IUnknown {
@@ -297,7 +297,7 @@ mod Windows {
         }
         #[guid(0x829b6cf1_4f3a_4412_ae09_b243eb4c6b58)]
         interface IUIAnimationVariableIntegerChangeHandler2: IUnknown {
-            fn OnIntegerValueChanged(&self, storyboard: IUIAnimationStoryboard2, variable: IUIAnimationVariable2, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] newValue: *const i32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] previousValue: *const i32, cDimension: u32) -> HRESULT;
+            fn OnIntegerValueChanged(&self, storyboard: IUIAnimationStoryboard2, variable: IUIAnimationVariable2, #[len_param(4)] newValue: *const i32, #[len_param(4)] previousValue: *const i32, cDimension: u32) -> HRESULT;
         }
         const UIAnimationManager: GUID = 0x4c1fc63a_695c_47e8_a339_1a194be3d0b8;
         const UIAnimationManager2: GUID = 0xd25d8842_8884_4a4a_b321_091314379bdd;

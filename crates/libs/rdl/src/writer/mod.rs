@@ -523,32 +523,11 @@ fn write_params(
             } else {
                 quote! {}
             };
-            // `RetValAttribute` is emitted as the `#[retval]` pseudo-attribute.
-            // Exclude it from the generic custom-attributes path to avoid emitting
-            // an unresolvable `#[RetVal]` name on round-trip.
-            let retval_attr = if param.find_attribute("RetValAttribute").is_some() {
-                quote! { #[retval] }
-            } else {
-                quote! {}
-            };
-            // `ComOutPtrAttribute` is emitted as the `#[iid_is]` pseudo-attribute (the
-            // IDL/SAL source spelling), mirroring the scrape. Exclude it from the generic
-            // custom-attributes path so it renders as `#[iid_is]` rather than the
-            // fully-qualified metadata name on round-trip.
-            let iid_is_attr = if param.find_attribute("ComOutPtrAttribute").is_some() {
-                quote! { #[iid_is] }
-            } else {
-                quote! {}
-            };
             let name = write_ident(param.name());
-            let param_attrs = write_custom_attributes_except(
-                param.attributes(),
-                namespace,
-                method.index(),
-                &["RetValAttribute", "ComOutPtrAttribute"],
-            )?;
+            let param_attrs =
+                write_custom_attributes_except(param.attributes(), namespace, method.index(), &[])?;
             let ty = write_type(namespace, &ty);
-            Ok(quote! { #(#param_attrs)* #iid_is_attr #in_attr #out_attr #opt_attr #retval_attr #name: #ty })
+            Ok(quote! { #(#param_attrs)* #in_attr #out_attr #opt_attr #name: #ty })
         })
         .collect()
 }
@@ -598,28 +577,46 @@ fn write_custom_attributes_except<'a>(
         })
         .map(|attr| {
             let attr_ns = attr.namespace();
-            let attr_short = attr
-                .name()
-                .strip_suffix("Attribute")
-                .unwrap_or_else(|| attr.name());
+            let values = attr.value();
 
-            // Build the (possibly qualified) attribute path token stream.
-            let name_ts = if attr_ns.is_empty() || attr_ns == item_namespace {
-                write_ident(attr_short)
+            // A naturalized pseudo-attribute renders as its short RDL spelling (e.g.
+            // `RetValAttribute` → `#[retval]`, `NativeArrayInfoAttribute(CountParamIndex = 2)` →
+            // `#[len_param(2)]`). Pseudos that bind a named metadata property re-emit its value
+            // positionally; property-less pseudos carry their arguments through unchanged.
+            let pseudo = if attr_ns == METADATA_NAMESPACE {
+                let arg_names: Vec<String> = values.iter().map(|(n, _)| n.clone()).collect();
+                pseudo_for_metadata(attr.name(), &arg_names)
             } else {
-                let mut tokens = TokenStream::new();
-                for part in attr_ns.split('.') {
-                    let ident = write_ident(part);
-                    tokens = quote! { #tokens #ident :: };
-                }
-                let short = write_ident(attr_short);
-                quote! { #tokens #short }
+                None
             };
 
-            // Build the args token stream.  Positional args are emitted as plain values;
-            // named args (non-empty name) are emitted as `name = value`.
-            let args: Vec<TokenStream> = attr
-                .value()
+            let name_ts = if let Some(pseudo) = pseudo {
+                write_ident(pseudo.short)
+            } else {
+                let attr_short = attr
+                    .name()
+                    .strip_suffix("Attribute")
+                    .unwrap_or_else(|| attr.name());
+
+                // Build the (possibly qualified) attribute path token stream.
+                if attr_ns.is_empty() || attr_ns == item_namespace {
+                    write_ident(attr_short)
+                } else {
+                    let mut tokens = TokenStream::new();
+                    for part in attr_ns.split('.') {
+                        let ident = write_ident(part);
+                        tokens = quote! { #tokens #ident :: };
+                    }
+                    let short = write_ident(attr_short);
+                    quote! { #tokens #short }
+                }
+            };
+
+            // A pseudo that binds a named metadata property drops the property name and emits the
+            // value positionally (`#[len_param(2)]`); otherwise positional args stay positional and
+            // named args are emitted as `name = value`.
+            let drop_names = pseudo.and_then(|p| p.prop).is_some();
+            let args: Vec<TokenStream> = values
                 .into_iter()
                 .map(|(name, v)| {
                     let value_ts = match &v {
@@ -628,7 +625,7 @@ fn write_custom_attributes_except<'a>(
                         }
                         _ => write_value(item_namespace, &v),
                     };
-                    let ts = if name.is_empty() {
+                    let ts = if name.is_empty() || drop_names {
                         value_ts
                     } else {
                         let name_ident = write_ident(&name);

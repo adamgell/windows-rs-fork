@@ -1,18 +1,18 @@
 #[win32]
 mod Windows {
     mod Win32 {
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const DEFAULT_TLS_SSP_NAME_A: String = "Default TLS SSP";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const DEFAULT_TLS_SSP_NAME_W: String = "Default TLS SSP";
         const ENABLE_TLS_CLIENT_EARLY_START: u32 = 1;
         const KERN_CONTEXT_CERT_INFO_V1: u32 = 0;
         const LCRED_CRED_EXISTS: u32 = 1;
         const LCRED_STATUS_NOCRED: u32 = 0;
         const LCRED_STATUS_UNKNOWN_ISSUER: u32 = 2;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const PCT1SP_NAME_A: String = "Microsoft PCT 1.0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const PCT1SP_NAME_W: String = "Microsoft PCT 1.0";
         type PSCHANNEL_CERT_HASH = *mut SCHANNEL_CERT_HASH;
         type PSCHANNEL_CERT_HASH_STORE = *mut SCHANNEL_CERT_HASH_STORE;
@@ -104,9 +104,9 @@ mod Windows {
             dwCredFormat: u32,
         }
         const SCHANNEL_CRED_VERSION: u32 = 4;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const SCHANNEL_NAME_A: String = "Schannel";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const SCHANNEL_NAME_W: String = "Schannel";
         const SCHANNEL_RENEGOTIATE: u32 = 0;
         const SCHANNEL_SECRET_PRIVKEY: u32 = 2;
@@ -263,13 +263,13 @@ mod Windows {
         const SP_PROT_UNI_SERVER: u32 = 1073741824;
         const SP_PROT_X_CLIENTS: i32 = -2146817366;
         const SP_PROT_X_SERVERS: u32 = 1074074965;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const SSL2SP_NAME_A: String = "Microsoft SSL 2.0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const SSL2SP_NAME_W: String = "Microsoft SSL 2.0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const SSL3SP_NAME_A: String = "Microsoft SSL 3.0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const SSL3SP_NAME_W: String = "Microsoft SSL 3.0";
         extern fn SSL_CRACK_CERTIFICATE_FN(pbCertificate: PUCHAR, cbCertificate: u32, VerifySignature: BOOL, ppCertificate: *mut PX509Certificate) -> BOOL;
         struct SSL_CREDENTIAL_CERTIFICATE {
@@ -443,7 +443,7 @@ mod Windows {
             hParentWindow: HWND,
         }
         #[library("")]
-        extern fn SslCopyTlsExtensions(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] inputBuffer: *const u8, inputBufferSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] extensions: *mut SCH_COPY_EXTS_DATA, extensionsCount: u8, bytesToRead: *mut u32, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
+        extern fn SslCopyTlsExtensions(#[size_param(1)] inputBuffer: *const u8, inputBufferSize: u32, #[len_param(3)] #[in] #[out] extensions: *mut SCH_COPY_EXTS_DATA, extensionsCount: u8, bytesToRead: *mut u32, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
         extern fn SslCopyTlsExtensionsFn(inputBuffer: *const u8, inputBufferSize: u32, extensions: PSCH_COPY_EXTS_DATA, extensionsCount: u8, bytesToRead: PDWORD, flags: SchCopyExtsOptions) -> SECURITY_STATUS;
         #[library("")]
         extern fn SslCrackCertificate(pbCertificate: *mut u8, cbCertificate: u32, dwFlags: u32, ppCertificate: *mut PX509Certificate) -> BOOL;
@@ -463,16 +463,16 @@ mod Windows {
         #[library("")]
         extern fn SslGetDefaultIssuers(pbIssuers: *mut u8, pcbIssuers: *mut u32) -> BOOL;
         #[library("")]
-        extern fn SslGetExtensions(#[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] clientHello: *const u8, clientHelloByteSize: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] #[in] #[out] genericExtensions: *mut SCH_EXTENSION_DATA, genericExtensionsCount: u8, bytesToRead: *mut u32, flags: SchGetExtensionsOptions) -> SECURITY_STATUS;
+        extern fn SslGetExtensions(#[len_param(1)] clientHello: *const u8, clientHelloByteSize: u32, #[len_param(3)] #[in] #[out] genericExtensions: *mut SCH_EXTENSION_DATA, genericExtensionsCount: u8, bytesToRead: *mut u32, flags: SchGetExtensionsOptions) -> SECURITY_STATUS;
         extern fn SslGetExtensionsFn(clientHello: *const u8, clientHelloByteSize: u32, genericExtensions: *mut SCH_EXTENSION_DATA, genericExtensionsCount: u8, bytesToRead: *mut u32, flags: SchGetExtensionsOptions) -> SECURITY_STATUS;
         #[library("")]
         extern fn SslGetMaximumKeySize(Reserved: u32) -> u32;
         #[library("")]
-        extern fn SslGetServerIdentity(#[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] ClientHello: *const u8, ClientHelloSize: u32, ServerIdentity: *mut PBYTE, ServerIdentitySize: *mut u32, Flags: u32) -> SECURITY_STATUS;
+        extern fn SslGetServerIdentity(#[size_param(1)] ClientHello: *const u8, ClientHelloSize: u32, ServerIdentity: *mut PBYTE, ServerIdentitySize: *mut u32, Flags: u32) -> SECURITY_STATUS;
         extern fn SslGetServerIdentityFn(ClientHello: PBYTE, ClientHelloSize: u32, ServerIdentity: *mut PBYTE, ServerIdentitySize: PDWORD, Flags: u32) -> SECURITY_STATUS;
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const TLS1SP_NAME_A: String = "Microsoft TLS 1.0";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const TLS1SP_NAME_W: String = "Microsoft TLS 1.0";
         const TLS1_ALERT_ACCESS_DENIED: u32 = 49;
         const TLS1_ALERT_BAD_CERTIFICATE: u32 = 42;
@@ -506,9 +506,9 @@ mod Windows {
             ExtensionType: u16,
             HandshakeType: u16,
         }
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("ansi")]
+        #[encoding("ansi")]
         const UNISP_NAME_A: String = "Microsoft Unified Security Protocol Provider";
-        #[Windows::Win32::Foundation::Metadata::NativeEncoding("utf-16")]
+        #[encoding("utf-16")]
         const UNISP_NAME_W: String = "Microsoft Unified Security Protocol Provider";
         const UNISP_RPC_ID: u32 = 14;
         struct X509Certificate {

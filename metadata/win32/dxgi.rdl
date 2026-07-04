@@ -150,8 +150,8 @@ mod Windows {
         #[guid(0x54ec77fa_1377_44e6_8c32_88fd5f44c84c)]
         interface IDXGIDevice: IDXGIObject {
             fn GetAdapter(&self, pAdapter: *mut IDXGIAdapter) -> HRESULT;
-            fn CreateSurface(&self, pDesc: *const DXGI_SURFACE_DESC, NumSurfaces: u32, Usage: DXGI_USAGE, #[opt] pSharedResource: *const DXGI_SHARED_RESOURCE, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] ppSurface: *mut IDXGISurface) -> HRESULT;
-            fn QueryResourceResidency(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] ppResources: *const IUnknown, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] pResidencyStatus: *mut DXGI_RESIDENCY, NumResources: u32) -> HRESULT;
+            fn CreateSurface(&self, pDesc: *const DXGI_SURFACE_DESC, NumSurfaces: u32, Usage: DXGI_USAGE, #[opt] pSharedResource: *const DXGI_SHARED_RESOURCE, #[len_param(1)] ppSurface: *mut IDXGISurface) -> HRESULT;
+            fn QueryResourceResidency(&self, #[len_param(2)] ppResources: *const IUnknown, #[len_param(2)] pResidencyStatus: *mut DXGI_RESIDENCY, NumResources: u32) -> HRESULT;
             fn SetGPUThreadPriority(&self, Priority: i32) -> HRESULT;
             fn GetGPUThreadPriority(&self, pPriority: *mut i32) -> HRESULT;
         }
@@ -162,7 +162,7 @@ mod Windows {
         }
         #[guid(0x3d3e0379_f9de_4d58_bb6c_18d62992f1a6)]
         interface IDXGIDeviceSubObject: IDXGIObject {
-            fn GetDevice(&self, riid: *const GUID, #[iid_is] #[retval] ppDevice: *mut *mut void) -> HRESULT;
+            fn GetDevice(&self, riid: *const GUID, #[retval] #[iid_is] ppDevice: *mut *mut void) -> HRESULT;
         }
         #[guid(0x7b7166ec_21c7_44ae_b21a_c9ae321ae369)]
         interface IDXGIFactory: IDXGIObject {
@@ -184,10 +184,10 @@ mod Windows {
         }
         #[guid(0xaec22fb8_76f3_4639_9be0_28eb43a67a2e)]
         interface IDXGIObject: IUnknown {
-            fn SetPrivateData(&self, Name: *const GUID, DataSize: u32, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] pData: *const void) -> HRESULT;
+            fn SetPrivateData(&self, Name: *const GUID, DataSize: u32, #[size_param(1)] pData: *const void) -> HRESULT;
             fn SetPrivateDataInterface(&self, Name: *const GUID, #[opt] pUnknown: IUnknown) -> HRESULT;
             fn GetPrivateData(&self, Name: *const GUID, #[in] #[out] pDataSize: *mut u32, pData: *mut void) -> HRESULT;
-            fn GetParent(&self, riid: *const GUID, #[iid_is] #[retval] ppParent: *mut *mut void) -> HRESULT;
+            fn GetParent(&self, riid: *const GUID, #[retval] #[iid_is] ppParent: *mut *mut void) -> HRESULT;
         }
         #[guid(0xae02eedb_c735_4690_8d52_5a8dc20213aa)]
         interface IDXGIOutput: IDXGIObject {
