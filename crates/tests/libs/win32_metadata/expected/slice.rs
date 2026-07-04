@@ -473,12 +473,7 @@ impl Default for WNDCLASSEXA {
     }
 }
 pub type WNDPROC = Option<
-    unsafe extern "system" fn(
-        param_0: HWND,
-        param_1: u32,
-        param_2: WPARAM,
-        param_3: LPARAM,
-    ) -> LRESULT,
+    unsafe extern "system" fn(param0: HWND, param1: u32, param2: WPARAM, param3: LPARAM) -> LRESULT,
 >;
 pub type WPARAM = usize;
 #[cfg(any(target_arch = "arm64ec", target_arch = "x86_64"))]

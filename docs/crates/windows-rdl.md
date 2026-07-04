@@ -609,6 +609,17 @@ landed.
   the derived guid on interfaces — to preserve the winmd attribute order) and
   `write_arch_attr` + a `SupportedArchitectureAttribute` exclusion into `write_enum`/
   `write_interface`. Winmd byte-identical; downstream bindings unchanged.
+- **Reconsider `tool_wdk`'s allowlist model.** `tool_wdk` scrapes a symbol
+  allowlist (`SYMBOLS = ["RtlGetVersion"]`) out of `wdm.h` rather than whole headers,
+  on the reasoning that scraping the full header would "drag in the entire kernel-mode
+  driver surface" (`crates/tools/wdk/src/main.rs:26-32`). That is the same
+  cost argument the `appmodel.h` decision rejected for `tool_win32`: the winmd is
+  metadata, not code, so unused defs cost only winmd bytes — downstream `tool_bindings`
+  filters emit only what they reference. Under that lens the allowlist is an outlier;
+  `tool_wdk` could mirror `tool_win32` and scrape whole WDK headers (`km` scope) into
+  `Windows.Wdk`, with consumers filtering the handful of routines they need. Revisit
+  whether the two tools should share one header-reachability model rather than
+  diverging on allowlist vs. whole-header scraping.
 - **Reference-winmd retirement follow-ups** (gated on the frozen item below): once
   nothing consumes the reference winmd, bindgen's `to_const_type`/`to_const_ptr` and
   the `PWSTR` → `PCWSTR` reconstruction become dead and can be removed.
