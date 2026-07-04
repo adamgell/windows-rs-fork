@@ -385,7 +385,7 @@ the in-house `metadata/windows.win32.winmd` (for Win32). A crate that consumes o
 no cutover — it never depended on win32metadata in the first place.
 
 **Ported (build under `-D warnings`, tests pass):** `windows-strings`, `windows-result`,
-`windows-registry`, `windows-services`, `windows-threading`. Each diff is the same faithful-vs-curated
+`windows-registry`, `windows-services`, `windows-threading`, `windows-canvas`. Each diff is the same faithful-vs-curated
 shape: flag-enum newtypes collapse to `u32` (`HEAP_FLAGS`, `REG_SAM_FLAGS`→`REGSAM`,
 `FORMAT_MESSAGE_OPTIONS`, `LOAD_LIBRARY_FLAGS`, `REG_VALUE_TYPE`, …), `WIN32_ERROR`/`RPC_STATUS`
 consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REGSAM`/
@@ -407,6 +407,18 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    (`IID`/`CLSID`/`FMTID`/`UUID`→`GUID`) so the riid companion is the literal `*const GUID` the
    projection keys off. `IAgileReference::Resolve<T>()` and `IWeakReference::Resolve<T>()` now project
    byte-identically to the reference. **Note:** `windows-core` still does not fully cut over — the
+
+   **Follow-up (DXGI/D2D abstract-vtable methods) — RESOLVED.** The `[iid_is]` MIDL comment is present
+   on *some* corpus methods but many real SDK vtables (DXGI `GetParent`/`GetBuffer`, `CoCreateInstance`,
+   …) carry only the `_COM_Outptr_` SAL and a bare `[out]`/`[retval]` comment. clang does **not** expose
+   `_COM_Outptr_` as a `ParmDecl` `AnnotateAttr` on abstract-virtual methods (the SDK's own `sal.h`
+   expands it to inner annotations clang drops), so it survived only as a bare **source token**.
+   `scan_method_param_annotations` now recognises that token and `parse_params` promotes it to
+   `ComOutPtr` **only when the pointee is `void**`** (the caller-chosen-type idiom): a concrete pointee
+   such as `IDXGIFactory::EnumAdapters` → `IDXGIAdapter**` has no sibling `REFIID` to select the type and
+   stays faithfully typed (`EnumAdapters -> Result<IDXGIAdapter>` vs the generic `GetParent<T>`). The
+   full `tool_win32` regen is a clean diff — pure `#[iid_is]` insertions on `void**` out-pointers
+   (`iid_is` count 192 → 351), no concrete out-ptr erased. Guarded by `test_clang com_outptr_token`. **Note:** `windows-core` still does not fully cut over — the
    remaining diffs are *separate* curation blockers below (`RPC_STATUS`,
    `LOAD_LIBRARY_FLAGS`, an over-eager `FARPROC` arch-gate, and the `HINSTANCE`/`HMODULE` alias chain).
 2. **Void-pointer aliases (`LPVOID`/`PVOID`) — RESOLVED; `RPC_STATUS` still open (blocks `windows-core`).**
@@ -501,10 +513,14 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    > `to_const_ptr` param/field passes and let the metadata's own `PCWSTR`/`*const` stand — the
    > canonical example of "bindgen reduced to a faithful projector."
 
-   The remaining `windows-canvas` cutover blockers are **not** numerics: the hand-written wrappers hit ~11
-   compile errors from other faithful-vs-curated gaps (SAL-`const` `_Out_` string buffers surfacing as
-   `*const u16` where a `PCWSTR`/`PWSTR` is expected, COM method arg-count differences, and a
-   `NonNull<c_void>` Send/Sync loss). Those are the same systemic issues tracked below, tackled separately.
+   The `windows-canvas` cutover is now **complete** (ported, above). It hit ~11 compile errors from
+   faithful-vs-curated gaps beyond numerics, resolved as follows: the `_COM_Outptr_` token recovery
+   above (DXGI `GetParent<T>`/`GetBuffer<T>`); and small hand-code adjustments to the wrappers for the
+   faithful signatures — pass raw `*const u16` for `_Out_`/`In_` string params instead of `PCWSTR(...)`
+   (`CreateTextFormat`), `std::ptr::null()` for a non-optional `*const GUID` (`CreateDecoderFromFilename`),
+   `as u32` on the `i32`-backed `D3D11_CREATE_DEVICE_FLAG` (no `DEFINE_ENUM_FLAG_OPERATORS`), drop `.ok()`
+   where the in-house `Present` already returns `Result<()>`, and a local `Send`/`Sync` wrapper around the
+   process-wide `IDWriteFactory` `OnceLock` (the faithful winmd omits the `[agile]` attribute).
 
 **Systemic note — SAL `const` on `_Out_` string buffers.** Several ported functions show an output
 buffer typed `PCWSTR`/`*const` where the header's `_Out_ LPWSTR` is mutable (`FormatMessageW`'s

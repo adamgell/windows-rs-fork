@@ -27,6 +27,14 @@ pub struct ParamAnnotation {
     pub reserved: bool,
     /// The parameter is a COM out-pointer (`_COM_Outptr_` and variants) → `ComOutPtr`.
     pub com_out_ptr: bool,
+    /// A speculative `_COM_Outptr_` recovered from a bare identifier *token* (the
+    /// abstract-virtual COM-method case, where clang does not attach the SAL as a
+    /// `ParmDecl` `AnnotateAttr` and the MIDL comment omits `[iid_is]`). Unlike
+    /// `com_out_ptr`, this is promoted to a real `ComOutPtr` in [`parse_params`] only
+    /// when the pointee is `void` (the caller-chosen-type idiom, e.g. `GetParent`);
+    /// a concrete interface pointee (e.g. `EnumAdapters` → `IDXGIAdapter**`) stays
+    /// faithfully typed, matching the canonical projection.
+    pub com_out_ptr_token: bool,
     /// Buffer/array size reference captured from a SAL `_*_reads_`/`_*_writes_`/
     /// `_*_updates_` macro argument, before parameter-name → index resolution.
     pub size: Option<SalSize>,
@@ -253,6 +261,29 @@ fn is_c_identifier(s: &str) -> bool {
 /// the concrete pointee is redundant (the caller selects it via the sibling
 /// `REFIID`, and bindgen's `QueryInterface<T>()`/`Resolve<T>()` keys off the
 /// generic `*mut *mut c_void` slot). Array `SalSize`s are then resolved.
+/// Returns `true` when `ty` is a `*mut *mut void` (mutable pointer of total depth 2
+/// to a `Void` pointee), whether depth-encoded (`PtrMut(Void, 2)`) or nested.
+///
+/// This is the shape of a caller-chosen-type COM out-pointer (`GetParent`,
+/// `QueryInterface`, …): the concrete type is selected at runtime via a sibling
+/// `REFIID`, so a `_COM_Outptr_` on such a slot is a real `ComOutPtr`. A concrete
+/// interface pointee (`IDXGIAdapter**` → `*mut IDXGIAdapter`) is not this shape and
+/// stays faithfully typed.
+fn is_void_double_ptr(ty: &metadata::Type) -> bool {
+    let mut depth = 0usize;
+    let mut cur = ty;
+    loop {
+        match cur {
+            metadata::Type::PtrMut(inner, d) => {
+                depth += *d;
+                cur = inner;
+            }
+            metadata::Type::Void => return depth == 2,
+            _ => return false,
+        }
+    }
+}
+
 pub(crate) fn parse_params(
     cursor: &Cursor,
     midl_annotations: &[ParamAnnotation],
@@ -269,12 +300,20 @@ pub(crate) fn parse_params(
             name = format!("param{param_idx}");
         }
         let sal_annotation = extract_param_annotation(&child, parser.tu);
-        let annotation = if sal_annotation.is_annotated() {
+        let mut annotation = if sal_annotation.is_annotated() {
             sal_annotation
         } else {
             midl_annotations.get(param_idx).cloned().unwrap_or_default()
         };
         let mut ty = param_metadata_type(&child.ty(), &annotation, parser);
+        // Promote a speculative `_COM_Outptr_` token to a real `ComOutPtr` only when the
+        // pointee is `void**` (the caller-chosen-type idiom): a concrete interface
+        // pointee (e.g. `EnumAdapters` → `IDXGIAdapter**`) has no sibling `REFIID` to
+        // select the type and must stay faithfully typed, matching the canonical
+        // projection (`EnumAdapters -> Result<IDXGIAdapter>` vs `GetParent<T>`).
+        if annotation.com_out_ptr_token && is_void_double_ptr(&ty) {
+            annotation.com_out_ptr = true;
+        }
         if annotation.com_out_ptr {
             ty = metadata::Type::PtrMut(
                 Box::new(metadata::Type::PtrMut(Box::new(metadata::Type::Void), 1)),
@@ -338,6 +377,11 @@ pub fn resolve_param_array_info(params: &mut [Param]) {
 /// `interface.rs` for propget/propput detection — and maps each comment to its
 /// corresponding parameter by position in the token stream.
 ///
+/// In addition to the block comments, a `_COM_Outptr_` SAL macro that survives as a
+/// bare identifier token (the abstract-virtual COM-method case, where clang does not
+/// expose it as a `ParmDecl` `AnnotateAttr`) is applied through [`apply_sal_string`],
+/// marking the parameter as a COM out-pointer so it emits `#[iid_is]`.
+///
 /// The algorithm:
 /// 1. Skip tokens until the function/method name identifier is found.
 /// 2. After the opening `(` of the parameter list, accumulate MIDL comment annotations.
@@ -391,6 +435,30 @@ pub fn scan_method_param_annotations(
             }
             (CXToken_Comment, s) if in_params && paren_depth == 1 => {
                 apply_midl_param_comment(s, &mut current);
+            }
+            // A `_COM_Outptr_` SAL macro survives as a bare identifier token in the
+            // MIDL-generated vtable declaration even when clang does not expose it as a
+            // `ParmDecl` `AnnotateAttr` (the abstract-virtual COM-method case): the
+            // block comment then carries only `[out]`/`[retval]`, never `[iid_is]`, so
+            // the out-pointer would otherwise miss its `ComOutPtr` marker. Record the
+            // token speculatively — `parse_params` promotes it to a real `ComOutPtr`
+            // (`#[iid_is]`) only for a `void**` pointee (the caller-chosen-type idiom,
+            // e.g. DXGI `GetParent`/`GetBuffer`), driving bindgen's generic
+            // `GetParent<T>() -> Result<T>` projection; a concrete interface pointee
+            // (e.g. `EnumAdapters` → `IDXGIAdapter**`) stays faithfully typed.
+            //
+            // Only the ComOutPtr marker and the (definitional) output direction are
+            // recovered here: a `_COM_Outptr_` is always an out-parameter, so set
+            // `out_param` to stop the direction logic emitting a spurious `#[in]` on the
+            // mutable pointer (the SAL-only free-function case, e.g. `CoCreateInstance`,
+            // has no MIDL `[out]` comment). The `_COM_Outptr_opt_` optional flag is
+            // deliberately not applied, keeping the recovery scoped to the missing
+            // `#[iid_is]`; retval, if any, still comes from the MIDL block comment.
+            (CXToken_Identifier, s)
+                if in_params && paren_depth == 1 && s.starts_with("_COM_Outptr_") =>
+            {
+                current.out_param = true;
+                current.com_out_ptr_token = true;
             }
             _ => {}
         }

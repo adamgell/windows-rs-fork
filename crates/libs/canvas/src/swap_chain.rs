@@ -122,7 +122,7 @@ impl SwapChain {
         if self.device_lost_flag.get() {
             return Ok(false);
         }
-        let result = unsafe { self.swap_chain.Present(1, 0).ok() };
+        let result = unsafe { self.swap_chain.Present(1, 0) };
         if check_device_lost(&result) {
             return Ok(false);
         }
