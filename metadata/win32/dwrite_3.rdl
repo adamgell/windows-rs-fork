@@ -286,7 +286,7 @@ mod Windows {
         interface IDWriteFactory3: IDWriteFactory2 {
             fn CreateGlyphRunAnalysis(&self, glyphRun: *const DWRITE_GLYPH_RUN, #[opt] transform: *const DWRITE_MATRIX, renderingMode: DWRITE_RENDERING_MODE1, measuringMode: DWRITE_MEASURING_MODE, gridFitMode: DWRITE_GRID_FIT_MODE, antialiasMode: DWRITE_TEXT_ANTIALIAS_MODE, baselineOriginX: f32, baselineOriginY: f32, glyphRunAnalysis: *mut IDWriteGlyphRunAnalysis) -> HRESULT;
             fn CreateCustomRenderingParams(&self, gamma: f32, enhancedContrast: f32, grayscaleEnhancedContrast: f32, clearTypeLevel: f32, pixelGeometry: DWRITE_PIXEL_GEOMETRY, renderingMode: DWRITE_RENDERING_MODE1, gridFitMode: DWRITE_GRID_FIT_MODE, renderingParams: *mut IDWriteRenderingParams3) -> HRESULT;
-            fn CreateFontFaceReference(&self, filePath: *const u16, #[opt] lastWriteTime: *const FILETIME, faceIndex: u32, fontSimulations: DWRITE_FONT_SIMULATIONS, fontFaceReference: *mut IDWriteFontFaceReference) -> HRESULT;
+            fn CreateFontFaceReference(&self, filePath: PCWSTR, #[opt] lastWriteTime: *const FILETIME, faceIndex: u32, fontSimulations: DWRITE_FONT_SIMULATIONS, fontFaceReference: *mut IDWriteFontFaceReference) -> HRESULT;
             fn CreateFontFaceReference(&self, fontFile: IDWriteFontFile, faceIndex: u32, fontSimulations: DWRITE_FONT_SIMULATIONS, fontFaceReference: *mut IDWriteFontFaceReference) -> HRESULT;
             fn GetSystemFontSet(&self, fontSet: *mut IDWriteFontSet) -> HRESULT;
             fn CreateFontSetBuilder(&self, fontSetBuilder: *mut IDWriteFontSetBuilder) -> HRESULT;
@@ -304,7 +304,7 @@ mod Windows {
         interface IDWriteFactory5: IDWriteFactory4 {
             fn CreateFontSetBuilder(&self, fontSetBuilder: *mut IDWriteFontSetBuilder1) -> HRESULT;
             fn CreateInMemoryFontFileLoader(&self, newLoader: *mut IDWriteInMemoryFontFileLoader) -> HRESULT;
-            fn CreateHttpFontFileLoader(&self, #[opt] referrerUrl: *const u16, #[opt] extraHeaders: *const u16, newLoader: *mut IDWriteRemoteFontFileLoader) -> HRESULT;
+            fn CreateHttpFontFileLoader(&self, #[opt] referrerUrl: PCWSTR, #[opt] extraHeaders: PCWSTR, newLoader: *mut IDWriteRemoteFontFileLoader) -> HRESULT;
             fn AnalyzeContainerType(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] fileData: *const void, fileDataSize: u32) -> DWRITE_CONTAINER_TYPE;
             fn UnpackFontFile(&self, containerType: DWRITE_CONTAINER_TYPE, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 2)] fileData: *const void, fileDataSize: u32, unpackedFontStream: *mut IDWriteFontFileStream) -> HRESULT;
         }
@@ -316,7 +316,7 @@ mod Windows {
             fn GetSystemFontCollection(&self, includeDownloadableFonts: BOOL, fontFamilyModel: DWRITE_FONT_FAMILY_MODEL, fontCollection: *mut IDWriteFontCollection2) -> HRESULT;
             fn CreateFontCollectionFromFontSet(&self, fontSet: IDWriteFontSet, fontFamilyModel: DWRITE_FONT_FAMILY_MODEL, fontCollection: *mut IDWriteFontCollection2) -> HRESULT;
             fn CreateFontSetBuilder(&self, fontSetBuilder: *mut IDWriteFontSetBuilder2) -> HRESULT;
-            fn CreateTextFormat(&self, fontFamilyName: *const u16, #[opt] fontCollection: IDWriteFontCollection, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, fontSize: f32, localeName: *const u16, textFormat: *mut IDWriteTextFormat3) -> HRESULT;
+            fn CreateTextFormat(&self, fontFamilyName: PCWSTR, #[opt] fontCollection: IDWriteFontCollection, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 3)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, fontSize: f32, localeName: PCWSTR, textFormat: *mut IDWriteTextFormat3) -> HRESULT;
         }
         #[guid(0x35d0e0b3_9076_4d2e_a016_a91b568a06b4)]
         interface IDWriteFactory7: IDWriteFactory6 {
@@ -343,7 +343,7 @@ mod Windows {
         #[guid(0x514039c6_4617_4064_bf8b_92ea83e506e0)]
         interface IDWriteFontCollection2: IDWriteFontCollection1 {
             fn GetFontFamily(&self, index: u32, fontFamily: *mut IDWriteFontFamily2) -> HRESULT;
-            fn GetMatchingFonts(&self, familyName: *const u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, fontList: *mut IDWriteFontList2) -> HRESULT;
+            fn GetMatchingFonts(&self, familyName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, fontList: *mut IDWriteFontList2) -> HRESULT;
             fn GetFontFamilyModel(&self) -> DWRITE_FONT_FAMILY_MODEL;
             fn GetFontSet(&self, fontSet: *mut IDWriteFontSet1) -> HRESULT;
         }
@@ -431,7 +431,7 @@ mod Windows {
         }
         #[guid(0x2397599d_dd0d_4681_bd6a_f4f31eaade77)]
         interface IDWriteFontFallback1: IDWriteFontFallback {
-            fn MapCharacters(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: u32, textLength: u32, #[opt] baseFontCollection: IDWriteFontCollection, #[opt] baseFamilyName: *const u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, mappedLength: *mut u32, scale: *mut f32, mappedFontFace: *mut IDWriteFontFace5) -> HRESULT;
+            fn MapCharacters(&self, analysisSource: IDWriteTextAnalysisSource, textPosition: u32, textLength: u32, #[opt] baseFontCollection: IDWriteFontCollection, #[opt] baseFamilyName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, mappedLength: *mut u32, scale: *mut f32, mappedFontFace: *mut IDWriteFontFace5) -> HRESULT;
         }
         #[guid(0xda20d8ef_812a_4c43_9802_62ec4abd7adf)]
         interface IDWriteFontFamily1: IDWriteFontFamily {
@@ -476,11 +476,11 @@ mod Windows {
             fn FindFontFaceReference(&self, fontFaceReference: IDWriteFontFaceReference, listIndex: *mut u32, exists: *mut BOOL) -> HRESULT;
             fn FindFontFace(&self, fontFace: IDWriteFontFace, listIndex: *mut u32, exists: *mut BOOL) -> HRESULT;
             fn GetPropertyValues(&self, listIndex: u32, propertyId: DWRITE_FONT_PROPERTY_ID, exists: *mut BOOL, values: *mut IDWriteLocalizedStrings) -> HRESULT;
-            fn GetPropertyValues(&self, propertyID: DWRITE_FONT_PROPERTY_ID, preferredLocaleNames: *const u16, values: *mut IDWriteStringList) -> HRESULT;
+            fn GetPropertyValues(&self, propertyID: DWRITE_FONT_PROPERTY_ID, preferredLocaleNames: PCWSTR, values: *mut IDWriteStringList) -> HRESULT;
             fn GetPropertyValues(&self, propertyID: DWRITE_FONT_PROPERTY_ID, values: *mut IDWriteStringList) -> HRESULT;
             fn GetPropertyOccurrenceCount(&self, property: *const DWRITE_FONT_PROPERTY, propertyOccurrenceCount: *mut u32) -> HRESULT;
             fn GetMatchingFonts(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] properties: *const DWRITE_FONT_PROPERTY, propertyCount: u32, filteredSet: *mut IDWriteFontSet) -> HRESULT;
-            fn GetMatchingFonts(&self, familyName: *const u16, fontWeight: DWRITE_FONT_WEIGHT, fontStretch: DWRITE_FONT_STRETCH, fontStyle: DWRITE_FONT_STYLE, filteredSet: *mut IDWriteFontSet) -> HRESULT;
+            fn GetMatchingFonts(&self, familyName: PCWSTR, fontWeight: DWRITE_FONT_WEIGHT, fontStretch: DWRITE_FONT_STRETCH, fontStyle: DWRITE_FONT_STYLE, filteredSet: *mut IDWriteFontSet) -> HRESULT;
         }
         #[guid(0x7e9fda85_6c92_4053_bc47_7ae3530db4d3)]
         interface IDWriteFontSet1: IDWriteFontSet {
@@ -511,7 +511,7 @@ mod Windows {
         #[guid(0xeec175fc_bea9_4c86_8b53_ccbdd7df0c82)]
         interface IDWriteFontSet4: IDWriteFontSet3 {
             fn ConvertWeightStretchStyleToFontAxisValues(&self, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 1)] #[opt] inputAxisValues: *const DWRITE_FONT_AXIS_VALUE, inputAxisCount: u32, fontWeight: DWRITE_FONT_WEIGHT, fontStretch: DWRITE_FONT_STRETCH, fontStyle: DWRITE_FONT_STYLE, fontSize: f32, outputAxisValues: *mut DWRITE_FONT_AXIS_VALUE) -> u32;
-            fn GetMatchingFonts(&self, familyName: *const u16, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, allowedSimulations: DWRITE_FONT_SIMULATIONS, matchingFonts: *mut IDWriteFontSet4) -> HRESULT;
+            fn GetMatchingFonts(&self, familyName: PCWSTR, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 2)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, allowedSimulations: DWRITE_FONT_SIMULATIONS, matchingFonts: *mut IDWriteFontSet4) -> HRESULT;
         }
         #[guid(0x2f642afe_9c68_4f40_b8be_457401afcb3d)]
         interface IDWriteFontSetBuilder: IUnknown {
@@ -527,7 +527,7 @@ mod Windows {
         #[guid(0xee5ba612_b131_463c_8f4f_3189b9401e45)]
         interface IDWriteFontSetBuilder2: IDWriteFontSetBuilder1 {
             fn AddFont(&self, fontFile: IDWriteFontFile, fontFaceIndex: u32, fontSimulations: DWRITE_FONT_SIMULATIONS, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 4)] fontAxisValues: *const DWRITE_FONT_AXIS_VALUE, fontAxisValueCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 6)] fontAxisRanges: *const DWRITE_FONT_AXIS_RANGE, fontAxisRangeCount: u32, #[Windows::Win32::Foundation::Metadata::NativeArrayInfo(CountParamIndex = 8)] properties: *const DWRITE_FONT_PROPERTY, propertyCount: u32) -> HRESULT;
-            fn AddFontFile(&self, filePath: *const u16) -> HRESULT;
+            fn AddFontFile(&self, filePath: PCWSTR) -> HRESULT;
         }
         #[guid(0x4556be70_3abd_4f70_90be_421780a6f515)]
         interface IDWriteGdiInterop1: IDWriteGdiInterop {
@@ -557,7 +557,7 @@ mod Windows {
         interface IDWriteRemoteFontFileLoader: IDWriteFontFileLoader {
             fn CreateRemoteStreamFromKey(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] fontFileReferenceKey: *const void, fontFileReferenceKeySize: u32, fontFileStream: *mut IDWriteRemoteFontFileStream) -> HRESULT;
             fn GetLocalityFromKey(&self, #[Windows::Win32::Foundation::Metadata::MemorySize(BytesParamIndex = 1)] fontFileReferenceKey: *const void, fontFileReferenceKeySize: u32, locality: *mut DWRITE_LOCALITY) -> HRESULT;
-            fn CreateFontFileReferenceFromUrl(&self, factory: IDWriteFactory, #[opt] baseUrl: *const u16, fontFileUrl: *const u16, fontFile: *mut IDWriteFontFile) -> HRESULT;
+            fn CreateFontFileReferenceFromUrl(&self, factory: IDWriteFactory, #[opt] baseUrl: PCWSTR, fontFileUrl: PCWSTR, fontFile: *mut IDWriteFontFile) -> HRESULT;
         }
         #[guid(0x4db3757a_2c72_4ed9_b2b6_1ababe1aff9c)]
         interface IDWriteRemoteFontFileStream: IDWriteFontFileStream {

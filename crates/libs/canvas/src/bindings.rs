@@ -1980,30 +1980,32 @@ windows_core::imp::define_interface!(
 );
 windows_core::imp::interface_hierarchy!(IDWriteFactory, windows_core::IUnknown);
 impl IDWriteFactory {
-    pub(crate) unsafe fn CreateTextFormat<P1>(
+    pub(crate) unsafe fn CreateTextFormat<P0, P1, P6>(
         &self,
-        fontfamilyname: *const u16,
+        fontfamilyname: P0,
         fontcollection: P1,
         fontweight: DWRITE_FONT_WEIGHT,
         fontstyle: DWRITE_FONT_STYLE,
         fontstretch: DWRITE_FONT_STRETCH,
         fontsize: f32,
-        localename: *const u16,
+        localename: P6,
     ) -> windows_core::Result<IDWriteTextFormat>
     where
+        P0: windows_core::Param<windows_core::PCWSTR>,
         P1: windows_core::Param<IDWriteFontCollection>,
+        P6: windows_core::Param<windows_core::PCWSTR>,
     {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).CreateTextFormat)(
                 windows_core::Interface::as_raw(self),
-                fontfamilyname,
+                fontfamilyname.param().abi(),
                 fontcollection.param().abi(),
                 fontweight,
                 fontstyle,
                 fontstretch,
                 fontsize,
-                localename,
+                localename.param().abi(),
                 &mut result__,
             )
             .and_then(|| windows_core::Type::from_abi(result__))
@@ -2027,13 +2029,13 @@ pub struct IDWriteFactory_Vtbl {
     UnregisterFontFileLoader: usize,
     pub CreateTextFormat: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        *const u16,
+        windows_core::PCWSTR,
         *mut core::ffi::c_void,
         DWRITE_FONT_WEIGHT,
         DWRITE_FONT_STYLE,
         DWRITE_FONT_STRETCH,
         f32,
-        *const u16,
+        windows_core::PCWSTR,
         *mut *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
     CreateTypography: usize,

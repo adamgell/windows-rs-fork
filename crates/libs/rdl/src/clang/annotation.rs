@@ -35,6 +35,13 @@ pub struct ParamAnnotation {
     /// a concrete interface pointee (e.g. `EnumAdapters` → `IDXGIAdapter**`) stays
     /// faithfully typed, matching the canonical projection.
     pub com_out_ptr_token: bool,
+    /// The parameter is a *pure* null-terminated string (`_In_z_`, `_In_opt_z_`,
+    /// `_Out_z_`, `_Inout_z_`, `_Inout_opt_z_`) — the `_z_` SAL contract with no explicit
+    /// element count. A raw `WCHAR*`/`char*` so annotated is promoted to the canonical
+    /// `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` wrapper in [`super::cx::param_metadata_type`]. The
+    /// *counted* `_*_reads_z_`/`_*_writes_z_`/`_*_updates_z_` variants deliberately do not
+    /// set this — they carry a `NativeArrayInfo` and stay raw pointers. See ledger #5.
+    pub null_terminated: bool,
     /// Buffer/array size reference captured from a SAL `_*_reads_`/`_*_writes_`/
     /// `_*_updates_` macro argument, before parameter-name → index resolution.
     pub size: Option<SalSize>,
@@ -460,6 +467,25 @@ pub fn scan_method_param_annotations(
                 current.out_param = true;
                 current.com_out_ptr_token = true;
             }
+            // A *pure* null-terminated string SAL macro (`_In_z_` and friends) likewise
+            // survives as a bare identifier token in an abstract-virtual COM method
+            // declaration where clang attaches no `ParmDecl` `AnnotateAttr` (e.g.
+            // `IDWriteFactory::CreateTextFormat`). Recover its direction + null-terminated
+            // bit through [`apply_sal_string`] so a raw `WCHAR*`/`char*` COM parameter is
+            // promoted to `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR` just like the free-function case.
+            // The counted `_*_reads_z_`/`_*_writes_z_` variants are excluded by
+            // `apply_sal_string` (they set no `null_terminated`), so a counted buffer stays
+            // a raw pointer.
+            (CXToken_Identifier, s)
+                if in_params
+                    && paren_depth == 1
+                    && matches!(
+                        s,
+                        "_In_z_" | "_In_opt_z_" | "_Out_z_" | "_Inout_z_" | "_Inout_opt_z_"
+                    ) =>
+            {
+                apply_sal_string(s, &mut current);
+            }
             _ => {}
         }
     }
@@ -575,6 +601,18 @@ fn apply_sal_string(sal: &str, annotation: &mut ParamAnnotation) {
     // variant additionally marks the parameter as a COM out-pointer.
     if sal == "_Reserved_" {
         annotation.reserved = true;
+    }
+
+    // A *pure* null-terminated string annotation (no explicit element count) promotes a
+    // raw `WCHAR*`/`char*` parameter to the canonical `PWSTR`/`PCWSTR`/`PSTR`/`PCSTR`
+    // wrapper. The counted `_*_reads_z_`/`_*_writes_z_`/`_*_updates_z_` and the
+    // `_Outptr_*_result_z_` (a `T**`) variants are intentionally excluded: they carry a
+    // `NativeArrayInfo`/out-pointer shape and stay raw pointers (e.g. `CreateTextLayout`).
+    if matches!(
+        sal,
+        "_In_z_" | "_In_opt_z_" | "_Out_z_" | "_Inout_z_" | "_Inout_opt_z_"
+    ) {
+        annotation.null_terminated = true;
     }
     if sal.starts_with("_COM_Outptr_") {
         annotation.com_out_ptr = true;

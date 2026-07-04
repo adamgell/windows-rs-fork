@@ -72,13 +72,13 @@ impl TextFormat {
 
         let raw = unsafe {
             factory.CreateTextFormat(
-                family_wide.as_ptr(),
+                PCWSTR(family_wide.as_ptr()),
                 None,
                 weight.0,
                 DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH_NORMAL,
                 size,
-                locale_wide.as_ptr(),
+                PCWSTR(locale_wide.as_ptr()),
             )?
         };
 

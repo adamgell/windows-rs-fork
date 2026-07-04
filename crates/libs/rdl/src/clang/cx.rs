@@ -1534,7 +1534,53 @@ pub(crate) fn param_metadata_type(
     let base = cursor_ty.to_type(parser);
     let base = collapse_pointer_alias_param(cursor_ty, base, parser);
     let ty = apply_sal_constness(base, annotation);
+    let ty = promote_null_terminated_string(ty, annotation, parser);
     requalify_string_alias(ty, parser)
+}
+
+/// Promote a raw null-terminated string *parameter* to its canonical `PWSTR`/`PCWSTR`/
+/// `PSTR`/`PCSTR` wrapper, so bindgen's ergonomic string projection applies to a bare
+/// `_In_z_ WCHAR const*` (no named `LP*` alias, e.g. `IDWriteFactory::CreateTextFormat`)
+/// exactly as it does to the *named* aliases ([`normalize_string_alias`], ledger #9).
+///
+/// The `_z_` SAL bit is the null-terminated-string contract; without it a `WCHAR const*`
+/// is an opaque `*const u16` buffer, so the promotion is gated on
+/// [`ParamAnnotation::null_terminated`] — never on pointee width alone. A *counted* buffer
+/// (`CreateTextLayout(string: *const u16, …)`, carrying a `NativeArrayInfo`) never sets the
+/// bit and stays a raw pointer; the `size`/`array` guard is belt-and-suspenders for the
+/// `_*_reads_z_` shapes.
+///
+/// The variant follows the pointer const-ness [`apply_sal_constness`] already resolved
+/// from SAL direction — `*const _` → read-only (`PCWSTR`/`PCSTR`), `*mut _` → writable
+/// (`PWSTR`/`PSTR`); wide (`u16`) vs narrow (`i8`/`u8`) picks the character width. Only a
+/// single-level raw char pointer qualifies. Flat scrape only, like
+/// [`normalize_string_alias`]: the namespaced (WebView2) scrape references a reference
+/// winmd whose const wrappers are not distinct types, so a promoted `PCWSTR` would dangle.
+fn promote_null_terminated_string(
+    ty: metadata::Type,
+    annotation: &ParamAnnotation,
+    parser: &Parser<'_>,
+) -> metadata::Type {
+    if !annotation.null_terminated
+        || parser.header_root.is_none()
+        || annotation.size.is_some()
+        || annotation.array.is_some()
+    {
+        return ty;
+    }
+    let (pointee, is_const) = match &ty {
+        metadata::Type::PtrConst(inner, 1) => (inner.as_ref(), true),
+        metadata::Type::PtrMut(inner, 1) => (inner.as_ref(), false),
+        _ => return ty,
+    };
+    let canonical = match (pointee, is_const) {
+        (metadata::Type::U16, true) => "PCWSTR",
+        (metadata::Type::U16, false) => "PWSTR",
+        (metadata::Type::I8 | metadata::Type::U8, true) => "PCSTR",
+        (metadata::Type::I8 | metadata::Type::U8, false) => "PSTR",
+        _ => return ty,
+    };
+    metadata::Type::value_named(parser.namespace, canonical)
 }
 
 /// Re-qualify a canonical string alias (`PWSTR`/`PCWSTR`/`PSTR`/`PCSTR`) to the
