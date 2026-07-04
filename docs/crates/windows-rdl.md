@@ -3120,13 +3120,18 @@ with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each 
    `metadata/windows.win32.winmd`. `windows-metadata` is now the last **library** crate off the
    reference winmd. Remaining reference-winmd consumer: `tool_package` (item 7 below).
 
-2. **Consolidate faithful→ergonomic remaps into one canon surface in `windows-rdl`.** The
-   faithfulness fixes (`DWORD`→`u32`, `FLOAT`→`f32/f64`, `LPVOID`→`*mut c_void`, string-alias
-   normalisation) live in RDL, while ergonomic projections (D2D→`windows-numerics`, `PWSTR`↔`PCWSTR`
-   const-flip) live in bindgen. The split is drawn by *who else owns the rule* (the published
-   `windows` crate still needs bindgen's copy for the reference winmd), not by a deep semantic
-   difference. Investigate the eventual single declared remap surface in RDL/winmd, so new special
-   cases are added there rather than scattered across two layers.
+2. **Consolidate faithful→ergonomic remaps into one canon surface in `windows-rdl` — RDL LAYER
+   DONE.** The faithfulness fixes (`DWORD`→`u32`, `FLOAT`→`f32/f64`, `LPVOID`→`*mut c_void`,
+   string-alias normalisation, the SAL const-flip, the `_z_` promotion) were scattered across `cx.rs`
+   as a long implicit-precedence `if`/`else` chain plus ~14 free helpers. They are now collected in a
+   single [`clang/canon.rs`] module with the precedence made an explicit, documented contract and two
+   entry points: [`resolve_typedef`] (universal, any site) and [`param_metadata_type`] (parameter
+   overlay). Each rule maps 1:1 onto a ledger row. A new special case is now one entry at a declared
+   rank in one file. Verified as a zero-diff refactor: full `tool_win32` re-scrape produced a
+   byte-identical winmd, and all 62 `test_clang` goldens are unchanged. What remains is bindgen's Layer
+   B: the *ergonomic name projections* (D2D→`windows-numerics`, `HSTRING`→`String`, …) stay in bindgen
+   (correct against both winmds); the duplicated `to_const_type`/`to_const_ptr` string const-flip is
+   dead once the reference winmd is retired and is therefore **gated on item 7**, not moved here.
 
 3. **`windows-numerics` remap not applied to the in-house winmd (canvas bindings still show
    `D2D1_MATRIX_3X2_F`/`D2D1_MATRIX_4X4_F`).** `crates/libs/canvas/src/bindings.rs` still emits the
@@ -3236,48 +3241,49 @@ So the target is not "delete Layer B". It is: **Layer A owns every faithfulness 
 declared pipeline; Layer B keeps only the ergonomic name projections.** The `to_const_*` duplication
 is deleted only in lockstep with item 7 (reference-winmd retirement), never before.
 
-#### Proposed structure — one `canon` module in `windows-rdl`
+#### Structure — one `canon` module in `windows-rdl` *(implemented)*
 
-Fold rules 1–10 out of the `to_type` `if`/`else` chain into a single `clang/canon.rs` with **one
-declared precedence order** and small name-keyed tables (the existing `*_alias`/`*_typedef` helpers
-become private entries of that module). Two entry points, mirroring today's two sites but with the
-ordering made explicit and total:
+Rules 1–10 were folded out of the `to_type` `if`/`else` chain into a single `clang/canon.rs` with
+**one declared precedence order** and small name-keyed tables (the existing `*_alias`/`*_typedef`
+helpers are now private entries of that module). Two entry points, mirroring the two call sites but
+with the ordering made explicit and total:
 
-- `canon_type(name, cursor_ty, parser)` — the universal rules (1–7), applied at every site.
-- `canon_param(ty, cursor_ty, annotation, parser)` — the param-only overlay (8–10), applied after.
+- `resolve_typedef(cursor, parser)` — the universal rules (string normalise, error-code, scalar /
+  floating / pointer-sized collapse, `GUID` synonym, generic `void*`) plus the structural-resolution
+  fallback, applied at every site. Called from the `CXType_Typedef` arm of `Type::to_type`.
+- `param_metadata_type(cursor_ty, annotation, parser)` — the param-only overlay (pointer-alias
+  collapse → SAL const-ness → `_z_` promotion → namespace re-qualify), applied after the base type is
+  resolved. Called from `parse_params` (`annotation.rs`).
 
-Manageability payoff: a new special case is *one table entry at a declared precedence rank* in one
-file, with the definition-suppression counterpart (`typedef.rs`) called out by the same rank — instead
-of "pick one of ten helpers and splice it into the chain at the right spot, then remember to suppress
-the def." The ordering that is currently load-bearing-but-implicit becomes the module's contract, and
-`docs` ledger rows map 1:1 onto precedence ranks.
+Manageability payoff: a new special case is *one entry at a declared precedence rank* in one file,
+with the definition-suppression counterpart (`typedef.rs`) called out by the same rank — instead of
+"pick one of ten helpers and splice it into the chain at the right spot, then remember to suppress the
+def." The ordering that was load-bearing-but-implicit is now the module's documented contract, and the
+ledger rows map 1:1 onto precedence ranks.
 
-#### Item 5 slots in here as rule 7b (the one new faithfulness rule)
+#### Item 5 landed here as ledger rule #10 (the one new faithfulness rule)
 
-Today rule 7 normalises only **named** string aliases (`LPCWSTR` → `PCWSTR`). A **raw** `_In_z_
+Rule 7/9 normalises only **named** string aliases (`LPCWSTR` → `PCWSTR`). A **raw** `_In_z_
 WCHAR const*` with no alias (e.g. `IDWriteFactory::CreateTextFormat(fontFamilyName …, localeName …)`,
-`dwrite.rdl:461`) stays `*const u16`; the reference winmd promoted it to `PCWSTR` from the `_z_`
-(null-terminated) SAL bit. That bit is currently **parsed but discarded** — `apply_sal_string`
-(`annotation.rs`) folds `_In_z_`/`_Out_z_`/`_Inout_z_`/`_*_reads_z_`/`_*_writes_z_` into plain
-`in_param`/`out_param`. The plan:
+`dwrite.rdl:461`) stayed `*const u16`; the reference winmd promoted it to `PCWSTR` from the `_z_`
+(null-terminated) SAL bit, which used to be **parsed but discarded**. Implemented (ledger #10):
 
-1. Add a `null_terminated: bool` to `ParamAnnotation`, set by the `*_z_` SAL variants in
-   `apply_sal_string`.
-2. In `canon_param` (after the SAL const flip), when `null_terminated` is set **and** the base is a
-   raw char pointer, promote by pointee width and direction: `*_ u16` → `PWSTR`/`PCWSTR`,
-   `* i8`/`u8` → `PSTR`/`PCSTR` (const from `_In_`/`_Reserved_`, mut from `_Out_`/`_Inout_`).
+1. `null_terminated: bool` on `ParamAnnotation`, set by the five pure `_z_` SAL variants in
+   `apply_sal_string` (and the COM bare-token scan).
+2. `promote_null_terminated_string` in `param_metadata_type` (after the SAL const flip): when
+   `null_terminated` is set **and** the base is a single-level raw char pointer, promote by pointee
+   width and direction — `*_ u16` → `PWSTR`/`PCWSTR`, `* i8`/`u8` → `PSTR`/`PCSTR`.
 
 **Non-negotiable gate:** promote only on the `_z_` bit, never on pointee width alone.
 `CreateTextLayout(string: *const u16, …)` (`dwrite.rdl:464`) is a **counted** buffer
-(`NativeArrayInfo(CountParamIndex=1)`, non-`z`) and must stay `*const u16`. That contrast is the
-regression fixture this rule needs. Scope note: this fires for parameters only (fields/returns have no
-SAL direction); a raw `WCHAR const*` struct field stays `*const u16`, matching the reference winmd.
+(`NativeArrayInfo(CountParamIndex=1)`, non-`z`) and stays `*const u16` — the
+`crates/tests/libs/clang/input/string_null_terminated.h` fixture pins this contrast. Parameters only
+(fields/returns have no SAL direction); a raw `WCHAR const*` struct field stays `*const u16`.
 
-#### Sequencing and risk
+#### Sequencing and risk *(done)*
 
-Item 5 is a self-contained addition and can land first, either into today's `to_type` chain or as the
-first entry of the new `canon` module. The full fold of rules 1–10 into `canon.rs` is a large,
-zero-diff-intended refactor (the winmd bytes must not change except for item 5's new promotions), so it
-wants the round-trip guards (`test_win32_metadata` golden, `test_clang` fixtures, full `tool_win32`
-re-scrape byte-compare) run before and after. The bindgen `to_const_*` deletion is **gated on item 7**
-and must not precede it.
+Item 5 landed first as a self-contained addition, then the fold of rules 1–10 into `canon.rs`. Both
+were verified with the round-trip guards — `test_win32_metadata` golden, all 62 `test_clang` fixtures,
+and a full `tool_win32` re-scrape byte-compare (the refactor produced a **byte-identical** winmd). The
+bindgen `to_const_*` deletion remains **gated on item 7** (reference-winmd retirement) and must not
+precede it.

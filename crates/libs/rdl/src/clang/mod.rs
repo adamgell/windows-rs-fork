@@ -3,6 +3,8 @@
 use super::*;
 mod cx;
 use cx::*;
+mod canon;
+use canon::*;
 use windows_metadata as metadata;
 mod r#enum;
 use r#enum::*;
