@@ -462,11 +462,29 @@ landed.
   to `NativeArrayInfo` (function / COM-method params are covered via the SAL shim).
   Metadata-parity only — bindgen consumes `NativeArrayInfo`/`MemorySize` on params,
   never struct fields, so this has no bindings impact today.
-- **Callback SAL/MIDL annotations** (`clang/callback.rs`) — still skipped. Callback
-  params carry no `In`/`Out`/`NativeArrayInfo`/`MemorySize` and unnamed params are named
-  `param_{i}` (functions use `param{idx}` via the shared `parse_params`). Metadata-parity
-  only — bindgen doesn't consume SAL on callback params — and aligning param naming would
-  churn winmd param names, so it is deferred.
+- **Callback SAL/MIDL annotations** (`clang/callback.rs`) — still skipped, and this is a
+  genuine fidelity gap, *not* parity-only. The scraper builds callback params from
+  `fn_type.arg_type(i).to_type()` with `ParamAnnotation::default()`, so they carry no
+  `In`/`Out`/`NativeArrayInfo`/`MemorySize`, skip the `param_metadata_type` overlay (string
+  const-ness / `ComOutPtr` promotion), and unnamed params are named `param_{i}` (functions
+  use `param{idx}`). The reader/writer already support callback param SAL — `encode_params`
+  is shared with functions — so the gap is scraper-side only. Fixing it means routing callback
+  params through the shared `parse_params` (passing the base function-type decl for two-level
+  typedefs, as the name/convention paths already do). **This changes delegate bindings, not
+  just the winmd:** `cpp_delegate.rs::write_param` consumes `param.is_input()` /
+  `param.deref()` / const-ness, so added `Out` flags flip params to `OutRef`/`Ref` and string
+  promotion flips `PWSTR`→`PCWSTR`. Deferred pending a churn assessment (param-name renames +
+  the delegate binding changes across the corpus).
+- **Universal SAL/MIDL — gap audit.** `parse_params` (full SAL + MIDL fallback via
+  `scan_method_param_annotations`) is wired into `fn.rs` (functions) and `interface.rs` (COM
+  methods) only. Remaining bypasses: (1) **callback params** — see above, the highest-value
+  gap since it reaches delegate bindings; (2) **struct fields** — `_Field_size_` /
+  `_Field_size_bytes_` are not mapped to `NativeArrayInfo`/`MemorySize` (parity-only: bindgen
+  never consumes field array-sizing); (3) **callback return attributes** — the reader calls
+  `encode_return_attrs` for callbacks but the scraper never populates them (no `retval`
+  detection on callbacks). Routing callbacks through `parse_params` closes the largest gap;
+  the other two are lower priority. Worth doing as one "universal SAL" pass so every
+  param-bearing surface shares one code path.
 - ~~**Callback calling convention**~~ — *done.* `clang/callback.rs` now recovers an
   explicit `__cdecl`/`__fastcall` convention from the declaration's source tokens
   (`detect_callback_calling_convention` in `fn.rs`, mirroring the function path; clang
@@ -480,6 +498,17 @@ landed.
   `rpcdcep.rdl`, plus `t2embapi`/`winldap`) from `extern fn` to `extern "C" fn`; no fastcall
   callbacks exist in the corpus. Verified against the SDK headers; zero downstream bindings
   diff (none of these are referenced by the minimal-binding crates).
+  - **In-practice `windows-bindgen` behaviour (tested).** Verified end-to-end via the
+    `test_bindgen` `callback` fixture (its `expected/*.rs` is compiled as a module, so this
+    is a real compile test): an `extern "C"` callback emits
+    `Option<unsafe extern "C" fn(...)>` and **compiles on stable Rust**. An `extern "fastcall"`
+    callback, however, is *silently downgraded* to `extern "system"` by
+    `cpp_delegate.rs` (`CallingConvention::FastCall(5)` → `"system"`), because Rust's
+    `extern "fastcall"` function-pointer ABI is nightly-only (`feature(abi_fastcall)`). So the
+    winmd can faithfully record `FastCall`, but bindgen cannot project it faithfully today —
+    it becomes `system`. Moot for the current corpus (zero fastcall callbacks), but if one
+    ever appears the projection is lossy and would need a policy decision (emit the nightly
+    ABI, keep the `system` downgrade, or drop the callback).
 - **COM-method calling conventions** — *resolved as a non-issue.* No metadata
   representation exists or is needed: bindgen hard-codes `unsafe extern "system"` for
   every COM interface method (`cpp_interface.rs`/`interface.rs`), because the COM ABI is
