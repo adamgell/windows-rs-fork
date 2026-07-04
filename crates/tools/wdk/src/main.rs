@@ -67,10 +67,16 @@ const CLANG_ARGS: &[&str] = &[
     "-DNTDDI_VERSION=0x0A000010",
 ];
 
-/// The translation unit. `ntifs.h` is included *before* `wdm.h`: it defines
+/// The WDK source headers, in include order. `ntifs.h` comes *before* `wdm.h`: it defines
 /// `_NTIFS_INCLUDED_` and the `PEPROCESS`/`PETHREAD` opaque typedefs first, so including it
 /// second would collide with `wdm.h`'s own forward declarations of the same names.
-const SOURCE: &str = "#include <ntifs.h>\n#include <wdm.h>";
+///
+/// This list drives both the translation unit (the `#include` order) and the emission
+/// filter. The filter is load-bearing: the scraper only walks cursors from the main input
+/// (the synthetic `#include` prelude) or from a *filtered* header, so a symbol declared in a
+/// header not listed here is never reached — even with the allowlist. Add a header here (not
+/// just to `SYMBOLS`) when carving out a symbol it declares.
+const SOURCE_HEADERS: &[&str] = &["ntifs.h", "wdm.h"];
 
 fn main() {
     let time = std::time::Instant::now();
@@ -88,14 +94,18 @@ fn main() {
     }
 
     let mut clang = clang();
+    let source: String = SOURCE_HEADERS
+        .iter()
+        .map(|h| format!("#include <{h}>\n"))
+        .collect();
     clang
         .args(CLANG_ARGS)
         .args(include_args.iter().map(String::as_str))
-        .input_str(SOURCE)
+        .input_str(&source)
         .input(WIN32_WINMD)
         .namespace(NAMESPACE)
         .library(LIBRARY)
-        .filter("wdm.h")
+        .filters(SOURCE_HEADERS.iter().copied())
         .symbols(SYMBOLS.iter().copied())
         .output(RDL);
 

@@ -144,6 +144,16 @@ impl<'a> Parser<'a> {
         // deduplicated against the reference winmd, so a handful of symbols can be
         // carved out of an enormous header without emitting its whole surface. Gated
         // on a non-empty allowlist, so the default corpus scrape is unaffected.
+        //
+        // Closure limitation: `pending_typedefs` schedules only *typedef'd* and
+        // *callback* dependencies (see `cx.rs`'s `CXType_Typedef` arm and the drain in
+        // `process_tu`), not bare `struct`/`enum` *tag* references. A closure that
+        // reaches a record/enum type which is neither in the reference winmd nor named
+        // through a typedef would leave a dangling reference — but that fails loudly at
+        // the `reader()` compile step (`validate_use_declarations`), never silently. For
+        // the current allowlist (`RtlGetVersion`, whose closure is entirely Win32) this
+        // does not arise; extend the drain, or add the type to the reference, before
+        // carving out a symbol whose closure needs a WDK-only record/enum.
         if !self.symbols.is_empty() {
             match child.kind() {
                 CXCursor_FunctionDecl if !child.is_definition() => {

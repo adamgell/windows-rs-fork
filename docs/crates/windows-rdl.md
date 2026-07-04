@@ -1937,6 +1937,26 @@ and the diff shows exactly what moved. **Local regen:** restore the packages
 `dotnet restore` produces) or the `packages.config` flat layout (`<Id>.<Version>/`, what CI's `nuget
 restore -PackagesDirectory` produces), so both reproduce byte-for-byte.
 
+**Dependency loading — manual restore today, auto-fetch tomorrow (the `windows-reactor-setup`
+pattern).** The pinned packages above are *dependencies the scraper tools consume*, but nothing fetches
+them automatically: `tool_win32` and `tool_wdk` resolve headers/libs from the NuGet global cache
+(`%USERPROFILE%\.nuget\packages`, via `pinned_package`) and **panic with a `nuget restore` instruction**
+when a package is absent. That is a manual step and an implicit tool dependency — the developer needs
+`nuget.exe` or `dotnet` on `PATH` before a fresh clone can regenerate the corpus. `windows-reactor-setup`
+solves the same "acquire a pinned NuGet package on this machine" problem *without* either: its build
+helper (`crates/libs/reactor-setup/src/lib.rs`) downloads the `.nupkg` straight from the NuGet v2 flat
+API (`https://www.nuget.org/api/v2/package/{name}/{version}`) with `%SystemRoot%\System32\curl.exe`, then
+unpacks it with `%SystemRoot%\System32\tar.exe` — both ship in Windows 10+ — into a `%LOCALAPPDATA%`
+cache (`stage_pkg`/`dl_nupkg`/`extract_tar`), reusing an already-extracted copy so it is idempotent and
+offline-friendly after the first run. **Obvious improvement:** teach `pinned_package` to fall back to the
+same curl-`.nupkg`→tar-extract-into-`.nuget\packages` flow (a `.nupkg` *is* a zip; `tar.exe` reads it)
+before panicking, so `cargo run -p tool_win32` / `tool_wdk` self-bootstraps from a bare checkout with no
+`nuget.exe`, no `dotnet`, and no Visual Studio — exactly the zero-external-tooling story
+`windows-reactor-setup` already delivers. The flat-cache layout it would write
+(`<Id>.<Version>/`) is one `pinned_package` already accepts, so this is additive and changes no committed
+output. (CI keeps its explicit `nuget restore` step regardless — the auto-fetch is a developer-ergonomics
+fallback, not a replacement for the reproducibility pin.)
+
 **Scrape performance — union-batched macro evaluation.** Profiling the full `windows.h`-closure
 scrape showed the libclang *parse* is cheap (~0.7 s for the whole closure); the wall time was
 dominated (~85%) by the macro **second pass**. The scraper cannot fold complex `#define`s (`(A|B)`,
