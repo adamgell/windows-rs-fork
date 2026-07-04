@@ -169,10 +169,12 @@ C/C++ header. Two in-repo tools show both shapes:
 - **`tool_reactor`** hand-authors the small set of COM interfaces and bootstrap
   functions that the WinUI/WinAppSDK metadata omits in
   `crates/tools/reactor/src/extras.rdl`, compiles it with `reader()` alongside
-  `Windows.Win32.winmd` into `extras.winmd`, and feeds that to
-  `windows_bindgen::bindgen` together with the standard metadata to generate the
+  the in-house `metadata/windows.win32.winmd` into `extras.winmd`, and feeds that
+  to `windows_bindgen::bindgen` together with the standard metadata to generate the
   [`windows-reactor`](windows-reactor.md) bindings.
-  (`crates/tools/reactor/src/main.rs`.)
+  (`crates/tools/reactor/src/main.rs`.) `PACKAGE_VERSION` (from `appmodel.h`, not
+  in the in-house corpus) is authored directly in `extras.rdl`; the reactor filter
+  files (`base.txt`/`test.txt`) use the flat `Windows::Win32::<Name>` namespace.
 
 In both cases the `reader` is given the standard metadata as an additional input
 so that references from the authored RDL (Win32 handles, `IUnknown`, structs,
@@ -216,10 +218,29 @@ which the winmd is built. This section documents that pipeline and the small,
 explicitly-tracked set of places where the scrape deviates from a literal reading
 of the headers.
 
-The migration is essentially complete: every hand-authored library crate that
-needs Win32 metadata is on the in-house winmd. What remains is tracked under
-[Outstanding work](#outstanding-work); the published monolithic `windows` /
-`windows-sys` crates deliberately stay on the reference winmd as frozen legacy.
+The migration is complete for every maintained crate. Every hand-authored library
+crate that needs Win32 metadata — including `windows-reactor` — is on the in-house
+winmd (see the [migration scoreboard](#migration-scoreboard) below). The only
+remaining consumers of the reference winmd are the frozen monolithic `windows` /
+`windows-sys` crates and the intentional parity probes.
+
+#### Migration scoreboard
+
+The strategic goal is to quarantine the reference win32metadata winmd so nothing
+*maintained* consumes it — leaving it bundled solely to serve the frozen monoliths
+and to back the parity probes. **That goal is now met.** Current consumers of
+`crates/libs/bindgen/default/Windows.Win32.winmd`:
+
+| Consumer | Status |
+| --- | --- |
+| 13 minimal-binding crates (`core`, `result`, `strings`, `numerics`, `collections`, `reference`, `time`, `registry`, `services`, `version`, `threading`, `window`, `canvas`, `animation`) + `webview` | ✅ on in-house winmd |
+| `tool_reactor` (`windows-reactor` bindings) | ✅ on in-house winmd |
+| `tool_package` → monolithic `windows` / `windows-sys` | ⏹ frozen legacy (stays on reference; see [Frozen](#frozen-not-planned)) |
+| parity/coverage/delegate/arch probes in `test_metadata` | ✅ intentional (compares in-house *vs* reference) |
+| helper tools `tool_features`, `rdl_roundtrip` | ⏹ serve the frozen monoliths / parity checks |
+
+No *maintained* crate resolves against the reference winmd; only the frozen
+monoliths and the deliberate parity probes still reference it.
 
 ### Design principle: faithful, source-expressed metadata
 
@@ -548,6 +569,20 @@ landed.
   the "on-demand toolchain provisioning" study are the same thing.)
 
 ### Strategic
+- ~~**Finish the reference-winmd quarantine — migrate `tool_reactor`.**~~ — *done.*
+  `tool_reactor` was the last *live* consumer of the reference winmd. Its
+  `extras.winmd` build and both bindgen invocations (reactor + selftest) now resolve
+  against `metadata/windows.win32.winmd` + `Windows.winmd` explicitly (the `default`
+  bundle — which carries the reference winmd — is no longer used). `PACKAGE_VERSION`
+  (`appmodel.h`, absent from the in-house corpus) is authored in `extras.rdl` as a
+  packed union matching its SDK layout; the reactor filters were flattened to the
+  `Windows::Win32::<Name>` namespace. Regenerating produced a faithful bindings diff
+  — the in-house winmd drops win32metadata's synthesized flag-enum typedefs
+  (`MONITOR_FROM_FLAGS`/`SET_WINDOW_POS_FLAGS`/`SYSTEM_METRICS_INDEX` → plain `u32`/`i32`)
+  and names `MONITORINFOEXW`'s C++ base field `Base` (not `monitorInfo`); three
+  hand-written sites were updated to match (`host.rs`, `pointer_input.rs`). All
+  reactor unit tests + 125 selftest fixtures pass. No maintained crate resolves
+  against the reference winmd now.
 - **IDL as the COM source of truth** — parse `.idl` (or `midl` output) directly for
   COM to recover the pointer-shape attributes the headers don't express as SAL
   (`[unique]`/`[length_is]`/`[iid_is]`), keeping the header path for flat C APIs.
