@@ -386,7 +386,7 @@ no cutover — it never depended on win32metadata in the first place.
 
 **Ported (build under `-D warnings`, tests pass):** `windows-strings`, `windows-result`,
 `windows-registry`, `windows-services`, `windows-threading`, `windows-canvas`, `windows-animation`,
-`windows-core`, `windows-window`, and `windows-future` (its `--sys` impl bindings). Each diff is the same faithful-vs-curated
+`windows-core`, `windows-window`, `windows-metadata`, and `windows-future` (its `--sys` impl bindings). Each diff is the same faithful-vs-curated
 shape: flag-enum newtypes collapse to `u32` (`HEAP_FLAGS`, `REG_SAM_FLAGS`→`REGSAM`,
 `FORMAT_MESSAGE_OPTIONS`, `LOAD_LIBRARY_FLAGS`, `REG_VALUE_TYPE`, …), `WIN32_ERROR`/`RPC_STATUS`
 consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REGSAM`/
@@ -394,9 +394,13 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
 (`LPVOID`/`PVOID`) collapse to a bare `*mut c_void`, and opaque handles keep their real
 `*mut _TAG` shape. All ABI-identical. `windows-services` needed a one-line hand-code edit
 (`service_main`'s ignored `_args: *mut PWSTR` → `*mut LPWSTR`, the faithful spelling).
+`windows-metadata`'s PE-header consts (`IMAGE_*`) similarly lose their curated newtype aliases
+(`IMAGE_FILE_MACHINE`/`IMAGE_DLL_CHARACTERISTICS`→ plain `u16`, and the `#define` values become
+`u32`), so its hand-written PE reader/writer gained `as u16` casts where it composes those
+constants into the `u16` header fields — plus the CLR `ELEMENT_TYPE_*` split-out described in
+item 6.
 
-**Cutover blockers — all RESOLVED (each tracked with its resolution below). `windows-metadata`
-stays on the reference winmd by design (item 6). In rough priority order:**
+**Cutover blockers — all RESOLVED (each tracked with its resolution below). In rough priority order:**
 
 1. **COM `[out, retval]` / `com_out_ptr` ergonomics — RESOLVED.** win32metadata tags COM out-params so
    bindgen projects the ergonomic `Resolve<T>() -> Result<T>` form; the faithful scrape originally
@@ -473,9 +477,19 @@ stays on the reference winmd by design (item 6). In rough priority order:**
    `PSTR`), which bindgen projects as `PCWSTR(32512 as _)`. Guarded by `test_clang const_makeintresource`.
    With this plus the calling-convention fix (`DefWindowProcW` → `system`, commit `calling`),
    `windows-window` is fully cut over and builds under `-D warnings`.
-6. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
-   design — `windows-metadata` reads its own winmd and these are CLR internals, so this filter is
-   expected to stay on the reference winmd indefinitely.
+6. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocked `windows-metadata`'s own bindings) — RESOLVED.** The
+   CLR signature element-type codes (`CorElementType`, `ELEMENT_TYPE_VOID` … `ELEMENT_TYPE_CMOD_OPT`)
+   live in `corhdr.h`, which ships with the **.NET SDK, not the Windows SDK**, so the Win32 header
+   traverse cannot reach them. They are a frozen part of the ECMA-335 metadata ABI, so rather than
+   scrape an out-of-corpus header they are now **hand-authored** in `crates/libs/metadata/src/clr.rs`
+   (28 consts + the `CorElementType = u8` typedef) and dropped from `metadata.txt`'s filter. The PE
+   `IMAGE_*` half was already faithfully in the in-house winmd (`winnt.rdl`), so `metadata.txt` now
+   points `--in metadata/windows.win32.winmd` and `windows-metadata` is fully cut over — the last
+   library crate off the reference winmd. (The IMAGE_* newtype-alias collapse required the `as u16`
+   PE-reader/writer casts noted in the Ported list; the crate-level `#![expect(non_camel_case_types)]`
+   was dropped because the collapsed aliases were its only trigger.) **The reference
+   `Windows.Win32.winmd` now has exactly one remaining consumer: `tool_package` — see the dedicated
+   future-work item below.**
 7. **D2D/DXGI math types → `windows-numerics`.** win32metadata editorially retypes the D2D geometric
    primitives to `Windows.Foundation.Numerics`: `D2D_POINT_2F`→`Vector2`, `D2D_MATRIX_3X2_F`→`Matrix3x2`,
    `D2D_MATRIX_4X4_F`/`D3DMATRIX`→`Matrix4x4`, `D2D_VECTOR_4F`→`Vector4`, so `D2D1_BEZIER_SEGMENT.point1`
@@ -3089,3 +3103,69 @@ Sketch:
 The goal is purely developer-experience / reproducibility: make `cargo run -p tool_win32`
 self-provisioning and version-pinned, matching the ergonomics `reactor-setup` already gives
 the UI crates.
+
+### Investigation backlog — consolidating canon in `windows-rdl`
+
+An ordered list of open investigations, most tied to the maintainer's direction that once the
+in-house `metadata/win32` RDL and `windows.win32.winmd` are the canonical Windows-API foundation,
+every faithful→ergonomic decision should live in **one canonicalization surface (the RDL / winmd)**
+with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each of these is a
+"look into" item, not yet a committed design:
+
+1. **CLR `ELEMENT_TYPE_*` (`corhdr.h`) — DONE (see cutover blocker item 6).** `corhdr.h` ships with
+   the .NET SDK (not the Windows SDK), so it is out of the Win32 scrape corpus. Resolved by
+   hand-authoring the 28 frozen ECMA-335 element-type consts in `crates/libs/metadata/src/clr.rs`;
+   the PE `IMAGE_*` half was already in the in-house winmd, so `metadata.txt` cut `--in` over to
+   `metadata/windows.win32.winmd`. `windows-metadata` is now the last **library** crate off the
+   reference winmd. Remaining reference-winmd consumer: `tool_package` (item 7 below).
+
+2. **Consolidate faithful→ergonomic remaps into one canon surface in `windows-rdl`.** The
+   faithfulness fixes (`DWORD`→`u32`, `FLOAT`→`f32/f64`, `LPVOID`→`*mut c_void`, string-alias
+   normalisation) live in RDL, while ergonomic projections (D2D→`windows-numerics`, `PWSTR`↔`PCWSTR`
+   const-flip) live in bindgen. The split is drawn by *who else owns the rule* (the published
+   `windows` crate still needs bindgen's copy for the reference winmd), not by a deep semantic
+   difference. Investigate the eventual single declared remap surface in RDL/winmd, so new special
+   cases are added there rather than scattered across two layers.
+
+3. **`windows-numerics` remap not applied to the in-house winmd (canvas bindings still show
+   `D2D1_MATRIX_3X2_F`/`D2D1_MATRIX_4X4_F`).** `crates/libs/canvas/src/bindings.rs` still emits the
+   raw D2D matrix structs where the reference-generated `windows` crate projects
+   `Matrix3x2`/`Matrix4x4` via `Type::remap()`. Item 7 claims the remap was generalised to the flat
+   `Windows.Win32*` namespace, but the matrix types evidently do not fire for canvas — investigate
+   why (name/namespace key mismatch? the matrix entries vs the point/vector entries?) and either fix
+   the projection or move the substitution into RDL per item 2.
+
+4. **Audit remaining `windows-bindgen` patch-ups that belong in `windows-rdl`.** Beyond numerics and
+   the `PWSTR`↔`PCWSTR` const-flip (item 7 follow-up), enumerate every place bindgen rewrites a
+   faithful metadata type at generation time (`Type::remap`, `to_const_type`/`to_const_ptr`, handle
+   ergonomics, …) and classify each as "faithfulness fix that should move to RDL once the reference
+   winmd is retired" vs "genuine projection that stays in bindgen".
+
+5. **String-type canonical fixups — patch up completely in RDL.** The string-alias normalisation
+   (`LPCWSTR`→`PCWSTR`, ledger #9) already runs in RDL, but ergonomic string *parameter* projection
+   is incomplete: e.g. `IDWriteFactory::CreateTextFormat`'s first parameter was `PCWSTR` under the
+   reference winmd and is now a bare `*const u16` under the in-house winmd, forcing canvas's
+   hand-written wrapper to pass raw pointers instead of `PCWSTR(...)`. Investigate baking the full
+   `PWSTR`/`PCWSTR` string-pointer projection into RDL so consumers see the ergonomic wrapper types
+   directly, and bindgen no longer needs the const-flip (ties into items 2 and 4).
+
+6. **Auto-dependency provisioning à la `windows-reactor-setup`.** `windows-reactor-setup` stages
+   pinned WinUI/WebView2 runtimes on demand (`dl_nupkg`/`stage_pkg`) with no global install.
+   Investigate applying the same self-provisioning model more broadly — both for `tool_win32`'s
+   own toolchain (libclang + SDK headers, see the toolchain-provisioning study above) and for other
+   crates that today assume a system-installed dependency — so a clean checkout builds and
+   regenerates without manual environment setup.
+
+7. **`tool_package` — the last consumer of the reference `Windows.Win32.winmd` (tackle soon, after
+   item 5).** With `windows-metadata` cut over, the only remaining user of the reference
+   `crates/libs/bindgen/default/Windows.Win32.winmd` is `tool_package`: its `sys.txt` and
+   `windows.txt` filters generate the published `windows` / `windows-sys` crates with `--in default`,
+   which embeds the three bundled winmds (`Windows.winmd` + `Windows.Win32.winmd` + `Windows.Wdk.winmd`,
+   see `bindgen/src/lib.rs` `expand_input`). Migrating those two filters to the in-house
+   `metadata/windows.win32.winmd` (keeping the WinRT `Windows.winmd`) would retire the win32metadata
+   `Windows.Win32.winmd` entirely — the migration endgame — leaving `windows-bindgen`'s bundled
+   `default/` as just the WinRT reference plus the in-house Win32/WDK winmds. This is the largest
+   single diff (the whole published surface) so it wants the canon consolidation (items 2–5, especially
+   the item-5 string projection) landed first, so the published `windows` crate does not regress its
+   `PCWSTR`/numerics ergonomics. Related cleanup: `bindgen/src/libraries.rs` and the `--in default`
+   bundle machinery also read the reference winmd and should be revisited in the same pass.

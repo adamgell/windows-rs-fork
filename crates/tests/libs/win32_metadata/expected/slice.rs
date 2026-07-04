@@ -356,8 +356,6 @@ pub const HKEY_LOCAL_MACHINE: HKEY = -2147483646 as _;
 pub type HWND = *mut core::ffi::c_void;
 pub const INVALID_HANDLE_VALUE: HANDLE = -1 as _;
 pub type LPARAM = isize;
-pub type LPCSTR = *const i8;
-pub type LPWSTR = *mut u16;
 pub type LRESULT = isize;
 #[repr(C, align(16))]
 #[derive(Clone, Copy, Default)]
@@ -409,6 +407,7 @@ pub struct POINT {
     pub x: i32,
     pub y: i32,
 }
+pub type PWSTR = *mut u16;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct RECT {
@@ -443,7 +442,7 @@ impl Default for STRRET {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union STRRET_0 {
-    pub pOleStr: LPWSTR,
+    pub pOleStr: PWSTR,
     pub uOffset: u32,
     pub cStr: [i8; 260],
 }
@@ -464,8 +463,8 @@ pub struct WNDCLASSEXA {
     pub hIcon: HICON,
     pub hCursor: HCURSOR,
     pub hbrBackground: HBRUSH,
-    pub lpszMenuName: LPCSTR,
-    pub lpszClassName: LPCSTR,
+    pub lpszMenuName: PCSTR,
+    pub lpszClassName: PCSTR,
     pub hIconSm: HICON,
 }
 impl Default for WNDCLASSEXA {
