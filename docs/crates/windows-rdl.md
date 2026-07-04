@@ -1259,6 +1259,21 @@ unchanged. The probe surfaced three concrete parser gaps, all fixed with test co
   (with their parameter list stripped) and the detector walks back across the macro's
   argument list to resolve the real convention (`__stdcall` → `"system"`). Fixture:
   `calling_convention` (`StdapiFunc`, `StdapiTypedFunc`).
+- **`__declspec`-prefixed export macros** — an export macro whose replacement list
+  leads with a storage-class specifier before the convention token
+  (`#define DWRITE_EXPORT __declspec(dllimport) WINAPI`,
+  `#define CERTBCLI_API __declspec(dllimport) __stdcall`) tokenises to *five* tokens
+  (`__declspec ( dllimport ) WINAPI`), overflowing `collect_macro_defs`'s small-macro
+  length gate (`body.len() <= 4`). The macro was dropped from the table, so
+  `resolve_convention` could not see its `WINAPI`/`__stdcall`, and the function fell back
+  to its `EXTERN_C` linkage — mis-typed `extern "C"` (`__cdecl`). On x86 that is a real
+  bug: calling a `__stdcall` export through a `__cdecl` signature mismatches who cleans the
+  stack, corrupting it (invisible on x64, where the conventions coincide; on `i686` it
+  surfaced as a `STATUS_ACCESS_VIOLATION` crash at process teardown in `test_canvas`).
+  `collect_macro_defs` now strips `__declspec( ... )` runs from the body before the gate, so
+  the convention token survives (`DWriteCreateFactory`, the 17 `certadm.dll` `CertSrv*`
+  exports → `extern "system"`, matching their own `FN*` typedefs). Fixture:
+  `calling_convention` (`ExportMacroFunc`).
 - **Junk sentinel constants** — empty include-guard macros (`#define DPI_ENUMS_DECLARED`)
   and other non-integer macros were error-recovered to `0` by the synthetic-enum
   evaluator and leaked as `const X = 0`. The evaluator now reads clang diagnostics

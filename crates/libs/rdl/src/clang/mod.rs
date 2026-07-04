@@ -2044,12 +2044,53 @@ fn collect_macro_defs(tu: &TranslationUnit) -> HashMap<String, Vec<String>> {
             }
         }
 
+        // A storage-class specifier such as `__declspec(dllimport)` may prefix an
+        // export macro's replacement list (e.g. DWrite's
+        // `#define DWRITE_EXPORT __declspec(dllimport) WINAPI`). It is irrelevant to
+        // the calling convention but would otherwise push the body past the
+        // small-macro length gate below, dropping the macro — and with it the
+        // `WINAPI` token — from the table, so `DWriteCreateFactory` would fall back
+        // to its `EXTERN_C` linkage and be mis-typed `extern "C"` instead of the
+        // `extern "system"` (`__stdcall`) it really is. That mismatch corrupts the
+        // stack on the x86 `__stdcall`/`__cdecl` ABI split.
+        strip_declspec(&mut body);
+
         if !body.is_empty() && body.len() <= 4 {
             defs.insert(name, body);
         }
     }
 
     defs
+}
+
+/// Remove `__declspec( ... )` runs from a macro replacement list, leaving only the
+/// tokens that matter for calling-convention detection.
+fn strip_declspec(body: &mut Vec<String>) {
+    let mut i = 0;
+    while i < body.len() {
+        if body[i] == "__declspec" && body.get(i + 1).map(String::as_str) == Some("(") {
+            let mut depth = 0usize;
+            let mut end = None;
+            for (idx, token) in body.iter().enumerate().skip(i + 1) {
+                match token.as_str() {
+                    "(" => depth += 1,
+                    ")" => {
+                        depth -= 1;
+                        if depth == 0 {
+                            end = Some(idx);
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            if let Some(end) = end {
+                body.drain(i..=end);
+                continue;
+            }
+        }
+        i += 1;
+    }
 }
 
 fn matches_filter(file: &str, filter: &str) -> bool {

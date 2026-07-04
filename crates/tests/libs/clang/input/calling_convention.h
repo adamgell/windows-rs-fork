@@ -14,10 +14,19 @@
 #define STDAPI EXTERN_C HRESULT STDAPICALLTYPE
 #define STDAPI_(type) EXTERN_C type STDAPICALLTYPE
 
+// An export macro whose replacement list carries a `__declspec(dllimport)`
+// storage-class specifier ahead of the convention token, mirroring DWrite's
+// `#define DWRITE_EXPORT __declspec(dllimport) WINAPI`. The `__declspec(...)` is
+// stripped before the small-macro length gate so the `WINAPI` convention survives.
+#define DWRITE_EXPORT __declspec(dllimport) WINAPI
+
 typedef long HRESULT;
 
 // STDAPI -> extern "system", returning HRESULT.
 STDAPI StdapiFunc(int a);
+
+// EXTERN_C ... DWRITE_EXPORT (__declspec(dllimport) WINAPI) -> extern "system".
+EXTERN_C HRESULT DWRITE_EXPORT ExportMacroFunc(int a);
 
 // STDAPI_(type) -> extern "system", returning the macro-argument type.
 STDAPI_(int) StdapiTypedFunc(int a);
