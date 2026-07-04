@@ -13,9 +13,9 @@ pub const D2D1_ALPHA_MODE_PREMULTIPLIED: D2D1_ALPHA_MODE = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_BEZIER_SEGMENT {
-    pub point1: D2D1_POINT_2F,
-    pub point2: D2D1_POINT_2F,
-    pub point3: D2D1_POINT_2F,
+    pub point1: windows_numerics::Vector2,
+    pub point2: windows_numerics::Vector2,
+    pub point3: windows_numerics::Vector2,
 }
 pub type D2D1_BITMAP_OPTIONS = u32;
 pub const D2D1_BITMAP_OPTIONS_CANNOT_DRAW: D2D1_BITMAP_OPTIONS = 2;
@@ -33,14 +33,13 @@ pub struct D2D1_BITMAP_PROPERTIES1 {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_BRUSH_PROPERTIES {
     pub opacity: f32,
-    pub transform: D2D1_MATRIX_3X2_F,
+    pub transform: windows_numerics::Matrix3x2,
 }
 pub type D2D1_CAP_STYLE = i32;
 pub const D2D1_CAP_STYLE_FLAT: D2D1_CAP_STYLE = 0;
 pub const D2D1_CAP_STYLE_ROUND: D2D1_CAP_STYLE = 2;
 pub const D2D1_CAP_STYLE_SQUARE: D2D1_CAP_STYLE = 1;
 pub const D2D1_CAP_STYLE_TRIANGLE: D2D1_CAP_STYLE = 3;
-pub type D2D1_COLOR_F = D2D_COLOR_F;
 pub type D2D1_COMPOSITE_MODE = i32;
 pub type D2D1_DASH_STYLE = i32;
 pub const D2D1_DASH_STYLE_DASH: D2D1_DASH_STYLE = 1;
@@ -55,7 +54,7 @@ pub const D2D1_DRAW_TEXT_OPTIONS_NONE: D2D1_DRAW_TEXT_OPTIONS = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_ELLIPSE {
-    pub point: D2D1_POINT_2F,
+    pub point: windows_numerics::Vector2,
     pub radiusX: f32,
     pub radiusY: f32,
 }
@@ -80,47 +79,41 @@ pub const D2D1_GAMMA_2_2: D2D1_GAMMA = 0;
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_GRADIENT_STOP {
     pub position: f32,
-    pub color: D2D1_COLOR_F,
+    pub color: D2D_COLOR_F,
 }
 pub type D2D1_INTERPOLATION_MODE = i32;
 pub const D2D1_INTERPOLATION_MODE_LINEAR: D2D1_INTERPOLATION_MODE = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES {
-    pub startPoint: D2D1_POINT_2F,
-    pub endPoint: D2D1_POINT_2F,
+    pub startPoint: windows_numerics::Vector2,
+    pub endPoint: windows_numerics::Vector2,
 }
 pub type D2D1_LINE_JOIN = i32;
 pub const D2D1_LINE_JOIN_BEVEL: D2D1_LINE_JOIN = 1;
 pub const D2D1_LINE_JOIN_MITER: D2D1_LINE_JOIN = 0;
 pub const D2D1_LINE_JOIN_ROUND: D2D1_LINE_JOIN = 2;
-pub type D2D1_MATRIX_3X2_F = windows_numerics::Matrix3x2;
-pub type D2D1_MATRIX_4X4_F = windows_numerics::Matrix4x4;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_PIXEL_FORMAT {
     pub format: DXGI_FORMAT,
     pub alphaMode: D2D1_ALPHA_MODE,
 }
-pub type D2D1_POINT_2F = windows_numerics::Vector2;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES {
-    pub center: D2D1_POINT_2F,
-    pub gradientOriginOffset: D2D1_POINT_2F,
+    pub center: windows_numerics::Vector2,
+    pub gradientOriginOffset: windows_numerics::Vector2,
     pub radiusX: f32,
     pub radiusY: f32,
 }
-pub type D2D1_RECT_F = D2D_RECT_F;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_ROUNDED_RECT {
-    pub rect: D2D1_RECT_F,
+    pub rect: D2D_RECT_F,
     pub radiusX: f32,
     pub radiusY: f32,
 }
-pub type D2D1_SIZE_F = D2D_SIZE_F;
-pub type D2D1_SIZE_U = D2D_SIZE_U;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct D2D1_STROKE_STYLE_PROPERTIES1 {
@@ -279,7 +272,7 @@ windows_core::imp::interface_hierarchy!(
     ID2D1Image
 );
 impl ID2D1Bitmap {
-    pub(crate) unsafe fn GetSize(&self) -> D2D1_SIZE_F {
+    pub(crate) unsafe fn GetSize(&self) -> D2D_SIZE_F {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).GetSize)(
@@ -293,7 +286,7 @@ impl ID2D1Bitmap {
 #[repr(C)]
 pub struct ID2D1Bitmap_Vtbl {
     pub base__: ID2D1Image_Vtbl,
-    pub GetSize: unsafe extern "system" fn(*mut core::ffi::c_void, *mut D2D1_SIZE_F),
+    pub GetSize: unsafe extern "system" fn(*mut core::ffi::c_void, *mut D2D_SIZE_F),
     GetPixelSize: usize,
     GetPixelFormat: usize,
     GetDpi: usize,
@@ -433,7 +426,7 @@ windows_core::imp::interface_hierarchy!(
 impl ID2D1DeviceContext {
     pub(crate) unsafe fn CreateBitmap(
         &self,
-        size: D2D1_SIZE_U,
+        size: D2D_SIZE_U,
         sourcedata: Option<*const core::ffi::c_void>,
         pitch: u32,
         bitmapproperties: *const D2D1_BITMAP_PROPERTIES1,
@@ -527,8 +520,8 @@ impl ID2D1DeviceContext {
     pub(crate) unsafe fn DrawImage<P0>(
         &self,
         image: P0,
-        targetoffset: Option<*const D2D1_POINT_2F>,
-        imagerectangle: Option<*const D2D1_RECT_F>,
+        targetoffset: Option<*const windows_numerics::Vector2>,
+        imagerectangle: Option<*const D2D_RECT_F>,
         interpolationmode: D2D1_INTERPOLATION_MODE,
         compositemode: D2D1_COMPOSITE_MODE,
     ) where
@@ -548,11 +541,11 @@ impl ID2D1DeviceContext {
     pub(crate) unsafe fn DrawBitmap<P0>(
         &self,
         bitmap: P0,
-        destinationrectangle: Option<*const D2D1_RECT_F>,
+        destinationrectangle: Option<*const D2D_RECT_F>,
         opacity: f32,
         interpolationmode: D2D1_INTERPOLATION_MODE,
-        sourcerectangle: Option<*const D2D1_RECT_F>,
-        perspectivetransform: Option<*const D2D1_MATRIX_4X4_F>,
+        sourcerectangle: Option<*const D2D_RECT_F>,
+        perspectivetransform: Option<*const windows_numerics::Matrix4x4>,
     ) where
         P0: windows_core::Param<ID2D1Bitmap>,
     {
@@ -574,7 +567,7 @@ pub struct ID2D1DeviceContext_Vtbl {
     pub base__: ID2D1RenderTarget_Vtbl,
     pub CreateBitmap: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        D2D1_SIZE_U,
+        D2D_SIZE_U,
         *const core::ffi::c_void,
         u32,
         *const D2D1_BITMAP_PROPERTIES1,
@@ -622,8 +615,8 @@ pub struct ID2D1DeviceContext_Vtbl {
     pub DrawImage: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
-        *const D2D1_POINT_2F,
-        *const D2D1_RECT_F,
+        *const windows_numerics::Vector2,
+        *const D2D_RECT_F,
         D2D1_INTERPOLATION_MODE,
         D2D1_COMPOSITE_MODE,
     ),
@@ -631,11 +624,11 @@ pub struct ID2D1DeviceContext_Vtbl {
     pub DrawBitmap: unsafe extern "system" fn(
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
-        *const D2D1_RECT_F,
+        *const D2D_RECT_F,
         f32,
         D2D1_INTERPOLATION_MODE,
-        *const D2D1_RECT_F,
-        *const D2D1_MATRIX_4X4_F,
+        *const D2D_RECT_F,
+        *const windows_numerics::Matrix4x4,
     ),
     PushLayer: usize,
     InvalidateEffectInputRectangle: usize,
@@ -823,8 +816,8 @@ windows_core::imp::interface_hierarchy!(ID2D1Geometry, windows_core::IUnknown, I
 impl ID2D1Geometry {
     pub(crate) unsafe fn GetBounds(
         &self,
-        worldtransform: Option<*const D2D1_MATRIX_3X2_F>,
-    ) -> windows_core::Result<D2D1_RECT_F> {
+        worldtransform: Option<*const windows_numerics::Matrix3x2>,
+    ) -> windows_core::Result<D2D_RECT_F> {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).GetBounds)(
@@ -837,10 +830,10 @@ impl ID2D1Geometry {
     }
     pub(crate) unsafe fn StrokeContainsPoint<P2>(
         &self,
-        point: D2D1_POINT_2F,
+        point: windows_numerics::Vector2,
         strokewidth: f32,
         strokestyle: P2,
-        worldtransform: Option<*const D2D1_MATRIX_3X2_F>,
+        worldtransform: Option<*const windows_numerics::Matrix3x2>,
         flatteningtolerance: f32,
     ) -> windows_core::Result<windows_core::BOOL>
     where
@@ -862,8 +855,8 @@ impl ID2D1Geometry {
     }
     pub(crate) unsafe fn FillContainsPoint(
         &self,
-        point: D2D1_POINT_2F,
-        worldtransform: Option<*const D2D1_MATRIX_3X2_F>,
+        point: windows_numerics::Vector2,
+        worldtransform: Option<*const windows_numerics::Matrix3x2>,
         flatteningtolerance: f32,
     ) -> windows_core::Result<windows_core::BOOL> {
         unsafe {
@@ -884,23 +877,23 @@ pub struct ID2D1Geometry_Vtbl {
     pub base__: ID2D1Resource_Vtbl,
     pub GetBounds: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        *const D2D1_MATRIX_3X2_F,
-        *mut D2D1_RECT_F,
+        *const windows_numerics::Matrix3x2,
+        *mut D2D_RECT_F,
     ) -> windows_core::HRESULT,
     GetWidenedBounds: usize,
     pub StrokeContainsPoint: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        D2D1_POINT_2F,
+        windows_numerics::Vector2,
         f32,
         *mut core::ffi::c_void,
-        *const D2D1_MATRIX_3X2_F,
+        *const windows_numerics::Matrix3x2,
         f32,
         *mut windows_core::BOOL,
     ) -> windows_core::HRESULT,
     pub FillContainsPoint: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        D2D1_POINT_2F,
-        *const D2D1_MATRIX_3X2_F,
+        windows_numerics::Vector2,
+        *const windows_numerics::Matrix3x2,
         f32,
         *mut windows_core::BOOL,
     ) -> windows_core::HRESULT,
@@ -932,7 +925,7 @@ windows_core::imp::interface_hierarchy!(
     ID2D1SimplifiedGeometrySink
 );
 impl ID2D1GeometrySink {
-    pub(crate) unsafe fn AddLine(&self, point: D2D1_POINT_2F) {
+    pub(crate) unsafe fn AddLine(&self, point: windows_numerics::Vector2) {
         unsafe {
             (windows_core::Interface::vtable(self).AddLine)(
                 windows_core::Interface::as_raw(self),
@@ -952,7 +945,7 @@ impl ID2D1GeometrySink {
 #[repr(C)]
 pub struct ID2D1GeometrySink_Vtbl {
     pub base__: ID2D1SimplifiedGeometrySink_Vtbl,
-    pub AddLine: unsafe extern "system" fn(*mut core::ffi::c_void, D2D1_POINT_2F),
+    pub AddLine: unsafe extern "system" fn(*mut core::ffi::c_void, windows_numerics::Vector2),
     pub AddBezier: unsafe extern "system" fn(*mut core::ffi::c_void, *const D2D1_BEZIER_SEGMENT),
     AddQuadraticBezier: usize,
     AddQuadraticBeziers: usize,
@@ -1161,7 +1154,7 @@ windows_core::imp::interface_hierarchy!(ID2D1RenderTarget, windows_core::IUnknow
 impl ID2D1RenderTarget {
     pub(crate) unsafe fn CreateSolidColorBrush(
         &self,
-        color: *const D2D1_COLOR_F,
+        color: *const D2D_COLOR_F,
         brushproperties: Option<*const D2D1_BRUSH_PROPERTIES>,
     ) -> windows_core::Result<ID2D1SolidColorBrush> {
         unsafe {
@@ -1238,8 +1231,8 @@ impl ID2D1RenderTarget {
     }
     pub(crate) unsafe fn DrawLine<P2, P4>(
         &self,
-        point0: D2D1_POINT_2F,
-        point1: D2D1_POINT_2F,
+        point0: windows_numerics::Vector2,
+        point1: windows_numerics::Vector2,
         brush: P2,
         strokewidth: f32,
         strokestyle: P4,
@@ -1260,7 +1253,7 @@ impl ID2D1RenderTarget {
     }
     pub(crate) unsafe fn DrawRectangle<P1, P3>(
         &self,
-        rect: *const D2D1_RECT_F,
+        rect: *const D2D_RECT_F,
         brush: P1,
         strokewidth: f32,
         strokestyle: P3,
@@ -1278,7 +1271,7 @@ impl ID2D1RenderTarget {
             );
         }
     }
-    pub(crate) unsafe fn FillRectangle<P1>(&self, rect: *const D2D1_RECT_F, brush: P1)
+    pub(crate) unsafe fn FillRectangle<P1>(&self, rect: *const D2D_RECT_F, brush: P1)
     where
         P1: windows_core::Param<ID2D1Brush>,
     {
@@ -1397,7 +1390,7 @@ impl ID2D1RenderTarget {
         &self,
         string: &[u16],
         textformat: P2,
-        layoutrect: *const D2D1_RECT_F,
+        layoutrect: *const D2D_RECT_F,
         defaultfillbrush: P4,
         options: D2D1_DRAW_TEXT_OPTIONS,
         measuringmode: DWRITE_MEASURING_MODE,
@@ -1418,7 +1411,7 @@ impl ID2D1RenderTarget {
             );
         }
     }
-    pub(crate) unsafe fn SetTransform(&self, transform: *const D2D1_MATRIX_3X2_F) {
+    pub(crate) unsafe fn SetTransform(&self, transform: *const windows_numerics::Matrix3x2) {
         unsafe {
             (windows_core::Interface::vtable(self).SetTransform)(
                 windows_core::Interface::as_raw(self),
@@ -1426,7 +1419,7 @@ impl ID2D1RenderTarget {
             );
         }
     }
-    pub(crate) unsafe fn GetTransform(&self, transform: *mut D2D1_MATRIX_3X2_F) {
+    pub(crate) unsafe fn GetTransform(&self, transform: *mut windows_numerics::Matrix3x2) {
         unsafe {
             (windows_core::Interface::vtable(self).GetTransform)(
                 windows_core::Interface::as_raw(self),
@@ -1434,7 +1427,7 @@ impl ID2D1RenderTarget {
             );
         }
     }
-    pub(crate) unsafe fn Clear(&self, clearcolor: Option<*const D2D1_COLOR_F>) {
+    pub(crate) unsafe fn Clear(&self, clearcolor: Option<*const D2D_COLOR_F>) {
         unsafe {
             (windows_core::Interface::vtable(self).Clear)(
                 windows_core::Interface::as_raw(self),
@@ -1481,7 +1474,7 @@ impl ID2D1RenderTarget {
             );
         }
     }
-    pub(crate) unsafe fn GetPixelSize(&self) -> D2D1_SIZE_U {
+    pub(crate) unsafe fn GetPixelSize(&self) -> D2D_SIZE_U {
         unsafe {
             let mut result__ = core::mem::zeroed();
             (windows_core::Interface::vtable(self).GetPixelSize)(
@@ -1501,7 +1494,7 @@ pub struct ID2D1RenderTarget_Vtbl {
     CreateBitmapBrush: usize,
     pub CreateSolidColorBrush: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        *const D2D1_COLOR_F,
+        *const D2D_COLOR_F,
         *const D2D1_BRUSH_PROPERTIES,
         *mut *mut core::ffi::c_void,
     ) -> windows_core::HRESULT,
@@ -1532,22 +1525,22 @@ pub struct ID2D1RenderTarget_Vtbl {
     CreateMesh: usize,
     pub DrawLine: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        D2D1_POINT_2F,
-        D2D1_POINT_2F,
+        windows_numerics::Vector2,
+        windows_numerics::Vector2,
         *mut core::ffi::c_void,
         f32,
         *mut core::ffi::c_void,
     ),
     pub DrawRectangle: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        *const D2D1_RECT_F,
+        *const D2D_RECT_F,
         *mut core::ffi::c_void,
         f32,
         *mut core::ffi::c_void,
     ),
     pub FillRectangle: unsafe extern "system" fn(
         *mut core::ffi::c_void,
-        *const D2D1_RECT_F,
+        *const D2D_RECT_F,
         *mut core::ffi::c_void,
     ),
     pub DrawRoundedRectangle: unsafe extern "system" fn(
@@ -1595,15 +1588,17 @@ pub struct ID2D1RenderTarget_Vtbl {
         *const u16,
         u32,
         *mut core::ffi::c_void,
-        *const D2D1_RECT_F,
+        *const D2D_RECT_F,
         *mut core::ffi::c_void,
         D2D1_DRAW_TEXT_OPTIONS,
         DWRITE_MEASURING_MODE,
     ),
     DrawTextLayout: usize,
     DrawGlyphRun: usize,
-    pub SetTransform: unsafe extern "system" fn(*mut core::ffi::c_void, *const D2D1_MATRIX_3X2_F),
-    pub GetTransform: unsafe extern "system" fn(*mut core::ffi::c_void, *mut D2D1_MATRIX_3X2_F),
+    pub SetTransform:
+        unsafe extern "system" fn(*mut core::ffi::c_void, *const windows_numerics::Matrix3x2),
+    pub GetTransform:
+        unsafe extern "system" fn(*mut core::ffi::c_void, *mut windows_numerics::Matrix3x2),
     SetAntialiasMode: usize,
     GetAntialiasMode: usize,
     SetTextAntialiasMode: usize,
@@ -1619,7 +1614,7 @@ pub struct ID2D1RenderTarget_Vtbl {
     RestoreDrawingState: usize,
     PushAxisAlignedClip: usize,
     PopAxisAlignedClip: usize,
-    pub Clear: unsafe extern "system" fn(*mut core::ffi::c_void, *const D2D1_COLOR_F),
+    pub Clear: unsafe extern "system" fn(*mut core::ffi::c_void, *const D2D_COLOR_F),
     pub BeginDraw: unsafe extern "system" fn(*mut core::ffi::c_void),
     pub EndDraw: unsafe extern "system" fn(
         *mut core::ffi::c_void,
@@ -1630,7 +1625,7 @@ pub struct ID2D1RenderTarget_Vtbl {
     pub SetDpi: unsafe extern "system" fn(*mut core::ffi::c_void, f32, f32),
     pub GetDpi: unsafe extern "system" fn(*mut core::ffi::c_void, *mut f32, *mut f32),
     GetSize: usize,
-    pub GetPixelSize: unsafe extern "system" fn(*mut core::ffi::c_void, *mut D2D1_SIZE_U),
+    pub GetPixelSize: unsafe extern "system" fn(*mut core::ffi::c_void, *mut D2D_SIZE_U),
     GetMaximumBitmapSize: usize,
     IsSupported: usize,
 }
@@ -1656,7 +1651,7 @@ windows_core::imp::interface_hierarchy!(ID2D1SimplifiedGeometrySink, windows_cor
 impl ID2D1SimplifiedGeometrySink {
     pub(crate) unsafe fn BeginFigure(
         &self,
-        startpoint: D2D1_POINT_2F,
+        startpoint: windows_numerics::Vector2,
         figurebegin: D2D1_FIGURE_BEGIN,
     ) {
         unsafe {
@@ -1687,8 +1682,11 @@ pub struct ID2D1SimplifiedGeometrySink_Vtbl {
     pub base__: windows_core::IUnknown_Vtbl,
     SetFillMode: usize,
     SetSegmentFlags: usize,
-    pub BeginFigure:
-        unsafe extern "system" fn(*mut core::ffi::c_void, D2D1_POINT_2F, D2D1_FIGURE_BEGIN),
+    pub BeginFigure: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        windows_numerics::Vector2,
+        D2D1_FIGURE_BEGIN,
+    ),
     AddLines: usize,
     AddBeziers: usize,
     pub EndFigure: unsafe extern "system" fn(*mut core::ffi::c_void, D2D1_FIGURE_END),
@@ -1713,7 +1711,7 @@ windows_core::imp::interface_hierarchy!(
     ID2D1Brush
 );
 impl ID2D1SolidColorBrush {
-    pub(crate) unsafe fn SetColor(&self, color: *const D2D1_COLOR_F) {
+    pub(crate) unsafe fn SetColor(&self, color: *const D2D_COLOR_F) {
         unsafe {
             (windows_core::Interface::vtable(self).SetColor)(
                 windows_core::Interface::as_raw(self),
@@ -1725,7 +1723,7 @@ impl ID2D1SolidColorBrush {
 #[repr(C)]
 pub struct ID2D1SolidColorBrush_Vtbl {
     pub base__: ID2D1Brush_Vtbl,
-    pub SetColor: unsafe extern "system" fn(*mut core::ffi::c_void, *const D2D1_COLOR_F),
+    pub SetColor: unsafe extern "system" fn(*mut core::ffi::c_void, *const D2D_COLOR_F),
     GetColor: usize,
 }
 impl windows_core::RuntimeName for ID2D1SolidColorBrush {}

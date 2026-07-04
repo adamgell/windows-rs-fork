@@ -39,6 +39,17 @@ impl Typedef {
             return Ok(None);
         }
 
+        // `D2D1_POINT_2F`/`D2D1_RECT_F`/... are Direct2D 1.1 `typedef D2D_X D2D1_X`
+        // compatibility synonyms; every reference collapses to the shared `D2D_` base
+        // (see [`d2d_compat_alias`] in `to_type`), so the redundant
+        // `type D2D1_POINT_2F = D2D_POINT_2F` item is not emitted — matching the
+        // reference metadata, which has no `D2D1_*` alias layer. Flat scrape only,
+        // mirroring the reference-site collapse: a namespaced scrape resolves these
+        // against its reference winmd rather than a local root-namespace base.
+        if parser.header_root.is_some() && d2d_compat_alias(&name).is_some() {
+            return Ok(None);
+        }
+
         // A redundant string-pointer alias (`LPCWSTR`→`PCWSTR`, `LPWSTR`→`PWSTR`,
         // `LPOLESTR`/`POLESTR`→`PWSTR`, ...) normalises to its canonical spelling at every
         // reference (see [`string_alias_canonical`] / [`normalize_string_alias`] in

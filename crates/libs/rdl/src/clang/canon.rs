@@ -122,6 +122,19 @@ pub(crate) fn resolve_typedef(cursor: &Type, parser: &mut Parser<'_>) -> metadat
             // a `void*` *handle* (`HANDLE`) is excluded and stays named. See
             // [`void_pointer_alias`].
             ptr
+        } else if let Some(base) = d2d_compat_alias(&name) {
+            // `D2D1_POINT_2F`/`D2D1_RECT_F`/... are `typedef D2D_X D2D1_X`
+            // compatibility synonyms: the Direct2D 1.1 headers re-export the shared
+            // `D2D_*` primitives (`dcommon.h`, `d2d1_1.h`) under a `D2D1_`-prefixed
+            // spelling with no distinct ABI. Collapse each to its `D2D_` base at
+            // every reference — matching the reference metadata, which carries no
+            // `D2D1_*` alias layer — so the shared primitive is the single referent.
+            // The numerics-mapped members (`D2D_POINT_2F` -> `Vector2`,
+            // `D2D_MATRIX_3X2_F` -> `Matrix3x2`, ...) then resolve through bindgen's
+            // one substitution table instead of a redundant alias, and the plain
+            // ones (`D2D_RECT_F`, `D2D_SIZE_F`, ...) resolve to the shared struct.
+            // See [`d2d_compat_alias`].
+            metadata::Type::value_named(parser.namespace, base)
         } else {
             metadata::Type::value_named(parser.namespace, &name)
         }
@@ -302,6 +315,45 @@ pub(crate) fn void_pointer_alias(name: &str) -> Option<metadata::Type> {
         "LPCVOID" | "PCVOID" | "LPCTVOID" => {
             metadata::Type::PtrConst(Box::new(metadata::Type::Void), 1)
         }
+        _ => return None,
+    })
+}
+
+/// Recognises the Direct2D 1.1 `typedef D2D_X D2D1_X` compatibility synonyms and
+/// returns the shared `D2D_*` base spelling.
+///
+/// `dcommon.h` and `d2d1_1.h` re-export the primitive geometry/colour aggregates
+/// (`D2D_POINT_2F`, `D2D_RECT_F`, `D2D_MATRIX_3X2_F`, `D2D_COLOR_F`, …) under a
+/// `D2D1_`-prefixed spelling for source compatibility, with no distinct ABI. These
+/// collapse to their base at every reference — matching the reference metadata,
+/// which carries no `D2D1_*` alias layer — so the shared primitive is the single
+/// referent (its `type D2D1_* = D2D_*` alias item is suppressed in [`Typedef::parse`]).
+/// This also lets the numerics-mapped members reach bindgen's one substitution table
+/// under their canonical `D2D_*` name (`D2D_POINT_2F` -> `Vector2`, `D2D_MATRIX_3X2_F`
+/// -> `Matrix3x2`, …) rather than through a redundant alias, while the plain members
+/// (`D2D_RECT_F`, `D2D_SIZE_F`, `D2D_POINT_2L`, …) resolve to the shared struct.
+///
+/// Curated by name like [`guid_alias`]/[`void_pointer_alias`]: only the fixed set of
+/// `D2D1_`-prefixed spellings that are genuine `D2D_*` renames collapse — a `D2D1_`
+/// type without a shared base (`D2D1_TAG`, `D2D1_PIXEL_FORMAT`, the enums) is preserved.
+pub(crate) fn d2d_compat_alias(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "D2D1_COLOR_F" => "D2D_COLOR_F",
+        "D2D1_MATRIX_3X2_F" => "D2D_MATRIX_3X2_F",
+        "D2D1_MATRIX_4X3_F" => "D2D_MATRIX_4X3_F",
+        "D2D1_MATRIX_4X4_F" => "D2D_MATRIX_4X4_F",
+        "D2D1_MATRIX_5X4_F" => "D2D_MATRIX_5X4_F",
+        "D2D1_POINT_2F" => "D2D_POINT_2F",
+        "D2D1_POINT_2L" => "D2D_POINT_2L",
+        "D2D1_POINT_2U" => "D2D_POINT_2U",
+        "D2D1_RECT_F" => "D2D_RECT_F",
+        "D2D1_RECT_L" => "D2D_RECT_L",
+        "D2D1_RECT_U" => "D2D_RECT_U",
+        "D2D1_SIZE_F" => "D2D_SIZE_F",
+        "D2D1_SIZE_U" => "D2D_SIZE_U",
+        "D2D1_VECTOR_2F" => "D2D_VECTOR_2F",
+        "D2D1_VECTOR_3F" => "D2D_VECTOR_3F",
+        "D2D1_VECTOR_4F" => "D2D_VECTOR_4F",
         _ => return None,
     })
 }
