@@ -657,3 +657,137 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   one feature-less module — a catastrophic breaking change. Fixing the monoliths for
   the new metadata is not worth it; the reference winmd stays bundled in
   `crates/libs/bindgen/default/` to serve them.
+
+---
+
+## Deep branch review — `rdl-future` vs `master` (2026-07-04)
+
+> Snapshot review of the 145-commit `rdl-future` branch (merge-base `4fdf2bc2`). Scope: the
+> in-house Win32 metadata scrape (`crates/libs/rdl`, `crates/tools/win32`, `crates/tools/wdk`),
+> the `windows-metadata` arch-merge, `windows-bindgen` projection changes, core hand-code, docs,
+> and tests. Reviewed by parallel deep-review passes over each subsystem plus direct spot-checks.
+> Findings are recorded here (not yet actioned) — the maintainer reviews before any change.
+
+### Overall assessment
+The branch is in good shape: **all `test_core` / `test_clang` / `test_rdl` / `test_bindgen`
+suites pass (39 tests)**, the reader/writer round-trip is symmetric, `implib.rs` binary parsing
+is fully bounds-checked, the arch-merge is deterministic (`BTreeMap` / insertion-ordered `Vec`,
+no `HashMap` reaches output), and test coverage is strong (69 clang input/expected fixtures plus
+metadata roundtrip/parity, implib, and the `win32_metadata` golden-slice test). Docs — especially
+the editorial-deviation ledger — are thorough and accurate. The findings below are mostly
+latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
+
+### Findings by area
+
+#### `windows-metadata` arch-merge (`crates/libs/metadata/src/merge/mod.rs`)
+- **[High] `type_sig()` omits `AlignmentAttribute` — arch-divergent forced alignment can silently
+  collapse.** *(verified)* The doc comment (`mod.rs:446`) claims the signature covers "any forced
+  over-alignment," but `type_sig` (`mod.rs:452-478`) hashes only fields, methods, `class_layout()`
+  (packing + class_size), `flags()`, and nested — **never** the `AlignmentAttribute` custom
+  attribute, which is the *sole* winmd encoding of `__declspec(align(N))` raised alignment
+  (`cpp_struct.rs:474-483` documents that `ClassLayout` can only *lower* alignment). Two per-arch
+  copies identical in fields/layout but differing only in `AlignmentAttribute(N)` produce the same
+  `type_sig`, collapse to one arch-neutral copy taken from `copies[0]`, and the other arch's
+  alignment is dropped → `#[repr(C, align(N))]` wrong on that arch. Same bug-class the
+  method-signature fix closed. Real-world trigger is rare (forced alignment is usually
+  arch-invariant), but the doc comment is outright wrong. Fix: fold the `AlignmentAttribute` value
+  into `type_sig`.
+- **[Medium] Subset-present divergent types collapse to `copies[0]`.** *(from review)* The structural
+  sig-splitting (`by_sig` grouping, `mod.rs:142-161`) only runs when `present_mask ==
+  all_arches_mask`. A type present on a *subset* of arches (e.g. x64+arm64) is emitted
+  unconditionally from `copies[0]` tagged with the union arch-bits (`mod.rs:129-131`); if those
+  subset copies diverge in shape, the other arch gets the wrong layout — same failure mode the
+  all-arches branch guards against. Fix: run the same `type_sig`/`by_sig` split in the subset branch.
+- **[Low] `type_sig()` ignores enum member constant values.** Fields are hashed by `name`+`type` but
+  not `constant()`, so an enum whose members hold different per-arch values would collapse and drop
+  the divergent values. Inconsistent with the apis-container member key (`mod.rs:405`) which *does*
+  include the value. Rare in Win32. Fix: include `f.constant()` in the field portion.
+- Sound: determinism, the method-signature fix (delegate/callback Invoke-only divergence +
+  `HSTRING_HEADER` nested recursion), the bindgen `minimal_type_map` arch-sibling fan-out, and the
+  `USize`/`ISize` constant round-trip were all reviewed and found correct.
+
+#### RDL reader / writer (`crates/libs/rdl/src/{reader,writer,implib,lib}.rs`)
+- **[Low] `merge_arch_rdl` uses a fixed process-shared scratch path.** `lib.rs:160-164,218` writes
+  `temp_dir()/win32-arch-merge/Windows.Win32.merged.winmd` with no PID/uuid, and `remove_dir_all`s
+  that shared dir at the end. Two concurrent merges race on the same file/dir (corrupt/empty output);
+  the cleanup is also skipped on any `?` early-return (dir leak). Fix: unique subdir (`tempfile::TempDir`).
+- **[Low] Writer can emit a multi-arg pseudo-attribute the reader rejects.** For a property-bound
+  pseudo (`len_param`/`len_const`/`size_param`), the writer (`writer/mod.rs:619-625`) strips all
+  names and emits every value positionally, but the reader (`reader/attribute_ref.rs:248-252`)
+  requires exactly one positional. Only triggers if a `NativeArrayInfo`/`MemorySize` instance ever
+  carries >1 property value (fixtures are single-valued). Fix: fall back to fully-qualified spelling
+  when >1 value.
+- Sound: `implib.rs` binary archive parsing is genuinely well-bounded (every offset via
+  `checked_add`/`.get()`/length-filtered slices; member walk always advances) — no truncated input
+  can panic. Reader/writer align/arch/packed symmetry and nested-anon inline round-trip verified.
+
+#### Tool drivers (`crates/tools/win32`, `crates/tools/wdk`)
+- **[Low] Shared clang-resource temp/cache path.** `win32/src/main.rs:570-615` uses fixed
+  `target/win32/clang-resource/<ver>` and `%TEMP%\clang-18.1.1.src.tar.xz`; concurrent runs can race
+  on extraction. (Same theme as the `merge_arch_rdl` temp path.)
+- **[Perf] Import libs re-resolved per-arch.** `win32/src/main.rs:417-420` — each of the 3 arch
+  workers re-runs the import-lib `resolve()` filesystem scan. Known backlog item ("resolve once and
+  cache"); a clear cache-once opportunity in the ~220s×3 scrape.
+- **[Low] `ntddstor.h` duplicated** in `win32.toml` (lines 149 and 367 — `headers` and
+  `satellite-headers`). Harmless (USR-dedup after collection) but should be removed + validated. No
+  other duplicate header entries found. `appmodel.h` present (line 266), nothing odd.
+- **[Low] Hard panics on missing env / NuGet layout.** `wdk/src/main.rs:208-209` +
+  `win32/src/main.rs:499-500` panic if both `NUGET_PACKAGES` and `USERPROFILE` are unset;
+  `main.rs:513-527` / `wdk:216-233` panic if the pinned NuGet restore layout is absent. Acceptable
+  for a dev tool but unfriendly in sandboxed CI.
+- Sound: the 3-arch parallel scrape is data-race safe (each job writes its own `rdl_dir`/winmd;
+  resource dir resolved before the parallel section) and output ordering is deterministic
+  (`rdl_paths` sorted before merge).
+
+#### Core hand-code (`crates/libs/core`)
+- Sound *(verified)*: `guid.rs::new()` correctly uses the faithful `RPC_STATUS = i32` — inline
+  `HRESULT_FROM_WIN32` (`status <= 0 ? status : (status & 0xFFFF) | 0x80070000`) exactly matches the
+  Win32 macro, success preserved on `0`/`1824` (`RPC_S_UUID_LOCAL_ONLY`). `imp/bindings.rs` changes
+  (FARPROC x86 `i32` / else `isize` arch-split, flag-enum→`u32`, `*mut` `CoTaskMemFree`,
+  `HMODULE = HINSTANCE`) are all faithful projections.
+
+#### Docs & plan
+- `docs/crates/windows-rdl.md` is accurate and thorough; the editorial-deviation ledger is a
+  genuine single-source-of-truth. Stale `foundation_seed`/"Foundation seed" references were
+  corrected this session (the seed is deleted; `metadata.rdl` is attribute-only).
+- `plan.md` "In review (uncommitted)" items 1–2 (callback SAL, tool_reactor/appmodel) are now
+  committed (`6fa0fcd1d`, `8364afa6a`) — the section should move to "Landed".
+
+### Cross-cutting themes
+1. **Fixed shared temp/scratch paths** recur (`merge_arch_rdl` scratch, clang-resource cache) —
+   low severity as tools run singly, but a uniform `TempDir` fix removes the concurrency/leak footgun.
+2. **Import-lib resolution is repeated 3× per arch** — the main standing perf item in the scrape.
+3. **Dev-tool robustness**: several hard panics on missing SDK/NuGet env; fine for local use, worth
+   friendlier diagnostics for fresh checkouts / CI (ties into the "on-demand toolchain provisioning"
+   backlog item).
+
+#### Clang scraper (`crates/libs/rdl/src/clang/*`)
+The ~4000-line scraper diff (`canon.rs`, `mod.rs`, `const.rs`, `cx.rs`, `annotation.rs`, `fn.rs`,
+`struct.rs`, `typedef.rs`, `interface.rs`, `enum.rs`, `field.rs`, `callback.rs`, `collector.rs`) is
+**unusually high quality and defensively written**: checked-sub token scans, poison-macro isolation
+in the const evaluator, USR-keyed dedup with definition-outranks-forward-decl, deterministic
+AST-value gating instead of diagnostic parsing. The scalar-collapse allowlists, the
+definition-suppression/reference-collapse pairing, the SAL capture, the calling-convention backward
+token scans, and the bitfield/alignment layout math (matches MSVC) were all cross-checked and found
+correct. Two low-severity findings:
+- **[Low] Subtraction overflow on a locationless error diagnostic.** *(verified)* `mod.rs:908`
+  (also pre-existing at `:1216`) computes `(diag.column - 1).try_into().unwrap()` where
+  `diag.column` is `u32` (`cx.rs:1012`). A clang error diagnostic with no source location (driver /
+  command-line errors, some fatal errors) reports `column == 0`, so `0u32 - 1` panics with "attempt
+  to subtract with overflow" in debug/test builds — turning a real, reportable header/argument error
+  into a confusing overflow panic on the exact path meant to surface it. Fix:
+  `diag.column.saturating_sub(1)`.
+- **[Low, non-issue for current production] SAL buffer-size capture only on the `AnnotateAttr`
+  path.** `annotation.rs:152-183` — `capture_sal_size` (populating `NativeArrayInfo`/`MemorySize`
+  from `_*_reads_(n)`/`_*_writes_(n)`) is called only in the `CXCursor_AnnotateAttr` arm; the
+  `CXCursor_UnexposedAttr` arm only runs `apply_sal_string` per token, dropping the size argument.
+  The production scrape feeds SAL via `sal.h`'s `__attribute__((annotate("…")))` stubs — the
+  `AnnotateAttr` path — so sized-buffer metadata is captured correctly today. This only becomes a
+  bug if the `UnexposedAttr` (real-`sal.h` + `--target=…-msvc`) path is ever made the one carrying
+  sized SAL. Worth a doc note or a guard so it can't silently regress.
+
+### Review complete
+All four subsystem passes plus direct spot-checks are done. Net: **one High-severity latent ABI
+bug** (`type_sig` alignment omission), a handful of Low/Medium latent or robustness items, and no
+correctness issues in the hot paths that current tests exercise. The branch is sound; the High item
+is the one worth fixing before this metadata becomes the canonical foundation.
