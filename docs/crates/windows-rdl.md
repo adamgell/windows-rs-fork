@@ -395,8 +395,7 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
 `*mut _TAG` shape. All ABI-identical. `windows-services` needed a one-line hand-code edit
 (`service_main`'s ignored `_args: *mut PWSTR` → `*mut LPWSTR`, the faithful spelling).
 
-**Cutover blockers — nearly all RESOLVED (each tracked with its resolution below). The only
-blocker still genuinely open is the WDK slice for `windows-version` (item 4); `windows-metadata`
+**Cutover blockers — all RESOLVED (each tracked with its resolution below). `windows-metadata`
 stays on the reference winmd by design (item 6). In rough priority order:**
 
 1. **COM `[out, retval]` / `com_out_ptr` ergonomics — RESOLVED.** win32metadata tags COM out-params so
@@ -461,9 +460,12 @@ stays on the reference winmd by design (item 6). In rough priority order:**
    compiles, tests, clippy clean; regenerating the 5 already-cut-over crates produced a **zero diff**).
    Regression guard: `crates/tests/libs/clang/{input,expected}/enum_flags.{h,rdl}` now includes a
    `HighBitFlags` enum with a `0x80000000` member (`#[repr(u32)]`, `HighBitFlags_High = 2147483648`).
-4. **WDK surface — OPEN (the last per-crate holdout: `windows-version`).** `RtlGetVersion` lives in the WDK
-   headers, which the Win32 scrape does not read — this is the thin `tool_wdk` slice called out below. This is
-   the only remaining crate-level blocker (`windows-metadata`, item 6, is out of scope by design).
+4. **WDK surface — RESOLVED (unblocked `windows-version`).** `RtlGetVersion` lives in the WDK headers, which
+   the Win32 scrape does not read. `tool_wdk` (`crates/tools/wdk/`) now scrapes it from `wdm.h` into
+   `metadata/windows.wdk.winmd` via a **symbol-allowlist** (`Clang::symbols`), referencing the Win32 winmd for
+   its `OSVERSIONINFOW`/`NTSTATUS` types; `windows-version`'s `--in` points at both winmds and the emitted
+   `RtlGetVersion` binding is byte-identical to the win32metadata-era one. See the WDK section below for the
+   full recipe. (`windows-metadata`, item 6, remains out of scope by design.)
 5. **`MAKEINTRESOURCE` ordinal string constants — RESOLVED (unblocked `windows-window`).** `IDC_ARROW` &co. are
    `MAKEINTRESOURCE(32512)` — an integer reinterpreted as a `PCWSTR`. The reference emits
    `PCWSTR(32512 as _)`; the scrape now models the ordinal-as-string constant (commit `MAKEINTRESOURCE`):
@@ -2161,19 +2163,20 @@ header(s) + import-libs → scrape → confirm no `type not found` → re-run co
    `Char32 → U32` at all three type-mapping sites in `cx.rs` (the main `to_type` match, the
    scalar-collapse `matches!` list, and `scalar_kind_to_type`) — the same fixed-width treatment as
    `WCHAR`. Guarded by `test_clang char16_field`. Unblocked the ICU header.
-10. **WDK winmd** — untouched. struct-field SAL + IDL pointer-shape (iid_is/length_is).
+10. **WDK winmd** — **DONE.** `tool_wdk` scrapes `RtlGetVersion` from `wdm.h` into
+    `metadata/windows.wdk.winmd`; `windows-version` is cut over. See below.
 
-**WDK / `Windows.Wdk.winmd` — SHELVED (low value); resurrect via a symbol-allowlist.** A handful
-of valuable user-mode symbols (`RtlGetVersion`, the `Rtl*` helpers, `NtReadFile`/`NtWriteFile`/
-`NtQueryInformationFile`/`NtQueryDirectoryFileEx`, …) are declared only in WDK headers (`wdm.h`/
-`ntifs.h`, under `km\`) and are in no `um` SDK header, so they cannot be captured from the current
-closure. The WDK ships as NuGet packages — `Microsoft.Windows.WDK.x64` (+`.arm64`/`.x86`), versioned
-in **lockstep with the SDK marketing version** (`10.0.26100.x`, though the *servicing* build differs —
-SDK was `.8249`, WDK `.6584`), km headers under `c\Include\<sdk>\km\`. They restore like the pinned SDK
-packages, so the build stays hermetic. A prototype `tool_wdk` was built and studied, then **removed**;
-the findings below are what to reuse if it is resurrected.
+**WDK / `Windows.Wdk.winmd` — DONE via a symbol-allowlist.** A handful of valuable user-mode symbols
+(`RtlGetVersion`, and future `Rtl*`/`Nt*` helpers such as `NtReadFile`/`NtWriteFile`/
+`NtQueryInformationFile`/`NtQueryDirectoryFileEx`) are declared only in WDK headers (`wdm.h`/`ntifs.h`,
+under `km\`) and in no `um` SDK header, so they cannot be captured from the Win32 closure. The WDK ships
+as NuGet packages — `Microsoft.Windows.WDK.x64` (+`.arm64`/`.x86`), versioned in **lockstep with the SDK
+marketing version** (`10.0.26100.x`, though the *servicing* build differs — SDK `.8249`, WDK `.6584`),
+km headers under `c\Include\<sdk>\km\`. They restore like the pinned SDK packages, so the build stays
+hermetic. `tool_wdk` (`crates/tools/wdk/`) is the implementation; `crates/tools/wdk/packages.config`
+pins the WDK + SDK packages.
 
-*What was proven (reusable):*
+*How it works:*
 - **km headers parse under the pinned libclang** (target `x86_64-pc-windows-msvc`, `-x c++`) with the
   arch macros the kernel headers don't set themselves: `-D_AMD64_ -DAMD64 -D_WIN64
   -DNTDDI_VERSION=0x0A000010` (they never pull `windows.h`, so `ntdef.h` errors "No Target
@@ -2182,38 +2185,34 @@ the findings below are what to reuse if it is resurrected.
   `_NTIFS_INCLUDED_` before pulling `wdm.h`, and `wdm.h` keys opaque typedefs (`PEPROCESS`/`PETHREAD`
   → `_KPROCESS*` vs `_EPROCESS*`) off it; including `wdm.h` first binds the non-ntifs variant and then
   collides with `ntifs.h`'s redefinition.
-- **Cross-winmd references work.** The correct model is the scraper's `write` mode + the Win32 winmd
-  as a reference input, so `Windows.Wdk` **references** Win32 foundation types (`UNICODE_STRING`,
-  `IO_STATUS_BLOCK`, `NTSTATUS`, …) rather than duplicating the copies the km headers redeclare — exactly
-  as the upstream `Windows.Wdk.winmd` references `Windows.Win32.winmd`. A prototype `exclude_reference_types`
-  flag on the `Clang` builder made this clean: after `write`-mode pass 2, prune any emitted type whose
-  name the reference already owns (`collector.retain(|n| !build_ref_map(reference, spec.namespace).contains_key(n))`);
-  references to those names already qualify via `ref_map`, so pruning the *definition* is safe. ~15 lines
-  (builder field + setter + the prune); reintroduce it there. Functions/consts are never pruned
-  (`build_ref_map` carries type names only). Verified output was faithful, e.g.
-  `RtlGetVersion(*mut super::Win32::OSVERSIONINFOW) -> super::Win32::NTSTATUS` and the four `Nt*` file APIs
-  with every param qualified to `super::Win32::…`.
-- **Zero cutover divergence for `version`:** `RtlGetVersion`'s param already resolves to Win32's
-  `OSVERSIONINFOW` (the km `RTL_OSVERSIONINFOW` shares that struct's layout+public name), so no
-  `RTL_OSVERSIONINFOW`↔`OSVERSIONINFOW` remap is even needed.
+- **Cross-winmd references.** `tool_wdk` uses the scraper's `write` (namespaced) mode with the in-house
+  `metadata/windows.win32.winmd` as a reference input, so `Windows.Wdk` **references** Win32 foundation
+  types (`OSVERSIONINFOW`, `NTSTATUS`, …) rather than duplicating the copies the km headers redeclare —
+  exactly as the upstream `Windows.Wdk.winmd` references `Windows.Win32.winmd`. The same winmd is passed
+  again to the `reader()` (rdl → winmd) step so the qualified `Windows.Win32.*` references resolve at
+  compile time. Verified output: `RtlGetVersion(*mut super::Win32::OSVERSIONINFOW) -> super::Win32::NTSTATUS`.
+- **Symbol-allowlist selector (`Clang::symbols`).** A whole-header scrape of `wdm.h`+`ntifs.h` would make
+  `Windows.Wdk` **own ~1992 functions + ~1760 types + ~4320 consts** to deliver a handful of gems (and it
+  wouldn't compile — deep driver-internal type refs dangle). Instead `Clang::symbols([...])` seeds the
+  scrape from the named symbols: `process_cursor` emits a `CXCursor_FunctionDecl` only when its name is in
+  the set, and when the set is active suppresses **all** type/const/macro/GUID roots. The gems' transitive
+  type/const closure still arrives via the existing `pending_typedefs` drain, which already skips names the
+  reference owns (`ref_map`) — so the reference dedup is automatic and the shelved `exclude_reference_types`
+  prune the old prototype imagined is **not needed**. The allowlist is gated on a non-empty set, so the
+  `write_by_header` (flat) win32 corpus scrape — which passes an empty set — is byte-for-byte unaffected.
+  Regression: `test_clang symbol_allowlist`.
+- **Zero cutover divergence for `RtlGetVersion`:** its param resolves to Win32's `OSVERSIONINFOW` (the km
+  `RTL_OSVERSIONINFOW` shares that struct's layout + public name), so the emitted `windows-version` binding
+  is byte-identical to the win32metadata-era one. (The other `version` symbols — `RegGetValueA`,
+  `RRF_RT_REG_DWORD` — pick up the usual faithful-scalar differences: `REG_ROUTINE_FLAGS`/`REG_VALUE_TYPE`
+  newtypes collapse to `u32`, since the headers don't define those editorial enum wrappers.)
 
-*Why it was shelved (the blocker):* a **whole-header** scrape of `wdm.h`+`ntifs.h` (the only
-header-granular selection the scraper offers) is a huge waste — `Windows.Wdk` ends up **owning ~1992
-functions + ~1760 types + ~4320 consts** (~983 KB RDL) to deliver ~6 gems, the rest being driver-internal
-noise (`IRP` plumbing, hotswap worker routines) nothing user-mode consumes. It doesn't even compile: deep
-driver-internal type refs dangle. The gems' own closures are **entirely Win32**, so the genuinely-WDK
-surface should be ~6 functions and ~0 types.
-
-*What resurrection needs (the missing feature):* a **symbol-allowlist selector** — seed the scrape from
-the named gem symbols and emit only their transitive closure. Mechanically: thread a `symbols` set into
-`Parser`/`NamespaceSpec`; in `process_cursor`, emit a `CXCursor_FunctionDecl` only when its name is in the
-set, and when the set is active suppress all type/const/macro **roots** (types then arrive solely via the
-existing `pending_typedefs` closure + the reference dedup above). Watch the `extern "C"` `CXCursor_LinkageSpec`
-recursion (gate the inner functions, not the empty-named block) and nested-type lifting. **Known gap:** the
-`pending_typedefs` closure pulls *typedef'd* dependencies but **not** bare `struct`/`enum` *tag* references,
-so a fully general selector must also schedule those (for the 6 gems the closure is empty, so a minimal
-version needs neither). Re-homing these symbols into `Windows.Win32` (what win32metadata does) is the
-curation we reject — they belong in the `Windows.Wdk` namespace they are declared in.
+*Adding more WDK symbols:* extend `SYMBOLS` in `crates/tools/wdk/src/main.rs`, re-run `tool_wdk`, then add
+the names to the relevant crate's `--filter`. Re-homing these symbols into `Windows.Win32` (what
+win32metadata does) is the curation we reject — they belong in the `Windows.Wdk` namespace they are
+declared in. **Known `pending_typedefs` gap:** the closure pulls *typedef'd* dependencies but **not** bare
+`struct`/`enum` *tag* references, so a symbol whose closure needs an undefined-elsewhere tag type would
+require scheduling those too (for `RtlGetVersion` the closure is entirely Win32, so this does not arise).
 
 #### Go / no-go: when to retire win32metadata
 

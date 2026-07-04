@@ -25,6 +25,10 @@ fn run(name: &str) {
     //                               Enables the flat-mode collapses/normalizations
     //                               (`header_root.is_some()`); references/filters/library
     //                               do not apply.
+    //   //! symbols <a>,<b>,...     — restricts emission to an allowlist of function
+    //                               names (comma-separated); only those functions and
+    //                               their transitive type/const closure are emitted,
+    //                               every other root is suppressed.
     let contents = std::fs::read_to_string(&input_path).unwrap();
     let mut namespace = "Test".to_string();
     let mut library = String::new();
@@ -33,6 +37,7 @@ fn run(name: &str) {
     let mut map: Vec<(String, String)> = vec![];
     let mut references: Vec<String> = vec![];
     let mut flat = false;
+    let mut symbols: Vec<String> = vec![];
 
     for line in contents.lines() {
         let Some(rest) = line.strip_prefix("//!") else {
@@ -56,6 +61,8 @@ fn run(name: &str) {
             extra_args.push(inc.trim().to_string());
         } else if let Some(r) = rest.strip_prefix("reference ") {
             references.push(r.trim().to_string());
+        } else if let Some(s) = rest.strip_prefix("symbols ") {
+            symbols.extend(s.split(',').map(|t| t.trim().to_string()));
         } else if rest == "flat" {
             flat = true;
         }
@@ -104,6 +111,10 @@ fn run(name: &str) {
 
     for f in &filters {
         clang.filter(f);
+    }
+
+    if !symbols.is_empty() {
+        clang.symbols(symbols.iter().map(|s| s.as_str()));
     }
 
     if flat {

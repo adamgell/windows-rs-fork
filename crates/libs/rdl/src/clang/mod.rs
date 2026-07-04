@@ -74,6 +74,14 @@ pub struct Parser<'a> {
     /// (e.g. `WINAPI` → `__stdcall`) back to the underlying compiler keyword,
     /// transitively, regardless of which header defined them.
     pub macro_defs: &'a HashMap<String, Vec<String>>,
+    /// Symbol allowlist. When non-empty, only functions whose name is listed are
+    /// emitted as roots and every other root (types, consts, macros, GUIDs) is
+    /// suppressed; the allowlisted functions' transitive type/const closure still
+    /// arrives via [`pending_typedefs`](Self::pending_typedefs) and the reference
+    /// dedup. Empty (the default) leaves emission unrestricted. Used to carve a
+    /// handful of symbols out of an enormous header (e.g. `RtlGetVersion` from the
+    /// WDK's `wdm.h`) without dragging in the header's whole surface.
+    pub symbols: &'a HashSet<String>,
 }
 
 /// Per-namespace parameters for a single emission pass over a parsed translation
@@ -85,9 +93,11 @@ struct NamespaceSpec<'a> {
     library: &'a str,
     libraries: &'a HashMap<String, String>,
     filter: &'a [String],
+    symbols: &'a HashSet<String>,
 }
 
 impl<'a> Parser<'a> {
+    #[expect(clippy::too_many_arguments)]
     fn new(
         namespace: &'a str,
         library: &'a str,
@@ -96,6 +106,7 @@ impl<'a> Parser<'a> {
         tag_rename: &'a HashMap<String, String>,
         macro_defs: &'a HashMap<String, Vec<String>>,
         tu: &'a TranslationUnit,
+        symbols: &'a HashSet<String>,
     ) -> Self {
         Self {
             namespace,
@@ -112,6 +123,7 @@ impl<'a> Parser<'a> {
             flag_enums: HashSet::new(),
             iid_vars: HashMap::new(),
             macro_defs,
+            symbols,
         }
     }
 
@@ -125,6 +137,32 @@ impl<'a> Parser<'a> {
         collector: &mut Collector,
         extern_c: bool,
     ) -> Result<(), Error> {
+        // Symbol-allowlist mode: when an allowlist is configured, emit only the
+        // named functions as roots and suppress every other root (types, consts,
+        // macros, GUIDs). The allowlisted functions' transitive type/const closure
+        // still arrives through `pending_typedefs` (drained after the walk) and is
+        // deduplicated against the reference winmd, so a handful of symbols can be
+        // carved out of an enormous header without emitting its whole surface. Gated
+        // on a non-empty allowlist, so the default corpus scrape is unaffected.
+        if !self.symbols.is_empty() {
+            match child.kind() {
+                CXCursor_FunctionDecl if !child.is_definition() => {
+                    if self.symbols.contains(&child.name())
+                        && !is_midl_proxy_stub(&child, self.libraries)
+                    {
+                        collector.insert(Item::Fn(Fn::parse(child, self, extern_c)?));
+                    }
+                }
+                CXCursor_LinkageSpec => {
+                    for inner in child.children() {
+                        let inner_extern_c = inner.language() == CXLanguage_C;
+                        self.process_cursor(inner, collector, inner_extern_c)?;
+                    }
+                }
+                _ => {}
+            }
+            return Ok(());
+        }
         match child.kind() {
             CXCursor_StructDecl if child.is_definition() => {
                 // Recursively lift any named or anonymous nested struct/union
@@ -486,6 +524,11 @@ pub struct Clang {
     /// sweep. The projection headers such a header transitively pulls stay out of scope
     /// unless named here too.
     scope_headers: HashSet<String>,
+    /// Symbol allowlist for a targeted extraction. When non-empty, [`write`](Self::write)
+    /// emits only the named functions (and their transitive type/const closure,
+    /// deduplicated against the reference winmd) and suppresses every other root. Empty
+    /// (the default) leaves emission unrestricted. See [`Parser::symbols`].
+    symbols: HashSet<String>,
 }
 
 impl Clang {
@@ -666,6 +709,24 @@ impl Clang {
         self
     }
 
+    /// Restricts emission to an allowlist of function symbols. When one or more
+    /// symbols are set, [`write`](Self::write) emits only those functions as roots —
+    /// their transitive type/const closure still resolves (either to the reference
+    /// winmd or emitted as follow-up typedefs) — and suppresses every other root
+    /// (types, consts, macros, GUIDs). This carves a handful of symbols out of an
+    /// enormous header (e.g. `RtlGetVersion` from the WDK's `wdm.h`) without dragging
+    /// in the header's whole surface. Empty (the default) leaves emission unrestricted.
+    pub fn symbols<I, S>(&mut self, symbols: I) -> &mut Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        for symbol in symbols {
+            self.symbols.insert(symbol.as_ref().to_string());
+        }
+        self
+    }
+
     /// Returns the version string reported by the loaded libclang, e.g.
     /// `"clang version 18.1.0 (...)"`.  Loads libclang on first call.
     pub fn version() -> Result<String, Error> {
@@ -681,6 +742,7 @@ impl Clang {
             library: &self.library,
             libraries: &self.libraries,
             filter: &self.filter,
+            symbols: &self.symbols,
         };
         let rdl = self.parse_and_emit(&reference, std::slice::from_ref(&spec))?;
         write_to_file(&self.output, formatter::format(&rdl[0]))?;
@@ -926,6 +988,7 @@ impl Clang {
         }
 
         let empty_ref: HashMap<String, String> = HashMap::new();
+        let empty_symbols: HashSet<String> = HashSet::new();
         let mut all_opaque: Vec<(String, String)> = vec![];
         // Macro-defined constants are evaluated per bucket but deduplicated globally:
         // a `#define` visible in several headers is one translation-unit-wide value, so it
@@ -942,6 +1005,7 @@ impl Clang {
                 &tag_rename,
                 &macro_defs,
                 tu,
+                &empty_symbols,
             );
             parser.header_root = Some(root);
 
@@ -1165,6 +1229,7 @@ impl Clang {
             &tag_rename,
             &macro_defs,
             tu,
+            spec.symbols,
         );
 
         for child in tu.cursor().children() {
