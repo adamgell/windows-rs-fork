@@ -462,8 +462,24 @@ landed.
   to `NativeArrayInfo` (function / COM-method params are covered via the SAL shim).
   Metadata-parity only — bindgen consumes `NativeArrayInfo`/`MemorySize` on params,
   never struct fields, so this has no bindings impact today.
-- **Callbacks** (`clang/callback.rs`) skip SAL/MIDL annotations and the calling
-  convention — always a bare `extern fn`.
+- **Callback SAL/MIDL annotations** (`clang/callback.rs`) — still skipped. Callback
+  params carry no `In`/`Out`/`NativeArrayInfo`/`MemorySize` and unnamed params are named
+  `param_{i}` (functions use `param{idx}` via the shared `parse_params`). Metadata-parity
+  only — bindgen doesn't consume SAL on callback params — and aligning param naming would
+  churn winmd param names, so it is deferred.
+- ~~**Callback calling convention**~~ — *done.* `clang/callback.rs` now recovers an
+  explicit `__cdecl`/`__fastcall` convention from the declaration's source tokens
+  (`detect_callback_calling_convention` in `fn.rs`, mirroring the function path; clang
+  erases the convention from the type on 64-bit targets) and spells it `extern "C"` /
+  `extern "fastcall"`. The platform default (`CALLBACK`/`WINAPI`/`__stdcall`) stays a bare
+  `extern fn`, which the reader already encodes as `CallingConvention.Winapi` — faithful on
+  every architecture. Two-level typedefs (`typedef RET (CONV *NAME)(...); typedef NAME PNAME;`)
+  follow the `TypeRef` child to read the convention off the base declaration. Re-scrape
+  flipped **46 `__cdecl` callbacks** (ICU `U*` in `icu.rdl`, `PFN_COMPRESS_*` in
+  `compressapi.rdl`, `QUERYHANDLER`/`PQUERYHANDLER` in `winreg.rdl`, `RPC_SETFILTER_FUNC` in
+  `rpcdcep.rdl`, plus `t2embapi`/`winldap`) from `extern fn` to `extern "C" fn`; no fastcall
+  callbacks exist in the corpus. Verified against the SDK headers; zero downstream bindings
+  diff (none of these are referenced by the minimal-binding crates).
 - **COM-method calling conventions** — *resolved as a non-issue.* No metadata
   representation exists or is needed: bindgen hard-codes `unsafe extern "system"` for
   every COM interface method (`cpp_interface.rs`/`interface.rs`), because the COM ABI is

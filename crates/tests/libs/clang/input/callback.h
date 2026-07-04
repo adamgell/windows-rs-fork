@@ -14,3 +14,15 @@ typedef unsigned long (*DbgPrint)(const char* format, ...);
 typedef void __stdcall CallbackType(int code, const char* message);
 typedef CallbackType* PCallbackType;
 
+// Explicit non-default conventions are recovered from the source tokens (clang
+// erases them from the type on 64-bit targets) and spelled as extern "C" /
+// extern "fastcall". A __stdcall / CALLBACK callback is the platform default and
+// stays a bare `extern fn`.
+typedef int (__cdecl *CdeclCallback)(int value);
+typedef int (__fastcall *FastcallCallback)(int value);
+
+// Two-level __cdecl typedef: the convention sits on the base function type, so the
+// pointer typedef must follow its TypeRef child to recover extern "C".
+typedef int __cdecl CdeclBase(int value);
+typedef CdeclBase* PCdeclBase;
+

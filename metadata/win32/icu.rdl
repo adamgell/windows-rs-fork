@@ -27,7 +27,7 @@ mod Windows {
         const UBIDI_REMOVE_BIDI_CONTROLS: u32 = 8;
         const UBRK_DONE: i32 = -1;
         struct UBiDi {}
-        extern fn UBiDiClassCallback(context: *const void, c: UChar32) -> UCharDirection;
+        extern "C" fn UBiDiClassCallback(context: *const void, c: UChar32) -> UCharDirection;
         #[repr(i32)]
         enum UBiDiDirection {
             UBIDI_LTR = 0,
@@ -472,7 +472,7 @@ mod Windows {
             UCPMAP_RANGE_FIXED_LEAD_SURROGATES = 1,
             UCPMAP_RANGE_FIXED_ALL_SURROGATES = 2,
         }
-        extern fn UCPMapValueFilter(context: *const void, value: u32) -> u32;
+        extern "C" fn UCPMapValueFilter(context: *const void, value: u32) -> u32;
         const UCPTRIE_ERROR_VALUE_NEG_DATA_OFFSET: i32 = 1;
         const UCPTRIE_FAST_DATA_BLOCK_LENGTH: i32 = 64;
         const UCPTRIE_FAST_DATA_MASK: i32 = 63;
@@ -680,7 +680,7 @@ mod Windows {
             U_RIGHT_TO_LEFT_ISOLATE = 21,
             U_POP_DIRECTIONAL_ISOLATE = 22,
         }
-        extern fn UCharEnumTypeRange(context: *const void, start: UChar32, limit: UChar32, r#type: UCharCategory) -> UBool;
+        extern "C" fn UCharEnumTypeRange(context: *const void, start: UChar32, limit: UChar32, r#type: UCharCategory) -> UBool;
         struct UCharIterator {
             context: *const void,
             length: i32,
@@ -699,13 +699,13 @@ mod Windows {
             getState: *mut u8,
             setState: *mut u8,
         }
-        extern fn UCharIteratorCurrent(iter: *mut UCharIterator) -> UChar32;
-        extern fn UCharIteratorGetIndex(iter: *mut UCharIterator, origin: UCharIteratorOrigin) -> i32;
-        extern fn UCharIteratorGetState(iter: *const UCharIterator) -> u32;
-        extern fn UCharIteratorHasNext(iter: *mut UCharIterator) -> UBool;
-        extern fn UCharIteratorHasPrevious(iter: *mut UCharIterator) -> UBool;
-        extern fn UCharIteratorMove(iter: *mut UCharIterator, delta: i32, origin: UCharIteratorOrigin) -> i32;
-        extern fn UCharIteratorNext(iter: *mut UCharIterator) -> UChar32;
+        extern "C" fn UCharIteratorCurrent(iter: *mut UCharIterator) -> UChar32;
+        extern "C" fn UCharIteratorGetIndex(iter: *mut UCharIterator, origin: UCharIteratorOrigin) -> i32;
+        extern "C" fn UCharIteratorGetState(iter: *const UCharIterator) -> u32;
+        extern "C" fn UCharIteratorHasNext(iter: *mut UCharIterator) -> UBool;
+        extern "C" fn UCharIteratorHasPrevious(iter: *mut UCharIterator) -> UBool;
+        extern "C" fn UCharIteratorMove(iter: *mut UCharIterator, delta: i32, origin: UCharIteratorOrigin) -> i32;
+        extern "C" fn UCharIteratorNext(iter: *mut UCharIterator) -> UChar32;
         #[repr(i32)]
         enum UCharIteratorOrigin {
             UITER_START = 0,
@@ -714,9 +714,9 @@ mod Windows {
             UITER_ZERO = 3,
             UITER_LENGTH = 4,
         }
-        extern fn UCharIteratorPrevious(iter: *mut UCharIterator) -> UChar32;
-        extern fn UCharIteratorReserved(iter: *mut UCharIterator, something: i32) -> i32;
-        extern fn UCharIteratorSetState(iter: *mut UCharIterator, state: u32, pErrorCode: *mut UErrorCode);
+        extern "C" fn UCharIteratorPrevious(iter: *mut UCharIterator) -> UChar32;
+        extern "C" fn UCharIteratorReserved(iter: *mut UCharIterator, something: i32) -> i32;
+        extern "C" fn UCharIteratorSetState(iter: *mut UCharIterator, state: u32, pErrorCode: *mut UErrorCode);
         #[repr(i32)]
         enum UCharNameChoice {
             U_UNICODE_CHAR_NAME = 0,
@@ -798,7 +798,7 @@ mod Windows {
             UCNV_CLOSE = 4,
             UCNV_CLONE = 5,
         }
-        extern fn UConverterFromUCallback(context: *const void, args: *mut UConverterFromUnicodeArgs, codeUnits: *const UChar, length: i32, codePoint: UChar32, reason: UConverterCallbackReason, pErrorCode: *mut UErrorCode);
+        extern "C" fn UConverterFromUCallback(context: *const void, args: *mut UConverterFromUnicodeArgs, codeUnits: *const UChar, length: i32, codePoint: UChar32, reason: UConverterCallbackReason, pErrorCode: *mut UErrorCode);
         struct UConverterFromUnicodeArgs {
             size: u16,
             flush: UBool,
@@ -815,7 +815,7 @@ mod Windows {
             UCNV_IBM = 0,
         }
         struct UConverterSelector {}
-        extern fn UConverterToUCallback(context: *const void, args: *mut UConverterToUnicodeArgs, codeUnits: *const i8, length: i32, reason: UConverterCallbackReason, pErrorCode: *mut UErrorCode);
+        extern "C" fn UConverterToUCallback(context: *const void, args: *mut UConverterToUnicodeArgs, codeUnits: *const i8, length: i32, reason: UConverterCallbackReason, pErrorCode: *mut UErrorCode);
         struct UConverterToUnicodeArgs {
             size: u16,
             flush: UBool,
@@ -1200,7 +1200,7 @@ mod Windows {
             U_EA_NARROW = 4,
             U_EA_WIDE = 5,
         }
-        extern fn UEnumCharNamesFn(context: *mut void, code: UChar32, nameChoice: UCharNameChoice, name: *const i8, length: i32) -> UBool;
+        extern "C" fn UEnumCharNamesFn(context: *mut void, code: UChar32, nameChoice: UCharNameChoice, name: *const i8, length: i32) -> UBool;
         struct UEnumeration {}
         #[repr(i32)]
         enum UErrorCode {
@@ -1805,12 +1805,12 @@ mod Windows {
             UMS_US = 1,
             UMS_UK = 2,
         }
-        extern fn UMemAllocFn(context: *const void, size: usize) -> *mut void;
-        extern fn UMemFreeFn(context: *const void, mem: *mut void);
-        extern fn UMemReallocFn(context: *const void, mem: *mut void, size: usize) -> *mut void;
+        extern "C" fn UMemAllocFn(context: *const void, size: usize) -> *mut void;
+        extern "C" fn UMemFreeFn(context: *const void, mem: *mut void);
+        extern "C" fn UMemReallocFn(context: *const void, mem: *mut void, size: usize) -> *mut void;
         type UMessageFormat = *mut void;
         struct UMutableCPTrie {}
-        extern fn UNESCAPE_CHAR_AT(offset: i32, context: *mut void) -> UChar;
+        extern "C" fn UNESCAPE_CHAR_AT(offset: i32, context: *mut void) -> UChar;
         const UNORM_INPUT_IS_FCD: u32 = 131072;
         #[repr(i32)]
         enum UNormalization2Mode {
@@ -2190,8 +2190,8 @@ mod Windows {
             U_SHORT_PROPERTY_NAME = 0,
             U_LONG_PROPERTY_NAME = 1,
         }
-        extern fn URegexFindProgressCallback(context: *const void, matchIndex: i64) -> UBool;
-        extern fn URegexMatchCallback(context: *const void, steps: i32) -> UBool;
+        extern "C" fn URegexFindProgressCallback(context: *const void, matchIndex: i64) -> UBool;
+        extern "C" fn URegexMatchCallback(context: *const void, steps: i32) -> UBool;
         #[repr(i32)]
         enum URegexpFlag {
             UREGEX_CASE_INSENSITIVE = 2,
@@ -2621,11 +2621,11 @@ mod Windows {
             privB: i32,
             privC: i32,
         }
-        extern fn UTextAccess(ut: *mut UText, nativeIndex: i64, forward: UBool) -> UBool;
-        extern fn UTextClone(dest: *mut UText, src: *const UText, deep: UBool, status: *mut UErrorCode) -> *mut UText;
-        extern fn UTextClose(ut: *mut UText);
-        extern fn UTextCopy(ut: *mut UText, nativeStart: i64, nativeLimit: i64, nativeDest: i64, r#move: UBool, status: *mut UErrorCode);
-        extern fn UTextExtract(ut: *mut UText, nativeStart: i64, nativeLimit: i64, dest: *mut UChar, destCapacity: i32, status: *mut UErrorCode) -> i32;
+        extern "C" fn UTextAccess(ut: *mut UText, nativeIndex: i64, forward: UBool) -> UBool;
+        extern "C" fn UTextClone(dest: *mut UText, src: *const UText, deep: UBool, status: *mut UErrorCode) -> *mut UText;
+        extern "C" fn UTextClose(ut: *mut UText);
+        extern "C" fn UTextCopy(ut: *mut UText, nativeStart: i64, nativeLimit: i64, nativeDest: i64, r#move: UBool, status: *mut UErrorCode);
+        extern "C" fn UTextExtract(ut: *mut UText, nativeStart: i64, nativeLimit: i64, dest: *mut UChar, destCapacity: i32, status: *mut UErrorCode) -> i32;
         struct UTextFuncs {
             tableSize: i32,
             reserved1: i32,
@@ -2644,10 +2644,10 @@ mod Windows {
             spare2: *mut u8,
             spare3: *mut u8,
         }
-        extern fn UTextMapNativeIndexToUTF16(ut: *const UText, nativeIndex: i64) -> i32;
-        extern fn UTextMapOffsetToNative(ut: *const UText) -> i64;
-        extern fn UTextNativeLength(ut: *mut UText) -> i64;
-        extern fn UTextReplace(ut: *mut UText, nativeStart: i64, nativeLimit: i64, replacementText: *const UChar, replacmentLength: i32, status: *mut UErrorCode) -> i32;
+        extern "C" fn UTextMapNativeIndexToUTF16(ut: *const UText, nativeIndex: i64) -> i32;
+        extern "C" fn UTextMapOffsetToNative(ut: *const UText) -> i64;
+        extern "C" fn UTextNativeLength(ut: *mut UText) -> i64;
+        extern "C" fn UTextReplace(ut: *mut UText, nativeStart: i64, nativeLimit: i64, replacementText: *const UChar, replacmentLength: i32, status: *mut UErrorCode) -> i32;
         #[repr(i32)]
         enum UTimeScaleValue {
             UTSV_UNITS_VALUE = 0,
@@ -2673,9 +2673,9 @@ mod Windows {
             UCAL_TZ_TRANSITION_PREVIOUS = 2,
             UCAL_TZ_TRANSITION_PREVIOUS_INCLUSIVE = 3,
         }
-        extern fn UTraceData(context: *const void, fnNumber: i32, level: i32, fmt: *const i8, args: va_list);
-        extern fn UTraceEntry(context: *const void, fnNumber: i32);
-        extern fn UTraceExit(context: *const void, fnNumber: i32, fmt: *const i8, args: va_list);
+        extern "C" fn UTraceData(context: *const void, fnNumber: i32, level: i32, fmt: *const i8, args: va_list);
+        extern "C" fn UTraceEntry(context: *const void, fnNumber: i32);
+        extern "C" fn UTraceExit(context: *const void, fnNumber: i32, fmt: *const i8, args: va_list);
         #[repr(i32)]
         enum UTraceFunctionNumber {
             UTRACE_FUNCTION_START = 0,

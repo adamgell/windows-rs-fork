@@ -5,6 +5,10 @@ pub struct Callback {
     pub name: String,
     pub params: Vec<Param>,
     pub return_type: metadata::Type,
+    /// The source-expressed calling convention, when stated explicitly. `None`
+    /// is the platform default (`CALLBACK`/`WINAPI`/`__stdcall`), which the
+    /// reader encodes as `CallingConvention.Winapi`.
+    pub calling_convention: Option<CallingConvention>,
 }
 
 impl Callback {
@@ -96,10 +100,43 @@ impl Callback {
             });
         }
 
+        // Recover an explicitly-stated `__cdecl` / `__fastcall` convention from the
+        // declaration's source tokens (clang erases it from the type on 64-bit
+        // targets). The platform default (`CALLBACK` / `WINAPI` / `__stdcall`) is
+        // left as `None`: the reader encodes it as `CallingConvention.Winapi`, which
+        // is faithful on every architecture.
+        let tokens = parser
+            .tu
+            .tokenize(parser.tu.to_expansion_range(cursor.extent()));
+        let mut calling_convention =
+            detect_callback_calling_convention(&tokens, &name, parser.macro_defs);
+
+        // Two-level typedefs (`typedef RET (CALLBACK *NAME)(ARGS); typedef NAME PNAME;`)
+        // carry the convention on the base function-type declaration, not on the
+        // pointer typedef we are visiting. When the visited cursor states none,
+        // follow its `TypeRef` child to the base declaration and read it there.
+        if calling_convention.is_none()
+            && let Some(referenced) = cursor
+                .children()
+                .into_iter()
+                .find(|c| c.kind() == CXCursor_TypeRef)
+                .map(|c| c.referenced())
+        {
+            let referenced_tokens = parser
+                .tu
+                .tokenize(parser.tu.to_expansion_range(referenced.extent()));
+            calling_convention = detect_callback_calling_convention(
+                &referenced_tokens,
+                &referenced.name(),
+                parser.macro_defs,
+            );
+        }
+
         Ok(Some(Self {
             name,
             params,
             return_type,
+            calling_convention,
         }))
     }
 
@@ -120,8 +157,16 @@ impl Callback {
             }
         };
 
+        // Only a non-default convention is spelled out; the bare `extern fn` form
+        // encodes the platform default (`CallingConvention.Winapi`) in the reader.
+        let abi = match self.calling_convention {
+            Some(CallingConvention::Cdecl) => quote! { "C" },
+            Some(CallingConvention::Fastcall) => quote! { "fastcall" },
+            Some(CallingConvention::Stdcall) | None => quote! {},
+        };
+
         Ok(quote! {
-            extern fn #name(#(#params),*) #return_type;
+            extern #abi fn #name(#(#params),*) #return_type;
         })
     }
 }

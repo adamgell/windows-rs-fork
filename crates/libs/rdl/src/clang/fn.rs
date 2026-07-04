@@ -138,6 +138,36 @@ fn detect_calling_convention(
     }
 }
 
+/// Recover the calling convention of a function-pointer typedef (callback).
+///
+/// The convention macro sits in the declarator *before* the callback name —
+/// `typedef RET (CALLBACK *NAME)...` (pointer form, name preceded by `*`) or
+/// `typedef RET CALLBACK NAME(...)` (bare function-type form). The declarator name
+/// is the last identifier of the declarator, so anchoring on its final occurrence
+/// and scanning backward to the declaration start recovers the convention while
+/// ignoring any convention on a function-pointer *parameter* (which appears after
+/// the name). Returns `None` for the platform default (`CALLBACK`/`WINAPI`/
+/// `__stdcall`), which the reader already encodes as `CallingConvention.Winapi`.
+pub(super) fn detect_callback_calling_convention(
+    tokens: &[(CXTokenKind, String)],
+    name: &str,
+    macro_defs: &HashMap<String, Vec<String>>,
+) -> Option<CallingConvention> {
+    let name_idx = tokens.iter().rposition(|(_, s)| s == name)?;
+
+    let mut i = name_idx.checked_sub(1)?;
+    loop {
+        let token = tokens[i].1.as_str();
+        if matches!(token, ";" | "{" | "}") || token == "typedef" {
+            return None;
+        }
+        if let Some(convention) = resolve_convention(token, macro_defs, &mut HashSet::new()) {
+            return Some(convention);
+        }
+        i = i.checked_sub(1)?;
+    }
+}
+
 impl Fn {
     pub fn parse(cursor: Cursor, parser: &mut Parser<'_>, extern_c: bool) -> Result<Self, Error> {
         let name = cursor.name();
