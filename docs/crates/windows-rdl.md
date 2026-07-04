@@ -385,7 +385,8 @@ the in-house `metadata/windows.win32.winmd` (for Win32). A crate that consumes o
 no cutover — it never depended on win32metadata in the first place.
 
 **Ported (build under `-D warnings`, tests pass):** `windows-strings`, `windows-result`,
-`windows-registry`, `windows-services`, `windows-threading`, `windows-canvas`. Each diff is the same faithful-vs-curated
+`windows-registry`, `windows-services`, `windows-threading`, `windows-canvas`, `windows-animation`,
+`windows-core`, `windows-window`, and `windows-future` (its `--sys` impl bindings). Each diff is the same faithful-vs-curated
 shape: flag-enum newtypes collapse to `u32` (`HEAP_FLAGS`, `REG_SAM_FLAGS`→`REGSAM`,
 `FORMAT_MESSAGE_OPTIONS`, `LOAD_LIBRARY_FLAGS`, `REG_VALUE_TYPE`, …), `WIN32_ERROR`/`RPC_STATUS`
 consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REGSAM`/
@@ -394,7 +395,9 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
 `*mut _TAG` shape. All ABI-identical. `windows-services` needed a one-line hand-code edit
 (`service_main`'s ignored `_args: *mut PWSTR` → `*mut LPWSTR`, the faithful spelling).
 
-**Blocked — needs codegen or scrape work, in rough priority order:**
+**Cutover blockers — nearly all RESOLVED (each tracked with its resolution below). The only
+blocker still genuinely open is the WDK slice for `windows-version` (item 4); `windows-metadata`
+stays on the reference winmd by design (item 6). In rough priority order:**
 
 1. **COM `[out, retval]` / `com_out_ptr` ergonomics — RESOLVED.** win32metadata tags COM out-params so
    bindgen projects the ergonomic `Resolve<T>() -> Result<T>` form; the faithful scrape originally
@@ -406,7 +409,7 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    `IWeakReference::Resolve` `IInspectable**` quirk); and (c) the `GUID`-synonym collapse
    (`IID`/`CLSID`/`FMTID`/`UUID`→`GUID`) so the riid companion is the literal `*const GUID` the
    projection keys off. `IAgileReference::Resolve<T>()` and `IWeakReference::Resolve<T>()` now project
-   byte-identically to the reference. **Note:** `windows-core` still does not fully cut over — the
+   byte-identically to the reference.
 
    **Follow-up (DXGI/D2D abstract-vtable methods) — RESOLVED.** The `[iid_is]` MIDL comment is present
    on *some* corpus methods but many real SDK vtables (DXGI `GetParent`/`GetBuffer`, `CoCreateInstance`,
@@ -418,10 +421,10 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    such as `IDXGIFactory::EnumAdapters` → `IDXGIAdapter**` has no sibling `REFIID` to select the type and
    stays faithfully typed (`EnumAdapters -> Result<IDXGIAdapter>` vs the generic `GetParent<T>`). The
    full `tool_win32` regen is a clean diff — pure `#[iid_is]` insertions on `void**` out-pointers
-   (`iid_is` count 192 → 351), no concrete out-ptr erased. Guarded by `test_clang com_outptr_token`. **Note:** `windows-core` still does not fully cut over — the
-   remaining diffs are *separate* curation blockers below (`RPC_STATUS`,
-   `LOAD_LIBRARY_FLAGS`, an over-eager `FARPROC` arch-gate, and the `HINSTANCE`/`HMODULE` alias chain).
-2. **Void-pointer aliases (`LPVOID`/`PVOID`) — RESOLVED; `RPC_STATUS` still open (blocks `windows-core`).**
+   (`iid_is` count 192 → 351), no concrete out-ptr erased. Guarded by `test_clang com_outptr_token`. **Note:** `windows-core` is **now fully cut over** (commit `core`, `core.txt` gained `--in metadata/windows.win32.winmd`): its former blockers
+   (`RPC_STATUS`, `LOAD_LIBRARY_FLAGS`, an over-eager `FARPROC` arch-gate, and the `HINSTANCE`/`HMODULE` alias chain)
+   are all resolved — see item 2 for the `RPC_STATUS` mechanism — and the crate builds under `-D warnings`.
+2. **Void-pointer aliases (`LPVOID`/`PVOID`) — RESOLVED; `RPC_STATUS` — RESOLVED (`windows-core` cut over).**
    The reference erases `LPVOID`/`PVOID`→`*mut c_void` (like `DWORD`→`u32`) and maps `RPC_STATUS` to a
    core intrinsic. The void-pointer half is now handled by the same name-keyed everywhere-collapse:
    `void_pointer_alias` maps `PVOID`/`LPVOID`/`PVOID64`→`*mut void` and `LPCVOID`/`PCVOID`/`LPCTVOID`
@@ -429,9 +432,13 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    definition is suppressed — matching the reference exactly (`HeapAlloc`/`CoTaskMemAlloc`/`EncodePointer`
    now return a bare `*mut c_void`, and `SECURITY_ATTRIBUTES.lpSecurityDescriptor` is `*mut c_void`). A
    `void*` *handle* (`HANDLE`) is excluded structurally and stays named (`type HANDLE = *mut void`),
-   preserving the semantic/noise distinction. Guarded by `test_clang void_alias`. `RPC_STATUS` remains:
-   the faithful scrape keeps `type RPC_STATUS = i32` where the reference has a core intrinsic — ABI-identical,
-   not byte-identical, and a candidate for a similar remap.
+   preserving the semantic/noise distinction. Guarded by `test_clang void_alias`. `RPC_STATUS` is now
+   **resolved**: the faithful scrape keeps the plain integer status (`UuidCreate` returns a bare
+   `i32`/`u32`, not a newtype), and `windows-core`'s hand-written `guid.rs` consumes it directly —
+   success is `status == 0 || status == 1824`, and errors map via an inline `HRESULT_FROM_WIN32`
+   (`(status as u32 & 0xFFFF) | 0x8007_0000`) instead of `RPC_STATUS(...).to_hresult()`. The public
+   `RPC_STATUS`/`WIN32_ERROR`/`NTSTATUS` newtypes are hand-authored in `windows-result`, so no bindgen
+   remap is needed.
 3. **Flag-enum sign — LANDED; unblocked `windows-animation`.**
    *Bindgen half — FIXED.* A filter pulling in one *member constant* (`CLSCTX_INPROC_SERVER`) used to emit
    `pub const … : CLSCTX = 1` **without** the `CLSCTX` type in `--minimal` mode: non-scoped enum variants
@@ -454,11 +461,16 @@ consts become `u32`/`i32`, header typedefs are preserved verbatim (`LPWSTR`/`REG
    compiles, tests, clippy clean; regenerating the 5 already-cut-over crates produced a **zero diff**).
    Regression guard: `crates/tests/libs/clang/{input,expected}/enum_flags.{h,rdl}` now includes a
    `HighBitFlags` enum with a `0x80000000` member (`#[repr(u32)]`, `HighBitFlags_High = 2147483648`).
-4. **WDK surface (blocks `windows-version`).** `RtlGetVersion` lives in the WDK headers, which the
-   Win32 scrape does not read — this is the thin `tool_wdk` slice called out below.
-5. **`MAKEINTRESOURCE` ordinal string constants (blocks `windows-window`).** `IDC_ARROW` &co. are
+4. **WDK surface — OPEN (the last per-crate holdout: `windows-version`).** `RtlGetVersion` lives in the WDK
+   headers, which the Win32 scrape does not read — this is the thin `tool_wdk` slice called out below. This is
+   the only remaining crate-level blocker (`windows-metadata`, item 6, is out of scope by design).
+5. **`MAKEINTRESOURCE` ordinal string constants — RESOLVED (unblocked `windows-window`).** `IDC_ARROW` &co. are
    `MAKEINTRESOURCE(32512)` — an integer reinterpreted as a `PCWSTR`. The reference emits
-   `PCWSTR(32512 as _)`; the scrape does not yet model the ordinal-as-string constant.
+   `PCWSTR(32512 as _)`; the scrape now models the ordinal-as-string constant (commit `MAKEINTRESOURCE`):
+   `makeintresource_macro` in `clang/const.rs` emits `IDC_ARROW: PWSTR = 32512` (`…W`/bare → `PWSTR`, `…A` →
+   `PSTR`), which bindgen projects as `PCWSTR(32512 as _)`. Guarded by `test_clang const_makeintresource`.
+   With this plus the calling-convention fix (`DefWindowProcW` → `system`, commit `calling`),
+   `windows-window` is fully cut over and builds under `-D warnings`.
 6. **CLR `corhdr.h` `ELEMENT_TYPE_*` (blocks `windows-metadata`'s own bindings).** Out of scope by
    design — `windows-metadata` reads its own winmd and these are CLR internals, so this filter is
    expected to stay on the reference winmd indefinitely.
