@@ -172,9 +172,8 @@ C/C++ header. Two in-repo tools show both shapes:
   the in-house `metadata/windows.win32.winmd` into `extras.winmd`, and feeds that
   to `windows_bindgen::bindgen` together with the standard metadata to generate the
   [`windows-reactor`](windows-reactor.md) bindings.
-  (`crates/tools/reactor/src/main.rs`.) `PACKAGE_VERSION` (from `appmodel.h`, not
-  in the in-house corpus) is authored directly in `extras.rdl`; the reactor filter
-  files (`base.txt`/`test.txt`) use the flat `Windows::Win32::<Name>` namespace.
+  (`crates/tools/reactor/src/main.rs`.) The reactor filter files
+  (`base.txt`/`test.txt`) use the flat `Windows::Win32::<Name>` namespace.
 
 In both cases the `reader` is given the standard metadata as an additional input
 so that references from the authored RDL (Win32 handles, `IUnknown`, structs,
@@ -573,9 +572,11 @@ landed.
   `tool_reactor` was the last *live* consumer of the reference winmd. Its
   `extras.winmd` build and both bindgen invocations (reactor + selftest) now resolve
   against `metadata/windows.win32.winmd` + `Windows.winmd` explicitly (the `default`
-  bundle — which carries the reference winmd — is no longer used). `PACKAGE_VERSION`
-  (`appmodel.h`, absent from the in-house corpus) is authored in `extras.rdl` as a
-  packed union matching its SDK layout; the reactor filters were flattened to the
+  bundle — which carries the reference winmd — is no longer used). `appmodel.h` was
+  added to `win32.toml` so `PACKAGE_VERSION` is now scraped into the in-house corpus
+  (faithful shape byte-identical to the previously hand-authored packed union, so the
+  reactor bindings diff was zero); `extras.rdl` now references
+  `Windows::Win32::PACKAGE_VERSION`. The reactor filters were flattened to the
   `Windows::Win32::<Name>` namespace. Regenerating produced a faithful bindings diff
   — the in-house winmd drops win32metadata's synthesized flag-enum typedefs
   (`MONITOR_FROM_FLAGS`/`SET_WINDOW_POS_FLAGS`/`SYSTEM_METRICS_INDEX` → plain `u32`/`i32`)
