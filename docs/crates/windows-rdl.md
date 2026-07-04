@@ -3119,7 +3119,8 @@ with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each 
    hand-authoring the 28 frozen ECMA-335 element-type consts in `crates/libs/metadata/src/clr.rs`;
    the PE `IMAGE_*` half was already in the in-house winmd, so `metadata.txt` cut `--in` over to
    `metadata/windows.win32.winmd`. `windows-metadata` is now the last **library** crate off the
-   reference winmd. Remaining reference-winmd consumer: `tool_package` (item 7 below).
+   reference winmd. Remaining reference-winmd consumer: `tool_package` (item 7) — kept deliberately as
+   frozen legacy for the `windows` / `windows-sys` monoliths, not a pending migration.
 
 2. **Consolidate faithful→ergonomic remaps into one canon surface in `windows-rdl` — RDL LAYER
    DONE.** The faithfulness fixes (`DWORD`→`u32`, `FLOAT`→`f32/f64`, `LPVOID`→`*mut c_void`,
@@ -3131,8 +3132,9 @@ with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each 
    rank in one file. Verified as a zero-diff refactor: full `tool_win32` re-scrape produced a
    byte-identical winmd, and all 62 `test_clang` goldens are unchanged. What remains is bindgen's Layer
    B: the *ergonomic name projections* (D2D→`windows-numerics`, `HSTRING`→`String`, …) stay in bindgen
-   (correct against both winmds); the duplicated `to_const_type`/`to_const_ptr` string const-flip is
-   dead once the reference winmd is retired and is therefore **gated on item 7**, not moved here.
+   (correct against both winmds); the duplicated `to_const_type`/`to_const_ptr` string const-flip stays
+   live too — per item 7's retirement decision the reference winmd is **frozen legacy, not retired**, so
+   these Layer-B rules keep serving the legacy monolith path and are **not** dead code.
 
 3. **✅ RESOLVED — `windows-numerics` remap not applied to the in-house winmd (canvas showed
    `D2D1_MATRIX_3X2_F`/`D2D1_POINT_2F`).** Root cause was *not* a `Type::remap()` key mismatch but an
@@ -3150,10 +3152,13 @@ with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each 
    canvas code was updated from `D2D1_COLOR_F` to `D2D_COLOR_F` to follow the collapse.
 
 4. **Audit remaining `windows-bindgen` patch-ups that belong in `windows-rdl`.** Beyond numerics and
-   the `PWSTR`↔`PCWSTR` const-flip (item 7 follow-up), enumerate every place bindgen rewrites a
-   faithful metadata type at generation time (`Type::remap`, `to_const_type`/`to_const_ptr`, handle
-   ergonomics, …) and classify each as "faithfulness fix that should move to RDL once the reference
-   winmd is retired" vs "genuine projection that stays in bindgen".
+   the `PWSTR`↔`PCWSTR` const-flip, enumerate every place bindgen rewrites a faithful metadata type at
+   generation time (`Type::remap`, `to_const_type`/`to_const_ptr`, handle ergonomics, …) and classify
+   each as "faithfulness fix already moved to the canon (serving the in-house winmd)" vs "genuine
+   projection that stays in bindgen". Note per item 7 that both classes now **coexist permanently**: the
+   reference winmd is frozen legacy (not retired), so the bindgen Layer-B rules remain live for the
+   monolith path even where the canon already handles the in-house path. The goal of the audit is a
+   clear map of which rule serves which winmd, not the removal of the bindgen rules.
 
 5. **String-type canonical fixups — patch up completely in RDL — RESOLVED (ledger #10).** The
    string-alias normalisation (`LPCWSTR`→`PCWSTR`, ledger #9) already ran in RDL, but a *raw*
@@ -3172,19 +3177,47 @@ with `windows-bindgen` reduced to a faithful projector (see item 7 above). Each 
    crates that today assume a system-installed dependency — so a clean checkout builds and
    regenerates without manual environment setup.
 
-7. **`tool_package` — the last consumer of the reference `Windows.Win32.winmd` (tackle soon, after
-   item 5).** With `windows-metadata` cut over, the only remaining user of the reference
-   `crates/libs/bindgen/default/Windows.Win32.winmd` is `tool_package`: its `sys.txt` and
-   `windows.txt` filters generate the published `windows` / `windows-sys` crates with `--in default`,
-   which embeds the three bundled winmds (`Windows.winmd` + `Windows.Win32.winmd` + `Windows.Wdk.winmd`,
-   see `bindgen/src/lib.rs` `expand_input`). Migrating those two filters to the in-house
-   `metadata/windows.win32.winmd` (keeping the WinRT `Windows.winmd`) would retire the win32metadata
-   `Windows.Win32.winmd` entirely — the migration endgame — leaving `windows-bindgen`'s bundled
-   `default/` as just the WinRT reference plus the in-house Win32/WDK winmds. This is the largest
-   single diff (the whole published surface) so it wants the canon consolidation (items 2–5, especially
-   the item-5 string projection) landed first, so the published `windows` crate does not regress its
-   `PCWSTR`/numerics ergonomics. Related cleanup: `bindgen/src/libraries.rs` and the `--in default`
-   bundle machinery also read the reference winmd and should be revisited in the same pass.
+7. **`tool_package` — the last consumer of the reference `Windows.Win32.winmd`; DECISION: retire the
+   monolithic crates rather than migrate them.** With `windows-metadata` cut over, the only remaining
+   user of the reference `crates/libs/bindgen/default/Windows.Win32.winmd` is `tool_package`: its
+   `sys.txt` and `windows.txt` filters generate the published `windows` / `windows-sys` crates with
+   `--in default`, which embeds the three bundled winmds (`Windows.winmd` + `Windows.Win32.winmd` +
+   `Windows.Wdk.winmd`, see `bindgen/src/lib.rs` `expand_input`). Two other call sites read the same
+   bundle: `bindgen/src/filter_parser.rs` (filter-entry resolution) and `bindgen/src/libraries.rs`
+   (import-lib map). `tool_win32` itself does **not** consume the reference winmd — the in-house scrape
+   is self-contained (headers + import libs).
+
+   **Investigation (2026-07) — why a swap is not a drop-in.** The blocker is the *namespace taxonomy*,
+   not the type shapes:
+
+   | | reference `Windows.Win32.winmd` | in-house `metadata/windows.win32.winmd` |
+   |---|---|---|
+   | Namespaces | **337** editorial sub-namespaces (`Graphics.Direct2D`, `System.Com`, …) | **1** — flat `Windows.Win32` |
+   | Taxonomy source | win32metadata's curation | none (per-header *file* partitioning only, by design — see `win32.toml`) |
+
+   Those 337 sub-namespaces map **1:1 to the 337 Cargo features** in `windows/Cargo.toml`
+   (`Win32_Graphics_Direct2D = ["Win32_Graphics"]`) and to the published module tree. `win32.toml` makes
+   the flatness a deliberate stance: *"Every declaration lands in the single flat `Windows.Win32`
+   namespace… deliberately NO editorial namespace taxonomy."* So pointing `--package` mode at the flat
+   in-house winmd would collapse the entire Win32 surface into one giant `Windows::Win32` module with
+   **zero feature gates** — a catastrophic breaking change to the published API. Reconciling the two would
+   require either re-homing every flat type into an editorial namespace at package time (a taxonomy oracle
+   built from the reference winmd — which then survives as a package-time input, so nothing is truly
+   deleted) or baking a ~337-entry namespace taxonomy into the scrape (reversing the flat-faithful design).
+
+   **Decision (maintainer):** do **not** try to "fix" `windows` / `windows-sys` to consume the new
+   metadata. **Retire** these two monolithic crates instead, and **leave the reference `Windows.winmd` +
+   `Windows.Win32.winmd` + `Windows.Wdk.winmd` bundled in `bindgen/default/` as legacy inputs** purely to
+   keep `tool_package` (and `filter_parser`/`libraries`) generating the existing published crates
+   unchanged. The in-house `metadata/windows.win32.winmd` is the foundation for the *new*, modular,
+   flat-mode crates (`windows-canvas`, `windows-reactor`, `windows-webview`, …); the flat namespace is a
+   feature there, not a defect. The win32metadata `Windows.Win32.winmd` is therefore *frozen legacy*, not
+   deleted — the migration endgame is the new crate family superseding the monoliths, not a re-plumb of
+   the monoliths onto the faithful metadata. Consequence for item 4: the bindgen Layer-B projections
+   (`Type::remap` numerics, `to_const_type`/`to_const_ptr`) are **not** dead code to be removed — they
+   remain live for the legacy monolith path against the reference winmd, and coexist with the canon rules
+   that serve the in-house winmd.
+
 
 ### Design study — consolidating type remapping into one canon surface
 
