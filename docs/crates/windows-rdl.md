@@ -680,28 +680,45 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
 ### Findings by area
 
 #### `windows-metadata` arch-merge (`crates/libs/metadata/src/merge/mod.rs`)
-- **[High] `type_sig()` omits `AlignmentAttribute` — arch-divergent forced alignment can silently
-  collapse.** *(verified)* The doc comment (`mod.rs:446`) claims the signature covers "any forced
-  over-alignment," but `type_sig` (`mod.rs:452-478`) hashes only fields, methods, `class_layout()`
-  (packing + class_size), `flags()`, and nested — **never** the `AlignmentAttribute` custom
-  attribute, which is the *sole* winmd encoding of `__declspec(align(N))` raised alignment
-  (`cpp_struct.rs:474-483` documents that `ClassLayout` can only *lower* alignment). Two per-arch
-  copies identical in fields/layout but differing only in `AlignmentAttribute(N)` produce the same
-  `type_sig`, collapse to one arch-neutral copy taken from `copies[0]`, and the other arch's
-  alignment is dropped → `#[repr(C, align(N))]` wrong on that arch. Same bug-class the
-  method-signature fix closed. Real-world trigger is rare (forced alignment is usually
-  arch-invariant), but the doc comment is outright wrong. Fix: fold the `AlignmentAttribute` value
-  into `type_sig`.
-- **[Medium] Subset-present divergent types collapse to `copies[0]`.** *(from review)* The structural
-  sig-splitting (`by_sig` grouping, `mod.rs:142-161`) only runs when `present_mask ==
-  all_arches_mask`. A type present on a *subset* of arches (e.g. x64+arm64) is emitted
-  unconditionally from `copies[0]` tagged with the union arch-bits (`mod.rs:129-131`); if those
-  subset copies diverge in shape, the other arch gets the wrong layout — same failure mode the
-  all-arches branch guards against. Fix: run the same `type_sig`/`by_sig` split in the subset branch.
-- **[Low] `type_sig()` ignores enum member constant values.** Fields are hashed by `name`+`type` but
-  not `constant()`, so an enum whose members hold different per-arch values would collapse and drop
-  the divergent values. Inconsistent with the apis-container member key (`mod.rs:405`) which *does*
-  include the value. Rare in Win32. Fix: include `f.constant()` in the field portion.
+- ~~**[High] `type_sig()` omits `AlignmentAttribute` — arch-divergent forced alignment can silently
+  collapse.**~~ — *fixed.* `type_sig` now folds the `AlignmentAttribute` value into the signature
+  (`format!("{:?}", a.value())` for `find_attribute("AlignmentAttribute")`), so two per-arch copies
+  identical in fields/layout but differing only in `__declspec(align(N))` raised alignment (the sole
+  winmd encoding of which is that attribute — `ClassLayout` can only *lower* alignment) no longer
+  collapse to one arch-neutral copy that drops the other arch's `#[repr(C, align(N))]`. The stale doc
+  comment claiming the sig already covered "any forced over-alignment" was corrected. Regression:
+  `arch_divergent_forced_alignment_splits` in `arch_roundtrip.rs` (align 16 vs 32 → split 2 + 4).
+- ~~**[Medium] Subset-present divergent types collapse to `copies[0]`.**~~ — *fixed.* The merge loop
+  no longer has a separate `present_mask != all_arches_mask` branch that emitted a subset type
+  unconditionally from `copies[0]`. Value types now always go through the `type_sig`/`by_sig`
+  structural split (each shape-group tagged with its arch union, `Some(0)` only when the group spans
+  every arch in the run), so a type present on a subset of arches that *diverges* across that subset
+  is split per arch instead of collapsing to `copies[0]`. The apis container (`Class`) still takes
+  the member-union path. Regression: `subset_present_divergent_type_splits` (CTX on x64+arm64 only,
+  divergent → split 2 + 4).
+- ~~**[Low] `type_sig()` ignores enum member constant values.**~~ — *fixed.* The field portion of the
+  signature now includes `f.constant()` (`{name}:{ty}={value}`), matching the apis-container member
+  key, so an enum whose members hold different per-arch values splits instead of collapsing and
+  dropping the divergent values. Regression: `arch_divergent_enum_constant_values_split` (A=1,B=2 vs
+  A=10,B=20 → split 2 + 4).
+- **REGENERATED:** the committed `metadata/windows.win32.winmd` was re-derived via `tool_win32`
+  (libclang 18.1.1 + the pinned SDK NuGet packages, both already provisioned locally — see the
+  [Toolchain provisioning](#toolchain-provisioning) note) and the diff **confirms real cases in the
+  current corpus** — every change is a previously-collapsed arch-divergent type now split correctly:
+  - **Subset-present divergence (the biggest impact):** the whole `winhvplatformdefs` Hyper-V
+    namespace (present on X64+Arm64 only) plus `winnt`'s SEH surface (`DISPATCHER_CONTEXT`,
+    `RUNTIME_FUNCTION`, `SCOPE_TABLE`, `GET_RUNTIME_FUNCTION_CALLBACK`, `PEXCEPTION_FILTER`,
+    `PTERMINATION_HANDLER`, …) were emitted from `copies[0]` (the x64 shape) with **no `type_sig`
+    check**, so Arm64 was silently getting x64 enum members / union layout / struct layout /
+    callback signatures. Now each splits into `#[arch(Arm64)]` + `#[arch(X64)]` copies.
+  - **Forced alignment:** `clfs.rdl`'s `CLS_SCAN_CONTEXT` splits into `#[align(8)] #[arch(X86)]` +
+    `#[arch(X64 | Arm64)]` — x86's forced over-alignment was previously dropped.
+  - **Redundant all-arch tags normalized:** duplicate same-named all-arch defs in `d3dkmthk`
+    (`OBJECT_ATTRIBUTES`) and `ntsecapi` (`STRING`/`UNICODE_STRING`/`PSTRING`/`PUNICODE_STRING`) now
+    drop their explicit `#[arch(X86 | X64 | Arm64)]` for the arch-neutral form (`Some(0)`).
+  Downstream `tool_bindings` output is **byte-identical** (none of these namespaces are referenced by
+  the maintained minimal-binding crate filters), so the fix corrects the winmd/RDL corpus without
+  disturbing any generated bindings.
 - Sound: determinism, the method-signature fix (delegate/callback Invoke-only divergence +
   `HSTRING_HEADER` nested recursion), the bindgen `minimal_type_map` arch-sibling fan-out, and the
   `USize`/`ISize` constant round-trip were all reviewed and found correct.

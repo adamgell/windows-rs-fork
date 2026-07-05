@@ -124,29 +124,27 @@ impl Merger {
             }
 
             for copies in groups.values() {
-                let present_mask = copies.iter().fold(0, |acc, (_, _, bits)| acc | bits);
                 let (idx, ty, _) = copies[0];
-                if present_mask != all_arches_mask {
-                    // Present on a subset: tag the whole type with the arch union.
-                    write_type(&mut file, idx, ty, None, Some(present_mask));
-                } else if ty.category() == reader::TypeCategory::Class {
+                if ty.category() == reader::TypeCategory::Class {
                     // The apis container (constants + functions): union members so
-                    // arch-divergent constants/functions are each kept and tagged.
+                    // arch-divergent constants/functions are each kept and tagged. This
+                    // applies whether the container is present on every arch or only a
+                    // subset — `write_type_arch_merged` tags each member neutral only when
+                    // it spans every arch in the run (`all_arches_mask`), else per-arch.
                     write_type_arch_merged(&mut file, idx, ty, copies, all_arches_mask);
-                } else if copies
-                    .iter()
-                    .all(|(ci, c, _)| type_sig(ci, *c) == type_sig(idx, ty))
-                {
-                    // A value type identical on every arch: write one arch-neutral copy.
-                    write_type(&mut file, idx, ty, None, Some(0));
                 } else {
-                    // A value type whose shape differs by arch (e.g. CONTEXT: a struct on
-                    // x64 vs a typedef of ARM64_NT_CONTEXT on arm64). Group the per-arch
-                    // copies by structural signature and emit one copy per distinct shape,
-                    // tagged with the union of the arch bits of every copy sharing that
-                    // shape. This coalesces arches that happen to be structurally identical
-                    // (e.g. ARM64_NT_CONTEXT is byte-identical on x64 and x86) into a single
-                    // `SupportedArchitecture(x64|x86)` definition instead of duplicate copies.
+                    // A value type. Group the per-arch copies by structural signature and
+                    // emit one copy per distinct shape, tagged with the union of the arch
+                    // bits of every copy sharing that shape. This coalesces arches that are
+                    // structurally identical (e.g. `ARM64_NT_CONTEXT` is byte-identical on
+                    // x64 and x86) into a single `SupportedArchitecture(x64|x86)` definition
+                    // instead of duplicate copies, and — crucially — splits a shape that
+                    // diverges across the arches it appears on (the CONTEXT class) instead of
+                    // collapsing it to `copies[0]` and dropping the other arch's layout. A
+                    // group that ends up spanning every arch in the run is written
+                    // arch-neutral (`Some(0)`); anything narrower keeps its subset tag,
+                    // whether that subset is a shape split or a type present on only some
+                    // arches to begin with.
                     let mut by_sig: Vec<(String, &reader::Index, reader::TypeDef, i32)> = vec![];
                     for (cidx, c, bits) in copies {
                         let sig = type_sig(cidx, *c);
@@ -157,7 +155,8 @@ impl Merger {
                         }
                     }
                     for (_, cidx, c, bits) in &by_sig {
-                        write_type(&mut file, cidx, *c, None, Some(*bits));
+                        let arch = if *bits == all_arches_mask { 0 } else { *bits };
+                        write_type(&mut file, cidx, *c, None, Some(arch));
                     }
                 }
             }
@@ -442,17 +441,33 @@ fn write_type_arch_merged(
     }
 }
 
-/// A structural signature for a value type: its fields (name + type), packing/size, and
-/// any forced over-alignment. Used to detect arch copies that diverge in shape (the
-/// CONTEXT class) so they are emitted per-arch instead of collapsed to one.
+/// A structural signature for a value type: its fields (name + type + constant value),
+/// packing/size, and any forced over-alignment. Used to detect arch copies that diverge
+/// in shape (the CONTEXT class) so they are emitted per-arch instead of collapsed to one.
 ///
 /// Methods are included so that reference TypeDefs whose divergence lives entirely in a
 /// method signature rather than in fields — Win32 callbacks and WinRT delegates, whose
 /// shape is the `Invoke` signature — are correctly detected as arch-divergent.
+///
+/// Field constant values are included so an enum whose members hold different per-arch
+/// values does not collapse (which would silently drop the divergent values), matching
+/// the apis-container member key which also folds in the constant value.
+///
+/// The `AlignmentAttribute` value is included because it is the *sole* winmd encoding of
+/// forced over-alignment (`__declspec(align(N))` / `alignas(N)`): the `ClassLayout` can
+/// only *lower* alignment via its packing size, so two copies identical in fields/layout
+/// but differing only in raised alignment would otherwise collapse to one arch-neutral
+/// copy and silently drop the other arch's alignment.
 fn type_sig(index: &reader::Index, def: reader::TypeDef) -> String {
     let fields: Vec<String> = def
         .fields()
-        .map(|f| format!("{}:{:?}", f.name(), f.ty()))
+        .map(|f| {
+            let val = f
+                .constant()
+                .map(|c| format!("{:?}", c.value()))
+                .unwrap_or_default();
+            format!("{}:{:?}={val}", f.name(), f.ty())
+        })
         .collect();
     let methods: Vec<String> = def
         .methods()
@@ -461,6 +476,9 @@ fn type_sig(index: &reader::Index, def: reader::TypeDef) -> String {
     let layout = def
         .class_layout()
         .map(|l| (l.packing_size(), l.class_size()));
+    let align = def
+        .find_attribute("AlignmentAttribute")
+        .map(|a| format!("{:?}", a.value()));
     // Nested types are referenced by their (arch-invariant) leaf name, so a field
     // referencing a nested type looks identical across arches even when the nested
     // type's own shape diverges (e.g. `HSTRING_HEADER`'s inline union is `[24]` on
@@ -473,7 +491,7 @@ fn type_sig(index: &reader::Index, def: reader::TypeDef) -> String {
         .map(|inner| format!("{}={}", inner.name(), type_sig(index, inner)))
         .collect();
     format!(
-        "{fields:?}|{methods:?}|{layout:?}|{:?}|{nested:?}",
+        "{fields:?}|{methods:?}|{layout:?}|{align:?}|{:?}|{nested:?}",
         def.flags()
     )
 }

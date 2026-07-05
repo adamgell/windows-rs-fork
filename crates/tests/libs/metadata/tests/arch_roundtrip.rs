@@ -217,6 +217,132 @@ fn arch_divergent_nested_type_hoists_arch_to_enclosing() {
     }
 }
 
+/// Two arch copies identical in fields and layout but differing *only* in forced
+/// over-alignment (`__declspec(align(N))`, carried by `AlignmentAttribute`) must be
+/// split per arch. `ClassLayout` can only lower alignment, so the raised value lives
+/// solely in the attribute; if the merge signature ignores it, the copies collapse to
+/// one arch-neutral definition and the other arch's `#[repr(C, align(N))]` is wrong.
+#[test]
+fn arch_divergent_forced_alignment_splits() {
+    let dir = std::env::temp_dir().join("win_arch_align");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // Same single `i64` field on both arches; only the forced alignment differs.
+    let x64 = winmd(
+        &dir,
+        "x64",
+        "#[win32] mod Test { #[align(16)] struct AS { a: i64 } }",
+    );
+    let arm = winmd(
+        &dir,
+        "arm",
+        "#[win32] mod Test { #[align(32)] struct AS { a: i64 } }",
+    );
+
+    let merged = dir.join("merged.winmd");
+    merge()
+        .arch_input(&x64, 2)
+        .arch_input(&arm, 4)
+        .output(merged.to_string_lossy().as_ref())
+        .merge()
+        .unwrap();
+    let index = reader::Index::read(merged.to_string_lossy().as_ref()).unwrap();
+
+    let mut aligns: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "AS")
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    aligns.sort();
+    assert_eq!(
+        aligns,
+        vec![2, 4],
+        "arch-divergent forced alignment must split into x64 (2) + arm64 (4)"
+    );
+}
+
+/// A type present on only a *subset* of the arches in the run, whose shape *diverges*
+/// across that subset, must still be split per arch — not emitted once from `copies[0]`
+/// tagged with the whole subset union (which would give the other arch the wrong layout).
+#[test]
+fn subset_present_divergent_type_splits() {
+    let dir = std::env::temp_dir().join("win_arch_subset");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    // CTX exists only on x64 (2) and arm64 (4) — x86 (1) has an unrelated type — and its
+    // shape diverges between the two arches it appears on.
+    let x64 = winmd(
+        &dir,
+        "x64",
+        "#[win32] mod Test { struct CTX { a: i32, b: i32 } }",
+    );
+    let arm = winmd(&dir, "arm", "#[win32] mod Test { struct CTX { x: i64 } }");
+    let x86 = winmd(&dir, "x86", "#[win32] mod Test { struct OTHER { z: i32 } }");
+
+    let merged = dir.join("merged.winmd");
+    merge()
+        .arch_input(&x64, 2)
+        .arch_input(&arm, 4)
+        .arch_input(&x86, 1)
+        .output(merged.to_string_lossy().as_ref())
+        .merge()
+        .unwrap();
+    let index = reader::Index::read(merged.to_string_lossy().as_ref()).unwrap();
+
+    let mut ctx: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "CTX")
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    ctx.sort();
+    assert_eq!(
+        ctx,
+        vec![2, 4],
+        "subset-present divergent type must split into x64 (2) + arm64 (4), not collapse"
+    );
+}
+
+/// An enum whose members share names and types but hold *different constant values*
+/// per arch must be split per arch. Fields are keyed by name + type + constant value so
+/// the divergence surfaces; otherwise the copies collapse and one arch's values are lost.
+#[test]
+fn arch_divergent_enum_constant_values_split() {
+    let dir = std::env::temp_dir().join("win_arch_enum_vals");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let x64 = winmd(
+        &dir,
+        "x64",
+        "#[win32] mod Test { #[repr(i32)] enum E { A = 1, B = 2 } }",
+    );
+    let arm = winmd(
+        &dir,
+        "arm",
+        "#[win32] mod Test { #[repr(i32)] enum E { A = 10, B = 20 } }",
+    );
+
+    let merged = dir.join("merged.winmd");
+    merge()
+        .arch_input(&x64, 2)
+        .arch_input(&arm, 4)
+        .output(merged.to_string_lossy().as_ref())
+        .merge()
+        .unwrap();
+    let index = reader::Index::read(merged.to_string_lossy().as_ref()).unwrap();
+
+    let mut e: Vec<_> = index
+        .types()
+        .filter(|t| t.name() == "E")
+        .filter_map(|t| type_arch(&t))
+        .collect();
+    e.sort();
+    assert_eq!(
+        e,
+        vec![2, 4],
+        "enum with divergent per-arch member values must split into x64 (2) + arm64 (4)"
+    );
+}
+
 /// When a type's shape differs on *some* arches but is byte-identical on others,
 /// the merge coalesces the identical arches into a single definition tagged with
 /// the union of their arch bits, instead of emitting duplicate copies. (E.g.
