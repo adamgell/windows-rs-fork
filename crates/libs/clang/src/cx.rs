@@ -1075,6 +1075,15 @@ pub fn is_midl_placeholder_tag(name: &str) -> bool {
     name.starts_with("__MIDL___MIDL_itf_")
 }
 
+/// Returns `true` if `name` is a MIDL-synthesised *parameter* name, of the form
+/// `__MIDL__<Interface>NNNN` (e.g. `__MIDL__IHolder0000`). MIDL generates these for IDL
+/// method parameters declared without a name; they carry no meaning and should be treated
+/// as unnamed (so the scraper falls back to its positional `param{idx}` naming) rather than
+/// surfacing the compiler-internal spelling.
+pub fn is_midl_synthetic_param_name(name: &str) -> bool {
+    name.starts_with("__MIDL__")
+}
+
 /// Returns `true` if the record `decl` carries no payload — it is empty or has a single
 /// primitive-`int` field. This is the shape of the dummy tag that backs an opaque
 /// handle: `DECLARE_HANDLE`'s `struct X__ { int unused; }` and MIDL's file-scope handle

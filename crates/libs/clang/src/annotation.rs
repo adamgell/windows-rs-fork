@@ -303,7 +303,7 @@ pub(crate) fn parse_params(
             continue;
         }
         let mut name = child.name();
-        if name.is_empty() {
+        if name.is_empty() || is_midl_synthetic_param_name(&name) {
             name = format!("param{param_idx}");
         }
         let sal_annotation = extract_param_annotation(&child, parser.tu);

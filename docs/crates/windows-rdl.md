@@ -905,17 +905,18 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   `tool_webview` (`crates/tools/webview/src/reactor.txt` — `--in winmd` → `--in
   crates/tools/reactor/winmd`; webview's `reactor.txt` filter shares these WinUI winmds for its
   reactor-integration bindings). No CI / workspace references to the old path.
-- **`__MIDL__*` synthetic parameter names leak into the RDL — investigate.** When IDL method
+- **`__MIDL__*` synthetic parameter names leaked into the RDL — DONE.** When IDL method
   parameters have no name, the MIDL compiler synthesises one of the form
   `__MIDL__<Interface>NNNN` (e.g. `__MIDL__IHolder0000`, `__MIDL__ContextInfo20000`). These
-  compiler-internal names currently surface as parameter names in `metadata/win32/*.rdl`
-  (~21 cases across `comsvcs`, `imapi2`, `mfidl`, `strmif`). They should be treated as
-  *unnamed* — i.e. fall through to the existing `param{idx}` fallback. Precedent exists:
-  `parse_params` (`crates/libs/clang/src/annotation.rs:306-308`) already renames empty
-  parameter names to `param{param_idx}`. The likely fix is to extend the `name.is_empty()`
-  gate there to also fire for `__MIDL__`-prefixed synthetic names (distinct from the
-  `__MIDL___MIDL_itf_*` file-scope *type* placeholders handled by `is_midl_placeholder_tag`).
-  Confirm scope and guard against false positives before implementing.
+  compiler-internal names surfaced as parameter names in `metadata/win32/*.rdl` (21 cases
+  across `comsvcs`, `imapi2`, `mfidl`, `strmif`). **Fix:** `parse_params`
+  (`crates/libs/clang/src/annotation.rs`) now treats a name matching
+  `is_midl_synthetic_param_name` (`__MIDL__` prefix, cx.rs) the same as an empty name and
+  falls back to its positional `param{idx}` naming; real parameter names are untouched.
+  Regression: `test_clang` fixture `midl_param_name.h`. Diff is contained to the 4 rdl files
+  above + regenerated winmd (no downstream `bindings.rs` change — none of those interfaces
+  are in a minimal filter). Distinct from the `__MIDL___MIDL_itf_*` file-scope *type*
+  placeholders handled by `is_midl_placeholder_tag`.
 - **Reference-winmd retirement follow-ups** (gated on the frozen item below): once
   nothing consumes the reference winmd, bindgen's `to_const_type`/`to_const_ptr` and
   the `PWSTR` → `PCWSTR` reconstruction become dead and can be removed.
