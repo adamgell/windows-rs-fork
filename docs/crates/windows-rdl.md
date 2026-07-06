@@ -604,16 +604,13 @@ reference winmd, then fix at the source (windows-clang / canon) and regenerate.
   counted-stays-raw distinction is principled and consistent. Decision (per maintainer): keep
   the faithful `*const OLECHAR`; this is an intentional, documented divergence from the
   reference, not a bug.
-- **`windows-core` — `#[allow(deprecated)]` on `AtomicIsize::fetch_update`.**
-  `crates/libs/core/src/imp/weak_ref_count.rs` (lines 19, 36, 306) suppresses the
-  `deprecated` lint because `fetch_update` was renamed to `try_update` on newer
-  toolchains. The suppression is a blunt workaround: the deprecation should not warn
-  when the crate's MSRV predates `try_update`. Investigate the actual MSRV, whether
-  `try_update` is available at that MSRV, and either bump the MSRV and switch to
-  `try_update` or gate the call properly — rather than blanket-allowing `deprecated`.
-  (Not an RDL/scraper item, but tracked here per request alongside the two above.) **Handled
-  separately on `master`** — merge `master` into `rdl-future` once that PR lands to pick up
-  the fix; do not implement it here.
+- **`windows-core` — `#[allow(deprecated)]` on `AtomicIsize::fetch_update` — DONE (via
+  `master`).** `weak_ref_count.rs` previously suppressed the `deprecated` lint because
+  `fetch_update` was renamed to `try_update` on newer toolchains. PR #4678 (`windows-reactor-setup`
+  case mismatch) is the proper fix: it bumps the affected crates' MSRV `1.85 → 1.95` and switches
+  the three call sites to `try_update`, so no `#[allow(deprecated)]` is needed. Merged into
+  `rdl-future`; the blunt workaround (and its stale comment) are gone. (Not an RDL/scraper item,
+  tracked here per request.)
 
 ### Robustness
 
