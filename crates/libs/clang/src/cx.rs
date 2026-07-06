@@ -549,6 +549,26 @@ impl Cursor {
             .any(|c| c.kind() == CXCursor_CXXBaseSpecifier && c.ty().is_interface())
     }
 
+    /// True when this record declares at least one non-static data member.
+    ///
+    /// Distinguishes a genuine data struct that happens to inherit an interface base
+    /// (e.g. `MFASYNCRESULT`, which derives from `IMFAsyncResult` but carries
+    /// `overlapped`/`pCallback`/... fields and must stay a struct) from a pure
+    /// *marker* interface (`IVssWriterComponentsExt`, `DebugBaseEventCallbacks`) that
+    /// derives from an interface base and declares no fields of its own.
+    pub fn has_data_fields(&self) -> bool {
+        let defn = unsafe { clang_getCursorDefinition(self.0) };
+        let cursor = if unsafe { clang_Cursor_isNull(defn) } == 0 {
+            Self(defn)
+        } else {
+            Self(self.0)
+        };
+        cursor
+            .children()
+            .iter()
+            .any(|c| c.kind() == CXCursor_FieldDecl)
+    }
+
     /// Searches the cursor's attribute children for a UUID string.
     ///
     /// Handles `CXCursor_UnexposedAttr`, produced by `__declspec(uuid("..."))` when compiled with

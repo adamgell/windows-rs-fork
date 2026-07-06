@@ -224,7 +224,9 @@ impl<'a> Parser<'a> {
                 // an anonymous struct that is not nested inside any named type).
                 if is_anonymous_name(&name) {
                     // nothing to emit
-                } else if child.has_pure_virtual_methods() || child.extract_uuid(self.tu).is_some()
+                } else if child.has_pure_virtual_methods()
+                    || child.extract_uuid(self.tu).is_some()
+                    || (child.has_interface_base() && !child.has_data_fields())
                 {
                     if !self.ref_map.contains_key(&name) {
                         collector.insert(Item::Interface(Interface::parse(child, self)?));
@@ -275,7 +277,8 @@ impl<'a> Parser<'a> {
             CXCursor_ClassDecl
                 if child.is_definition()
                     && (child.has_pure_virtual_methods()
-                        || child.extract_uuid(self.tu).is_some()) =>
+                        || child.extract_uuid(self.tu).is_some()
+                        || (child.has_interface_base() && !child.has_data_fields())) =>
             {
                 let tag_name = child.name();
                 let name = self.tag_rename.get(&tag_name).cloned().unwrap_or(tag_name);

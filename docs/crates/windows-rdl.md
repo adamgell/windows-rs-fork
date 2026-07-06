@@ -845,11 +845,29 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   signal for *which* APIs matter — they indicate what people are reaching for. Periodically
   triage them for coverage gaps and add the defining header to `win32.toml`. Known examples:
   `IVssBackupComponents` (VSS backup — [#4659](https://github.com/microsoft/windows-rs/issues/4659),
-  declared in `um/vsbackup.h`, not the already-listed `vss.h`); the closure is automatic once
-  the defining header is listed, so most gaps are a one-line `win32.toml` addition plus a
-  regen. (`VhfStart` in `shared/vhf.h` was one such gap — the header is now listed, so the
-  VHF types and functions are in the corpus; `test_just_core` was switched off `VhfStart`
-  because it is an unresolved-library function, see next item.)
+  [win32metadata#2270](https://github.com/microsoft/win32metadata/issues/2270)) — **DONE**: added
+  `um/vswriter.h` + `um/vsbackup.h` to `win32.toml` (the VSS interfaces live there, not in the
+  already-listed `vss.h`), regenerated. Adding `vsbackup.h` surfaced a scraper bug (see below).
+  The closure is automatic once the defining header is listed, so most gaps are a one-line
+  `win32.toml` addition plus a regen. (`VhfStart` in `shared/vhf.h` was one such gap — the header
+  is now listed, so the VHF types and functions are in the corpus; `test_just_core` was switched
+  off `VhfStart` because it is an unresolved-library function, see next item.) Not every requested
+  API is reachable: **DISM** (`DismOpenSession`,
+  [win32metadata#2265](https://github.com/microsoft/win32metadata/issues/2265)) ships `dismapi.h`
+  and `dismapi.lib` in the **Windows ADK**, not the pinned Windows SDK NuGet packages, so it is
+  out of scope for this SDK-based scrape.
+- **GUID-less marker interfaces were dropped — DONE.** The definition emit gate
+  (`process_cursor`, `crates/libs/clang/src/lib.rs`) only emitted a C++ `class`/`struct` as an
+  interface when it had pure-virtual methods *or* a `__declspec(uuid(...))`. A GUID-less *marker*
+  interface — one that derives from a COM interface base but declares no methods of its own
+  (`IVssWriterComponentsExt : public IVssWriterComponents`, `DebugBaseEventCallbacks`,
+  `CFunctionDiscoveryNotificationWrapper`) — matched neither, so it was silently dropped even
+  though the *usage* site already recognizes it as an interface (`is_interface()` walks the base
+  chain via `has_interface_base()`). That left dangling type references that failed the arch-merge.
+  Fix: add `has_interface_base()` to the emit gate, guarded by `!has_data_fields()` so a genuine
+  data struct that inherits an interface base but carries fields (`MFASYNCRESULT`,
+  `RTWQASYNCRESULT`) stays a `struct` with a leading `Base:` field. Regression fixture
+  `interface_marker_no_guid` covers both arms.
 - **Recover missing `#[library("")]` function → DLL mappings — DONE (per-DLL libs).** An empty
   `#[library("")]` is emitted when no import library in the `desktop` profile (`win32.toml`
   `import-libs`) claims the symbol, so the faithful function → DLL mapping cannot be recovered.
