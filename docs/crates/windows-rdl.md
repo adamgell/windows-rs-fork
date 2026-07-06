@@ -748,17 +748,50 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   the derived guid on interfaces — to preserve the winmd attribute order) and
   `write_arch_attr` + a `SupportedArchitectureAttribute` exclusion into `write_enum`/
   `write_interface`. Winmd byte-identical; downstream bindings unchanged.
-- **Reconsider `tool_wdk`'s allowlist model.** `tool_wdk` scrapes a symbol
-  allowlist (`SYMBOLS = ["RtlGetVersion"]`) out of `wdm.h` rather than whole headers,
-  on the reasoning that scraping the full header would "drag in the entire kernel-mode
-  driver surface" (`crates/tools/wdk/src/main.rs:26-32`). That is the same
-  cost argument the `appmodel.h` decision rejected for `tool_win32`: the winmd is
-  metadata, not code, so unused defs cost only winmd bytes — downstream `tool_bindings`
-  filters emit only what they reference. Under that lens the allowlist is an outlier;
-  `tool_wdk` could mirror `tool_win32` and scrape whole WDK headers (`km` scope) into
-  `Windows.Wdk`, with consumers filtering the handful of routines they need. Revisit
-  whether the two tools should share one header-reachability model rather than
-  diverging on allowlist vs. whole-header scraping.
+- **Make `tool_wdk` work exactly like `tool_win32` (whole-header, add-as-needed).**
+  *Decision (maintainer):* `tool_wdk` should mirror `tool_win32`'s model — scrape whole
+  WDK headers into `Windows.Wdk` and let downstream `tool_bindings` filters emit only what
+  they reference — rather than its current symbol allowlist (`SYMBOLS = ["RtlGetVersion"]`
+  carved out of `wdm.h`, `crates/tools/wdk/src/main.rs:26-34`). The allowlist exists on the
+  reasoning that a full-header scrape would "drag in the entire kernel-mode driver surface",
+  but that is the same cost argument the `appmodel.h` decision rejected for `tool_win32`: the
+  winmd is metadata, not code, so unused defs cost only winmd bytes. Adopting the whole-header
+  model means new WDK APIs are added the same way as Win32 ones — **just list the header** in a
+  `wdk.toml`-style manifest and regenerate, no per-symbol allowlist edit. Now that the two
+  tools share one provisioning layer (see "Toolchain provisioning" above), unifying their
+  *scrape* model is the natural next step: ideally a single header-reachability driver both
+  `tool_win32` and `tool_wdk` parameterize (headers + libs + namespace + include roots), so
+  they differ only in inputs. **Investigate:** what the full `km`-scope closure costs in winmd
+  size, whether any kernel-mode headers need satellite-TU handling like the Win32 device-driver
+  families, and whether the shared driver belongs in `windows-clang` or `windows-rdl`.
+- **Review open issues for missing-API coverage gaps.** The in-house `tool_win32` corpus only
+  covers the headers listed in `win32.toml`, so APIs developers actually use can be silently
+  absent (whereas the reference winmd scraped a broader surface). Open issues on
+  [`microsoft/windows-rs`](https://github.com/microsoft/windows-rs/issues) and
+  [`microsoft/win32metadata`](https://github.com/microsoft/win32metadata/issues) are a good
+  signal for *which* APIs matter — they indicate what people are reaching for. Periodically
+  triage them for coverage gaps and add the defining header to `win32.toml`. Known examples:
+  `IVssBackupComponents` (VSS backup — [#4659](https://github.com/microsoft/windows-rs/issues/4659),
+  declared in `um/vsbackup.h`, not the already-listed `vss.h`); the closure is automatic once
+  the defining header is listed, so most gaps are a one-line `win32.toml` addition plus a
+  regen. (`VhfStart` in `shared/vhf.h` was one such gap — the header is now listed, so the
+  VHF types and functions are in the corpus; `test_just_core` was switched off `VhfStart`
+  because it is an unresolved-library function, see next item.)
+- **Recover missing `#[library("")]` function → DLL mappings.** ~2739 functions in
+  `metadata/win32/*.rdl` carry an empty `#[library("")]` because no import library in the
+  `desktop` profile (`win32.toml` `import-libs`) claims the symbol, so the faithful
+  function → DLL mapping could not be recovered. Bindgen emits these as `link!("" …)`,
+  which is a hard `E0454 "link name must not be empty"` error if a consumer ever filters
+  one into a build (this is exactly what broke `test_just_core` on `VhfStart`). The bulk
+  sit in `icu.rdl` (1061), `esent.rdl` (229), `webservices.rdl` (193), `winnt.rdl` (124),
+  the SQL/ODBC headers, `winhvplatform.rdl`, etc. Some are genuinely library-less (inline
+  or macro-only, e.g. much of `winnt.rdl`) and should stay empty; others just need their
+  import library added to the `import-libs` profile (e.g. `icu.lib`, `esent.lib`,
+  `webservices.lib`) so the mapping resolves. A few (like `vhfum.dll`) ship **no** SDK
+  import library at all, so the reference winmd's DLL string was hand-authored — those
+  would need a manual override mechanism in `win32.toml` if we want to recover them.
+  Triage this list: add the resolvable libraries, and decide a policy (drop vs.
+  manual-map) for the genuinely library-less remainder.
 - **Reference-winmd retirement follow-ups** (gated on the frozen item below): once
   nothing consumes the reference winmd, bindgen's `to_const_type`/`to_const_ptr` and
   the `PWSTR` → `PCWSTR` reconstruction become dead and can be removed.
