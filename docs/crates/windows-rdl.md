@@ -746,16 +746,17 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
   `USize`/`ISize` constant round-trip were all reviewed and found correct.
 
 #### RDL reader / writer (`crates/libs/rdl/src/{reader,writer,implib,lib}.rs`)
-- **[Low] `merge_arch_rdl` uses a fixed process-shared scratch path.** `lib.rs:160-164,218` writes
-  `temp_dir()/win32-arch-merge/Windows.Win32.merged.winmd` with no PID/uuid, and `remove_dir_all`s
-  that shared dir at the end. Two concurrent merges race on the same file/dir (corrupt/empty output);
-  the cleanup is also skipped on any `?` early-return (dir leak). Fix: unique subdir (`tempfile::TempDir`).
-- **[Low] Writer can emit a multi-arg pseudo-attribute the reader rejects.** For a property-bound
-  pseudo (`len_param`/`len_const`/`size_param`), the writer (`writer/mod.rs:619-625`) strips all
-  names and emits every value positionally, but the reader (`reader/attribute_ref.rs:248-252`)
-  requires exactly one positional. Only triggers if a `NativeArrayInfo`/`MemorySize` instance ever
-  carries >1 property value (fixtures are single-valued). Fix: fall back to fully-qualified spelling
-  when >1 value.
+- ~~**[Low] `merge_arch_rdl` uses a fixed process-shared scratch path.**~~ — *fixed.* The scratch
+  dir is now uniquely named (`win32-arch-merge-<pid>-<nanos>`) so concurrent merges never collide,
+  and a `ScratchDir` `Drop` guard removes it on every return path — including the `?` early-returns
+  the previous end-of-function `remove_dir_all` skipped. Kept dependency-free (no `tempfile`), in
+  keeping with the crate's minimal-dependency footprint.
+- ~~**[Low] Writer can emit a multi-arg pseudo-attribute the reader rejects.**~~ — *fixed.* A
+  property-bound pseudo (`len_param`/`len_const`/`size_param`) is now only chosen when its property
+  is the attribute's *sole* argument (`pseudo_for_metadata` requires `arg_names == [prop]`); a
+  hypothetical multi-valued `NativeArrayInfo`/`MemorySize` instance falls back to the fully-qualified
+  named spelling, which round-trips. Behaviour-preserving for the single-value corpus (winmd
+  byte-identical); regression `prop_bound_pseudo_requires_sole_argument` in `lib.rs`.
 - Sound: `implib.rs` binary archive parsing is genuinely well-bounded (every offset via
   `checked_add`/`.get()`/length-filtered slices; member walk always advances) — no truncated input
   can panic. Reader/writer align/arch/packed symmetry and nested-anon inline round-trip verified.
@@ -767,9 +768,12 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
 - **[Perf] Import libs re-resolved per-arch.** `win32/src/main.rs:417-420` — each of the 3 arch
   workers re-runs the import-lib `resolve()` filesystem scan. Known backlog item ("resolve once and
   cache"); a clear cache-once opportunity in the ~220s×3 scrape.
-- **[Low] `ntddstor.h` duplicated** in `win32.toml` (lines 149 and 367 — `headers` and
-  `satellite-headers`). Harmless (USR-dedup after collection) but should be removed + validated. No
-  other duplicate header entries found. `appmodel.h` present (line 266), nothing odd.
+- ~~**[Low] `ntddstor.h` duplicated** in `win32.toml`~~ — *fixed.* `ntddstor.h` was listed in both
+  `headers` and `satellite-headers`; it is definitionally a satellite device-driver header (sibling to
+  `ntddcdrm`/`ntddtape`), so the stray `headers` entry was removed. A new `assert_no_duplicate_headers`
+  fails fast if any name recurs across the two lists, so a future accidental duplicate is caught rather
+  than silently absorbed by USR-dedup. Regenerating confirmed the corpus is **byte-identical** (the
+  header's content still comes wholly from the satellite TU).
 - **[Low] Hard panics on missing env / NuGet layout.** `wdk/src/main.rs:208-209` +
   `win32/src/main.rs:499-500` panic if both `NUGET_PACKAGES` and `USERPROFILE` are unset;
   `main.rs:513-527` / `wdk:216-233` panic if the pinned NuGet restore layout is absent. Acceptable
@@ -794,7 +798,9 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
 
 ### Cross-cutting themes
 1. **Fixed shared temp/scratch paths** recur (`merge_arch_rdl` scratch, clang-resource cache) —
-   low severity as tools run singly, but a uniform `TempDir` fix removes the concurrency/leak footgun.
+   low severity as tools run singly. The `merge_arch_rdl` scratch dir is now fixed (unique name +
+   `Drop`-guarded cleanup); the `tool_win32` clang-resource / download temp paths (below) remain the
+   last instance of the theme.
 2. **Import-lib resolution is repeated 3× per arch** — the main standing perf item in the scrape.
 3. **Dev-tool robustness**: ~~several hard panics on missing SDK/NuGet env; fine for local use, worth
    friendlier diagnostics for fresh checkouts / CI (ties into the "on-demand toolchain provisioning"

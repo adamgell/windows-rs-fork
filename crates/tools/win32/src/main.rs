@@ -168,6 +168,7 @@ fn main() {
             .unwrap_or_else(|e| panic!("failed to read `{manifest_path}`: {e}")),
     )
     .unwrap_or_else(|e| panic!("failed to parse `{manifest_path}`: {e}"));
+    assert_no_duplicate_headers(&manifest, manifest_path);
 
     // Validate the toolchain is the pinned, reproducible one before scraping a single
     // header: the loaded libclang must match `LIBCLANG_VERSION`, and the pinned SDK
@@ -454,6 +455,19 @@ fn scrape_to_winmd(
         .output(winmd)
         .write()
         .unwrap_or_else(|e| panic!("failed to merge into `{winmd}`: {e}"));
+}
+
+/// Panics if any header name appears more than once across the manifest's `headers` and
+/// `satellite-headers` lists. Duplicates are silently absorbed by clang's USR dedup, so a
+/// stray copy would otherwise go unnoticed; failing fast keeps the header lists honest.
+fn assert_no_duplicate_headers(manifest: &Manifest, path: &str) {
+    let mut seen = std::collections::BTreeSet::new();
+    for header in manifest.headers.iter().chain(&manifest.satellite_headers) {
+        assert!(
+            seen.insert(header.as_str()),
+            "duplicate header `{header}` in `{path}` (listed more than once across `headers` / `satellite-headers`)"
+        );
+    }
 }
 
 /// Counts the committed partition files (excluding the metadata seed) in a directory.

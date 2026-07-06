@@ -102,11 +102,17 @@ pub(crate) fn pseudo_by_short(short: &str) -> Option<&'static PseudoAttr> {
 /// share a metadata type — differing only by which named property they carry (e.g.
 /// `NativeArrayInfoAttribute` → `len_param`/`len_const`) — `arg_names` disambiguates by the
 /// property present on the attribute. Property-less pseudos match by metadata name alone.
+///
+/// A property-bound pseudo only matches when its property is the attribute's *sole* argument:
+/// the short form emits its value positionally and the reader binds a single positional back to
+/// that one property, so an instance carrying additional values must fall back to the
+/// fully-qualified named spelling (which round-trips) rather than the short form (which would
+/// not parse back).
 pub(crate) fn pseudo_for_metadata(name: &str, arg_names: &[String]) -> Option<&'static PseudoAttr> {
     let mut fallback = None;
     for pseudo in PSEUDO_ATTRS.iter().filter(|p| p.metadata == name) {
         match pseudo.prop {
-            Some(prop) if arg_names.iter().any(|n| n == prop) => return Some(pseudo),
+            Some(prop) if arg_names.len() == 1 && arg_names[0] == prop => return Some(pseudo),
             None => fallback = Some(pseudo),
             _ => {}
         }
@@ -176,9 +182,19 @@ pub fn merge_arch_rdl(inputs: &[ArchInput], seed: &str, output_dir: &str) -> Res
         std::fs::read(seed).map_err(|e| writer_err!("failed to read seed `{seed}`: {e}"))?;
 
     // 1. Arch-merge the per-arch winmds into one merged winmd with SupportedArchitecture.
-    let temp = std::env::temp_dir().join("win32-arch-merge");
+    //    The scratch dir is uniquely named (pid + nanos) so concurrent merges never share it,
+    //    and a `Drop` guard removes it on every return path — including the `?` early-returns
+    //    below, which the previous end-of-function cleanup missed.
+    let temp = std::env::temp_dir().join(format!(
+        "win32-arch-merge-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos())
+    ));
     std::fs::create_dir_all(&temp)
         .map_err(|e| writer_err!("failed to create temp dir `{}`: {e}", temp.display()))?;
+    let _scratch = ScratchDir(temp.clone());
     let merged = temp.join("Windows.Win32.merged.winmd");
     let merged = merged.to_string_lossy().to_string();
     let mut merger = metadata::merge();
@@ -234,8 +250,17 @@ pub fn merge_arch_rdl(inputs: &[ArchInput], seed: &str, output_dir: &str) -> Res
         seed_text,
     )?;
 
-    let _ = std::fs::remove_dir_all(&temp);
     Ok(())
+}
+
+/// Removes a scratch directory when dropped, so it is cleaned up on every return path
+/// (including error `?` early-returns), not just a single end-of-function call.
+struct ScratchDir(std::path::PathBuf);
+
+impl Drop for ScratchDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 fn expand_input_paths(
@@ -544,4 +569,36 @@ fn uuid_to_u128_literal(uuid: &str) -> String {
             .unwrap_or_else(|_| panic!("uuid_to_u128_literal: invalid d4[{i}] in `{uuid}`"));
     }
     format_guid_u128(d1, d2, d3, d4)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A property-bound pseudo (`NativeArrayInfoAttribute` → `len_param` via `CountParamIndex`)
+    /// is only used when its property is the attribute's sole argument. The short form emits its
+    /// value positionally and the reader binds a single positional back to that one property, so
+    /// a multi-valued instance must fall back to the fully-qualified spelling (returns `None`)
+    /// rather than a short form that would not parse back.
+    #[test]
+    fn prop_bound_pseudo_requires_sole_argument() {
+        let sole = ["CountParamIndex".to_string()];
+        let pseudo = pseudo_for_metadata("NativeArrayInfoAttribute", &sole)
+            .expect("single-property NativeArrayInfo should map to a short pseudo");
+        assert_eq!(pseudo.short, "len_param");
+
+        let extra = ["CountParamIndex".to_string(), "CountConst".to_string()];
+        assert!(
+            pseudo_for_metadata("NativeArrayInfoAttribute", &extra).is_none(),
+            "a multi-valued property-bound attribute must fall back to the fully-qualified spelling"
+        );
+    }
+
+    /// Property-less pseudos match by metadata name regardless of argument count.
+    #[test]
+    fn property_less_pseudo_matches_by_name() {
+        let pseudo = pseudo_for_metadata("RetValAttribute", &[])
+            .expect("RetValAttribute should map to a pseudo");
+        assert_eq!(pseudo.short, "retval");
+    }
 }
