@@ -569,11 +569,18 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   `HANDLE`/`HRESULT` in `winnt.rdl`, etc.) and the file was referenced by no code. The
   `crates/tests/libs/clang/*/foundation_seed.*` fixtures are unrelated — they are the
   scraper regression test proving headers alone produce these types correctly, and stay.
-- SAL shim under-covers some forms (`_Outptr_result_buffer_`, `_Out_writes_z_`,
-  `_Inout_updates_z_`) — `crates/tools/win32/src/sal.h` maps recognized SAL macros to
-  `annotate(...)` attributes; unmapped forms silently produce no pointer-shape metadata.
-- Arch allowlist is silently permissive (an unknown arch passes through instead of erroring).
-- `item_refs` misses nested-record and typed-constant edges (reachability closure can under-count).
+- ~~SAL shim under-covers some forms (`_Outptr_result_buffer_`, `_Out_writes_z_`,
+  `_Inout_updates_z_`)~~ — *fixed.* `crates/tools/win32/src/sal.h` now maps all three (the
+  parser's `apply_sal_string` already recognized them); the regen added the missing
+  `#[len_param]`/`#[in]`/`#[out]` to 19 buffer params (`dwrite`, `dwrite_3`, `mfidl`, `sapi`,
+  `winbase`, `winnls`). Regression: the three forms added to `clang/input/sal_params.h`.
+- ~~Arch allowlist is silently permissive (an unknown arch passes through instead of erroring).~~
+  — *fixed.* `main.rs` now asserts every `manifest.archs` name matches a known `ARCHES` entry.
+- ~~`item_refs` misses nested-record and typed-constant edges (reachability closure can
+  under-count).~~ — *fixed.* `Item::Struct` now recurses into `Field::nested` (`collect_field_refs`)
+  and `Item::Const` collects `Value::{TypeName,EnumValue}` names (`collect_value_refs`). No corpus
+  change (latent-correctness hardening — the sweep only ever *removes* out-of-scope noise). Unit
+  tests in `clang/mod.rs`.
 - Round-trip asymmetries remain (raw-ident, GUID-const, delegate ABI).
 - `ntddstor.h` is double-listed in `win32.toml` (lines 149 and 367); harmless only because
   names dedup globally by clang USR after collection — the list should still be deduplicated,
@@ -762,9 +769,12 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
   can panic. Reader/writer align/arch/packed symmetry and nested-anon inline round-trip verified.
 
 #### Tool drivers (`crates/tools/win32`, `crates/tools/wdk`)
-- **[Low] Shared clang-resource temp/cache path.** `win32/src/main.rs:570-615` uses fixed
-  `target/win32/clang-resource/<ver>` and `%TEMP%\clang-18.1.1.src.tar.xz`; concurrent runs can race
-  on extraction. (Same theme as the `merge_arch_rdl` temp path.)
+- ~~**[Low] Shared clang-resource temp/cache path.**~~ — *fixed.* The three download archives
+  (libclang wheel, SDK nupkg, clang-resource tarball) now use a per-process `TempFile` helper
+  (`%TEMP%\<pid>-<nanos>-<name>`) that is removed on `Drop`, so concurrent runs never share an
+  in-flight download and nothing is left behind. The `target/win32/clang-resource/<ver>` *cache*
+  dir is still shared, but is content-addressed by version and only written once. (Same theme as
+  the `merge_arch_rdl` temp path; kept dependency-free — no `tempfile`.)
 - **[Perf] Import libs re-resolved per-arch.** `win32/src/main.rs:417-420` — each of the 3 arch
   workers re-runs the import-lib `resolve()` filesystem scan. Known backlog item ("resolve once and
   cache"); a clear cache-once opportunity in the ~220s×3 scrape.
@@ -797,10 +807,11 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
   committed (`6fa0fcd1d`, `8364afa6a`) — the section should move to "Landed".
 
 ### Cross-cutting themes
-1. **Fixed shared temp/scratch paths** recur (`merge_arch_rdl` scratch, clang-resource cache) —
-   low severity as tools run singly. The `merge_arch_rdl` scratch dir is now fixed (unique name +
-   `Drop`-guarded cleanup); the `tool_win32` clang-resource / download temp paths (below) remain the
-   last instance of the theme.
+1. **Fixed shared temp/scratch paths** ~~recur (`merge_arch_rdl` scratch, clang-resource cache) —
+   low severity as tools run singly.~~ — *resolved.* The `merge_arch_rdl` scratch dir and all three
+   `tool_win32` download archives now use unique per-process names with `Drop`-guarded cleanup (no
+   `tempfile` dependency); the only remaining shared path is the version-content-addressed
+   `clang-resource` *cache* dir, which is written once.
 2. **Import-lib resolution is repeated 3× per arch** — the main standing perf item in the scrape.
 3. **Dev-tool robustness**: ~~several hard panics on missing SDK/NuGet env; fine for local use, worth
    friendlier diagnostics for fresh checkouts / CI (ties into the "on-demand toolchain provisioning"

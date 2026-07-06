@@ -67,6 +67,8 @@
 #define _In_reads_bytes_opt_(c) __attribute__((annotate("_In_reads_bytes_opt_(" #c ")")))
 #undef _Out_writes_
 #define _Out_writes_(c) __attribute__((annotate("_Out_writes_(" #c ")")))
+#undef _Out_writes_z_
+#define _Out_writes_z_(c) __attribute__((annotate("_Out_writes_z_(" #c ")")))
 #undef _Out_writes_opt_
 #define _Out_writes_opt_(c) __attribute__((annotate("_Out_writes_opt_(" #c ")")))
 #undef _Out_writes_bytes_
@@ -75,8 +77,12 @@
 #define _Out_writes_bytes_opt_(c) __attribute__((annotate("_Out_writes_bytes_opt_(" #c ")")))
 #undef _Out_writes_bytes_all_
 #define _Out_writes_bytes_all_(c) __attribute__((annotate("_Out_writes_bytes_all_(" #c ")")))
+#undef _Outptr_result_buffer_
+#define _Outptr_result_buffer_(c) __attribute__((annotate("_Outptr_result_buffer_(" #c ")")))
 #undef _Inout_updates_
 #define _Inout_updates_(c) __attribute__((annotate("_Inout_updates_(" #c ")")))
+#undef _Inout_updates_z_
+#define _Inout_updates_z_(c) __attribute__((annotate("_Inout_updates_z_(" #c ")")))
 #undef _Inout_updates_opt_
 #define _Inout_updates_opt_(c) __attribute__((annotate("_Inout_updates_opt_(" #c ")")))
 #undef _Inout_updates_bytes_

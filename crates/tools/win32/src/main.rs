@@ -169,6 +169,13 @@ fn main() {
     )
     .unwrap_or_else(|e| panic!("failed to parse `{manifest_path}`: {e}"));
     assert_no_duplicate_headers(&manifest, manifest_path);
+    for name in &manifest.archs {
+        assert!(
+            ARCHES.iter().any(|a| a.name == *name),
+            "`{manifest_path}`: unknown architecture `{name}` in `archs` (known: {})",
+            ARCHES.iter().map(|a| a.name).collect::<Vec<_>>().join(", ")
+        );
+    }
 
     // Validate the toolchain is the pinned, reproducible one before scraping a single
     // header: the loaded libclang must match `LIBCLANG_VERSION`, and the pinned SDK
@@ -495,6 +502,31 @@ fn system_tool(exe: &str) -> std::process::Command {
     }
 }
 
+/// A uniquely-named path in the system temp directory whose file is removed on drop. The
+/// per-process name (pid + high-resolution timestamp) keeps concurrent `tool_win32` runs
+/// from sharing — and clobbering — an in-flight download, and the `Drop` cleanup avoids
+/// leaving stale archives behind.
+struct TempFile(PathBuf);
+
+impl TempFile {
+    fn new(name: &str) -> Self {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        Self(std::env::temp_dir().join(format!("{}-{nanos}-{name}", std::process::id())))
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 /// Ensures libclang is loadable without manual setup. An explicit `LIBCLANG_PATH` is always
 /// respected (offline machines, custom builds); otherwise the pinned host-arch `libclang`
 /// wheel is downloaded and cached under `target/win32/libclang/<ver>`, and `LIBCLANG_PATH` is
@@ -543,10 +575,10 @@ fn fetch_libclang(cache: &Path) {
     } else {
         LIBCLANG_WHEEL_URL_X64
     };
-    let archive = std::env::temp_dir().join(format!("libclang-{LIBCLANG_VERSION}.whl"));
+    let archive = TempFile::new(&format!("libclang-{LIBCLANG_VERSION}.whl"));
     let status = system_tool("curl.exe")
         .args(["-sSL", url, "-o"])
-        .arg(&archive)
+        .arg(archive.path())
         .status()
         .unwrap_or_else(|e| panic!("failed to run `curl` to fetch the libclang wheel: {e}"));
     assert!(status.success(), "curl failed to download {url}");
@@ -557,7 +589,7 @@ fn fetch_libclang(cache: &Path) {
     let member = format!("libclang-{LIBCLANG_VERSION}.data/platlib/clang/native");
     let status = system_tool("tar.exe")
         .arg("-xf")
-        .arg(&archive)
+        .arg(archive.path())
         .arg("-C")
         .arg(cache)
         .arg(&member)
@@ -648,17 +680,17 @@ fn fetch_nuget_package(id: &str, dest: &Path) {
         .unwrap_or_else(|e| panic!("failed to create `{}`: {e}", dest.display()));
 
     let url = format!("https://www.nuget.org/api/v2/package/{id}/{SDK_VERSION}");
-    let archive = std::env::temp_dir().join(format!("{id}.{SDK_VERSION}.nupkg"));
+    let archive = TempFile::new(&format!("{id}.{SDK_VERSION}.nupkg"));
     let status = system_tool("curl.exe")
         .args(["-sSL", &url, "-o"])
-        .arg(&archive)
+        .arg(archive.path())
         .status()
         .unwrap_or_else(|e| panic!("failed to run `curl` to fetch `{id}` {SDK_VERSION}: {e}"));
     assert!(status.success(), "curl failed to download {url}");
 
     let status = system_tool("tar.exe")
         .arg("-xf")
-        .arg(&archive)
+        .arg(archive.path())
         .arg("-C")
         .arg(dest)
         .status()
@@ -730,10 +762,10 @@ fn fetch_clang_resource_headers(cache: &Path) {
     std::fs::create_dir_all(&include)
         .unwrap_or_else(|e| panic!("failed to create `{}`: {e}", include.display()));
 
-    let archive = std::env::temp_dir().join(format!("clang-{LIBCLANG_VERSION}.src.tar.xz"));
+    let archive = TempFile::new(&format!("clang-{LIBCLANG_VERSION}.src.tar.xz"));
     let status = system_tool("curl.exe")
         .args(["-sSL", CLANG_RESOURCE_URL, "-o"])
-        .arg(&archive)
+        .arg(archive.path())
         .status()
         .unwrap_or_else(|e| panic!("failed to run `curl` to fetch clang resource headers: {e}"));
     assert!(
@@ -746,7 +778,7 @@ fn fetch_clang_resource_headers(cache: &Path) {
     let subdir = format!("clang-{LIBCLANG_VERSION}.src/lib/Headers");
     let status = system_tool("tar.exe")
         .arg("-xf")
-        .arg(&archive)
+        .arg(archive.path())
         .arg("-C")
         .arg(&include)
         .arg("--strip-components=3")

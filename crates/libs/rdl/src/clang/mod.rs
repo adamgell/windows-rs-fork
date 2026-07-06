@@ -1442,10 +1442,40 @@ fn collect_type_refs(ty: &metadata::Type, out: &mut HashSet<String>) {
     }
 }
 
+/// Collects the bare names of every nominal type a constant's value references: a
+/// `TypeName` value names a type directly, and an `EnumValue` names its enum type (and,
+/// recursively, its inner value). Scalar/string values contribute no name.
+fn collect_value_refs(value: &metadata::Value, out: &mut HashSet<String>) {
+    match value {
+        metadata::Value::TypeName(tn) => {
+            out.insert(tn.name.clone());
+        }
+        metadata::Value::EnumValue(tn, inner) => {
+            out.insert(tn.name.clone());
+            collect_value_refs(inner, out);
+        }
+        _ => {}
+    }
+}
+
+/// Collects the type references of a record's fields, descending into anonymous nested
+/// records (`Field::nested`). A nested anonymous member carries its real content in
+/// `nested` with a `Void` `ty`, so walking only `field.ty` would miss every type the
+/// nested record references.
+fn collect_field_refs(fields: &[Field], out: &mut HashSet<String>) {
+    for field in fields {
+        collect_type_refs(&field.ty, out);
+        if let Some(nested) = &field.nested {
+            collect_field_refs(&nested.fields, out);
+        }
+    }
+}
+
 /// Collects the bare names of every type `item` references through its signature: function
 /// and callback parameters/returns, interface base and method signatures, struct/union
-/// field types, and typedef targets. Constants, enums, and GUID constants reference only
-/// primitives (or the always-in-scope `GUID`), so they contribute no edges.
+/// field types (including anonymous nested records), typedef targets, and typed-constant
+/// values. Enums and GUID constants reference only primitives (or the always-in-scope
+/// `GUID`), so they contribute no edges.
 fn item_refs(item: &Item, out: &mut HashSet<String>) {
     match item {
         Item::Fn(item) => {
@@ -1471,13 +1501,10 @@ fn item_refs(item: &Item, out: &mut HashSet<String>) {
                 collect_type_refs(&method.return_type, out);
             }
         }
-        Item::Struct(item) => {
-            for field in &item.fields {
-                collect_type_refs(&field.ty, out);
-            }
-        }
+        Item::Struct(item) => collect_field_refs(&item.fields, out),
         Item::Typedef(item) => collect_type_refs(&item.ty, out),
-        Item::Const(_) | Item::Enum(_) | Item::GuidConst(_) => {}
+        Item::Const(item) => collect_value_refs(&item.value, out),
+        Item::Enum(_) | Item::GuidConst(_) => {}
     }
 }
 
@@ -2310,5 +2337,56 @@ fn parse_c_int_literal(lit: &str) -> Option<u64> {
         u64::from_str_radix(hex, 16).ok()
     } else {
         digits.parse::<u64>().ok()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn field_refs_descend_into_anonymous_nested_records() {
+        // A C11 anonymous nested member carries its real content in `nested` with a
+        // `Void` `ty`; walking only `field.ty` would miss every type it references.
+        let nested = Struct {
+            name: "Anonymous".to_string(),
+            fields: vec![Field {
+                name: "value".to_string(),
+                ty: metadata::Type::ValueName(metadata::TypeName::named("", "InnerType")),
+                nested: None,
+            }],
+            is_union: true,
+            packing: None,
+            alignment: None,
+        };
+        let field = Field {
+            name: "Anonymous".to_string(),
+            ty: metadata::Type::Void,
+            nested: Some(Box::new(nested)),
+        };
+
+        let mut refs = HashSet::new();
+        collect_field_refs(std::slice::from_ref(&field), &mut refs);
+        assert!(refs.contains("InnerType"));
+    }
+
+    #[test]
+    fn value_refs_name_typed_constants() {
+        let mut refs = HashSet::new();
+        collect_value_refs(
+            &metadata::Value::TypeName(metadata::TypeName::named("", "NamedType")),
+            &mut refs,
+        );
+        assert!(refs.contains("NamedType"));
+
+        let mut enum_refs = HashSet::new();
+        collect_value_refs(
+            &metadata::Value::EnumValue(
+                metadata::TypeName::named("", "NamedEnum"),
+                Box::new(metadata::Value::I32(3)),
+            ),
+            &mut enum_refs,
+        );
+        assert!(enum_refs.contains("NamedEnum"));
     }
 }

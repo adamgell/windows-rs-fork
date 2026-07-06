@@ -15,6 +15,9 @@
 #define _In_reads_bytes_(c) __attribute__((annotate("_In_reads_bytes_(" #c ")")))
 #define _Out_writes_bytes_(c) __attribute__((annotate("_Out_writes_bytes_(" #c ")")))
 #define _Inout_updates_(c) __attribute__((annotate("_Inout_updates_(" #c ")")))
+#define _Out_writes_z_(c) __attribute__((annotate("_Out_writes_z_(" #c ")")))
+#define _Inout_updates_z_(c) __attribute__((annotate("_Inout_updates_z_(" #c ")")))
+#define _Outptr_result_buffer_(c) __attribute__((annotate("_Outptr_result_buffer_(" #c ")")))
 #define _Reserved_ __attribute__((annotate("_Reserved_")))
 
 typedef unsigned long DWORD;
@@ -59,6 +62,17 @@ extern "C" {
 
     // _Inout_updates_ count parameter -> #[r#in] #[out] + NativeArrayInfo(CountParamIndex = 1).
     BOOL UpdateBuffer(_Inout_updates_(count) DWORD* buffer, DWORD count);
+
+    // _Out_writes_z_ null-terminated element-count buffer: the _z_ contract adds no
+    // attribute of its own, so this matches _Out_writes_ -> NativeArrayInfo(CountParamIndex = 1).
+    BOOL WriteString(_Out_writes_z_(size) unsigned short* buffer, DWORD size);
+
+    // _Inout_updates_z_ -> #[r#in] #[out] + NativeArrayInfo(CountParamIndex = 1).
+    BOOL UpdateString(_Inout_updates_z_(count) unsigned short* buffer, DWORD count);
+
+    // _Outptr_result_buffer_ marks an out-pointer; its element count is not captured
+    // (the name carries no _reads_/_writes_/_updates_ stem).
+    BOOL AllocBuffer(_Outptr_result_buffer_(count) void** buffer, DWORD count);
 
     // Complex size expression is not representable -> no size attribute.
     BOOL ReadScaled(_In_reads_bytes_(cb * 2) const void* buffer, DWORD cb);

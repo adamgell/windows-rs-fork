@@ -570,7 +570,7 @@ mod Windows {
         #[guid(0xb2d9f3ec_c9fe_4a11_a2ec_d86208f7c0a2)]
         interface IDWriteLocalFontFileLoader: IDWriteFontFileLoader {
             fn GetFilePathLengthFromKey(&self, #[size_param(1)] fontFileReferenceKey: *const void, fontFileReferenceKeySize: u32, filePathLength: *mut u32) -> HRESULT;
-            fn GetFilePathFromKey(&self, #[size_param(1)] fontFileReferenceKey: *const void, fontFileReferenceKeySize: u32, filePath: *mut u16, filePathSize: u32) -> HRESULT;
+            fn GetFilePathFromKey(&self, #[size_param(1)] fontFileReferenceKey: *const void, fontFileReferenceKeySize: u32, #[len_param(3)] filePath: *mut u16, filePathSize: u32) -> HRESULT;
             fn GetLastWriteTimeFromKey(&self, #[size_param(1)] fontFileReferenceKey: *const void, fontFileReferenceKeySize: u32, lastWriteTime: *mut FILETIME) -> HRESULT;
         }
         #[guid(0x08256209_099a_4b34_b86d_c22b110e7771)]
@@ -578,9 +578,9 @@ mod Windows {
             fn GetCount(&self) -> u32;
             fn FindLocaleName(&self, localeName: PCWSTR, index: *mut u32, exists: *mut BOOL) -> HRESULT;
             fn GetLocaleNameLength(&self, index: u32, length: *mut u32) -> HRESULT;
-            fn GetLocaleName(&self, index: u32, localeName: *mut u16, size: u32) -> HRESULT;
+            fn GetLocaleName(&self, index: u32, #[len_param(2)] localeName: *mut u16, size: u32) -> HRESULT;
             fn GetStringLength(&self, index: u32, length: *mut u32) -> HRESULT;
-            fn GetString(&self, index: u32, stringBuffer: *mut u16, size: u32) -> HRESULT;
+            fn GetString(&self, index: u32, #[len_param(2)] stringBuffer: *mut u16, size: u32) -> HRESULT;
         }
         #[guid(0x14885cc9_bab0_4f90_b6ed_5c366a2cd03d)]
         interface IDWriteNumberSubstitution: IUnknown {}
@@ -643,13 +643,13 @@ mod Windows {
             fn GetLineSpacing(&self, lineSpacingMethod: *mut DWRITE_LINE_SPACING_METHOD, lineSpacing: *mut f32, baseline: *mut f32) -> HRESULT;
             fn GetFontCollection(&self, fontCollection: *mut IDWriteFontCollection) -> HRESULT;
             fn GetFontFamilyNameLength(&self) -> u32;
-            fn GetFontFamilyName(&self, fontFamilyName: *mut u16, nameSize: u32) -> HRESULT;
+            fn GetFontFamilyName(&self, #[len_param(1)] fontFamilyName: *mut u16, nameSize: u32) -> HRESULT;
             fn GetFontWeight(&self) -> DWRITE_FONT_WEIGHT;
             fn GetFontStyle(&self) -> DWRITE_FONT_STYLE;
             fn GetFontStretch(&self) -> DWRITE_FONT_STRETCH;
             fn GetFontSize(&self) -> f32;
             fn GetLocaleNameLength(&self) -> u32;
-            fn GetLocaleName(&self, localeName: *mut u16, nameSize: u32) -> HRESULT;
+            fn GetLocaleName(&self, #[len_param(1)] localeName: *mut u16, nameSize: u32) -> HRESULT;
         }
         #[guid(0x53737037_6d14_410b_9bfe_0b182bb70961)]
         interface IDWriteTextLayout: IDWriteTextFormat {
@@ -671,7 +671,7 @@ mod Windows {
             fn GetMaxHeight(&self) -> f32;
             fn GetFontCollection(&self, currentPosition: u32, fontCollection: *mut IDWriteFontCollection, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetFontFamilyNameLength(&self, currentPosition: u32, nameLength: *mut u32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
-            fn GetFontFamilyName(&self, currentPosition: u32, fontFamilyName: *mut u16, nameSize: u32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
+            fn GetFontFamilyName(&self, currentPosition: u32, #[len_param(2)] fontFamilyName: *mut u16, nameSize: u32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetFontWeight(&self, currentPosition: u32, fontWeight: *mut DWRITE_FONT_WEIGHT, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetFontStyle(&self, currentPosition: u32, fontStyle: *mut DWRITE_FONT_STYLE, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetFontStretch(&self, currentPosition: u32, fontStretch: *mut DWRITE_FONT_STRETCH, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
@@ -682,7 +682,7 @@ mod Windows {
             fn GetInlineObject(&self, currentPosition: u32, inlineObject: *mut IDWriteInlineObject, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetTypography(&self, currentPosition: u32, typography: *mut IDWriteTypography, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn GetLocaleNameLength(&self, currentPosition: u32, nameLength: *mut u32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
-            fn GetLocaleName(&self, currentPosition: u32, localeName: *mut u16, nameSize: u32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
+            fn GetLocaleName(&self, currentPosition: u32, #[len_param(2)] localeName: *mut u16, nameSize: u32, #[opt] textRange: *mut DWRITE_TEXT_RANGE) -> HRESULT;
             fn Draw(&self, #[opt] clientDrawingContext: *const void, renderer: IDWriteTextRenderer, originX: f32, originY: f32) -> HRESULT;
             fn GetLineMetrics(&self, #[len_param(1)] #[opt] lineMetrics: *mut DWRITE_LINE_METRICS, maxLineCount: u32, actualLineCount: *mut u32) -> HRESULT;
             fn GetMetrics(&self, textMetrics: *mut DWRITE_TEXT_METRICS) -> HRESULT;
