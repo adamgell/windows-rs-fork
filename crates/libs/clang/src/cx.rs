@@ -820,6 +820,10 @@ impl Type {
     /// macro expands to an `__attribute__((annotate(…)))` wrapper) is recognised
     /// the same as the bare `DECLARE_HANDLE` form; canonicalisation also strips
     /// the elaboration/typedef sugar on the pointee tag.
+    ///
+    /// A MIDL file-scope handle placeholder (`typedef struct __MIDL___MIDL_itf_*
+    /// { int unused; } *NAME`, [`is_midl_placeholder_tag`]) is recognised the same
+    /// way: its opaque tag is dropped and the typedef emits `*mut void`.
     pub fn is_handle_tag(&self, name: &str) -> bool {
         let canonical = self.canonical_type();
         if canonical.kind() != CXType_Pointer {
@@ -829,7 +833,9 @@ impl Type {
         if pointee.kind() != CXType_Record {
             return false;
         }
-        pointee.ty().name() == format!("{name}__")
+        let decl = pointee.ty();
+        decl.name() == format!("{name}__")
+            || (is_midl_placeholder_tag(&decl.name()) && is_handle_shape(&decl))
     }
 
     /// Convert this clang type to a metadata `Type`.
@@ -1057,6 +1063,30 @@ pub fn is_anonymous_name(name: &str) -> bool {
 /// unnamed enums (detected by [`is_anonymous_name`]) are.
 pub fn is_midl_anonymous_enum_name(name: &str) -> bool {
     name.starts_with("__MIDL_")
+}
+
+/// Returns `true` if `name` is a MIDL-synthesised interface-file-scope tag, of the
+/// form `__MIDL___MIDL_itf_<...>`. MIDL emits this pseudo-scope for types declared at
+/// IDL *file* scope (outside any interface) — including the opaque one-off struct that
+/// backs an IDL handle typedef (`typedef [handle] void *NAME` → `struct
+/// __MIDL___MIDL_itf_<file>_NNNN { int unused; }; typedef struct … *NAME`). These tags
+/// are compiler plumbing and must never be surfaced as a type of their own.
+pub fn is_midl_placeholder_tag(name: &str) -> bool {
+    name.starts_with("__MIDL___MIDL_itf_")
+}
+
+/// Returns `true` if the record `decl` carries no payload — it is empty or has a single
+/// primitive-`int` field. This is the shape of the dummy tag that backs an opaque
+/// handle: `DECLARE_HANDLE`'s `struct X__ { int unused; }` and MIDL's file-scope handle
+/// placeholder both use it. A real value struct carries record/typedef/multiple fields.
+pub fn is_handle_shape(decl: &Cursor) -> bool {
+    let field_kinds: Vec<CXTypeKind> = decl
+        .children()
+        .into_iter()
+        .filter(|c| c.kind() == CXCursor_FieldDecl)
+        .map(|c| c.ty().kind())
+        .collect();
+    field_kinds.is_empty() || (field_kinds.len() == 1 && field_kinds[0] == CXType_Int)
 }
 
 fn to_string(cxstr: CXString) -> String {

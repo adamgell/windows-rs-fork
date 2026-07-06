@@ -1636,20 +1636,19 @@ fn flatten_decls(
 /// handle typedef itself emits `*mut void`). MIDL also tags real *value* structs with the
 /// same `<name>__` convention (`typedef struct X__ { … } X`), but those carry
 /// record/typedef/multiple fields — keep them so the `<name>` typedef they back resolves.
+///
+/// The same drop applies to a MIDL file-scope handle placeholder
+/// (`struct __MIDL___MIDL_itf_* { int unused; }`, [`is_midl_placeholder_tag`]): it is the
+/// opaque tag behind an IDL handle typedef, which likewise emits `*mut void`.
 fn is_handle_tag_struct(child: &Cursor) -> bool {
-    if !matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl)
-        || !child.is_definition()
-        || !child.name().ends_with("__")
-    {
+    if !matches!(child.kind(), CXCursor_StructDecl | CXCursor_UnionDecl) || !child.is_definition() {
         return false;
     }
-    let field_kinds: Vec<CXTypeKind> = child
-        .children()
-        .into_iter()
-        .filter(|c| c.kind() == CXCursor_FieldDecl)
-        .map(|c| c.ty().kind())
-        .collect();
-    field_kinds.is_empty() || (field_kinds.len() == 1 && field_kinds[0] == CXType_Int)
+    let name = child.name();
+    if !name.ends_with("__") && !is_midl_placeholder_tag(&name) {
+        return false;
+    }
+    is_handle_shape(child)
 }
 
 /// MIDL generates a pair of per-method marshaling thunks for every COM interface

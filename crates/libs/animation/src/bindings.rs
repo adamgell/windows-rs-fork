@@ -172,7 +172,7 @@ impl IUIAnimationStoryboard2 {
         &self,
         variable: P0,
         transition: P1,
-        startkeyframe: *const __MIDL___MIDL_itf_UIAnimation_0000_0002_0003,
+        startkeyframe: UI_ANIMATION_KEYFRAME,
     ) -> windows_core::Result<()>
     where
         P0: windows_core::Param<IUIAnimationVariable2>,
@@ -221,7 +221,7 @@ pub struct IUIAnimationStoryboard2_Vtbl {
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
         *mut core::ffi::c_void,
-        *const __MIDL___MIDL_itf_UIAnimation_0000_0002_0003,
+        UI_ANIMATION_KEYFRAME,
     ) -> windows_core::HRESULT,
     AddTransitionBetweenKeyframes: usize,
     RepeatBetweenKeyframes: usize,
@@ -429,11 +429,6 @@ pub const UIAnimationManager2: windows_core::GUID =
     windows_core::GUID::from_u128(0xd25d8842_8884_4a4a_b321_091314379bdd);
 pub const UIAnimationTransitionLibrary2: windows_core::GUID =
     windows_core::GUID::from_u128(0x812f944a_c5c8_4cd9_b0a6_b3da802f228d);
-pub type UI_ANIMATION_KEYFRAME = *mut __MIDL___MIDL_itf_UIAnimation_0000_0002_0003;
+pub type UI_ANIMATION_KEYFRAME = *mut core::ffi::c_void;
 pub type UI_ANIMATION_SCHEDULING_RESULT = i32;
 pub type UI_ANIMATION_UPDATE_RESULT = i32;
-#[repr(C)]
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct __MIDL___MIDL_itf_UIAnimation_0000_0002_0003 {
-    pub unused: i32,
-}

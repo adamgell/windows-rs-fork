@@ -575,28 +575,35 @@ suggesting a scraper/canon fidelity gap (or, for the third, a toolchain workarou
 worth revisiting). All three are *investigate-and-fix* items — confirm against the
 reference winmd, then fix at the source (windows-clang / canon) and regenerate.
 
-- **`windows-animation` — pointer-typedef alias lost on direct-use params.**
-  `UI_ANIMATION_KEYFRAME` is a *pointer* typedef
-  (`type UI_ANIMATION_KEYFRAME = *mut __MIDL___MIDL_itf_UIAnimation_0000_0002_0003;`,
-  i.e. the SDK's `const struct __MIDL…_0003 *`). When a method takes it *by value*
-  (`UI_ANIMATION_KEYFRAME kf`), clang canonicalizes the typedef away and the scraper
-  emits the raw pointee — `startkeyframe: *const __MIDL___MIDL_itf_UIAnimation_0000_0002_0003`
-  (`IUIAnimationStoryboard::AddTransitionAtKeyframe`, `AddKeyframeAtOffset`) — losing the
-  `UI_ANIMATION_KEYFRAME` alias name. Out-params spelled `UI_ANIMATION_KEYFRAME*` in source
-  keep the alias (it survives as the explicit pointee), which is why
-  `keyframe: *mut UI_ANIMATION_KEYFRAME` is correct in the same vtable. Fix: preserve a
-  pointer-typedef alias when it is used directly as a param/return type (canon
-  pointer-alias handling, cf. ledger #5) rather than unwrapping to the anonymous MIDL
-  struct. Reference winmd spells both `UI_ANIMATION_KEYFRAME`.
-- **`windows-strings` — `SysAllocStringLen` param is `*const OLECHAR`, not `PCWSTR`.**
-  `crates/libs/strings/src/bindings.rs` links
-  `fn SysAllocStringLen(strin: *const OLECHAR, ui: u32) -> BSTR` (`OLECHAR = u16`),
-  where the reference projection used `PCWSTR`. The `_z_` null-terminated string promotion
-  deliberately does not fire here (the buffer is *counted* by `ui`, not null-terminated —
-  see the "string promotion" design note), so the alias stays a raw `*const u16`. Confirm
-  whether the reference actually spells this `PCWSTR` and, if so, decide whether counted
-  `OLECHAR`/`LPCOLESTR` string buffers should also normalize to `PCWSTR` (a normalization
-  policy question for windows-clang, not just the `_z_` path).
+- **`windows-animation` — MIDL opaque-handle placeholder surfaced on by-value params — DONE.**
+  `UI_ANIMATION_KEYFRAME` is an IDL handle typedef; MIDL backs it with a one-off opaque
+  struct at interface-file scope (`typedef struct __MIDL___MIDL_itf_UIAnimation_0000_0002_0003
+  { int unused; } *UI_ANIMATION_KEYFRAME`). The scraper collapsed a by-value use to the raw
+  pointee — `startKeyframe: *const __MIDL___MIDL_itf_UIAnimation_0000_0002_0003` — surfacing
+  the `__MIDL*` compiler-internal name (out-params spelled `*mut UI_ANIMATION_KEYFRAME` in
+  source kept the alias, hence the split within one vtable). MIDL-synthesised `__MIDL*` tags
+  must never be surfaced. **Fix:** the DECLARE_HANDLE handling (`struct X__ *` → opaque
+  `*mut void`, tag dropped) now also recognises the MIDL file-scope placeholder
+  (`is_midl_placeholder_tag` = `__MIDL___MIDL_itf_*`, gated on the handle shape
+  `is_handle_shape` = empty / single-`int` field), applied additively at three sites:
+  `Type::is_handle_tag` (cx.rs — typedef → `*mut void`), `is_handle_tag_struct` (lib.rs —
+  drop the tag), and `collapse_pointer_alias_param` (canon.rs — keep the alias named on
+  by-value params). Result: `type UI_ANIMATION_KEYFRAME = *mut void`, params spell
+  `UI_ANIMATION_KEYFRAME`, the `__MIDL*` struct is gone; matches the reference (which also
+  omits the `__MIDL___MIDL_itf_UIAnimation` tag). Regression: `test_clang` fixture
+  `midl_handle.h`. Diff is contained to `uianimation.rdl` + regenerated winmd/bindings;
+  `test_clang` (62 goldens) and `windows-animation` unchanged/pass.
+- **`windows-strings` — `SysAllocStringLen` param is `*const OLECHAR`, not `PCWSTR` — RESOLVED
+  (intentional divergence, no code change).** `crates/libs/strings/src/bindings.rs` links
+  `fn SysAllocStringLen(strin: *const OLECHAR, ui: u32) -> BSTR` (`OLECHAR = u16`); the
+  reference projects `PCWSTR`. The SDK header (`oleauto.h`) is genuinely **counted**
+  (`_In_reads_opt_(ui) const OLECHAR * strIn`), *not* null-terminated, so the `_z_` promotion
+  correctly does not fire and `*const OLECHAR` is the *more faithful* spelling — the reference's
+  `PCWSTR` (which implies null-termination) is an over-normalisation here. The scraper already
+  promotes genuinely null-terminated `OLECHAR`/`LPCOLESTR` params to `PCWSTR` elsewhere, so the
+  counted-stays-raw distinction is principled and consistent. Decision (per maintainer): keep
+  the faithful `*const OLECHAR`; this is an intentional, documented divergence from the
+  reference, not a bug.
 - **`windows-core` — `#[allow(deprecated)]` on `AtomicIsize::fetch_update`.**
   `crates/libs/core/src/imp/weak_ref_count.rs` (lines 19, 36, 306) suppresses the
   `deprecated` lint because `fetch_update` was renamed to `try_update` on newer
@@ -604,7 +611,9 @@ reference winmd, then fix at the source (windows-clang / canon) and regenerate.
   when the crate's MSRV predates `try_update`. Investigate the actual MSRV, whether
   `try_update` is available at that MSRV, and either bump the MSRV and switch to
   `try_update` or gate the call properly — rather than blanket-allowing `deprecated`.
-  (Not an RDL/scraper item, but tracked here per request alongside the two above.)
+  (Not an RDL/scraper item, but tracked here per request alongside the two above.) **Handled
+  separately on `master`** — merge `master` into `rdl-future` once that PR lands to pick up
+  the fix; do not implement it here.
 
 ### Robustness
 
@@ -884,16 +893,29 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   Follow-up (optional, low priority): a `win32.toml` manual-override map for the ~28 + `vhfum.dll`
   hand-authored-string cases, and a decision on whether to ship the onecore api-set mappings in the
   base corpus.
-- **Move the root `winmd/` directory into the `tool_reactor` crate.** The repo-root `winmd/`
-  directory is now used *only* by `tool_reactor`: it holds the WinUI / Windows App SDK input
-  winmds (`Microsoft.UI.Xaml.winmd`, `Microsoft.Web.WebView2.Core.winmd`, the
-  `Microsoft.Windows.*` app-runtime winmds, …) plus the generated `extras.winmd`
-  (`crates/tools/reactor/src/main.rs:80` writes it; lines 86/106 pass `--in winmd`). No other
-  tool references the directory. Just as `tool_package` owns its unique reference winmd under
-  `crates/tools/package/reference/`, `tool_reactor` should own these under
-  `crates/tools/reactor/winmd/` (or similar), making the dependency explicit and de-cluttering
-  the repo root. Mechanical move: relocate the files, update the `--in` / `.output(...)` paths in
-  `tool_reactor`, and check for any CI / workspace references to the old path.
+- **Move the root `winmd/` directory into the `tool_reactor` crate — DONE.** The repo-root
+  `winmd/` directory held the WinUI / Windows App SDK input winmds
+  (`Microsoft.UI.Xaml.winmd`, `Microsoft.Web.WebView2.Core.winmd`, the `Microsoft.Windows.*`
+  app-runtime winmds, …) plus the generated `extras.winmd`. Just as `tool_package` owns its
+  unique reference winmd under `crates/tools/package/reference/`, these 27 files now live under
+  `crates/tools/reactor/winmd/` (`git mv`, tracking preserved), making the dependency explicit
+  and de-cluttering the repo root. Consumers updated: `tool_reactor`
+  (`crates/tools/reactor/src/main.rs` — `MetadataResolver::load`, `.output(...)`, and both
+  `--in` args; tests in `metadata.rs`/`toml_parser.rs` — `../../../winmd` → `winmd`) **and**
+  `tool_webview` (`crates/tools/webview/src/reactor.txt` — `--in winmd` → `--in
+  crates/tools/reactor/winmd`; webview's `reactor.txt` filter shares these WinUI winmds for its
+  reactor-integration bindings). No CI / workspace references to the old path.
+- **`__MIDL__*` synthetic parameter names leak into the RDL — investigate.** When IDL method
+  parameters have no name, the MIDL compiler synthesises one of the form
+  `__MIDL__<Interface>NNNN` (e.g. `__MIDL__IHolder0000`, `__MIDL__ContextInfo20000`). These
+  compiler-internal names currently surface as parameter names in `metadata/win32/*.rdl`
+  (~21 cases across `comsvcs`, `imapi2`, `mfidl`, `strmif`). They should be treated as
+  *unnamed* — i.e. fall through to the existing `param{idx}` fallback. Precedent exists:
+  `parse_params` (`crates/libs/clang/src/annotation.rs:306-308`) already renames empty
+  parameter names to `param{param_idx}`. The likely fix is to extend the `name.is_empty()`
+  gate there to also fire for `__MIDL__`-prefixed synthetic names (distinct from the
+  `__MIDL___MIDL_itf_*` file-scope *type* placeholders handled by `is_midl_placeholder_tag`).
+  Confirm scope and guard against false positives before implementing.
 - **Reference-winmd retirement follow-ups** (gated on the frozen item below): once
   nothing consumes the reference winmd, bindgen's `to_const_type`/`to_const_ptr` and
   the `PWSTR` → `PCWSTR` reconstruction become dead and can be removed.
