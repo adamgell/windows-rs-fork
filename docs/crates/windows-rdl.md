@@ -899,6 +899,50 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   triage: bump all three `Microsoft.Windows.SDK.CPP{,.arm64,.x86}` packages to a matching `28000.x`,
   update `SDK_INCLUDE_DIR` (`10.0.26100.0` → the 28000 include folder), regenerate, and review the
   (large) corpus diff of newly-added and changed APIs.
+- **`UNICODE` is deliberately NOT defined in the scrape — keep it that way (measured).** The
+  translation unit is built with `CLANG_ARGS = ["-x", "c++"]` and a prelude that defines only
+  `SECURITY_WIN32` (`crates/tools/win32/src/main.rs`) — crucially **not** `UNICODE`/`_UNICODE`. This is
+  intentional. A one-off experiment defining `-DUNICODE -D_UNICODE` and re-scraping measured the exact
+  trade-off: it **drops 71 real exported functions and adds 0**. The dropped set is every family whose
+  *bare, unsuffixed name is the ANSI export* guarded by a `#define name nameW` alias — the entire
+  winldap `ldap_*` family (`ldap_open`, `ldap_add`, `ldap_bind`, `ldap_search`, … ≈ 60) plus bare-ANSI
+  wininet functions (`DeleteUrlCacheEntry`, `InternetDial`, `InternetGetConnectedStateEx`,
+  `InternetTimeFromSystemTime`, `SetUrlCacheEntryGroup`, …). With `UNICODE` defined the bare name
+  macro-expands to the `…W` symbol at every occurrence, so clang never sees a declaration named
+  `ldap_open` and the ANSI export is lost. The *only* upside is that generic text-mapped **typedef
+  aliases** flip Unicode-first (`type LPTSTR = PWSTR`, `LPCTSTR = PCWSTR`, `DOC_INFO_1 = DOC_INFO_1W`,
+  `LPOSVERSIONINFO = LPOSVERSIONINFOW`, …) — `type X = Y` alias changes only, **no new symbols**.
+  Because the no-`UNICODE` scrape already captures *both* the bare-ANSI declaration *and* the explicit
+  `…W` declaration as two distinct symbols, it is strictly higher-coverage. Defining `UNICODE` is
+  therefore a **net regression** and is rejected. The reference win32metadata achieves Unicode-first
+  *without* the loss by scraping ANSI and Unicode in **separate passes and merging** — a much larger
+  architectural change than a compile flag; not worth it for the minor generic-alias cosmetics. The
+  latent consequence (a single-variant generic-typed API like `CfGetPlaceholderStateFromFindData`
+  resolving to the ANSI struct, [win32metadata#2252](https://github.com/microsoft/win32metadata/issues/2252))
+  is accepted; the current corpus has **zero** such leakage (audit: no non-`A` function references an
+  ANSI struct).
+- **Cloud Filter API (`cfapi.h`) — DONE (added).** `cfapi.h` + `cldapi.lib` are now in `win32.toml`;
+  the rescrape emits a new `cfapi.rdl` with 37 `Cf*` functions (`CfGetPlaceholderStateFromFindData`,
+  `CfConnectSyncRoot`, `CfExecute`, …) all mapped to `cldapi.dll`, with **zero** ripple to other `.rdl`
+  files and **zero** downstream `bindings.rs` diff. As expected under the (correctly) undefined `UNICODE`,
+  the single-variant `CfGetPlaceholderStateFromFindData(const WIN32_FIND_DATA *)` resolves its param to
+  the `WIN32_FIND_DATA` alias (→ `WIN32_FIND_DATAA`) — accepted as the faithful no-`UNICODE` reading,
+  matching how every other generic single-variant declaration is handled.
+- **Internet Shortcut COM (`IntShCut.h`) — DONE (added).** `IntShCut.h` is now in `win32.toml`; the
+  rescrape emits a new `intshcut.rdl` capturing the `IUniformResourceLocatorA`/`IUniformResourceLocatorW`
+  interfaces (`SetURL`/`GetURL`/`InvokeCommand`), the `URLINVOKECOMMANDINFO[AW]` structs, and the
+  `IS_E_*`/`URL_E_*` error constants (win32metadata#2260). The 7 exported dialog functions
+  (`TranslateURL[AW]`, `URLAssociationDialog[AW]`, `MIMEAssociationDialog[AW]`, `InetIsOffline`) land with
+  an empty `#[library("")]` because `url.dll`'s `url.lib` is not shipped in the pinned SDK lib tree — the
+  documented empty-library limitation; the COM interfaces are the valuable part. Zero ripple to other
+  `.rdl` files, zero downstream `bindings.rs` diff.
+- **WinRT per-feature interop headers (`windows.ui.interop.h`, `windows.graphics.display.interop.h`) —
+  latent, deferred (win32metadata#2186).** `GetWindowFromWindowId` (in `windows.ui.interop.h`) takes an
+  `ABI::Windows::UI::WindowId` parameter — a WinRT *projection* type — so it cannot be scraped without
+  dragging in the `ABI::Windows::*` projection surface the manifest deliberately excludes (see the WinRT
+  interop note above). `IDisplayInformationStaticsInterop` derives from `IInspectable` and returns via
+  `riid`/`void**`, so it *could* be added cleanly, but it opens a per-feature `*.interop.h` expansion that
+  is a scope decision rather than a bug. Left out of the flat COM/C interop set for now.
 - **Recover missing `#[library("")]` function → DLL mappings — DONE (per-DLL libs).** An empty
   `#[library("")]` is emitted when no import library in the `desktop` profile (`win32.toml`
   `import-libs`) claims the symbol, so the faithful function → DLL mapping cannot be recovered.
