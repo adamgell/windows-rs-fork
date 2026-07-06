@@ -607,6 +607,12 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
     plus the manual fallback. Verified end-to-end with
     `LIBCLANG_PATH` unset and the libclang cache cleared: the wheel downloads, loads,
     and reproduces the committed corpus byte-for-byte.
+  - **CI simplification** — because the tool self-provisions, the `gen` workflow's
+    `win32` matrix leg no longer needs its manual `nuget restore` + `pip install
+    libclang` / `LIBCLANG_PATH` steps; they were removed. The `win32` leg is now just
+    checkout → toolchain → cache → `cargo run -p tool_win32` → diff-check, fetching
+    libclang and the SDK packages on demand. (The `webview` leg still installs LLVM
+    itself — `tool_webview` is not yet self-provisioning.)
 
 ### Strategic
 - ~~**Finish the reference-winmd quarantine — migrate `tool_reactor`.**~~ — *done.*
