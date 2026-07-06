@@ -192,6 +192,15 @@ impl Type {
                 "BOOL" => return Remap::Type(Self::BOOL),
                 "EventRegistrationToken" => return Remap::Type(Self::I64),
 
+                // `LARGE_INTEGER` / `ULARGE_INTEGER` are faithfully scraped as unions
+                // (their `QuadPart` / `LowPart`+`HighPart` overlay), but the reference
+                // winmd and every published `windows` / `windows-sys` binding collapse
+                // them to their 64-bit scalar. Remap at gen time — like `CHAR` / `BOOLEAN`
+                // above — so the in-house union metadata stays faithful while consumers see
+                // the ergonomic `i64` / `u64`.
+                "LARGE_INTEGER" => return Remap::Type(Self::I64),
+                "ULARGE_INTEGER" => return Remap::Type(Self::U64),
+
                 // Numerics substitutions swap a faithful Win32 struct for its
                 // layout-identical `Windows.Foundation.Numerics` projection (an
                 // ergonomic gen-time choice — the winmd keeps the D2D/D3D struct).

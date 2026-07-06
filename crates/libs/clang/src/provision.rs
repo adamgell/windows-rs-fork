@@ -159,7 +159,7 @@ fn version_is_pinned(reported: &str, pinned: &str) -> bool {
 /// for the non-x64 arch passes (x64 has no builtin conflict, so its committed corpus is
 /// generated without a resource dir and stays byte-identical). A `CLANG_RESOURCE_DIR`
 /// environment override is honored for air-gapped/offline machines that pre-stage the
-/// headers; otherwise the pinned [`CLANG_RESOURCE_URL`] component is downloaded with `curl`
+/// headers; otherwise the pinned `CLANG_RESOURCE_URL` component is downloaded with `curl`
 /// and extracted with `tar` into `target/windows-clang/clang-resource/<ver>` (both tools ship
 /// with Windows). The cache is keyed by the pinned version, so a populated cache short-circuits.
 pub fn clang_resource_dir() -> String {
