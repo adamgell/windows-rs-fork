@@ -587,10 +587,26 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
 - PCH / preamble caching for the shared translation unit.
 
 ### Toolchain provisioning
-- **On-demand provisioning of libclang + the Windows SDK** for `tool_win32` (à la
+- ~~**On-demand provisioning of libclang + the Windows SDK** for `tool_win32` (à la
   `windows-reactor-setup`), so a fresh checkout can regenerate without a manual
-  `LIBCLANG_PATH` / SDK setup. (The backlog "auto-dependency provisioning" item and
-  the "on-demand toolchain provisioning" study are the same thing.)
+  `LIBCLANG_PATH` / SDK setup.~~ — *done.* `tool_win32` now self-provisions both
+  dependencies before the scrape, so `cargo run -p tool_win32` works on a fresh
+  checkout with nothing pre-installed:
+  - **libclang** — `ensure_libclang()` respects an explicit `LIBCLANG_PATH` when set
+    (offline / custom builds); otherwise it downloads the pinned host-arch
+    `libclang=={LIBCLANG_VERSION}` wheel from PyPI, caches it under
+    `target/win32/libclang/<ver>`, and points `LIBCLANG_PATH` at the extracted
+    `native` payload. It runs before the first libclang load, since `clang-sys`
+    reads `LIBCLANG_PATH` at load time.
+  - **Windows SDK** — `pinned_package()` still prefers a restored NuGet package
+    (global-cache or `packages.config` flat layout); on a miss it fetches the pinned
+    nupkg from nuget.org into the global-cache layout via `fetch_nuget_package()`.
+  - Both fetchers are `curl` + `tar` glue — resolved to their `%SystemRoot%\System32`
+    absolute paths (matching `windows-reactor-setup`, and avoiding a shadowing `tar`
+    on `PATH` whose `bsdtar` semantics differ) — and panic with the failing command
+    plus the manual fallback. Verified end-to-end with
+    `LIBCLANG_PATH` unset and the libclang cache cleared: the wheel downloads, loads,
+    and reproduces the committed corpus byte-for-byte.
 
 ### Strategic
 - ~~**Finish the reference-winmd quarantine — migrate `tool_reactor`.**~~ — *done.*
@@ -774,9 +790,11 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
 1. **Fixed shared temp/scratch paths** recur (`merge_arch_rdl` scratch, clang-resource cache) —
    low severity as tools run singly, but a uniform `TempDir` fix removes the concurrency/leak footgun.
 2. **Import-lib resolution is repeated 3× per arch** — the main standing perf item in the scrape.
-3. **Dev-tool robustness**: several hard panics on missing SDK/NuGet env; fine for local use, worth
+3. **Dev-tool robustness**: ~~several hard panics on missing SDK/NuGet env; fine for local use, worth
    friendlier diagnostics for fresh checkouts / CI (ties into the "on-demand toolchain provisioning"
-   backlog item).
+   backlog item).~~ — *largely addressed.* `tool_win32` now self-provisions libclang and the SDK on a
+   miss (see [Toolchain provisioning](#toolchain-provisioning)), and the remaining fetch failures panic
+   with the failing command plus a manual fallback.
 
 #### Clang scraper (`crates/libs/rdl/src/clang/*`)
 The ~4000-line scraper diff (`canon.rs`, `mod.rs`, `const.rs`, `cx.rs`, `annotation.rs`, `fn.rs`,

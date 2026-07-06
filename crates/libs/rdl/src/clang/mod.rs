@@ -905,7 +905,7 @@ impl Clang {
                     &diag.message,
                     &diag.file_name,
                     diag.line.try_into().unwrap(),
-                    (diag.column - 1).try_into().unwrap(),
+                    (diag.column.saturating_sub(1)).try_into().unwrap(),
                 ));
             }
         }
@@ -1213,7 +1213,7 @@ impl Clang {
                     &diag.message,
                     &diag.file_name,
                     diag.line.try_into().unwrap(),
-                    (diag.column - 1).try_into().unwrap(),
+                    (diag.column.saturating_sub(1)).try_into().unwrap(),
                 ));
             }
         }
