@@ -358,7 +358,7 @@ start from the headers and run the full pipeline. This is driven by a dedicated
 
 | Stage | Tool | Output |
 |-------|------|--------|
-| `WebView2*.h` → `.rdl` | `windows_rdl::clang()` (libclang) | `target/webview/WebView2.rdl` |
+| `WebView2*.h` → `.rdl` | `windows_clang::clang()` (libclang) | `target/webview/WebView2.rdl` |
 | `.rdl` → `.winmd` | `windows_rdl::reader()` | `target/webview/WebView2.winmd` |
 | `.winmd` → `bindings.rs` | `windows_bindgen` | `crates/libs/webview/src/bindings.rs` |
 

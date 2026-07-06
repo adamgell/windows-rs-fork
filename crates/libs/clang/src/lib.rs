@@ -1,11 +1,19 @@
 #![allow(non_upper_case_globals)]
+#![doc = include_str!("../readme.md")]
 
-use super::*;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use windows_metadata as metadata;
+
+use proc_macro2::{Literal, Span, TokenStream};
+use quote::quote;
+
+use windows_rdl::emit::{uuid_to_u128_literal, write_ident, write_type, write_value};
+use windows_rdl::{Error, expand_input_paths, formatter, implib, write_to_file};
+
 mod cx;
 use cx::*;
 mod canon;
 use canon::*;
-use windows_metadata as metadata;
 mod r#enum;
 use r#enum::*;
 mod item;
@@ -28,6 +36,17 @@ mod r#const;
 use r#const::*;
 mod interface;
 use interface::*;
+
+/// Creates a [`Clang`] that generates RDL from C/C++ headers using libclang.
+pub fn clang() -> Clang {
+    Clang::new()
+}
+
+/// Returns the version string of the loaded libclang library,
+/// e.g. `"clang version 18.1.0 (...)"`.
+pub fn clang_version() -> Result<String, Error> {
+    Clang::version()
+}
 
 /// Shared parse context that is threaded through all `parse` methods in the
 /// clang module, eliminating the need to pass a fixed set of parameters

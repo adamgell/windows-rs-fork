@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use windows_clang::*;
 use windows_rdl::*;
 
 /// Where intermediate binary winmd artifacts (per-arch throwaways and the x64

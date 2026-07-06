@@ -84,7 +84,7 @@ fn run(name: &str) {
 
     let rdl_out = format!("{scratch}/{name}.rdl");
 
-    let mut clang = windows_rdl::clang();
+    let mut clang = windows_clang::clang();
     clang
         .args([
             "-x",

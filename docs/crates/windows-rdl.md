@@ -11,8 +11,9 @@
 (Rust Definition Language) — a compact, Rust-like syntax for describing Windows
 APIs — and compiles it into the same ECMA-335 `.winmd` metadata that
 [`windows-bindgen`](windows-bindgen.md) consumes. It also runs the pipeline in
-reverse (`.winmd` → canonical RDL) and can ingest C/C++ headers (via `clang`)
-when an API ships only as a header and has no metadata of its own.
+reverse (`.winmd` → canonical RDL). When an API ships only as a header and has no
+metadata of its own, the companion [`windows-clang`](windows-clang.md) crate scrapes
+the C/C++ headers into RDL that this crate then compiles.
 
 Where `windows-bindgen` answers *"I have metadata, generate Rust"*,
 `windows-rdl` answers *"I don't have metadata yet — produce some"*. The two are
@@ -72,13 +73,14 @@ windows_rdl::reader()
 
 ### C/C++ headers → RDL
 
-When an API ships only a C/C++ header, `clang()` parses it into RDL, which the
-`reader` then compiles to metadata. Each header is parsed as its own translation
-unit — only its own top-level declarations are emitted, not the things it
-`#include`s — so list every header you need as a separate `input`:
+When an API ships only a C/C++ header, the [`windows-clang`](windows-clang.md)
+crate's `clang()` parses it into RDL, which the `reader` then compiles to
+metadata. Each header is parsed as its own translation unit — only its own
+top-level declarations are emitted, not the things it `#include`s — so list every
+header you need as a separate `input`:
 
 ```rust,no_run
-windows_rdl::clang()
+windows_clang::clang()
     .args(["-x", "c++", "--target=x86_64-pc-windows-msvc"])
     .input("Example.h")
     .input("crates/libs/bindgen/default/Windows.Win32.winmd")
@@ -643,13 +645,21 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   (`[unique]`/`[length_is]`/`[iid_is]`), keeping the header path for flat C APIs.
 
 ### Tooling & structure
-- **Split the clang scraper into a `windows-clang` crate.** `clang/` (+ `implib.rs`)
-  is ~6,700 lines — half of `windows-rdl` — and is a self-contained C/C++ /
-  import-lib → `windows-metadata` scraper the RDL reader/writer never touch.
-  Extracting it (depending on `windows-metadata`, with `windows-rdl` depending on it)
-  matches the concern boundary, roughly halves each crate, and makes libclang
-  optional for reader/writer builds ([#4195](https://github.com/microsoft/windows-rs/issues/4195)).
-  The only shared coupling to untangle is the crate-level `Error` type.
+- ~~**Split the clang scraper into a `windows-clang` crate.**~~ — *done.* `clang/`
+  is ~6,700 lines — half of `windows-rdl` — and is a self-contained C/C++ →
+  `windows-metadata` scraper the RDL reader/writer never touch. It now lives in the
+  [`windows-clang`](windows-clang.md) crate, which **depends on `windows-rdl`**
+  (clang is a *producer* of RDL text: it reuses `windows-rdl`'s `emit` primitives,
+  `formatter`, `implib` reader, and `Error`). This is the opposite of the direction
+  first sketched here — the reverse would have kept `clang-sys` in every
+  reader/writer build, defeating the goal. The shared surface was larger than just
+  `Error`: the RDL-emission primitives (`write_ident`/`write_type`/`write_value`/
+  `uuid_to_u128_literal`) are used by *both* the winmd→RDL writer and the header
+  scraper, so they were promoted to `windows_rdl::emit`. Reader/writer-only
+  consumers (`tool_reactor`, `rdl_roundtrip`, `test_rdl`, `test_metadata`,
+  `test_bindgen`, `test_win32_metadata`) now build without libclang; the scrape
+  corpus is byte-identical (pure code move)
+  ([#4195](https://github.com/microsoft/windows-rs/issues/4195)).
 - **Comment pass.** Prune redundant rationale comments in the scrape while preserving
   the faithfulness-rule "why" the ledger depends on.
 - ~~**Naturalize the `#[arch]` stragglers on enums and interfaces.**~~ — *done.* The 56

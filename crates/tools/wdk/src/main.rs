@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use windows_clang::*;
 use windows_rdl::*;
 
 /// The committed, canonical WDK winmd. Like `metadata/windows.win32.winmd` this is

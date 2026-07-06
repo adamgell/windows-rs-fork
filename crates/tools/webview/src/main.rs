@@ -1,3 +1,4 @@
+use windows_clang::*;
 use windows_rdl::*;
 
 fn main() {

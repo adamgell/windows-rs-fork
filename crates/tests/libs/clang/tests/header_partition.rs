@@ -25,7 +25,7 @@ fn partition_by_defining_header() {
     let scratch = format!("{}/header_partition", env!("OUT_DIR"));
     std::fs::create_dir_all(&scratch).unwrap();
 
-    let mut clang = windows_rdl::clang();
+    let mut clang = windows_clang::clang();
     clang
         .args([
             "-x",
@@ -106,7 +106,7 @@ fn scope_sweeps_unreferenced_out_of_scope() {
     let scratch = format!("{}/header_scope", env!("OUT_DIR"));
     std::fs::create_dir_all(&scratch).unwrap();
 
-    let mut clang = windows_rdl::clang();
+    let mut clang = windows_clang::clang();
     clang
         .args([
             "-x",
