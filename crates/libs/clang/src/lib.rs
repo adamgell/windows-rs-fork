@@ -56,7 +56,7 @@ pub fn clang_version() -> Result<String, Error> {
 /// `pending_typedefs` and `pending_macros` accumulate side-effects during the
 /// main AST walk and are consumed by [`Clang::process_tu`] after the walk
 /// completes.
-pub struct Parser<'a> {
+pub(crate) struct Parser<'a> {
     pub namespace: &'a str,
     /// When `Some(root)`, the parser is in **per-header** mode: cross-type
     /// references resolve to the *defining header* of the referenced declaration
