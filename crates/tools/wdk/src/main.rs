@@ -2,11 +2,12 @@ use std::path::PathBuf;
 use windows_clang::*;
 use windows_rdl::*;
 
-/// The committed, canonical WDK winmd. Like `metadata/windows.win32.winmd` this is
-/// checked in alongside the `metadata/wdk` RDL corpus so downstream `tool_bindings`
-/// filters can point `--in` at a stable in-repo winmd without re-running this tool.
-/// Re-derived from the RDL on every run; treat it as generated output.
-const WINMD: &str = "metadata/windows.wdk.winmd";
+/// The committed, canonical WDK winmd. Like the Win32 winmd this is checked in as
+/// `windows-bindgen`'s default WDK metadata (alongside the `metadata/wdk` RDL corpus)
+/// so downstream `tool_bindings` filters can point `--in` at a stable in-repo winmd
+/// without re-running this tool. Re-derived from the RDL on every run; treat it as
+/// generated output.
+const WINMD: &str = "crates/libs/bindgen/default/Windows.Wdk.winmd";
 
 /// Where the WDK RDL snapshot is written (committed, human-reviewable). This scrape is a
 /// single namespace (`Windows.Wdk`) written to one file per source header — today just
@@ -18,7 +19,7 @@ const RDL: &str = "metadata/wdk/wdm.rdl";
 /// return types (`OSVERSIONINFOW`, `NTSTATUS`, …) resolve to qualified
 /// `Windows.Win32.*` references instead of being re-emitted here. This is the same
 /// faithful metadata `tool_win32` produces.
-const WIN32_WINMD: &str = "metadata/windows.win32.winmd";
+const WIN32_WINMD: &str = "crates/libs/bindgen/default/Windows.Win32.winmd";
 
 /// Root namespace for the scrape. The WDK surface is kept in its own namespace so it is
 /// clearly separable from the user-mode Win32 API.

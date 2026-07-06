@@ -75,7 +75,7 @@ fn dump(path: &str) {
 #[test]
 #[ignore]
 fn arch_reference() {
-    dump("../../../../crates/libs/bindgen/default/Windows.Win32.winmd");
+    dump("../../../../crates/tools/package/reference/Windows.Win32.winmd");
 }
 
 #[test]

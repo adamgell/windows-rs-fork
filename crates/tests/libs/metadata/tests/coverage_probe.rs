@@ -60,7 +60,7 @@ fn names(path: &str) -> (BTreeSet<String>, usize, usize, usize) {
 #[test]
 fn coverage() {
     let ours = "../../../../target/win32/Windows.Win32.winmd";
-    let theirs = "../../../../crates/libs/bindgen/default/Windows.Win32.winmd";
+    let theirs = "../../../../crates/tools/package/reference/Windows.Win32.winmd";
     let (o, ot, of, oc) = names(ours);
     let (t, tt, tf, tc) = names(theirs);
     println!(

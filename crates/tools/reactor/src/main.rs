@@ -76,7 +76,7 @@ fn main() {
 fn generate_reactor_bindings() {
     windows_rdl::Reader::new()
         .input("crates/tools/reactor/src/extras.rdl")
-        .input("metadata/windows.win32.winmd")
+        .input("crates/libs/bindgen/default/Windows.Win32.winmd")
         .output("winmd/extras.winmd")
         .write()
         .unwrap();
@@ -85,7 +85,7 @@ fn generate_reactor_bindings() {
         "--in",
         "winmd",
         "crates/libs/bindgen/default/Windows.winmd",
-        "metadata/windows.win32.winmd",
+        "crates/libs/bindgen/default/Windows.Win32.winmd",
         "--out",
         "crates/libs/reactor/src/bindings.rs",
         "--implement",
@@ -105,7 +105,7 @@ fn generate_reactor_bindings() {
         "--in",
         "winmd",
         "crates/libs/bindgen/default/Windows.winmd",
-        "metadata/windows.win32.winmd",
+        "crates/libs/bindgen/default/Windows.Win32.winmd",
         "--out",
         "crates/tests/libs/reactor_selftest/src/bindings.rs",
         "--minimal",

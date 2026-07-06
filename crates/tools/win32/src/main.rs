@@ -10,11 +10,12 @@ use windows_rdl::*;
 const OUT_DIR: &str = "target/win32";
 
 /// The committed, canonical merged winmd. Unlike the per-arch intermediates this
-/// is checked in alongside the `metadata/win32` RDL corpus so downstream
-/// `tool_bindings` filters can point `--in` at a stable in-repo winmd without
-/// re-running this tool. Re-derived from the RDL corpus (the source of truth) on
-/// every run; treat it as generated output.
-const WINMD: &str = "metadata/windows.win32.winmd";
+/// is checked in as `windows-bindgen`'s default Win32 metadata, so downstream
+/// `tool_bindings` filters can point `--in` at a stable in-repo winmd (and the
+/// bundled `"default"` bindings resolve against it) without re-running this tool.
+/// Re-derived from the `metadata/win32` RDL corpus (the source of truth) on every
+/// run; treat it as generated output.
+const WINMD: &str = "crates/libs/bindgen/default/Windows.Win32.winmd";
 
 /// Where the per-header RDL snapshot is written. Unlike the binary winmd, the
 /// `.rdl` text is committed to the repository so the canonical Windows API surface

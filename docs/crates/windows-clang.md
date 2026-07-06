@@ -73,9 +73,11 @@ specific libclang release so the scrape is deterministic (see `tool_win32`).
 
 ## Consumers
 
-- `tool_win32` — scrapes the Windows SDK headers into `metadata/windows.win32.winmd`.
+- `tool_win32` — scrapes the Windows SDK headers into
+  `crates/libs/bindgen/default/Windows.Win32.winmd` (the in-house Win32 metadata
+  that backs `windows-bindgen`'s bundled `"default"` bindings).
 - `tool_wdk` — scrapes WDK-only symbols (e.g. `RtlGetVersion`) into
-  `metadata/windows.wdk.winmd`.
+  `crates/libs/bindgen/default/Windows.Wdk.winmd`.
 - `tool_webview` — scrapes the WebView2 headers into `WebView2.rdl`.
 - `test_clang` — golden fixtures that pin the header → RDL behavior.
 

@@ -171,7 +171,7 @@ C/C++ header. Two in-repo tools show both shapes:
 - **`tool_reactor`** hand-authors the small set of COM interfaces and bootstrap
   functions that the WinUI/WinAppSDK metadata omits in
   `crates/tools/reactor/src/extras.rdl`, compiles it with `reader()` alongside
-  the in-house `metadata/windows.win32.winmd` into `extras.winmd`, and feeds that
+  the in-house Win32 winmd (`crates/libs/bindgen/default/Windows.Win32.winmd`) into `extras.winmd`, and feeds that
   to `windows_bindgen::bindgen` together with the standard metadata to generate the
   [`windows-reactor`](windows-reactor.md) bindings.
   (`crates/tools/reactor/src/main.rs`.) The reactor filter files
@@ -227,21 +227,36 @@ remaining consumers of the reference winmd are the frozen monolithic `windows` /
 
 #### Migration scoreboard
 
-The strategic goal is to quarantine the reference win32metadata winmd so nothing
-*maintained* consumes it — leaving it bundled solely to serve the frozen monoliths
-and to back the parity probes. **That goal is now met.** Current consumers of
-`crates/libs/bindgen/default/Windows.Win32.winmd`:
+The strategic goal was to quarantine the reference win32metadata winmd so nothing
+*maintained* consumes it. **That goal is now met, and the file layout makes it
+explicit:** the in-house winmd *is* the bundled `default/`, and the reference
+winmd has been moved out to `crates/tools/package/reference/` (see [The winmd
+layout](#the-winmd-layout) below).
 
-| Consumer | Status |
-| --- | --- |
-| 13 minimal-binding crates (`core`, `result`, `strings`, `numerics`, `collections`, `reference`, `time`, `registry`, `services`, `version`, `threading`, `window`, `canvas`, `animation`) + `webview` | ✅ on in-house winmd |
-| `tool_reactor` (`windows-reactor` bindings) | ✅ on in-house winmd |
-| `tool_package` → monolithic `windows` / `windows-sys` | ⏹ frozen legacy (stays on reference; see [Frozen](#frozen-not-planned)) |
-| parity/coverage/delegate/arch probes in `test_metadata` | ✅ intentional (compares in-house *vs* reference) |
-| helper tools `tool_features`, `rdl_roundtrip` | ⏹ serve the frozen monoliths / parity checks |
+| Consumer | Resolves against | Status |
+| --- | --- | --- |
+| 13 minimal-binding crates (`core`, `result`, `strings`, `numerics`, `collections`, `reference`, `time`, `registry`, `services`, `version`, `threading`, `window`, `canvas`, `animation`) + `webview` | `default/Windows.Win32.winmd` (in-house) | ✅ in-house |
+| `tool_reactor` (`windows-reactor` bindings) | `default/Windows.Win32.winmd` (in-house) | ✅ in-house |
+| `windows-bindgen` bundled `"default"` bindings | `default/*.winmd` (in-house Win32/Wdk + reference WinRT) | ✅ in-house |
+| `tool_package` → monolithic `windows` / `windows-sys` | `tools/package/reference/*.winmd` (explicit `--in`) | ⏹ frozen legacy (see [Frozen](#frozen-not-planned)) |
+| `tool_features` (monolith feature taxonomy) | `tools/package/reference/*.winmd` | ⏹ serves the frozen monoliths |
+| parity/coverage/delegate/arch probes in `test_metadata` | in-house *vs* `tools/package/reference/` | ✅ intentional comparison |
 
 No *maintained* crate resolves against the reference winmd; only the frozen
-monoliths and the deliberate parity probes still reference it.
+monoliths and the deliberate parity probes still reference it, and it now lives
+next to its sole consumer (`tool_package`).
+
+#### The winmd layout
+
+- `crates/libs/bindgen/default/Windows.winmd` — reference **WinRT** metadata (kept;
+  there is no in-house WinRT scraper).
+- `crates/libs/bindgen/default/Windows.Win32.winmd` — **in-house** Win32 metadata,
+  written by `tool_win32`. This is what the bundled `"default"` bindings resolve to.
+- `crates/libs/bindgen/default/Windows.Wdk.winmd` — **in-house** WDK metadata,
+  written by `tool_wdk`.
+- `crates/tools/package/reference/Windows.Win32.winmd` /
+  `Windows.Wdk.winmd` — the frozen **win32metadata reference** winmd, used only by
+  `tool_package`, `tool_features`, and the parity probes.
 
 ### Design principle: faithful, source-expressed metadata
 
@@ -400,7 +415,7 @@ because it would rewrite references to a canonical while suppressing the local
 definition, leaving the reference dangling ("type not found").
 
 `tool_webview` has cut over to the **in-house** winmd: it feeds both
-`metadata/windows.win32.winmd` (Win32) and `Windows.winmd` (WinRT — WebView2 needs
+`crates/libs/bindgen/default/Windows.Win32.winmd` (Win32) and `Windows.winmd` (WinRT — WebView2 needs
 `Windows.Foundation` types) to the clang scrape, reader, and bindgen `--in`. Because
 the in-house winmd defines `Windows.Win32.PCWSTR` locally, string **parameters**
 resolve to the `windows_core::PCWSTR`/`PWSTR` newtypes, while returns / out-params
@@ -411,10 +426,15 @@ alias present in `ref_map` to the `ref_map` namespace. `test_clang` exercises
 **both** modes so the carve-out gating cannot silently regress (`flat_string_alias.h`
 vs `string_alias_normalize.h`).
 
-The endgame is a **combined pair** as the sole bindgen `default`: the in-house
-`metadata/windows.win32.winmd` (Win32) + the reference `Windows.winmd` (WinRT). The
-win32metadata `Windows.Win32.winmd` is then purged from `default/` — except that
-`tool_package` keeps it as frozen legacy (see [Outstanding work](#frozen-not-planned)).
+The endgame is **reached**: the bundled bindgen `default/` is now the in-house
+Win32 + Wdk winmd (`crates/libs/bindgen/default/Windows.Win32.winmd` +
+`Windows.Wdk.winmd`, re-derived by `tool_win32`/`tool_wdk`) paired with the
+reference `Windows.winmd` (WinRT). So anyone who requests the bundled `"default"`
+bindings from `windows-bindgen` now resolves against the in-house metadata. The
+win32metadata `Windows.Win32.winmd` / `Windows.Wdk.winmd` were moved out of
+`default/` to `crates/tools/package/reference/`, where they serve only
+`tool_package`'s frozen monoliths (which now point `--in` at them explicitly) and
+the parity probes (see [Outstanding work](#frozen-not-planned)).
 
 ### Validation
 
@@ -627,8 +647,8 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
 - ~~**Finish the reference-winmd quarantine — migrate `tool_reactor`.**~~ — *done.*
   `tool_reactor` was the last *live* consumer of the reference winmd. Its
   `extras.winmd` build and both bindgen invocations (reactor + selftest) now resolve
-  against `metadata/windows.win32.winmd` + `Windows.winmd` explicitly (the `default`
-  bundle — which carries the reference winmd — is no longer used). `appmodel.h` was
+  against `crates/libs/bindgen/default/Windows.Win32.winmd` + `Windows.winmd` explicitly (the reference
+  win32metadata winmd is no longer bundled in `default/`). `appmodel.h` was
   added to `win32.toml` so `PACKAGE_VERSION` is now scraped into the in-house corpus
   (faithful shape byte-identical to the previously hand-authored packed union, so the
   reactor bindings diff was zero); `extras.rdl` now references
@@ -690,12 +710,13 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
 
 ### Frozen (not planned)
 - **`tool_package` and the monolithic `windows` / `windows-sys` crates** stay on the
-  bundled win32metadata reference winmd as **frozen legacy**. They are not migrating
+  win32metadata reference winmd as **frozen legacy**. They are not migrating
   to the flat in-house winmd: the reference winmd's 337 editorial sub-namespaces map
   1:1 to 337 Cargo features, and a flat swap would collapse the published surface into
   one feature-less module — a catastrophic breaking change. Fixing the monoliths for
-  the new metadata is not worth it; the reference winmd stays bundled in
-  `crates/libs/bindgen/default/` to serve them.
+  the new metadata is not worth it; the reference winmd is retained at
+  `crates/tools/package/reference/` (moved out of the bindgen `default/` bundle, which
+  is now in-house) and `tool_package` points `--in` at it explicitly to serve them.
 
 ---
 
@@ -740,7 +761,8 @@ latent/low-severity; **one is a High-severity latent ABI bug** worth fixing.
   key, so an enum whose members hold different per-arch values splits instead of collapsing and
   dropping the divergent values. Regression: `arch_divergent_enum_constant_values_split` (A=1,B=2 vs
   A=10,B=20 → split 2 + 4).
-- **REGENERATED:** the committed `metadata/windows.win32.winmd` was re-derived via `tool_win32`
+- **REGENERATED:** the committed in-house Win32 winmd (now
+  `crates/libs/bindgen/default/Windows.Win32.winmd`) was re-derived via `tool_win32`
   (libclang 18.1.1 + the pinned SDK NuGet packages, both already provisioned locally — see the
   [Toolchain provisioning](#toolchain-provisioning) note) and the diff **confirms real cases in the
   current corpus** — every change is a previously-collapsed arch-divergent type now split correctly:
