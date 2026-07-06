@@ -750,7 +750,7 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   `write_interface`. Winmd byte-identical; downstream bindings unchanged.
 - **Make `tool_wdk` work exactly like `tool_win32` (whole-header, add-as-needed) — PLAN.**
   *Decision (maintainer):* `tool_wdk` should mirror `tool_win32`'s model — scrape whole WDK
-  headers into `Windows.Wdk` and let downstream `tool_bindings` filters emit only what they
+  headers and let downstream `tool_bindings` filters emit only what they
   reference — rather than its current symbol allowlist (`SYMBOLS = ["RtlGetVersion"]` carved out
   of `wdm.h`, `crates/tools/wdk/src/main.rs:26-34`). The allowlist rests on the reasoning that a
   full-header scrape would "drag in the entire kernel-mode driver surface", but that is the same
@@ -758,6 +758,19 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   code, so unused defs cost only winmd bytes. Adopting the whole-header model means new WDK APIs
   are added the same way as Win32 ones — **just list the header** in a `wdk.toml`-style manifest
   and regenerate, no per-symbol allowlist edit.
+
+  **Key simplification — keep the WDK metadata in the same flat `Windows.Win32` namespace.**
+  In this metadata `Windows.Win32` is really just *the global, "not-WinRT" namespace* — the Win32
+  API has no namespaces. There is no semantic reason for WDK types to live under a separate
+  `Windows.Wdk` namespace; doing so is what would force cross-namespace reference resolution (WDK
+  types referencing `Windows.Win32.NTSTATUS` etc. by qualified name). If instead the WDK scrape
+  emits into the **same flat namespace**, then a WDK entity referencing `LIST_ENTRY` / `NTSTATUS` /
+  `GUID` just names it — and bindgen resolves it by bare name once **both** winmds are loaded
+  together (as `tool_bindings` already does: `--in metadata/windows.wdk.winmd
+  metadata/windows.win32.winmd`). The `.rdl` still lives in a separate `metadata/wdk/` directory
+  and compiles to a separate `Windows.Wdk.winmd`; only the *internal namespace string* is shared.
+  With that, the two tools differ **only in their inputs** (which NuGet packages / headers / libs
+  they pull) and can run the *same* `write_by_header` engine and driver.
 
   **What the two tools actually share today vs. don't.** After the provisioning refactor they
   share *one* layer — toolchain provisioning (`windows_clang::ensure_libclang` /
@@ -769,55 +782,55 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   `import-libs` profile; `tool_wdk` hardcodes one `LIBRARY = "ntdll.dll"` for every symbol.
   (d) Output engine — see below.
 
-  **The central blocker: the two tools use *different `windows-clang` output engines*, and only
-  one does cross-namespace reference resolution.** `tool_win32` calls
-  `Clang::write_by_header` → `parse_and_emit_by_header`: a *flat, single-namespace* engine with
-  scope-based reachability that emits **one `<header-stem>.rdl` per defining header** and consults
-  **no reference winmd** (Win32 is self-contained, so every reachable entity is emitted into
-  `Windows.Win32`). `tool_wdk` calls `Clang::write` → `parse_and_emit`: a *cross-namespace* engine
-  that `load_reference()`s the Win32 winmd and, via `build_ref_map`/`build_resolution_map`,
-  resolves any entity already in Win32 to a qualified `Windows.Win32.*` reference **instead of
-  re-emitting it** — but writes a **single flat file** and is driven by the `symbols`/`filter`
-  allowlist. So "make WDK work like Win32" is **not** a config swap: WDK *must* keep referencing
-  `Windows.Win32.*` for its shared closure (`NTSTATUS`, `LIST_ENTRY`, `GUID`, `OSVERSIONINFOW`, …
-  thousands of types) — but that closure resolution lives **only** in the `write` engine, while
-  the per-header partitioning + scope reachability lives **only** in the `write_by_header` engine.
-  Neither engine has both halves today.
+  **The one thing that is NOT free: duplicate suppression across the two winmds.** The downstream
+  reader does **not** auto-dedup identical `(namespace, name)` type defs across input winmds:
+  `Index::iter()`/`items()` yield *every* duplicate and `Index::expect()`/`expect_item()`
+  **panic** on more-than-one match (`crates/libs/metadata/src/reader/index.rs:152,211,315`). Today
+  `tool_wdk` sidesteps this because its `write` engine excludes anything already in the Win32
+  reference (`parser.ref_map.contains_key(name)` skip, `crates/libs/clang/src/lib.rs:1311`), so the
+  WDK winmd holds only WDK-net-new types. `write_by_header` has **no** such exclusion, so a naive
+  whole-header WDK scrape would re-emit the shared closure (`LIST_ENTRY`, `GUID`, `NTSTATUS`, …
+  reachable from the `km` headers via `shared`/`um`) and those would collide with Win32 at bindgen
+  time. So the whole plan reduces to **porting the existing exclusion concept to
+  `write_by_header`** — and because the namespace is shared, it is a *name-based* skip, **not** the
+  cross-namespace qualification machinery: build a `HashSet<String>` of names from an optional
+  Win32 winmd and don't emit collected entities whose name is in it (they resolve externally by
+  bare name).
 
-  **Phased plan:**
-  1. **Core engine work — teach `write_by_header` cross-namespace reference resolution.** Give
-     `parse_and_emit_by_header` an *optional* reference winmd: when set, load it and reuse the
-     existing `build_ref_map`/`build_resolution_map` machinery so entities present in the reference
-     resolve to qualified `Windows.Win32.*` references rather than being emitted into the WDK
-     partitions; when unset, behave exactly as today. Gate strictly on the optional input so the
-     `tool_win32` path (no reference) stays **byte-identical**. This is the risk-bearing step.
-  2. **Extract a shared scrape driver.** Pull the `Manifest` + arch matrix (`ARCHES`) + parallel
-     per-arch scrape + arch-merge + per-header partition writing out of `tool_win32/main.rs` into
-     a reusable driver parameterized by: manifest, prelude, clang args, SAL shim (Win32-only),
-     include roots, lib roots, satellite handling, and an *optional reference winmd* (WDK-only).
-     `tool_win32` and `tool_wdk` become thin `main.rs` that load their `.toml` and call the driver.
-     (Open: does the driver live in `windows-rdl`, `windows-clang`, or a new small tool-support
-     crate? The clang engine is `windows-clang`; the orchestration — TOML, NuGet, arch-merge — is
-     higher level, so probably `windows-rdl` or a shared tool crate, not `windows-clang`.)
-  3. **Author `wdk.toml` + port `tool_wdk` onto the driver.** `root = "Windows.Wdk"`,
-     `reference = Windows.Win32.winmd`, `headers = ["ntifs.h", "wdm.h", …]` (grow as needed),
-     `scope = ["km", "shared", …]`, `import-libs = ["ntdll.lib", …]`. Drop `SYMBOLS` and the
-     single hardcoded `LIBRARY`. Emit one `metadata/wdk/<stem>.rdl` per header.
+  **Effort: moderate, not a large refactor — attainable.** No cross-namespace resolution is needed
+  (the hard part is designed away by the shared namespace). Concretely:
+  1. **Small engine addition** — give `write_by_header` an optional exclusion winmd: reuse
+     `load_reference` to collect its names into a set, and skip emitting any collected entity whose
+     name is in the set (mirrors the `write` engine's `ref_map` skip). Gate on the optional input
+     so the `tool_win32` path (no exclusion) stays **byte-identical**. ~small, plus a `test_clang`
+     golden.
+  2. **Mechanical driver sharing** — extend the `Manifest` (or add a sibling) with the fields that
+     currently differ as `const`s (NuGet package IDs, include-root segments, lib-root segments,
+     prelude, extra clang args, optional SAL shim, optional exclusion winmd, output dir + winmd
+     path), then extract `tool_win32`'s orchestration (parse manifest → per-arch parallel scrape →
+     arch-merge → `write_by_header` → final winmd) into a driver both tools call. `tool_win32` and
+     `tool_wdk` become thin `main.rs` loading `win32.toml` / `wdk.toml`. (Open: driver lives in
+     `windows-rdl` or a small shared tool crate — not `windows-clang`, which is the clang engine.)
+  3. **Author `wdk.toml` + port `tool_wdk`.** Same flat `root`, `exclude = Windows.Win32.winmd`,
+     `headers = ["ntifs.h", "wdm.h", …]` (grow as needed), `scope = [the WDK-specific include
+     roots]`, `import-libs = ["ntdll.lib", …]`. Drop `SYMBOLS` and the single hardcoded `LIBRARY`.
+     Emit one `metadata/wdk/<stem>.rdl` per header.
   4. **Arch + library-recovery parity.** Decide the WDK arch matrix (start x64-only, or wire the
-     same x64+arm64+x86 arch-merge — the WDK NuGet ships per-arch `microsoft.windows.wdk.<arch>`
-     packages). Replace the hardcoded `ntdll.dll` with per-function DLL recovery from the WDK/SDK
-     import libs (ties into the `#[library("")]` item below).
+     same arch-merge — the WDK NuGet ships per-arch `microsoft.windows.wdk.<arch>` packages).
+     Replace the hardcoded `ntdll.dll` with per-function DLL recovery from the WDK/SDK import libs.
   5. **Validate + document.** `RtlGetVersion` binding **byte-identical**; `windows-version` still
-     builds; `test_clang` goldens unchanged; regen is deterministic; update this ledger,
-     `windows-clang.md` (the new engine capability), and the `tool_wdk` docs.
+     builds; `test_clang` goldens unchanged; regen deterministic; update this ledger,
+     `windows-clang.md` (the new exclusion capability), and the `tool_wdk` docs.
 
   **Open questions / risks:** winmd-size of the full `km` closure (`wdm.h` alone ≈ 2000 fns /
-  1700 types + `ntifs.h`) — acceptable under "headers are cheap", but measure; **cross-namespace
-  dedup correctness** — WDK redeclares many Win32 types, sometimes with subtly *different* kernel
-  vs. user definitions of the same struct, so the engine must decide reference-Win32's-copy vs.
-  emit-WDK's-own when they diverge (the same hazard the arch-merge `type_sig` fix addressed);
-  whether any `km` headers need satellite-TU handling like the Win32 device-driver families; and
-  the per-arch WDK NuGet package wiring.
+  1700 types + `ntifs.h`) — acceptable under "headers are cheap", but measure; **divergent
+  duplicates** — the WDK sometimes defines a shared-named type *differently* than the user-mode
+  SDK (kernel vs. user struct layout), and the name-based exclusion would silently defer to
+  Win32's copy; the reader's `expect` panic is a useful safety net here (a genuinely divergent,
+  non-excluded duplicate fails loudly rather than miscompiling), but the excluded ones need a
+  spot-check that Win32's definition is right for kernel consumers (same hazard the arch-merge
+  `type_sig` fix addressed); whether any `km` headers need satellite-TU handling like the Win32
+  device-driver families; and the per-arch WDK NuGet package wiring.
 - **Review open issues for missing-API coverage gaps.** The in-house `tool_win32` corpus only
   covers the headers listed in `win32.toml`, so APIs developers actually use can be silently
   absent (whereas the reference winmd scraped a broader surface). Open issues on

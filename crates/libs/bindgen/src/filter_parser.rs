@@ -489,8 +489,7 @@ mod resolution_tests {
     #[test]
     fn resolve_method_group() {
         let reader = test_reader();
-        let entries =
-            parse_filter_entry("Windows::Win32::Graphics::Dxgi::IDXGIDevice::{GetAdapter}");
+        let entries = parse_filter_entry("IDXGIDevice::{GetAdapter}");
         let resolved = resolve_entries(reader, &entries);
         assert_eq!(resolved.len(), 1);
         match &resolved[0].kind {
@@ -499,7 +498,7 @@ mod resolution_tests {
                 name,
                 members,
             } => {
-                assert_eq!(namespace, "Windows.Win32.Graphics.Dxgi");
+                assert_eq!(namespace, "Windows.Win32");
                 assert_eq!(name, "IDXGIDevice");
                 assert_eq!(members, &["GetAdapter"]);
             }
@@ -529,7 +528,7 @@ mod resolution_tests {
         assert_eq!(resolved.len(), 1);
         match &resolved[0].kind {
             ResolvedKind::Type { namespace, name } => {
-                assert_eq!(namespace, "Windows.Win32.Foundation");
+                assert_eq!(namespace, "Windows.Win32");
                 assert_eq!(name, "CloseHandle");
             }
             other => panic!("expected Type, got {other:?}"),
@@ -561,7 +560,7 @@ mod resolution_tests {
     #[test]
     fn resolve_type_star() {
         let reader = test_reader();
-        let entries = parse_filter_entry("Windows::Win32::Graphics::Dxgi::IDXGIDevice::*");
+        let entries = parse_filter_entry("IDXGIDevice::*");
         let resolved = resolve_entries(reader, &entries);
         assert_eq!(resolved.len(), 1);
         match &resolved[0].kind {
@@ -570,7 +569,7 @@ mod resolution_tests {
                 name,
                 members,
             } => {
-                assert_eq!(namespace, "Windows.Win32.Graphics.Dxgi");
+                assert_eq!(namespace, "Windows.Win32");
                 assert_eq!(name, "IDXGIDevice");
                 assert_eq!(members, &["*"]);
             }
