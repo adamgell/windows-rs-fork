@@ -844,21 +844,46 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   regen. (`VhfStart` in `shared/vhf.h` was one such gap — the header is now listed, so the
   VHF types and functions are in the corpus; `test_just_core` was switched off `VhfStart`
   because it is an unresolved-library function, see next item.)
-- **Recover missing `#[library("")]` function → DLL mappings.** ~2739 functions in
-  `metadata/win32/*.rdl` carry an empty `#[library("")]` because no import library in the
-  `desktop` profile (`win32.toml` `import-libs`) claims the symbol, so the faithful
-  function → DLL mapping could not be recovered. Bindgen emits these as `link!("" …)`,
-  which is a hard `E0454 "link name must not be empty"` error if a consumer ever filters
-  one into a build (this is exactly what broke `test_just_core` on `VhfStart`). The bulk
-  sit in `icu.rdl` (1061), `esent.rdl` (229), `webservices.rdl` (193), `winnt.rdl` (124),
-  the SQL/ODBC headers, `winhvplatform.rdl`, etc. Some are genuinely library-less (inline
-  or macro-only, e.g. much of `winnt.rdl`) and should stay empty; others just need their
-  import library added to the `import-libs` profile (e.g. `icu.lib`, `esent.lib`,
-  `webservices.lib`) so the mapping resolves. A few (like `vhfum.dll`) ship **no** SDK
-  import library at all, so the reference winmd's DLL string was hand-authored — those
-  would need a manual override mechanism in `win32.toml` if we want to recover them.
-  Triage this list: add the resolvable libraries, and decide a policy (drop vs.
-  manual-map) for the genuinely library-less remainder.
+- **Recover missing `#[library("")]` function → DLL mappings — DONE (per-DLL libs).** An empty
+  `#[library("")]` is emitted when no import library in the `desktop` profile (`win32.toml`
+  `import-libs`) claims the symbol, so the faithful function → DLL mapping cannot be recovered.
+  Bindgen would emit such a function as `link!("" …)`, a hard `E0454 "link name must not be empty"`
+  error if a consumer ever filtered one into a build (this is what broke `test_just_core` on
+  `VhfStart`). The risk is latent — no in-tree `bindings.rs` emits `link!("")` because the flat
+  crates only filter in already-resolved functions — but it blocked any future filter reaching an
+  unmapped symbol and left the metadata incomplete.
+
+  **Fix applied:** cross-referencing the empty names against the DLL each gets in the
+  reference-winmd-derived `windows-sys` bindings showed the recovery is overwhelmingly **just more
+  per-DLL import libs**, not a new mechanism. Appended **32 per-DLL libs** to the `desktop`
+  `import-libs` list (`icuuc`, `icuin`, `esent`, `webservices`, `odbc32`, `icu`, `clfsw32`,
+  `msacm32`, `usp10`, `wsdapi`, `hlink`, `icm32`, `credui`, `mspatcha`, `schannel`, `comsvcs`,
+  `gpedit`, `scarddlg`, `cryptnet`, `wcmapi`, `rpcproxy`, `slcext`, `compstui`, `query`,
+  `msctfmonitor`, `shdocvw`, `vertdll`, `icmui`, `normaliz`, `dflayout`, `wlanui`, `mmdevapi`) and
+  re-scraped (`cargo run -p tool_win32`, ≈ 242 s). Empty count dropped **2739 → 757** (−1982). The
+  diff is *purely* `#[library(...)]` attribute changes across 41 rdl files (1982 insertions + 1982
+  deletions, zero other lines) plus the regenerated bundled `Windows.Win32.winmd`. `tool_bindings`
+  regen is byte-identical (no `bindings.rs` filters a re-mapped function) and `windows-bindgen`
+  tests pass. Ordering `icuuc`→`icuin`→`icu` recovers ICU as the reference's split
+  `icuuc.dll`/`icuin.dll` (the combined `icu.lib` catches the rest).
+
+  **Append-only is zero-regression:** import-lib resolution is first-wins (`win32.toml` comment:
+  "the most specific library that claims a symbol keeps it"), so appending libs at the *end* can
+  only fill previously-empty mappings — it never re-claims an already-resolved symbol.
+
+  **Remaining 757 residue is by-design / not lib-fixable:**
+  - **609** aren't in the reference winmd at all — in-house-only surface (callbacks, inline/macro,
+    non-exported) that genuinely has no import library; these correctly stay empty.
+  - **94** are `api-ms-win-*` API-set exports, left empty in the committed `desktop` corpus **by
+    design** — they resolve only under the opt-in `--profile onecore`/`onecoreuap` overlay
+    (`win32.toml [profiles]`), which is never applied to the committed base.
+  - **28** map (in the reference) to a lib we *already* list (`kernel32` 13, `advapi32` 8, `ole32`
+    2, `version` 2, `wlanapi`/`shlwapi`/`gdi32` 1 each) but the symbol isn't in our SDK's import lib
+    for that DLL — a manual-override case, not fixable by adding libraries.
+
+  Follow-up (optional, low priority): a `win32.toml` manual-override map for the ~28 + `vhfum.dll`
+  hand-authored-string cases, and a decision on whether to ship the onecore api-set mappings in the
+  base corpus.
 - **Move the root `winmd/` directory into the `tool_reactor` crate.** The repo-root `winmd/`
   directory is now used *only* by `tool_reactor`: it holds the WinUI / Windows App SDK input
   winmds (`Microsoft.UI.Xaml.winmd`, `Microsoft.Web.WebView2.Core.winmd`, the
