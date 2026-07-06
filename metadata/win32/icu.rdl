@@ -688,16 +688,16 @@ mod Windows {
             index: i32,
             limit: i32,
             reservedField: i32,
-            getIndex: *mut u8,
-            r#move: *mut u8,
-            hasNext: *mut u8,
-            hasPrevious: *mut u8,
-            current: *mut u8,
-            next: *mut u8,
-            previous: *mut u8,
-            reservedFn: *mut u8,
-            getState: *mut u8,
-            setState: *mut u8,
+            getIndex: UCharIteratorGetIndex,
+            r#move: UCharIteratorMove,
+            hasNext: UCharIteratorHasNext,
+            hasPrevious: UCharIteratorHasPrevious,
+            current: UCharIteratorCurrent,
+            next: UCharIteratorNext,
+            previous: UCharIteratorPrevious,
+            reservedFn: UCharIteratorReserved,
+            getState: UCharIteratorGetState,
+            setState: UCharIteratorSetState,
         }
         extern "C" fn UCharIteratorCurrent(iter: *mut UCharIterator) -> UChar32;
         extern "C" fn UCharIteratorGetIndex(iter: *mut UCharIterator, origin: UCharIteratorOrigin) -> i32;
@@ -2631,18 +2631,18 @@ mod Windows {
             reserved1: i32,
             reserved2: i32,
             reserved3: i32,
-            clone: *mut u8,
-            nativeLength: *mut u8,
-            access: *mut u8,
-            extract: *mut u8,
-            replace: *mut u8,
-            copy: *mut u8,
-            mapOffsetToNative: *mut u8,
-            mapNativeIndexToUTF16: *mut u8,
-            close: *mut u8,
-            spare1: *mut u8,
-            spare2: *mut u8,
-            spare3: *mut u8,
+            clone: UTextClone,
+            nativeLength: UTextNativeLength,
+            access: UTextAccess,
+            extract: UTextExtract,
+            replace: UTextReplace,
+            copy: UTextCopy,
+            mapOffsetToNative: UTextMapOffsetToNative,
+            mapNativeIndexToUTF16: UTextMapNativeIndexToUTF16,
+            close: UTextClose,
+            spare1: UTextClose,
+            spare2: UTextClose,
+            spare3: UTextClose,
         }
         extern "C" fn UTextMapNativeIndexToUTF16(ut: *const UText, nativeIndex: i64) -> i32;
         extern "C" fn UTextMapOffsetToNative(ut: *const UText) -> i64;
@@ -2990,9 +2990,9 @@ mod Windows {
         #[library("icuuc.dll")]
         extern "C" fn u_digit(ch: UChar32, radix: i8) -> i32;
         #[library("icuuc.dll")]
-        extern "C" fn u_enumCharNames(start: UChar32, limit: UChar32, r#fn: *mut u8, context: *mut void, nameChoice: UCharNameChoice, pErrorCode: *mut UErrorCode);
+        extern "C" fn u_enumCharNames(start: UChar32, limit: UChar32, r#fn: UEnumCharNamesFn, context: *mut void, nameChoice: UCharNameChoice, pErrorCode: *mut UErrorCode);
         #[library("icuuc.dll")]
-        extern "C" fn u_enumCharTypes(enumRange: *mut u8, context: *const void);
+        extern "C" fn u_enumCharTypes(enumRange: UCharEnumTypeRange, context: *const void);
         #[library("icuuc.dll")]
         extern "C" fn u_errorName(code: UErrorCode) -> *const i8;
         #[library("icuuc.dll")]
@@ -3121,7 +3121,7 @@ mod Windows {
         #[library("icuin.dll")]
         extern "C" fn u_parseMessageWithError(locale: *const i8, pattern: *const UChar, patternLength: i32, source: *const UChar, sourceLength: i32, parseError: *mut UParseError, status: *mut UErrorCode, ...);
         #[library("icuuc.dll")]
-        extern "C" fn u_setMemoryFunctions(context: *const void, a: *mut u8, r: *mut u8, f: *mut u8, status: *mut UErrorCode);
+        extern "C" fn u_setMemoryFunctions(context: *const void, a: UMemAllocFn, r: UMemReallocFn, f: UMemFreeFn, status: *mut UErrorCode);
         #[library("icuuc.dll")]
         extern "C" fn u_shapeArabic(source: *const UChar, sourceLength: i32, dest: *mut UChar, destSize: i32, options: u32, pErrorCode: *mut UErrorCode) -> i32;
         #[library("icuuc.dll")]
@@ -3267,7 +3267,7 @@ mod Windows {
         #[library("icuuc.dll")]
         extern "C" fn ubidi_getBaseDirection(text: *const UChar, length: i32) -> UBiDiDirection;
         #[library("icuuc.dll")]
-        extern "C" fn ubidi_getClassCallback(pBiDi: *mut UBiDi, r#fn: *mut *mut u8, context: *const *const void);
+        extern "C" fn ubidi_getClassCallback(pBiDi: *mut UBiDi, r#fn: *mut UBiDiClassCallback, context: *const *const void);
         #[library("icuuc.dll")]
         extern "C" fn ubidi_getCustomizedClass(pBiDi: *mut UBiDi, c: UChar32) -> UCharDirection;
         #[library("icuuc.dll")]
@@ -3323,7 +3323,7 @@ mod Windows {
         #[library("icuuc.dll")]
         extern "C" fn ubidi_reorderVisual(levels: *const UBiDiLevel, length: i32, indexMap: *mut i32);
         #[library("icuuc.dll")]
-        extern "C" fn ubidi_setClassCallback(pBiDi: *mut UBiDi, newFn: *mut u8, newContext: *const void, oldFn: *mut *mut u8, oldContext: *const *const void, pErrorCode: *mut UErrorCode);
+        extern "C" fn ubidi_setClassCallback(pBiDi: *mut UBiDi, newFn: UBiDiClassCallback, newContext: *const void, oldFn: *mut UBiDiClassCallback, oldContext: *const *const void, pErrorCode: *mut UErrorCode);
         #[library("icuuc.dll")]
         extern "C" fn ubidi_setContext(pBiDi: *mut UBiDi, prologue: *const UChar, proLength: i32, epilogue: *const UChar, epiLength: i32, pErrorCode: *mut UErrorCode);
         #[library("icuuc.dll")]
@@ -3793,13 +3793,13 @@ mod Windows {
         #[library("icu.dll")]
         extern "C" fn ucpmap_get(map: *const UCPMap, c: UChar32) -> u32;
         #[library("icu.dll")]
-        extern "C" fn ucpmap_getRange(map: *const UCPMap, start: UChar32, option: UCPMapRangeOption, surrogateValue: u32, filter: *mut u8, context: *const void, pValue: *mut u32) -> UChar32;
+        extern "C" fn ucpmap_getRange(map: *const UCPMap, start: UChar32, option: UCPMapRangeOption, surrogateValue: u32, filter: UCPMapValueFilter, context: *const void, pValue: *mut u32) -> UChar32;
         #[library("icu.dll")]
         extern "C" fn ucptrie_close(trie: *mut UCPTrie);
         #[library("icu.dll")]
         extern "C" fn ucptrie_get(trie: *const UCPTrie, c: UChar32) -> u32;
         #[library("icu.dll")]
-        extern "C" fn ucptrie_getRange(trie: *const UCPTrie, start: UChar32, option: UCPMapRangeOption, surrogateValue: u32, filter: *mut u8, context: *const void, pValue: *mut u32) -> UChar32;
+        extern "C" fn ucptrie_getRange(trie: *const UCPTrie, start: UChar32, option: UCPMapRangeOption, surrogateValue: u32, filter: UCPMapValueFilter, context: *const void, pValue: *mut u32) -> UChar32;
         #[library("icu.dll")]
         extern "C" fn ucptrie_getType(trie: *const UCPTrie) -> UCPTrieType;
         #[library("icu.dll")]
@@ -4289,7 +4289,7 @@ mod Windows {
         #[library("icu.dll")]
         extern "C" fn umutablecptrie_get(trie: *const UMutableCPTrie, c: UChar32) -> u32;
         #[library("icu.dll")]
-        extern "C" fn umutablecptrie_getRange(trie: *const UMutableCPTrie, start: UChar32, option: UCPMapRangeOption, surrogateValue: u32, filter: *mut u8, context: *const void, pValue: *mut u32) -> UChar32;
+        extern "C" fn umutablecptrie_getRange(trie: *const UMutableCPTrie, start: UChar32, option: UCPMapRangeOption, surrogateValue: u32, filter: UCPMapValueFilter, context: *const void, pValue: *mut u32) -> UChar32;
         #[library("icu.dll")]
         extern "C" fn umutablecptrie_open(initialValue: u32, errorValue: u32, pErrorCode: *mut UErrorCode) -> *mut UMutableCPTrie;
         #[library("icu.dll")]
@@ -4501,9 +4501,9 @@ mod Windows {
         #[library("icuin.dll")]
         extern "C" fn uregex_flags(regexp: *const URegularExpression, status: *mut UErrorCode) -> i32;
         #[library("icuin.dll")]
-        extern "C" fn uregex_getFindProgressCallback(regexp: *const URegularExpression, callback: *mut *mut u8, context: *const *const void, status: *mut UErrorCode);
+        extern "C" fn uregex_getFindProgressCallback(regexp: *const URegularExpression, callback: *mut URegexFindProgressCallback, context: *const *const void, status: *mut UErrorCode);
         #[library("icuin.dll")]
-        extern "C" fn uregex_getMatchCallback(regexp: *const URegularExpression, callback: *mut *mut u8, context: *const *const void, status: *mut UErrorCode);
+        extern "C" fn uregex_getMatchCallback(regexp: *const URegularExpression, callback: *mut URegexMatchCallback, context: *const *const void, status: *mut UErrorCode);
         #[library("icuin.dll")]
         extern "C" fn uregex_getStackLimit(regexp: *const URegularExpression, status: *mut UErrorCode) -> i32;
         #[library("icuin.dll")]
@@ -4571,9 +4571,9 @@ mod Windows {
         #[library("icuin.dll")]
         extern "C" fn uregex_reset64(regexp: *mut URegularExpression, index: i64, status: *mut UErrorCode);
         #[library("icuin.dll")]
-        extern "C" fn uregex_setFindProgressCallback(regexp: *mut URegularExpression, callback: *mut u8, context: *const void, status: *mut UErrorCode);
+        extern "C" fn uregex_setFindProgressCallback(regexp: *mut URegularExpression, callback: URegexFindProgressCallback, context: *const void, status: *mut UErrorCode);
         #[library("icuin.dll")]
-        extern "C" fn uregex_setMatchCallback(regexp: *mut URegularExpression, callback: *mut u8, context: *const void, status: *mut UErrorCode);
+        extern "C" fn uregex_setMatchCallback(regexp: *mut URegularExpression, callback: URegexMatchCallback, context: *const void, status: *mut UErrorCode);
         #[library("icuin.dll")]
         extern "C" fn uregex_setRegion(regexp: *mut URegularExpression, regionStart: i32, regionLimit: i32, status: *mut UErrorCode);
         #[library("icuin.dll")]
@@ -5031,11 +5031,11 @@ mod Windows {
         #[library("icuuc.dll")]
         extern "C" fn utrace_functionName(fnNumber: i32) -> *const i8;
         #[library("icuuc.dll")]
-        extern "C" fn utrace_getFunctions(context: *const *const void, e: *mut *mut u8, x: *mut *mut u8, d: *mut *mut u8);
+        extern "C" fn utrace_getFunctions(context: *const *const void, e: *mut UTraceEntry, x: *mut UTraceExit, d: *mut UTraceData);
         #[library("icuuc.dll")]
         extern "C" fn utrace_getLevel() -> i32;
         #[library("icuuc.dll")]
-        extern "C" fn utrace_setFunctions(context: *const void, e: *mut u8, x: *mut u8, d: *mut u8);
+        extern "C" fn utrace_setFunctions(context: *const void, e: UTraceEntry, x: UTraceExit, d: UTraceData);
         #[library("icuuc.dll")]
         extern "C" fn utrace_setLevel(traceLevel: i32);
         #[arch(X64)]

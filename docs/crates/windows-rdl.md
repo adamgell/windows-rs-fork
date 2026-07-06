@@ -868,6 +868,37 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
   data struct that inherits an interface base but carries fields (`MFASYNCRESULT`,
   `RTWQASYNCRESULT`) stays a `struct` with a leading `Base:` field. Regression fixture
   `interface_marker_no_guid` covers both arms.
+- **Pointer-to-function-*type*-typedef fields collapsed to `*mut u8` — DONE.** A struct field or
+  parameter declared as a pointer to a function-*type* typedef (`typedef R NAME(args); … NAME *field;`
+  — the SSP `SECPKG_FUNCTION_TABLE`/`LSA_SECPKG_FUNCTION_TABLE` idiom, ICU's `UCharIterator`, RPC's
+  `RPC_CLIENT_ALLOC`/`RPC_CLIENT_FREE`, `LDAP_REFERRAL_CALLBACK`, `DNS_SERVICE_CANCEL`,
+  `EFFECTIVE_POWER_MODE_CALLBACK`) rendered as opaque `*mut u8`, losing the callback reference.
+  Root cause: `clang_getPointeeType` *canonicalizes* the pointee of such a pointer, collapsing the
+  named function-type typedef to a bare `CXType_FunctionProto` and dropping the sugar, so the
+  pointer branch in `to_type` (`crates/libs/clang/src/cx.rs`) hit its anonymous-function-pointer
+  fast-path (`*mut u8`). A function-*pointer* typedef field (`typedef R (*PNAME)(args); … PNAME f;`)
+  was unaffected because its field type is the typedef directly (no extra `*`), so it resolves by
+  name to the delegate. Fix: when the pointee is a function proto, recover the typedef name from the
+  *pointer's own* type spelling (which still reads `"NAME *"`) via `named_function_typedef_pointer`
+  and emit the bare named delegate — the same implied-pointer convention that a function-pointer
+  typedef field already uses (`p: PNAME`, no `*`). Only the exact `<identifier> *` shape is recovered;
+  anonymous function pointers (`int (*)(int)`) and multi-level pointers still map to `*mut u8`, and a
+  `NAME **` field correctly becomes `*mut NAME` (one indirection absorbed by the delegate). Corpus
+  ripple: 9 files, 118/118 symmetric type-swaps (`ntsecpkg`, `icu`, `rpcndr`, `rpcdce`, `rpcdcep`,
+  `sapi`, `windns`, `winldap`, `powersetting`); zero downstream `bindings.rs` diff. Regression fixture
+  `fn_type_typedef_field` (flat mode, as `tool_win32` scrapes).
+- **Pinned SDK version — consider a tracked bump to 25H2 (`10.0.28000.x`).** The scrape is pinned to
+  `SDK_VERSION = "10.0.26100.8249"` (`crates/tools/win32/src/main.rs`), the newest *stable 24H2
+  (build 26100)* servicing SDK. NuGet already ships a full generation newer —
+  `Microsoft.Windows.SDK.CPP` `10.0.28000.x` (25H2 / "Germanium", latest `10.0.28000.2270`). A bump
+  is deliberately *not* required to close the current triage gaps: several reported-missing symbols
+  (`PF_ARM_V82_FHM`/`PF_ARM_V83_FCMA` [win32metadata#2250], `EnumEnabledLayoutOrTip`
+  [win32metadata#2245]) were validated to be **absent from the `28000.2270` headers too**, so
+  updating the pin would not surface them — those issues are stale/insider-only relative to the
+  public SDK. Bumping is therefore its own reviewable "target 25H2" change, not part of coverage
+  triage: bump all three `Microsoft.Windows.SDK.CPP{,.arm64,.x86}` packages to a matching `28000.x`,
+  update `SDK_INCLUDE_DIR` (`10.0.26100.0` → the 28000 include folder), regenerate, and review the
+  (large) corpus diff of newly-added and changed APIs.
 - **Recover missing `#[library("")]` function → DLL mappings — DONE (per-DLL libs).** An empty
   `#[library("")]` is emitted when no import library in the `desktop` profile (`win32.toml`
   `import-libs`) claims the symbol, so the faithful function → DLL mapping cannot be recovered.

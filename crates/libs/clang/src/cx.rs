@@ -951,6 +951,21 @@ impl Type {
                 if pointee.kind() == CXType_FunctionProto
                     || pointee.kind() == CXType_FunctionNoProto
                 {
+                    // `clang_getPointeeType` discards the typedef sugar of a pointer to
+                    // a function-*type* typedef (`typedef R NAME(args); NAME *field;`),
+                    // collapsing the pointee to a bare function proto. The pointer's own
+                    // spelling still preserves the name (`"NAME *"`), so recover it and
+                    // emit the delegate by name — the same implied-pointer convention as
+                    // a function-*pointer* typedef field (`PLSA_INIT p;` -> `p: PLSA_INIT`).
+                    if let Some(name) = named_function_typedef_pointer(self) {
+                        let ns = parser
+                            .ref_map
+                            .get(&name)
+                            .map_or(parser.namespace, String::as_str);
+                        return metadata::Type::value_named(ns, &name);
+                    }
+                    // Anonymous function pointers map to opaque *mut u8; they are emitted
+                    // separately as callbacks via `Callback::parse`.
                     return metadata::Type::PtrMut(Box::new(metadata::Type::U8), 1);
                 }
                 // Interface types are implied pointers in Windows metadata and RDL:
@@ -1116,6 +1131,28 @@ pub fn is_handle_shape(decl: &Cursor) -> bool {
         .map(|c| c.ty().kind())
         .collect();
     field_kinds.is_empty() || (field_kinds.len() == 1 && field_kinds[0] == CXType_Int)
+}
+
+/// Recover the typedef name from the spelling of a pointer to a function-*type*
+/// typedef. `clang_getPointeeType` collapses such a pointee to a bare function
+/// proto (dropping the sugar), but the pointer's spelling still reads `"NAME *"`.
+/// Returns `Some("NAME")` only for that exact shape — a single identifier followed
+/// by one `*` — so anonymous function pointers (`"int (*)(int)"`) and multi-level
+/// pointers fall through to the opaque `*mut u8` mapping.
+fn named_function_typedef_pointer(ty: &Type) -> Option<String> {
+    let spelling = ty.spelling();
+    let inner = spelling.strip_prefix("const ").unwrap_or(&spelling);
+    let name = inner.strip_suffix('*')?.trim_end();
+    let mut chars = name.chars();
+    let first = chars.next()?;
+    if !(first.is_ascii_alphabetic() || first == '_') {
+        return None;
+    }
+    if chars.all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        Some(name.to_string())
+    } else {
+        None
+    }
 }
 
 fn to_string(cxstr: CXString) -> String {
