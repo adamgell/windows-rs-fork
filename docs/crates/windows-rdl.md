@@ -568,6 +568,44 @@ landed.
   full-path `SupportedArchitecture` occurrences (42 enums, 14 COM interfaces) are naturalized
   too — no `Windows::Win32::Foundation::Metadata::*` spelling remains anywhere in the corpus.
 
+### Downstream binding regressions to investigate
+
+Three regressions spotted in generated bindings after the in-house cutover, each
+suggesting a scraper/canon fidelity gap (or, for the third, a toolchain workaround
+worth revisiting). All three are *investigate-and-fix* items — confirm against the
+reference winmd, then fix at the source (windows-clang / canon) and regenerate.
+
+- **`windows-animation` — pointer-typedef alias lost on direct-use params.**
+  `UI_ANIMATION_KEYFRAME` is a *pointer* typedef
+  (`type UI_ANIMATION_KEYFRAME = *mut __MIDL___MIDL_itf_UIAnimation_0000_0002_0003;`,
+  i.e. the SDK's `const struct __MIDL…_0003 *`). When a method takes it *by value*
+  (`UI_ANIMATION_KEYFRAME kf`), clang canonicalizes the typedef away and the scraper
+  emits the raw pointee — `startkeyframe: *const __MIDL___MIDL_itf_UIAnimation_0000_0002_0003`
+  (`IUIAnimationStoryboard::AddTransitionAtKeyframe`, `AddKeyframeAtOffset`) — losing the
+  `UI_ANIMATION_KEYFRAME` alias name. Out-params spelled `UI_ANIMATION_KEYFRAME*` in source
+  keep the alias (it survives as the explicit pointee), which is why
+  `keyframe: *mut UI_ANIMATION_KEYFRAME` is correct in the same vtable. Fix: preserve a
+  pointer-typedef alias when it is used directly as a param/return type (canon
+  pointer-alias handling, cf. ledger #5) rather than unwrapping to the anonymous MIDL
+  struct. Reference winmd spells both `UI_ANIMATION_KEYFRAME`.
+- **`windows-strings` — `SysAllocStringLen` param is `*const OLECHAR`, not `PCWSTR`.**
+  `crates/libs/strings/src/bindings.rs` links
+  `fn SysAllocStringLen(strin: *const OLECHAR, ui: u32) -> BSTR` (`OLECHAR = u16`),
+  where the reference projection used `PCWSTR`. The `_z_` null-terminated string promotion
+  deliberately does not fire here (the buffer is *counted* by `ui`, not null-terminated —
+  see the "string promotion" design note), so the alias stays a raw `*const u16`. Confirm
+  whether the reference actually spells this `PCWSTR` and, if so, decide whether counted
+  `OLECHAR`/`LPCOLESTR` string buffers should also normalize to `PCWSTR` (a normalization
+  policy question for windows-clang, not just the `_z_` path).
+- **`windows-core` — `#[allow(deprecated)]` on `AtomicIsize::fetch_update`.**
+  `crates/libs/core/src/imp/weak_ref_count.rs` (lines 19, 36, 306) suppresses the
+  `deprecated` lint because `fetch_update` was renamed to `try_update` on newer
+  toolchains. The suppression is a blunt workaround: the deprecation should not warn
+  when the crate's MSRV predates `try_update`. Investigate the actual MSRV, whether
+  `try_update` is available at that MSRV, and either bump the MSRV and switch to
+  `try_update` or gate the call properly — rather than blanket-allowing `deprecated`.
+  (Not an RDL/scraper item, but tracked here per request alongside the two above.)
+
 ### Robustness
 
 The scrape's guiding invariant: **every type, constant, and function in the corpus is
