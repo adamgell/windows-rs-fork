@@ -36,6 +36,8 @@ mod r#const;
 use r#const::*;
 mod interface;
 use interface::*;
+mod provision;
+pub use provision::*;
 
 /// Creates a [`Clang`] that generates RDL from C/C++ headers using libclang.
 pub fn clang() -> Clang {

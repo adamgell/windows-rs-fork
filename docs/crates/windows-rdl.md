@@ -680,6 +680,23 @@ Rust primitive (`DWORD` → `u32`); everything else is preserved as a distinct
     checkout → toolchain → cache → `cargo run -p tool_win32` → diff-check, fetching
     libclang and the SDK packages on demand. (The `webview` leg still installs LLVM
     itself — `tool_webview` is not yet self-provisioning.)
+- ~~**`tool_wdk` does not self-provision — it should share `tool_win32`'s layer.**~~ —
+  *done.* The provisioning is now shared, not duplicated: the whole libclang layer
+  (`ensure_libclang`/`fetch_libclang`/`libclang_native_dir`/`assert_libclang_version`/
+  `version_is_pinned`/`clang_resource_dir`/`fetch_clang_resource_headers` + the pinned
+  `LIBCLANG_VERSION`/wheel URLs/resource URL) plus a generic NuGet helper
+  (`nuget_package(id, version)` — global/flat/fetch-on-miss, with the `TempFile`/
+  `system_tool` `curl`+`tar` glue) live in [`windows-clang`](windows-clang.md)'s
+  `provision` module, beside `clang()`/`clang_version()`. Both `tool_win32` and
+  `tool_wdk` now call `ensure_libclang()` + `assert_libclang_version()` and resolve
+  their SDK/WDK packages via `nuget_package(id, version)` (the version pins stay
+  per-tool). The download cache is keyed by version under `target/windows-clang/`, so
+  the two tools share one libclang wheel and one resource-header extract. Result:
+  `cargo run -p tool_wdk` now "just works" on a fresh checkout like `tool_win32`, and
+  the two drivers differ only in *what* they scrape, not in *how* they bootstrap.
+  (`tool_webview` can adopt the same `windows-clang` provisioning next.) Verified: the
+  Win32 corpus regenerates byte-identically (pure code move) and `tool_wdk` runs
+  end-to-end reusing the shared libclang cache.
 
 ### Strategic
 - ~~**Finish the reference-winmd quarantine — migrate `tool_reactor`.**~~ — *done.*

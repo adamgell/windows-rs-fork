@@ -51,10 +51,6 @@ const SDK_VERSION: &str = "10.0.26100.8249";
 /// The marketing SDK folder nested inside both package `c/Include` trees.
 const INCLUDE_DIR: &str = "10.0.26100.0";
 
-/// Pinned libclang version the corpus is generated against, matching `tool_win32`. clang's
-/// capture behavior drifts across versions, so it is asserted at startup.
-const LIBCLANG_VERSION: &str = "18.1.1";
-
 /// Clang arguments: parse as C++ (for `extern "C"`, `__declspec`, SAL) targeting x64.
 /// The kernel-mode headers never pull `windows.h`, so `ntdef.h` errors "No Target
 /// Architecture" without the arch selection macros the SDK build normally sets — define
@@ -83,6 +79,11 @@ const SOURCE_HEADERS: &[&str] = &["ntifs.h", "wdm.h"];
 fn main() {
     let time = std::time::Instant::now();
 
+    // Provision + validate the pinned toolchain before scraping: fetch the pinned libclang
+    // wheel on demand (shared cache with `tool_win32`) and assert the loaded version, so a
+    // fresh checkout regenerates without a manual `pip install` / `LIBCLANG_PATH`. The pinned
+    // SDK/WDK NuGet packages are likewise fetched on first use by `nuget_package`.
+    ensure_libclang();
     assert_libclang_version();
     let include_args = include_args();
     let ntdll_lib = sdk_lib_dir()
@@ -129,49 +130,15 @@ fn main() {
     println!("generated `{RDL}` and `{WINMD}` in {:?}", time.elapsed());
 }
 
-/// Asserts the loaded libclang matches the pinned [`LIBCLANG_VERSION`]; an unpinned
-/// libclang silently produces a different corpus.
-fn assert_libclang_version() {
-    let version = clang_version().unwrap_or_else(|e| {
-        panic!(
-            "failed to load libclang: {e}\n\
-             Install the pinned libclang and point `LIBCLANG_PATH` at it:\n  \
-             pip install libclang=={LIBCLANG_VERSION}"
-        )
-    });
-    assert!(
-        version_is_pinned(&version, LIBCLANG_VERSION),
-        "libclang version mismatch: the corpus is pinned to {LIBCLANG_VERSION} but the loaded \
-         libclang reports `{version}`.\nPoint `LIBCLANG_PATH` at the pinned build:\n  \
-         pip install libclang=={LIBCLANG_VERSION}"
-    );
-}
-
-/// Returns `true` when `reported` contains `pinned` as a whole version token (bounded by
-/// non-`[0-9.]`), so `18.1.1` does not spuriously match `18.1.10`.
-fn version_is_pinned(reported: &str, pinned: &str) -> bool {
-    reported.match_indices(pinned).any(|(i, _)| {
-        let before_ok = reported[..i]
-            .chars()
-            .next_back()
-            .is_none_or(|c| !c.is_ascii_digit() && c != '.');
-        let after_ok = reported[i + pinned.len()..]
-            .chars()
-            .next()
-            .is_none_or(|c| !c.is_ascii_digit() && c != '.');
-        before_ok && after_ok
-    })
-}
-
 /// The `-isystem` include arguments: the WDK kernel-mode headers first (`km`, then the
 /// WDK's own `shared`), then the shared Windows SDK headers (`shared`, `um`, `ucrt`) that
 /// complete the translation unit. Order is fixed so the parse is deterministic.
 fn include_args() -> Vec<String> {
-    let wdk = pinned_package("microsoft.windows.wdk.x64", WDK_VERSION)
+    let wdk = nuget_package("microsoft.windows.wdk.x64", WDK_VERSION)
         .join("c")
         .join("Include")
         .join(INCLUDE_DIR);
-    let sdk = pinned_package("microsoft.windows.sdk.cpp", SDK_VERSION)
+    let sdk = nuget_package("microsoft.windows.sdk.cpp", SDK_VERSION)
         .join("c")
         .join("Include")
         .join(INCLUDE_DIR);
@@ -195,41 +162,8 @@ fn include_args() -> Vec<String> {
 /// The pinned SDK x64 import-library directory (`ntdll.lib` lives here). The
 /// function → DLL mapping is arch-invariant, so the x64 lib serves the canonical corpus.
 fn sdk_lib_dir() -> PathBuf {
-    pinned_package("microsoft.windows.sdk.cpp.x64", SDK_VERSION)
+    nuget_package("microsoft.windows.sdk.cpp.x64", SDK_VERSION)
         .join("c")
         .join("um")
         .join("x64")
-}
-
-/// The NuGet global-packages folder: `NUGET_PACKAGES` if set, else
-/// `%USERPROFILE%\.nuget\packages`.
-fn nuget_root() -> PathBuf {
-    if let Ok(dir) = std::env::var("NUGET_PACKAGES") {
-        return PathBuf::from(dir);
-    }
-    let profile = std::env::var("USERPROFILE")
-        .unwrap_or_else(|_| panic!("neither `NUGET_PACKAGES` nor `USERPROFILE` is set"));
-    PathBuf::from(profile).join(".nuget").join("packages")
-}
-
-/// Asserts a restored package directory exists, accepting either the global-cache layout
-/// (`<root>/<id>/<version>/`) or the `packages.config` flat layout
-/// (`<root>/<Id>.<Version>/`), and returns its content root.
-fn pinned_package(id: &str, version: &str) -> PathBuf {
-    let root = nuget_root();
-    let global = root.join(id).join(version);
-    if global.is_dir() {
-        return global;
-    }
-    let flat = root.join(format!("{id}.{version}"));
-    if flat.is_dir() {
-        return flat;
-    }
-    panic!(
-        "pinned package `{id}` {version} is not restored under `{}`.\n\
-         Restore it from `crates/tools/wdk/packages.config`:\n  \
-         nuget restore crates/tools/wdk/packages.config -PackagesDirectory \"{}\"",
-        root.display(),
-        root.display()
-    );
 }
